@@ -1583,6 +1583,79 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
   - Deployed classical PKI smart cards face EEPROM and APDU size limits for 2–4.6 KB `ML-DSA` keys and signatures.
   - Plan token replacement on next-generation PQC smart card silicon.
 
+### 1Password
+- Crypto Stack: AES-256-GCM · 128-bit Secret Key · SRP · RSA-2048 Sharing
+- Posture: Personal vault encryption (AES-256-GCM + Secret Key) is symmetric-strong; shared vaults & passkeys use classical RSA/ECC
+- Summary: 1Password’s dual-key AES-256-GCM vault encryption resists Grover’s algorithm, while asymmetric vault-sharing keys (RSA-2048) and FIDO2 passkeys track post-quantum migration.
+- Vendor Docs: https://1password.com/security/
+
+- **1Password Personal & Enterprise Vaults** (Password & Secrets Manager · AES-256-GCM · Team Vault RSA-2048 Key Wrap) — **AES-256 Strong · RSA Sharing Legacy**
+  - Symmetric vault encryption (`AES-256-GCM` + 128-bit Secret Key + PBKDF2-HMAC-SHA256) is already quantum-resistant.
+  - Shared team/family vault key exchanges rely on classical `RSA-2048` key wrapping and require future `ML-KEM` migration.
+- **1Password Passkeys & SSH Agent** (Credential & SSH Agent · FIDO2 Passkeys · Ed25519 SSH Keys) — **Tracking FIDO2 & OpenSSH PQC**
+  - SSH connections benefit immediately from OpenSSH 10 `mlkem768x25519-sha256` KEX on the host even while user auth keys remain `Ed25519`.
+
+### Bitwarden
+- Crypto Stack: AES-256-CBC + HMAC-SHA256 · Argon2id · RSA-2048 Org Keys
+- Posture: Personal vaults use quantum-resistant AES-256 + Argon2id; organization sharing uses classical RSA-2048
+- Summary: Bitwarden’s open-source client-side AES-256 vault encryption and Argon2id KDF are already symmetric-strong, while organization collection key sharing uses classical RSA-2048.
+- Vendor Docs: https://bitwarden.com/help/bitwarden-security-white-paper/
+
+- **Bitwarden Password Manager (Personal & Org Vaults)** (Open-Source Password Manager · AES-256-CBC/HMAC · RSA-2048 Org Sharing) — **AES-256 Strong · RSA Org Keys Legacy**
+  - Individual vaults protected by `AES-256` and `Argon2id` are resistant to Grover’s algorithm.
+  - Organization vault keys are encrypted to member `RSA-2048` public keys, representing a future `ML-KEM` migration target.
+- **Bitwarden Secrets Manager & Self-Hosted** (Developer Secrets / Self-Hosted · Machine Accounts · Self-Hosted TLS) — **Harden Self-Hosted TLS Edge**
+  - Self-hosted deployments should front Bitwarden with NGINX, Caddy, or Envoy enforcing `X25519MLKEM768` TLS 1.3.
+
+### CyberArk (incl. Venafi)
+- Crypto Stack: Venafi TLS Protect · CyberArk PAM Vault · SSH Bastions
+- Posture: Venafi leads enterprise CBOM & certificate automation; PAM vaults & SSH bastions require OpenSSH 10 / PQC upgrades
+- Summary: CyberArk combines privileged access management (PAM) with Venafi’s machine identity platform—providing automated cryptographic discovery, certificate lifecycle orchestration, and privileged session controls.
+- Vendor Docs: https://www.cyberark.com/
+
+- **Venafi TLS Protect & Machine Identity Platform** (CLM / CBOM Discovery · Certificate Inventory · Crypto-Agility Automation) — **Discovery & Automation Ready**
+  - Scans enterprise networks to build a Cryptographic Bill of Materials (CBOM) of RSA/ECDSA certificates and keys.
+  - Automates short-lived certificate rotation needed for CA/Browser Forum 47-day certs and PQC migration.
+- **CyberArk PAM / Privilege Cloud / PSM SSH** (Privileged Access & Session Proxy · Privileged Vaults · SSH Bastion KEX) — **Audit SSH KEX & Vault Encryption**
+  - Privileged session recordings and vault backups are high-value HNDL targets.
+  - Verify SSH proxy/bastion components upgrade to OpenSSH 10 (`mlkem768x25519-sha256`) and AES-256 vault storage.
+
+### FIDO Alliance (Passkeys / WebAuthn)
+- Crypto Stack: WebAuthn · CTAP2 · COSE (ES256 / EdDSA / RS256)
+- Posture: Best-in-class phishing resistance today; FIDO PQC study group addressing ML-DSA size limits on hardware tokens
+- Summary: FIDO2/WebAuthn passkeys are the industry standard for phishing-resistant authentication, but currently use classical ECC/RSA signatures. Migrating hardware authenticators to ML-DSA faces NFC/BLE packet and memory constraints.
+- Vendor Docs: https://fidoalliance.org/specifications/
+
+- **WebAuthn / FIDO2 Platform Passkeys** (Authentication Standard · ECDSA P-256 (ES256) · Ed25519) — **Low HNDL · PQC Spec In Progress**
+  - Passkey login challenges are ephemeral and not vulnerable to Harvest-Now-Decrypt-Later confidentiality theft.
+  - Platform passkeys (OS/cloud-synced) will adopt hybrid or `ML-DSA` signatures faster than legacy hardware security keys.
+- **CTAP2 Roaming Hardware Authenticators (USB / NFC / BLE)** (Hardware Auth Protocol · ML-DSA Key/Sig Size vs NFC/BLE Limits) — **Hardware & Spec Bottleneck**
+  - `ML-DSA-65` public keys (`1,952 B`) and signatures (`3,309 B`) exceed legacy CTAP2/NFC buffer budgets on older tokens.
+  - FIDO Alliance PQC working groups are defining hybrid/PQC COSE algorithm IDs for next-generation authenticators.
+
+### Keycloak (CNCF)
+- Crypto Stack: OpenJDK (JDK 24+ JEP 496/497) · Quarkus · OIDC / SAML
+- Posture: TLS 1.3 inherits JDK 24+ X25519MLKEM768; OIDC/SAML JWT signing awaits IETF JOSE ML-DSA
+- Summary: Keycloak is the leading open-source IAM server. Running Keycloak on JDK 24/25+ unlocks native hybrid ML-KEM TLS 1.3 and JCA ML-DSA primitives while IETF finalizes JOSE/JWT post-quantum signing profiles.
+- Vendor Docs: https://www.keycloak.org/
+
+- **Keycloak Server (Quarkus / JDK 24+)** (Open-Source IAM / SSO · TLS 1.3 · OIDC / OAuth 2.0 / SAML) — **TLS Ready (JDK 24+) · JWT Classical**
+  - Run on OpenJDK 24/25+ with `-Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp384r1` (or front with NGINX/Envoy PQ TLS).
+  - Token signing (`RS256`, `ES256`, `PS256`) remains classical until `IETF JOSE` post-quantum `ML-DSA` algorithms are standardized across OIDC clients.
+
+### Okta & Auth0
+- Crypto Stack: OIDC / OAuth 2.0 / SAML 2.0 · WebAuthn / FastPass
+- Posture: Modern edge TLS; OIDC JWT & SAML token signing remain classical RS256/ES256 awaiting IETF JOSE PQC
+- Summary: Okta and Auth0 secure billions of enterprise and consumer logins. Short-lived access tokens are low HNDL risk today, but token signing (RS256/ES256) and federation trust must transition to ML-DSA before CRQCs can forge assertions.
+- Vendor Docs: https://www.okta.com/security/
+
+- **Okta Workforce Identity & Auth0 (OIDC / SAML)** (Identity Provider (IdP) · JWT Signing (RS256/ES256) · SAML XML-DSig) — **Low HNDL · Forgery Roadmap**
+  - Short-lived OIDC/SAML tokens are not exposed to Harvest-Now-Decrypt-Later confidentiality loss, but quantum forgery is a future risk.
+  - Keep automated JWKS key rotation enabled and avoid hardcoding signing algorithms in relying-party apps.
+- **Okta Verify FastPass & FIDO2 MFA** (Phishing-Resistant MFA · Device Keys (ECDSA P-256) · WebAuthn) — **Phishing-Resistant · Classical ECC**
+  - Deploy FastPass / FIDO2 today to eliminate credential phishing.
+  - Underlying device-bound keys use classical `ECDSA` until FIDO2/WebAuthn PQC (`ML-DSA`) standards ship.
+
 ---
 
 ## 4. NIST FIPS & CNSA 2.0 Algorithm Matrix

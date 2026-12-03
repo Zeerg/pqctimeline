@@ -1,0 +1,33 @@
+{
+  "id": "bitwarden",
+  "name": "Bitwarden",
+  "group": "hw-pki",
+  "cryptoStack": "AES-256-CBC + HMAC-SHA256 · Argon2id · RSA-2048 Org Keys",
+  "posture": "Personal vaults use quantum-resistant AES-256 + Argon2id; organization sharing uses classical RSA-2048",
+  "roadmapUrl": "https://bitwarden.com/help/bitwarden-security-white-paper/",
+  "updated": "2026-12-03",
+  "summary": "Bitwarden’s open-source client-side AES-256 vault encryption and Argon2id KDF are already symmetric-strong, while organization collection key sharing uses classical RSA-2048.",
+  "products": [
+    {
+      "name": "Bitwarden Password Manager (Personal & Org Vaults)",
+      "type": "Open-Source Password Manager",
+      "surface": "AES-256-CBC/HMAC · RSA-2048 Org Sharing",
+      "status": "in-progress",
+      "statusLabel": "AES-256 Strong · RSA Org Keys Legacy",
+      "details": [
+        "Individual vaults protected by `AES-256` and `Argon2id` are resistant to Grover’s algorithm.",
+        "Organization vault keys are encrypted to member `RSA-2048` public keys, representing a future `ML-KEM` migration target."
+      ]
+    },
+    {
+      "name": "Bitwarden Secrets Manager & Self-Hosted",
+      "type": "Developer Secrets / Self-Hosted",
+      "surface": "Machine Accounts · Self-Hosted TLS",
+      "status": "in-progress",
+      "statusLabel": "Harden Self-Hosted TLS Edge",
+      "details": [
+        "Self-hosted deployments should front Bitwarden with NGINX, Caddy, or Envoy enforcing `X25519MLKEM768` TLS 1.3."
+      ]
+    }
+  ]
+}

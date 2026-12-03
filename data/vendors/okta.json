@@ -1,0 +1,34 @@
+{
+  "id": "okta",
+  "name": "Okta & Auth0",
+  "group": "hw-pki",
+  "cryptoStack": "OIDC / OAuth 2.0 / SAML 2.0 · WebAuthn / FastPass",
+  "posture": "Modern edge TLS; OIDC JWT & SAML token signing remain classical RS256/ES256 awaiting IETF JOSE PQC",
+  "roadmapUrl": "https://www.okta.com/security/",
+  "updated": "2026-12-03",
+  "summary": "Okta and Auth0 secure billions of enterprise and consumer logins. Short-lived access tokens are low HNDL risk today, but token signing (RS256/ES256) and federation trust must transition to ML-DSA before CRQCs can forge assertions.",
+  "products": [
+    {
+      "name": "Okta Workforce Identity & Auth0 (OIDC / SAML)",
+      "type": "Identity Provider (IdP)",
+      "surface": "JWT Signing (RS256/ES256) · SAML XML-DSig",
+      "status": "in-progress",
+      "statusLabel": "Low HNDL · Forgery Roadmap",
+      "details": [
+        "Short-lived OIDC/SAML tokens are not exposed to Harvest-Now-Decrypt-Later confidentiality loss, but quantum forgery is a future risk.",
+        "Keep automated JWKS key rotation enabled and avoid hardcoding signing algorithms in relying-party apps."
+      ]
+    },
+    {
+      "name": "Okta Verify FastPass & FIDO2 MFA",
+      "type": "Phishing-Resistant MFA",
+      "surface": "Device Keys (ECDSA P-256) · WebAuthn",
+      "status": "in-progress",
+      "statusLabel": "Phishing-Resistant · Classical ECC",
+      "details": [
+        "Deploy FastPass / FIDO2 today to eliminate credential phishing.",
+        "Underlying device-bound keys use classical `ECDSA` until FIDO2/WebAuthn PQC (`ML-DSA`) standards ship."
+      ]
+    }
+  ]
+}

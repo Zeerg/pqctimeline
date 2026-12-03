@@ -1,0 +1,34 @@
+{
+  "id": "fido",
+  "name": "FIDO Alliance (Passkeys / WebAuthn)",
+  "group": "hw-pki",
+  "cryptoStack": "WebAuthn · CTAP2 · COSE (ES256 / EdDSA / RS256)",
+  "posture": "Best-in-class phishing resistance today; FIDO PQC study group addressing ML-DSA size limits on hardware tokens",
+  "roadmapUrl": "https://fidoalliance.org/specifications/",
+  "updated": "2026-12-03",
+  "summary": "FIDO2/WebAuthn passkeys are the industry standard for phishing-resistant authentication, but currently use classical ECC/RSA signatures. Migrating hardware authenticators to ML-DSA faces NFC/BLE packet and memory constraints.",
+  "products": [
+    {
+      "name": "WebAuthn / FIDO2 Platform Passkeys",
+      "type": "Authentication Standard",
+      "surface": "ECDSA P-256 (ES256) · Ed25519",
+      "status": "in-progress",
+      "statusLabel": "Low HNDL · PQC Spec In Progress",
+      "details": [
+        "Passkey login challenges are ephemeral and not vulnerable to Harvest-Now-Decrypt-Later confidentiality theft.",
+        "Platform passkeys (OS/cloud-synced) will adopt hybrid or `ML-DSA` signatures faster than legacy hardware security keys."
+      ]
+    },
+    {
+      "name": "CTAP2 Roaming Hardware Authenticators (USB / NFC / BLE)",
+      "type": "Hardware Auth Protocol",
+      "surface": "ML-DSA Key/Sig Size vs NFC/BLE Limits",
+      "status": "impacted",
+      "statusLabel": "Hardware & Spec Bottleneck",
+      "details": [
+        "`ML-DSA-65` public keys (`1,952 B`) and signatures (`3,309 B`) exceed legacy CTAP2/NFC buffer budgets on older tokens.",
+        "FIDO Alliance PQC working groups are defining hybrid/PQC COSE algorithm IDs for next-generation authenticators."
+      ]
+    }
+  ]
+}
