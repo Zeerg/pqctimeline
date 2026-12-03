@@ -1422,6 +1422,82 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
   - Controller adoption and device firmware updates remain classical.
   - Monitor upstream OpenSSL 3.5 / OpenSSH 10 adoption in UniFi OS.
 
+### AMD
+- Crypto Stack: AMD PSP · fTPM · Pluton · SEV-SNP
+- Posture: Modern EPYC/Ryzen CPUs run software ML-KEM efficiently; hardware PSP/SEV-SNP/fTPM roots remain classical
+- Summary: AMD server and client platforms handle software PQC handshakes smoothly via AVX-512, while hardware-anchored roots of trust (AMD Platform Security Processor, fTPM, SEV-SNP attestation) remain tied to classical RSA/ECC silicon.
+- Vendor Docs: https://www.amd.com/en/resources/product-security.html
+
+- **AMD EPYC & Ryzen CPUs (AVX-512)** (Server & Client Processors · OpenSSL / BoringSSL ML-KEM & ML-DSA) — **Fast Software PQC**
+  - Zen 4/5 AVX-512 instructions deliver sub-millisecond `X25519MLKEM768` and `ML-DSA` operations in OpenSSL 3.5+ and Go 1.24+.
+- **AMD fTPM & Microsoft Pluton (Ryzen)** (Firmware / Integrated TPM · BitLocker Key Sealing · Platform Identity) — **Classical TPM 2.0**
+  - Implements TCG TPM 2.0 classical `RSA-2048`/`ECC` sealing and attestation keys.
+  - Pluton’s updatable firmware architecture improves long-term crypto-agility over discrete legacy TPMs.
+- **AMD PSP & SEV-SNP Confidential Computing** (Firmware Root & Cloud Attestation · Bootloader Signing · VCEK Attestation) — **Tracking**
+  - SEV-SNP VCEK attestation chains currently use classical `ECDSA P-384` and `RSA` roots.
+  - Plan for PQC firmware verification (`LMS`/`XMSS`) on future EPYC hardware generations.
+
+### Infineon Technologies
+- Crypto Stack: OPTIGA TPM · TEGRION Security Controllers · PSOC
+- Posture: CC-certified ML-KEM silicon & PQ-secured TPM firmware updates; legacy TPM 2.0 chips require refresh
+- Summary: Infineon leads silicon PQC readiness with Common Criteria-certified ML-KEM controllers, OPTIGA TPM SLB 9672 PQ-secured firmware updates (including NVIDIA Jetson Thor), and LMS support on industrial MCUs.
+- Vendor Docs: https://www.infineon.com/cms/en/product/security-smart-card-solutions/
+
+- **OPTIGA TPM SLB 9672 / 9673** (Discrete TPM 2.0 Chip · PQ Firmware Update · Hardware Root of Trust) — **PQ Firmware · TPM 2.0 Spec**
+  - Features post-quantum-secured firmware update mechanisms (including integration in NVIDIA Jetson Thor edge robotics).
+  - Core TCG TPM 2.0 runtime commands still rely on classical `RSA-2048`/`ECC P-256` until next-gen TCG TPM PQC silicon ships.
+- **TEGRION / Security Smart Card Controllers** (Smart Card / eSIM / PIV Silicon · ML-KEM · ML-DSA Hardware Acceleration) — **CC Certified ML-KEM**
+  - Achieved Common Criteria (CC) security certification for `ML-KEM` on security controller silicon.
+  - Targets next-generation PIV/CAC smart cards, ePassports, and hardware wallets.
+- **PSOC Control C3 Industrial MCUs** (Embedded Microcontroller · LMS Firmware Signing · Crypto-Agility) — **LMS Supported**
+  - Supports stateful hash-based `LMS` (NIST SP 800-208) firmware verification for long-lived industrial and OT hardware.
+- **Legacy OPTIGA TPM SLB 9670 & Older Silicon** (Deployed TPM 2.0 · BitLocker Sealing · Attestation Keys) — **Hardware Refresh Needed**
+  - Deployed classical TPMs cannot run `ML-DSA` or `ML-KEM` in silicon; replace during standard PC/server refresh cycles.
+
+### Intel
+- Crypto Stack: Intel QAT · AVX-512 · Intel PTT / fTPM · Boot Guard
+- Posture: Strong CPU/AVX-512 ML-KEM & ML-DSA optimization; deployed Boot Guard & PTT firmware roots remain classical
+- Summary: Intel accelerates NIST ML-KEM and ML-DSA performance on Xeon and client CPUs via AVX-512 and crypto libraries, while platform firmware roots (Boot Guard, PTT fTPM, TDX attestation) face long silicon replacement lifecycles.
+- Vendor Docs: https://www.intel.com/content/www/us/en/security/security-practices/post-quantum-cryptography.html
+
+- **Intel Xeon / AVX-512 & IPP Cryptography** (CPU Acceleration & Crypto Libraries · ML-KEM · ML-DSA · LMS / XMSS) — **Optimized / Prod Ready**
+  - Hardware SIMD/AVX-512 optimizations minimize CPU latency overhead for `ML-KEM` and `ML-DSA` in OpenSSL 3.5+, BoringSSL, and IPP Crypto.
+  - Enables high-throughput hybrid TLS termination without dedicated crypto cards.
+- **Intel PTT (Firmware TPM) & Boot Guard** (Platform Root of Trust / Firmware · UEFI Boot Verification · fTPM Attestation) — **Silicon Lifecycle Bound**
+  - Deployed Boot Guard fuses and PTT fTPM keys rely on classical `RSA-2048`/`RSA-3072` roots.
+  - CNSA 2.0 firmware signing (`LMS`/`XMSS`) requires newer platform silicon and OEM BIOS support.
+- **Intel TDX / SGX Confidential Computing** (Confidential Compute / Attestation · Quote Signing (ECDSA P-256)) — **Tracking**
+  - Hardware attestation quotes currently sign with classical `ECDSA P-256`; monitor Intel attestation service transition to PQC signatures.
+
+### NXP Semiconductors
+- Crypto Stack: EdgeLock Secure Elements · SmartMX3 · i.MX HAB
+- Posture: 2026–2030 PQC transition roadmap for EdgeLock/EUCC secure elements; deployed IoT & automotive chips lag
+- Summary: NXP powers smart cards, ePassports, automotive ECUs, and industrial IoT secure elements. Its 2026–2030 roadmap targets EUCC-certified PQC silicon while deployed hardware faces long field replacement timelines.
+- Vendor Docs: https://www.nxp.com/applications/technologies/security/post-quantum-cryptography:POST-QUANTUM-CRYPTOGRAPHY
+
+- **EdgeLock Secure Elements (SE05x) & SmartMX3** (Smart Card / IoT Secure Element · PIV · ePassport · Matter / IoT Attestation) — **2026–2030 Roadmap**
+  - Next-generation EUCC-certified controllers target side-channel-resistant `ML-KEM`, `ML-DSA`, and hash-based firmware verification.
+  - Deployed `SE050`/`SE051` chips in field IoT devices remain classical RSA/ECC.
+- **i.MX Automotive & Industrial Secure Boot (HAB / ELE)** (Embedded SoC Root of Trust · ROM Bootloader · OTA Firmware Signing) — **Long Hardware Lifecycle**
+  - Vehicles and industrial gateways stay deployed 10–15+ years with ROM-fused classical signature verification.
+  - Prioritize `LMS`/`XMSS` or `ML-DSA` bootloader support on all new 2026–2027 hardware designs.
+
+### Yubico
+- Crypto Stack: YubiKey Secure Element · PIV · FIDO2 / CTAP2
+- Posture: Public beta PQC-ready YubiKey supports ML-DSA & ML-KEM; deployed YubiKey 5 fleet requires hardware refresh
+- Summary: Yubico launched a public beta for its next-generation PQC-ready YubiKey with native ML-DSA and ML-KEM alongside Yubico Authenticator 7.5 PIV support, while existing YubiKey 5 hardware remains classical RSA/ECC.
+- Vendor Docs: https://www.yubico.com/blog/
+
+- **PQC-Ready YubiKey (Beta) & Authenticator 7.5** (Hardware Security Key · PIV · ML-DSA · ML-KEM) — **Public Beta**
+  - Next-generation crypto-agile secure element supports native `ML-DSA` signatures and `ML-KEM` key encapsulation.
+  - Yubico Authenticator `7.5` adds management workflows for PIV `ML-DSA` and `ML-KEM` keys.
+- **YubiKey 5 Series & YubiKey Bio / FIPS** (Deployed Smart Card / FIDO2 Token · PIV · OpenPGP · FIDO2 (ECDSA/RSA)) — **Hardware Refresh Needed**
+  - YubiKey firmware is non-upgradable by design; deployed YubiKey 5 tokens cannot be patched to `ML-DSA` or `ML-KEM`.
+  - FIDO2/WebAuthn remains phishing-resistant today (`ES256`/`EdDSA`), but quantum-resistant passkeys require new PQC-capable hardware.
+- **YubiHSM 2** (Compact Hardware Security Module · Key Storage · Classical RSA/ECDSA/Ed25519) — **Classical Only**
+  - Current YubiHSM 2 silicon supports classical asymmetric algorithms (`RSA`, `ECDSA`, `Ed25519`) and symmetric AES.
+  - Plan hardware refresh or migration to PQC-capable HSMs ahead of 2030/2035 CA/signing deadlines.
+
 ---
 
 ## 4. NIST FIPS & CNSA 2.0 Algorithm Matrix
