@@ -562,7 +562,9 @@ pre code {
 .code-file {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text);
@@ -577,6 +579,7 @@ pre code {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .code-btn {
@@ -588,6 +591,8 @@ pre code {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -1071,20 +1076,214 @@ pre code {
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 720px) {
+  /* 2-row sticky mobile header (GitHub-docs style) */
+  .topbar {
+    height: auto;
+  }
   .topbar-inner {
-    padding: 0 12px;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 0;
+    gap: 0;
   }
   .topbar-left {
-    gap: 12px;
+    display: contents;
   }
-  .hide-sm { display: none; }
+  .brand {
+    grid-column: 1;
+    grid-row: 1;
+    height: 46px;
+    padding-left: 14px;
+    font-size: 14.5px;
+  }
+  .topbar-right {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    height: 46px;
+    padding-right: 14px;
+  }
+  .main-tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 40px;
+    padding: 0 10px;
+    gap: 2px;
+    border-top: 1px solid var(--border-subtle);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .main-tabs::-webkit-scrollbar {
+    display: none;
+  }
   .tab-btn {
-    padding: 0 7px;
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* Overview Advisories Table -> Stacked Mobile Cards */
+  .ref-table-scroll {
+    overflow-x: visible;
+  }
+  .ref-table,
+  .ref-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .ref-table thead {
+    display: none;
+  }
+  .ref-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .ref-table tbody tr:last-child {
+    border-bottom: none;
+  }
+  .ref-table td:not([colspan]) {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+  .ref-table td[colspan] {
+    display: block;
+    width: 100%;
+    border: none;
+  }
+  .ref-table td.ref-issuer {
+    order: 1;
     font-size: 12.5px;
   }
-  .toolbar-search {
+  .ref-table td.ref-date {
+    order: 2;
+    font-size: 11.5px;
+  }
+  .ref-table td:last-child:not([colspan]) {
+    order: 3;
+    margin-left: auto;
+  }
+  .ref-table td:nth-child(3) {
+    order: 4;
+    flex: 0 0 100%;
+    min-width: 0;
+    margin-top: 2px;
+  }
+  .ref-table td.ref-milestone {
+    order: 5;
+    flex: 0 0 100%;
+    min-width: 0;
+    padding-top: 4px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 680px) {
+  .hide-sm { display: none; }
+
+  .overview-wrap,
+  .stage {
+    padding: 16px 14px 48px;
+  }
+
+  .target-title {
+    font-size: 18px;
+  }
+
+  .code-header {
+    align-items: flex-start;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .code-file {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .overview-summary-body {
+    padding: 14px;
+  }
+
+  .segmented {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     width: 100%;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+  }
+  .seg-btn {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-subtle);
+    padding: 6px 10px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .seg-btn:last-child {
+    border-right: 1px solid var(--border);
+  }
+  .seg-btn.active {
+    border-color: var(--text-3);
+  }
+
+  .controls-bar {
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+  .controls-right {
+    width: 100%;
+    gap: 10px;
+  }
+  .inline-field {
+    flex: 1;
+    min-width: 0;
+  }
+  .domain-field,
+  .toolbar-search,
+  .advisory-search {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+
+  input.field,
+  select.field {
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .product-bullets code,
+  .ref-summary code,
+  .note-box code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .code-body {
+    padding: 12px;
+    font-size: 12px;
+  }
+
+  .meta-row {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+
+  .toast {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    text-align: center;
   }
 }
