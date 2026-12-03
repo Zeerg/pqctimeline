@@ -1,0 +1,34 @@
+{
+  "id": "postgresql",
+  "name": "PostgreSQL",
+  "group": "os-linux",
+  "cryptoStack": "System OpenSSL (3.5+) · SCRAM-SHA-256 · pgcrypto",
+  "posture": "Native X25519MLKEM768 TLS 1.3 when linked against OpenSSL 3.5+ (Ubuntu 26.04 / Debian 13 / RHEL 10)",
+  "roadmapUrl": "https://www.postgresql.org/docs/current/ssl-tcp.html",
+  "updated": "2026-12-03",
+  "summary": "PostgreSQL delegates TLS directly to system OpenSSL—giving database connections automatic hybrid X25519MLKEM768 protection as soon as servers and libpq clients run on OpenSSL 3.5+.",
+  "products": [
+    {
+      "name": "PostgreSQL Server & libpq TLS (`ssl_min_protocol_version`)",
+      "type": "Relational Database",
+      "surface": "Client-to-DB & Replication TLS 1.3",
+      "status": "ready",
+      "statusLabel": "Native on OpenSSL 3.5+",
+      "details": [
+        "Set `ssl_min_protocol_version = 'TLSv1.3'` in `postgresql.conf` on OpenSSL `3.5+` hosts to negotiate `X25519MLKEM768` automatically.",
+        "Avoid hardcoding classical-only `ssl_ecdh_curve` values that disable OpenSSL 3.5 hybrid ML-KEM groups."
+      ]
+    },
+    {
+      "name": "PostgreSQL Auth (`scram-sha-256`) & At-Rest Encryption",
+      "type": "Auth & Storage",
+      "surface": "SCRAM-SHA-256 · OS Full Disk Encryption",
+      "status": "ready",
+      "statusLabel": "Symmetric / Hash Strong",
+      "details": [
+        "`scram-sha-256` password auth and OS-level `LUKS2` / cloud `AES-256` volume encryption resist Grover’s algorithm.",
+        "Harden streaming replication connections with `sslmode=verify-full` and TLS 1.3."
+      ]
+    }
+  ]
+}
