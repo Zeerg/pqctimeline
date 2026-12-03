@@ -1212,6 +1212,70 @@ smtpd_tls_mandatory_protocols = >=TLSv1.3
 
 **Verify:** `openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.example.com:25 -brief`
 
+#### Self-Hosted GitLab (gitlab.rb)
+- Minimum Version: GitLab 18.2.4+ · OpenSSL 3.5+ (or External Proxy)
+- Support: ML-KEM SSH + Bundled/External TLS
+- Summary: Configures hybrid post-quantum TLS 1.3 (`ssl_ecdh_curve`) for Omnibus GitLab web, Container Registry, and Pages alongside `gitlab-sshd` hybrid `mlkem768x25519-sha256` SSH key exchange.
+- Note: Check bundled NGINX OpenSSL first (`/opt/gitlab/embedded/sbin/gitlab-nginx -V 2>&1 | grep -i openssl`). If < 3.5, terminate PQ-TLS on an external OpenSSL 3.5+ NGINX/HAProxy/ALB and set `nginx['listen_https'] = false`. Apply changes with `sudo gitlab-ctl reconfigure`.
+
+**Hybrid Modern (Recommended):**
+```ruby
+# /etc/gitlab/gitlab.rb — Self-Hosted GitLab Omnibus (Hybrid Modern)
+# Apply with: sudo gitlab-ctl reconfigure
+
+external_url 'https://example.com'
+
+# 1. Bundled NGINX TLS 1.3 + Hybrid ML-KEM (requires OpenSSL 3.5+)
+nginx['ssl_protocols'] = "TLSv1.3"
+nginx['ssl_ecdh_curve'] = "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+nginx['ssl_prefer_server_ciphers'] = "off"
+nginx['hsts_max_age'] = 63072000
+nginx['hsts_include_subdomains'] = true
+
+# Container Registry & GitLab Pages NGINX blocks
+registry_nginx['ssl_protocols'] = "TLSv1.3"
+registry_nginx['ssl_ecdh_curve'] = "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+pages_nginx['ssl_protocols'] = "TLSv1.3"
+pages_nginx['ssl_ecdh_curve'] = "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+
+# 2. GitLab Shell SSH (gitlab-sshd — Go 1.24+ ML-KEM KEX in GitLab 18.2.4+)
+# Note: gitlab-sshd does NOT read /etc/ssh/sshd_config!
+gitlab_sshd['enable'] = true
+gitlab_sshd['kex_algorithms'] = %w(
+  mlkem768x25519-sha256
+  curve25519-sha256
+  ecdh-sha2-nistp384
+)
+gitlab_sshd['ciphers'] = %w(
+  aes256-gcm@openssh.com
+  chacha20-poly1305@openssh.com
+)
+```
+
+**CNSA 2.0 Strict:**
+```ruby
+# /etc/gitlab/gitlab.rb — Self-Hosted GitLab Omnibus (CNSA 2.0 Strict)
+# Apply with: sudo gitlab-ctl reconfigure
+external_url 'https://example.com'
+
+nginx['ssl_protocols'] = "TLSv1.3"
+nginx['ssl_ecdh_curve'] = "SecP384r1MLKEM1024:MLKEM1024"
+nginx['ssl_ciphers'] = "TLS_AES_256_GCM_SHA384"
+nginx['hsts_max_age'] = 63072000
+nginx['hsts_include_subdomains'] = true
+
+registry_nginx['ssl_protocols'] = "TLSv1.3"
+registry_nginx['ssl_ecdh_curve'] = "SecP384r1MLKEM1024:MLKEM1024"
+
+# Enforce Post-Quantum SSH KEX exclusively on gitlab-sshd
+gitlab_sshd['enable'] = true
+gitlab_sshd['kex_algorithms'] = %w(mlkem768x25519-sha256)
+gitlab_sshd['ciphers'] = %w(aes256-gcm@openssh.com)
+gitlab_sshd['macs'] = %w(hmac-sha2-512-etm@openssh.com)
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief && ssh -vv -T git@example.com 2>&1 | grep 'kex: algorithm:'`
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -1840,6 +1904,57 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 ```
 
 **Verify:** `openssl version && openssl list -kem-algorithms | grep -i ml-kem`
+
+#### Ruby / Rails & Puma
+- Minimum Version: Ruby 3.3 / 3.4+ · OpenSSL 3.5+
+- Support: System OpenSSL 3.5+
+- Summary: Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) in Ruby `OpenSSL::SSL::SSLContext`, `Net::HTTP` clients, and standalone Puma servers linked against OpenSSL 3.5+.
+- Note: Verify Ruby's linked OpenSSL via `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'`. For Rails apps behind NGINX/HAProxy/ALB, enable PQC on the reverse proxy AND rebuild Ruby against OpenSSL 3.5+ for outbound API calls.
+
+**Hybrid Modern (Recommended):**
+```ruby
+# pqc_tls.rb — Ruby 3.3/3.4+ with OpenSSL 3.5+ (Hybrid Modern)
+require 'net/http'
+require 'openssl'
+require 'uri'
+
+# 1. Outbound Net::HTTP / SSLContext enforcing TLS 1.3 + X25519MLKEM768
+uri = URI('https://example.com/')
+http = Net::HTTP.new(uri.host, uri.port)
+http.use_ssl = true
+http.min_version = OpenSSL::SSL::TLS1_3_VERSION
+http.verify_mode = OpenSSL::SSL::VERIFY_PEER
+
+# Programmatic SSLContext (works for TCPSocket / custom servers / Faraday)
+ctx = OpenSSL::SSL::SSLContext.new
+ctx.min_version = OpenSSL::SSL::TLS1_3_VERSION
+ctx.ecdh_curves = 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1'
+
+# 2. Standalone config/puma.rb (inherits OpenSSL 3.5+ default X25519MLKEM768):
+# ssl_bind '0.0.0.0', '443', {
+#   key: '/etc/ssl/private/example.com-privkey.pem',
+#   cert: '/etc/ssl/certs/example.com-fullchain.pem',
+#   verify_mode: 'none',
+#   no_tlsv1: true, no_tlsv1_1: true, no_tlsv1_2: true
+# }
+```
+
+**CNSA 2.0 Strict:**
+```ruby
+# pqc_tls.rb — Ruby with OpenSSL 3.5+ (CNSA 2.0 Level 5)
+require 'openssl'
+
+ctx = OpenSSL::SSL::SSLContext.new
+ctx.min_version = OpenSSL::SSL::TLS1_3_VERSION
+ctx.ciphersuites = 'TLS_AES_256_GCM_SHA384'
+ctx.ecdh_curves = 'SecP384r1MLKEM1024:MLKEM1024'
+ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER
+
+# Ensure container base image sets /etc/ssl/openssl.cnf Groups = SecP384r1MLKEM1024:MLKEM1024
+# so Net::HTTP, Sidekiq/Redis TLS, and pg (libpq) inherit CNSA 2.0 curves globally.
+```
+
+**Verify:** `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION' && openssl list -tls-groups | grep -i mlkem`
 
 ---
 
@@ -2605,6 +2720,26 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 - **cert-manager** (Kubernetes PKI Automation · ACME · Private CA · ML-DSA) — **Short-Lived Ready / ML-DSA Tracked**
   - Provides automated ACME and AWS Private CA (`aws-privateca-issuer`) renewal — essential for the CA/B Forum 47-day cert schedule and crypto-agility.
   - Native `ML-DSA` X.509 certificate issuance is tracked alongside Go’s `crypto/mldsa` standard library evolution.
+
+### GitLab (Self-Hosted & Cloud)
+- Crypto Stack: Omnibus OpenSSL 3 · Go 1.24+ (gitlab-sshd / Runner) · Ruby OpenSSL
+- Posture: gitlab-sshd 18.2.4+ ships ML-KEM SSH KEX; web TLS depends on OpenSSL 3.5+ or external PQ proxy
+- Summary: Self-hosted GitLab combines a Ruby/Rails application core, bundled NGINX (OpenSSL 3), and Go-based `gitlab-sshd` / GitLab Runner. GitLab `18.2.4+` added hybrid `mlkem768x25519-sha256` SSH KEX in `gitlab-sshd`, while HTTPS PQ-TLS requires either an OpenSSL `3.5+` bundled NGINX build or an external PQ-capable reverse proxy.
+- Vendor Docs: https://docs.gitlab.com/omnibus/settings/ssl/
+
+- **Self-Hosted GitLab (Omnibus & Helm)** (DevSecOps Platform · HTTPS TLS · Container Registry · Pages) — **OpenSSL 3.5+ / External Proxy**
+  - Set `nginx['ssl_protocols'] = "TLSv1.3"` and `nginx['ssl_ecdh_curve'] = "X25519MLKEM768:..."` (plus `registry_nginx` and `pages_nginx`) in `/etc/gitlab/gitlab.rb` once bundled NGINX links OpenSSL `3.5+`.
+  - Verify bundled version with `/opt/gitlab/embedded/sbin/gitlab-nginx -V 2>&1 | grep -i openssl`; if `< 3.5`, terminate PQ-TLS on an external OpenSSL `3.5+` NGINX, HAProxy, or AWS ALB PQ proxy.
+- **GitLab Shell (gitlab-sshd & Host OpenSSH)** (Git-over-SSH Transport · SSH Key Exchange) — **ML-KEM in 18.2.4+**
+  - Go-based `gitlab-sshd` supports hybrid `mlkem768x25519-sha256` starting in GitLab `18.2.4+`, resolving OpenSSH `10.1+` `WarnWeakCrypto` client warnings.
+  - Configure `gitlab_sshd['kex_algorithms'] = %w(mlkem768x25519-sha256 curve25519-sha256)` inside `/etc/gitlab/gitlab.rb` (`gitlab-sshd` ignores `/etc/ssh/sshd_config`).
+  - Instances relying on host OpenSSH instead of `gitlab-sshd` require OS OpenSSH `9.9+` (`10.0+` recommended).
+- **GitLab Runner & FIPS Builds** (CI/CD Execution · Runner HTTPS · Host FIPS Crypto) — **Go 1.24+ / Host FIPS**
+  - Standard GitLab Runner binaries compiled with Go `1.24+` negotiate `X25519MLKEM768` automatically against PQ-enabled GitLab HTTPS endpoints.
+  - FIPS-compliant Omnibus and GitLab Runner builds dynamically link to the host OS FIPS module (e.g., RHEL), tracking RHEL’s FIPS 140-3 PQC rollout.
+- **Commit & Artifact Signing (GPG / SSH / X.509)** (Supply Chain Integrity · Digital Signatures) — **Classical Signatures**
+  - Signed commits, tags, and releases currently rely on classical RSA, Ed25519, or ECDSA keys.
+  - Monitor OpenPGP PQC, OpenSSH PQ host/user keys, and Sigstore/Cosign `ML-DSA` support for long-lived release signing.
 
 ---
 
