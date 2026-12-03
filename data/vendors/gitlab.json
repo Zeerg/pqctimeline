@@ -1,0 +1,57 @@
+{
+  "id": "gitlab",
+  "name": "GitLab (Self-Hosted & Cloud)",
+  "group": "os-linux",
+  "cryptoStack": "Omnibus OpenSSL 3 · Go 1.24+ (gitlab-sshd / Runner) · Ruby OpenSSL",
+  "posture": "gitlab-sshd 18.2.4+ ships ML-KEM SSH KEX; web TLS depends on OpenSSL 3.5+ or external PQ proxy",
+  "roadmapUrl": "https://docs.gitlab.com/omnibus/settings/ssl/",
+  "updated": "2026-12-03",
+  "summary": "Self-hosted GitLab combines a Ruby/Rails application core, bundled NGINX (OpenSSL 3), and Go-based `gitlab-sshd` / GitLab Runner. GitLab `18.2.4+` added hybrid `mlkem768x25519-sha256` SSH KEX in `gitlab-sshd`, while HTTPS PQ-TLS requires either an OpenSSL `3.5+` bundled NGINX build or an external PQ-capable reverse proxy.",
+  "products": [
+    {
+      "name": "Self-Hosted GitLab (Omnibus & Helm)",
+      "type": "DevSecOps Platform",
+      "surface": "HTTPS TLS · Container Registry · Pages",
+      "status": "in-progress",
+      "statusLabel": "OpenSSL 3.5+ / External Proxy",
+      "details": [
+        "Set `nginx['ssl_protocols'] = \"TLSv1.3\"` and `nginx['ssl_ecdh_curve'] = \"X25519MLKEM768:...\"` (plus `registry_nginx` and `pages_nginx`) in `/etc/gitlab/gitlab.rb` once bundled NGINX links OpenSSL `3.5+`.",
+        "Verify bundled version with `/opt/gitlab/embedded/sbin/gitlab-nginx -V 2>&1 | grep -i openssl`; if `< 3.5`, terminate PQ-TLS on an external OpenSSL `3.5+` NGINX, HAProxy, or AWS ALB PQ proxy."
+      ]
+    },
+    {
+      "name": "GitLab Shell (gitlab-sshd & Host OpenSSH)",
+      "type": "Git-over-SSH Transport",
+      "surface": "SSH Key Exchange",
+      "status": "ready",
+      "statusLabel": "ML-KEM in 18.2.4+",
+      "details": [
+        "Go-based `gitlab-sshd` supports hybrid `mlkem768x25519-sha256` starting in GitLab `18.2.4+`, resolving OpenSSH `10.1+` `WarnWeakCrypto` client warnings.",
+        "Configure `gitlab_sshd['kex_algorithms'] = %w(mlkem768x25519-sha256 curve25519-sha256)` inside `/etc/gitlab/gitlab.rb` (`gitlab-sshd` ignores `/etc/ssh/sshd_config`).",
+        "Instances relying on host OpenSSH instead of `gitlab-sshd` require OS OpenSSH `9.9+` (`10.0+` recommended)."
+      ]
+    },
+    {
+      "name": "GitLab Runner & FIPS Builds",
+      "type": "CI/CD Execution",
+      "surface": "Runner HTTPS · Host FIPS Crypto",
+      "status": "in-progress",
+      "statusLabel": "Go 1.24+ / Host FIPS",
+      "details": [
+        "Standard GitLab Runner binaries compiled with Go `1.24+` negotiate `X25519MLKEM768` automatically against PQ-enabled GitLab HTTPS endpoints.",
+        "FIPS-compliant Omnibus and GitLab Runner builds dynamically link to the host OS FIPS module (e.g., RHEL), tracking RHEL’s FIPS 140-3 PQC rollout."
+      ]
+    },
+    {
+      "name": "Commit & Artifact Signing (GPG / SSH / X.509)",
+      "type": "Supply Chain Integrity",
+      "surface": "Digital Signatures",
+      "status": "impacted",
+      "statusLabel": "Classical Signatures",
+      "details": [
+        "Signed commits, tags, and releases currently rely on classical RSA, Ed25519, or ECDSA keys.",
+        "Monitor OpenPGP PQC, OpenSSH PQ host/user keys, and Sigstore/Cosign `ML-DSA` support for long-lived release signing."
+      ]
+    }
+  ]
+}
