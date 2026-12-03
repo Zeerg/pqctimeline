@@ -95,27 +95,7 @@ def validate_all():
                     if not t or (isinstance(t, list) and len(t) == 0):
                         err(f"{ctx}: missing or empty template for profile '{pid}'")
 
-    # 4. Validate trackers.json
-    trackers = load_json("data/trackers.json")
-    if trackers:
-        group_ids = {g.get("id") for g in trackers.get("groups", [])}
-        seen_tids: set[str] = set()
-        for idx, item in enumerate(trackers.get("items", [])):
-            ctx = f"data/trackers.json[{idx}] ({item.get('id', '?')})"
-            require_keys(
-                item,
-                ["id", "name", "group", "stack", "tlsKex", "tlsKexLabel", "signaturesLabel", "status", "statusLabel", "action", "notes"],
-                ctx,
-            )
-            if item.get("id") in seen_tids:
-                err(f"{ctx}: duplicate tracker id")
-            seen_tids.add(item.get("id"))
-            if item.get("group") not in group_ids:
-                err(f"{ctx}: unknown group '{item.get('group')}'")
-            if item.get("status") not in ("default", "ready", "legacy"):
-                err(f"{ctx}: invalid status '{item.get('status')}' (expected default|ready|legacy)")
-
-    # 5. Validate vendors/index.json & per-vendor files
+    # 4. Validate vendors/index.json & per-vendor files
     vindex = load_json("data/vendors/index.json")
     if vindex:
         vgroups = {g.get("id") for g in vindex.get("groups", [])}

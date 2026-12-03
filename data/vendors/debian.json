@@ -1,0 +1,28 @@
+{
+  "id": "debian",
+  "name": "Debian",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.5 LTS · OpenSSH 10.x (Trixie)",
+  "posture": "Debian 13 (Trixie) ships OpenSSL 3.5 LTS with default-on hybrid ML-KEM",
+  "roadmapUrl": "https://www.debian.org/releases/trixie/",
+  "updated": "2026-12-03",
+  "summary": "Debian 13 (Trixie) ships OpenSSL 3.5 LTS and OpenSSH 10 directly in stable repositories, giving servers and `debian:trixie` Docker images native zero-config hybrid PQC.",
+  "products": [
+    {
+      "name": "Debian 13 (Trixie)",
+      "type": "Linux OS / Container Base",
+      "surface": "OpenSSL 3.5 TLS · OpenSSH 10 · ML-DSA",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": "Native X25519MLKEM768 TLS 1.3 and mlkem768x25519-sha256 SSH out of the box. Upgrade base Docker images from `debian:bookworm` to `debian:trixie`."
+    },
+    {
+      "name": "Debian 12 (Bookworm) & older",
+      "type": "Linux OS (Legacy OpenSSL 3.0)",
+      "surface": "System OpenSSL · Legacy Packages",
+      "status": "impacted",
+      "statusLabel": "Upgrade Needed",
+      "details": "OpenSSL 3.0 lacks built-in FIPS 203/204/205. Static Go 1.24+ or Rust (rustls) binaries still negotiate PQC, but OpenSSL-linked daemons (NGINX, Apache, Postfix, Python) require Trixie."
+    }
+  ]
+}
