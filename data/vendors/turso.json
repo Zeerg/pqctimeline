@@ -1,0 +1,44 @@
+{
+  "id": "turso",
+  "name": "Turso (libSQL)",
+  "group": "cloud-tech",
+  "cryptoStack": "Rust (sqld / rustls) · AEGIS-256 / AES-GCM",
+  "posture": "HTTPS/WSS API on Rust TLS stack + quantum-safe AEGIS-256/AES-GCM page encryption; JWT auth remains EdDSA",
+  "roadmapUrl": "https://docs.turso.tech/features/encryption",
+  "updated": "2026-12-03",
+  "summary": "Turso’s edge SQLite / `libSQL` architecture uses Rust networking (`rustls`) for HTTP/WebSocket database APIs and ships native per-page `AEGIS-256` / `AES-GCM` encryption at rest, while database auth tokens use classical `EdDSA` JWTs.",
+  "products": [
+    {
+      "name": "Turso / libSQL HTTP & WebSocket APIs",
+      "type": "Edge SQL Data API",
+      "surface": "TLS 1.3 Key Exchange",
+      "status": "in-progress",
+      "statusLabel": "Verify Edge PQ-TLS",
+      "details": [
+        "`libsql://` and HTTPS endpoints run over TLS 1.3 using Rust / edge proxy stacks (`rustls` / `aws-lc-rs`).",
+        "Probe your regional database hostname with `openssl s_client -tls1_3 -groups X25519MLKEM768` to verify hybrid PQC negotiation."
+      ]
+    },
+    {
+      "name": "Turso Native Page-Level Encryption",
+      "type": "At-Rest Database Encryption",
+      "surface": "AEGIS-256 / AES-256-GCM",
+      "status": "ready",
+      "statusLabel": "256-Bit AEAD Ready",
+      "details": [
+        "Encrypts every 4 KiB SQLite page and WAL frame independently using 256-bit AEAD (`AEGIS-256` or `AES-GCM`).",
+        "Provides Grover-resistant confidentiality and tamper detection for stored database files and embedded replicas."
+      ]
+    },
+    {
+      "name": "Turso Auth Tokens (JWT)",
+      "type": "API Authorization",
+      "surface": "EdDSA Signatures",
+      "status": "impacted",
+      "statusLabel": "Classical EdDSA",
+      "details": [
+        "Database access JWTs rely on classical `EdDSA` signatures; rotate tokens regularly and keep expiration short."
+      ]
+    }
+  ]
+}

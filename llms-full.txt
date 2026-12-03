@@ -1550,6 +1550,41 @@ password_encryption = 'scram-sha-256'
 
 **Verify:** `openssl s_client -starttls postgres -connect example.com:5432 -tls1_3 -groups X25519MLKEM768 -brief`
 
+#### Hosted DBs & Data APIs (Supabase, PlanetScale, Neon, CockroachDB)
+- Minimum Version: OpenSSL 3.5+ Client
+- Support: Audit HTTPS + Wire TLS
+- Summary: Audits BOTH surfaces of modern hosted databases — the HTTPS Data API (`443`) and direct SQL/Redis wire endpoints (`5432`, `6543`, `3306`, `26257`, `6379`) — to catch silent classical fallback.
+- Note: CRITICAL GOTCHA: Many hosted databases (like Supabase) negotiate `X25519MLKEM768` on their HTTPS REST/Auth API via Cloudflare, while direct wire-protocol ports (`5432`/`6543`) run a separate TLS stack. Always probe BOTH.
+
+**Hybrid Modern (Recommended):**
+```bash
+# audit-hosted-db-pqc.sh — Verify Hosted DB HTTPS APIs & Wire Protocols (OpenSSL 3.5+)
+# Replace hostnames with your actual regional project endpoints
+
+# 1. HTTPS Data APIs (Supabase PostgREST, PlanetScale HTTP, Neon WSS, Upstash REST, Turso, Snowflake)
+openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null
+
+# 2. Direct Postgres / Supavisor / CockroachDB Wire Protocol (STARTTLS postgres)
+openssl s_client -starttls postgres -connect db.example.com:5432 -servername db.example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null
+openssl s_client -starttls postgres -connect pooler.example.com:6543 -servername pooler.example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null
+
+# 3. Direct MySQL / PlanetScale Vitess (3306) & Managed Redis TLS (6379)
+openssl s_client -starttls mysql -connect aws.connect.psdb.cloud:3306 -tls1_3 -groups X25519MLKEM768 -brief </dev/null
+openssl s_client -connect redis.example.com:6379 -servername redis.example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# audit-hosted-db-pqc.sh — Probe CNSA 2.0 Level 5 (SecP384r1MLKEM1024) on Hosted DBs
+# CockroachDB Cloud supports SecP384r1MLKEM1024 natively; test each endpoint explicitly:
+openssl s_client -starttls postgres -connect example.com:26257 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null
+openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null
+
+# Pair with AWS/Azure/GCP PrivateLink + Customer-Managed Keys (AES-256 CMEK / Tri-Secret Secure).
+```
+
+**Verify:** `openssl version && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
 ### Category: Languages & SDKs
 
 #### Go (crypto/tls & mlkem)
@@ -2740,6 +2775,105 @@ ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER
 - **Commit & Artifact Signing (GPG / SSH / X.509)** (Supply Chain Integrity · Digital Signatures) — **Classical Signatures**
   - Signed commits, tags, and releases currently rely on classical RSA, Ed25519, or ECDSA keys.
   - Monitor OpenPGP PQC, OpenSSH PQ host/user keys, and Sigstore/Cosign `ML-DSA` support for long-lived release signing.
+
+### CockroachDB (Cockroach Labs)
+- Crypto Stack: Go crypto/tls · X25519MLKEM768 · SecP384r1MLKEM1024
+- Posture: Default-on hybrid ML-KEM TLS 1.3 across CockroachDB Cloud (including CNSA 2.0 Level 5 curve support)
+- Summary: CockroachDB Cloud enables hybrid post-quantum TLS 1.3 key exchange by default across client and inter-node connections, supporting `X25519MLKEM768`, `SecP256r1MLKEM768`, and CNSA 2.0 Level 5 `SecP384r1MLKEM1024`.
+- Vendor Docs: https://www.cockroachlabs.com/docs/cockroachcloud/security-overview
+
+- **CockroachDB Cloud (SQL & Inter-Node TLS)** (Distributed Cloud SQL · TLS 1.3 Hybrid ML-KEM) — **Default On**
+  - Negotiates `X25519MLKEM768` (preferred), `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` by default over TLS 1.3.
+  - Protects both client SQL traffic and internal node-to-node replication against Harvest-Now-Decrypt-Later.
+- **CockroachDB CMEK & Cluster Certificates** (At-Rest Encryption & PKI · AES-256 CMEK · X.509 mTLS) — **AES-256 / Classical Certs**
+  - Customer-Managed Encryption Keys (CMEK) via AWS KMS / GCP KMS / Azure Key Vault use `AES-256` at rest (quantum-resistant).
+  - Node and client X.509 authentication certificates remain classical RSA/ECDSA pending `ML-DSA` Go/X.509 ecosystem adoption.
+
+### Neon (Serverless Postgres)
+- Crypto Stack: Rust Proxy (rustls) · PostgreSQL · AWS / Azure KMS
+- Posture: Mandatory TLS on HTTPS/WSS serverless driver & Postgres proxy; PQC tracks rustls / OpenSSL 3.5+ rollout
+- Summary: Neon routes serverless Postgres traffic through a Rust-based proxy supporting both `@neondatabase/serverless` (HTTPS/WebSockets) and standard Postgres wire connections (`sslmode=require`), positioning it well for `rustls` / `aws-lc-rs` `X25519MLKEM768` adoption.
+- Vendor Docs: https://neon.com/docs/security/security-overview
+
+- **Neon Serverless Driver (HTTPS / WebSockets)** (Hosted SQL over HTTPS/WSS · TLS 1.3 Key Exchange) — **Verify TLS Group**
+  - `@neondatabase/serverless` tunnels Postgres queries over HTTPS/WSS through Neon’s Rust proxy (`rustls`).
+  - Verify negotiated TLS 1.3 key exchange group directly against your regional Neon endpoint (`openssl s_client -connect <host>:443 -tls1_3 -groups X25519MLKEM768 -brief`).
+- **Neon Direct Postgres & Pooled Wire Endpoints** (Managed Postgres Wire Protocol · Port 5432 TLS · At-Rest AES-256) — **Tracking Rustls PQ**
+  - Enforces mandatory TLS (`sslmode=require` / `verify-full`) with `SCRAM-SHA-256` authentication and `AES-256` storage encryption at rest.
+  - Audit both the Neon proxy TLS stack and client `libpq` / Node `pg` OpenSSL version (`3.5+` required on clients for `X25519MLKEM768`).
+
+### PlanetScale
+- Crypto Stack: Go / Vitess Edge · TLS 1.3 Hybrid ML-KEM
+- Posture: All public PlanetScale endpoints support hybrid post-quantum TLS 1.3 key exchange
+- Summary: PlanetScale leads hosted relational databases on transport PQC: all public PlanetScale endpoints negotiate hybrid post-quantum key exchange (`X25519MLKEM768`) over TLS 1.3 across both the `@planetscale/database` HTTPS serverless driver and direct Vitess/MySQL/Postgres connections.
+- Vendor Docs: https://planetscale.com/docs/concepts/security
+
+- **PlanetScale Serverless HTTP Driver & Data API** (HTTPS Database API · TLS 1.3 Key Exchange) — **PQ TLS Default On**
+  - All public PlanetScale HTTPS endpoints support hybrid post-quantum key exchange (`X25519MLKEM768`) over TLS 1.3 by default.
+  - Ideal for serverless/edge runtimes (Cloudflare Workers, Vercel, Node `22.20+`, Go `1.24+`) to prevent HNDL without managing raw TCP pools.
+- **PlanetScale Vitess / MySQL & Postgres Wire Endpoints** (Managed SQL Wire Protocol · TLS 1.3 · PrivateLink) — **PQ TLS Supported**
+  - Public database wire endpoints negotiate hybrid PQ key exchange when clients connect with TLS 1.3 and OpenSSL `3.5+` / Go `1.24+` drivers.
+  - Supports AWS PrivateLink and GCP Private Service Connect plus `AES-256` cloud encryption at rest.
+
+### Snowflake
+- Crypto Stack: Envoy TLS 1.3 · Cloud KMS Tri-Secret Secure (AES-256)
+- Posture: HTTPS-only SQL/REST API on Envoy TLS 1.3 + AES-256 Tri-Secret Secure; key-pair auth remains RSA
+- Summary: Snowflake exposes all SQL, REST, Snowpark, and client driver traffic over HTTPS via Envoy TLS 1.3 proxies and protects data at rest with Tri-Secret Secure (`AES-256` + customer KMS), while programmatic key-pair authentication remains classical RSA.
+- Vendor Docs: https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end
+
+- **Snowflake SQL API, REST API & Client Drivers** (Cloud Data Warehouse API · HTTPS TLS 1.3 (Envoy)) — **Audit Edge PQ-TLS**
+  - All client drivers (JDBC, ODBC, Python, Go, SQL REST API) communicate exclusively over HTTPS via Snowflake’s Envoy TLS 1.3 proxies.
+  - Verify whether your regional Snowflake account endpoint negotiates `X25519MLKEM768` (`openssl s_client -connect <acct>.snowflakecomputing.com:443 -tls1_3 -groups X25519MLKEM768 -brief`) and pair with AWS/Azure/GCP PrivateLink.
+- **Tri-Secret Secure (At-Rest Encryption)** (Enterprise Key Hierarchy · AES-256 + Cloud CMK) — **AES-256 Quantum-Safe**
+  - Combines Snowflake-managed keys with a customer-managed key (CMK) in AWS KMS, Azure Key Vault, or Google Cloud KMS using `AES-256`.
+  - Protects stored tables, stages, and backups against Grover’s algorithm with full cryptographic revocation control.
+- **Key-Pair Auth & OAuth / Federated SSO** (Service & User Authentication · RSA Key-Pairs · OAuth JWT) — **Classical RSA Auth**
+  - Programmatic service-account key-pair authentication relies on classical `RSA-2048`/`RSA-4096` keys (vulnerable to Shor’s algorithm for signature forgery).
+  - Enforce short-lived OAuth tokens and monitor Snowflake for `ML-DSA` key-pair authentication support.
+
+### Supabase
+- Crypto Stack: Cloudflare Edge · Supavisor (Elixir/OTP) · PostgreSQL OpenSSL
+- Posture: REST/Auth/Edge APIs inherit Cloudflare X25519MLKEM768; direct Postgres & Supavisor wire TLS and Auth JWTs need separate tracking
+- Summary: Supabase exposes multiple distinct cryptographic surfaces: public HTTP APIs (PostgREST, Auth, Storage, Edge Functions) benefit from Cloudflare’s `X25519MLKEM768` edge termination, whereas direct Postgres (`5432`), Supavisor connection pooling (`6543`), and Auth JWT signing keys (`ES256`/`RS256`) operate on separate stacks.
+- Vendor Docs: https://supabase.com/docs/guides/security
+
+- **Supabase REST (PostgREST), Storage & Edge Functions APIs** (Hosted Data & Edge APIs · HTTPS TLS 1.3 Key Exchange) — **Cloudflare PQ Edge**
+  - Public `*.supabase.co` HTTPS endpoints (PostgREST, Realtime WSS, Storage, Deno Edge Functions) sit behind Cloudflare, negotiating hybrid `X25519MLKEM768` with modern clients.
+  - Ensure client SDKs (Node `22.20+`, modern browsers, Deno, Cloudflare Workers) advertise TLS 1.3 `X25519MLKEM768`.
+- **Supavisor Connection Pooler & Direct Postgres** (Postgres Wire Protocol · Port 6543 / 5432 TLS) — **Audit Wire TLS**
+  - Supavisor (Elixir/Erlang OTP TLS) and direct Postgres `5432` endpoints are separate from the HTTPS API edge — test directly with `openssl s_client -starttls postgres`.
+  - Enforce `sslmode=verify-full` and prefer the HTTPS Data API or PrivateLink/VPC peering where wire-protocol PQC is not yet negotiated.
+- **Supabase Auth (JWTs) & Vault / pgsodium** (Auth Tokens & At-Rest Encryption · JWT Signing · AES-256 Storage) — **Classical Asymmetric JWT**
+  - Supabase Auth supports `HS256` (symmetric HMAC-SHA256) as well as asymmetric `RS256`/`ES256` JWT signing keys; asymmetric JWTs remain quantum-vulnerable until JOSE `ML-DSA` standards land.
+  - Underlying AWS EBS volume encryption and Supabase Vault (`pgsodium` AEAD) use 256-bit symmetric cryptography (Grover-resistant at rest).
+
+### Turso (libSQL)
+- Crypto Stack: Rust (sqld / rustls) · AEGIS-256 / AES-GCM
+- Posture: HTTPS/WSS API on Rust TLS stack + quantum-safe AEGIS-256/AES-GCM page encryption; JWT auth remains EdDSA
+- Summary: Turso’s edge SQLite / `libSQL` architecture uses Rust networking (`rustls`) for HTTP/WebSocket database APIs and ships native per-page `AEGIS-256` / `AES-GCM` encryption at rest, while database auth tokens use classical `EdDSA` JWTs.
+- Vendor Docs: https://docs.turso.tech/features/encryption
+
+- **Turso / libSQL HTTP & WebSocket APIs** (Edge SQL Data API · TLS 1.3 Key Exchange) — **Verify Edge PQ-TLS**
+  - `libsql://` and HTTPS endpoints run over TLS 1.3 using Rust / edge proxy stacks (`rustls` / `aws-lc-rs`).
+  - Probe your regional database hostname with `openssl s_client -tls1_3 -groups X25519MLKEM768` to verify hybrid PQC negotiation.
+- **Turso Native Page-Level Encryption** (At-Rest Database Encryption · AEGIS-256 / AES-256-GCM) — **256-Bit AEAD Ready**
+  - Encrypts every 4 KiB SQLite page and WAL frame independently using 256-bit AEAD (`AEGIS-256` or `AES-GCM`).
+  - Provides Grover-resistant confidentiality and tamper detection for stored database files and embedded replicas.
+- **Turso Auth Tokens (JWT)** (API Authorization · EdDSA Signatures) — **Classical EdDSA**
+  - Database access JWTs rely on classical `EdDSA` signatures; rotate tokens regularly and keep expiration short.
+
+### Upstash (Redis, Vector & QStash)
+- Crypto Stack: Managed TLS · HTTPS REST API · Redis TLS
+- Posture: Mandatory TLS across REST & Redis wire endpoints + AES-256 at rest; verify PQ-TLS group per endpoint
+- Summary: Upstash enforces mandatory TLS across its serverless HTTP REST APIs (`https://*.upstash.io`), QStash webhooks, and native Redis TLS (`6379`) connections with encryption at rest, requiring operators to verify hybrid `X25519MLKEM768` negotiation on both HTTP and Redis wire ports.
+- Vendor Docs: https://upstash.com/docs/redis/features/security
+
+- **Upstash HTTP REST API & QStash** (Serverless Data & Messaging API · HTTPS TLS Key Exchange) — **Verify TLS Group**
+  - Enforces HTTPS across all REST (`@upstash/redis`, `@upstash/vector`) and QStash endpoints; verify `X25519MLKEM768` negotiation against your regional hostname.
+  - QStash webhook signing uses HMAC/JWT signatures — keep signing keys rotated and enforce TLS 1.3 on webhook receivers.
+- **Upstash Native Redis TLS (Port 6379)** (Managed Redis Wire Protocol · TLS · At-Rest Encryption) — **Audit Wire TLS**
+  - Native Redis connections enforce TLS in transit and cloud-backed encryption at rest (`AES-256`).
+  - Verify both server and Redis client (`ioredis` / `redis-py` on OpenSSL `3.5+` or `go-redis` on Go `1.24+`) negotiate TLS 1.3 hybrid ML-KEM.
 
 ---
 

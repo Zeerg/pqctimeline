@@ -372,5 +372,55 @@
         "password_encryption = 'scram-sha-256'"
       ]
     }
+  },
+  {
+    "id": "hosted-db-api-audit",
+    "name": "Hosted DBs & Data APIs (Supabase, PlanetScale, Neon, CockroachDB)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "audit-hosted-db-pqc.sh",
+    "minVersion": "OpenSSL 3.5+ Client",
+    "support": "Audit HTTPS + Wire TLS",
+    "supportTone": "emerald",
+    "tags": ["supabase", "planetscale", "neon", "cockroachdb", "snowflake", "upstash", "turso", "database", "api"],
+    "summary": "Audits BOTH surfaces of modern hosted databases — the HTTPS Data API (`443`) and direct SQL/Redis wire endpoints (`5432`, `6543`, `3306`, `26257`, `6379`) — to catch silent classical fallback.",
+    "note": "CRITICAL GOTCHA: Many hosted databases (like Supabase) negotiate `X25519MLKEM768` on their HTTPS REST/Auth API via Cloudflare, while direct wire-protocol ports (`5432`/`6543`) run a separate TLS stack. Always probe BOTH.",
+    "verify": {
+      "hybrid": "openssl version && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl version"
+    },
+    "templates": {
+      "hybrid": [
+        "# audit-hosted-db-pqc.sh — Verify Hosted DB HTTPS APIs & Wire Protocols (OpenSSL 3.5+)",
+        "# Replace hostnames with your actual regional project endpoints",
+        "",
+        "# 1. HTTPS Data APIs (Supabase PostgREST, PlanetScale HTTP, Neon WSS, Upstash REST, Turso, Snowflake)",
+        "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+        "",
+        "# 2. Direct Postgres / Supavisor / CockroachDB Wire Protocol (STARTTLS postgres)",
+        "openssl s_client -starttls postgres -connect db.{{domain}}:5432 -servername db.{{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+        "openssl s_client -starttls postgres -connect pooler.{{domain}}:6543 -servername pooler.{{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+        "",
+        "# 3. Direct MySQL / PlanetScale Vitess (3306) & Managed Redis TLS (6379)",
+        "openssl s_client -starttls mysql -connect aws.connect.psdb.cloud:3306 -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+        "openssl s_client -connect redis.{{domain}}:6379 -servername redis.{{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null"
+      ],
+      "cnsa2": [
+        "# audit-hosted-db-pqc.sh — Probe CNSA 2.0 Level 5 (SecP384r1MLKEM1024) on Hosted DBs",
+        "# CockroachDB Cloud supports SecP384r1MLKEM1024 natively; test each endpoint explicitly:",
+        "openssl s_client -starttls postgres -connect {{domain}}:26257 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
+        "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
+        "",
+        "# Pair with AWS/Azure/GCP PrivateLink + Customer-Managed Keys (AES-256 CMEK / Tri-Secret Secure)."
+      ],
+      "compat": [
+        "# audit-hosted-db-pqc.sh — Check Effective TLS Group Without Forcing PQ (Detects Fallback)",
+        "for port in 443 6379; do",
+        "  echo \"=== {{domain}}:$port ===\"",
+        "  openssl s_client -connect {{domain}}:$port -servername {{domain}} -tls1_3 -brief </dev/null 2>&1 | grep -iE 'Protocol|Ciphersuite|Temp Key|Peer signature'",
+        "done"
+      ]
+    }
   }
 ]
