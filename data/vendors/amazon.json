@@ -6,7 +6,7 @@
   "posture": "Strong on AWS cloud edge; consumer IoT/camera lines largely unannounced",
   "roadmapUrl": "https://aws.amazon.com/security/post-quantum-cryptography/",
   "updated": "2026-12-03",
-  "summary": "AWS cloud services lead on hybrid ML-KEM (CloudFront, KMS, ALB/NLB), while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV) represents significant long-lived embedded firmware & TLS exposure.",
+  "summary": "AWS cloud services lead on hybrid ML-KEM (CloudFront, KMS, ALB/NLB), while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV) represents long-lived embedded firmware & TLS exposure.",
   "products": [
     {
       "name": "AWS CloudFront",
@@ -14,7 +14,10 @@
       "surface": "TLS Key Exchange",
       "status": "ready",
       "statusLabel": "Default On",
-      "details": "Hybrid ML-KEM enabled across viewer policies; TLS1.3_2025 enforces strict TLS 1.3."
+      "details": [
+        "Hybrid ML-KEM enabled by default across all viewer security policies.",
+        "Use `TLS1.3_2025` to enforce strict TLS 1.3-only connections."
+      ]
     },
     {
       "name": "AWS ALB & NLB",
@@ -22,7 +25,10 @@
       "surface": "TLS Key Exchange",
       "status": "ready",
       "statusLabel": "Opt-In Policy",
-      "details": "Pin ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 (or FIPS variant) explicitly in Terraform/CDK; IaC defaults still use legacy 2016 policies."
+      "details": [
+        "Pin `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` (or the `FIPS-PQ` variant) explicitly.",
+        "Terraform, CDK, and CloudFormation still default to legacy `2016-08` policies unless overridden."
+      ]
     },
     {
       "name": "AWS KMS, ACM & Secrets Manager",
@@ -30,7 +36,10 @@
       "surface": "TLS + Signatures",
       "status": "ready",
       "statusLabel": "Prod Ready",
-      "details": "Hybrid ML-KEM on service endpoints plus native KMS ML-DSA-44/65/87 signing keys."
+      "details": [
+        "Service endpoints negotiate hybrid ML-KEM TLS.",
+        "AWS KMS supports native `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` signing keys."
+      ]
     },
     {
       "name": "Blink Cameras & Sync Module",
@@ -38,7 +47,10 @@
       "surface": "Firmware · Cloud TLS",
       "status": "impacted",
       "statusLabel": "Impacted / Unknown",
-      "details": "Battery-constrained embedded cameras relying on classical TLS and firmware signing; no public ML-KEM or LMS/XMSS hardware roadmap."
+      "details": [
+        "Battery-constrained embedded cameras rely on classical TLS and firmware signing.",
+        "No public `ML-KEM` or `LMS/XMSS` hardware roadmap published."
+      ]
     },
     {
       "name": "Ring Cameras & Doorbells",
@@ -46,7 +58,10 @@
       "surface": "Firmware · Video E2EE",
       "status": "impacted",
       "statusLabel": "Impacted / Unknown",
-      "details": "Long-lived residential hardware using classical E2EE and cloud upload channels; monitor firmware root-of-trust updates."
+      "details": [
+        "Long-lived residential hardware uses classical E2EE and cloud upload channels.",
+        "Monitor firmware root-of-trust updates across older camera generations."
+      ]
     },
     {
       "name": "Amazon Echo / Alexa & Fire TV",
@@ -54,7 +69,10 @@
       "surface": "TLS · DRM · Firmware",
       "status": "in-progress",
       "statusLabel": "Tracking",
-      "details": "Cloud endpoints benefit from AWS PQ edge rollout, but on-device OS stacks and bootloader signing vary widely by hardware generation."
+      "details": [
+        "Cloud endpoints benefit from AWS PQ edge rollout.",
+        "On-device OS stacks and bootloader signing vary widely by hardware generation."
+      ]
     },
     {
       "name": "Amazon Eero Routers",
@@ -62,7 +80,10 @@
       "surface": "Firmware · Management TLS",
       "status": "impacted",
       "statusLabel": "Impacted / Unknown",
-      "details": "Home mesh routers with multi-year hardware lifecycles; classical management plane & WireGuard/VPN tunnels."
+      "details": [
+        "Home mesh routers carry multi-year hardware lifecycles.",
+        "Management plane and WireGuard/VPN tunnels remain classical."
+      ]
     }
   ]
 }

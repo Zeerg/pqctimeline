@@ -3,7 +3,7 @@
   "name": "Apple",
   "group": "cloud-tech",
   "cryptoStack": "corecrypto · CryptoKit · Network.framework",
-  "posture": "Default PQ TLS on macOS 26 / iOS 26 and PQ3 in iMessage; embedded accessories lag",
+  "posture": "Default PQ TLS on macOS 26 / iOS 26 and PQ3 in iMessage; older OSes & accessories lag",
   "roadmapUrl": "https://security.apple.com/blog/imessage-pq3/",
   "updated": "2026-12-03",
   "summary": "Apple led consumer messaging with iMessage PQ3 and enabled X25519MLKEM768 by default in macOS 26 / iOS 26, while older OSes and constrained accessories (AirTags, HomePod, Apple TV) remain classical.",
@@ -14,7 +14,10 @@
       "surface": "TLS · CryptoKit · Secure Enclave",
       "status": "ready",
       "statusLabel": "Default On",
-      "details": "URLSession and Network.framework negotiate X25519MLKEM768 by default; CryptoKit exposes ML-KEM-768/1024, ML-DSA-65/87, Secure Enclave support, and X-Wing HPKE."
+      "details": [
+        "`URLSession` and `Network.framework` negotiate `X25519MLKEM768` by default.",
+        "Swift `CryptoKit` exposes `ML-KEM-768/1024`, `ML-DSA-65/87`, Secure Enclave support, and `X-Wing` HPKE."
+      ]
     },
     {
       "name": "macOS 15 (Sequoia) & older",
@@ -22,7 +25,10 @@
       "surface": "Security.framework · Safari Legacy TLS",
       "status": "impacted",
       "statusLabel": "Upgrade OS",
-      "details": "Lacks native system-wide CryptoKit ML-KEM/ML-DSA and default URLSession hybrid TLS 1.3. Upgrade to macOS 26 (Tahoe) or use Chrome/Firefox and Homebrew OpenSSL 3.5 / OpenSSH 10 in the interim."
+      "details": [
+        "Lacks native system-wide CryptoKit `ML-KEM`/`ML-DSA` and default `URLSession` hybrid TLS 1.3.",
+        "Upgrade to macOS 26 (Tahoe), or use Chrome/Firefox and Homebrew OpenSSL 3.5 / OpenSSH 10 in the interim."
+      ]
     },
     {
       "name": "iMessage (PQ3)",
@@ -30,7 +36,9 @@
       "surface": "E2EE Key Exchange & Ratchet",
       "status": "ready",
       "statusLabel": "Default On",
-      "details": "Level 3 continuous post-quantum ratcheting deployed globally since iOS 17.4 / macOS 14.4."
+      "details": [
+        "Level 3 continuous post-quantum ratcheting deployed globally since iOS 17.4 / macOS 14.4."
+      ]
     },
     {
       "name": "iCloud & Apple Front Ends",
@@ -38,7 +46,10 @@
       "surface": "Transport TLS · ADP",
       "status": "in-progress",
       "statusLabel": "TLS Ready · Keys Tracking",
-      "details": "Transport TLS uses hybrid ML-KEM on modern OS clients; Advanced Data Protection key wrapping migration is ongoing."
+      "details": [
+        "Transport TLS uses hybrid ML-KEM on modern OS clients.",
+        "Advanced Data Protection (ADP) key wrapping migration is ongoing."
+      ]
     },
     {
       "name": "Apple TV, HomePod & Apple Watch",
@@ -46,7 +57,10 @@
       "surface": "Firmware · AirPlay · TLS",
       "status": "in-progress",
       "statusLabel": "Version Dependent",
-      "details": "tvOS 26 / watchOS 26 inherit modern TLS; older hardware generations stuck on legacy releases remain classical."
+      "details": [
+        "`tvOS 26` and `watchOS 26` inherit modern TLS.",
+        "Older hardware generations stuck on legacy releases remain classical."
+      ]
     },
     {
       "name": "AirTag & Find My Network",
@@ -54,7 +68,10 @@
       "surface": "ECC Rotating Beacons",
       "status": "impacted",
       "statusLabel": "Impacted / Hardware Bound",
-      "details": "Find My relies on compact P-224 elliptic curve rotating keys due to tiny BLE advertisement packet limits; PQC keys do not fit BLE 4/5 frames."
+      "details": [
+        "Find My relies on compact `P-224` elliptic curve rotating keys due to tiny BLE advertisement packet limits.",
+        "Post-quantum keys do not fit standard BLE 4/5 frames."
+      ]
     }
   ]
 }

@@ -146,9 +146,10 @@ def build_all():
         full.append(f"- Vendor Docs: {v.get('roadmapUrl', '')}")
         full.append("")
         for p in v.get("products", []):
-            full.append(
-                f"- **{p['name']}** ({p['type']} · {p['surface']}) — **{p['statusLabel']}**: {p['details']}"
-            )
+            full.append(f"- **{p['name']}** ({p['type']} · {p['surface']}) — **{p['statusLabel']}**")
+            details = p["details"] if isinstance(p["details"], list) else [p["details"]]
+            for bullet in details:
+                full.append(f"  - {bullet}")
         full.append("")
 
     full.extend(["---", "", "## 4. NIST FIPS & CNSA 2.0 Algorithm Matrix", ""])
