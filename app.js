@@ -541,7 +541,7 @@
     const md = [
       `# Post-Quantum Migration Playbook — ${domain}`,
       ``,
-      `- **Generated:** ${new Date().toISOString().slice(0, 10)} via pqc.list`,
+      `- **Generated:** ${new Date().toISOString().slice(0, 10)} via pqctimeline.com`,
       `- **Profile:** ${prof.name} (${prof.tag})`,
       `- **Minimum TLS:** ${prof.tlsMin}`,
       `- **OpenSSL Groups:** \`${prof.groups}\``,

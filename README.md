@@ -1,4 +1,4 @@
-# pqc.list — Post-Quantum Cryptography Configs & OS Trackers
+# pqctimeline.com — Post-Quantum Cryptography Configs & OS Trackers
 
 Clean, JSON-driven Post-Quantum Cryptography configuration workbench and OS/platform readiness tracker built around **NIST FIPS 203 (ML-KEM)**, **FIPS 204 (ML-DSA)**, **FIPS 205 (SLH-DSA)**, **SP 800-208 (LMS/XMSS)**, and the **NSA December 2, 2026 Immediate Transition Advisory (CNSA 2.0 / Press Release 4662430)**.
 
