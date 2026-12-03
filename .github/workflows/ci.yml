@@ -14,24 +14,60 @@ jobs:
     name: lint-and-validate
     runs-on: ubuntu-latest
     steps:
+      - name: Restrict deploy PRs to owner promoting main
+        if: github.event_name == 'pull_request' && github.base_ref == 'deploy'
+        run: |
+          if [ "${{ github.actor }}" != "Zeerg" ] || \
+             [ "${{ github.event.pull_request.head.repo.full_name }}" != "Zeerg/pqctimeline" ] || \
+             [ "${{ github.head_ref }}" != "main" ]; then
+            echo "::error::Only @Zeerg promoting Zeerg/pqctimeline:main may open release PRs targeting deploy."
+            exit 1
+          fi
+
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Flag sensitive non-data file changes on PRs
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          SENSITIVE=$(echo "$CHANGED" | grep -E '^(\.github/|scripts/|index\.html$|app\.js$|styles\.css$|CNAME$)' || true)
+          if [ -n "$SENSITIVE" ]; then
+            {
+              echo "### High-Risk / Code Files Modified"
+              echo "Review carefully before merging (non-data files changed):"
+              echo '```'
+              echo "$SENSITIVE"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
 
       - name: Check JavaScript syntax
         run: node --check app.js
 
-      - name: Validate JSON schemas, vendor links & site assets
+      - name: Validate JSON schemas, URLs & LLM/XSS security (PR validator)
         run: python3 scripts/validate.py
+
+      - name: Run trusted main security validator on PRs
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          git show origin/main:scripts/validate.py > /tmp/trusted_validate.py
+          if grep -q "PQCTIMELINE_ROOT" /tmp/trusted_validate.py; then
+            PQCTIMELINE_ROOT="$PWD" python3 /tmp/trusted_validate.py
+          fi
 
       - name: Verify llms.txt, llms-full.txt & sitemap.xml are up to date
         run: |
