@@ -11,6 +11,7 @@
     advisories: null,
     configs: [],
     vendors: { groups: [], items: [] },
+    standards: { updated: '', stages: [], standards: [] },
     algorithms: []
   };
 
@@ -20,6 +21,7 @@
     advisorySearch: '',
     activeTargetId: 'nginx',
     activeVendorId: 'amazon',
+    activeStandardId: 'wifi-80211-wpa3-pqc',
     activeAlgoSlug: 'ml-kem-1024',
     profile: 'hybrid',
     domain: 'example.com',
@@ -27,6 +29,8 @@
     targetSearch: '',
     vendorStatus: 'all',
     vendorSearch: '',
+    standardFilter: 'all',
+    standardSearch: '',
     algoFilter: 'all',
     algoSearch: ''
   };
@@ -38,6 +42,7 @@
       overview: document.getElementById('view-overview'),
       configs: document.getElementById('view-configs'),
       vendors: document.getElementById('view-vendors'),
+      standards: document.getElementById('view-standards'),
       algorithms: document.getElementById('view-algorithms')
     },
     // Overview
@@ -61,6 +66,13 @@
     vendorProductFilter: document.getElementById('vendorProductFilter'),
     vendorSummaryText: document.getElementById('vendorSummaryText'),
     vendorStage: document.getElementById('vendorStage'),
+    // Standards workbench
+    standardSearch: document.getElementById('standardSearch'),
+    standardRailList: document.getElementById('standardRailList'),
+    mobileStandardSelect: document.getElementById('mobileStandardSelect'),
+    standardFilters: document.getElementById('standardFilters'),
+    standardSummaryText: document.getElementById('standardSummaryText'),
+    standardStage: document.getElementById('standardStage'),
     // Algorithms workbench
     algoSearch: document.getElementById('algoSearch'),
     algoRailList: document.getElementById('algoRailList'),
@@ -242,8 +254,9 @@
       fetchJson('data/meta.json'),
       fetchJson('data/vendors/index.json')
     ]);
-    const [advisories, algorithms, configGroups, vendorItems] = await Promise.all([
+    const [advisories, standards, algorithms, configGroups, vendorItems] = await Promise.all([
       fetchJson('data/advisories.json'),
+      fetchJson('data/standards.json'),
       fetchJson('data/algorithms.json'),
       Promise.all(meta.categories.map((cat) => fetchJson(cat.file))),
       Promise.all(vendorIndex.files.map((file) => fetchJson(file)))
@@ -251,9 +264,21 @@
 
     data.meta = meta;
     data.advisories = advisories;
+    data.standards = standards;
     data.vendors = { groups: vendorIndex.groups, items: vendorItems };
     data.algorithms = algorithms.map((a) => ({ ...a, slug: slugify(a.name) }));
     data.configs = configGroups.flat();
+    if (standards.standards && standards.standards.length) {
+      state.activeStandardId = standards.standards[0].id;
+    }
+  }
+
+  function renderStatusBar(segments) {
+    const activeSegs = segments.filter((s) => Number(s.count) > 0);
+    if (!activeSegs.length) return '';
+    return `<div class="status-bar" aria-hidden="true">${activeSegs
+      .map((s) => `<span class="status-seg ${escapeHtml(s.tone)}" style="flex:${Number(s.count)}"></span>`)
+      .join('')}</div>`;
   }
 
   function getProfile(id) {
@@ -284,13 +309,14 @@
       let hash = `#${viewName}`;
       if (viewName === 'configs') hash = `#configs/${state.activeTargetId}`;
       else if (viewName === 'vendors') hash = `#vendors/${state.activeVendorId}`;
+      else if (viewName === 'standards') hash = `#standards/${state.activeStandardId}`;
       else if (viewName === 'algorithms') hash = `#algorithms/${state.activeAlgoSlug}`;
       history.replaceState(null, '', hash);
     }
   }
 
   // =========================================================================
-  // VIEW 0: OVERVIEW (NSA Summary + Ongoing Public Advisories Table)
+  // VIEW 0: OVERVIEW (NSA Summary + Live Status Strip + Public Advisories Table)
   // =========================================================================
   function advisoryTagClass(status) {
     if (status === 'active') return 'tag-bad';
@@ -301,15 +327,90 @@
   function renderOverview() {
     const { summary, categories, advisories } = data.advisories;
 
+    const allProducts = data.vendors.items.flatMap((v) => v.products || []);
+    const vReady = allProducts.filter((p) => p.status === 'ready').length;
+    const vProg = allProducts.filter((p) => p.status === 'in-progress').length;
+    const vImp = allProducts.filter((p) => p.status === 'impacted').length;
+
+    const allStandards = data.standards.standards || [];
+    const sBlocked = allStandards.filter((s) => s.status === 'blocked').length;
+    const sDraft = allStandards.filter((s) => s.status === 'in-draft').length;
+    const sSpecFinal = allStandards.filter((s) => s.status === 'spec-final').length;
+    const sShipped = allStandards.filter((s) => s.status === 'shipped').length;
+    const sPending = sBlocked + sDraft + sSpecFinal;
+
+    const aCnsa = data.algorithms.filter((a) => a.status === 'cnsa2').length;
+    const aRec = data.algorithms.filter((a) => a.status === 'recommended').length;
+    const aDraft = data.algorithms.filter((a) => a.status === 'emerging').length;
+    const aDep = data.algorithms.filter((a) => a.status === 'deprecated').length;
+
     el.overviewSummary.innerHTML = `
       <div class="target-head">
         <div>
           <h1 class="target-title">${escapeHtml(summary.title)}</h1>
-          <div class="target-meta-line">Updated ${escapeHtml(summary.updated)} · ${advisories.length} public advisories &amp; standards tracked</div>
+          <div class="target-meta-line">Updated ${escapeHtml(summary.updated)} · ${advisories.length} public advisories · ${allStandards.length} PQC standards · ${data.vendors.items.length} vendors tracked</div>
         </div>
         <a href="https://github.com/Zeerg/pqctimeline/blob/main/data/advisories.json" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
           Edit advisories.json ↗
         </a>
+      </div>
+
+      <div class="status-strip">
+        <button type="button" class="status-card" data-jump-view="standards">
+          <div class="status-card-top">
+            <span class="status-card-label">Standards Pipeline</span>
+            <span class="status-card-arrow">→</span>
+          </div>
+          <div class="status-card-value">${sPending} Need to Ship · ${sShipped} Shipped</div>
+          ${renderStatusBar([
+            { tone: 'ok', count: sShipped },
+            { tone: 'info', count: sSpecFinal },
+            { tone: 'warn', count: sDraft },
+            { tone: 'bad', count: sBlocked }
+          ])}
+          <div class="status-card-meta">${sBlocked} blocked · ${sDraft} draft · ${sSpecFinal} spec final</div>
+        </button>
+
+        <button type="button" class="status-card" data-jump-view="vendors">
+          <div class="status-card-top">
+            <span class="status-card-label">Vendor &amp; OS Products</span>
+            <span class="status-card-arrow">→</span>
+          </div>
+          <div class="status-card-value">${allProducts.length} Products · ${data.vendors.items.length} Vendors</div>
+          ${renderStatusBar([
+            { tone: 'ok', count: vReady },
+            { tone: 'warn', count: vProg },
+            { tone: 'bad', count: vImp }
+          ])}
+          <div class="status-card-meta">${vReady} ready · ${vProg} in progress · ${vImp} impacted</div>
+        </button>
+
+        <button type="button" class="status-card" data-jump-view="configs">
+          <div class="status-card-top">
+            <span class="status-card-label">PQC Config Templates</span>
+            <span class="status-card-arrow">→</span>
+          </div>
+          <div class="status-card-value">${data.configs.length} Targets · ${data.meta.categories.length} Stacks</div>
+          ${renderStatusBar([
+            { tone: 'ok', count: data.configs.length }
+          ])}
+          <div class="status-card-meta">Hybrid Modern, CNSA 2.0 &amp; Compat profiles</div>
+        </button>
+
+        <button type="button" class="status-card" data-jump-view="algorithms">
+          <div class="status-card-top">
+            <span class="status-card-label">Algorithm Matrix</span>
+            <span class="status-card-arrow">→</span>
+          </div>
+          <div class="status-card-value">${data.algorithms.length} Primitives Tracked</div>
+          ${renderStatusBar([
+            { tone: 'purple', count: aCnsa },
+            { tone: 'ok', count: aRec },
+            { tone: 'warn', count: aDraft },
+            { tone: 'bad', count: aDep }
+          ])}
+          <div class="status-card-meta">${aCnsa} CNSA 2.0 · ${aRec} FIPS · ${aDraft} draft · ${aDep} legacy</div>
+        </button>
       </div>
 
       <div class="code-panel">
@@ -341,6 +442,10 @@
         </div>
       </div>
     `;
+
+    el.overviewSummary.querySelectorAll('[data-jump-view]').forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.dataset.jumpView));
+    });
 
     document.getElementById('copyAdvisoriesJsonBtn').addEventListener('click', (e) => {
       copyText(JSON.stringify(data.advisories, null, 2), e.currentTarget, 'Copied advisories.json');
@@ -536,11 +641,27 @@
     });
   }
 
+  function algoTone(status) {
+    if (status === 'cnsa2') return 'purple';
+    if (status === 'default' || status === 'recommended') return 'ok';
+    if (status === 'ready') return 'info';
+    if (status === 'emerging') return 'warn';
+    return 'bad';
+  }
+
   function statusTagClass(status) {
-    if (status === 'default' || status === 'recommended') return 'tag-ok';
-    if (status === 'ready' || status === 'emerging') return 'tag-info';
-    if (status === 'cnsa2') return 'tag-warn';
-    return 'tag-bad';
+    return `tag-${algoTone(status)}`;
+  }
+
+  function standardTone(status) {
+    if (status === 'shipped') return 'ok';
+    if (status === 'spec-final') return 'info';
+    if (status === 'in-draft') return 'warn';
+    return 'bad';
+  }
+
+  function standardTagClass(status) {
+    return `tag-${standardTone(status)}`;
   }
 
   // =========================================================================
@@ -550,6 +671,18 @@
     if (status === 'ready') return 'tag-ok';
     if (status === 'in-progress') return 'tag-warn';
     return 'tag-bad';
+  }
+
+  function vendorRailTone(products) {
+    const total = products.length;
+    if (!total) return 'info';
+    const ready = products.filter((p) => p.status === 'ready').length;
+    const progress = products.filter((p) => p.status === 'in-progress').length;
+    const impacted = products.filter((p) => p.status === 'impacted').length;
+    if (impacted === 0 && progress === 0) return 'ok';
+    if (ready === 0 && impacted > 0) return 'bad';
+    if (impacted > ready) return 'bad';
+    return 'warn';
   }
 
   function getFilteredVendors() {
@@ -584,11 +717,16 @@
             ${items
               .map((v) => {
                 const isActive = v.id === state.activeVendorId;
-                const impactedCount = (v.products || []).filter((p) => p.status === 'impacted').length;
+                const prods = v.products || [];
+                const readyCount = prods.filter((p) => p.status === 'ready').length;
+                const tone = vendorRailTone(prods);
                 return `
                   <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-vendor-id="${escapeHtml(v.id)}">
-                    <span>${escapeHtml(v.name)}</span>
-                    <span class="rail-status ${impactedCount ? 'bad' : 'ok'}">${(v.products || []).length}</span>
+                    <span class="rail-item-main">
+                      <span class="rail-dot ${tone}" aria-hidden="true"></span>
+                      <span class="rail-item-label">${escapeHtml(v.name)}</span>
+                    </span>
+                    <span class="rail-status ${tone}" title="${readyCount} of ${prods.length} products PQ ready">${readyCount}/${prods.length}</span>
                   </button>
                 `;
               })
@@ -632,6 +770,17 @@
     const impactedCount = allProducts.filter((p) => p.status === 'impacted').length;
     el.vendorSummaryText.textContent = `${readyCount} ready · ${progressCount} in progress · ${impactedCount} impacted`;
 
+    const vendorFilterLabels = {
+      all: `All (${allProducts.length})`,
+      ready: `PQ Ready (${readyCount})`,
+      'in-progress': `In Progress (${progressCount})`,
+      impacted: `Impacted (${impactedCount})`
+    };
+    el.vendorProductFilter.querySelectorAll('[data-vendor-status]').forEach((b) => {
+      const key = b.dataset.vendorStatus;
+      if (vendorFilterLabels[key]) b.textContent = vendorFilterLabels[key];
+    });
+
     const q = state.vendorSearch.trim().toLowerCase();
     const visibleProducts = allProducts.filter((p) => {
       if (state.vendorStatus !== 'all' && p.status !== state.vendorStatus) return false;
@@ -653,7 +802,7 @@
           <div class="target-meta-line">${escapeHtml(groupObj ? groupObj.label : active.group)} · ${
             allProducts.length
           } tracked products · updated ${escapeHtml(active.updated)}</div>
-          <p class="target-desc">${escapeHtml(active.summary)}</p>
+          <p class="target-desc">${formatInlineCode(active.summary)}</p>
         </div>
         ${
           safeHttpsUrl(active.roadmapUrl)
@@ -682,8 +831,19 @@
             <span class="spec-val">${escapeHtml(active.posture)}</span>
           </div>
           <div class="spec-row">
-            <span class="spec-key">product_breakdown</span>
-            <span class="spec-val">${readyCount} ready / ${progressCount} in progress / ${impactedCount} impacted</span>
+            <span class="spec-key">product_readiness</span>
+            <div class="spec-val status-bar-wrap">
+              ${renderStatusBar([
+                { tone: 'ok', count: readyCount },
+                { tone: 'warn', count: progressCount },
+                { tone: 'bad', count: impactedCount }
+              ])}
+              <div class="status-legend">
+                <span class="status-legend-item"><span class="rail-dot ok"></span>${readyCount} PQ Ready</span>
+                <span class="status-legend-item"><span class="rail-dot warn"></span>${progressCount} In Progress</span>
+                <span class="status-legend-item"><span class="rail-dot bad"></span>${impactedCount} Impacted</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -723,12 +883,261 @@
   }
 
   // =========================================================================
+  // VIEW 3: STANDARDS PIPELINE WORKBENCH (Blocked -> Draft -> Spec Final -> Shipped)
+  // =========================================================================
+  function getFilteredStandards() {
+    const q = state.standardSearch.trim().toLowerCase();
+    return (data.standards.standards || []).filter((s) => {
+      if (state.standardFilter === 'needs-ship' && s.status === 'shipped') return false;
+      if (
+        state.standardFilter !== 'all' &&
+        state.standardFilter !== 'needs-ship' &&
+        s.status !== state.standardFilter
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      const hay = [
+        s.name,
+        s.shortName,
+        s.domain,
+        s.body,
+        s.specRef,
+        s.statusLabel,
+        s.targetWindow,
+        s.blocker,
+        s.impactedEcosystem,
+        s.mitigationNow,
+        s.replaces,
+        s.summary
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderStandardsWorkbench() {
+    const allStandards = data.standards.standards || [];
+    const stages = data.standards.stages || [];
+    const filtered = getFilteredStandards();
+
+    const blockedCount = allStandards.filter((s) => s.status === 'blocked').length;
+    const draftCount = allStandards.filter((s) => s.status === 'in-draft').length;
+    const specFinalCount = allStandards.filter((s) => s.status === 'spec-final').length;
+    const shippedCount = allStandards.filter((s) => s.status === 'shipped').length;
+    const needsShipCount = blockedCount + draftCount + specFinalCount;
+
+    const filterLabels = {
+      all: `All (${allStandards.length})`,
+      'needs-ship': `Needs to Ship (${needsShipCount})`,
+      blocked: `Blocked (${blockedCount})`,
+      'in-draft': `In Draft (${draftCount})`,
+      'spec-final': `Spec Final (${specFinalCount})`,
+      shipped: `Shipped (${shippedCount})`
+    };
+    el.standardFilters.querySelectorAll('[data-standard-filter]').forEach((b) => {
+      const key = b.dataset.standardFilter;
+      if (filterLabels[key]) b.textContent = filterLabels[key];
+    });
+
+    el.standardSummaryText.textContent = `${needsShipCount} need to ship · ${shippedCount} shipped`;
+
+    if (filtered.length && !filtered.some((s) => s.id === state.activeStandardId)) {
+      state.activeStandardId = filtered[0].id;
+    }
+
+    const railHtml = stages
+      .map((st) => {
+        const items = filtered.filter((s) => s.status === st.id);
+        if (!items.length) return '';
+        const tone = standardTone(st.id);
+        return `
+          <div class="rail-group">
+            <div class="rail-group-title">${escapeHtml(st.label)} (${items.length})</div>
+            ${items
+              .map((s) => {
+                const isActive = s.id === state.activeStandardId;
+                return `
+                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-standard-id="${escapeHtml(s.id)}">
+                    <span class="rail-item-main">
+                      <span class="rail-dot ${tone}" aria-hidden="true"></span>
+                      <span class="rail-item-label">${escapeHtml(s.shortName || s.name)}</span>
+                    </span>
+                    <span class="rail-status ${tone}">${Number(s.stage)}/4</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      })
+      .join('');
+
+    el.standardRailList.innerHTML =
+      railHtml ||
+      `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No standards match "${escapeHtml(
+        state.standardSearch
+      )}"</div>`;
+
+    el.mobileStandardSelect.innerHTML = stages
+      .map((st) => {
+        const items = filtered.filter((s) => s.status === st.id);
+        if (!items.length) return '';
+        return `<optgroup label="${escapeHtml(st.label)}">${items
+          .map(
+            (s) =>
+              `<option value="${escapeHtml(s.id)}" ${s.id === state.activeStandardId ? 'selected' : ''}>${escapeHtml(
+                s.shortName || s.name
+              )}</option>`
+          )
+          .join('')}</optgroup>`;
+      })
+      .join('');
+
+    const active = filtered.find((s) => s.id === state.activeStandardId);
+    if (!active) {
+      el.standardStage.innerHTML = `<div class="note-box">No standards match the current filter.</div>`;
+      return;
+    }
+
+    const activeStage = stages.find((st) => st.id === active.status) || stages[0];
+    const peers = filtered.filter((s) => s.status === active.status);
+    const safeUrl = safeHttpsUrl(active.url);
+
+    el.standardStage.innerHTML = `
+      <div class="target-head">
+        <div>
+          <h1 class="target-title">${escapeHtml(active.name)}</h1>
+          <div class="target-meta-line">${escapeHtml(active.body)} · ${escapeHtml(active.domain)} · Target: ${escapeHtml(
+            active.targetWindow
+          )}</div>
+          <p class="target-desc">${formatInlineCode(active.summary)}</p>
+        </div>
+        <div class="head-actions">
+          <span class="tag ${standardTagClass(active.status)}">${escapeHtml(active.statusLabel)}</span>
+          ${
+            safeUrl
+              ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Spec / WG ↗</a>`
+              : ''
+          }
+        </div>
+      </div>
+
+      <div class="pipeline-card">
+        <div class="pipeline-head">
+          <span class="pipeline-label">Standardization Pipeline · Stage ${Number(active.stage)} of 4</span>
+          <span class="controls-meta mono">${escapeHtml(activeStage ? activeStage.description : '')}</span>
+        </div>
+        <div class="pipeline-steps">
+          ${stages
+            .map((st) => {
+              const isCurrent = st.id === active.status;
+              const isDone = Number(st.step) < Number(active.stage);
+              const cls = isCurrent
+                ? `current stage-${escapeHtml(st.id)}`
+                : isDone
+                  ? 'done'
+                  : '';
+              return `
+                <div class="pipeline-step ${cls}">
+                  <span class="pipeline-step-num">${isDone ? '✓ ' : ''}Stage ${Number(st.step)}</span>
+                  <span class="pipeline-step-name">${escapeHtml(st.shortLabel)}</span>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+
+      <div class="mitigation-box">
+        <strong>Mitigation Today:</strong> ${formatInlineCode(active.mitigationNow)}
+      </div>
+
+      <div class="code-panel">
+        <div class="code-header">
+          <div class="code-file">
+            <span>data/standards.json</span>
+            <span class="code-profile-tag">${escapeHtml(active.specRef)}</span>
+          </div>
+          <div class="code-actions">
+            <button type="button" class="code-btn" id="copyStandardJsonBtn">Copy JSON</button>
+          </div>
+        </div>
+        <div class="spec-rows">
+          <div class="spec-row">
+            <span class="spec-key">spec_reference</span>
+            <span class="spec-val">${escapeHtml(active.specRef)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">governing_body</span>
+            <span class="spec-val">${escapeHtml(active.body)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">target_window</span>
+            <span class="spec-val">${escapeHtml(active.targetWindow)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">wire_constraint</span>
+            <span class="spec-val">${escapeHtml(active.wireImpact)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">primary_blocker</span>
+            <span class="spec-val">${formatInlineCode(active.blocker)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">waiting_on_this</span>
+            <span class="spec-val">${escapeHtml(active.impactedEcosystem)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">replaces</span>
+            <span class="spec-val">${escapeHtml(active.replaces)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="peer-section">
+        <h2 class="peer-title">${escapeHtml(activeStage ? activeStage.label : 'Standards')} (${peers.length})</h2>
+        <div class="peer-list">
+          ${peers
+            .map(
+              (s) => `
+              <button type="button" class="peer-row ${s.id === active.id ? 'active' : ''}" data-peer-standard="${escapeHtml(
+                s.id
+              )}">
+                <span class="peer-left">
+                  <span class="mono">${escapeHtml(s.name)}</span>
+                  <span class="peer-sub">${escapeHtml(s.body)} · ${escapeHtml(s.targetWindow)}</span>
+                </span>
+                <span class="tag ${standardTagClass(s.status)}">${escapeHtml(s.statusLabel)}</span>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('copyStandardJsonBtn').addEventListener('click', (e) => {
+      copyText(JSON.stringify(active, null, 2), e.currentTarget, `Copied ${active.shortName || active.name} JSON`);
+    });
+
+    el.standardStage.querySelectorAll('[data-peer-standard]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeStandardId = btn.dataset.peerStandard;
+        renderStandardsWorkbench();
+        history.replaceState(null, '', `#standards/${state.activeStandardId}`);
+      });
+    });
+  }
+
+  // =========================================================================
   // VIEW 4: ALGORITHMS WORKBENCH (Matches Configs Layout)
   // =========================================================================
   const ALGO_GROUPS = [
     { id: 'cnsa2', label: 'CNSA 2.0 Required', match: (a) => a.status === 'cnsa2' },
     { id: 'recommended', label: 'NIST Standardized', match: (a) => a.status === 'recommended' },
-    { id: 'emerging', label: 'Standards That Need to Ship', match: (a) => a.status === 'emerging' },
+    { id: 'emerging', label: 'Draft FIPS Primitives', match: (a) => a.status === 'emerging' },
     { id: 'deprecated', label: 'Legacy / Quantum-Vulnerable', match: (a) => a.status === 'deprecated' }
   ];
 
@@ -736,7 +1145,7 @@
     const q = state.algoSearch.trim().toLowerCase();
     return data.algorithms.filter((a) => {
       if (state.algoFilter === 'cnsa2' && a.status !== 'cnsa2') return false;
-      if (state.algoFilter === 'recommended' && a.status !== 'recommended' && a.status !== 'cnsa2') return false;
+      if (state.algoFilter === 'recommended' && a.status !== 'recommended') return false;
       if (state.algoFilter === 'emerging' && a.status !== 'emerging') return false;
       if (state.algoFilter === 'deprecated' && a.status !== 'deprecated') return false;
       if (!q) return true;
@@ -749,6 +1158,23 @@
 
   function renderAlgosWorkbench() {
     const filtered = getFilteredAlgos();
+    const cnsaCount = data.algorithms.filter((a) => a.status === 'cnsa2').length;
+    const recCount = data.algorithms.filter((a) => a.status === 'recommended').length;
+    const draftCount = data.algorithms.filter((a) => a.status === 'emerging').length;
+    const depCount = data.algorithms.filter((a) => a.status === 'deprecated').length;
+
+    const algoFilterLabels = {
+      all: `All (${data.algorithms.length})`,
+      cnsa2: `CNSA 2.0 (${cnsaCount})`,
+      recommended: `Standardized (${recCount})`,
+      emerging: `Draft FIPS (${draftCount})`,
+      deprecated: `Vulnerable (${depCount})`
+    };
+    el.algoFilters.querySelectorAll('[data-algo-filter]').forEach((b) => {
+      const key = b.dataset.algoFilter;
+      if (algoFilterLabels[key]) b.textContent = algoFilterLabels[key];
+    });
+
     el.algoSummaryText.textContent = `${filtered.length} of ${data.algorithms.length} primitives`;
 
     if (filtered.length && !filtered.some((a) => a.slug === state.activeAlgoSlug)) {
@@ -764,10 +1190,14 @@
           ${items
             .map((a) => {
               const isActive = a.slug === state.activeAlgoSlug;
+              const tone = algoTone(a.status);
               return `
                 <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-algo-slug="${escapeHtml(a.slug)}">
-                  <span>${escapeHtml(a.name)}</span>
-                  <span class="rail-status">${escapeHtml(a.standard.replace('NIST ', ''))}</span>
+                  <span class="rail-item-main">
+                    <span class="rail-dot ${tone}" aria-hidden="true"></span>
+                    <span class="rail-item-label">${escapeHtml(a.name)}</span>
+                  </span>
+                  <span class="rail-status ${tone}">${escapeHtml(a.standard.replace('NIST ', ''))}</span>
                 </button>
               `;
             })
@@ -886,11 +1316,20 @@
             .join('')}
         </div>
       </div>
+
+      <div class="crosslink-banner">
+        <span>Tracking protocol &amp; hardware standards that need to ship (FIDO2/WebAuthn, Wi-Fi WPA3, WebPKI MTC, DNSSEC, TPM 2.0, UEFI)?</span>
+        <button type="button" class="btn btn-sm" id="jumpToStandardsBtn">Open Standards Tab →</button>
+      </div>
     `;
 
     document.getElementById('copyAlgoJsonBtn').addEventListener('click', (e) => {
       const { slug, ...cleanObj } = active;
       copyText(JSON.stringify(cleanObj, null, 2), e.currentTarget, `Copied ${active.name} JSON`);
+    });
+
+    document.getElementById('jumpToStandardsBtn').addEventListener('click', () => {
+      setView('standards');
     });
 
     el.algoStage.querySelectorAll('[data-peer-algo]').forEach((btn) => {
@@ -927,6 +1366,10 @@
       const id = hash.slice('vendors/'.length);
       if (data.vendors.items.some((v) => v.id === id)) state.activeVendorId = id;
       setView('vendors', false);
+    } else if (hash.startsWith('standards/')) {
+      const id = hash.slice('standards/'.length);
+      if ((data.standards.standards || []).some((s) => s.id === id)) state.activeStandardId = id;
+      setView('standards', false);
     } else if (hash.startsWith('algorithms/')) {
       const slug = hash.slice('algorithms/'.length);
       if (data.algorithms.some((a) => a.slug === slug)) state.activeAlgoSlug = slug;
@@ -1031,6 +1474,38 @@
       renderVendorsWorkbench();
     });
 
+    // Standards rail & controls
+    el.standardRailList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-standard-id]');
+      if (!btn) return;
+      state.activeStandardId = btn.dataset.standardId;
+      renderStandardsWorkbench();
+      history.replaceState(null, '', `#standards/${state.activeStandardId}`);
+    });
+
+    el.mobileStandardSelect.addEventListener('change', (e) => {
+      state.activeStandardId = e.target.value;
+      renderStandardsWorkbench();
+      history.replaceState(null, '', `#standards/${state.activeStandardId}`);
+    });
+
+    el.standardSearch.addEventListener('input', (e) => {
+      state.standardSearch = e.target.value;
+      renderStandardsWorkbench();
+    });
+
+    el.standardFilters.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-standard-filter]');
+      if (!btn) return;
+      state.standardFilter = btn.dataset.standardFilter;
+      el.standardFilters.querySelectorAll('.seg-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-checked', String(active));
+      });
+      renderStandardsWorkbench();
+    });
+
     // Algorithms rail & controls
     el.algoRailList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-algo-slug]');
@@ -1079,6 +1554,7 @@
         if (state.view === 'overview') el.advisorySearch.focus();
         else if (state.view === 'configs') el.targetSearch.focus();
         else if (state.view === 'vendors') el.vendorSearch.focus();
+        else if (state.view === 'standards') el.standardSearch.focus();
         else if (state.view === 'algorithms') el.algoSearch.focus();
       }
     });
@@ -1094,6 +1570,7 @@
       renderRail();
       renderConfigStage();
       renderVendorsWorkbench();
+      renderStandardsWorkbench();
       renderAlgosWorkbench();
       bindEvents();
     } catch (err) {

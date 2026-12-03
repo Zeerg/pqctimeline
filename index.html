@@ -66,6 +66,7 @@
           { "@type": "DataDownload", "encodingFormat": "text/markdown", "contentUrl": "https://pqctimeline.com/llms.txt" },
           { "@type": "DataDownload", "encodingFormat": "text/markdown", "contentUrl": "https://pqctimeline.com/llms-full.txt" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pqctimeline.com/data/advisories.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pqctimeline.com/data/standards.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pqctimeline.com/data/algorithms.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pqctimeline.com/data/vendors/index.json" }
         ]
@@ -95,6 +96,9 @@
           </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="vendors">
             Vendors
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="standards">
+            Standards
           </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="algorithms">
             Algorithms
@@ -261,6 +265,57 @@
   </section>
 
   <!-- =====================================================================
+       VIEW 3: STANDARDS PIPELINE WORKBENCH (Blocked -> Draft -> Spec Final -> Shipped)
+       ===================================================================== -->
+  <section id="view-standards" class="view" hidden>
+    <div class="workbench">
+      <aside class="rail" aria-label="PQC standards pipeline">
+        <div class="rail-search">
+          <input
+            id="standardSearch"
+            type="search"
+            class="field search-field"
+            placeholder="Filter standards (/)"
+            aria-label="Filter PQC standards"
+          />
+        </div>
+
+        <div id="standardRailList" class="rail-list"></div>
+
+        <div class="rail-footer">
+          <a href="https://github.com/Zeerg/pqctimeline/blob/main/data/standards.json" target="_blank" rel="noopener noreferrer" class="rail-edit-link">
+            Edit standards.json ↗
+          </a>
+        </div>
+      </aside>
+
+      <section class="stage" aria-live="polite">
+        <div class="mobile-target-bar">
+          <label class="field-label" for="mobileStandardSelect">Standard</label>
+          <select id="mobileStandardSelect" class="field"></select>
+        </div>
+
+        <div class="controls-bar">
+          <div class="segmented" id="standardFilters" role="radiogroup" aria-label="Filter standards by pipeline status">
+            <button type="button" class="seg-btn active" data-standard-filter="all" role="radio" aria-checked="true">All</button>
+            <button type="button" class="seg-btn" data-standard-filter="needs-ship" role="radio" aria-checked="false">Needs to Ship</button>
+            <button type="button" class="seg-btn" data-standard-filter="blocked" role="radio" aria-checked="false">Blocked</button>
+            <button type="button" class="seg-btn" data-standard-filter="in-draft" role="radio" aria-checked="false">In Draft</button>
+            <button type="button" class="seg-btn" data-standard-filter="spec-final" role="radio" aria-checked="false">Spec Final</button>
+            <button type="button" class="seg-btn" data-standard-filter="shipped" role="radio" aria-checked="false">Shipped</button>
+          </div>
+
+          <div class="controls-right">
+            <span id="standardSummaryText" class="controls-meta mono"></span>
+          </div>
+        </div>
+
+        <div id="standardStage" class="config-stage"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- =====================================================================
        VIEW 4: ALGORITHMS WORKBENCH (Same Layout as Configs)
        ===================================================================== -->
   <section id="view-algorithms" class="view" hidden>
@@ -295,8 +350,8 @@
           <div class="segmented" id="algoFilters" role="radiogroup" aria-label="Filter algorithms by status">
             <button type="button" class="seg-btn active" data-algo-filter="all" role="radio" aria-checked="true">All</button>
             <button type="button" class="seg-btn" data-algo-filter="cnsa2" role="radio" aria-checked="false">CNSA 2.0</button>
-            <button type="button" class="seg-btn" data-algo-filter="recommended" role="radio" aria-checked="false">Recommended</button>
-            <button type="button" class="seg-btn" data-algo-filter="emerging" role="radio" aria-checked="false">Needs to Ship</button>
+            <button type="button" class="seg-btn" data-algo-filter="recommended" role="radio" aria-checked="false">Standardized</button>
+            <button type="button" class="seg-btn" data-algo-filter="emerging" role="radio" aria-checked="false">Draft FIPS</button>
             <button type="button" class="seg-btn" data-algo-filter="deprecated" role="radio" aria-checked="false">Vulnerable</button>
           </div>
 
@@ -318,7 +373,8 @@
       <p>Enable JavaScript for the interactive workbench, or read our full machine-readable references directly:</p>
       <ul>
         <li><a href="llms.txt">llms.txt</a> — Structured index for LLMs and crawlers</li>
-        <li><a href="llms-full.txt">llms-full.txt</a> — Complete inline configs, vendor/OS trackers, and NIST/CNSA 2.0 algorithms</li>
+        <li><a href="llms-full.txt">llms-full.txt</a> — Complete inline configs, vendor/OS trackers, standards pipeline, and NIST/CNSA 2.0 algorithms</li>
+        <li><a href="data/standards.json">data/standards.json</a> — PQC standards pipeline (Blocked, In Draft, Spec Final, Shipped)</li>
         <li><a href="data/vendors/index.json">data/vendors/index.json</a> — Vendor, OS &amp; impacted product JSON index</li>
         <li><a href="data/algorithms.json">data/algorithms.json</a> — NIST FIPS 203/204/205 &amp; CNSA 2.0 algorithm matrix</li>
       </ul>
