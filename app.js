@@ -9,7 +9,6 @@
   const data = {
     meta: null,
     configs: [],
-    trackers: null,
     vendors: { groups: [], items: [] },
     algorithms: []
   };
@@ -17,15 +16,12 @@
   const state = {
     view: 'configs',
     activeTargetId: 'nginx',
-    activeTrackerId: 'windows-11',
     activeVendorId: 'amazon',
     activeAlgoSlug: 'ml-kem-1024',
     profile: 'hybrid',
     domain: 'example.com',
     hsts: true,
     targetSearch: '',
-    trackerStatus: 'all',
-    trackerSearch: '',
     vendorStatus: 'all',
     vendorSearch: '',
     algoFilter: 'all',
@@ -38,7 +34,6 @@
     tabBtns: document.querySelectorAll('.tab-btn'),
     views: {
       configs: document.getElementById('view-configs'),
-      trackers: document.getElementById('view-trackers'),
       vendors: document.getElementById('view-vendors'),
       algorithms: document.getElementById('view-algorithms')
     },
@@ -51,13 +46,6 @@
     hstsWrap: document.getElementById('hstsWrap'),
     hstsToggle: document.getElementById('hstsToggle'),
     configStage: document.getElementById('configStage'),
-    // Trackers workbench
-    trackerSearch: document.getElementById('trackerSearch'),
-    trackerRailList: document.getElementById('trackerRailList'),
-    mobileTrackerSelect: document.getElementById('mobileTrackerSelect'),
-    trackerStatusFilter: document.getElementById('trackerStatusFilter'),
-    trackerSummaryText: document.getElementById('trackerSummaryText'),
-    trackerStage: document.getElementById('trackerStage'),
     // Vendors workbench
     vendorSearch: document.getElementById('vendorSearch'),
     vendorRailList: document.getElementById('vendorRailList'),
@@ -230,15 +218,13 @@
       fetchJson('data/meta.json'),
       fetchJson('data/vendors/index.json')
     ]);
-    const [trackers, algorithms, configGroups, vendorItems] = await Promise.all([
-      fetchJson('data/trackers.json'),
+    const [algorithms, configGroups, vendorItems] = await Promise.all([
       fetchJson('data/algorithms.json'),
       Promise.all(meta.categories.map((cat) => fetchJson(cat.file))),
       Promise.all(vendorIndex.files.map((file) => fetchJson(file)))
     ]);
 
     data.meta = meta;
-    data.trackers = trackers;
     data.vendors = { groups: vendorIndex.groups, items: vendorItems };
     data.algorithms = algorithms.map((a) => ({ ...a, slug: slugify(a.name) }));
     data.configs = configGroups.flat();
@@ -271,7 +257,6 @@
     if (updateHash) {
       let hash = `#${viewName}`;
       if (viewName === 'configs') hash = `#configs/${state.activeTargetId}`;
-      else if (viewName === 'trackers') hash = `#trackers/${state.activeTrackerId}`;
       else if (viewName === 'vendors') hash = `#vendors/${state.activeVendorId}`;
       else if (viewName === 'algorithms') hash = `#algorithms/${state.activeAlgoSlug}`;
       history.replaceState(null, '', hash);
@@ -421,21 +406,6 @@
     });
   }
 
-  // =========================================================================
-  // VIEW 2: OS & TRACKERS WORKBENCH (Matches Configs Layout)
-  // =========================================================================
-  function getFilteredTrackers() {
-    const q = state.trackerSearch.trim().toLowerCase();
-    return data.trackers.items.filter((i) => {
-      if (state.trackerStatus !== 'all' && i.status !== state.trackerStatus) return false;
-      if (!q) return true;
-      const hay = [i.name, i.stack, i.tlsKexLabel, i.signaturesLabel, i.action, i.notes]
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
-    });
-  }
-
   function statusTagClass(status) {
     if (status === 'default' || status === 'recommended') return 'tag-ok';
     if (status === 'ready' || status === 'emerging') return 'tag-info';
@@ -443,162 +413,8 @@
     return 'tag-bad';
   }
 
-  function statusShortCode(status) {
-    if (status === 'default') return { text: 'default', cls: 'ok' };
-    if (status === 'ready') return { text: 'opt-in', cls: 'info' };
-    return { text: 'upgrade', cls: 'bad' };
-  }
-
-  function renderTrackersWorkbench() {
-    const { groups, items } = data.trackers;
-    const filtered = getFilteredTrackers();
-
-    const defaultOn = items.filter((i) => i.status === 'default').length;
-    const optIn = items.filter((i) => i.status === 'ready').length;
-    const legacy = items.filter((i) => i.status === 'legacy').length;
-    el.trackerSummaryText.textContent = `${defaultOn} default · ${optIn} opt-in · ${legacy} upgrade`;
-
-    // Ensure active tracker is within filtered set when filtering
-    if (filtered.length && !filtered.some((i) => i.id === state.activeTrackerId)) {
-      state.activeTrackerId = filtered[0].id;
-    }
-
-    const realGroups = groups.filter((g) => g.id !== 'all');
-    const railHtml = realGroups
-      .map((g) => {
-        const groupItems = filtered.filter((i) => i.group === g.id);
-        if (!groupItems.length) return '';
-        return `
-          <div class="rail-group">
-            <div class="rail-group-title">${escapeHtml(g.label)}</div>
-            ${groupItems
-              .map((item) => {
-                const isActive = item.id === state.activeTrackerId;
-                const sc = statusShortCode(item.status);
-                return `
-                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-tracker-id="${item.id}">
-                    <span>${escapeHtml(item.name)}</span>
-                    <span class="rail-status ${sc.cls}">${sc.text}</span>
-                  </button>
-                `;
-              })
-              .join('')}
-          </div>
-        `;
-      })
-      .join('');
-
-    el.trackerRailList.innerHTML =
-      railHtml ||
-      `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No platforms match filter.</div>`;
-
-    el.mobileTrackerSelect.innerHTML = realGroups
-      .map((g) => {
-        const groupItems = filtered.filter((i) => i.group === g.id);
-        if (!groupItems.length) return '';
-        return `<optgroup label="${escapeHtml(g.label)}">${groupItems
-          .map(
-            (i) =>
-              `<option value="${i.id}" ${i.id === state.activeTrackerId ? 'selected' : ''}>${escapeHtml(
-                i.name
-              )}</option>`
-          )
-          .join('')}</optgroup>`;
-      })
-      .join('');
-
-    const active = filtered.find((i) => i.id === state.activeTrackerId);
-    if (!active) {
-      el.trackerStage.innerHTML = `<div class="note-box">No platforms match the current filter.</div>`;
-      return;
-    }
-
-    const groupObj = realGroups.find((g) => g.id === active.group);
-    const peers = filtered.filter((i) => i.group === active.group);
-
-    el.trackerStage.innerHTML = `
-      <div class="target-head">
-        <div>
-          <h1 class="target-title">${escapeHtml(active.name)}</h1>
-          <div class="target-meta-line">${escapeHtml(active.stack)} · ${escapeHtml(
-            groupObj ? groupObj.label : active.group
-          )}</div>
-          <p class="target-desc">${escapeHtml(active.notes)}</p>
-        </div>
-        <span class="tag ${statusTagClass(active.status)}">${escapeHtml(active.statusLabel)}</span>
-      </div>
-
-      <div class="code-panel">
-        <div class="code-header">
-          <div class="code-file">
-            <span>data/trackers.json</span>
-            <span class="code-profile-tag">${escapeHtml(active.id)}</span>
-          </div>
-          <div class="code-actions">
-            <button type="button" class="code-btn" id="copyTrackerJsonBtn">Copy JSON</button>
-          </div>
-        </div>
-        <div class="spec-rows">
-          <div class="spec-row">
-            <span class="spec-key">readiness</span>
-            <span class="spec-val">${escapeHtml(active.statusLabel)}</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">crypto_stack</span>
-            <span class="spec-val">${escapeHtml(active.stack)}</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">tls_key_exchange</span>
-            <span class="spec-val">${escapeHtml(active.tlsKexLabel)}</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">signatures_pki</span>
-            <span class="spec-val">${escapeHtml(active.signaturesLabel)}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="stage-meta">
-        <div class="note-box">
-          <strong>Operator Action:</strong> ${escapeHtml(active.action)}
-        </div>
-      </div>
-
-      <div class="peer-section">
-        <h2 class="peer-title">${escapeHtml(groupObj ? groupObj.label : 'Platforms')} (${peers.length})</h2>
-        <div class="peer-list">
-          ${peers
-            .map(
-              (p) => `
-              <button type="button" class="peer-row ${p.id === active.id ? 'active' : ''}" data-peer-tracker="${p.id}">
-                <span class="peer-left">
-                  <span>${escapeHtml(p.name)}</span>
-                  <span class="peer-sub">${escapeHtml(p.tlsKexLabel)}</span>
-                </span>
-                <span class="tag ${statusTagClass(p.status)}">${escapeHtml(p.statusLabel)}</span>
-              </button>
-            `
-            )
-            .join('')}
-        </div>
-      </div>
-    `;
-
-    document.getElementById('copyTrackerJsonBtn').addEventListener('click', (e) => {
-      copyText(JSON.stringify(active, null, 2), e.currentTarget, `Copied ${active.name} JSON`);
-    });
-
-    el.trackerStage.querySelectorAll('[data-peer-tracker]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.activeTrackerId = btn.dataset.peerTracker;
-        renderTrackersWorkbench();
-        history.replaceState(null, '', `#trackers/${state.activeTrackerId}`);
-      });
-    });
-  }
-
   // =========================================================================
-  // VIEW 3: VENDORS WORKBENCH (Matches Configs Layout)
+  // VIEW 2: VENDORS WORKBENCH (OS, Cloud, Networking & Impacted Products)
   // =========================================================================
   function vendorProductTagClass(status) {
     if (status === 'ready') return 'tag-ok';
@@ -966,10 +782,8 @@
       const id = hash.slice('configs/'.length);
       if (data.configs.some((c) => c.id === id)) state.activeTargetId = id;
       setView('configs', false);
-    } else if (hash.startsWith('trackers/')) {
-      const id = hash.slice('trackers/'.length);
-      if (data.trackers.items.some((t) => t.id === id)) state.activeTrackerId = id;
-      setView('trackers', false);
+    } else if (hash.startsWith('trackers')) {
+      setView('vendors', false);
     } else if (hash.startsWith('vendors/')) {
       const id = hash.slice('vendors/'.length);
       if (data.vendors.items.some((v) => v.id === id)) state.activeVendorId = id;
@@ -1032,37 +846,6 @@
     el.hstsToggle.addEventListener('change', (e) => {
       state.hsts = e.target.checked;
       renderConfigStage();
-    });
-
-    // Trackers rail & controls
-    el.trackerRailList.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-tracker-id]');
-      if (!btn) return;
-      state.activeTrackerId = btn.dataset.trackerId;
-      renderTrackersWorkbench();
-      history.replaceState(null, '', `#trackers/${state.activeTrackerId}`);
-    });
-
-    el.mobileTrackerSelect.addEventListener('change', (e) => {
-      state.activeTrackerId = e.target.value;
-      renderTrackersWorkbench();
-    });
-
-    el.trackerSearch.addEventListener('input', (e) => {
-      state.trackerSearch = e.target.value;
-      renderTrackersWorkbench();
-    });
-
-    el.trackerStatusFilter.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-tracker-status]');
-      if (!btn) return;
-      state.trackerStatus = btn.dataset.trackerStatus;
-      el.trackerStatusFilter.querySelectorAll('.seg-btn').forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-checked', String(active));
-      });
-      renderTrackersWorkbench();
     });
 
     // Vendors rail & controls
@@ -1142,7 +925,6 @@
       if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
         e.preventDefault();
         if (state.view === 'configs') el.targetSearch.focus();
-        else if (state.view === 'trackers') el.trackerSearch.focus();
         else if (state.view === 'vendors') el.vendorSearch.focus();
         else if (state.view === 'algorithms') el.algoSearch.focus();
       }
@@ -1158,7 +940,6 @@
       renderProfileSelector();
       renderRail();
       renderConfigStage();
-      renderTrackersWorkbench();
       renderVendorsWorkbench();
       renderAlgosWorkbench();
       bindEvents();

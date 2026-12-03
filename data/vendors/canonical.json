@@ -1,0 +1,28 @@
+{
+  "id": "canonical",
+  "name": "Canonical (Ubuntu)",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.5+ · OpenSSH 10.x (26.04 LTS)",
+  "posture": "Ubuntu 26.04 LTS ships default-on hybrid PQC; 24.04/22.04 LTS lack native OpenSSL ML-KEM",
+  "roadmapUrl": "https://ubuntu.com/blog/tag/post-quantum",
+  "updated": "2026-12-03",
+  "summary": "Ubuntu 26.04 LTS brings native OpenSSL 3.5 LTS (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10.x (mlkem768x25519-sha256) out of the box. Older LTS releases remain on OpenSSL 3.0 without native ML-KEM.",
+  "products": [
+    {
+      "name": "Ubuntu 26.04 LTS",
+      "type": "Linux OS / Container Base",
+      "surface": "OpenSSL 3.5 TLS · OpenSSH 10 · ML-DSA",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": "Negotiates X25519MLKEM768 for TLS 1.3 and mlkem768x25519-sha256 for SSH automatically. Remove legacy hardcoded ssl_ecdh_curve or KexAlgorithms overrides that strip PQC defaults."
+    },
+    {
+      "name": "Ubuntu 24.04 LTS & 22.04 LTS",
+      "type": "Linux OS (Legacy OpenSSL 3.0)",
+      "surface": "System OpenSSL · Package Signing",
+      "status": "impacted",
+      "statusLabel": "Upgrade Needed",
+      "details": "Ships OpenSSL 3.0.x with no native FIPS 203/204/205 support. Terminate TLS at an OpenSSL 3.5 / Go 1.24+ edge proxy or upgrade hosts and base container images to 26.04 LTS."
+    }
+  ]
+}

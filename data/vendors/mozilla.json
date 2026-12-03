@@ -1,0 +1,28 @@
+{
+  "id": "mozilla",
+  "name": "Mozilla",
+  "group": "os-linux",
+  "cryptoStack": "NSS (Network Security Services)",
+  "posture": "Firefox 132+ negotiates X25519MLKEM768 by default; NSS ML-DSA and Thunderbird S/MIME tracking",
+  "roadmapUrl": "https://wiki.mozilla.org/Security/Post_Quantum_Cryptography",
+  "updated": "2026-12-03",
+  "summary": "Mozilla’s NSS stack powers Firefox, Thunderbird, and enterprise Linux crypto utilities. Hybrid ML-KEM TLS 1.3 is default on in Firefox 132+.",
+  "products": [
+    {
+      "name": "Mozilla Firefox (132+)",
+      "type": "Browser",
+      "surface": "TLS Key Exchange (NSS)",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": "Ships standardized FIPS 203 X25519MLKEM768 enabled by default. Verify enterprise policies do not disable `security.tls.enable_kyber` / ML-KEM."
+    },
+    {
+      "name": "NSS Library & Thunderbird",
+      "type": "Crypto Library & Email Client",
+      "surface": "ML-DSA · S/MIME · OpenPGP",
+      "status": "in-progress",
+      "statusLabel": "In Progress",
+      "details": "Transport TLS benefits from NSS ML-KEM; S/MIME and OpenPGP end-to-end email encryption/signing remain classical until PQC email standards ship."
+    }
+  ]
+}
