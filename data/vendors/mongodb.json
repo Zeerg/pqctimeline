@@ -1,0 +1,34 @@
+{
+  "id": "mongodb",
+  "name": "MongoDB",
+  "group": "os-linux",
+  "cryptoStack": "System OpenSSL · Queryable Encryption / CSFLE (AES-256)",
+  "posture": "Queryable Encryption AES-256 is quantum-resistant; TLS 1.3 PQC depends on OpenSSL 3.5+ OS linkage",
+  "roadmapUrl": "https://www.mongodb.com/docs/manual/core/security-transport-encryption/",
+  "updated": "2026-12-03",
+  "summary": "MongoDB’s Queryable Encryption and Client-Side Field Level Encryption (CSFLE) use AES-256 symmetric encryption (quantum-safe at rest), while wire TLS relies on the underlying OpenSSL library and KMS key wrapping.",
+  "products": [
+    {
+      "name": "MongoDB Server & Atlas TLS 1.3",
+      "type": "Document Database",
+      "surface": "Client & Replica-Set Wire TLS",
+      "status": "in-progress",
+      "statusLabel": "Depends on OpenSSL 3.5+ Host",
+      "details": [
+        "Self-hosted `mongod` linked against OpenSSL `3.5+` (Ubuntu 26.04 / Debian 13 / RHEL 10) negotiates `X25519MLKEM768` on TLS 1.3.",
+        "Disable `TLS1_0`, `TLS1_1`, and `TLS1_2` in `net.tls.disabledProtocols` where drivers support TLS 1.3."
+      ]
+    },
+    {
+      "name": "Queryable Encryption & CSFLE",
+      "type": "Field-Level Encryption",
+      "surface": "AES-256-CBC/HMAC · Cloud KMS Key Wrap",
+      "status": "ready",
+      "statusLabel": "AES-256 Safe · Audit KMS",
+      "details": [
+        "Data encryption keys use `AES-256`, which remains quantum-safe against Grover’s algorithm.",
+        "Back Customer Master Keys (CMKs) with PQC-ready AWS KMS, GCP KMS, or KMIP HSMs."
+      ]
+    }
+  ]
+}

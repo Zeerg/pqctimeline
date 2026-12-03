@@ -23,6 +23,16 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-12-02 · Tailscale** — [Tailscale v1.106.3: Hybrid ML-KEM-768 WireGuard Handshakes (Noise IKhfs)](https://tailscale.com/changelog#2026-12-02) (Release; Default on between v1.106.3+ peers): Adds automatic post-quantum `ML-KEM-768` key encapsulation to WireGuard peer handshakes across all platforms; stale peers below `v1.106.3` silently fall back to classical `Noise IK`.
 - **2025-04-09 · OpenSSH** — [OpenSSH Post-Quantum Cryptography (mlkem768x25519-sha256 & WarnWeakCrypto)](https://www.openssh.com/pq.html) (Protocol Advisory; Default in OpenSSH 10.0+): Explains Store-Now-Decrypt-Later risk on SSH sessions, the `mlkem768x25519-sha256` default KEX in OpenSSH 10, and the client `WarnWeakCrypto` warning on non-PQ servers.
 - **2026-12-02 · Cloudflare** — [Cloudflare Post-Quantum Cryptography & Project Quantum Leap](https://blog.cloudflare.com/tag/post-quantum/) (Ecosystem Report; >70% browser HTTPS already PQ hybrid): Tracks global hybrid `X25519MLKEM768` adoption across browser traffic, edge-to-origin TLS, WARP tunnels, and accelerated full-stack PQC timelines.
+- **2026-08-01 · IETF** — [RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3](https://datatracker.ietf.org/doc/html/rfc10024) (RFC 10024; Standardizes X25519MLKEM768 (0x11EC) · SecP384r1MLKEM1024): Proposed Standard formally specifying hybrid TLS 1.3 key agreement (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) and obsoleting pre-standard Kyber drafts.
+- **2025-06-23 · EU Commission / NIS CG** — [European Union Coordinated Implementation Roadmap for Post-Quantum Cryptography](https://digital-strategy.ec.europa.eu/en/policies/post-quantum-cryptography) (EU Roadmap; 2026 national plans · 2030 critical infra · 2035 full): EU Member State transition plan under the NIS Cooperation Group requiring national PQC roadmaps by end of 2026, high-risk critical infrastructure migration by 2030, and full transition by 2035.
+- **2025-04-11 · CA/Browser Forum** — [CA/B Forum Ballot SC081v3: Schedule Reducing Maximum TLS Certificate Validity to 47 Days](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/) (Ballot SC081v3; 200d (Mar 2026) · 100d (Mar 2027) · 47d (Mar 2029)): Phased public WebPKI validity reduction forcing automated ACME certificate lifecycle management across all public TLS fleets — an essential operational prerequisite for crypto-agility and PQC certificate rollover.
+- **2025-03-11 · NIST** — [NIST Selects HQC as Code-Based Post-Quantum Backup KEM (Round 4)](https://csrc.nist.gov/projects/post-quantum-cryptography) (NIST IR 8545; Non-lattice backup to FIPS 203 ML-KEM): Selects Hamming Quasi-Cyclic (`HQC`), based on error-correcting codes rather than structured lattices, as the fifth NIST PQC standard to provide mathematical diversity alongside `ML-KEM`.
+- **2025-02-01 · Germany BSI** — [BSI TR-02102-1: Cryptographic Mechanisms — Hybrid PQC, FrodoKEM, Classic McEliece & LMS/XMSS](https://www.bsi.bund.de/EN/Themen/Unternehmens-und-Behoerdensicherheit/Vorgaben-und-Empfehlungen/Technische-Richtlinien/tr02102/tr02102_node.html) (Technical Guideline; Mandatory hybrid PQ + conservative code/unstructured options): German Federal Office for Information Security (BSI) annual cryptographic guidance emphasizing hybrid classical+PQ deployments (`ML-KEM`, `FrodoKEM`, `Classic McEliece`) and stateful hash-based signatures (`LMS`/`XMSS`).
+- **2023-12-20 · France ANSSI** — [ANSSI Views on the Post-Quantum Cryptography Transition (3-Phase Hybrid Doctrine)](https://www.cyber.gouv.fr/cryptographie-post-quantique-pqc) (Transition Doctrine; Phase 1 hybrid optional · Phase 2 hybrid required · Phase 3 pure PQC): French national cybersecurity agency (ANSSI) roadmap mandating classical+PQ hybridization for security visas and regulated products to ensure zero regression in classical security during the transition.
+- **2023-05-01 · IETF** — [RFC 9370: Multiple Key Exchanges in the Internet Key Exchange Protocol Version 2 (IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370) (RFC 9370; Core standard for hybrid ML-KEM IPsec VPNs): Extends IKEv2 with `IKE_INTERMEDIATE` additional key exchanges (`ADDKE`), enabling enterprise IPsec gateways (`strongSwan`, Cisco, Palo Alto, Fortinet, Juniper) to combine ECDH with `ML-KEM-768`/`1024`.
+- **2022-09-07 · NSA** — [NSA Commercial National Security Algorithm Suite 2.0 (CNSA 2.0) & Quantum Computing FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF) (CNSA 2.0 FAQ; 2025 firmware · 2027 acquisition · 2030/2033 exclusive): Authoritative NSA technical FAQ detailing NSS algorithm parameters (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`, `AES-256`, `SHA-384/512`), product category deadlines, and pure vs. hybrid interoperability rules.
+- **2022-05-04 · White House** — [National Security Memorandum 10 (NSM-10): Mitigating Risks to Vulnerable Cryptographic Systems](https://www.whitehouse.gov/briefing-room/statements-releases/2022/05/04/national-security-memorandum-on-promoting-united-states-leadership-in-quantum-computing-while-mitigating-risks-to-vulnerable-cryptographic-systems/) (Directive; Annual OMB federal crypto inventories · 2035 full transition): U.S. executive directive establishing the whole-of-government PQC migration mandate, annual federal cryptographic inventory reporting under OMB M-23-02, and the 2035 target to mitigate quantum risks across federal systems.
+- **2020-10-01 · NIST** — [NIST SP 800-208: Recommendation for Stateful Hash-Based Signature Schemes (LMS & XMSS)](https://csrc.nist.gov/pubs/sp/800/208/final) (SP 800-208; CNSA 2.0 approved for firmware & software code signing): Specifies `LMS`/`HSS` and `XMSS`/`XMSS^MT` stateful hash-based digital signatures with mandatory HSM state management — approved by NSA CNSA 2.0 for immediate long-lived firmware and boot-ROM signing.
 
 ---
 
@@ -786,6 +796,324 @@ smtpd_tls_mandatory_protocols = >=TLSv1.3
 
 **Verify:** `openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.example.com:25 -brief`
 
+### Category: PKI, KMS, Disk & DB
+
+#### Windows Schannel & AD CS
+- Minimum Version: Windows Server 2025 / Windows 11 24H2+
+- Support: Native CNG / Schannel
+- Summary: Prioritizes hybrid ML-KEM curves in Windows Schannel TLS 1.3 via PowerShell and audits Active Directory Certificate Services (AD CS) templates for legacy RSA/ECC keys.
+- Note: Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`). Domain Group Policy (`SSL Curve Order`) overrides local PowerShell edits.
+
+**Hybrid Modern (Recommended):**
+```powershell
+# windows-schannel-pqc.ps1 — Hybrid Modern (Run as Administrator)
+# Requires: Windows Server 2025 or Windows 11 24H2/25H2 with PQC updates
+
+# 1. Enable and prioritize FIPS 203 hybrid ML-KEM groups in Schannel
+Enable-TlsEccCurve -Name "X25519_MLKEM768" -Position 0
+Enable-TlsEccCurve -Name "SecP256r1_MLKEM768" -Position 1
+Enable-TlsEccCurve -Name "SecP384r1_MLKEM1024" -Position 2
+
+# 2. Verify active Schannel TLS curve priority order
+Get-TlsEccCurve
+
+# 3. Audit AD CS CA cryptographic provider & issued RSA/ECC templates
+certutil -getreg CA\CSP\Provider
+certutil -CATemplates
+```
+
+**CNSA 2.0 Strict:**
+```powershell
+# windows-schannel-pqc.ps1 — CNSA 2.0 Strict (NSS / Level 5)
+# Prioritize ML-KEM-1024 hybrid group and disable TLS 1.2 on Server/Client
+
+Enable-TlsEccCurve -Name "SecP384r1_MLKEM1024" -Position 0
+Enable-TlsEccCurve -Name "X25519_MLKEM768" -Position 1
+
+$tls12 = "HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.2"
+New-Item -Path "$tls12\Server" -Force | Out-Null
+New-Item -Path "$tls12\Client" -Force | Out-Null
+Set-ItemProperty -Path "$tls12\Server" -Name "Enabled" -Value 0 -Type DWord
+Set-ItemProperty -Path "$tls12\Client" -Name "Enabled" -Value 0 -Type DWord
+
+# Verify curve priority and audit AD CS KSP for ML-DSA readiness
+Get-TlsEccCurve
+certutil -csplist | Select-String -Pattern "Software Key Storage|HSM|ML-DSA"
+```
+
+**Verify:** `Get-TlsEccCurve`
+
+#### BitLocker Full Disk Encryption
+- Minimum Version: Windows 10/11 / Server 2019+
+- Support: AES-256-XTS Quantum-Safe
+- Summary: Enforces XTS-AES-256 volume encryption (Grover-resistant 128-bit post-quantum symmetric security) and audits TPM / recovery key protectors.
+- Note: BitLocker defaults to XTS-AES-128 on many endpoints. Re-encrypting to XTS-AES-256 gives full CNSA 2.0 symmetric strength while TPM 2.0 RSA/ECC sealing awaits TPM PQ specs.
+
+**Hybrid Modern (Recommended):**
+```powershell
+# bitlocker-pqc-hardening.ps1 — Enforce XTS-AES-256 + Audit Protectors
+# 1. Audit all volumes for weak XTS-AES-128 or unencrypted drives
+Get-BitLockerVolume | Select-Object MountPoint, EncryptionMethod, ProtectionStatus, @{
+    Name='Protectors'; Expression={ ($_.KeyProtector.KeyProtectorType) -join ', ' }
+} | Format-Table -AutoSize
+
+# 2. Enable BitLocker with quantum-safe XTS-AES-256 on a new/decrypted volume
+Enable-BitLocker -MountPoint "C:" -EncryptionMethod XtsAes256 -UsedSpaceOnly -TpmProtector
+Add-BitLockerKeyProtector -MountPoint "C:" -RecoveryPasswordProtector
+
+# 3. Verify TPM 2.0 hardware state and firmware manufacturer version
+Get-Tpm | Select-Object TpmPresent, TpmReady, ManufacturerIdTxt, ManufacturerVersion
+```
+
+**CNSA 2.0 Strict:**
+```powershell
+# bitlocker-pqc-hardening.ps1 — CNSA 2.0 Symmetric Disk Hardening (XTS-AES-256 + TPM + PIN)
+# Configure Group Policy / Registry defaults for XTS-AES-256 across all drive types
+$fve = "HKLM:\SOFTWARE\Policies\Microsoft\FVE"
+New-Item -Path $fve -Force | Out-Null
+Set-ItemProperty -Path $fve -Name "EncryptionMethodWithXtsOs"   -Value 7 -Type DWord # 7 = XTS-AES-256
+Set-ItemProperty -Path $fve -Name "EncryptionMethodWithXtsFdv"  -Value 7 -Type DWord
+Set-ItemProperty -Path $fve -Name "EncryptionMethodWithXtsRdv"  -Value 7 -Type DWord
+
+# Pair TPM 2.0 with a pre-boot PIN to harden local physical-access sealing
+$pin = Read-Host -AsSecureString "Enter BitLocker startup PIN"
+Add-BitLockerKeyProtector -MountPoint "C:" -TpmAndPinProtector -Pin $pin
+Get-BitLockerVolume -MountPoint "C:" | Format-List *
+```
+
+**Verify:** `Get-BitLockerVolume | Format-Table MountPoint, EncryptionMethod, VolumeStatus, KeyProtector`
+
+#### LUKS2 Full Disk Encryption
+- Minimum Version: cryptsetup 2.4+ · Linux Kernel 5.15+
+- Support: AES-256-XTS Quantum-Safe
+- Summary: Formats LUKS2 volumes with AES-256-XTS (`-s 512`) and Argon2id key derivation, and audits TPM2 / Clevis-Tang network-bound keyslots.
+- Note: In XTS mode, `-s 512` selects two 256-bit AES keys (`AES-256-XTS`). Network-bound Tang servers using classical ECC should run over PQC TLS / WireGuard until Tang PQC lands.
+
+**Hybrid Modern (Recommended):**
+```bash
+# luks2-pqc-disk.sh — LUKS2 AES-256-XTS + Argon2id (Grover-Resistant Bulk Storage)
+# WARNING: luksFormat erases the target block device! Replace /dev/sdX with your target.
+
+sudo cryptsetup luksFormat \
+  --type luks2 \
+  --cipher aes-xts-plain64 \
+  --key-size 512 \
+  --hash sha384 \
+  --pbkdf argon2id \
+  --sector-size 4096 \
+  /dev/sdX
+
+# Audit existing LUKS volumes for 256-bit XTS key strength & classical Tang/TPM tokens
+sudo cryptsetup luksDump /dev/sdX | grep -E 'Version:|Cipher:|Key:|PBKDF:|Tokens:'
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# luks2-pqc-disk.sh — CNSA 2.0 Symmetric Strength (AES-256-XTS + SHA-384 + FIPS PBKDF2)
+# Note: FIPS 140-3 validated kernels require pbkdf2 + sha384/sha512 instead of Argon2id
+
+sudo cryptsetup luksFormat \
+  --type luks2 \
+  --cipher aes-xts-plain64 \
+  --key-size 512 \
+  --hash sha384 \
+  --pbkdf pbkdf2 \
+  --pbkdf-force-iterations 600000 \
+  --sector-size 4096 \
+  /dev/sdX
+
+# Inspect keyslots and ensure no legacy LUKS1 or 128-bit XTS (-s 256) headers remain
+sudo cryptsetup luksDump /dev/sdX
+```
+
+**Verify:** `sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|Cipher|Key size|PBKDF|Tokens'`
+
+#### AWS KMS (FIPS 204 ML-DSA)
+- Minimum Version: AWS CLI v2.27+ · AWS KMS
+- Support: GA (FIPS 140-3 L3 HSM)
+- Summary: Provisions hardware-backed FIPS 204 ML-DSA-65 / ML-DSA-87 asymmetric signing keys inside AWS KMS FIPS 140-3 Level 3 HSMs and signs artifacts with ML_DSA_SHAKE_256.
+- Note: AWS KMS supports `ML_DSA_44`, `ML_DSA_65`, and `ML_DSA_87` (CNSA 2.0 Level 5) with `--signing-algorithm ML_DSA_SHAKE_256`.
+
+**Hybrid Modern (Recommended):**
+```bash
+# aws-kms-mldsa.sh — AWS KMS FIPS 204 ML-DSA-65 (NIST Level 3)
+# 1. Create hardware-backed ML-DSA-65 signing key
+KEY_ID=$(aws kms create-key \
+  --key-spec ML_DSA_65 \
+  --key-usage SIGN_VERIFY \
+  --description "PQC FIPS 204 ML-DSA-65 signing key for example.com" \
+  --query 'KeyMetadata.KeyId' --output text)
+
+aws kms create-alias --alias-name alias/pqc-signing-mldsa65 --target-key-id "$KEY_ID"
+
+# 2. Sign a release artifact with ML_DSA_SHAKE_256
+aws kms sign \
+  --key-id alias/pqc-signing-mldsa65 \
+  --message fileb://release.sha256 \
+  --message-type RAW \
+  --signing-algorithm ML_DSA_SHAKE_256 \
+  --query Signature --output text | base64 --decode > release.sha256.mldsa.sig
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# aws-kms-mldsa.sh — AWS KMS CNSA 2.0 Level 5 (ML-DSA-87)
+# 1. Create CNSA 2.0 compliant ML-DSA-87 signing key inside FIPS 140-3 L3 HSMs
+KEY_ID=$(aws kms create-key \
+  --key-spec ML_DSA_87 \
+  --key-usage SIGN_VERIFY \
+  --description "CNSA 2.0 ML-DSA-87 root/code signing key for example.com" \
+  --query 'KeyMetadata.KeyId' --output text)
+
+aws kms create-alias --alias-name alias/pqc-signing-mldsa87 --target-key-id "$KEY_ID"
+
+# 2. Sign & verify with ML_DSA_SHAKE_256
+aws kms sign \
+  --key-id alias/pqc-signing-mldsa87 \
+  --message fileb://firmware.manifest \
+  --message-type RAW \
+  --signing-algorithm ML_DSA_SHAKE_256 \
+  --query Signature --output text | base64 --decode > firmware.manifest.sig
+
+aws kms verify \
+  --key-id alias/pqc-signing-mldsa87 \
+  --message fileb://firmware.manifest \
+  --message-type RAW \
+  --signing-algorithm ML_DSA_SHAKE_256 \
+  --signature fileb://firmware.manifest.sig
+```
+
+**Verify:** `aws kms describe-key --key-id alias/pqc-signing-mldsa65 --query 'KeyMetadata.{KeySpec:KeySpec,SigningAlgorithms:SigningAlgorithms,KeyState:KeyState}'`
+
+#### HashiCorp Vault (TLS + Transit)
+- Minimum Version: Vault 1.19+ (Go 1.24+)
+- Support: Go 1.24+ TLS / AES-256
+- Summary: Enforces TLS 1.3 hybrid X25519MLKEM768 on Vault listeners via Go 1.24+ crypto/tls and configures quantum-safe AES-256-GCM96 Transit encryption keys.
+- Note: Check `vault version` build Go toolchain is `>= go1.24`. Vault PKI engine currently issues classical RSA/ECDSA certs — use short TTLs (`<= 24h`) to maintain crypto-agility.
+
+**Hybrid Modern (Recommended):**
+```hcl
+# /etc/vault.d/vault.hcl — Hybrid Modern (Go 1.24+ Native X25519MLKEM768)
+listener "tcp" {
+  address            = "0.0.0.0:8200"
+  cluster_address    = "0.0.0.0:8201"
+  tls_cert_file      = "/etc/vault.d/certs/example.com-fullchain.pem"
+  tls_key_file       = "/etc/vault.d/certs/example.com-privkey.pem"
+  tls_min_version    = "tls13"
+  # Go 1.24+ crypto/tls automatically enables X25519MLKEM768 for TLS 1.3
+}
+
+# Provision quantum-safe 256-bit symmetric Transit encryption key (CLI):
+# vault secrets enable transit
+# vault write -f transit/keys/app-data type=aes256-gcm96 auto_rotate_period=30d
+```
+
+**CNSA 2.0 Strict:**
+```hcl
+# /etc/vault.d/vault.hcl — Strict TLS 1.3 + HSM Auto-Unseal + AES-256 Transit
+# Note: For strict ML-KEM-1024 on external API traffic, front Vault with OpenSSL 3.5+ NGINX/HAProxy
+listener "tcp" {
+  address                  = "0.0.0.0:8200"
+  tls_cert_file            = "/etc/vault.d/certs/example.com-fullchain.pem"
+  tls_key_file             = "/etc/vault.d/certs/example.com-privkey.pem"
+  tls_min_version          = "tls13"
+  tls_require_and_verify_client_cert = true
+  tls_client_ca_file       = "/etc/vault.d/certs/internal-ca.pem"
+}
+
+# Enforce AES-256-GCM96 Transit keys & short-lived PKI leaf TTLs:
+# vault write -f transit/keys/cnsa-data type=aes256-gcm96 exportable=false
+# vault write pki_int/roles/services max_ttl=24h key_type=ec key_bits=384
+```
+
+**Verify:** `openssl s_client -connect example.com:8200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### PostgreSQL (TLS 1.3 Hybrid)
+- Minimum Version: PostgreSQL 16/17/18 · OpenSSL 3.5+
+- Support: Native OpenSSL 3.5+
+- Summary: Enforces TLS 1.3 with hybrid ML-KEM key exchange and SCRAM-SHA-256 authentication on PostgreSQL server connections linked against OpenSSL 3.5+.
+- Note: Verify PostgreSQL links against OpenSSL 3.5+ (`ldd $(which postgres) | grep libssl`) and ensure `/etc/ssl/openssl.cnf` lists `X25519MLKEM768` in `Groups` (or set `ssl_groups` in PostgreSQL 18+).
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/postgresql/18/main/conf.d/99-pqc.conf — Hybrid Modern
+# Requires PostgreSQL linked against OpenSSL 3.5+
+ssl = on
+ssl_cert_file = '/etc/ssl/certs/example.com-fullchain.pem'
+ssl_key_file  = '/etc/ssl/private/example.com-privkey.pem'
+ssl_min_protocol_version = 'TLSv1.3'
+
+# PostgreSQL 18+ supports ssl_groups directly (PG 16/17 inherits OpenSSL 3.5 default Groups):
+ssl_groups = 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1'
+
+# Eliminate legacy MD5 password hashes
+password_encryption = 'scram-sha-256'
+
+# In pg_hba.conf, require TLS + SCRAM-SHA-256 for all remote clients:
+# hostssl all all 0.0.0.0/0 scram-sha-256
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/postgresql/18/main/conf.d/99-pqc.conf — CNSA 2.0 Strict
+ssl = on
+ssl_cert_file = '/etc/ssl/certs/example.com-fullchain.pem'
+ssl_key_file  = '/etc/ssl/private/example.com-privkey.pem'
+ssl_ca_file   = '/etc/ssl/certs/internal-ca.pem'
+ssl_min_protocol_version = 'TLSv1.3'
+ssl_groups = 'SecP384r1MLKEM1024:MLKEM1024'
+password_encryption = 'scram-sha-256'
+
+# In pg_hba.conf, enforce mutual TLS (mTLS) + SCRAM-SHA-256:
+# hostssl all all 0.0.0.0/0 scram-sha-256 clientcert=verify-full
+```
+
+**Verify:** `openssl s_client -starttls postgres -connect example.com:5432 -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Kubernetes Ingress-NGINX
+- Minimum Version: ingress-nginx v1.13+ · OpenSSL 3.5+
+- Support: Native OpenSSL 3.5+
+- Summary: Enables cluster-wide TLS 1.3 hybrid ML-KEM key exchange in the ingress-nginx controller ConfigMap for all Kubernetes HTTPS Ingress resources.
+- Note: Confirm the ingress-nginx controller image ships OpenSSL 3.5+ (`kubectl -n ingress-nginx exec deploy/ingress-nginx-controller -- nginx -V 2>&1 | grep OpenSSL`) before applying `ssl-ecdh-curve`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# ingress-nginx-pqc-configmap.yaml — Hybrid Modern (Cluster-Wide)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-nginx-controller
+  namespace: ingress-nginx
+data:
+  ssl-protocols: "TLSv1.3"
+  ssl-ecdh-curve: "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+  ssl-session-tickets: "false"
+  hsts: "true"
+  hsts-max-age: "63072000"
+  hsts-include-subdomains: "true"
+  hsts-preload: "true"
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# ingress-nginx-pqc-configmap.yaml — CNSA 2.0 Strict (Level 5)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-nginx-controller
+  namespace: ingress-nginx
+data:
+  ssl-protocols: "TLSv1.3"
+  ssl-ecdh-curve: "SecP384r1MLKEM1024:MLKEM1024"
+  ssl-session-tickets: "false"
+  hsts: "true"
+  hsts-max-age: "63072000"
+  hsts-include-subdomains: "true"
+  hsts-preload: "true"
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
 ### Category: Languages & SDKs
 
 #### Go (crypto/tls & mlkem)
@@ -1421,6 +1749,394 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 - **UniFi Network APs & Switches** (Wi-Fi / Switching · Inform Protocol · SSH · Firmware) — **Impacted / Unknown**
   - Controller adoption and device firmware updates remain classical.
   - Monitor upstream OpenSSL 3.5 / OpenSSH 10 adoption in UniFi OS.
+
+### AMD
+- Crypto Stack: AMD PSP · fTPM · Pluton · SEV-SNP
+- Posture: Modern EPYC/Ryzen CPUs run software ML-KEM efficiently; hardware PSP/SEV-SNP/fTPM roots remain classical
+- Summary: AMD server and client platforms handle software PQC handshakes smoothly via AVX-512, while hardware-anchored roots of trust (AMD Platform Security Processor, fTPM, SEV-SNP attestation) remain tied to classical RSA/ECC silicon.
+- Vendor Docs: https://www.amd.com/en/resources/product-security.html
+
+- **AMD EPYC & Ryzen CPUs (AVX-512)** (Server & Client Processors · OpenSSL / BoringSSL ML-KEM & ML-DSA) — **Fast Software PQC**
+  - Zen 4/5 AVX-512 instructions deliver sub-millisecond `X25519MLKEM768` and `ML-DSA` operations in OpenSSL 3.5+ and Go 1.24+.
+- **AMD fTPM & Microsoft Pluton (Ryzen)** (Firmware / Integrated TPM · BitLocker Key Sealing · Platform Identity) — **Classical TPM 2.0**
+  - Implements TCG TPM 2.0 classical `RSA-2048`/`ECC` sealing and attestation keys.
+  - Pluton’s updatable firmware architecture improves long-term crypto-agility over discrete legacy TPMs.
+- **AMD PSP & SEV-SNP Confidential Computing** (Firmware Root & Cloud Attestation · Bootloader Signing · VCEK Attestation) — **Tracking**
+  - SEV-SNP VCEK attestation chains currently use classical `ECDSA P-384` and `RSA` roots.
+  - Plan for PQC firmware verification (`LMS`/`XMSS`) on future EPYC hardware generations.
+
+### Infineon Technologies
+- Crypto Stack: OPTIGA TPM · TEGRION Security Controllers · PSOC
+- Posture: CC-certified ML-KEM silicon & PQ-secured TPM firmware updates; legacy TPM 2.0 chips require refresh
+- Summary: Infineon leads silicon PQC readiness with Common Criteria-certified ML-KEM controllers, OPTIGA TPM SLB 9672 PQ-secured firmware updates (including NVIDIA Jetson Thor), and LMS support on industrial MCUs.
+- Vendor Docs: https://www.infineon.com/cms/en/product/security-smart-card-solutions/
+
+- **OPTIGA TPM SLB 9672 / 9673** (Discrete TPM 2.0 Chip · PQ Firmware Update · Hardware Root of Trust) — **PQ Firmware · TPM 2.0 Spec**
+  - Features post-quantum-secured firmware update mechanisms (including integration in NVIDIA Jetson Thor edge robotics).
+  - Core TCG TPM 2.0 runtime commands still rely on classical `RSA-2048`/`ECC P-256` until next-gen TCG TPM PQC silicon ships.
+- **TEGRION / Security Smart Card Controllers** (Smart Card / eSIM / PIV Silicon · ML-KEM · ML-DSA Hardware Acceleration) — **CC Certified ML-KEM**
+  - Achieved Common Criteria (CC) security certification for `ML-KEM` on security controller silicon.
+  - Targets next-generation PIV/CAC smart cards, ePassports, and hardware wallets.
+- **PSOC Control C3 Industrial MCUs** (Embedded Microcontroller · LMS Firmware Signing · Crypto-Agility) — **LMS Supported**
+  - Supports stateful hash-based `LMS` (NIST SP 800-208) firmware verification for long-lived industrial and OT hardware.
+- **Legacy OPTIGA TPM SLB 9670 & Older Silicon** (Deployed TPM 2.0 · BitLocker Sealing · Attestation Keys) — **Hardware Refresh Needed**
+  - Deployed classical TPMs cannot run `ML-DSA` or `ML-KEM` in silicon; replace during standard PC/server refresh cycles.
+
+### Intel
+- Crypto Stack: Intel QAT · AVX-512 · Intel PTT / fTPM · Boot Guard
+- Posture: Strong CPU/AVX-512 ML-KEM & ML-DSA optimization; deployed Boot Guard & PTT firmware roots remain classical
+- Summary: Intel accelerates NIST ML-KEM and ML-DSA performance on Xeon and client CPUs via AVX-512 and crypto libraries, while platform firmware roots (Boot Guard, PTT fTPM, TDX attestation) face long silicon replacement lifecycles.
+- Vendor Docs: https://www.intel.com/content/www/us/en/security/security-practices/post-quantum-cryptography.html
+
+- **Intel Xeon / AVX-512 & IPP Cryptography** (CPU Acceleration & Crypto Libraries · ML-KEM · ML-DSA · LMS / XMSS) — **Optimized / Prod Ready**
+  - Hardware SIMD/AVX-512 optimizations minimize CPU latency overhead for `ML-KEM` and `ML-DSA` in OpenSSL 3.5+, BoringSSL, and IPP Crypto.
+  - Enables high-throughput hybrid TLS termination without dedicated crypto cards.
+- **Intel PTT (Firmware TPM) & Boot Guard** (Platform Root of Trust / Firmware · UEFI Boot Verification · fTPM Attestation) — **Silicon Lifecycle Bound**
+  - Deployed Boot Guard fuses and PTT fTPM keys rely on classical `RSA-2048`/`RSA-3072` roots.
+  - CNSA 2.0 firmware signing (`LMS`/`XMSS`) requires newer platform silicon and OEM BIOS support.
+- **Intel TDX / SGX Confidential Computing** (Confidential Compute / Attestation · Quote Signing (ECDSA P-256)) — **Tracking**
+  - Hardware attestation quotes currently sign with classical `ECDSA P-256`; monitor Intel attestation service transition to PQC signatures.
+
+### NXP Semiconductors
+- Crypto Stack: EdgeLock Secure Elements · SmartMX3 · i.MX HAB
+- Posture: 2026–2030 PQC transition roadmap for EdgeLock/EUCC secure elements; deployed IoT & automotive chips lag
+- Summary: NXP powers smart cards, ePassports, automotive ECUs, and industrial IoT secure elements. Its 2026–2030 roadmap targets EUCC-certified PQC silicon while deployed hardware faces long field replacement timelines.
+- Vendor Docs: https://www.nxp.com/applications/technologies/security/post-quantum-cryptography:POST-QUANTUM-CRYPTOGRAPHY
+
+- **EdgeLock Secure Elements (SE05x) & SmartMX3** (Smart Card / IoT Secure Element · PIV · ePassport · Matter / IoT Attestation) — **2026–2030 Roadmap**
+  - Next-generation EUCC-certified controllers target side-channel-resistant `ML-KEM`, `ML-DSA`, and hash-based firmware verification.
+  - Deployed `SE050`/`SE051` chips in field IoT devices remain classical RSA/ECC.
+- **i.MX Automotive & Industrial Secure Boot (HAB / ELE)** (Embedded SoC Root of Trust · ROM Bootloader · OTA Firmware Signing) — **Long Hardware Lifecycle**
+  - Vehicles and industrial gateways stay deployed 10–15+ years with ROM-fused classical signature verification.
+  - Prioritize `LMS`/`XMSS` or `ML-DSA` bootloader support on all new 2026–2027 hardware designs.
+
+### Yubico
+- Crypto Stack: YubiKey Secure Element · PIV · FIDO2 / CTAP2
+- Posture: Public beta PQC-ready YubiKey supports ML-DSA & ML-KEM; deployed YubiKey 5 fleet requires hardware refresh
+- Summary: Yubico launched a public beta for its next-generation PQC-ready YubiKey with native ML-DSA and ML-KEM alongside Yubico Authenticator 7.5 PIV support, while existing YubiKey 5 hardware remains classical RSA/ECC.
+- Vendor Docs: https://www.yubico.com/blog/
+
+- **PQC-Ready YubiKey (Beta) & Authenticator 7.5** (Hardware Security Key · PIV · ML-DSA · ML-KEM) — **Public Beta**
+  - Next-generation crypto-agile secure element supports native `ML-DSA` signatures and `ML-KEM` key encapsulation.
+  - Yubico Authenticator `7.5` adds management workflows for PIV `ML-DSA` and `ML-KEM` keys.
+- **YubiKey 5 Series & YubiKey Bio / FIPS** (Deployed Smart Card / FIDO2 Token · PIV · OpenPGP · FIDO2 (ECDSA/RSA)) — **Hardware Refresh Needed**
+  - YubiKey firmware is non-upgradable by design; deployed YubiKey 5 tokens cannot be patched to `ML-DSA` or `ML-KEM`.
+  - FIDO2/WebAuthn remains phishing-resistant today (`ES256`/`EdDSA`), but quantum-resistant passkeys require new PQC-capable hardware.
+- **YubiHSM 2** (Compact Hardware Security Module · Key Storage · Classical RSA/ECDSA/Ed25519) — **Classical Only**
+  - Current YubiHSM 2 silicon supports classical asymmetric algorithms (`RSA`, `ECDSA`, `Ed25519`) and symmetric AES.
+  - Plan hardware refresh or migration to PQC-capable HSMs ahead of 2030/2035 CA/signing deadlines.
+
+### DigiCert
+- Crypto Stack: DigiCert ONE · Quantum Central · Software Trust Manager
+- Posture: Private PQC/hybrid CAs & CBOM discovery via Quantum Central; public WebPKI awaits CA/B Forum
+- Summary: DigiCert provides PQC discovery, SBOM/CBOM ingestion, and private hybrid/PQC test CAs through DigiCert ONE Quantum Central, while public TLS leaf certs track CA/Browser Forum standards.
+- Vendor Docs: https://www.digicert.com/post-quantum-cryptography
+
+- **DigiCert ONE (Quantum Central & Trust Lifecycle Manager)** (Enterprise CLM / CBOM / Private PKI · Crypto Discovery · Hybrid / ML-DSA Private CAs) — **Prod Ready (Private PKI)**
+  - Quantum Central centralizes CBOM discovery, SBOM ingestion, and PQC migration tracking.
+  - Supports issuing private `ML-DSA` and hybrid test certificates for lab and internal validation.
+- **DigiCert Public TLS Certificates** (Public WebPKI CA · Public X.509 TLS · 47-Day Automation) — **Pending CA/B Forum WebPKI**
+  - Publicly trusted browsers do not yet accept standalone `ML-DSA` leaf certs in general WebPKI.
+  - Automate ACME renewal ahead of CA/Browser Forum 47-day max validity deadlines (2029).
+- **DigiCert Software Trust Manager** (Code & Firmware Signing · LMS / XMSS · ML-DSA Code Signing) — **PQC Signing Rolling Out**
+  - Supports hardware-backed signing pipelines preparing for CNSA 2.0 `LMS`/`XMSS` and `ML-DSA` software/firmware signing.
+
+### Entrust
+- Crypto Stack: nShield Security World · PKI Hub
+- Posture: nShield HSMs support ML-DSA, ML-KEM & LMS/XMSS; PKI Hub supports PQC/hybrid certificate hierarchies
+- Summary: Entrust nShield HSMs and PKI Hub provide enterprise root-of-trust and private PKI issuance for NIST FIPS 203/204 and CNSA 2.0 firmware signing algorithms.
+- Vendor Docs: https://www.entrust.com/resources/learn/post-quantum-cryptography
+
+- **Entrust nShield HSM (Security World)** (Enterprise HSM · ML-KEM · ML-DSA · LMS / XMSS) — **Prod Ready**
+  - Updated Security World firmware supports native `ML-KEM`, `ML-DSA`, and `LMS`/`XMSS` key generation and signing.
+  - Suitable for anchoring CNSA 2.0 firmware signing and offline private root CAs.
+- **Entrust PKI Hub & Cryptographic Security Platform** (Private PKI / CLM · Hybrid & PQC X.509 Issuance · Discovery) — **Hybrid & PQC Private CA**
+  - Supports private PQC and composite/hybrid test CA hierarchies for enterprise migration planning.
+  - Pair with automated certificate lifecycle discovery to inventory long-lived RSA/ECDSA certs.
+
+### HashiCorp (IBM)
+- Crypto Stack: Go crypto/tls (1.24+) · Vault Transit & PKI Engines
+- Posture: Vault TLS 1.3 inherits Go X25519MLKEM768; PKI/Transit PQC signing engines rolling out
+- Summary: HashiCorp Vault, Consul, and Boundary are written in Go—gaining native X25519MLKEM768 TLS 1.3 transport on Go 1.24+ builds while Vault’s PKI and Transit secrets engines transition toward native ML-DSA and ML-KEM.
+- Vendor Docs: https://www.hashicorp.com/en/products/vault
+
+- **HashiCorp Vault (TLS Listener & Transit)** (Secrets Manager / Encryption-as-a-Service · TLS 1.3 · AES-256-GCM96 · Transit Signing) — **TLS & AES-256 Ready · PQC Keys Tracking**
+  - Vault binaries built with Go `1.24+` negotiate `X25519MLKEM768` on TLS 1.3 listeners automatically.
+  - Transit `aes256-gcm96` symmetric encryption is already quantum-resistant; asymmetric signing keys (`rsa-*`, `ecdsa-*`, `ed25519`) await native `ML-DSA` support.
+- **Vault PKI Secrets Engine** (Internal CA / Short-Lived Certs · Internal X.509 Issuance) — **Classical Leaf Certs · Short TTL**
+  - Short-lived internal leaf certificates reduce exposure, but CA roots and leaf signing remain classical RSA/ECDSA today.
+  - Enforce automated rotation now so swapping to `ML-DSA` root/intermediate CAs is turnkey.
+- **Consul Connect & Boundary** (Service Mesh & Privileged Access · mTLS (Envoy/Go) · SSH/Session Proxying) — **mTLS Ready on Modern Builds**
+  - Envoy sidecars and Go `1.24+` binaries support hybrid `X25519MLKEM768` on TLS 1.3 mTLS hops.
+
+### Keyfactor (EJBCA)
+- Crypto Stack: EJBCA · SignServer · Keyfactor Command
+- Posture: EJBCA issues ML-DSA, SLH-DSA, LMS/XMSS & composite/hybrid certificates today
+- Summary: Keyfactor’s EJBCA and SignServer are among the most mature open-source/enterprise PKI engines for issuing pure NIST PQC and composite/hybrid X.509 certificates and firmware signatures.
+- Vendor Docs: https://www.keyfactor.com/post-quantum-cryptography/
+
+- **EJBCA Enterprise & Community** (Enterprise & Open-Source CA · ML-DSA · SLH-DSA · Composite / Hybrid X.509) — **Prod Ready**
+  - Natively issues pure `ML-DSA`, `SLH-DSA`, and composite/hybrid (`RSA/ECDSA + ML-DSA`) certificates.
+  - Integrates with PQC-enabled HSMs (Thales Luna, Entrust nShield) for hardware-backed CA roots.
+- **SignServer** (Code, Firmware & Document Signing · LMS · XMSS · ML-DSA · SLH-DSA) — **Prod Ready**
+  - Supports stateful hash-based `LMS`/`XMSS` and stateless `ML-DSA`/`SLH-DSA` signing for CNSA 2.0 software and firmware pipelines.
+- **Keyfactor Command (CLM)** (Certificate Lifecycle & CBOM Discovery · Automated Discovery & Rotation) — **Prod Ready**
+  - Discovers classical RSA/ECC certificates across networks and orchestrates crypto-agile rotation at scale.
+
+### Let's Encrypt (ISRG)
+- Crypto Stack: Boulder CA (Go) · ACME Protocol
+- Posture: Leading ACME automation & short-lived certs; public PQC WebPKI certs pending browser/CA/B Forum standards
+- Summary: Let's Encrypt drives global ACME automation and short-lived certificates (6-day profile), building the operational foundation required for WebPKI’s transition to Merkle Tree Certificates and ML-DSA.
+- Vendor Docs: https://letsencrypt.org/blog/
+
+- **Let's Encrypt Public TLS Certificates (ACME)** (Public WebPKI CA · Public X.509 · Short-Lived 6-Day Certs) — **ACME Ready · WebPKI PQC Pending**
+  - Public TLS certs remain classical `ECDSA`/`RSA` until browsers and CA/Browser Forum finalize PQC WebPKI (e.g., Merkle Tree Certificates).
+  - Pair Let's Encrypt certs with `X25519MLKEM768` TLS 1.3 key exchange today to neutralize HNDL immediately.
+- **Boulder ACME Server & Short-Lived Profile** (CA Infrastructure · Automated Crypto-Agility) — **Automation Ready**
+  - Automated ACME clients (`certbot`, Caddy, Traefik, `cert-manager`) make future PQC certificate rollover seamless once WebPKI roots launch.
+
+### Thales
+- Crypto Stack: Luna HSM Firmware 7.9+ / Luna 8 · CipherTrust
+- Posture: Native FIPS 203/204 & LMS/XMSS on Luna HSM 7.9+/8; legacy Luna 6/7.x hardware requires firmware or hardware upgrade
+- Summary: Thales Luna Network and PCIe HSMs (firmware 7.9.0+ / Luna 8) ship native NIST ML-KEM, ML-DSA, and stateful hash-based signatures for root CAs, code signing, and enterprise key management.
+- Vendor Docs: https://cpl.thalesgroup.com/encryption/post-quantum-cryptography
+
+- **Thales Luna HSM (Firmware 7.9+ / Luna 8)** (Enterprise HSM · ML-KEM · ML-DSA · LMS / XMSS) — **Prod Ready**
+  - Native hardware support for `ML-KEM`, `ML-DSA`, and `LMS`/`XMSS` root keys and code-signing workflows.
+  - Confirm FIPS 140-3 validation boundary before enabling PQC in regulated environments.
+- **CipherTrust Manager & Data Security Platform** (Enterprise KMS / TDE · KMIP · AES-256 Key Management · Discovery) — **Symmetric Ready · PQC KMIP Rolling Out**
+  - Bulk data-at-rest encryption (`AES-256`) is already quantum-resistant against Grover's algorithm.
+  - Audit KMIP transport TLS and asymmetric key wrapping configurations for hybrid `ML-KEM`.
+- **SafeNet eToken / IDPrime Smart Cards** (PKI Smart Cards & USB Tokens · PIV · Classical RSA/ECC Smart Card) — **Hardware Refresh Needed**
+  - Deployed classical PKI smart cards face EEPROM and APDU size limits for 2–4.6 KB `ML-DSA` keys and signatures.
+  - Plan token replacement on next-generation PQC smart card silicon.
+
+### 1Password
+- Crypto Stack: AES-256-GCM · 128-bit Secret Key · SRP · RSA-2048 Sharing
+- Posture: Personal vault encryption (AES-256-GCM + Secret Key) is symmetric-strong; shared vaults & passkeys use classical RSA/ECC
+- Summary: 1Password’s dual-key AES-256-GCM vault encryption resists Grover’s algorithm, while asymmetric vault-sharing keys (RSA-2048) and FIDO2 passkeys track post-quantum migration.
+- Vendor Docs: https://1password.com/security/
+
+- **1Password Personal & Enterprise Vaults** (Password & Secrets Manager · AES-256-GCM · Team Vault RSA-2048 Key Wrap) — **AES-256 Strong · RSA Sharing Legacy**
+  - Symmetric vault encryption (`AES-256-GCM` + 128-bit Secret Key + PBKDF2-HMAC-SHA256) is already quantum-resistant.
+  - Shared team/family vault key exchanges rely on classical `RSA-2048` key wrapping and require future `ML-KEM` migration.
+- **1Password Passkeys & SSH Agent** (Credential & SSH Agent · FIDO2 Passkeys · Ed25519 SSH Keys) — **Tracking FIDO2 & OpenSSH PQC**
+  - SSH connections benefit immediately from OpenSSH 10 `mlkem768x25519-sha256` KEX on the host even while user auth keys remain `Ed25519`.
+
+### Bitwarden
+- Crypto Stack: AES-256-CBC + HMAC-SHA256 · Argon2id · RSA-2048 Org Keys
+- Posture: Personal vaults use quantum-resistant AES-256 + Argon2id; organization sharing uses classical RSA-2048
+- Summary: Bitwarden’s open-source client-side AES-256 vault encryption and Argon2id KDF are already symmetric-strong, while organization collection key sharing uses classical RSA-2048.
+- Vendor Docs: https://bitwarden.com/help/bitwarden-security-white-paper/
+
+- **Bitwarden Password Manager (Personal & Org Vaults)** (Open-Source Password Manager · AES-256-CBC/HMAC · RSA-2048 Org Sharing) — **AES-256 Strong · RSA Org Keys Legacy**
+  - Individual vaults protected by `AES-256` and `Argon2id` are resistant to Grover’s algorithm.
+  - Organization vault keys are encrypted to member `RSA-2048` public keys, representing a future `ML-KEM` migration target.
+- **Bitwarden Secrets Manager & Self-Hosted** (Developer Secrets / Self-Hosted · Machine Accounts · Self-Hosted TLS) — **Harden Self-Hosted TLS Edge**
+  - Self-hosted deployments should front Bitwarden with NGINX, Caddy, or Envoy enforcing `X25519MLKEM768` TLS 1.3.
+
+### CyberArk (incl. Venafi)
+- Crypto Stack: Venafi TLS Protect · CyberArk PAM Vault · SSH Bastions
+- Posture: Venafi leads enterprise CBOM & certificate automation; PAM vaults & SSH bastions require OpenSSH 10 / PQC upgrades
+- Summary: CyberArk combines privileged access management (PAM) with Venafi’s machine identity platform—providing automated cryptographic discovery, certificate lifecycle orchestration, and privileged session controls.
+- Vendor Docs: https://www.cyberark.com/
+
+- **Venafi TLS Protect & Machine Identity Platform** (CLM / CBOM Discovery · Certificate Inventory · Crypto-Agility Automation) — **Discovery & Automation Ready**
+  - Scans enterprise networks to build a Cryptographic Bill of Materials (CBOM) of RSA/ECDSA certificates and keys.
+  - Automates short-lived certificate rotation needed for CA/Browser Forum 47-day certs and PQC migration.
+- **CyberArk PAM / Privilege Cloud / PSM SSH** (Privileged Access & Session Proxy · Privileged Vaults · SSH Bastion KEX) — **Audit SSH KEX & Vault Encryption**
+  - Privileged session recordings and vault backups are high-value HNDL targets.
+  - Verify SSH proxy/bastion components upgrade to OpenSSH 10 (`mlkem768x25519-sha256`) and AES-256 vault storage.
+
+### FIDO Alliance (Passkeys / WebAuthn)
+- Crypto Stack: WebAuthn · CTAP2 · COSE (ES256 / EdDSA / RS256)
+- Posture: Best-in-class phishing resistance today; FIDO PQC study group addressing ML-DSA size limits on hardware tokens
+- Summary: FIDO2/WebAuthn passkeys are the industry standard for phishing-resistant authentication, but currently use classical ECC/RSA signatures. Migrating hardware authenticators to ML-DSA faces NFC/BLE packet and memory constraints.
+- Vendor Docs: https://fidoalliance.org/specifications/
+
+- **WebAuthn / FIDO2 Platform Passkeys** (Authentication Standard · ECDSA P-256 (ES256) · Ed25519) — **Low HNDL · PQC Spec In Progress**
+  - Passkey login challenges are ephemeral and not vulnerable to Harvest-Now-Decrypt-Later confidentiality theft.
+  - Platform passkeys (OS/cloud-synced) will adopt hybrid or `ML-DSA` signatures faster than legacy hardware security keys.
+- **CTAP2 Roaming Hardware Authenticators (USB / NFC / BLE)** (Hardware Auth Protocol · ML-DSA Key/Sig Size vs NFC/BLE Limits) — **Hardware & Spec Bottleneck**
+  - `ML-DSA-65` public keys (`1,952 B`) and signatures (`3,309 B`) exceed legacy CTAP2/NFC buffer budgets on older tokens.
+  - FIDO Alliance PQC working groups are defining hybrid/PQC COSE algorithm IDs for next-generation authenticators.
+
+### Keycloak (CNCF)
+- Crypto Stack: OpenJDK (JDK 24+ JEP 496/497) · Quarkus · OIDC / SAML
+- Posture: TLS 1.3 inherits JDK 24+ X25519MLKEM768; OIDC/SAML JWT signing awaits IETF JOSE ML-DSA
+- Summary: Keycloak is the leading open-source IAM server. Running Keycloak on JDK 24/25+ unlocks native hybrid ML-KEM TLS 1.3 and JCA ML-DSA primitives while IETF finalizes JOSE/JWT post-quantum signing profiles.
+- Vendor Docs: https://www.keycloak.org/
+
+- **Keycloak Server (Quarkus / JDK 24+)** (Open-Source IAM / SSO · TLS 1.3 · OIDC / OAuth 2.0 / SAML) — **TLS Ready (JDK 24+) · JWT Classical**
+  - Run on OpenJDK 24/25+ with `-Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp384r1` (or front with NGINX/Envoy PQ TLS).
+  - Token signing (`RS256`, `ES256`, `PS256`) remains classical until `IETF JOSE` post-quantum `ML-DSA` algorithms are standardized across OIDC clients.
+
+### Okta & Auth0
+- Crypto Stack: OIDC / OAuth 2.0 / SAML 2.0 · WebAuthn / FastPass
+- Posture: Modern edge TLS; OIDC JWT & SAML token signing remain classical RS256/ES256 awaiting IETF JOSE PQC
+- Summary: Okta and Auth0 secure billions of enterprise and consumer logins. Short-lived access tokens are low HNDL risk today, but token signing (RS256/ES256) and federation trust must transition to ML-DSA before CRQCs can forge assertions.
+- Vendor Docs: https://www.okta.com/security/
+
+- **Okta Workforce Identity & Auth0 (OIDC / SAML)** (Identity Provider (IdP) · JWT Signing (RS256/ES256) · SAML XML-DSig) — **Low HNDL · Forgery Roadmap**
+  - Short-lived OIDC/SAML tokens are not exposed to Harvest-Now-Decrypt-Later confidentiality loss, but quantum forgery is a future risk.
+  - Keep automated JWKS key rotation enabled and avoid hardcoding signing algorithms in relying-party apps.
+- **Okta Verify FastPass & FIDO2 MFA** (Phishing-Resistant MFA · Device Keys (ECDSA P-256) · WebAuthn) — **Phishing-Resistant · Classical ECC**
+  - Deploy FastPass / FIDO2 today to eliminate credential phishing.
+  - Underlying device-bound keys use classical `ECDSA` until FIDO2/WebAuthn PQC (`ML-DSA`) standards ship.
+
+### Akamai
+- Crypto Stack: Akamai Enhanced TLS · Global Edge Network
+- Posture: X25519MLKEM768 GA across Akamai Enhanced TLS global edge
+- Summary: Akamai reached General Availability for standardized X25519MLKEM768 hybrid TLS 1.3 across its global Enhanced TLS edge network, protecting browser-to-edge connections against HNDL.
+- Vendor Docs: https://www.akamai.com/blog/security/post-quantum-cryptography
+
+- **Akamai Enhanced TLS / Edge CDN** (Global CDN / Edge Proxy · Client-to-Edge TLS 1.3 (X25519MLKEM768)) — **GA / Default Rolling Out**
+  - Standardized `X25519MLKEM768` hybrid key exchange is GA across Enhanced TLS edge delivery.
+  - Gracefully falls back to classical `X25519`/`P-256` for legacy clients with zero disruption.
+- **Akamai Edge-to-Origin & Guardicore Segmentation** (Origin Transport & Microsegmentation · Origin TLS · East-West Control Plane) — **Harden Origin TLS**
+  - Verify origin servers (NGINX/HAProxy/ALB) are upgraded to OpenSSL `3.5+` or AWS PQ policies to protect edge-to-origin traffic.
+
+### Arista Networks
+- Crypto Stack: Arista EOS · MACsec (AES-256-GCM) · CloudVision
+- Posture: Hardware MACsec AES-256-GCM is quantum-safe; EOS SSH, IPsec & firmware signing require PQC tracking
+- Summary: Arista data-center switches already protect high-speed L2/L3 links with AES-256-GCM MACsec (Grover-resistant), while management-plane SSH/gNMI/TLS and IPsec tunnels track OpenSSL 3.5 / OpenSSH 10 / RFC 9370 adoption.
+- Vendor Docs: https://www.arista.com/en/support/advisories-notices
+
+- **Arista EOS MACsec (AES-256-GCM-XPN)** (Data Center Link Encryption · Symmetric L2 Encryption · MKA Key Agreement) — **AES-256 Safe · Audit MKA**
+  - Line-rate `AES-256-GCM-XPN` symmetric link encryption is already quantum-resistant.
+  - Verify pre-shared 256-bit CAKs or quantum-safe key distribution for MKA (`802.1X`) sessions.
+- **Arista EOS Management Plane (eAPI / gNMI / SSH) & CloudVision** (Switch OS & Telemetry · OpenSSH · TLS 1.3 · IPsec · Firmware Signing) — **Audit OpenSSL / OpenSSH Versions**
+  - Check EOS release notes for OpenSSL `3.5+` and OpenSSH `10.0+` (`mlkem768x25519-sha256`) upgrades across leaf/spine fleets.
+  - Plan CNSA 2.0 firmware verification compliance ahead of 2030 networking hardware deadlines.
+
+### F5
+- Crypto Stack: BIG-IP TMOS 17.5+ · NGINX Plus (OpenSSL 3.5+)
+- Posture: BIG-IP 17.5+ supports X25519MLKEM768 hybrid TLS 1.3; older TMOS 15.x/16.x fleets require upgrade
+- Summary: F5 BIG-IP 17.5+ transitioned from draft X25519Kyber768 to standardized FIPS 203 X25519MLKEM768 for enterprise application delivery, alongside NGINX Plus OpenSSL 3.5+ support.
+- Vendor Docs: https://www.f5.com/glossary/post-quantum-cryptography
+
+- **BIG-IP LTM / TMOS (17.5+)** (Enterprise Load Balancer / ADC · Client & Server TLS 1.3 (X25519MLKEM768)) — **Prod Ready (TMOS 17.5+)**
+  - Supports standardized FIPS 203 `X25519MLKEM768` hybrid key exchange in Client SSL / Server SSL profiles.
+  - High-leverage control point: enabling hybrid ML-KEM on BIG-IP shields legacy backend pools from HNDL immediately.
+- **NGINX Plus & F5 Distributed Cloud WAAP** (Edge Proxy / WAAP · OpenSSL 3.5+ TLS 1.3) — **Prod Ready**
+  - NGINX Plus linked against OpenSSL `3.5+` natively negotiates `X25519MLKEM768` and `SecP384r1MLKEM1024`.
+- **Legacy BIG-IP TMOS (15.x / 16.x) & VIPRION Hardware** (Legacy Load Balancer · Classical TLS Only · Hardware EoL) — **Upgrade Needed**
+  - Older TMOS branches lack FIPS 203 `X25519MLKEM768` support and may struggle with oversized 1.4 KB ClientHello inspection.
+
+### Fastly
+- Crypto Stack: Fastly Edge TLS · Compute · Next-Gen WAF
+- Posture: Hybrid X25519MLKEM768 TLS 1.3 supported at edge with multi-packet ClientHello handling
+- Summary: Fastly’s programmable edge network and TLS termination layer handle multi-packet hybrid X25519MLKEM768 TLS 1.3 ClientHellos cleanly for major web properties including GitHub and media platforms.
+- Vendor Docs: https://www.fastly.com/blog/
+
+- **Fastly Edge CDN & TLS Termination** (Edge CDN / Reverse Proxy · TLS 1.3 (X25519MLKEM768)) — **Prod Ready**
+  - Negotiates hybrid `X25519MLKEM768` on TLS 1.3 connections with optimized handling for 1.4 KB ClientHello packets.
+  - Enforce TLS 1.3 minimum protocol in Fastly TLS Configurations where legacy TLS 1.2 is no longer required.
+- **Fastly Compute & Origin Shielding** (Edge Compute & Origin Transport · Edge-to-Origin TLS) — **Upgrade Backend Origins**
+  - Ensure origin backends support TLS 1.3 hybrid `ML-KEM` so traffic remains protected past the Fastly edge.
+
+### Juniper Networks (HPE)
+- Crypto Stack: Junos OS · SRX IPsec (RFC 8784 PPK / RFC 9370)
+- Posture: RFC 8784 PPK available on SRX; RFC 9370 ML-KEM IKEv2 and campus Mist hardware lifecycles in transition
+- Summary: Juniper SRX firewalls and MX/PTX routers support RFC 8784 Post-Quantum Pre-Shared Keys (PPK) as a bridge while extending IKEv2 toward RFC 9370 ML-KEM ahead of CNSA 2.0 networking milestones.
+- Vendor Docs: https://www.juniper.net/us/en/research-topics/what-is-post-quantum-cryptography.html
+
+- **Juniper SRX Firewalls & Junos OS IPsec** (Enterprise Firewall / VPN · IKEv2 PPK · RFC 9370 ML-KEM · TLS Inspection) — **PPK Now · ML-KEM Roadmap**
+  - Supports RFC 8784 Post-Quantum Pre-Shared Keys (`PPK`) for immediate site-to-site IPsec HNDL protection.
+  - Test SRX SSL Proxy against 1.4 KB `X25519MLKEM768` ClientHello packets from Chrome and Firefox.
+- **Juniper Mist AI (EX Switches / APs)** (Campus Switching & Wi-Fi · Cloud Management Plane · Firmware Signing) — **Tracking Hardware Lifecycle**
+  - Long-lived campus switches and access points rely on classical firmware verification and device TLS certificates.
+
+### Zscaler
+- Crypto Stack: Zero Trust Exchange · ZIA TLS Inspection · ZPA
+- Posture: ZIA supports full TLS decryption & inspection of X25519MLKEM768 traffic without dropping 1.4 KB ClientHellos
+- Summary: Zscaler’s Zero Trust Exchange sits inline for corporate outbound and private-app TLS—making native X25519MLKEM768 inspection critical so security teams do not have to downgrade browser PQC.
+- Vendor Docs: https://www.zscaler.com/blogs/security-research/post-quantum-cryptography
+
+- **Zscaler Internet Access (ZIA) SSL Inspection** (Cloud SWG / TLS Inspection Proxy · X25519MLKEM768 Decryption & Inspection) — **Prod Ready**
+  - Supports full TLS 1.3 decryption and deep inspection on `X25519MLKEM768` traffic.
+  - Eliminates the middlebox ClientHello fragmentation failure common on legacy on-prem inspection appliances.
+- **Zscaler Private Access (ZPA) & Client Connector** (ZTNA / Remote Access · Microtunnel TLS · Endpoint Connector) — **Hybrid PQC Rolling Out**
+  - Keep Zscaler Client Connector updated across Windows, macOS, and Linux fleets to negotiate hybrid `ML-KEM` microtunnels.
+
+### GitHub
+- Crypto Stack: Edge TLS 1.3 · Custom SSH (git@github.com) · GPG / SSH Commit Signing
+- Posture: GitHub.com HTTPS negotiates hybrid ML-KEM; git SSH & commit signing require ongoing PQC tracking
+- Summary: GitHub hosts the global software supply chain—HTTPS endpoints benefit from modern hybrid TLS 1.3, while Git SSH transport and long-lived GPG/SSH commit signatures remain key migration areas.
+- Vendor Docs: https://github.blog/security/
+
+- **GitHub.com Web, API & Git-over-HTTPS** (Developer Platform / Git · HTTPS TLS 1.3 (X25519MLKEM768)) — **TLS Hybrid Ready**
+  - Modern browsers and OpenSSL `3.5+` `git` clients negotiate hybrid `X25519MLKEM768` over HTTPS.
+  - Prefer Git-over-HTTPS on OpenSSL `3.5+` clients when moving highly sensitive private repositories.
+- **Git-over-SSH (`git@github.com`)** (Git Transport · SSH Key Exchange (`mlkem768x25519-sha256`)) — **Verify KEX with ssh -vv**
+  - Test negotiated KEX directly via `ssh -vvT git@github.com 2>&1 | grep 'kex: algorithm:'` on OpenSSH `10.0+`.
+  - OpenSSH `10+` will emit `WarnWeakCrypto` automatically whenever a Git SSH server lacks hybrid PQC KEX.
+- **Git Commit & Release Signing (GPG / SSH / Sigstore)** (Software Supply Chain · Long-Lived Commit Signatures) — **Classical Signatures Today**
+  - GPG (`RSA`/`Ed25519`) and SSH commit signatures remain classical; track OpenPGP PQC and Sigstore `ML-DSA` support for long-lived release provenance.
+
+### Meta (WhatsApp & Messenger)
+- Crypto Stack: Fizz TLS 1.3 · Noise / Signal Protocol
+- Posture: Meta edge TLS uses Fizz hybrid ML-KEM; WhatsApp & Messenger E2EE protocols trail Signal's PQXDH/SPQR
+- Summary: Meta protects frontend web and mobile API transport with Fizz hybrid ML-KEM TLS 1.3, while WhatsApp’s massive E2EE messaging graph relies on the classical Signal Protocol handshake.
+- Vendor Docs: https://engineering.fb.com/category/security/
+
+- **Meta Edge & Mobile APIs (Fizz TLS 1.3)** (Edge Transport · Client-to-Edge TLS 1.3) — **Default On**
+  - Meta’s open-source `Fizz` TLS 1.3 implementation negotiates hybrid `X25519MLKEM768` across Facebook, Instagram, and WhatsApp web/API edges.
+- **WhatsApp & Messenger E2EE** (E2EE Messaging · Signal Protocol (X3DH / Double Ratchet)) — **Classical E2EE Handshake**
+  - Relies on classical `Curve25519` X3DH/Double Ratchet rather than Signal’s `PQXDH` + `SPQR` post-quantum extensions.
+  - Cloud-encrypted backups use symmetric `AES-256` (Grover-safe) when strong passphrases or 64-digit keys are enabled.
+
+### MongoDB
+- Crypto Stack: System OpenSSL · Queryable Encryption / CSFLE (AES-256)
+- Posture: Queryable Encryption AES-256 is quantum-resistant; TLS 1.3 PQC depends on OpenSSL 3.5+ OS linkage
+- Summary: MongoDB’s Queryable Encryption and Client-Side Field Level Encryption (CSFLE) use AES-256 symmetric encryption (quantum-safe at rest), while wire TLS relies on the underlying OpenSSL library and KMS key wrapping.
+- Vendor Docs: https://www.mongodb.com/docs/manual/core/security-transport-encryption/
+
+- **MongoDB Server & Atlas TLS 1.3** (Document Database · Client & Replica-Set Wire TLS) — **Depends on OpenSSL 3.5+ Host**
+  - Self-hosted `mongod` linked against OpenSSL `3.5+` (Ubuntu 26.04 / Debian 13 / RHEL 10) negotiates `X25519MLKEM768` on TLS 1.3.
+  - Disable `TLS1_0`, `TLS1_1`, and `TLS1_2` in `net.tls.disabledProtocols` where drivers support TLS 1.3.
+- **Queryable Encryption & CSFLE** (Field-Level Encryption · AES-256-CBC/HMAC · Cloud KMS Key Wrap) — **AES-256 Safe · Audit KMS**
+  - Data encryption keys use `AES-256`, which remains quantum-safe against Grover’s algorithm.
+  - Back Customer Master Keys (CMKs) with PQC-ready AWS KMS, GCP KMS, or KMIP HSMs.
+
+### PostgreSQL
+- Crypto Stack: System OpenSSL (3.5+) · SCRAM-SHA-256 · pgcrypto
+- Posture: Native X25519MLKEM768 TLS 1.3 when linked against OpenSSL 3.5+ (Ubuntu 26.04 / Debian 13 / RHEL 10)
+- Summary: PostgreSQL delegates TLS directly to system OpenSSL—giving database connections automatic hybrid X25519MLKEM768 protection as soon as servers and libpq clients run on OpenSSL 3.5+.
+- Vendor Docs: https://www.postgresql.org/docs/current/ssl-tcp.html
+
+- **PostgreSQL Server & libpq TLS (`ssl_min_protocol_version`)** (Relational Database · Client-to-DB & Replication TLS 1.3) — **Native on OpenSSL 3.5+**
+  - Set `ssl_min_protocol_version = 'TLSv1.3'` in `postgresql.conf` on OpenSSL `3.5+` hosts to negotiate `X25519MLKEM768` automatically.
+  - Avoid hardcoding classical-only `ssl_ecdh_curve` values that disable OpenSSL 3.5 hybrid ML-KEM groups.
+- **PostgreSQL Auth (`scram-sha-256`) & At-Rest Encryption** (Auth & Storage · SCRAM-SHA-256 · OS Full Disk Encryption) — **Symmetric / Hash Strong**
+  - `scram-sha-256` password auth and OS-level `LUKS2` / cloud `AES-256` volume encryption resist Grover’s algorithm.
+  - Harden streaming replication connections with `sslmode=verify-full` and TLS 1.3.
+
+### Proton
+- Crypto Stack: OpenPGP PQC (ML-KEM / ML-DSA) · Proton VPN
+- Posture: Proton Mail launched native post-quantum email keys; Proton VPN & Drive rolling out PQC transport
+- Summary: Proton launched native post-quantum OpenPGP keys for Proton Mail and re-architected Proton VPN’s tunneling stack for post-quantum key exchange.
+- Vendor Docs: https://proton.me/blog/post-quantum-encryption
+
+- **Proton Mail (Post-Quantum OpenPGP)** (Encrypted Email · E2EE Key Encapsulation & Signing) — **Launched / Opt-In Keys**
+  - Supports generating native post-quantum keys for end-to-end encrypted Proton-to-Proton mail.
+  - External SMTP/PGP recipients still require classical OpenPGP or TLS fallback until `draft-ietf-openpgp-pqc` achieves broad client adoption.
+- **Proton VPN** (Consumer & Business VPN · WireGuard / Tunnel Key Exchange) — **Rolling Out**
+  - Re-architected tunneling stack to support post-quantum key exchange against Harvest-Now-Decrypt-Later interception.
+- **Proton Drive & Proton Pass** (Encrypted Cloud Storage & Vaults · AES-256 Symmetric + OpenPGP Key Wrap) — **AES-256 Safe · Key Wrap Migrating**
+  - File and vault payloads use quantum-resistant symmetric encryption, transitioning asymmetric OpenPGP key wrapping to PQC keys.
+
+### Signal
+- Crypto Stack: PQXDH (ML-KEM-1024) · SPQR (Sparse Post-Quantum Ratchet)
+- Posture: Gold-standard continuous post-quantum E2EE via PQXDH + SPQR Triple Ratchet deployed globally
+- Summary: Signal pairs PQXDH (initial hybrid ML-KEM-1024 handshake) with SPQR (Sparse Post-Quantum Ratchet, launched Oct 2025) for continuous post-quantum forward secrecy and post-compromise security on all chats.
+- Vendor Docs: https://signal.org/blog/spqr/
+
+- **Signal Messaging (PQXDH + SPQR Triple Ratchet)** (E2EE Messaging · Initial Handshake & Continuous Ratchet) — **Default On (PQXDH + SPQR)**
+  - `PQXDH` secures initial session setup with hybrid `ML-KEM-1024` + `X25519` against HNDL.
+  - `SPQR` (rolled out Oct 2025 with PQShield) adds bandwidth-efficient continuous post-quantum ratcheting throughout long-lived conversations.
+- **Signal Identity Keys & Sealed Sender** (Messaging Identity · Curve25519 / XEdDSA Identity Verification) — **Confidentiality PQ · Identity Classical**
+  - Message confidentiality is fully protected against HNDL today; long-term identity authentication keys remain `Curve25519`/`XEdDSA`.
 
 ---
 

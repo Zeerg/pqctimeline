@@ -1,0 +1,441 @@
+[
+  {
+    "id": "windows-schannel",
+    "name": "Windows Schannel & AD CS",
+    "category": "pki-disk",
+    "lang": "powershell",
+    "filename": "windows-schannel-pqc.ps1",
+    "minVersion": "Windows Server 2025 / Windows 11 24H2+",
+    "support": "Native CNG / Schannel",
+    "supportTone": "emerald",
+    "tags": ["windows", "schannel", "adcs", "iis", "powershell", "X25519_MLKEM768", "ml-dsa"],
+    "summary": "Prioritizes hybrid ML-KEM curves in Windows Schannel TLS 1.3 via PowerShell and audits Active Directory Certificate Services (AD CS) templates for legacy RSA/ECC keys.",
+    "note": "Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`). Domain Group Policy (`SSL Curve Order`) overrides local PowerShell edits.",
+    "verify": {
+      "hybrid": "Get-TlsEccCurve",
+      "cnsa2": "Get-TlsEccCurve",
+      "compat": "Get-TlsEccCurve"
+    },
+    "templates": {
+      "hybrid": [
+        "# windows-schannel-pqc.ps1 — Hybrid Modern (Run as Administrator)",
+        "# Requires: Windows Server 2025 or Windows 11 24H2/25H2 with PQC updates",
+        "",
+        "# 1. Enable and prioritize FIPS 203 hybrid ML-KEM groups in Schannel",
+        "Enable-TlsEccCurve -Name \"X25519_MLKEM768\" -Position 0",
+        "Enable-TlsEccCurve -Name \"SecP256r1_MLKEM768\" -Position 1",
+        "Enable-TlsEccCurve -Name \"SecP384r1_MLKEM1024\" -Position 2",
+        "",
+        "# 2. Verify active Schannel TLS curve priority order",
+        "Get-TlsEccCurve",
+        "",
+        "# 3. Audit AD CS CA cryptographic provider & issued RSA/ECC templates",
+        "certutil -getreg CA\\CSP\\Provider",
+        "certutil -CATemplates"
+      ],
+      "cnsa2": [
+        "# windows-schannel-pqc.ps1 — CNSA 2.0 Strict (NSS / Level 5)",
+        "# Prioritize ML-KEM-1024 hybrid group and disable TLS 1.2 on Server/Client",
+        "",
+        "Enable-TlsEccCurve -Name \"SecP384r1_MLKEM1024\" -Position 0",
+        "Enable-TlsEccCurve -Name \"X25519_MLKEM768\" -Position 1",
+        "",
+        "$tls12 = \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.2\"",
+        "New-Item -Path \"$tls12\\Server\" -Force | Out-Null",
+        "New-Item -Path \"$tls12\\Client\" -Force | Out-Null",
+        "Set-ItemProperty -Path \"$tls12\\Server\" -Name \"Enabled\" -Value 0 -Type DWord",
+        "Set-ItemProperty -Path \"$tls12\\Client\" -Name \"Enabled\" -Value 0 -Type DWord",
+        "",
+        "# Verify curve priority and audit AD CS KSP for ML-DSA readiness",
+        "Get-TlsEccCurve",
+        "certutil -csplist | Select-String -Pattern \"Software Key Storage|HSM|ML-DSA\""
+      ],
+      "compat": [
+        "# windows-schannel-pqc.ps1 — Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
+        "Enable-TlsEccCurve -Name \"X25519_MLKEM768\" -Position 0",
+        "Enable-TlsEccCurve -Name \"curve25519\" -Position 1",
+        "Enable-TlsEccCurve -Name \"NistP256\" -Position 2",
+        "Enable-TlsEccCurve -Name \"NistP384\" -Position 3",
+        "",
+        "Get-TlsEccCurve"
+      ]
+    }
+  },
+  {
+    "id": "bitlocker",
+    "name": "BitLocker Full Disk Encryption",
+    "category": "pki-disk",
+    "lang": "powershell",
+    "filename": "bitlocker-pqc-hardening.ps1",
+    "minVersion": "Windows 10/11 / Server 2019+",
+    "support": "AES-256-XTS Quantum-Safe",
+    "supportTone": "emerald",
+    "tags": ["bitlocker", "fde", "disk encryption", "tpm", "xts-aes-256", "windows"],
+    "summary": "Enforces XTS-AES-256 volume encryption (Grover-resistant 128-bit post-quantum symmetric security) and audits TPM / recovery key protectors.",
+    "note": "BitLocker defaults to XTS-AES-128 on many endpoints. Re-encrypting to XTS-AES-256 gives full CNSA 2.0 symmetric strength while TPM 2.0 RSA/ECC sealing awaits TPM PQ specs.",
+    "verify": {
+      "hybrid": "Get-BitLockerVolume | Format-Table MountPoint, EncryptionMethod, VolumeStatus, KeyProtector",
+      "cnsa2": "Get-BitLockerVolume | Format-Table MountPoint, EncryptionMethod, VolumeStatus, KeyProtector",
+      "compat": "Get-BitLockerVolume | Format-Table MountPoint, EncryptionMethod, VolumeStatus"
+    },
+    "templates": {
+      "hybrid": [
+        "# bitlocker-pqc-hardening.ps1 — Enforce XTS-AES-256 + Audit Protectors",
+        "# 1. Audit all volumes for weak XTS-AES-128 or unencrypted drives",
+        "Get-BitLockerVolume | Select-Object MountPoint, EncryptionMethod, ProtectionStatus, @{",
+        "    Name='Protectors'; Expression={ ($_.KeyProtector.KeyProtectorType) -join ', ' }",
+        "} | Format-Table -AutoSize",
+        "",
+        "# 2. Enable BitLocker with quantum-safe XTS-AES-256 on a new/decrypted volume",
+        "Enable-BitLocker -MountPoint \"C:\" -EncryptionMethod XtsAes256 -UsedSpaceOnly -TpmProtector",
+        "Add-BitLockerKeyProtector -MountPoint \"C:\" -RecoveryPasswordProtector",
+        "",
+        "# 3. Verify TPM 2.0 hardware state and firmware manufacturer version",
+        "Get-Tpm | Select-Object TpmPresent, TpmReady, ManufacturerIdTxt, ManufacturerVersion"
+      ],
+      "cnsa2": [
+        "# bitlocker-pqc-hardening.ps1 — CNSA 2.0 Symmetric Disk Hardening (XTS-AES-256 + TPM + PIN)",
+        "# Configure Group Policy / Registry defaults for XTS-AES-256 across all drive types",
+        "$fve = \"HKLM:\\SOFTWARE\\Policies\\Microsoft\\FVE\"",
+        "New-Item -Path $fve -Force | Out-Null",
+        "Set-ItemProperty -Path $fve -Name \"EncryptionMethodWithXtsOs\"   -Value 7 -Type DWord # 7 = XTS-AES-256",
+        "Set-ItemProperty -Path $fve -Name \"EncryptionMethodWithXtsFdv\"  -Value 7 -Type DWord",
+        "Set-ItemProperty -Path $fve -Name \"EncryptionMethodWithXtsRdv\"  -Value 7 -Type DWord",
+        "",
+        "# Pair TPM 2.0 with a pre-boot PIN to harden local physical-access sealing",
+        "$pin = Read-Host -AsSecureString \"Enter BitLocker startup PIN\"",
+        "Add-BitLockerKeyProtector -MountPoint \"C:\" -TpmAndPinProtector -Pin $pin",
+        "Get-BitLockerVolume -MountPoint \"C:\" | Format-List *"
+      ],
+      "compat": [
+        "# bitlocker-pqc-hardening.ps1 — Audit Fleet Before Re-Encryption",
+        "# Changing from XtsAes128 to XtsAes256 requires decrypting and re-encrypting the volume",
+        "Get-BitLockerVolume | Where-Object { $_.EncryptionMethod -ne 'XtsAes256' } |",
+        "    Select-Object MountPoint, EncryptionMethod, EncryptionPercentage, VolumeStatus"
+      ]
+    }
+  },
+  {
+    "id": "luks2",
+    "name": "LUKS2 Full Disk Encryption",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "luks2-pqc-disk.sh",
+    "minVersion": "cryptsetup 2.4+ · Linux Kernel 5.15+",
+    "support": "AES-256-XTS Quantum-Safe",
+    "supportTone": "emerald",
+    "tags": ["luks2", "cryptsetup", "fde", "linux", "aes-256-xts", "argon2id", "tpm2"],
+    "summary": "Formats LUKS2 volumes with AES-256-XTS (`-s 512`) and Argon2id key derivation, and audits TPM2 / Clevis-Tang network-bound keyslots.",
+    "note": "In XTS mode, `-s 512` selects two 256-bit AES keys (`AES-256-XTS`). Network-bound Tang servers using classical ECC should run over PQC TLS / WireGuard until Tang PQC lands.",
+    "verify": {
+      "hybrid": "sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|Cipher|Key size|PBKDF|Tokens'",
+      "cnsa2": "sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|Cipher|Key size|PBKDF|Tokens'",
+      "compat": "sudo cryptsetup luksDump /dev/nvme0n1p3 | head -n 40"
+    },
+    "templates": {
+      "hybrid": [
+        "# luks2-pqc-disk.sh — LUKS2 AES-256-XTS + Argon2id (Grover-Resistant Bulk Storage)",
+        "# WARNING: luksFormat erases the target block device! Replace /dev/sdX with your target.",
+        "",
+        "sudo cryptsetup luksFormat \\",
+        "  --type luks2 \\",
+        "  --cipher aes-xts-plain64 \\",
+        "  --key-size 512 \\",
+        "  --hash sha384 \\",
+        "  --pbkdf argon2id \\",
+        "  --sector-size 4096 \\",
+        "  /dev/sdX",
+        "",
+        "# Audit existing LUKS volumes for 256-bit XTS key strength & classical Tang/TPM tokens",
+        "sudo cryptsetup luksDump /dev/sdX | grep -E 'Version:|Cipher:|Key:|PBKDF:|Tokens:'"
+      ],
+      "cnsa2": [
+        "# luks2-pqc-disk.sh — CNSA 2.0 Symmetric Strength (AES-256-XTS + SHA-384 + FIPS PBKDF2)",
+        "# Note: FIPS 140-3 validated kernels require pbkdf2 + sha384/sha512 instead of Argon2id",
+        "",
+        "sudo cryptsetup luksFormat \\",
+        "  --type luks2 \\",
+        "  --cipher aes-xts-plain64 \\",
+        "  --key-size 512 \\",
+        "  --hash sha384 \\",
+        "  --pbkdf pbkdf2 \\",
+        "  --pbkdf-force-iterations 600000 \\",
+        "  --sector-size 4096 \\",
+        "  /dev/sdX",
+        "",
+        "# Inspect keyslots and ensure no legacy LUKS1 or 128-bit XTS (-s 256) headers remain",
+        "sudo cryptsetup luksDump /dev/sdX"
+      ],
+      "compat": [
+        "# luks2-pqc-disk.sh — Upgrade Existing LUKS1 Header to LUKS2 In-Place (Offline)",
+        "# Always back up the LUKS header before converting!",
+        "sudo cryptsetup luksHeaderBackup /dev/sdX --header-backup-file /root/luks-header.bak",
+        "sudo cryptsetup convert --type luks2 /dev/sdX",
+        "sudo cryptsetup luksConvertKey --pbkdf argon2id /dev/sdX",
+        "sudo cryptsetup luksDump /dev/sdX | grep -E 'Version:|Cipher:|PBKDF:'"
+      ]
+    }
+  },
+  {
+    "id": "aws-kms-mldsa",
+    "name": "AWS KMS (FIPS 204 ML-DSA)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "aws-kms-mldsa.sh",
+    "minVersion": "AWS CLI v2.27+ · AWS KMS",
+    "support": "GA (FIPS 140-3 L3 HSM)",
+    "supportTone": "emerald",
+    "tags": ["aws", "kms", "ml-dsa", "fips 204", "signing", "hsm", "cnsa 2.0"],
+    "summary": "Provisions hardware-backed FIPS 204 ML-DSA-65 / ML-DSA-87 asymmetric signing keys inside AWS KMS FIPS 140-3 Level 3 HSMs and signs artifacts with ML_DSA_SHAKE_256.",
+    "note": "AWS KMS supports `ML_DSA_44`, `ML_DSA_65`, and `ML_DSA_87` (CNSA 2.0 Level 5) with `--signing-algorithm ML_DSA_SHAKE_256`.",
+    "verify": {
+      "hybrid": "aws kms describe-key --key-id alias/pqc-signing-mldsa65 --query 'KeyMetadata.{KeySpec:KeySpec,SigningAlgorithms:SigningAlgorithms,KeyState:KeyState}'",
+      "cnsa2": "aws kms describe-key --key-id alias/pqc-signing-mldsa87 --query 'KeyMetadata.{KeySpec:KeySpec,SigningAlgorithms:SigningAlgorithms,KeyState:KeyState}'",
+      "compat": "aws kms list-keys --query 'Keys[*].KeyId'"
+    },
+    "templates": {
+      "hybrid": [
+        "# aws-kms-mldsa.sh — AWS KMS FIPS 204 ML-DSA-65 (NIST Level 3)",
+        "# 1. Create hardware-backed ML-DSA-65 signing key",
+        "KEY_ID=$(aws kms create-key \\",
+        "  --key-spec ML_DSA_65 \\",
+        "  --key-usage SIGN_VERIFY \\",
+        "  --description \"PQC FIPS 204 ML-DSA-65 signing key for {{domain}}\" \\",
+        "  --query 'KeyMetadata.KeyId' --output text)",
+        "",
+        "aws kms create-alias --alias-name alias/pqc-signing-mldsa65 --target-key-id \"$KEY_ID\"",
+        "",
+        "# 2. Sign a release artifact with ML_DSA_SHAKE_256",
+        "aws kms sign \\",
+        "  --key-id alias/pqc-signing-mldsa65 \\",
+        "  --message fileb://release.sha256 \\",
+        "  --message-type RAW \\",
+        "  --signing-algorithm ML_DSA_SHAKE_256 \\",
+        "  --query Signature --output text | base64 --decode > release.sha256.mldsa.sig"
+      ],
+      "cnsa2": [
+        "# aws-kms-mldsa.sh — AWS KMS CNSA 2.0 Level 5 (ML-DSA-87)",
+        "# 1. Create CNSA 2.0 compliant ML-DSA-87 signing key inside FIPS 140-3 L3 HSMs",
+        "KEY_ID=$(aws kms create-key \\",
+        "  --key-spec ML_DSA_87 \\",
+        "  --key-usage SIGN_VERIFY \\",
+        "  --description \"CNSA 2.0 ML-DSA-87 root/code signing key for {{domain}}\" \\",
+        "  --query 'KeyMetadata.KeyId' --output text)",
+        "",
+        "aws kms create-alias --alias-name alias/pqc-signing-mldsa87 --target-key-id \"$KEY_ID\"",
+        "",
+        "# 2. Sign & verify with ML_DSA_SHAKE_256",
+        "aws kms sign \\",
+        "  --key-id alias/pqc-signing-mldsa87 \\",
+        "  --message fileb://firmware.manifest \\",
+        "  --message-type RAW \\",
+        "  --signing-algorithm ML_DSA_SHAKE_256 \\",
+        "  --query Signature --output text | base64 --decode > firmware.manifest.sig",
+        "",
+        "aws kms verify \\",
+        "  --key-id alias/pqc-signing-mldsa87 \\",
+        "  --message fileb://firmware.manifest \\",
+        "  --message-type RAW \\",
+        "  --signing-algorithm ML_DSA_SHAKE_256 \\",
+        "  --signature fileb://firmware.manifest.sig"
+      ],
+      "compat": [
+        "# aws-kms-mldsa.sh — Dual-Sign Transitional Workflow (ML-DSA-65 + ECDSA P-384)",
+        "# Emit both a classical ECDSA signature and a FIPS 204 ML-DSA-65 signature during verifier migration",
+        "aws kms sign --key-id alias/legacy-ecdsa-p384 \\",
+        "  --message fileb://release.sha256 --message-type RAW \\",
+        "  --signing-algorithm ECDSA_SHA_384 --query Signature --output text | base64 --decode > release.ecdsa.sig",
+        "",
+        "aws kms sign --key-id alias/pqc-signing-mldsa65 \\",
+        "  --message fileb://release.sha256 --message-type RAW \\",
+        "  --signing-algorithm ML_DSA_SHAKE_256 --query Signature --output text | base64 --decode > release.mldsa65.sig"
+      ]
+    }
+  },
+  {
+    "id": "hashicorp-vault",
+    "name": "HashiCorp Vault (TLS + Transit)",
+    "category": "pki-disk",
+    "lang": "hcl",
+    "filename": "vault-pqc.hcl",
+    "minVersion": "Vault 1.19+ (Go 1.24+)",
+    "support": "Go 1.24+ TLS / AES-256",
+    "supportTone": "emerald",
+    "tags": ["vault", "hashicorp", "kms", "secrets", "transit", "aes256-gcm96", "X25519MLKEM768"],
+    "summary": "Enforces TLS 1.3 hybrid X25519MLKEM768 on Vault listeners via Go 1.24+ crypto/tls and configures quantum-safe AES-256-GCM96 Transit encryption keys.",
+    "note": "Check `vault version` build Go toolchain is `>= go1.24`. Vault PKI engine currently issues classical RSA/ECDSA certs — use short TTLs (`<= 24h`) to maintain crypto-agility.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "compat": "vault status && openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/vault.d/vault.hcl — Hybrid Modern (Go 1.24+ Native X25519MLKEM768)",
+        "listener \"tcp\" {",
+        "  address            = \"0.0.0.0:8200\"",
+        "  cluster_address    = \"0.0.0.0:8201\"",
+        "  tls_cert_file      = \"/etc/vault.d/certs/{{domain}}-fullchain.pem\"",
+        "  tls_key_file       = \"/etc/vault.d/certs/{{domain}}-privkey.pem\"",
+        "  tls_min_version    = \"tls13\"",
+        "  # Go 1.24+ crypto/tls automatically enables X25519MLKEM768 for TLS 1.3",
+        "}",
+        "",
+        "# Provision quantum-safe 256-bit symmetric Transit encryption key (CLI):",
+        "# vault secrets enable transit",
+        "# vault write -f transit/keys/app-data type=aes256-gcm96 auto_rotate_period=30d"
+      ],
+      "cnsa2": [
+        "# /etc/vault.d/vault.hcl — Strict TLS 1.3 + HSM Auto-Unseal + AES-256 Transit",
+        "# Note: For strict ML-KEM-1024 on external API traffic, front Vault with OpenSSL 3.5+ NGINX/HAProxy",
+        "listener \"tcp\" {",
+        "  address                  = \"0.0.0.0:8200\"",
+        "  tls_cert_file            = \"/etc/vault.d/certs/{{domain}}-fullchain.pem\"",
+        "  tls_key_file             = \"/etc/vault.d/certs/{{domain}}-privkey.pem\"",
+        "  tls_min_version          = \"tls13\"",
+        "  tls_require_and_verify_client_cert = true",
+        "  tls_client_ca_file       = \"/etc/vault.d/certs/internal-ca.pem\"",
+        "}",
+        "",
+        "# Enforce AES-256-GCM96 Transit keys & short-lived PKI leaf TTLs:",
+        "# vault write -f transit/keys/cnsa-data type=aes256-gcm96 exportable=false",
+        "# vault write pki_int/roles/services max_ttl=24h key_type=ec key_bits=384"
+      ],
+      "compat": [
+        "# /etc/vault.d/vault.hcl — Transitional (TLS 1.3 PQ + TLS 1.2 Fallback)",
+        "listener \"tcp\" {",
+        "  address         = \"0.0.0.0:8200\"",
+        "  tls_cert_file   = \"/etc/vault.d/certs/{{domain}}-fullchain.pem\"",
+        "  tls_key_file    = \"/etc/vault.d/certs/{{domain}}-privkey.pem\"",
+        "  tls_min_version = \"tls12\"",
+        "  tls_cipher_suites = \"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\"",
+        "}"
+      ]
+    }
+  },
+  {
+    "id": "postgresql-tls",
+    "name": "PostgreSQL (TLS 1.3 Hybrid)",
+    "category": "pki-disk",
+    "lang": "ini",
+    "filename": "postgresql-pqc.conf",
+    "minVersion": "PostgreSQL 16/17/18 · OpenSSL 3.5+",
+    "support": "Native OpenSSL 3.5+",
+    "supportTone": "emerald",
+    "tags": ["postgresql", "postgres", "database", "tls 1.3", "X25519MLKEM768", "scram-sha-256"],
+    "summary": "Enforces TLS 1.3 with hybrid ML-KEM key exchange and SCRAM-SHA-256 authentication on PostgreSQL server connections linked against OpenSSL 3.5+.",
+    "note": "Verify PostgreSQL links against OpenSSL 3.5+ (`ldd $(which postgres) | grep libssl`) and ensure `/etc/ssl/openssl.cnf` lists `X25519MLKEM768` in `Groups` (or set `ssl_groups` in PostgreSQL 18+).",
+    "verify": {
+      "hybrid": "openssl s_client -starttls postgres -connect {{domain}}:5432 -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -starttls postgres -connect {{domain}}:5432 -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -starttls postgres -connect {{domain}}:5432 -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/postgresql/18/main/conf.d/99-pqc.conf — Hybrid Modern",
+        "# Requires PostgreSQL linked against OpenSSL 3.5+",
+        "ssl = on",
+        "ssl_cert_file = '/etc/ssl/certs/{{domain}}-fullchain.pem'",
+        "ssl_key_file  = '/etc/ssl/private/{{domain}}-privkey.pem'",
+        "ssl_min_protocol_version = 'TLSv1.3'",
+        "",
+        "# PostgreSQL 18+ supports ssl_groups directly (PG 16/17 inherits OpenSSL 3.5 default Groups):",
+        "ssl_groups = 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1'",
+        "",
+        "# Eliminate legacy MD5 password hashes",
+        "password_encryption = 'scram-sha-256'",
+        "",
+        "# In pg_hba.conf, require TLS + SCRAM-SHA-256 for all remote clients:",
+        "# hostssl all all 0.0.0.0/0 scram-sha-256"
+      ],
+      "cnsa2": [
+        "# /etc/postgresql/18/main/conf.d/99-pqc.conf — CNSA 2.0 Strict",
+        "ssl = on",
+        "ssl_cert_file = '/etc/ssl/certs/{{domain}}-fullchain.pem'",
+        "ssl_key_file  = '/etc/ssl/private/{{domain}}-privkey.pem'",
+        "ssl_ca_file   = '/etc/ssl/certs/internal-ca.pem'",
+        "ssl_min_protocol_version = 'TLSv1.3'",
+        "ssl_groups = 'SecP384r1MLKEM1024:MLKEM1024'",
+        "password_encryption = 'scram-sha-256'",
+        "",
+        "# In pg_hba.conf, enforce mutual TLS (mTLS) + SCRAM-SHA-256:",
+        "# hostssl all all 0.0.0.0/0 scram-sha-256 clientcert=verify-full"
+      ],
+      "compat": [
+        "# /etc/postgresql/18/main/conf.d/99-pqc.conf — Transitional (TLS 1.3 PQ + TLS 1.2)",
+        "ssl = on",
+        "ssl_cert_file = '/etc/ssl/certs/{{domain}}-fullchain.pem'",
+        "ssl_key_file  = '/etc/ssl/private/{{domain}}-privkey.pem'",
+        "ssl_min_protocol_version = 'TLSv1.2'",
+        "ssl_groups = 'X25519MLKEM768:X25519:prime256v1:secp384r1'",
+        "ssl_ciphers = 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384'",
+        "password_encryption = 'scram-sha-256'"
+      ]
+    }
+  },
+  {
+    "id": "k8s-ingress-nginx",
+    "name": "Kubernetes Ingress-NGINX",
+    "category": "pki-disk",
+    "lang": "yaml",
+    "filename": "ingress-nginx-pqc-configmap.yaml",
+    "minVersion": "ingress-nginx v1.13+ · OpenSSL 3.5+",
+    "support": "Native OpenSSL 3.5+",
+    "supportTone": "emerald",
+    "tags": ["kubernetes", "k8s", "ingress-nginx", "nginx", "configmap", "X25519MLKEM768"],
+    "summary": "Enables cluster-wide TLS 1.3 hybrid ML-KEM key exchange in the ingress-nginx controller ConfigMap for all Kubernetes HTTPS Ingress resources.",
+    "note": "Confirm the ingress-nginx controller image ships OpenSSL 3.5+ (`kubectl -n ingress-nginx exec deploy/ingress-nginx-controller -- nginx -V 2>&1 | grep OpenSSL`) before applying `ssl-ecdh-curve`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# ingress-nginx-pqc-configmap.yaml — Hybrid Modern (Cluster-Wide)",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: ingress-nginx-controller",
+        "  namespace: ingress-nginx",
+        "data:",
+        "  ssl-protocols: \"TLSv1.3\"",
+        "  ssl-ecdh-curve: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1\"",
+        "  ssl-session-tickets: \"false\"",
+        "  hsts: \"true\"",
+        "  hsts-max-age: \"63072000\"",
+        "  hsts-include-subdomains: \"true\"",
+        "  hsts-preload: \"true\""
+      ],
+      "cnsa2": [
+        "# ingress-nginx-pqc-configmap.yaml — CNSA 2.0 Strict (Level 5)",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: ingress-nginx-controller",
+        "  namespace: ingress-nginx",
+        "data:",
+        "  ssl-protocols: \"TLSv1.3\"",
+        "  ssl-ecdh-curve: \"SecP384r1MLKEM1024:MLKEM1024\"",
+        "  ssl-session-tickets: \"false\"",
+        "  hsts: \"true\"",
+        "  hsts-max-age: \"63072000\"",
+        "  hsts-include-subdomains: \"true\"",
+        "  hsts-preload: \"true\""
+      ],
+      "compat": [
+        "# ingress-nginx-pqc-configmap.yaml — Transitional (TLS 1.3 PQ + TLS 1.2)",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: ingress-nginx-controller",
+        "  namespace: ingress-nginx",
+        "data:",
+        "  ssl-protocols: \"TLSv1.3 TLSv1.2\"",
+        "  ssl-ciphers: \"ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305\"",
+        "  ssl-ecdh-curve: \"X25519MLKEM768:X25519:prime256v1:secp384r1\"",
+        "  ssl-session-tickets: \"false\""
+      ]
+    }
+  }
+]

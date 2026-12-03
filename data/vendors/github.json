@@ -1,0 +1,44 @@
+{
+  "id": "github",
+  "name": "GitHub",
+  "group": "cloud-tech",
+  "cryptoStack": "Edge TLS 1.3 · Custom SSH (git@github.com) · GPG / SSH Commit Signing",
+  "posture": "GitHub.com HTTPS negotiates hybrid ML-KEM; git SSH & commit signing require ongoing PQC tracking",
+  "roadmapUrl": "https://github.blog/security/",
+  "updated": "2026-12-03",
+  "summary": "GitHub hosts the global software supply chain—HTTPS endpoints benefit from modern hybrid TLS 1.3, while Git SSH transport and long-lived GPG/SSH commit signatures remain key migration areas.",
+  "products": [
+    {
+      "name": "GitHub.com Web, API & Git-over-HTTPS",
+      "type": "Developer Platform / Git",
+      "surface": "HTTPS TLS 1.3 (X25519MLKEM768)",
+      "status": "ready",
+      "statusLabel": "TLS Hybrid Ready",
+      "details": [
+        "Modern browsers and OpenSSL `3.5+` `git` clients negotiate hybrid `X25519MLKEM768` over HTTPS.",
+        "Prefer Git-over-HTTPS on OpenSSL `3.5+` clients when moving highly sensitive private repositories."
+      ]
+    },
+    {
+      "name": "Git-over-SSH (`git@github.com`)",
+      "type": "Git Transport",
+      "surface": "SSH Key Exchange (`mlkem768x25519-sha256`)",
+      "status": "in-progress",
+      "statusLabel": "Verify KEX with ssh -vv",
+      "details": [
+        "Test negotiated KEX directly via `ssh -vvT git@github.com 2>&1 | grep 'kex: algorithm:'` on OpenSSH `10.0+`.",
+        "OpenSSH `10+` will emit `WarnWeakCrypto` automatically whenever a Git SSH server lacks hybrid PQC KEX."
+      ]
+    },
+    {
+      "name": "Git Commit & Release Signing (GPG / SSH / Sigstore)",
+      "type": "Software Supply Chain",
+      "surface": "Long-Lived Commit Signatures",
+      "status": "impacted",
+      "statusLabel": "Classical Signatures Today",
+      "details": [
+        "GPG (`RSA`/`Ed25519`) and SSH commit signatures remain classical; track OpenPGP PQC and Sigstore `ML-DSA` support for long-lived release provenance."
+      ]
+    }
+  ]
+}

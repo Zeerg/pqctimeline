@@ -1,0 +1,44 @@
+{
+  "id": "amd",
+  "name": "AMD",
+  "group": "hw-pki",
+  "cryptoStack": "AMD PSP · fTPM · Pluton · SEV-SNP",
+  "posture": "Modern EPYC/Ryzen CPUs run software ML-KEM efficiently; hardware PSP/SEV-SNP/fTPM roots remain classical",
+  "roadmapUrl": "https://www.amd.com/en/resources/product-security.html",
+  "updated": "2026-12-03",
+  "summary": "AMD server and client platforms handle software PQC handshakes smoothly via AVX-512, while hardware-anchored roots of trust (AMD Platform Security Processor, fTPM, SEV-SNP attestation) remain tied to classical RSA/ECC silicon.",
+  "products": [
+    {
+      "name": "AMD EPYC & Ryzen CPUs (AVX-512)",
+      "type": "Server & Client Processors",
+      "surface": "OpenSSL / BoringSSL ML-KEM & ML-DSA",
+      "status": "ready",
+      "statusLabel": "Fast Software PQC",
+      "details": [
+        "Zen 4/5 AVX-512 instructions deliver sub-millisecond `X25519MLKEM768` and `ML-DSA` operations in OpenSSL 3.5+ and Go 1.24+."
+      ]
+    },
+    {
+      "name": "AMD fTPM & Microsoft Pluton (Ryzen)",
+      "type": "Firmware / Integrated TPM",
+      "surface": "BitLocker Key Sealing · Platform Identity",
+      "status": "impacted",
+      "statusLabel": "Classical TPM 2.0",
+      "details": [
+        "Implements TCG TPM 2.0 classical `RSA-2048`/`ECC` sealing and attestation keys.",
+        "Pluton’s updatable firmware architecture improves long-term crypto-agility over discrete legacy TPMs."
+      ]
+    },
+    {
+      "name": "AMD PSP & SEV-SNP Confidential Computing",
+      "type": "Firmware Root & Cloud Attestation",
+      "surface": "Bootloader Signing · VCEK Attestation",
+      "status": "in-progress",
+      "statusLabel": "Tracking",
+      "details": [
+        "SEV-SNP VCEK attestation chains currently use classical `ECDSA P-384` and `RSA` roots.",
+        "Plan for PQC firmware verification (`LMS`/`XMSS`) on future EPYC hardware generations."
+      ]
+    }
+  ]
+}

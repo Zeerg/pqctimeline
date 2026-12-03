@@ -1,0 +1,45 @@
+{
+  "id": "yubico",
+  "name": "Yubico",
+  "group": "hw-pki",
+  "cryptoStack": "YubiKey Secure Element · PIV · FIDO2 / CTAP2",
+  "posture": "Public beta PQC-ready YubiKey supports ML-DSA & ML-KEM; deployed YubiKey 5 fleet requires hardware refresh",
+  "roadmapUrl": "https://www.yubico.com/blog/",
+  "updated": "2026-12-03",
+  "summary": "Yubico launched a public beta for its next-generation PQC-ready YubiKey with native ML-DSA and ML-KEM alongside Yubico Authenticator 7.5 PIV support, while existing YubiKey 5 hardware remains classical RSA/ECC.",
+  "products": [
+    {
+      "name": "PQC-Ready YubiKey (Beta) & Authenticator 7.5",
+      "type": "Hardware Security Key",
+      "surface": "PIV · ML-DSA · ML-KEM",
+      "status": "in-progress",
+      "statusLabel": "Public Beta",
+      "details": [
+        "Next-generation crypto-agile secure element supports native `ML-DSA` signatures and `ML-KEM` key encapsulation.",
+        "Yubico Authenticator `7.5` adds management workflows for PIV `ML-DSA` and `ML-KEM` keys."
+      ]
+    },
+    {
+      "name": "YubiKey 5 Series & YubiKey Bio / FIPS",
+      "type": "Deployed Smart Card / FIDO2 Token",
+      "surface": "PIV · OpenPGP · FIDO2 (ECDSA/RSA)",
+      "status": "impacted",
+      "statusLabel": "Hardware Refresh Needed",
+      "details": [
+        "YubiKey firmware is non-upgradable by design; deployed YubiKey 5 tokens cannot be patched to `ML-DSA` or `ML-KEM`.",
+        "FIDO2/WebAuthn remains phishing-resistant today (`ES256`/`EdDSA`), but quantum-resistant passkeys require new PQC-capable hardware."
+      ]
+    },
+    {
+      "name": "YubiHSM 2",
+      "type": "Compact Hardware Security Module",
+      "surface": "Key Storage · Classical RSA/ECDSA/Ed25519",
+      "status": "impacted",
+      "statusLabel": "Classical Only",
+      "details": [
+        "Current YubiHSM 2 silicon supports classical asymmetric algorithms (`RSA`, `ECDSA`, `Ed25519`) and symmetric AES.",
+        "Plan hardware refresh or migration to PQC-capable HSMs ahead of 2030/2035 CA/signing deadlines."
+      ]
+    }
+  ]
+}
