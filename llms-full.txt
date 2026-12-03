@@ -1498,6 +1498,91 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
   - Current YubiHSM 2 silicon supports classical asymmetric algorithms (`RSA`, `ECDSA`, `Ed25519`) and symmetric AES.
   - Plan hardware refresh or migration to PQC-capable HSMs ahead of 2030/2035 CA/signing deadlines.
 
+### DigiCert
+- Crypto Stack: DigiCert ONE · Quantum Central · Software Trust Manager
+- Posture: Private PQC/hybrid CAs & CBOM discovery via Quantum Central; public WebPKI awaits CA/B Forum
+- Summary: DigiCert provides PQC discovery, SBOM/CBOM ingestion, and private hybrid/PQC test CAs through DigiCert ONE Quantum Central, while public TLS leaf certs track CA/Browser Forum standards.
+- Vendor Docs: https://www.digicert.com/post-quantum-cryptography
+
+- **DigiCert ONE (Quantum Central & Trust Lifecycle Manager)** (Enterprise CLM / CBOM / Private PKI · Crypto Discovery · Hybrid / ML-DSA Private CAs) — **Prod Ready (Private PKI)**
+  - Quantum Central centralizes CBOM discovery, SBOM ingestion, and PQC migration tracking.
+  - Supports issuing private `ML-DSA` and hybrid test certificates for lab and internal validation.
+- **DigiCert Public TLS Certificates** (Public WebPKI CA · Public X.509 TLS · 47-Day Automation) — **Pending CA/B Forum WebPKI**
+  - Publicly trusted browsers do not yet accept standalone `ML-DSA` leaf certs in general WebPKI.
+  - Automate ACME renewal ahead of CA/Browser Forum 47-day max validity deadlines (2029).
+- **DigiCert Software Trust Manager** (Code & Firmware Signing · LMS / XMSS · ML-DSA Code Signing) — **PQC Signing Rolling Out**
+  - Supports hardware-backed signing pipelines preparing for CNSA 2.0 `LMS`/`XMSS` and `ML-DSA` software/firmware signing.
+
+### Entrust
+- Crypto Stack: nShield Security World · PKI Hub
+- Posture: nShield HSMs support ML-DSA, ML-KEM & LMS/XMSS; PKI Hub supports PQC/hybrid certificate hierarchies
+- Summary: Entrust nShield HSMs and PKI Hub provide enterprise root-of-trust and private PKI issuance for NIST FIPS 203/204 and CNSA 2.0 firmware signing algorithms.
+- Vendor Docs: https://www.entrust.com/resources/learn/post-quantum-cryptography
+
+- **Entrust nShield HSM (Security World)** (Enterprise HSM · ML-KEM · ML-DSA · LMS / XMSS) — **Prod Ready**
+  - Updated Security World firmware supports native `ML-KEM`, `ML-DSA`, and `LMS`/`XMSS` key generation and signing.
+  - Suitable for anchoring CNSA 2.0 firmware signing and offline private root CAs.
+- **Entrust PKI Hub & Cryptographic Security Platform** (Private PKI / CLM · Hybrid & PQC X.509 Issuance · Discovery) — **Hybrid & PQC Private CA**
+  - Supports private PQC and composite/hybrid test CA hierarchies for enterprise migration planning.
+  - Pair with automated certificate lifecycle discovery to inventory long-lived RSA/ECDSA certs.
+
+### HashiCorp (IBM)
+- Crypto Stack: Go crypto/tls (1.24+) · Vault Transit & PKI Engines
+- Posture: Vault TLS 1.3 inherits Go X25519MLKEM768; PKI/Transit PQC signing engines rolling out
+- Summary: HashiCorp Vault, Consul, and Boundary are written in Go—gaining native X25519MLKEM768 TLS 1.3 transport on Go 1.24+ builds while Vault’s PKI and Transit secrets engines transition toward native ML-DSA and ML-KEM.
+- Vendor Docs: https://www.hashicorp.com/en/products/vault
+
+- **HashiCorp Vault (TLS Listener & Transit)** (Secrets Manager / Encryption-as-a-Service · TLS 1.3 · AES-256-GCM96 · Transit Signing) — **TLS & AES-256 Ready · PQC Keys Tracking**
+  - Vault binaries built with Go `1.24+` negotiate `X25519MLKEM768` on TLS 1.3 listeners automatically.
+  - Transit `aes256-gcm96` symmetric encryption is already quantum-resistant; asymmetric signing keys (`rsa-*`, `ecdsa-*`, `ed25519`) await native `ML-DSA` support.
+- **Vault PKI Secrets Engine** (Internal CA / Short-Lived Certs · Internal X.509 Issuance) — **Classical Leaf Certs · Short TTL**
+  - Short-lived internal leaf certificates reduce exposure, but CA roots and leaf signing remain classical RSA/ECDSA today.
+  - Enforce automated rotation now so swapping to `ML-DSA` root/intermediate CAs is turnkey.
+- **Consul Connect & Boundary** (Service Mesh & Privileged Access · mTLS (Envoy/Go) · SSH/Session Proxying) — **mTLS Ready on Modern Builds**
+  - Envoy sidecars and Go `1.24+` binaries support hybrid `X25519MLKEM768` on TLS 1.3 mTLS hops.
+
+### Keyfactor (EJBCA)
+- Crypto Stack: EJBCA · SignServer · Keyfactor Command
+- Posture: EJBCA issues ML-DSA, SLH-DSA, LMS/XMSS & composite/hybrid certificates today
+- Summary: Keyfactor’s EJBCA and SignServer are among the most mature open-source/enterprise PKI engines for issuing pure NIST PQC and composite/hybrid X.509 certificates and firmware signatures.
+- Vendor Docs: https://www.keyfactor.com/post-quantum-cryptography/
+
+- **EJBCA Enterprise & Community** (Enterprise & Open-Source CA · ML-DSA · SLH-DSA · Composite / Hybrid X.509) — **Prod Ready**
+  - Natively issues pure `ML-DSA`, `SLH-DSA`, and composite/hybrid (`RSA/ECDSA + ML-DSA`) certificates.
+  - Integrates with PQC-enabled HSMs (Thales Luna, Entrust nShield) for hardware-backed CA roots.
+- **SignServer** (Code, Firmware & Document Signing · LMS · XMSS · ML-DSA · SLH-DSA) — **Prod Ready**
+  - Supports stateful hash-based `LMS`/`XMSS` and stateless `ML-DSA`/`SLH-DSA` signing for CNSA 2.0 software and firmware pipelines.
+- **Keyfactor Command (CLM)** (Certificate Lifecycle & CBOM Discovery · Automated Discovery & Rotation) — **Prod Ready**
+  - Discovers classical RSA/ECC certificates across networks and orchestrates crypto-agile rotation at scale.
+
+### Let's Encrypt (ISRG)
+- Crypto Stack: Boulder CA (Go) · ACME Protocol
+- Posture: Leading ACME automation & short-lived certs; public PQC WebPKI certs pending browser/CA/B Forum standards
+- Summary: Let's Encrypt drives global ACME automation and short-lived certificates (6-day profile), building the operational foundation required for WebPKI’s transition to Merkle Tree Certificates and ML-DSA.
+- Vendor Docs: https://letsencrypt.org/blog/
+
+- **Let's Encrypt Public TLS Certificates (ACME)** (Public WebPKI CA · Public X.509 · Short-Lived 6-Day Certs) — **ACME Ready · WebPKI PQC Pending**
+  - Public TLS certs remain classical `ECDSA`/`RSA` until browsers and CA/Browser Forum finalize PQC WebPKI (e.g., Merkle Tree Certificates).
+  - Pair Let's Encrypt certs with `X25519MLKEM768` TLS 1.3 key exchange today to neutralize HNDL immediately.
+- **Boulder ACME Server & Short-Lived Profile** (CA Infrastructure · Automated Crypto-Agility) — **Automation Ready**
+  - Automated ACME clients (`certbot`, Caddy, Traefik, `cert-manager`) make future PQC certificate rollover seamless once WebPKI roots launch.
+
+### Thales
+- Crypto Stack: Luna HSM Firmware 7.9+ / Luna 8 · CipherTrust
+- Posture: Native FIPS 203/204 & LMS/XMSS on Luna HSM 7.9+/8; legacy Luna 6/7.x hardware requires firmware or hardware upgrade
+- Summary: Thales Luna Network and PCIe HSMs (firmware 7.9.0+ / Luna 8) ship native NIST ML-KEM, ML-DSA, and stateful hash-based signatures for root CAs, code signing, and enterprise key management.
+- Vendor Docs: https://cpl.thalesgroup.com/encryption/post-quantum-cryptography
+
+- **Thales Luna HSM (Firmware 7.9+ / Luna 8)** (Enterprise HSM · ML-KEM · ML-DSA · LMS / XMSS) — **Prod Ready**
+  - Native hardware support for `ML-KEM`, `ML-DSA`, and `LMS`/`XMSS` root keys and code-signing workflows.
+  - Confirm FIPS 140-3 validation boundary before enabling PQC in regulated environments.
+- **CipherTrust Manager & Data Security Platform** (Enterprise KMS / TDE · KMIP · AES-256 Key Management · Discovery) — **Symmetric Ready · PQC KMIP Rolling Out**
+  - Bulk data-at-rest encryption (`AES-256`) is already quantum-resistant against Grover's algorithm.
+  - Audit KMIP transport TLS and asymmetric key wrapping configurations for hybrid `ML-KEM`.
+- **SafeNet eToken / IDPrime Smart Cards** (PKI Smart Cards & USB Tokens · PIV · Classical RSA/ECC Smart Card) — **Hardware Refresh Needed**
+  - Deployed classical PKI smart cards face EEPROM and APDU size limits for 2–4.6 KB `ML-DSA` keys and signatures.
+  - Plan token replacement on next-generation PQC smart card silicon.
+
 ---
 
 ## 4. NIST FIPS & CNSA 2.0 Algorithm Matrix

@@ -1,0 +1,44 @@
+{
+  "id": "hashicorp",
+  "name": "HashiCorp (IBM)",
+  "group": "hw-pki",
+  "cryptoStack": "Go crypto/tls (1.24+) · Vault Transit & PKI Engines",
+  "posture": "Vault TLS 1.3 inherits Go X25519MLKEM768; PKI/Transit PQC signing engines rolling out",
+  "roadmapUrl": "https://www.hashicorp.com/en/products/vault",
+  "updated": "2026-12-03",
+  "summary": "HashiCorp Vault, Consul, and Boundary are written in Go—gaining native X25519MLKEM768 TLS 1.3 transport on Go 1.24+ builds while Vault’s PKI and Transit secrets engines transition toward native ML-DSA and ML-KEM.",
+  "products": [
+    {
+      "name": "HashiCorp Vault (TLS Listener & Transit)",
+      "type": "Secrets Manager / Encryption-as-a-Service",
+      "surface": "TLS 1.3 · AES-256-GCM96 · Transit Signing",
+      "status": "in-progress",
+      "statusLabel": "TLS & AES-256 Ready · PQC Keys Tracking",
+      "details": [
+        "Vault binaries built with Go `1.24+` negotiate `X25519MLKEM768` on TLS 1.3 listeners automatically.",
+        "Transit `aes256-gcm96` symmetric encryption is already quantum-resistant; asymmetric signing keys (`rsa-*`, `ecdsa-*`, `ed25519`) await native `ML-DSA` support."
+      ]
+    },
+    {
+      "name": "Vault PKI Secrets Engine",
+      "type": "Internal CA / Short-Lived Certs",
+      "surface": "Internal X.509 Issuance",
+      "status": "in-progress",
+      "statusLabel": "Classical Leaf Certs · Short TTL",
+      "details": [
+        "Short-lived internal leaf certificates reduce exposure, but CA roots and leaf signing remain classical RSA/ECDSA today.",
+        "Enforce automated rotation now so swapping to `ML-DSA` root/intermediate CAs is turnkey."
+      ]
+    },
+    {
+      "name": "Consul Connect & Boundary",
+      "type": "Service Mesh & Privileged Access",
+      "surface": "mTLS (Envoy/Go) · SSH/Session Proxying",
+      "status": "in-progress",
+      "statusLabel": "mTLS Ready on Modern Builds",
+      "details": [
+        "Envoy sidecars and Go `1.24+` binaries support hybrid `X25519MLKEM768` on TLS 1.3 mTLS hops."
+      ]
+    }
+  ]
+}
