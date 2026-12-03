@@ -1,0 +1,33 @@
+{
+  "id": "datadog",
+  "name": "Datadog",
+  "group": "cloud-tech",
+  "cryptoStack": "Go Datadog Agent · Cloud Edge TLS",
+  "posture": "Go 1.24+ Datadog Agent ready for hybrid PQ-TLS; audit intake endpoints & OpenTelemetry collectors",
+  "roadmapUrl": "https://www.datadoghq.com/security/",
+  "updated": "2026-12-03",
+  "summary": "Datadog ingests high-volume telemetry (logs, APM traces, security events) from Go-based Agents and OpenTelemetry collectors over HTTPS; upgrading Agents to Go `1.24+` builds ensures automatic `X25519MLKEM768` client negotiation as intake edges enable PQC.",
+  "products": [
+    {
+      "name": "Datadog Agent & Telemetry Intake APIs",
+      "type": "Observability / SIEM",
+      "surface": "Agent-to-Cloud TLS 1.3",
+      "status": "in-progress",
+      "statusLabel": "Upgrade Agent to Go 1.24+",
+      "details": [
+        "Datadog Agents compiled with Go `1.24+` advertise `X25519MLKEM768` automatically on outbound TLS 1.3 telemetry streams.",
+        "Audit regional intake domains (`*.datadoghq.com` / `*.datadoghq.eu`) and use AWS PrivateLink where available for sensitive logs."
+      ]
+    },
+    {
+      "name": "Datadog Cloud SIEM & AppSec",
+      "type": "Security Analytics",
+      "surface": "TLS Telemetry · CBOM Visibility",
+      "status": "ready",
+      "statusLabel": "Audit / Detection Ready",
+      "details": [
+        "Can ingest AWS CloudTrail `tlsDetails.keyExchange` and ALB connection logs to alert on classical TLS fallbacks across production fleets."
+      ]
+    }
+  ]
+}

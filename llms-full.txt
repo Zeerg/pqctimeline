@@ -2899,6 +2899,125 @@ ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER
   - Native Redis connections enforce TLS in transit and cloud-backed encryption at rest (`AES-256`).
   - Verify both server and Redis client (`ioredis` / `redis-py` on OpenSSL `3.5+` or `go-redis` on Go `1.24+`) negotiate TLS 1.3 hybrid ML-KEM.
 
+### Atlassian
+- Crypto Stack: Cloudflare / AWS Edge · Java / OpenSSH (Data Center)
+- Posture: Cloud web apps inherit PQ edge TLS; Bitbucket SSH KEX & self-hosted Data Center require explicit upgrades
+- Summary: Atlassian Cloud (Jira, Confluence, Bitbucket) benefits from cloud edge TLS modernization, while Git-over-SSH on Bitbucket and self-hosted Data Center deployments (Tomcat/JDK + reverse proxy) require explicit PQC hardening.
+- Vendor Docs: https://www.atlassian.com/trust/security
+
+- **Jira, Confluence & Bitbucket Cloud (HTTPS)** (Enterprise SaaS · Edge TLS 1.3 Key Exchange) — **PQ Edge TLS**
+  - Atlassian Cloud HTTPS endpoints route through modern cloud edges supporting hybrid `X25519MLKEM768` TLS 1.3.
+  - Data at rest is encrypted with `AES-256` (including Bring-Your-Own-Key AWS KMS integration on Enterprise plans).
+- **Bitbucket SSH & Self-Hosted Data Center** (Git SSH & On-Prem Java Apps · SSH KEX · Reverse Proxy TLS) — **Audit SSH & Proxy**
+  - Verify `git@bitbucket.org` SSH KEX negotiation with `ssh -vv -T git@bitbucket.org` against OpenSSH `10+` `WarnWeakCrypto` warnings.
+  - For self-hosted Jira/Confluence/Bitbucket Data Center, terminate TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy and upgrade JVM runtimes to JDK `24+`.
+
+### Datadog
+- Crypto Stack: Go Datadog Agent · Cloud Edge TLS
+- Posture: Go 1.24+ Datadog Agent ready for hybrid PQ-TLS; audit intake endpoints & OpenTelemetry collectors
+- Summary: Datadog ingests high-volume telemetry (logs, APM traces, security events) from Go-based Agents and OpenTelemetry collectors over HTTPS; upgrading Agents to Go `1.24+` builds ensures automatic `X25519MLKEM768` client negotiation as intake edges enable PQC.
+- Vendor Docs: https://www.datadoghq.com/security/
+
+- **Datadog Agent & Telemetry Intake APIs** (Observability / SIEM · Agent-to-Cloud TLS 1.3) — **Upgrade Agent to Go 1.24+**
+  - Datadog Agents compiled with Go `1.24+` advertise `X25519MLKEM768` automatically on outbound TLS 1.3 telemetry streams.
+  - Audit regional intake domains (`*.datadoghq.com` / `*.datadoghq.eu`) and use AWS PrivateLink where available for sensitive logs.
+- **Datadog Cloud SIEM & AppSec** (Security Analytics · TLS Telemetry · CBOM Visibility) — **Audit / Detection Ready**
+  - Can ingest AWS CloudTrail `tlsDetails.keyExchange` and ALB connection logs to alert on classical TLS fallbacks across production fleets.
+
+### IBM
+- Crypto Stack: Crypto Express 8S (IBM z17 / LinuxONE 5 / Power11) · IBM Quantum Safe
+- Posture: Hardware-accelerated NIST PQC on IBM z17/Crypto Express 8S HSMs + enterprise CBOM discovery via IBM Quantum Safe
+- Summary: IBM ships hardware-accelerated NIST PQC (`ML-KEM`, `ML-DSA`) inside Crypto Express 8S and IBM 4770 HSMs across IBM z17, LinuxONE 5, and Power11 systems, paired with the unified IBM Quantum Safe / Guardium suite for enterprise CBOM discovery and remediation.
+- Vendor Docs: https://www.ibm.com/quantum/quantum-safe
+
+- **IBM z17, LinuxONE 5 & Power11 (Crypto Express 8S)** (Mainframe & Hardware HSM · Hardware ML-KEM · ML-DSA · Dual-Signed Firmware) — **Hardware PQC GA**
+  - Crypto Express 8S and IBM 4770 PCIe HSMs provide tamper-resistant, hardware-accelerated NIST `ML-KEM` and `ML-DSA` operations at mainframe scale.
+  - Protects secure boot, firmware verification, and high-throughput financial/government transactions against HNDL and forgery.
+- **IBM Quantum Safe (Guardium Cryptography Manager)** (CBOM & Discovery Platform · Crypto Inventory · Remediation) — **Prod Ready**
+  - Discovers cryptographic assets across codebases, networks, and Red Hat OpenShift clusters to generate Cryptographic Bills of Materials (CBOMs).
+  - Prioritizes high-risk RSA/ECC endpoints and tracks remediation progress against CNSA 2.0 and NIST IR 8547.
+- **Legacy IBM z14/z15 & Older Crypto Express Modules** (Legacy Mainframe Silicon · Hardware Roots · Classical HSM) — **Hardware Refresh Needed**
+  - Pre-z16/Crypto Express 8S hardware lacks native silicon-accelerated lattice PQC — plan mainframe refresh cycles ahead of 2030/2033 deadlines.
+
+### Netlify
+- Crypto Stack: Netlify Edge · Deno / Node.js · ACME
+- Posture: Modern TLS 1.3 edge network with automated ACME certs; verify hybrid PQ group per domain
+- Summary: Netlify delivers managed TLS 1.3 and automated ACME certificate lifecycle across its global edge network and Edge Functions; operators should verify negotiated `X25519MLKEM768` groups on custom domains and outbound origin connections.
+- Vendor Docs: https://www.netlify.com/security/
+
+- **Netlify Edge CDN & Custom Domains** (Edge Hosting / CDN · Inbound TLS 1.3 Key Exchange) — **Verify TLS Group**
+  - Enforces TLS 1.3 with automated Let’s Encrypt ACME certificate renewal across custom domains.
+  - Probe your Netlify custom domain with `openssl s_client -tls1_3 -groups X25519MLKEM768 -brief` to confirm hybrid PQC negotiation.
+- **Netlify Functions & Edge Functions** (Serverless / Edge Compute · Outbound API TLS) — **Runtime Dependent**
+  - Pin recent Node.js (`v22.20+`/`v24.9+`) or modern Deno runtimes so outbound API fetches to databases and third-party APIs negotiate `X25519MLKEM768`.
+
+### Oracle / OCI
+- Crypto Stack: OCI Vault HSM · OpenJDK 24+ · Oracle Linux OpenSSL 3.5+
+- Posture: Java 24+ & Oracle Linux 10 carry native PQC; OCI native ML-KEM/ML-DSA Vault & LB services evolving
+- Summary: Oracle’s upstream Java (`JDK 24+` `JEP 496/497` `ML-KEM`/`ML-DSA`) and Oracle Linux (RHEL-aligned OpenSSL `3.5+`) provide strong language/OS PQC foundations, while OCI Vault, OCI Load Balancer, and Oracle Database rely on `AES-256` at rest and partner/ecosystem PQC integrations.
+- Vendor Docs: https://www.oracle.com/security/
+
+- **Oracle Java (JDK 24 / 25 LTS)** (Language Runtime · JCA ML-KEM · ML-DSA · TLS 1.3) — **GA in JDK 24+**
+  - Ships native `ML-KEM` (`JEP 496`) and `ML-DSA` (`JEP 497`) in `java.security` plus hybrid `X25519MLKEM768` TLS 1.3 in JSSE.
+- **Oracle Cloud Infrastructure (OCI Vault, Load Balancer & Networking)** (Cloud Platform · TLS 1.3 · KMS AES-256 · Partner PQC) — **AES-256 / Partner PQC**
+  - OCI Vault encrypts cloud storage and keys with FIPS 140-2/3 Level 3 HSM-backed `AES-256`; OCI supports partner quantum-safe overlays (e.g., Arqit) for defense/hybrid workloads.
+  - Verify OCI Flexible Load Balancer TLS 1.3 cipher policies and terminate `X25519MLKEM768` via OpenSSL `3.5+` proxies where required.
+- **Oracle Database (Autonomous & On-Prem)** (Enterprise Database · TDE AES-256 · Oracle Net TLS) — **TDE Safe / Audit Net TLS**
+  - Transparent Data Encryption (`TDE`) uses `AES-256` (Grover-resistant at rest).
+  - Audit Oracle Net Services (`sqlnet.ora`) TLS 1.3 version and underlying crypto library for hybrid PQC readiness.
+
+### Salesforce
+- Crypto Stack: Hyperforce / Cloudflare Edge · Shield AES-256
+- Posture: Hyperforce edge TLS & Shield AES-256 at rest; SAML/OAuth/mutual-TLS integrations remain classical
+- Summary: Salesforce Hyperforce runs on cloud/CDN edges with `AES-256` Shield Platform Encryption at rest, while customer-managed OAuth/SAML SSO, API integrations, and Apex callouts require careful shared-responsibility crypto-agility audits.
+- Vendor Docs: https://trust.salesforce.com/
+
+- **Salesforce Hyperforce & My Domain Edge** (Enterprise CRM / SaaS · Inbound TLS 1.3 Key Exchange) — **Shared Responsibility Edge**
+  - Customer-facing Salesforce Experience Cloud and Hyperforce CDN edges leverage modern TLS 1.3 stacks; verify `X25519MLKEM768` per My Domain endpoint.
+  - Audit external Apex callouts and MuleSoft integrations to ensure TLS 1.3 readiness.
+- **Shield Platform Encryption (BYOK)** (At-Rest Field & File Encryption · AES-256 · KMS Key Wrapping) — **AES-256 Quantum-Safe**
+  - Encrypts CRM fields, files, and search indexes with `AES-256` (Grover-resistant), supporting Cache-Only Keys backed by customer HSMs/KMS.
+- **Salesforce SSO (SAML / OIDC) & Connected Apps** (Identity & API Auth · RSA/ECDSA Certificates & JWTs) — **Classical Certificates**
+  - SAML assertion certificates, Connected App JWT bearer tokens, and mutual-TLS client certs remain classical RSA/ECDSA.
+
+### Stripe
+- Crypto Stack: TLS 1.3 API Edge · HMAC-SHA256 Webhooks
+- Posture: Strict TLS 1.2/1.3 enforcement & Grover-safe HMAC-SHA256 webhooks; verify PQ-TLS on api.stripe.com
+- Summary: Stripe secures payment APIs (`api.stripe.com`) and Stripe.js checkout flows over hardened TLS with Grover-resistant `HMAC-SHA256` webhook signatures (`Stripe-Signature`), while payment card networks track PCI SSC PQC guidance.
+- Vendor Docs: https://docs.stripe.com/security
+
+- **Stripe Payment APIs & Stripe.js** (Payments API · HTTPS TLS 1.3 Key Exchange) — **Audit Edge PQ-TLS**
+  - Enforces modern TLS across `api.stripe.com` and `js.stripe.com`; upgrade backend SDK runtimes (OpenSSL `3.5+`, Go `1.24+`, Node `22.20+`) to negotiate hybrid PQ as Stripe rolls out `X25519MLKEM768`.
+  - Verify active key exchange against `api.stripe.com:443` with OpenSSL `3.5+`.
+- **Stripe Webhooks (Stripe-Signature)** (Webhook Verification · HMAC-SHA256) — **Grover-Resistant HMAC**
+  - Webhook payloads are authenticated using symmetric `HMAC-SHA256`, which is resistant to Shor’s algorithm.
+  - Enable `X25519MLKEM768` on your own webhook receiver endpoint to protect inbound webhook payloads in transit.
+
+### Vercel
+- Crypto Stack: Vercel Edge Network · TLS 1.3 X25519MLKEM768
+- Posture: Hybrid X25519MLKEM768 enabled by default on all incoming edge TLS connections
+- Summary: Vercel enables hybrid post-quantum `X25519MLKEM768` by default for incoming HTTPS traffic across the Vercel Edge Network, protecting web apps and APIs against HNDL with zero customer configuration.
+- Vendor Docs: https://vercel.com/security
+
+- **Vercel Edge Network & Custom Domains** (Edge CDN / Hosting · Inbound TLS 1.3 Key Exchange) — **Default On**
+  - Negotiates `X25519MLKEM768` automatically for incoming TLS 1.3 connections from modern browsers and clients.
+  - Automated ACME certificate rotation keeps custom domains aligned with CA/B Forum short-lived validity schedules.
+- **Vercel Functions & Outbound Fetch** (Serverless Runtime · Outbound API TLS) — **Node 22/24+ PQ Ready**
+  - Serverless functions running modern Node.js (`v22.20+` / `v24.9+`) negotiate `X25519MLKEM768` on outbound `fetch()` calls to PQ-enabled origins (AWS, PlanetScale, Supabase).
+
+### Zoom
+- Crypto Stack: ML-KEM-768 (Kyber-768) E2EE · AES-256-GCM
+- Posture: Pioneer in UCaaS post-quantum E2EE (ML-KEM-768 GA across Zoom Workplace Meetings & Phone)
+- Summary: Zoom shipped global post-quantum end-to-end encryption (E2EE) powered by `ML-KEM-768` (Kyber-768) for Zoom Workplace Meetings and Zoom Phone, protecting sensitive audio/video calls against Harvest-Now-Decrypt-Later.
+- Vendor Docs: https://www.zoom.com/en/trust/security/
+
+- **Zoom Workplace Meetings & Phone (PQ E2EE)** (Enterprise Communications · E2EE Media Key Exchange) — **ML-KEM-768 E2EE GA**
+  - Uses `ML-KEM-768` (Kyber-768) combined with `AES-256-GCM` for post-quantum end-to-end encrypted meetings and Zoom Phone calls.
+  - Enable E2EE in account admin settings and enforce minimum desktop/mobile client versions so legacy clients cannot downgrade calls.
+- **Zoom Cloud Recording, AI Companion & Standard Meetings** (Cloud-Terminated Media · Transport TLS · Cloud Storage) — **Standard TLS / AES-256**
+  - Non-E2EE meetings (required for cloud recordings and AI Companion) terminate encryption in Zoom’s cloud using `AES-256`.
+  - Audit Zoom web portal and API endpoints for hybrid `X25519MLKEM768` TLS 1.3 negotiation.
+
 ---
 
 ## 4. NIST FIPS & CNSA 2.0 Algorithm Matrix

@@ -1,0 +1,33 @@
+{
+  "id": "vercel",
+  "name": "Vercel",
+  "group": "cloud-tech",
+  "cryptoStack": "Vercel Edge Network · TLS 1.3 X25519MLKEM768",
+  "posture": "Hybrid X25519MLKEM768 enabled by default on all incoming edge TLS connections",
+  "roadmapUrl": "https://vercel.com/security",
+  "updated": "2026-12-03",
+  "summary": "Vercel enables hybrid post-quantum `X25519MLKEM768` by default for incoming HTTPS traffic across the Vercel Edge Network, protecting web apps and APIs against HNDL with zero customer configuration.",
+  "products": [
+    {
+      "name": "Vercel Edge Network & Custom Domains",
+      "type": "Edge CDN / Hosting",
+      "surface": "Inbound TLS 1.3 Key Exchange",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": [
+        "Negotiates `X25519MLKEM768` automatically for incoming TLS 1.3 connections from modern browsers and clients.",
+        "Automated ACME certificate rotation keeps custom domains aligned with CA/B Forum short-lived validity schedules."
+      ]
+    },
+    {
+      "name": "Vercel Functions & Outbound Fetch",
+      "type": "Serverless Runtime",
+      "surface": "Outbound API TLS",
+      "status": "ready",
+      "statusLabel": "Node 22/24+ PQ Ready",
+      "details": [
+        "Serverless functions running modern Node.js (`v22.20+` / `v24.9+`) negotiate `X25519MLKEM768` on outbound `fetch()` calls to PQ-enabled origins (AWS, PlanetScale, Supabase)."
+      ]
+    }
+  ]
+}

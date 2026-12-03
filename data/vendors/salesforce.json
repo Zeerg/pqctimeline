@@ -1,0 +1,43 @@
+{
+  "id": "salesforce",
+  "name": "Salesforce",
+  "group": "cloud-tech",
+  "cryptoStack": "Hyperforce / Cloudflare Edge · Shield AES-256",
+  "posture": "Hyperforce edge TLS & Shield AES-256 at rest; SAML/OAuth/mutual-TLS integrations remain classical",
+  "roadmapUrl": "https://trust.salesforce.com/",
+  "updated": "2026-12-03",
+  "summary": "Salesforce Hyperforce runs on cloud/CDN edges with `AES-256` Shield Platform Encryption at rest, while customer-managed OAuth/SAML SSO, API integrations, and Apex callouts require careful shared-responsibility crypto-agility audits.",
+  "products": [
+    {
+      "name": "Salesforce Hyperforce & My Domain Edge",
+      "type": "Enterprise CRM / SaaS",
+      "surface": "Inbound TLS 1.3 Key Exchange",
+      "status": "in-progress",
+      "statusLabel": "Shared Responsibility Edge",
+      "details": [
+        "Customer-facing Salesforce Experience Cloud and Hyperforce CDN edges leverage modern TLS 1.3 stacks; verify `X25519MLKEM768` per My Domain endpoint.",
+        "Audit external Apex callouts and MuleSoft integrations to ensure TLS 1.3 readiness."
+      ]
+    },
+    {
+      "name": "Shield Platform Encryption (BYOK)",
+      "type": "At-Rest Field & File Encryption",
+      "surface": "AES-256 · KMS Key Wrapping",
+      "status": "ready",
+      "statusLabel": "AES-256 Quantum-Safe",
+      "details": [
+        "Encrypts CRM fields, files, and search indexes with `AES-256` (Grover-resistant), supporting Cache-Only Keys backed by customer HSMs/KMS."
+      ]
+    },
+    {
+      "name": "Salesforce SSO (SAML / OIDC) & Connected Apps",
+      "type": "Identity & API Auth",
+      "surface": "RSA/ECDSA Certificates & JWTs",
+      "status": "impacted",
+      "statusLabel": "Classical Certificates",
+      "details": [
+        "SAML assertion certificates, Connected App JWT bearer tokens, and mutual-TLS client certs remain classical RSA/ECDSA."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "netlify",
+  "name": "Netlify",
+  "group": "cloud-tech",
+  "cryptoStack": "Netlify Edge · Deno / Node.js · ACME",
+  "posture": "Modern TLS 1.3 edge network with automated ACME certs; verify hybrid PQ group per domain",
+  "roadmapUrl": "https://www.netlify.com/security/",
+  "updated": "2026-12-03",
+  "summary": "Netlify delivers managed TLS 1.3 and automated ACME certificate lifecycle across its global edge network and Edge Functions; operators should verify negotiated `X25519MLKEM768` groups on custom domains and outbound origin connections.",
+  "products": [
+    {
+      "name": "Netlify Edge CDN & Custom Domains",
+      "type": "Edge Hosting / CDN",
+      "surface": "Inbound TLS 1.3 Key Exchange",
+      "status": "in-progress",
+      "statusLabel": "Verify TLS Group",
+      "details": [
+        "Enforces TLS 1.3 with automated Let’s Encrypt ACME certificate renewal across custom domains.",
+        "Probe your Netlify custom domain with `openssl s_client -tls1_3 -groups X25519MLKEM768 -brief` to confirm hybrid PQC negotiation."
+      ]
+    },
+    {
+      "name": "Netlify Functions & Edge Functions",
+      "type": "Serverless / Edge Compute",
+      "surface": "Outbound API TLS",
+      "status": "in-progress",
+      "statusLabel": "Runtime Dependent",
+      "details": [
+        "Pin recent Node.js (`v22.20+`/`v24.9+`) or modern Deno runtimes so outbound API fetches to databases and third-party APIs negotiate `X25519MLKEM768`."
+      ]
+    }
+  ]
+}
