@@ -1,0 +1,171 @@
+{
+  "summary": {
+    "title": "Post-Quantum Cryptography Transition Overview",
+    "updated": "2026-12-03",
+    "lead": "On December 2, 2026, the NSA issued Press Release 4662430 urging immediate transition to Post-Quantum Cryptography (CNSA 2.0), alongside a joint ONCD/NSA/CISA statement and international guidance from the UK NCSC and NIST.",
+    "keyTakeaways": [
+      "NSA Press Release `4662430` (Dec 2, 2026) cites responsible disclosures from frontier AI labs affecting legacy cryptographic assumptions alongside ongoing Harvest-Now-Decrypt-Later (HNDL) threats.",
+      "The concurrent ONCD / NSA / CISA joint statement clarifies there is no immediate collapse of commercial internet TLS today, but digital infrastructure must upgrade expeditiously.",
+      "The **January 1, 2027** NSA CNSA 2.0 procurement gate requires newly acquired National Security System (NSS) products to support quantum-resistant algorithms (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`).",
+      "NIST finalized `FIPS 203` (ML-KEM), `FIPS 204` (ML-DSA), `FIPS 205` (SLH-DSA), and `NIST IR 8547` deprecating classical RSA/ECC after 2030 and disallowing them after 2035."
+    ],
+    "immediateActions": [
+      "Build a Cryptographic Bill of Materials (CBOM) covering TLS endpoints, VPNs, SSH bastions, internal CAs, KMS keys, and firmware signing pipelines.",
+      "Enable hybrid `X25519MLKEM768` (or `SecP384r1MLKEM1024` for CNSA 2.0) on public load balancers, CDNs, and OpenSSH 10+ to stop HNDL immediately.",
+      "Prioritize hardware roots of trust and firmware signing (`LMS`/`XMSS` or `ML-DSA`/`SLH-DSA`) — silicon and embedded devices have the longest replacement lifecycles.",
+      "Require FIPS 203/204/205 support and crypto-agility clauses in all new vendor procurement contracts."
+    ]
+  },
+  "categories": [
+    { "id": "all", "label": "All References" },
+    { "id": "government", "label": "Government Advisories" },
+    { "id": "standards", "label": "Standards & Timelines" },
+    { "id": "industry", "label": "Industry & Ecosystem" }
+  ],
+  "advisories": [
+    {
+      "id": "nsa-pr-4662430",
+      "date": "2026-12-02",
+      "issuer": "NSA",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Urgent Advisory",
+      "title": "NSA Advises Immediate Transition to Post-Quantum Cryptography (PR 4662430)",
+      "milestone": "Jan 1, 2027 NSS acquisition gate · 2030 phase-out",
+      "summary": "Urges NSS owners, critical infrastructure operators, and vendors to accelerate CNSA 2.0 adoption immediately, highlighting frontier AI disclosures, HNDL interception, TLS 1.3 modernization, and firmware roots of trust.",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
+    },
+    {
+      "id": "oncd-nsa-cisa-joint-2026",
+      "date": "2026-12-02",
+      "issuer": "ONCD / NSA / CISA",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Joint Statement",
+      "title": "Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities",
+      "milestone": "Expedited commercial & federal PQC migration",
+      "summary": "Clarifies that recent technological advances do not cause an immediate collapse of commercial internet encryption, while stressing urgent ecosystem upgrades to NIST PQC standards.",
+      "url": "https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities"
+    },
+    {
+      "id": "ncsc-uk-urgent-action",
+      "date": "2026-12-02",
+      "issuer": "UK NCSC",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Urgent Advisory",
+      "title": "NCSC Advises Urgent Action on Migration to Post-Quantum Cryptography",
+      "milestone": "2028 discovery · 2031 high-priority · 2035 full",
+      "summary": "UK National Cyber Security Centre statement reinforcing international alignment and immediate discovery/planning for critical national infrastructure and large enterprises.",
+      "url": "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography"
+    },
+    {
+      "id": "ncsc-uk-timelines",
+      "date": "2025-03-20",
+      "issuer": "UK NCSC",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Guidance",
+      "title": "Timelines for Migration to Post-Quantum Cryptography",
+      "milestone": "2028 / 2031 / 2035 UK milestones",
+      "summary": "Phased UK migration roadmap setting 2028 for full cryptographic discovery, January 1, 2031 for high-priority systems, and 2035 for full organizational transition.",
+      "url": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines"
+    },
+    {
+      "id": "cisa-pqc-initiative",
+      "date": "2025-01-15",
+      "issuer": "CISA",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Ongoing Initiative",
+      "title": "CISA Post-Quantum Cryptography Initiative & Product Categories List",
+      "milestone": "Federal & critical infrastructure inventory",
+      "summary": "Central CISA hub for PQC readiness guidance, quantum-readiness roadmaps, and product categories where PQC-capable products are commercially available.",
+      "url": "https://www.cisa.gov/quantum"
+    },
+    {
+      "id": "nist-ir-8547",
+      "date": "2025-11-12",
+      "issuer": "NIST",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Final Standard",
+      "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards",
+      "milestone": "2030 RSA/ECC deprecated · 2035 disallowed",
+      "summary": "Official NIST deprecation schedule for quantum-vulnerable public-key algorithms (`RSA`, `ECDSA`, `ECDH`, `EdDSA`) across federal and commercial ecosystems.",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final"
+    },
+    {
+      "id": "nist-fips-203",
+      "date": "2024-08-13",
+      "issuer": "NIST",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "FIPS 203",
+      "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM)",
+      "milestone": "ML-KEM-512 / 768 / 1024",
+      "summary": "Primary NIST post-quantum key establishment standard replacing RSA-KEM and standalone ECDH. Underpins `X25519MLKEM768` and CNSA 2.0 `ML-KEM-1024`.",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final"
+    },
+    {
+      "id": "nist-fips-204",
+      "date": "2024-08-13",
+      "issuer": "NIST",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "FIPS 204",
+      "title": "FIPS 204: Module-Lattice-Based Digital Signature Algorithm (ML-DSA)",
+      "milestone": "ML-DSA-44 / 65 / 87",
+      "summary": "Primary NIST general-purpose post-quantum digital signature standard replacing RSA-PSS, ECDSA, and Ed25519 for certificates, code signing, and authentication.",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final"
+    },
+    {
+      "id": "nist-fips-205",
+      "date": "2024-08-13",
+      "issuer": "NIST",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "FIPS 205",
+      "title": "FIPS 205: Stateless Hash-Based Digital Signature Algorithm (SLH-DSA)",
+      "milestone": "Stateless hash backup (SPHINCS+)",
+      "summary": "Conservative stateless hash-based signature standard relying solely on hash function security with zero lattice assumptions.",
+      "url": "https://csrc.nist.gov/pubs/fips/205/final"
+    },
+    {
+      "id": "tailscale-v1-106-3",
+      "date": "2026-12-02",
+      "issuer": "Tailscale",
+      "category": "industry",
+      "status": "ongoing",
+      "statusLabel": "Release",
+      "title": "Tailscale v1.106.3: Hybrid ML-KEM-768 WireGuard Handshakes (Noise IKhfs)",
+      "milestone": "Default on between v1.106.3+ peers",
+      "summary": "Adds automatic post-quantum `ML-KEM-768` key encapsulation to WireGuard peer handshakes across all platforms; stale peers below `v1.106.3` silently fall back to classical `Noise IK`.",
+      "url": "https://tailscale.com/changelog#2026-12-02"
+    },
+    {
+      "id": "openssh-pq-guidance",
+      "date": "2025-04-09",
+      "issuer": "OpenSSH",
+      "category": "industry",
+      "status": "ongoing",
+      "statusLabel": "Protocol Advisory",
+      "title": "OpenSSH Post-Quantum Cryptography (mlkem768x25519-sha256 & WarnWeakCrypto)",
+      "milestone": "Default in OpenSSH 10.0+",
+      "summary": "Explains Store-Now-Decrypt-Later risk on SSH sessions, the `mlkem768x25519-sha256` default KEX in OpenSSH 10, and the client `WarnWeakCrypto` warning on non-PQ servers.",
+      "url": "https://www.openssh.com/pq.html"
+    },
+    {
+      "id": "cloudflare-pqc-blog",
+      "date": "2026-12-02",
+      "issuer": "Cloudflare",
+      "category": "industry",
+      "status": "ongoing",
+      "statusLabel": "Ecosystem Report",
+      "title": "Cloudflare Post-Quantum Cryptography & Project Quantum Leap",
+      "milestone": ">70% browser HTTPS already PQ hybrid",
+      "summary": "Tracks global hybrid `X25519MLKEM768` adoption across browser traffic, edge-to-origin TLS, WARP tunnels, and accelerated full-stack PQC timelines.",
+      "url": "https://blog.cloudflare.com/tag/post-quantum/"
+    }
+  ]
+}

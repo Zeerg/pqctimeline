@@ -9,6 +9,7 @@ All site data lives in plain JSON under `data/`—no build step, no bundler, no 
 ```text
 data/
 ├── meta.json             # Advisory link, security profiles, category manifest
+├── advisories.json       # Overview summary + ongoing public advisories & reference table
 ├── algorithms.json       # NIST FIPS 203/204/205 & CNSA 2.0 algorithm matrix
 ├── vendors/              # Per-vendor, OS, Linux & browser impacted product trackers
 │   ├── index.json        # Vendor group manifest & file list
