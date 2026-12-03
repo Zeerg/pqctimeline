@@ -33,7 +33,6 @@
 
   const el = {
     loadError: document.getElementById('loadError'),
-    advisoryLink: document.getElementById('advisoryLink'),
     tabBtns: document.querySelectorAll('.tab-btn'),
     views: {
       overview: document.getElementById('view-overview'),
@@ -283,12 +282,6 @@
       else if (viewName === 'algorithms') hash = `#algorithms/${state.activeAlgoSlug}`;
       history.replaceState(null, '', hash);
     }
-  }
-
-  function renderTopMeta() {
-    const adv = data.meta.advisory;
-    el.advisoryLink.href = adv.url;
-    el.advisoryLink.textContent = `${adv.label} ↗`;
   }
 
   // =========================================================================
@@ -1085,7 +1078,6 @@
     try {
       await loadAllData();
       hydrateFromHash();
-      renderTopMeta();
       renderOverview();
       renderProfileSelector();
       renderRail();
