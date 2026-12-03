@@ -1,0 +1,1307 @@
+# pqctimeline.com — Complete Post-Quantum Cryptography Reference
+
+> Complete inline export of all PQC configurations, OS readiness trackers, vendor impacted products, and NIST/CNSA 2.0 algorithms from https://pqctimeline.com/
+
+- Updated: 2026-12-03
+- NSA Dec 2, 2026 Advisory: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
+
+---
+
+## 1. Security Profiles
+
+### Hybrid Modern (`hybrid`)
+- Minimum TLS: TLS 1.3
+- Primary KEX: X25519MLKEM768
+- OpenSSL Groups: `X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1`
+- Summary: ML-KEM-768 + X25519 hybrid key exchange in TLS 1.3 and OpenSSH. Blocks Harvest-Now-Decrypt-Later today with broad browser and CDN compatibility.
+
+### CNSA 2.0 Strict (`cnsa2`)
+- Minimum TLS: TLS 1.3 Only
+- Primary KEX: SecP384r1MLKEM1024 / ML-KEM-1024
+- OpenSSL Groups: `SecP384r1MLKEM1024:MLKEM1024`
+- Summary: Enforces NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Strictly disables TLS 1.2.
+
+### Transitional (`compat`)
+- Minimum TLS: TLS 1.3 + TLS 1.2
+- Primary KEX: X25519MLKEM768 (ECDHE fallback)
+- OpenSSL Groups: `X25519MLKEM768:X25519:prime256v1:secp384r1`
+- Summary: Prefers hybrid PQC for every TLS 1.3 peer while retaining hardened AEAD-only TLS 1.2 fallbacks during active legacy burn-down.
+
+---
+
+## 2. Copy-Pasteable PQC Configurations
+
+### Category: Web & Proxies
+
+#### NGINX
+- Minimum Version: NGINX 1.27+ · OpenSSL 3.5+
+- Support: Native OpenSSL 3.5+
+- Summary: Enables hybrid ML-KEM key exchange via OpenSSL 3.5+ using ssl_ecdh_curve with strict TLS 1.3 framing.
+- Note: Confirm NGINX links against OpenSSL 3.5+ (`nginx -V 2>&1 | grep OpenSSL`). Older builds reject X25519MLKEM768 on reload.
+
+**Hybrid Modern (Recommended):**
+```nginx
+# /etc/nginx/conf.d/example.com.conf — Hybrid Modern (Recommended)
+# Requires: NGINX linked against OpenSSL 3.5+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name example.com;
+
+    ssl_certificate     /etc/ssl/certs/example.com-fullchain.pem;
+    ssl_certificate_key /etc/ssl/private/example.com-privkey.pem;
+
+    # Post-quantum key exchange requires TLS 1.3
+    ssl_protocols TLSv1.3;
+    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256;
+
+    # Prefer hybrid ML-KEM-768 + X25519, graceful classical fallback
+    ssl_ecdh_curve X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1;
+    ssl_prefer_server_ciphers off;
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:PQSSL:10m;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+    }
+}
+```
+
+**CNSA 2.0 Strict:**
+```nginx
+# /etc/nginx/conf.d/example.com.conf — CNSA 2.0 Strict (NSS / Level 5)
+# Requires: NGINX linked against OpenSSL 3.5+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name example.com;
+
+    ssl_certificate     /etc/ssl/certs/example.com-fullchain.pem;
+    ssl_certificate_key /etc/ssl/private/example.com-privkey.pem;
+
+    # CNSA 2.0: TLS 1.3 exclusively (AES-256-GCM + SHA-384)
+    ssl_protocols TLSv1.3;
+    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384;
+
+    # CNSA 2.0 Level 5 hybrid & pure ML-KEM-1024
+    ssl_ecdh_curve SecP384r1MLKEM1024:MLKEM1024;
+    ssl_prefer_server_ciphers on;
+    ssl_session_timeout 10m;
+    ssl_session_cache shared:PQSSL:10m;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+    }
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Apache (mod_ssl)
+- Minimum Version: Apache 2.4.62+ · OpenSSL 3.5+
+- Support: Native OpenSSL 3.5+
+- Summary: Configures mod_ssl key exchange groups via SSLOpenSSLConfCmd Curves for TLS 1.3 hybrid post-quantum negotiation.
+- Note: Enable modules with `a2enmod ssl headers http2` and verify OpenSSL 3.5+ via `httpd -V`.
+
+**Hybrid Modern (Recommended):**
+```apache
+# /etc/apache2/sites-available/example.com-ssl.conf — Hybrid Modern
+<VirtualHost *:443>
+    ServerName example.com
+    Protocols h2 http/1.1
+
+    SSLEngine on
+    SSLCertificateFile      /etc/ssl/certs/example.com-fullchain.pem
+    SSLCertificateKeyFile   /etc/ssl/private/example.com-privkey.pem
+
+    SSLProtocol             -all +TLSv1.3
+    SSLCipherSuite          TLSv1.3 TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256
+    SSLHonorCipherOrder     off
+    SSLSessionTickets       off
+    SSLOpenSSLConfCmd       Curves X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1
+
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+    Header always set X-Content-Type-Options "nosniff"
+    DocumentRoot /var/www/html
+</VirtualHost>
+```
+
+**CNSA 2.0 Strict:**
+```apache
+# /etc/apache2/sites-available/example.com-ssl.conf — CNSA 2.0 Strict
+<VirtualHost *:443>
+    ServerName example.com
+    Protocols h2 http/1.1
+
+    SSLEngine on
+    SSLCertificateFile      /etc/ssl/certs/example.com-fullchain.pem
+    SSLCertificateKeyFile   /etc/ssl/private/example.com-privkey.pem
+
+    SSLProtocol             -all +TLSv1.3
+    SSLCipherSuite          TLSv1.3 TLS_AES_256_GCM_SHA384
+    SSLHonorCipherOrder     on
+    SSLSessionTickets       off
+    SSLOpenSSLConfCmd       Curves SecP384r1MLKEM1024:MLKEM1024
+
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+    Header always set X-Content-Type-Options "nosniff"
+    DocumentRoot /var/www/html
+</VirtualHost>
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### HAProxy
+- Minimum Version: HAProxy 3.0+ · OpenSSL 3.5+ / AWS-LC
+- Support: Native OpenSSL 3.5+
+- Summary: Sets global frontend & backend post-quantum curves via ssl-default-bind-curves with OpenSSL 3.5+ or AWS-LC.
+- Note: Check `haproxy -vv | grep -i ssl` for OpenSSL 3.5+ or AWS-LC. Validate with `haproxy -c -f /etc/haproxy/haproxy.cfg`.
+
+**Hybrid Modern (Recommended):**
+```haproxy
+# /etc/haproxy/haproxy.cfg — Hybrid Modern
+global
+    ssl-default-bind-ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256
+    ssl-default-bind-options ssl-min-ver TLSv1.3 no-tls-tickets
+    ssl-default-bind-curves X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+
+    # Protect backend upstream hops against HNDL
+    ssl-default-server-options ssl-min-ver TLSv1.3 no-tls-tickets
+    ssl-default-server-curves X25519MLKEM768:X25519:prime256v1
+
+frontend https_in
+    mode http
+    bind :443 ssl crt /etc/haproxy/certs/example.com.pem alpn h2,http/1.1
+    http-response set-header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+    default_backend app_servers
+```
+
+**CNSA 2.0 Strict:**
+```haproxy
+# /etc/haproxy/haproxy.cfg — CNSA 2.0 Strict
+global
+    ssl-default-bind-ciphersuites TLS_AES_256_GCM_SHA384
+    ssl-default-bind-options ssl-min-ver TLSv1.3 no-tls-tickets
+    ssl-default-bind-curves SecP384r1MLKEM1024:MLKEM1024
+
+    ssl-default-server-ciphersuites TLS_AES_256_GCM_SHA384
+    ssl-default-server-options ssl-min-ver TLSv1.3 no-tls-tickets
+    ssl-default-server-curves SecP384r1MLKEM1024:MLKEM1024
+
+frontend https_in
+    mode http
+    bind :443 ssl crt /etc/haproxy/certs/example.com.pem alpn h2,http/1.1
+    http-response set-header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+    default_backend app_servers
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Caddy
+- Minimum Version: Caddy 2.10+ · Go 1.24+
+- Support: Default (Go 1.24+)
+- Summary: Uses Go’s native crypto/tls stack, negotiating X25519MLKEM768 automatically since Go 1.24 with zero OpenSSL dependency.
+- Note: Check `caddy build-info | grep ^go` to confirm Go 1.24+. For strict CNSA 2.0 Level 5 (ML-KEM-1024), terminate via OpenSSL 3.5+.
+
+**Hybrid Modern (Recommended):**
+```caddy
+# Caddyfile — Hybrid Modern (Go 1.24+ Native X25519MLKEM768)
+example.com {
+    tls {
+        protocols tls1.3
+        # X25519MLKEM768 is enabled by default in Go 1.24+ crypto/tls
+    }
+
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        -Server
+    }
+
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+**CNSA 2.0 Strict:**
+```caddy
+# Caddyfile — Strict TLS 1.3 + Hybrid PQC
+# Note: Go crypto/tls supports X25519MLKEM768 natively; for ML-KEM-1024 use OpenSSL 3.5+
+example.com {
+    tls {
+        protocols tls1.3
+        curves x25519mlkem768 secp384r1
+    }
+
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        -Server
+    }
+
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Envoy / Istio
+- Minimum Version: Envoy 1.33+ · BoringSSL PQ
+- Support: Native BoringSSL
+- Summary: Enforces TLS 1.3 and hybrid ML-KEM via BoringSSL for ingress gateways and east-west service-mesh mTLS.
+- Note: Apply matching ecdh_curves to both DownstreamTlsContext and UpstreamTlsContext to protect east-west mTLS.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# envoy-pqc-tls.yaml — Envoy Proxy Hybrid Modern
+transport_socket:
+  name: envoy.transport_sockets.tls
+  typed_config:
+    "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+    common_tls_context:
+      alpn_protocols: ["h2", "http/1.1"]
+      tls_params:
+        tls_minimum_protocol_version: TLSv1_3
+        tls_maximum_protocol_version: TLSv1_3
+        ecdh_curves:
+          - "X25519MLKEM768"
+          - "X25519"
+          - "P-256"
+      tls_certificates:
+        - certificate_chain:
+            filename: "/etc/ssl/certs/example.com-fullchain.pem"
+          private_key:
+            filename: "/etc/ssl/private/example.com-privkey.pem"
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# envoy-pqc-tls.yaml — Envoy Proxy CNSA 2.0 Strict
+transport_socket:
+  name: envoy.transport_sockets.tls
+  typed_config:
+    "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+    common_tls_context:
+      alpn_protocols: ["h2", "http/1.1"]
+      tls_params:
+        tls_minimum_protocol_version: TLSv1_3
+        tls_maximum_protocol_version: TLSv1_3
+        ecdh_curves:
+          - "SecP384r1MLKEM1024"
+          - "X25519MLKEM768"
+      tls_certificates:
+        - certificate_chain:
+            filename: "/etc/ssl/certs/example.com-fullchain.pem"
+          private_key:
+            filename: "/etc/ssl/private/example.com-privkey.pem"
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Traefik
+- Minimum Version: Traefik v3.4+ · Go 1.24+
+- Support: Native Go 1.24+
+- Summary: Enforces TLS 1.3 with hybrid ML-KEM key exchange in Traefik dynamic TLS options or Kubernetes TLSOption CRDs.
+- Note: Confirm your Traefik container was built with Go 1.24+ via `traefik version`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# dynamic/tls-pqc.yml — Traefik Hybrid Modern
+tls:
+  options:
+    default:
+      minVersion: VersionTLS13
+      sniStrict: true
+      curvePreferences:
+        - X25519MLKEM768
+        - X25519
+        - CurveP256
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# dynamic/tls-pqc.yml — Traefik Strict TLS 1.3
+tls:
+  options:
+    default:
+      minVersion: VersionTLS13
+      sniStrict: true
+      curvePreferences:
+        - X25519MLKEM768
+        - CurveP384
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+### Category: Cloud & Edge
+
+#### AWS (ALB / CloudFront)
+- Minimum Version: AWS PQ Policies (2025-09+)
+- Support: Opt-In ALB · Default CF
+- Summary: Terraform configuration pinning AWS hybrid ML-KEM policies on Application Load Balancers and CloudFront distributions.
+- Note: CRITICAL IaC GOTCHA: Terraform, CDK, and CloudFormation still default ALB listeners to legacy ELBSecurityPolicy-2016-08 unless ssl_policy is explicitly set.
+
+**Hybrid Modern (Recommended):**
+```hcl
+# aws-pqc-tls.tf — AWS ALB + CloudFront (Hybrid Modern)
+resource "aws_lb_listener" "https_pqc" {
+  load_balancer_arn = aws_lb.main.arn
+  port              = 443
+  protocol          = "HTTPS"
+  certificate_arn   = aws_acm_certificate.main.arn
+
+  # Supports X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024
+  ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
+  }
+}
+
+resource "aws_cloudfront_distribution" "edge" {
+  enabled = true
+  aliases = ["example.com"]
+
+  viewer_certificate {
+    acm_certificate_arn      = aws_acm_certificate.us_east_1.arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLS1.3_2025"
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```hcl
+# aws-pqc-tls.tf — AWS ALB + CloudFront (CNSA 2.0 / FIPS PQ)
+resource "aws_lb_listener" "https_pqc" {
+  load_balancer_arn = aws_lb.main.arn
+  port              = 443
+  protocol          = "HTTPS"
+  certificate_arn   = aws_acm_certificate.main.arn
+
+  # FIPS-validated hybrid ML-KEM policy
+  ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
+  }
+}
+
+resource "aws_cloudfront_distribution" "edge" {
+  enabled = true
+  aliases = ["example.com"]
+
+  viewer_certificate {
+    acm_certificate_arn      = aws_acm_certificate.us_east_1.arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLS1.3_2025"
+  }
+}
+```
+
+**Verify:** `aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'`
+
+#### Google Cloud (Load Balancing)
+- Minimum Version: GCP Global / Regional App LB
+- Support: X25519MLKEM768 Native
+- Summary: Creates and attaches a hardened TLS 1.3 SSL policy on Google Cloud Load Balancers using hybrid X25519MLKEM768.
+- Note: Google Front Ends (GFEs) negotiate X25519MLKEM768 automatically on TLS 1.3. Avoid the COMPATIBLE profile.
+
+**Hybrid Modern (Recommended):**
+```bash
+# gcp-pqc-ssl-policy.sh — GCP Cloud Load Balancing (Hybrid Modern)
+gcloud compute ssl-policies create pqc-tls-policy \
+  --profile=RESTRICTED \
+  --min-tls-version=TLS_1_3 \
+  --global
+
+gcloud compute target-https-proxies update my-https-proxy \
+  --ssl-policy=pqc-tls-policy \
+  --global
+
+# Terraform equivalent:
+# resource "google_compute_ssl_policy" "pqc" {
+#   name            = "pqc-tls-policy"
+#   profile         = "RESTRICTED"
+#   min_tls_version = "TLS_1_3"
+# }
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# gcp-pqc-ssl-policy.sh — GCP Cloud Load Balancing (Strict TLS 1.3)
+gcloud compute ssl-policies create pqc-tls-cnsa2 \
+  --profile=RESTRICTED \
+  --min-tls-version=TLS_1_3 \
+  --global
+
+gcloud compute target-https-proxies update my-https-proxy \
+  --ssl-policy=pqc-tls-cnsa2 \
+  --global
+```
+
+**Verify:** `gcloud compute ssl-policies describe pqc-tls-policy && openssl s_client -connect example.com:443 -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Microsoft Azure (Front Door)
+- Minimum Version: Azure Front Door Standard / Premium
+- Support: Default on TLS 1.3
+- Summary: Enforces TLS 1.3 with hybrid ML-KEM (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024) on Azure Front Door.
+- Note: Front Door PQC protects client-to-edge; harden your origin TLS separately to protect edge-to-origin traffic.
+
+**Hybrid Modern (Recommended):**
+```bash
+# azure-frontdoor-pqc.sh — Azure Front Door (Hybrid Modern)
+# TLS 1.3 Standard negotiates X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024
+az afd custom-domain update \
+  --resource-group my-security-rg \
+  --profile-name my-frontdoor-profile \
+  --custom-domain-name "example-com" \
+  --minimum-tls-version TLS13 \
+  --certificate-type ManagedCertificate
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# azure-frontdoor-pqc.sh — Azure Front Door (CNSA 2.0 Strict)
+az afd custom-domain update \
+  --resource-group my-security-rg \
+  --profile-name my-frontdoor-profile \
+  --custom-domain-name "example-com" \
+  --minimum-tls-version TLS13 \
+  --certificate-type ManagedCertificate
+
+# Bicep tlsSettings (Custom AES-256-GCM-SHA384):
+# tlsSettings: {
+#   minimumTlsVersion: 'TLS13'
+#   cipherSuiteSetType: 'Customized'
+#   customizedCipherSuiteSet: { cipherSuiteSetForTls13: ['TLS_AES_256_GCM_SHA384'] }
+# }
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Cloudflare
+- Minimum Version: All Cloudflare Plans
+- Support: Default Edge + Origin PQ
+- Summary: Enforces TLS 1.3, Full (Strict) origin validation, and end-to-end hybrid post-quantum key agreement.
+- Note: Cloudflare negotiates X25519MLKEM768 on >70% of browser traffic by default and offers hybrid ML-KEM to OpenSSL 3.5+ origins.
+
+**Hybrid Modern (Recommended):**
+```hcl
+# cloudflare-pqc.tf — Cloudflare Zone Hardening (Hybrid Modern)
+resource "cloudflare_zone_settings_override" "pqc_hardening" {
+  zone_id = var.cloudflare_zone_id
+
+  settings {
+    ssl                      = "strict"
+    tls_1_3                  = "on"
+    min_tls_version          = "1.3"
+    always_use_https         = "on"
+    automatic_https_rewrites = "on"
+  }
+}
+
+# Verify: curl -s https://example.com/cdn-cgi/trace | grep -E 'tls=|kex='
+# Expected: tls=TLSv1.3  kex=X25519MLKEM768
+```
+
+**CNSA 2.0 Strict:**
+```hcl
+# cloudflare-pqc.tf — Cloudflare Zone Hardening (Strict TLS 1.3 + HSTS)
+resource "cloudflare_zone_settings_override" "pqc_hardening" {
+  zone_id = var.cloudflare_zone_id
+
+  settings {
+    ssl                      = "strict"
+    tls_1_3                  = "on"
+    min_tls_version          = "1.3"
+    always_use_https         = "on"
+    security_header {
+      strict_transport_security {
+        enabled            = true
+        max_age            = 63072000
+        include_subdomains = true
+        preload            = true
+      }
+    }
+  }
+}
+```
+
+**Verify:** `curl -s https://example.com/cdn-cgi/trace | grep -E 'tls=|kex='`
+
+### Category: SSH, VPN & Mail
+
+#### OpenSSH (Server & Client)
+- Minimum Version: OpenSSH 10.0+
+- Support: Default in OpenSSH 10.0+
+- Summary: Enforces FIPS 203 mlkem768x25519-sha256 hybrid KEX (with sntrup761x25519 fallback) and warns on non-PQ sessions.
+- Note: Legacy hardening baselines that pin `KexAlgorithms curve25519-sha256` silently DISABLE OpenSSH 10’s built-in PQC! Audit /etc/ssh/sshd_config.d/.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/ssh/sshd_config.d/99-pqc.conf — Hybrid Modern (Recommended)
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256
+
+Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+HostKeyAlgorithms ssh-ed25519,ecdsa-sha2-nistp384
+
+# Client (~/.ssh/config):
+# Host *
+#     KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+#     WarnWeakCrypto yes
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/ssh/sshd_config.d/99-pqc.conf — Strict Post-Quantum SSH Only
+# Rejects any client that cannot negotiate hybrid post-quantum KEX
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+
+Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+HostKeyAlgorithms ssh-ed25519,rsa-sha2-512
+PasswordAuthentication no
+PermitRootLogin prohibit-password
+```
+
+**Verify:** `sudo sshd -T | grep -i kexalgorithms && ssh -vv example.com 2>&1 | grep 'kex: algorithm:'`
+
+#### WireGuard + Rosenpass
+- Minimum Version: WireGuard + Rosenpass 0.2.2+
+- Support: Hybrid PQ-PSK Sidecar
+- Summary: Pairs WireGuard’s X25519 Noise handshake with Rosenpass (Classic McEliece + ML-KEM) rotating fresh PQ preshared keys every ~2 minutes.
+- Note: Allow UDP 9999 alongside WireGuard UDP 51820. Lower wg0 MTU to 1380 across restrictive WAN links.
+
+**Hybrid Modern (Recommended):**
+```bash
+# rosenpass-wg-pqc.sh — Post-Quantum WireGuard via Rosenpass
+# 1. Generate Classic McEliece + ML-KEM keypair
+rp genkey /etc/rosenpass/server.rosenpass-secret
+rp pubkey /etc/rosenpass/server.rosenpass-secret /etc/rosenpass/server.rosenpass-public
+
+# 2. Rotate PQ PresharedKeys into WireGuard interface wg0
+rosenpass exchange \
+  public-key /etc/rosenpass/server.rosenpass-public \
+  secret-key /etc/rosenpass/server.rosenpass-secret \
+  listen 0.0.0.0:9999 \
+  peer public-key /etc/rosenpass/client.rosenpass-public \
+       endpoint example.com:9999 \
+       outfile /run/rosenpass/wg0-peer.psk \
+       wg wg0 <CLIENT_WG_PUBLIC_KEY>
+
+# 3. In /etc/wireguard/wg0.conf set: MTU = 1380
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# Note: For strict CNSA 2.0 VPN compliance, prefer strongSwan IKEv2 with ML-KEM-1024.
+# Rosenpass provides defense-in-depth (Classic McEliece + ML-KEM) for WireGuard:
+rp genkey /etc/rosenpass/server.rosenpass-secret
+rp pubkey /etc/rosenpass/server.rosenpass-secret /etc/rosenpass/server.rosenpass-public
+
+rosenpass exchange \
+  public-key /etc/rosenpass/server.rosenpass-public \
+  secret-key /etc/rosenpass/server.rosenpass-secret \
+  listen 0.0.0.0:9999 \
+  peer public-key /etc/rosenpass/client.rosenpass-public \
+       endpoint example.com:9999 \
+       outfile /run/rosenpass/wg0-peer.psk \
+       wg wg0 <CLIENT_WG_PUBLIC_KEY>
+```
+
+**Verify:** `sudo wg show wg0 preshared-keys && systemctl status rosenpass`
+
+#### strongSwan (IKEv2 IPsec)
+- Minimum Version: strongSwan 6.0+ · ml plugin
+- Support: Native RFC 9370 ML-KEM
+- Summary: Configures RFC 9370 Multiple Key Exchanges in IKEv2 combining classical ECDH with ML-KEM-768 or CNSA 2.0 ML-KEM-1024.
+- Note: Always set `fragmentation = yes` because ML-KEM-1024 IKE_INTERMEDIATE payloads exceed 1500-byte Ethernet MTU.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/swanctl/conf.d/pqc-vpn.conf — strongSwan 6.0+ RFC 9370 (Hybrid Modern)
+connections {
+  pqc-tunnel {
+    version = 2
+    fragmentation = yes
+    proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768,aes256gcm16-prfsha384-ecp384-ke1_mlkem1024
+
+    local {
+      auth = pubkey
+      certs = example.com.pem
+      id = example.com
+    }
+    remote { auth = pubkey }
+    children {
+      net-pqc {
+        esp_proposals = aes256gcm16-x25519-ke1_mlkem768
+        rekey_time = 1h
+      }
+    }
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/swanctl/conf.d/pqc-vpn.conf — strongSwan 6.0+ (CNSA 2.0 Level 5)
+connections {
+  pqc-tunnel {
+    version = 2
+    fragmentation = yes
+    proposals = aes256gcm16-prfsha384-ecp384-ke1_mlkem1024
+
+    local {
+      auth = pubkey
+      certs = example.com.pem
+      id = example.com
+    }
+    remote { auth = pubkey }
+    children {
+      net-pqc {
+        esp_proposals = aes256gcm16-ecp384-ke1_mlkem1024
+        rekey_time = 1h
+      }
+    }
+  }
+}
+```
+
+**Verify:** `swanctl --list-algs | grep -i ml_kem && swanctl --list-sas`
+
+#### Postfix 3.10+ & Dovecot
+- Minimum Version: Postfix 3.10+ · Dovecot 2.4+ · OpenSSL 3.5+
+- Support: Native OpenSSL 3.5+
+- Summary: Enables hybrid X25519MLKEM768 key exchange for SMTP STARTTLS and IMAPS via Postfix 3.10+ tls_eecdh_auto_curves.
+- Note: Keep inbound Port 25 SMTP opportunistic (`may`) so legacy MTAs do not bounce mail; enforce TLS 1.3 on Submission (587/465) and IMAPS (993).
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/postfix/main.cf — Postfix 3.10+ with OpenSSL 3.5+ (Hybrid Modern)
+tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1
+
+smtpd_tls_security_level      = may
+smtp_tls_security_level       = dane
+smtp_dns_support_level        = dnssec
+smtpd_tls_protocols           = >=TLSv1.2
+smtpd_tls_mandatory_protocols = >=TLSv1.3
+smtpd_tls_ciphers             = high
+smtpd_tls_exclude_ciphers     = aNULL, MD5, RC4, 3DES, DES, SEED, IDEA
+
+# /etc/dovecot/conf.d/10-ssl.conf (IMAPS 993 / Submission):
+# ssl = required
+# ssl_min_protocol = TLSv1.3
+# ssl_curve_list = X25519MLKEM768:X25519:prime256v1
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/postfix/main.cf — Postfix 3.10+ (CNSA 2.0 Curves)
+tls_eecdh_auto_curves = SecP384r1MLKEM1024 X25519MLKEM768 secp384r1
+
+smtpd_tls_security_level      = encrypt
+smtp_tls_security_level       = dane-only
+smtp_dns_support_level        = dnssec
+smtpd_tls_protocols           = >=TLSv1.3
+smtpd_tls_mandatory_protocols = >=TLSv1.3
+
+# /etc/dovecot/conf.d/10-ssl.conf:
+# ssl = required
+# ssl_min_protocol = TLSv1.3
+# ssl_curve_list = SecP384r1MLKEM1024:MLKEM1024
+```
+
+**Verify:** `openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.example.com:25 -brief`
+
+### Category: Languages & SDKs
+
+#### Go (crypto/tls & mlkem)
+- Minimum Version: Go 1.24 / 1.25+
+- Support: Stdlib Native
+- Summary: Zero-dependency Go standard library support for hybrid TLS 1.3 (tls.X25519MLKEM768) and FIPS 203 ML-KEM.
+- Note: Go 1.24+ enables X25519MLKEM768 automatically when CurvePreferences is nil unless GODEBUG=tlsmlkem=0 is set.
+
+**Hybrid Modern (Recommended):**
+```go
+// pqc_tls.go — Go 1.24+ Native PQC TLS & ML-KEM-768
+package main
+
+import (
+    "crypto/mlkem"
+    "crypto/tls"
+    "log"
+    "net/http"
+)
+
+func main() {
+    // 1. Direct FIPS 203 ML-KEM-768 (stdlib, zero CGo)
+    dk, err := mlkem.GenerateKey768()
+    if err != nil { log.Fatal(err) }
+    sharedSecret, ciphertext := dk.EncapsulationKey().Encapsulate()
+    _, _ = dk.Decapsulate(ciphertext) // matches sharedSecret
+
+    // 2. Hybrid Post-Quantum TLS 1.3 Server
+    srv := &http.Server{
+        Addr: ":443",
+        TLSConfig: &tls.Config{
+            MinVersion: tls.VersionTLS13,
+            CurvePreferences: []tls.CurveID{
+                tls.X25519MLKEM768,
+                tls.X25519,
+                tls.CurveP384,
+            },
+        },
+    }
+    log.Printf("Serving https://example.com (X25519MLKEM768)")
+    log.Fatal(srv.ListenAndServeTLS("/etc/ssl/certs/fullchain.pem", "/etc/ssl/private/privkey.pem"))
+}
+```
+
+**CNSA 2.0 Strict:**
+```go
+// pqc_tls.go — Go 1.24+ ML-KEM-1024 (CNSA 2.0 Level 5 KEM)
+package main
+
+import (
+    "crypto/mlkem"
+    "crypto/tls"
+    "log"
+    "net/http"
+)
+
+func main() {
+    dk, err := mlkem.GenerateKey1024()
+    if err != nil { log.Fatal(err) }
+    sharedSecret, ciphertext := dk.EncapsulationKey().Encapsulate()
+    _, _ = dk.Decapsulate(ciphertext)
+
+    srv := &http.Server{
+        Addr: ":443",
+        TLSConfig: &tls.Config{
+            MinVersion:       tls.VersionTLS13,
+            CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.CurveP384},
+        },
+    }
+    log.Printf("Serving https://example.com")
+    log.Fatal(srv.ListenAndServeTLS("/etc/ssl/certs/fullchain.pem", "/etc/ssl/private/privkey.pem"))
+}
+```
+
+**Verify:** `go version && go doc crypto/mlkem`
+
+#### Node.js (v24.7+)
+- Minimum Version: Node.js v24.7+ · OpenSSL 3.5+
+- Support: Native node:crypto
+- Summary: Enforces hybrid ML-KEM TLS 1.3 in node:https and demonstrates native ML-KEM / ML-DSA primitives in node:crypto.
+- Note: Check `node -p process.versions.openssl` — must be 3.5.0+ for native X25519MLKEM768, crypto.encapsulate(), and ML-DSA.
+
+**Hybrid Modern (Recommended):**
+```javascript
+// pqc-server.mjs — Node.js v24.7+ Hybrid Modern
+import https from 'node:https';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+
+// 1. Native FIPS 203 (ML-KEM-768) & FIPS 204 (ML-DSA-65)
+const { publicKey: kemPub, privateKey: kemPriv } = crypto.generateKeyPairSync('ml-kem-768');
+const { ciphertext, sharedKey } = crypto.encapsulate(kemPub);
+const recovered = crypto.decapsulate(kemPriv, ciphertext);
+
+const { publicKey: sigPub, privateKey: sigPriv } = crypto.generateKeyPairSync('ml-dsa-65');
+const sig = crypto.sign(null, Buffer.from('PQC payload'), sigPriv);
+const ok = crypto.verify(null, Buffer.from('PQC payload'), sigPub, sig);
+
+// 2. HTTPS Server enforcing Hybrid ML-KEM TLS 1.3
+https.createServer({
+  key: fs.readFileSync('/etc/ssl/private/example.com-privkey.pem'),
+  cert: fs.readFileSync('/etc/ssl/certs/example.com-fullchain.pem'),
+  minVersion: 'TLSv1.3',
+  ecdhCurve: 'X25519MLKEM768:X25519:prime256v1',
+}, (req, res) => res.end(JSON.stringify({ ok, kemMatch: sharedKey.equals(recovered) }))).listen(443);
+```
+
+**CNSA 2.0 Strict:**
+```javascript
+// pqc-server.mjs — Node.js v24.7+ CNSA 2.0 Strict (ML-KEM-1024 + ML-DSA-87)
+import https from 'node:https';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+
+const { publicKey: kemPub, privateKey: kemPriv } = crypto.generateKeyPairSync('ml-kem-1024');
+const { ciphertext, sharedKey } = crypto.encapsulate(kemPub);
+const recovered = crypto.decapsulate(kemPriv, ciphertext);
+
+const { publicKey: sigPub, privateKey: sigPriv } = crypto.generateKeyPairSync('ml-dsa-87');
+const sig = crypto.sign(null, Buffer.from('CNSA 2.0 payload'), sigPriv);
+const ok = crypto.verify(null, Buffer.from('CNSA 2.0 payload'), sigPub, sig);
+
+https.createServer({
+  key: fs.readFileSync('/etc/ssl/private/example.com-privkey.pem'),
+  cert: fs.readFileSync('/etc/ssl/certs/example.com-fullchain.pem'),
+  minVersion: 'TLSv1.3',
+  ecdhCurve: 'SecP384r1MLKEM1024:MLKEM1024',
+  ciphers: 'TLS_AES_256_GCM_SHA384',
+}, (req, res) => res.end(JSON.stringify({ ok, kemMatch: sharedKey.equals(recovered) }))).listen(443);
+```
+
+**Verify:** `node -p "'Node ' + process.version + ' / OpenSSL ' + process.versions.openssl"`
+
+#### Rust (rustls)
+- Minimum Version: rustls 0.23.25+ · aws-lc-rs
+- Support: Memory-Safe Native PQ
+- Summary: Enables memory-safe hybrid X25519MLKEM768 TLS 1.3 in Rust using rustls backed by aws-lc-rs.
+- Note: Use the default `aws_lc_rs` feature in `rustls` (not legacy `ring`, which does not implement FIPS 203 ML-KEM).
+
+**Hybrid Modern (Recommended):**
+```rust
+// Cargo.toml: rustls = { version = "0.23", features = ["aws_lc_rs", "prefer-post-quantum"] }
+use std::sync::Arc;
+use rustls::crypto::aws_lc_rs;
+use rustls::{ServerConfig, pki_types::{CertificateDer, PrivateKeyDer}};
+
+pub fn build_pqc_server(
+    certs: Vec<CertificateDer<'static>>,
+    key: PrivateKeyDer<'static>,
+) -> Result<Arc<ServerConfig>, rustls::Error> {
+    let mut provider = aws_lc_rs::default_provider();
+    provider.kx_groups = vec![
+        aws_lc_rs::kx_group::X25519MLKEM768,
+        aws_lc_rs::kx_group::X25519,
+        aws_lc_rs::kx_group::SECP384R1,
+    ];
+
+    Ok(Arc::new(
+        ServerConfig::builder_with_provider(Arc::new(provider))
+            .with_protocol_versions(&[&rustls::version::TLS13])?
+            .with_no_client_auth()
+            .with_single_cert(certs, key)?,
+    ))
+}
+```
+
+**CNSA 2.0 Strict:**
+```rust
+// Cargo.toml: rustls = { version = "0.23", features = ["aws_lc_rs", "prefer-post-quantum"] }
+use std::sync::Arc;
+use rustls::crypto::aws_lc_rs;
+use rustls::{ServerConfig, pki_types::{CertificateDer, PrivateKeyDer}};
+
+pub fn build_pqc_server(
+    certs: Vec<CertificateDer<'static>>,
+    key: PrivateKeyDer<'static>,
+) -> Result<Arc<ServerConfig>, rustls::Error> {
+    let mut provider = aws_lc_rs::default_provider();
+    provider.kx_groups = vec![aws_lc_rs::kx_group::X25519MLKEM768, aws_lc_rs::kx_group::SECP384R1];
+    provider.cipher_suites = vec![aws_lc_rs::cipher_suite::TLS13_AES_256_GCM_SHA384];
+
+    Ok(Arc::new(
+        ServerConfig::builder_with_provider(Arc::new(provider))
+            .with_protocol_versions(&[&rustls::version::TLS13])?
+            .with_no_client_auth()
+            .with_single_cert(certs, key)?,
+    ))
+}
+```
+
+**Verify:** `cargo tree -p rustls -p aws-lc-rs`
+
+#### Python (ssl + OpenSSL 3.5)
+- Minimum Version: Python 3.13+ · OpenSSL 3.5+
+- Support: OpenSSL 3.5+ Linked
+- Summary: Configures Python’s ssl.SSLContext for TLS 1.3 hybrid ML-KEM and guards against older OpenSSL builds at startup.
+- Note: Python inherits the OpenSSL library it was compiled against. Verify with `python3 -c "import ssl; print(ssl.OPENSSL_VERSION)"`.
+
+**Hybrid Modern (Recommended):**
+```python
+# pqc_tls.py — Python Post-Quantum TLS 1.3 Context (Hybrid Modern)
+import ssl, socket
+
+def create_pqc_server_context(certfile: str, keyfile: str) -> ssl.SSLContext:
+    if ssl.OPENSSL_VERSION_INFO < (3, 5, 0):
+        raise RuntimeError(f"OpenSSL 3.5+ required; found {ssl.OPENSSL_VERSION}")
+
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+    ctx.load_cert_chain(certfile=certfile, keyfile=keyfile)
+    # OpenSSL 3.5 negotiates X25519MLKEM768 automatically on TLS 1.3
+    return ctx
+
+# Quick client check against example.com:
+client = ssl.create_default_context()
+client.minimum_version = ssl.TLSVersion.TLSv1_3
+with socket.create_connection(("example.com", 443)) as s:
+    with client.wrap_socket(s, server_hostname="example.com") as tls:
+        print(tls.version(), tls.cipher())
+```
+
+**CNSA 2.0 Strict:**
+```python
+# pqc_tls.py — Python CNSA 2.0 Strict (pin Groups in /etc/ssl/openssl.cnf)
+import ssl
+
+def create_cnsa2_context(certfile: str, keyfile: str) -> ssl.SSLContext:
+    if ssl.OPENSSL_VERSION_INFO < (3, 5, 0):
+        raise RuntimeError(f"OpenSSL 3.5+ required; found {ssl.OPENSSL_VERSION}")
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+    ctx.maximum_version = ssl.TLSVersion.TLSv1_3
+    ctx.load_cert_chain(certfile=certfile, keyfile=keyfile)
+    return ctx
+```
+
+**Verify:** `python3 -c "import ssl; print(ssl.OPENSSL_VERSION)"`
+
+#### Java (JDK 24+ JEP 496/497)
+- Minimum Version: OpenJDK 24+ (LTS: JDK 25)
+- Support: Native JEP 496 & 497
+- Summary: Native JDK 24/25+ APIs for FIPS 203 ML-KEM (JEP 496), FIPS 204 ML-DSA (JEP 497), and JSSE hybrid TLS named groups.
+- Note: No Bouncy Castle required on JDK 24+. Pass `-Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp384r1` to Spring Boot / Tomcat JVMs.
+
+**Hybrid Modern (Recommended):**
+```java
+// JVM flag: -Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp256r1
+import javax.crypto.KEM;
+import java.security.*;
+import java.security.spec.NamedParameterSpec;
+
+public class PqcCryptoDemo {
+    public static void main(String[] args) throws Exception {
+        // JEP 496 — FIPS 203 ML-KEM-768
+        KeyPairGenerator kemKpg = KeyPairGenerator.getInstance("ML-KEM");
+        kemKpg.initialize(NamedParameterSpec.ML_KEM_768);
+        KeyPair kp = kemKpg.generateKeyPair();
+
+        KEM kem = KEM.getInstance("ML-KEM");
+        KEM.Encapsulated enc = kem.newEncapsulator(kp.getPublic()).encapsulate();
+        var secret = kem.newDecapsulator(kp.getPrivate()).decapsulate(enc.encapsulation());
+
+        // JEP 497 — FIPS 204 ML-DSA-65
+        KeyPairGenerator dsaKpg = KeyPairGenerator.getInstance("ML-DSA");
+        dsaKpg.initialize(NamedParameterSpec.ML_DSA_65);
+        KeyPair sigKp = dsaKpg.generateKeyPair();
+        Signature signer = Signature.getInstance("ML-DSA");
+        signer.initSign(sigKp.getPrivate());
+        signer.update("example.com payload".getBytes());
+        byte[] sig = signer.sign();
+        System.out.println("KEM bytes=" + secret.getEncoded().length + " DSA sig=" + sig.length);
+    }
+}
+```
+
+**CNSA 2.0 Strict:**
+```java
+// JVM flag: -Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768,secp384r1
+import javax.crypto.KEM;
+import java.security.*;
+import java.security.spec.NamedParameterSpec;
+
+public class PqcCryptoDemo {
+    public static void main(String[] args) throws Exception {
+        KeyPairGenerator kemKpg = KeyPairGenerator.getInstance("ML-KEM");
+        kemKpg.initialize(NamedParameterSpec.ML_KEM_1024);
+        KeyPair kp = kemKpg.generateKeyPair();
+
+        KEM kem = KEM.getInstance("ML-KEM");
+        KEM.Encapsulated enc = kem.newEncapsulator(kp.getPublic()).encapsulate();
+        var secret = kem.newDecapsulator(kp.getPrivate()).decapsulate(enc.encapsulation());
+
+        KeyPairGenerator dsaKpg = KeyPairGenerator.getInstance("ML-DSA");
+        dsaKpg.initialize(NamedParameterSpec.ML_DSA_87);
+        KeyPair sigKp = dsaKpg.generateKeyPair();
+        Signature signer = Signature.getInstance("ML-DSA");
+        signer.initSign(sigKp.getPrivate());
+        signer.update("CNSA 2.0 payload".getBytes());
+        byte[] sig = signer.sign();
+        System.out.println("ML-KEM-1024 bytes=" + secret.getEncoded().length + " ML-DSA-87 sig=" + sig.length);
+    }
+}
+```
+
+**Verify:** `java -version`
+
+#### OpenSSL 3.5+ (System Policy)
+- Minimum Version: OpenSSL 3.5.0 LTS+
+- Support: System-Wide Policy
+- Summary: Host-wide OpenSSL 3.5+ default PQC groups (affecting curl, Python, Ruby, PHP, Postfix) plus ML-DSA / SLH-DSA keygen CLI.
+- Note: Prefixing a group with `*` sends its key_share proactively in the TLS 1.3 ClientHello, avoiding a HelloRetryRequest round-trip.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/ssl/openssl-pqc.cnf — System-Wide OpenSSL 3.5+ (Hybrid Modern)
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = *X25519MLKEM768:*X25519:SecP256r1MLKEM768:prime256v1
+
+# Generate FIPS 204 ML-DSA-65 & FIPS 205 SLH-DSA keys:
+# openssl genpkey -algorithm ML-DSA-65 -out example.com-mldsa.key
+# openssl genpkey -algorithm SLH-DSA-SHA2-256f -out root-ca-slhdsa.key
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/ssl/openssl-pqc.cnf — System-Wide OpenSSL 3.5+ (CNSA 2.0 Strict)
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Ciphersuites = TLS_AES_256_GCM_SHA384
+Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
+
+# Generate CNSA 2.0 FIPS 204 ML-DSA-87 key & cert:
+# openssl genpkey -algorithm ML-DSA-87 -out example.com-mldsa87.key
+# openssl req -new -x509 -key example.com-mldsa87.key -out example.com-mldsa87.crt -days 90 -subj "/CN=example.com"
+```
+
+**Verify:** `openssl version && openssl list -kem-algorithms | grep -i ml-kem`
+
+---
+
+## 3. OS, Linux & Browser PQC Readiness Trackers
+
+### Windows 11 (24H2 / 25H2+) — GA · Opt-In Policy
+- Crypto Stack: SymCrypt · CNG · Schannel
+- TLS Key Exchange: X25519MLKEM768 (Jul 2026 GA)
+- Signatures / PKI: ML-DSA-44/65/87 (CNG)
+- Operator Action: Enable Schannel hybrid PQC curve group via Group Policy / PowerShell (`Enable-TlsEccCurve`).
+- Notes: SymCrypt powers native FIPS 203/204 in Windows 11 and .NET 10. Schannel hybrid ML-KEM reached GA in July 2026.
+
+### Windows Server 2025 — GA · Opt-In Policy
+- Crypto Stack: SymCrypt · Schannel · AD CS
+- TLS Key Exchange: X25519MLKEM768 (Schannel)
+- Signatures / PKI: AD CS ML-DSA Certs (KB5087539)
+- Operator Action: Deploy a parallel ML-DSA CA hierarchy for AD CS (in-place CA upgrades are not supported); enable Schannel PQ groups.
+- Notes: May 2026 update added AD CS ML-DSA issuance for TLS, code signing, and OCSP; July 2026 enabled Schannel hybrid TLS 1.3.
+
+### macOS 26 (Tahoe) & iOS 26 — Default On
+- Crypto Stack: Network.framework · CryptoKit
+- TLS Key Exchange: X25519MLKEM768 (Default On)
+- Signatures / PKI: ML-DSA-65/87 + Secure Enclave
+- Operator Action: No action needed for URLSession / Safari TLS; audit legacy third-party binaries statically linked to older OpenSSL.
+- Notes: System TLS negotiates X25519MLKEM768 automatically. Swift CryptoKit ships native ML-KEM-768/1024, ML-DSA, and X-Wing HPKE.
+
+### macOS 15 (Sequoia) & older — Upgrade OS
+- Crypto Stack: Security.framework · Legacy
+- TLS Key Exchange: App/Browser-dependent
+- Signatures / PKI: No native CryptoKit ML-DSA
+- Operator Action: Plan upgrade to macOS 26 (Tahoe); use Chrome/Firefox or Homebrew OpenSSL 3.5 / OpenSSH 10 in the interim.
+- Notes: Lacks native system-wide CryptoKit ML-KEM/ML-DSA and default URLSession hybrid TLS 1.3.
+
+### Android 15 / 16+ — TLS Default On
+- Crypto Stack: Conscrypt · BoringSSL
+- TLS Key Exchange: X25519MLKEM768 (BoringSSL)
+- Signatures / PKI: BoringSSL / Keystore rolling out
+- Operator Action: Keep Play System / Conscrypt module updated; verify pinned-TLS mobile apps do not disable TLS 1.3.
+- Notes: Chrome and modern BoringSSL-backed Android networking negotiate X25519MLKEM768 automatically.
+
+### Ubuntu 26.04 LTS — Default On
+- Crypto Stack: OpenSSL 3.5+ · OpenSSH 10.x
+- TLS Key Exchange: X25519MLKEM768 (Default On)
+- Signatures / PKI: ML-DSA & SLH-DSA (OpenSSL 3.5)
+- Operator Action: Remove legacy hardcoded `ssl_ecdh_curve` or `KexAlgorithms` overrides that strip out OpenSSL 3.5 / OpenSSH 10 defaults.
+- Notes: Full out-of-the-box hybrid PQC for TLS 1.3 and OpenSSH (`mlkem768x25519-sha256`).
+
+### Debian 13 (Trixie) — Default On
+- Crypto Stack: OpenSSL 3.5.x · OpenSSH 10.x
+- TLS Key Exchange: X25519MLKEM768 (Default On)
+- Signatures / PKI: ML-DSA & SLH-DSA (OpenSSL 3.5)
+- Operator Action: Upgrade base Docker images from `debian:bookworm` to `debian:trixie` for native zero-config PQC.
+- Notes: Ships OpenSSL 3.5 LTS directly in stable repositories.
+
+### RHEL 10.1+ & Fedora 42+ — Default On
+- Crypto Stack: OpenSSL 3.5 · crypto-policies
+- TLS Key Exchange: DEFAULT policy includes PQ
+- Signatures / PKI: ML-DSA / SLH-DSA native
+- Operator Action: Verify via `update-crypto-policies --show` (use `DEFAULT` or `DEFAULT:TEST-PQ` on earlier 10.0 builds).
+- Notes: Centralized `crypto-policies` manages TLS, OpenSSH, and IPsec PQC uniformly across system daemons.
+
+### Alpine Linux 3.22+ — Default On
+- Crypto Stack: OpenSSL 3.5 · OpenSSH 10
+- TLS Key Exchange: X25519MLKEM768 (Default On)
+- Signatures / PKI: ML-DSA & SLH-DSA
+- Operator Action: Bump container base images to `alpine:3.22` or newer.
+- Notes: Minimal container footprint with native OpenSSL 3.5 LTS.
+
+### Ubuntu 24.04 LTS / Debian 12 / RHEL 9 — Upgrade Needed
+- Crypto Stack: OpenSSL 3.0–3.2 (Legacy)
+- TLS Key Exchange: No native ML-KEM in OpenSSL
+- Signatures / PKI: Requires oqsprovider / backport
+- Operator Action: Terminate TLS at an OpenSSL 3.5 / Go 1.24+ edge proxy (or upgrade base OS to Ubuntu 26.04 / Debian 13 / RHEL 10).
+- Notes: Pre-3.5 OpenSSL lacks built-in FIPS 203/204/205. Go 1.24+ and Rust (`rustls`) static binaries still provide PQ on these hosts.
+
+### Chrome & Edge (131+) — TLS Default On
+- Crypto Stack: BoringSSL
+- TLS Key Exchange: X25519MLKEM768 (Default On)
+- Signatures / PKI: PQC cert pilots / Merkle Tree Certs
+- Operator Action: Inspect `DevTools → Security` tab to verify `X25519MLKEM768` on your domains.
+- Notes: Migrated from draft X25519Kyber768 to final FIPS 203 X25519MLKEM768 in Chrome 131.
+
+### Mozilla Firefox (132+) — TLS Default On
+- Crypto Stack: NSS
+- TLS Key Exchange: X25519MLKEM768 (Default On)
+- Signatures / PKI: NSS ML-DSA development
+- Operator Action: Verify `security.tls.enable_kyber` / ML-KEM is not disabled by enterprise policies.
+- Notes: Ships standardized FIPS 203 X25519MLKEM768 enabled by default.
+
+### Safari (macOS 26 / iOS 26) — TLS Default On
+- Crypto Stack: Apple Network.framework
+- TLS Key Exchange: X25519MLKEM768 (Default On)
+- Signatures / PKI: WebPKI PQC pending CA/B Forum
+- Operator Action: Inherits OS TLS stack; macOS 26 / iOS 26 negotiate hybrid ML-KEM automatically.
+- Notes: Older Safari on macOS 15 / iOS 18 uses classical X25519.
+
+---
+
+## 4. Vendor & Impacted Product Trackers
+
+### Amazon / AWS
+- Crypto Stack: AWS-LC · s2n-tls
+- Posture: Strong on AWS cloud edge; consumer IoT/camera lines largely unannounced
+- Summary: AWS cloud services lead on hybrid ML-KEM (CloudFront, KMS, ALB/NLB), while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV) represents significant long-lived embedded firmware & TLS exposure.
+- Vendor Docs: https://aws.amazon.com/security/post-quantum-cryptography/
+
+- **AWS CloudFront** (CDN / Edge · TLS Key Exchange) — **Default On**: Hybrid ML-KEM enabled across viewer policies; TLS1.3_2025 enforces strict TLS 1.3.
+- **AWS ALB & NLB** (Cloud Load Balancer · TLS Key Exchange) — **Opt-In Policy**: Pin ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 (or FIPS variant) explicitly in Terraform/CDK; IaC defaults still use legacy 2016 policies.
+- **AWS KMS, ACM & Secrets Manager** (Cloud PKI & Secrets · TLS + Signatures) — **Prod Ready**: Hybrid ML-KEM on service endpoints plus native KMS ML-DSA-44/65/87 signing keys.
+- **Blink Cameras & Sync Module** (Consumer IoT / Video · Firmware · Cloud TLS) — **Impacted / Unknown**: Battery-constrained embedded cameras relying on classical TLS and firmware signing; no public ML-KEM or LMS/XMSS hardware roadmap.
+- **Ring Cameras & Doorbells** (Consumer IoT / Video · Firmware · Video E2EE) — **Impacted / Unknown**: Long-lived residential hardware using classical E2EE and cloud upload channels; monitor firmware root-of-trust updates.
+- **Amazon Echo / Alexa & Fire TV** (Consumer IoT / Media · TLS · DRM · Firmware) — **Tracking**: Cloud endpoints benefit from AWS PQ edge rollout, but on-device OS stacks and bootloader signing vary widely by hardware generation.
+- **Amazon Eero Routers** (Consumer Networking · Firmware · Management TLS) — **Impacted / Unknown**: Home mesh routers with multi-year hardware lifecycles; classical management plane & WireGuard/VPN tunnels.
+
+### Google
+- Crypto Stack: BoringSSL · Tink · Conscrypt
+- Posture: Industry leader on browser/cloud TLS & KMS; embedded consumer hardware lags
+- Summary: Chrome, Google Cloud Load Balancing, and Cloud KMS natively ship FIPS 203/204/205, while embedded streaming and smart-home hardware (Chromecast, Nest) face long firmware/DRM transition lifecycles.
+- Vendor Docs: https://cloud.google.com/security/products/kms
+
+- **Google Chrome** (Browser · TLS Key Exchange) — **Default On**: X25519MLKEM768 enabled by default since Chrome 131; actively piloting Merkle Tree Certificates for WebPKI.
+- **Google Cloud Load Balancing & APIs** (Cloud Edge / GFE · TLS Key Exchange) — **Default On**: All *.googleapis.com endpoints and Cloud Load Balancers support X25519MLKEM768 on TLS 1.3.
+- **Google Cloud KMS** (Cloud HSM / Signing · ML-KEM · ML-DSA · SLH-DSA) — **Prod Ready**: Native support for FIPS 203, FIPS 204, and FIPS 205 key operations.
+- **Android (15 / 16+) & Pixel** (Mobile OS / Hardware · TLS · Bootloader · Titan M2) — **TLS Ready · HW Tracking**: BoringSSL/Conscrypt handles hybrid ML-KEM TLS; Titan M2 hardware keystore & verified boot PQC signing still evolving.
+- **Chromecast & Google TV** (Media Hardware · Firmware · Widevine DRM · TLS) — **Impacted / Unknown**: Older Chromecast units run frozen OS/TLS stacks with classical RSA/ECC Widevine device certificates and firmware roots.
+- **Google Nest (Cameras, Thermostats, Hubs)** (Smart Home IoT · Firmware · Matter/Thread · TLS) — **Impacted / Unknown**: Constrained home devices using classical ECDSA Matter/Thread credentials and hardware-burned factory attestation keys.
+- **Google Workspace (Gmail / Drive / Meet)** (SaaS · Transport TLS · S/MIME) — **TLS Ready · S/MIME Legacy**: Browser-to-Google transport uses X25519MLKEM768; S/MIME and client-side encryption (CSE) remain classical RSA/ECC.
+
+### Microsoft
+- Crypto Stack: SymCrypt · CNG · Schannel
+- Posture: Unified SymCrypt rollout across Windows 11, Server 2025, .NET 10 & Azure Front Door
+- Summary: Microsoft anchored Windows, Azure Linux, and .NET on SymCrypt with FIPS 203/204 GA in 2026; enterprise identity tokens (Entra ID), Exchange/M365, and UEFI hardware roots remain major migration surfaces.
+- Vendor Docs: https://www.microsoft.com/en-us/security/business/quantum-safe
+
+- **Azure Front Door** (Cloud CDN / Edge · TLS Key Exchange) — **Default On**: TLS 1.3 Standard policy negotiates X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024.
+- **Windows 11 & Windows Server 2025** (OS / Enterprise PKI · Schannel TLS · AD CS ML-DSA) — **GA · Opt-In Policy**: AD CS ML-DSA cert issuance shipped May 2026 (KB5087539); Schannel hybrid ML-KEM reached GA July 2026.
+- **Microsoft Edge** (Browser · TLS Key Exchange) — **Default On**: Chromium BoringSSL X25519MLKEM768 enabled by default.
+- **Azure Key Vault & Managed HSM** (Cloud HSM · ML-KEM · ML-DSA) — **Rolling Out**: SymCrypt PQC primitives transitioning from preview into Managed HSM and Key Vault APIs.
+- **Microsoft Entra ID & Microsoft 365** (Identity & SaaS · OAuth/OIDC · SAML · S/MIME) — **TLS Ready · Tokens Classical**: Edge TLS supports hybrid ML-KEM, while SAML/OIDC JWT signing keys and Purview S/MIME remain classical RSA/ECC.
+- **Surface / Xbox / Windows UEFI Secure Boot** (Hardware / Firmware · Bootloader & Driver Signing) — **Impacted / Long Tail**: UEFI KEK/DB certificates rely on classical RSA-2048/4096 roots; hardware-level PQC bootloader transition spans multi-year refresh cycles.
+
+### Apple
+- Crypto Stack: corecrypto · CryptoKit · Network.framework
+- Posture: Default PQ TLS on macOS 26 / iOS 26 and PQ3 in iMessage; embedded accessories lag
+- Summary: Apple led consumer messaging with iMessage PQ3 and enabled X25519MLKEM768 by default in macOS 26 / iOS 26, while older OSes and constrained accessories (AirTags, HomePod, Apple TV) remain classical.
+- Vendor Docs: https://security.apple.com/blog/imessage-pq3/
+
+- **macOS 26 (Tahoe), iOS 26 & Safari** (OS & Browser · TLS · CryptoKit · Secure Enclave) — **Default On**: URLSession and Network.framework negotiate X25519MLKEM768 by default; CryptoKit exposes ML-KEM, ML-DSA, and X-Wing.
+- **iMessage (PQ3)** (Messaging · E2EE Key Exchange & Ratchet) — **Default On**: Level 3 continuous post-quantum ratcheting deployed globally since iOS 17.4 / macOS 14.4.
+- **iCloud & Apple Front Ends** (Cloud Storage & Services · Transport TLS · ADP) — **TLS Ready · Keys Tracking**: Transport TLS uses hybrid ML-KEM on modern OS clients; Advanced Data Protection key wrapping migration is ongoing.
+- **Apple TV, HomePod & Apple Watch** (Consumer Hardware · Firmware · AirPlay · TLS) — **Version Dependent**: tvOS 26 / watchOS 26 inherit modern TLS; older hardware generations stuck on legacy releases remain classical.
+- **AirTag & Find My Network** (BLE / Constrained IoT · ECC Rotating Beacons) — **Impacted / Hardware Bound**: Find My relies on compact P-224 elliptic curve rotating keys due to tiny BLE advertisement packet limits; PQC keys do not fit BLE 4/5 frames.
+
+### Cloudflare
+- Crypto Stack: BoringSSL · Go CIRCL
+- Posture: Default-on hybrid ML-KEM across edge, origin, and Zero Trust tunnels
+- Summary: Cloudflare operates one of the largest production PQC deployments (>70% of human HTTPS traffic) and accelerated full-stack migration under Project Quantum Leap.
+- Vendor Docs: https://blog.cloudflare.com/tag/post-quantum/
+
+- **Cloudflare CDN / WAF (Edge TLS)** (CDN / Edge Proxy · Client-to-Edge TLS) — **Default On**: Negotiates X25519MLKEM768 automatically for all TLS 1.3 clients on every plan tier.
+- **Edge-to-Origin & Cloudflare Tunnel** (Ingress / Origin Proxy · Origin TLS · cloudflared) — **Default On**: Offers X25519MLKEM768 to OpenSSL 3.5+ origins and supports PQ hybrid transport in cloudflared.
+- **Cloudflare WARP / Zero Trust** (SASE / VPN · MASQUE / WireGuard Tunnel) — **Prod Ready**: Post-quantum hybrid encryption supported on Zero Trust WARP MASQUE tunnels.
+- **Cloudflare SSL / Internal PKI & JWTs** (Certificates & Auth · WebPKI · Access JWTs) — **In Progress**: Public leaf certificates await CA/Browser Forum WebPKI standardization; Access JWT and internal service auth migrating under Project Quantum Leap.
+
+### Cisco
+- Crypto Stack: CiscoSSL · IKEv2 RFC 9370 / PPK
+- Posture: IKEv2 PPK & ML-KEM rolling out on IOS XE/FTD; broad legacy hardware exposure
+- Summary: Enterprise routers and firewalls face the CNSA 2.0 2026 prefer / 2030 exclusive networking gates. Hardware accelerators on older ISR/ASA/Meraki models cannot run full ML-KEM at line rate.
+- Vendor Docs: https://www.cisco.com/c/en/us/about/trust-center/post-quantum-cryptography.html
+
+- **IOS XE / NX-OS / Catalyst Routers** (Enterprise Networking · IKEv2 VPN · SSH · Firmware) — **PPK Now · ML-KEM Rolling Out**: Supports RFC 8784 Post-Quantum Pre-Shared Keys (PPK) today; native RFC 9370 ML-KEM and LMS/XMSS firmware signing rolling out across modern Catalyst/8000 series.
+- **Cisco Secure Firewall (FTD / ASA)** (NGFW / VPN · IPsec · TLS Decryption) — **In Progress**: Audit TLS decryption inspection rules for 1.4 KB hybrid X25519MLKEM768 ClientHello packets; legacy ASA hardware lacks CNSA 2.0 headroom.
+- **Cisco Meraki (MX / MS / MR)** (Cloud-Managed Networking · AutoVPN · Cloud Control Plane) — **Impacted / Tracking**: AutoVPN site-to-site IPsec tunnels and long-lived branch appliances require vendor firmware upgrades for ML-KEM key exchange.
+- **Cisco Secure Client (AnyConnect)** (Remote Access VPN · DTLS / TLS VPN) — **Tracking**: Endpoint TLS/DTLS VPN sessions remain a prime Harvest-Now-Decrypt-Later target until hybrid ML-KEM is negotiated end-to-end.
+- **Cisco Duo** (Identity / MFA · OAuth / SAML / Push Signing) — **TLS Ready · Auth Classical**: Web endpoints benefit from modern TLS; SAML/OIDC assertion signing and mobile push keys remain classical RSA/ECDSA.
+
+### Palo Alto Networks
+- Crypto Stack: PAN-OS Crypto Engine
+- Posture: Active PQC proxy, cipher translation, and IKEv2 PQC support in modern PAN-OS
+- Summary: Palo Alto NGFWs sit directly in the path of corporate TLS traffic—making ClientHello fragmentation handling and SSL decryption compatibility an immediate operational priority.
+- Vendor Docs: https://www.paloaltonetworks.com/cyberpedia/what-is-post-quantum-cryptography
+
+- **PAN-OS / Strata NGFW** (Firewall / SSL Inspection · TLS Decryption · IKEv2 · Proxy) — **Supported in Current PAN-OS**: Modern PAN-OS supports quantum-safe IKEv2 and inline PQC cipher translation; older PAN-OS releases can drop or downgrade 1.4 KB X25519MLKEM768 ClientHellos during SSL decryption.
+- **Prisma Access & GlobalProtect** (SASE / Remote VPN · IPsec / SSL VPN Tunnels) — **Rolling Out**: Hybrid PQC key exchange rolling out for gateway tunnels; verify GlobalProtect client versions across managed laptops.
+- **Legacy PA-Series Appliances** (Hardware Firewall · Hardware Lifecycle) — **Hardware Refresh Risk**: Older PA-series appliances nearing EoL cannot run newer PAN-OS PQC features or CNSA 2.0 firmware verification.
+
+### Fortinet
+- Crypto Stack: FortiOS Crypto / SPU
+- Posture: ML-KEM hybrid IKEv2 in FortiOS 7.6+; verify SSL inspection for 1.4 KB ClientHello
+- Summary: FortiGate firewalls introduced hybrid ML-KEM IKEv2 support in recent FortiOS releases, while legacy branches and campus hardware require upgrade planning.
+- Vendor Docs: https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography
+
+- **FortiGate / FortiOS (7.6+)** (NGFW / IPsec VPN · IKEv2 ML-KEM · SSL Inspection) — **IKEv2 PQ in 7.6+**: Supports hybrid ML-KEM key exchanges in IKEv2 (RFC 9370); test deep SSL inspection against Chrome/Firefox X25519MLKEM768 handshakes.
+- **FortiClient VPN** (Remote Access Client · IPsec / SSL VPN) — **Rolling Out**: Migrate off SSL-VPN toward IPsec IKEv2 with hybrid ML-KEM support on current FortiClient builds.
+- **FortiSwitch & FortiAP** (Campus Switching / Wi-Fi · CAPWAP · Firmware Signing) — **Impacted / Tracking**: Long-lived access-layer switches and APs rely on classical management tunnels and firmware validation.
+
+### Ubiquiti (UniFi)
+- Crypto Stack: OpenSSL / WireGuard / Linux
+- Posture: Classical WireGuard/IPsec and embedded Protect camera firmware; no public PQC roadmap
+- Summary: Widely deployed across SMB and prosumer sites; UniFi gateways, WireGuard/Teleport VPNs, and Protect cameras currently rely on classical cryptography with no published CNSA 2.0 timeline.
+- Vendor Docs: https://ui.com/
+
+- **UniFi Gateways (UDM / UXG / EFG)** (Router / Firewall · WireGuard · Site Magic · IPsec) — **Impacted / Classical**: Site Magic and Teleport use classical X25519 WireGuard without Rosenpass/PQ-PSK rotation; IPsec lacks ML-KEM.
+- **UniFi Protect Cameras & NVRs** (Video Surveillance IoT · Firmware · WebRTC / TLS) — **Impacted / Unknown**: Embedded Linux camera hardware with classical TLS/DTLS streams and firmware verification.
+- **UniFi Network APs & Switches** (Wi-Fi / Switching · Inform Protocol · SSH · Firmware) — **Impacted / Unknown**: Controller adoption and device firmware updates remain classical; monitor upstream OpenSSL 3.5 / OpenSSH 10 adoption in UniFi OS.
+
+---
+
+## 5. NIST FIPS & CNSA 2.0 Algorithm Matrix
+
+| Algorithm | Former Name | Standard | Role | Security Level | Public Key | Wire Size | Status | Replaces |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ML-KEM-1024 | CRYSTALS-Kyber-1024 | FIPS 203 | Key Encapsulation | Level 5 (AES-256 eq.) | 1,568 B | 1,568 B ct | CNSA 2.0 | RSA-KEM, ECDH P-384, DH |
+| X25519MLKEM768 | X25519Kyber768 | IETF / FIPS 203 | Hybrid TLS & SSH KEX | Level 3 + 128-bit ECC | 1,216 B | 1,120 B ct | Internet Default | X25519-only, ECDHE P-256 |
+| ML-KEM-768 | CRYSTALS-Kyber-768 | FIPS 203 | Key Encapsulation | Level 3 (AES-192 eq.) | 1,184 B | 1,088 B ct | Recommended | RSA-2048/3072, ECDH P-256 |
+| ML-DSA-87 | CRYSTALS-Dilithium5 | FIPS 204 | Digital Signature | Level 5 (AES-256 eq.) | 2,592 B | 4,627 B sig | CNSA 2.0 | RSA-PSS 3072+, ECDSA P-384 |
+| ML-DSA-65 | CRYSTALS-Dilithium3 | FIPS 204 | Digital Signature | Level 3 (AES-192 eq.) | 1,952 B | 3,309 B sig | Recommended | RSA-2048, ECDSA P-256, Ed25519 |
+| LMS / XMSS | Stateful Hash-Based | NIST SP 800-208 | Firmware Signature | Level 5 (SHA-256/512) | 56–64 B | 2.5–9 KB sig | CNSA 2.0 Firmware | RSA / ECDSA firmware signing |
+| SLH-DSA (SHA2/SHAKE) | SPHINCS+ | FIPS 205 | Stateless Signature | Level 1 / 3 / 5 | 32–64 B | 7.8–49.8 KB sig | Conservative Backup | Long-lived Root CAs, offline signing |
+| HQC | Hamming Quasi-Cyclic | NIST Backup KEM | Backup KEM | Level 1 / 3 / 5 | 2.2–7.2 KB | 4.4–14.4 KB ct | Code-Based Backup | Non-lattice backup to ML-KEM |
+| AES-256-GCM / SHA-384+ | Symmetric & Hashing | FIPS 197 / 180-4 | Symmetric & Hash | Quantum-Safe (Grover) | 32 B key | 16 B tag / 48–64 B | CNSA 2.0 | AES-128 (NSS), SHA-1 |
+| RSA (2048 / 3072 / 4096) | Legacy Public-Key | Deprecated for PQ | Legacy Asymmetric | Broken by Shor | 256–512 B | 256–512 B | Vulnerable | Migrate to ML-KEM + ML-DSA |
+| ECDH / ECDSA / X25519 (Standalone) | Classical ECC | Hybridize or Migrate | Legacy Asymmetric | Broken by Shor | 32–96 B | 32–96 B | Hybrid Only | Wrap in X25519MLKEM768 / SecP384r1MLKEM1024 |

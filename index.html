@@ -3,12 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pqctimeline.com — Post-Quantum Cryptography Configs &amp; OS Trackers</title>
+  <title>pqctimeline.com — Post-Quantum Cryptography Configs, OS Trackers &amp; Vendor Impact</title>
+  <link rel="canonical" href="https://pqctimeline.com/" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://pqctimeline.com/llms.txt" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
   <meta
     name="description"
-    content="pqctimeline.com — Copy-pasteable Post-Quantum Cryptography configurations (ML-KEM, ML-DSA, CNSA 2.0) and OS/platform readiness trackers for Windows, macOS, Linux, cloud providers, and runtimes."
+    content="Copy-pasteable Post-Quantum Cryptography (PQC) configurations for NGINX, Apache, HAProxy, Caddy, Envoy, AWS, GCP, Azure, Cloudflare, OpenSSH, WireGuard, Go, Rust, Node.js, Python & Java, plus Windows/macOS/Linux OS trackers, vendor impacted product inventories, and NIST FIPS 203/204/205 & NSA CNSA 2.0 references."
   />
+  <meta
+    name="keywords"
+    content="post-quantum cryptography, PQC, CNSA 2.0, NIST FIPS 203, ML-KEM, X25519MLKEM768, SecP384r1MLKEM1024, FIPS 204, ML-DSA, FIPS 205, SLH-DSA, LMS, XMSS, OpenSSL 3.5, OpenSSH 10, nginx post-quantum TLS, AWS ALB PQ policy, Windows Schannel PQC, macOS Tahoe CryptoKit, NSA PQC advisory"
+  />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="pqctimeline.com" />
+  <meta property="og:url" content="https://pqctimeline.com/" />
+  <meta property="og:title" content="pqctimeline.com — Post-Quantum Cryptography Configs &amp; Readiness Trackers" />
+  <meta
+    property="og:description"
+    content="Copy-pasteable ML-KEM / ML-DSA / CNSA 2.0 configs for 20 servers, clouds, VPNs & runtimes, OS readiness trackers (Windows, macOS, Linux), and vendor impacted product databases."
+  />
+  <meta property="og:image" content="https://pqctimeline.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="pqctimeline.com — Post-Quantum Cryptography Configs, OS Trackers & Vendor Impact" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="pqctimeline.com — Post-Quantum Cryptography Configs &amp; Readiness Trackers" />
+  <meta
+    name="twitter:description"
+    content="Copy-pasteable ML-KEM / ML-DSA / CNSA 2.0 configs, Windows/macOS/Linux trackers, vendor product impact lists, and llms.txt."
+  />
+  <meta name="twitter:image" content="https://pqctimeline.com/og-image.png" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "pqctimeline.com",
+        "url": "https://pqctimeline.com/",
+        "description": "Post-Quantum Cryptography (PQC) configuration reference, OS readiness trackers, vendor impacted product inventory, and NIST FIPS 203/204/205 & NSA CNSA 2.0 algorithm matrix."
+      },
+      {
+        "@type": "Dataset",
+        "name": "pqctimeline.com Post-Quantum Cryptography Open JSON Dataset",
+        "description": "Machine-readable JSON datasets covering PQC server/cloud/runtime configurations, Windows/macOS/Linux OS readiness, vendor impacted products, and NIST FIPS 203/204/205 & CNSA 2.0 algorithms.",
+        "url": "https://pqctimeline.com/",
+        "distribution": [
+          { "@type": "DataDownload", "encodingFormat": "text/markdown", "contentUrl": "https://pqctimeline.com/llms.txt" },
+          { "@type": "DataDownload", "encodingFormat": "text/markdown", "contentUrl": "https://pqctimeline.com/llms-full.txt" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pqctimeline.com/data/trackers.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pqctimeline.com/data/algorithms.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pqctimeline.com/data/vendors/index.json" }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -48,11 +109,6 @@
           NSA Dec 2, 2026 Advisory ↗
         </a>
 
-        <button id="exportBundleBtn" class="btn btn-sm" type="button" title="Download selected configs as a Markdown playbook">
-          <span class="hide-sm">Playbook</span>
-          <span id="bundleCount" class="count-tag">(0)</span>
-        </button>
-
         <button id="themeToggle" class="btn btn-sm" type="button" aria-label="Toggle theme" title="Switch Light / Dark theme">
           <span id="themeLabel">Light</span>
         </button>
@@ -84,7 +140,6 @@
           <a href="https://github.com/Zeerg/pqctimeline/tree/main/data/configs" target="_blank" rel="noopener noreferrer" class="rail-edit-link">
             Edit JSON data ↗
           </a>
-          <button id="clearPlaybookBtn" type="button" class="text-link" hidden>Clear selected</button>
         </div>
       </aside>
 
@@ -271,6 +326,20 @@
   </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div style="max-width:760px;margin:32px auto;padding:16px;font-family:monospace;">
+      <h1>pqctimeline.com — Post-Quantum Cryptography Configs, OS Trackers &amp; Vendor Impact</h1>
+      <p>Enable JavaScript for the interactive workbench, or read our full machine-readable references directly:</p>
+      <ul>
+        <li><a href="llms.txt">llms.txt</a> — Structured index for LLMs and crawlers</li>
+        <li><a href="llms-full.txt">llms-full.txt</a> — Complete inline configs, OS trackers, vendor products, and NIST/CNSA 2.0 algorithms</li>
+        <li><a href="data/trackers.json">data/trackers.json</a> — Windows, macOS, Linux &amp; browser PQC trackers</li>
+        <li><a href="data/vendors/index.json">data/vendors/index.json</a> — Vendor &amp; impacted product JSON index</li>
+        <li><a href="data/algorithms.json">data/algorithms.json</a> — NIST FIPS 203/204/205 &amp; CNSA 2.0 algorithm matrix</li>
+      </ul>
+    </div>
+  </noscript>
 
   <script src="app.js"></script>
 </body>

@@ -1,0 +1,44 @@
+# pqctimeline.com
+
+> Copy-pasteable Post-Quantum Cryptography (PQC) configurations, OS/platform readiness trackers, vendor impacted-product inventories, and NIST FIPS 203/204/205 & NSA CNSA 2.0 algorithm references.
+
+Updated: 2026-12-03
+Canonical URL: https://pqctimeline.com/
+Full inline context: https://pqctimeline.com/llms-full.txt
+NSA Advisory Reference: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
+
+## Security Profiles
+
+- **Hybrid Modern** (`hybrid`): TLS 1.3 · Groups `X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1` — ML-KEM-768 + X25519 hybrid key exchange in TLS 1.3 and OpenSSH. Blocks Harvest-Now-Decrypt-Later today with broad browser and CDN compatibility.
+- **CNSA 2.0 Strict** (`cnsa2`): TLS 1.3 Only · Groups `SecP384r1MLKEM1024:MLKEM1024` — Enforces NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Strictly disables TLS 1.2.
+- **Transitional** (`compat`): TLS 1.3 + TLS 1.2 · Groups `X25519MLKEM768:X25519:prime256v1:secp384r1` — Prefers hybrid PQC for every TLS 1.3 peer while retaining hardened AEAD-only TLS 1.2 fallbacks during active legacy burn-down.
+
+## Machine-Readable JSON Datasets
+
+- [Site Metadata & Profiles](https://pqctimeline.com/data/meta.json): Advisory links, security profiles, and config manifest.
+- [OS & Browser PQC Trackers](https://pqctimeline.com/data/trackers.json): Windows 11/Server 2025, macOS 26/15, iOS/Android, Ubuntu, Debian, RHEL/Fedora, Alpine, Chrome, Firefox, Safari.
+- [NIST FIPS & CNSA 2.0 Algorithms](https://pqctimeline.com/data/algorithms.json): ML-KEM, ML-DSA, SLH-DSA, LMS/XMSS, HQC, symmetric, and deprecated classical algorithms.
+- [Vendor Index](https://pqctimeline.com/data/vendors/index.json): Manifest of per-vendor impacted product JSON files.
+
+## Configuration JSON Files
+
+- [Web & Proxies](https://pqctimeline.com/data/configs/web.json): NGINX, Apache (mod_ssl), HAProxy, Caddy, Envoy / Istio, Traefik
+- [Cloud & Edge](https://pqctimeline.com/data/configs/cloud.json): AWS (ALB / CloudFront), Google Cloud (Load Balancing), Microsoft Azure (Front Door), Cloudflare
+- [SSH, VPN & Mail](https://pqctimeline.com/data/configs/infra.json): OpenSSH (Server & Client), WireGuard + Rosenpass, strongSwan (IKEv2 IPsec), Postfix 3.10+ & Dovecot
+- [Languages & SDKs](https://pqctimeline.com/data/configs/languages.json): Go (crypto/tls & mlkem), Node.js (v24.7+), Rust (rustls), Python (ssl + OpenSSL 3.5), Java (JDK 24+ JEP 496/497), OpenSSL 3.5+ (System Policy)
+
+## Vendor Impacted Product JSON Files
+
+- [Amazon / AWS](https://pqctimeline.com/data/vendors/amazon.json): AWS CloudFront, AWS ALB & NLB, AWS KMS, ACM & Secrets Manager, Blink Cameras & Sync Module, Ring Cameras & Doorbells, Amazon Echo / Alexa & Fire TV, Amazon Eero Routers
+- [Google](https://pqctimeline.com/data/vendors/google.json): Google Chrome, Google Cloud Load Balancing & APIs, Google Cloud KMS, Android (15 / 16+) & Pixel, Chromecast & Google TV, Google Nest (Cameras, Thermostats, Hubs), Google Workspace (Gmail / Drive / Meet)
+- [Microsoft](https://pqctimeline.com/data/vendors/microsoft.json): Azure Front Door, Windows 11 & Windows Server 2025, Microsoft Edge, Azure Key Vault & Managed HSM, Microsoft Entra ID & Microsoft 365, Surface / Xbox / Windows UEFI Secure Boot
+- [Apple](https://pqctimeline.com/data/vendors/apple.json): macOS 26 (Tahoe), iOS 26 & Safari, iMessage (PQ3), iCloud & Apple Front Ends, Apple TV, HomePod & Apple Watch, AirTag & Find My Network
+- [Cloudflare](https://pqctimeline.com/data/vendors/cloudflare.json): Cloudflare CDN / WAF (Edge TLS), Edge-to-Origin & Cloudflare Tunnel, Cloudflare WARP / Zero Trust, Cloudflare SSL / Internal PKI & JWTs
+- [Cisco](https://pqctimeline.com/data/vendors/cisco.json): IOS XE / NX-OS / Catalyst Routers, Cisco Secure Firewall (FTD / ASA), Cisco Meraki (MX / MS / MR), Cisco Secure Client (AnyConnect), Cisco Duo
+- [Palo Alto Networks](https://pqctimeline.com/data/vendors/paloalto.json): PAN-OS / Strata NGFW, Prisma Access & GlobalProtect, Legacy PA-Series Appliances
+- [Fortinet](https://pqctimeline.com/data/vendors/fortinet.json): FortiGate / FortiOS (7.6+), FortiClient VPN, FortiSwitch & FortiAP
+- [Ubiquiti (UniFi)](https://pqctimeline.com/data/vendors/ubiquiti.json): UniFi Gateways (UDM / UXG / EFG), UniFi Protect Cameras & NVRs, UniFi Network APs & Switches
+
+## Optional Full Text Export
+
+- [llms-full.txt](https://pqctimeline.com/llms-full.txt): Complete rendered configs (Hybrid Modern & CNSA 2.0 Strict), OS trackers, all vendor product impact notes, and algorithm matrix in one Markdown file.

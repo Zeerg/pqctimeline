@@ -38,6 +38,14 @@ Open any file in `data/configs/` and add an object with `templates.hybrid`, `tem
 ### Adding or Updating an OS / Platform Tracker
 Edit `data/trackers.json` directly—each entry tracks `name`, `group` (`os` | `linux` | `browser` | `cloud`), `stack`, `tlsKex`, `signatures`, `status` (`default` | `ready` | `legacy`), `action`, and `notes`.
 
+## Regenerate `llms.txt`, `llms-full.txt` & `sitemap.xml`
+
+After editing any JSON file under `data/`, regenerate the LLM index and SEO sitemap in one command:
+
+```bash
+python3 scripts/generate-llms.py
+```
+
 ## Local Preview
 
 ```bash

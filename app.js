@@ -3,8 +3,7 @@
   'use strict';
 
   const STORAGE = {
-    theme: 'pqclist_theme_v2',
-    playbook: 'pqclist_playbook_v2'
+    theme: 'pqclist_theme_v2'
   };
 
   const data = {
@@ -30,8 +29,7 @@
     vendorStatus: 'all',
     vendorSearch: '',
     algoFilter: 'all',
-    algoSearch: '',
-    playbook: new Set(loadJson(STORAGE.playbook, []))
+    algoSearch: ''
   };
 
   const el = {
@@ -47,7 +45,6 @@
     // Configs workbench
     targetSearch: document.getElementById('targetSearch'),
     railList: document.getElementById('railList'),
-    clearPlaybookBtn: document.getElementById('clearPlaybookBtn'),
     mobileTargetSelect: document.getElementById('mobileTargetSelect'),
     profileSelector: document.getElementById('profileSelector'),
     domainInput: document.getElementById('domainInput'),
@@ -76,29 +73,12 @@
     algoSummaryText: document.getElementById('algoSummaryText'),
     algoStage: document.getElementById('algoStage'),
     // Header actions
-    exportBundleBtn: document.getElementById('exportBundleBtn'),
-    bundleCount: document.getElementById('bundleCount'),
     themeToggle: document.getElementById('themeToggle'),
     themeLabel: document.getElementById('themeLabel'),
     toast: document.getElementById('toast')
   };
 
   let toastTimer = null;
-
-  function loadJson(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch {
-      return fallback;
-    }
-  }
-
-  function saveJson(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {}
-  }
 
   function escapeHtml(str) {
     return String(str ?? '')
@@ -302,9 +282,6 @@
     const adv = data.meta.advisory;
     el.advisoryLink.href = adv.url;
     el.advisoryLink.textContent = `${adv.label} ↗`;
-
-    el.bundleCount.textContent = `(${state.playbook.size})`;
-    el.clearPlaybookBtn.hidden = state.playbook.size === 0;
   }
 
   // =========================================================================
@@ -342,11 +319,9 @@
             ${items
               .map((item) => {
                 const isActive = item.id === state.activeTargetId;
-                const inBundle = state.playbook.has(item.id);
                 return `
                   <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-target-id="${item.id}">
                     <span>${escapeHtml(item.name)}</span>
-                    ${inBundle ? '<span class="rail-check" title="In Playbook">✓</span>' : ''}
                   </button>
                 `;
               })
@@ -384,7 +359,6 @@
     const prof = getProfile(state.profile);
     const code = renderTemplate(cfg, state.profile);
     const verifyCmd = renderVerify(cfg, state.profile);
-    const inBundle = state.playbook.has(cfg.id);
 
     el.hstsWrap.style.display = cfg.hstsLine ? 'inline-flex' : 'none';
 
@@ -395,9 +369,6 @@
           <div class="target-meta-line">${escapeHtml(cfg.minVersion)} · ${escapeHtml(cfg.support)}</div>
           <p class="target-desc">${escapeHtml(cfg.summary)}</p>
         </div>
-        <button type="button" class="btn btn-sm ${inBundle ? 'btn-active' : ''}" id="togglePlaybookBtn">
-          ${inBundle ? '✓ In Playbook' : '+ Add to Playbook'}
-        </button>
       </div>
 
       <div class="code-panel">
@@ -447,14 +418,6 @@
     });
     document.getElementById('copyGroupsBtn').addEventListener('click', () => {
       copyText(prof.groups, null, 'Copied TLS groups string');
-    });
-    document.getElementById('togglePlaybookBtn').addEventListener('click', () => {
-      if (state.playbook.has(cfg.id)) state.playbook.delete(cfg.id);
-      else state.playbook.add(cfg.id);
-      saveJson(STORAGE.playbook, Array.from(state.playbook));
-      renderTopMeta();
-      renderRail();
-      renderConfigStage();
     });
   }
 
@@ -984,45 +947,6 @@
     });
   }
 
-  // ---------- Playbook Exporter ----------
-  function exportPlaybook() {
-    const ids = state.playbook.size > 0 ? Array.from(state.playbook) : [state.activeTargetId];
-    const items = data.configs.filter((c) => ids.includes(c.id));
-    const prof = getProfile(state.profile);
-    const domain = cleanDomain(state.domain);
-
-    const md = [
-      `# Post-Quantum Migration Playbook — ${domain}`,
-      ``,
-      `- **Generated:** ${new Date().toISOString().slice(0, 10)} via pqctimeline.com`,
-      `- **Profile:** ${prof.name} (${prof.tag})`,
-      `- **Minimum TLS:** ${prof.tlsMin}`,
-      `- **OpenSSL Groups:** \`${prof.groups}\``,
-      ``,
-      `---`,
-      ``
-    ];
-
-    items.forEach((cfg) => {
-      md.push(`## ${cfg.name}`);
-      md.push(`- **Version:** ${cfg.minVersion}`);
-      md.push(`- **Support:** ${cfg.support}`);
-      md.push(`- **Note:** ${cfg.note}`);
-      md.push('');
-      md.push('```' + cfg.lang);
-      md.push(renderTemplate(cfg, state.profile));
-      md.push('```');
-      md.push('');
-      md.push('**Verify:**');
-      md.push('```bash');
-      md.push(renderVerify(cfg, state.profile));
-      md.push('```');
-      md.push('');
-    });
-
-    downloadFile(`pqc-playbook-${domain}.md`, md.join('\n'), 'text/markdown;charset=utf-8');
-  }
-
   // ---------- Theme & Hash Routing ----------
   function syncThemeLabel(theme) {
     el.themeLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
@@ -1203,17 +1127,7 @@
       renderAlgosWorkbench();
     });
 
-    // Playbook & Theme
-    el.exportBundleBtn.addEventListener('click', exportPlaybook);
-    el.clearPlaybookBtn.addEventListener('click', () => {
-      state.playbook.clear();
-      saveJson(STORAGE.playbook, []);
-      renderTopMeta();
-      renderRail();
-      renderConfigStage();
-      showToast('Cleared playbook selection');
-    });
-
+    // Theme
     el.themeToggle.addEventListener('click', () => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
