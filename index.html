@@ -43,7 +43,7 @@
 
         <button id="exportBundleBtn" class="btn btn-sm" type="button" title="Download selected configs as a Markdown playbook">
           <span class="hide-sm">Playbook</span>
-          <span id="bundleCount" class="count-tag">0</span>
+          <span id="bundleCount" class="count-tag">(0)</span>
         </button>
 
         <button id="themeToggle" class="btn btn-sm" type="button" aria-label="Toggle theme" title="Switch Light / Dark theme">
@@ -56,11 +56,10 @@
   <div id="loadError" class="load-error" hidden></div>
 
   <!-- =====================================================================
-       VIEW 1: CONFIG WORKBENCH
+       VIEW 1: CONFIGS WORKBENCH
        ===================================================================== -->
   <main id="view-configs" class="view active">
     <div class="workbench">
-      <!-- Left Rail -->
       <aside class="rail" aria-label="Configuration targets">
         <div class="rail-search">
           <input
@@ -75,14 +74,13 @@
         <div id="railList" class="rail-list"></div>
 
         <div class="rail-footer">
-          <a href="https://github.com/Zeerg/pqctimeline/tree/main/data" target="_blank" rel="noopener noreferrer" class="rail-edit-link">
+          <a href="https://github.com/Zeerg/pqctimeline/tree/main/data/configs" target="_blank" rel="noopener noreferrer" class="rail-edit-link">
             Edit JSON data ↗
           </a>
           <button id="clearPlaybookBtn" type="button" class="text-link" hidden>Clear selected</button>
         </div>
       </aside>
 
-      <!-- Main Config Stage -->
       <section class="stage" aria-live="polite">
         <div class="mobile-target-bar">
           <label class="field-label" for="mobileTargetSelect">Target</label>
@@ -119,89 +117,100 @@
   </main>
 
   <!-- =====================================================================
-       VIEW 2: OS & PLATFORM TRACKERS
+       VIEW 2: OS & TRACKERS WORKBENCH (Same Layout as Configs)
        ===================================================================== -->
   <section id="view-trackers" class="view" hidden>
-    <div class="page-wrap">
-      <div class="page-header">
-        <div>
-          <h1>OS &amp; Platform PQC Readiness</h1>
-          <p class="page-sub">
-            TLS key exchange (<code>X25519MLKEM768</code>) and signature (<code>ML-DSA</code>) status across Windows, macOS, Linux, browsers, and clouds.
-            Editable in <code>data/trackers.json</code>.
-          </p>
+    <div class="workbench">
+      <aside class="rail" aria-label="Tracked platforms">
+        <div class="rail-search">
+          <input
+            id="trackerSearch"
+            type="search"
+            class="field search-field"
+            placeholder="Filter platforms (/)"
+            aria-label="Filter tracked platforms"
+          />
         </div>
-        <div class="tracker-summary" id="trackerSummary"></div>
-      </div>
 
-      <div class="filter-toolbar">
-        <div id="trackerGroupTabs" class="filter-group" role="tablist"></div>
-        <input
-          id="trackerSearch"
-          type="search"
-          class="field toolbar-search"
-          placeholder="Filter Windows, macOS, Ubuntu, RHEL..."
-          aria-label="Filter trackers"
-        />
-      </div>
+        <div id="trackerRailList" class="rail-list"></div>
 
-      <div class="surface-table">
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Platform &amp; Stack</th>
-                <th>Status</th>
-                <th>TLS Key Exchange</th>
-                <th>Signatures / PKI</th>
-                <th>Operator Action</th>
-              </tr>
-            </thead>
-            <tbody id="trackerTableBody"></tbody>
-          </table>
+        <div class="rail-footer">
+          <a href="https://github.com/Zeerg/pqctimeline/blob/main/data/trackers.json" target="_blank" rel="noopener noreferrer" class="rail-edit-link">
+            Edit trackers.json ↗
+          </a>
         </div>
-      </div>
+      </aside>
+
+      <section class="stage" aria-live="polite">
+        <div class="mobile-target-bar">
+          <label class="field-label" for="mobileTrackerSelect">Platform</label>
+          <select id="mobileTrackerSelect" class="field"></select>
+        </div>
+
+        <div class="controls-bar">
+          <div class="segmented" id="trackerStatusFilter" role="radiogroup" aria-label="Filter by readiness status">
+            <button type="button" class="seg-btn active" data-tracker-status="all" role="radio" aria-checked="true">All</button>
+            <button type="button" class="seg-btn" data-tracker-status="default" role="radio" aria-checked="false">Default On</button>
+            <button type="button" class="seg-btn" data-tracker-status="ready" role="radio" aria-checked="false">GA / Opt-In</button>
+            <button type="button" class="seg-btn" data-tracker-status="legacy" role="radio" aria-checked="false">Upgrade Needed</button>
+          </div>
+
+          <div class="controls-right">
+            <span id="trackerSummaryText" class="controls-meta mono"></span>
+          </div>
+        </div>
+
+        <div id="trackerStage" class="config-stage"></div>
+      </section>
     </div>
   </section>
 
   <!-- =====================================================================
-       VIEW 3: ALGORITHMS
+       VIEW 3: ALGORITHMS WORKBENCH (Same Layout as Configs)
        ===================================================================== -->
   <section id="view-algorithms" class="view" hidden>
-    <div class="page-wrap">
-      <div class="page-header">
-        <div>
-          <h1>NIST FIPS &amp; CNSA 2.0 Algorithms</h1>
-          <p class="page-sub">
-            Standardized post-quantum primitives, key/wire sizes, and deprecated classical schemes.
-            Editable in <code>data/algorithms.json</code>.
-          </p>
+    <div class="workbench">
+      <aside class="rail" aria-label="Post-quantum algorithms">
+        <div class="rail-search">
+          <input
+            id="algoSearch"
+            type="search"
+            class="field search-field"
+            placeholder="Filter algorithms (/)"
+            aria-label="Filter algorithms"
+          />
         </div>
-        <div id="algoFilters" class="filter-group">
-          <button type="button" class="filter-btn active" data-algo-filter="all">All</button>
-          <button type="button" class="filter-btn" data-algo-filter="cnsa2">CNSA 2.0</button>
-          <button type="button" class="filter-btn" data-algo-filter="recommended">Recommended</button>
-          <button type="button" class="filter-btn" data-algo-filter="deprecated">Quantum-Vulnerable</button>
-        </div>
-      </div>
 
-      <div class="surface-table">
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Algorithm</th>
-                <th>Standard</th>
-                <th>Role &amp; Family</th>
-                <th>Key / Wire Size</th>
-                <th>Status</th>
-                <th>Replaces &amp; Notes</th>
-              </tr>
-            </thead>
-            <tbody id="algoTableBody"></tbody>
-          </table>
+        <div id="algoRailList" class="rail-list"></div>
+
+        <div class="rail-footer">
+          <a href="https://github.com/Zeerg/pqctimeline/blob/main/data/algorithms.json" target="_blank" rel="noopener noreferrer" class="rail-edit-link">
+            Edit algorithms.json ↗
+          </a>
         </div>
-      </div>
+      </aside>
+
+      <section class="stage" aria-live="polite">
+        <div class="mobile-target-bar">
+          <label class="field-label" for="mobileAlgoSelect">Algorithm</label>
+          <select id="mobileAlgoSelect" class="field"></select>
+        </div>
+
+        <div class="controls-bar">
+          <div class="segmented" id="algoFilters" role="radiogroup" aria-label="Filter algorithms by status">
+            <button type="button" class="seg-btn active" data-algo-filter="all" role="radio" aria-checked="true">All</button>
+            <button type="button" class="seg-btn" data-algo-filter="cnsa2" role="radio" aria-checked="false">CNSA 2.0</button>
+            <button type="button" class="seg-btn" data-algo-filter="recommended" role="radio" aria-checked="false">Recommended</button>
+            <button type="button" class="seg-btn" data-algo-filter="deprecated" role="radio" aria-checked="false">Vulnerable</button>
+          </div>
+
+          <div class="controls-right">
+            <span id="algoSummaryText" class="controls-meta mono"></span>
+          </div>
+        </div>
+
+        <div id="algoStage" class="config-stage"></div>
+      </section>
     </div>
   </section>
 

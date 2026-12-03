@@ -1,4 +1,4 @@
-// pqctimeline.com — Pure JSON-Driven App Controller
+// pqctimeline.com — Pure JSON-Driven Workbench Controller
 (function () {
   'use strict';
 
@@ -17,13 +17,16 @@
   const state = {
     view: 'configs',
     activeTargetId: 'nginx',
+    activeTrackerId: 'windows-11',
+    activeAlgoSlug: 'ml-kem-1024',
     profile: 'hybrid',
     domain: 'example.com',
     hsts: true,
     targetSearch: '',
-    trackerGroup: 'all',
+    trackerStatus: 'all',
     trackerSearch: '',
     algoFilter: 'all',
+    algoSearch: '',
     playbook: new Set(loadJson(STORAGE.playbook, []))
   };
 
@@ -36,6 +39,7 @@
       trackers: document.getElementById('view-trackers'),
       algorithms: document.getElementById('view-algorithms')
     },
+    // Configs workbench
     targetSearch: document.getElementById('targetSearch'),
     railList: document.getElementById('railList'),
     clearPlaybookBtn: document.getElementById('clearPlaybookBtn'),
@@ -45,12 +49,21 @@
     hstsWrap: document.getElementById('hstsWrap'),
     hstsToggle: document.getElementById('hstsToggle'),
     configStage: document.getElementById('configStage'),
-    trackerSummary: document.getElementById('trackerSummary'),
-    trackerGroupTabs: document.getElementById('trackerGroupTabs'),
+    // Trackers workbench
     trackerSearch: document.getElementById('trackerSearch'),
-    trackerTableBody: document.getElementById('trackerTableBody'),
+    trackerRailList: document.getElementById('trackerRailList'),
+    mobileTrackerSelect: document.getElementById('mobileTrackerSelect'),
+    trackerStatusFilter: document.getElementById('trackerStatusFilter'),
+    trackerSummaryText: document.getElementById('trackerSummaryText'),
+    trackerStage: document.getElementById('trackerStage'),
+    // Algorithms workbench
+    algoSearch: document.getElementById('algoSearch'),
+    algoRailList: document.getElementById('algoRailList'),
+    mobileAlgoSelect: document.getElementById('mobileAlgoSelect'),
     algoFilters: document.getElementById('algoFilters'),
-    algoTableBody: document.getElementById('algoTableBody'),
+    algoSummaryText: document.getElementById('algoSummaryText'),
+    algoStage: document.getElementById('algoStage'),
+    // Header actions
     exportBundleBtn: document.getElementById('exportBundleBtn'),
     bundleCount: document.getElementById('bundleCount'),
     themeToggle: document.getElementById('themeToggle'),
@@ -82,6 +95,13 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function slugify(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
   }
 
   function cleanDomain(raw) {
@@ -172,7 +192,7 @@
     return raw.replace(/\{\{domain\}\}/g, domain);
   }
 
-  // ---------- Restrained Syntax Highlighter ----------
+  // ---------- Syntax Highlighter ----------
   const PQC_TOKEN_RE =
     /\b(X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024|MLKEM1024|MLKEM768|ML-KEM-1024|ML-KEM-768|ML-KEM|ML-DSA-87|ML-DSA-65|ML-DSA|SLH-DSA(?:-[A-Z0-9]+)?|mlkem768x25519-sha256|sntrup761x25519-sha512(?:@openssh\.com)?|ke1_mlkem1024|ke1_mlkem768|ELBSecurityPolicy-[A-Za-z0-9-]+PQ-[0-9-]+|TLS1\.3_2025|TLSv1\.3|VersionTLS13|TLSv1_3|TLS_1_3|TLS13|TLS_AES_256_GCM_SHA384|TLS_CHACHA20_POLY1305_SHA256|GenerateKey1024|GenerateKey768|ML_KEM_1024|ML_KEM_768|ML_DSA_87|ML_DSA_65|ml-kem-1024|ml-kem-768|ml-dsa-87|ml-dsa-65)\b/g;
 
@@ -223,7 +243,7 @@
 
     data.meta = meta;
     data.trackers = trackers;
-    data.algorithms = algorithms;
+    data.algorithms = algorithms.map((a) => ({ ...a, slug: slugify(a.name) }));
     data.configs = configGroups.flat();
   }
 
@@ -252,12 +272,14 @@
     });
 
     if (updateHash) {
-      const hash = viewName === 'configs' ? `#configs/${state.activeTargetId}` : `#${viewName}`;
+      let hash = `#${viewName}`;
+      if (viewName === 'configs') hash = `#configs/${state.activeTargetId}`;
+      else if (viewName === 'trackers') hash = `#trackers/${state.activeTrackerId}`;
+      else if (viewName === 'algorithms') hash = `#algorithms/${state.activeAlgoSlug}`;
       history.replaceState(null, '', hash);
     }
   }
 
-  // ---------- Header Meta ----------
   function renderTopMeta() {
     const adv = data.meta.advisory;
     el.advisoryLink.href = adv.url;
@@ -267,7 +289,9 @@
     el.clearPlaybookBtn.hidden = state.playbook.size === 0;
   }
 
-  // ---------- Profile Selector (Plain, No Colored Dots) ----------
+  // =========================================================================
+  // VIEW 1: CONFIGS WORKBENCH
+  // =========================================================================
   function renderProfileSelector() {
     el.profileSelector.innerHTML = data.meta.profiles
       .map((p) => {
@@ -279,7 +303,6 @@
       .join('');
   }
 
-  // ---------- Left Target Rail ----------
   function renderRail() {
     const q = state.targetSearch.trim().toLowerCase();
 
@@ -336,7 +359,6 @@
       .join('');
   }
 
-  // ---------- Focused Config Stage ----------
   function renderConfigStage() {
     const cfg = getActiveConfig();
     if (!cfg) return;
@@ -418,117 +440,360 @@
     });
   }
 
-  // ---------- OS & Platform Tracker ----------
-  function renderTrackers() {
-    const { groups, items } = data.trackers;
-
-    const defaultOn = items.filter((i) => i.status === 'default').length;
-    const readyOptIn = items.filter((i) => i.status === 'ready').length;
-    const legacyCount = items.filter((i) => i.status === 'legacy').length;
-    el.trackerSummary.innerHTML = `
-      <span class="tag tag-ok">${defaultOn} Default On</span>
-      <span class="tag tag-info">${readyOptIn} GA / Opt-In</span>
-      <span class="tag tag-bad">${legacyCount} Upgrade Needed</span>
-    `;
-
-    el.trackerGroupTabs.innerHTML = groups
-      .map((g) => {
-        const count = g.id === 'all' ? items.length : items.filter((i) => i.group === g.id).length;
-        const active = state.trackerGroup === g.id;
-        return `<button type="button" class="filter-btn ${active ? 'active' : ''}" data-tracker-group="${g.id}">${escapeHtml(
-          g.label
-        )} (${count})</button>`;
-      })
-      .join('');
-
+  // =========================================================================
+  // VIEW 2: OS & TRACKERS WORKBENCH (Matches Configs Layout)
+  // =========================================================================
+  function getFilteredTrackers() {
     const q = state.trackerSearch.trim().toLowerCase();
-    const filtered = items.filter((i) => {
-      if (state.trackerGroup !== 'all' && i.group !== state.trackerGroup) return false;
+    return data.trackers.items.filter((i) => {
+      if (state.trackerStatus !== 'all' && i.status !== state.trackerStatus) return false;
       if (!q) return true;
       const hay = [i.name, i.stack, i.tlsKexLabel, i.signaturesLabel, i.action, i.notes]
         .join(' ')
         .toLowerCase();
       return hay.includes(q);
     });
-
-    el.trackerTableBody.innerHTML = filtered.length
-      ? filtered
-          .map((item) => {
-            const statusClass =
-              item.status === 'default'
-                ? 'tag-ok'
-                : item.status === 'ready'
-                ? 'tag-info'
-                : 'tag-bad';
-
-            return `
-              <tr>
-                <td>
-                  <span class="cell-title">${escapeHtml(item.name)}</span>
-                  <span class="cell-sub mono">${escapeHtml(item.stack)}</span>
-                </td>
-                <td><span class="tag ${statusClass}">${escapeHtml(item.statusLabel)}</span></td>
-                <td><span class="cell-note">${escapeHtml(item.tlsKexLabel)}</span></td>
-                <td><span class="cell-note">${escapeHtml(item.signaturesLabel)}</span></td>
-                <td>
-                  <span class="cell-title" style="font-size:12.5px;font-weight:500;">${escapeHtml(item.action)}</span>
-                  <span class="cell-sub">${escapeHtml(item.notes)}</span>
-                </td>
-              </tr>
-            `;
-          })
-          .join('')
-      : `<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:24px;">No platforms match "${escapeHtml(
-          state.trackerSearch
-        )}"</td></tr>`;
   }
 
-  // ---------- Algorithms Matrix ----------
-  function renderAlgorithms() {
-    const filtered = data.algorithms.filter((a) => {
-      if (state.algoFilter === 'all') return true;
-      if (state.algoFilter === 'cnsa2') return a.status === 'cnsa2';
-      if (state.algoFilter === 'recommended')
-        return a.status === 'recommended' || a.status === 'cnsa2' || a.status === 'emerging';
-      if (state.algoFilter === 'deprecated') return a.status === 'deprecated';
-      return true;
-    });
+  function statusTagClass(status) {
+    if (status === 'default' || status === 'recommended') return 'tag-ok';
+    if (status === 'ready' || status === 'emerging') return 'tag-info';
+    if (status === 'cnsa2') return 'tag-warn';
+    return 'tag-bad';
+  }
 
-    el.algoTableBody.innerHTML = filtered
-      .map((a) => {
-        const tagClass =
-          a.status === 'cnsa2'
-            ? 'tag-warn'
-            : a.status === 'recommended'
-            ? 'tag-ok'
-            : a.status === 'deprecated'
-            ? 'tag-bad'
-            : 'tag-info';
+  function statusShortCode(status) {
+    if (status === 'default') return { text: 'default', cls: 'ok' };
+    if (status === 'ready') return { text: 'opt-in', cls: 'info' };
+    return { text: 'upgrade', cls: 'bad' };
+  }
 
+  function renderTrackersWorkbench() {
+    const { groups, items } = data.trackers;
+    const filtered = getFilteredTrackers();
+
+    const defaultOn = items.filter((i) => i.status === 'default').length;
+    const optIn = items.filter((i) => i.status === 'ready').length;
+    const legacy = items.filter((i) => i.status === 'legacy').length;
+    el.trackerSummaryText.textContent = `${defaultOn} default · ${optIn} opt-in · ${legacy} upgrade`;
+
+    // Ensure active tracker is within filtered set when filtering
+    if (filtered.length && !filtered.some((i) => i.id === state.activeTrackerId)) {
+      state.activeTrackerId = filtered[0].id;
+    }
+
+    const realGroups = groups.filter((g) => g.id !== 'all');
+    const railHtml = realGroups
+      .map((g) => {
+        const groupItems = filtered.filter((i) => i.group === g.id);
+        if (!groupItems.length) return '';
         return `
-          <tr>
-            <td>
-              <span class="cell-mono">${escapeHtml(a.name)}</span>
-              <span class="cell-sub">${escapeHtml(a.former)}</span>
-            </td>
-            <td><code>${escapeHtml(a.standard)}</code></td>
-            <td>
-              <span>${escapeHtml(a.category)}</span>
-              <span class="cell-sub">${escapeHtml(a.family)} · ${escapeHtml(a.level)}</span>
-            </td>
-            <td class="mono" style="font-size:12px;white-space:nowrap;">
-              <div>PK: ${escapeHtml(a.pubKey)}</div>
-              <div class="cell-sub">Wire: ${escapeHtml(a.wire)}</div>
-            </td>
-            <td><span class="tag ${tagClass}">${escapeHtml(a.statusLabel)}</span></td>
-            <td>
-              <span class="cell-title" style="font-size:12.5px;font-weight:500;">${escapeHtml(a.replaces)}</span>
-              <span class="cell-note">${escapeHtml(a.notes)}</span>
-            </td>
-          </tr>
+          <div class="rail-group">
+            <div class="rail-group-title">${escapeHtml(g.label)}</div>
+            ${groupItems
+              .map((item) => {
+                const isActive = item.id === state.activeTrackerId;
+                const sc = statusShortCode(item.status);
+                return `
+                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-tracker-id="${item.id}">
+                    <span>${escapeHtml(item.name)}</span>
+                    <span class="rail-status ${sc.cls}">${sc.text}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
         `;
       })
       .join('');
+
+    el.trackerRailList.innerHTML =
+      railHtml ||
+      `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No platforms match filter.</div>`;
+
+    el.mobileTrackerSelect.innerHTML = realGroups
+      .map((g) => {
+        const groupItems = filtered.filter((i) => i.group === g.id);
+        if (!groupItems.length) return '';
+        return `<optgroup label="${escapeHtml(g.label)}">${groupItems
+          .map(
+            (i) =>
+              `<option value="${i.id}" ${i.id === state.activeTrackerId ? 'selected' : ''}>${escapeHtml(
+                i.name
+              )}</option>`
+          )
+          .join('')}</optgroup>`;
+      })
+      .join('');
+
+    const active = filtered.find((i) => i.id === state.activeTrackerId);
+    if (!active) {
+      el.trackerStage.innerHTML = `<div class="note-box">No platforms match the current filter.</div>`;
+      return;
+    }
+
+    const groupObj = realGroups.find((g) => g.id === active.group);
+    const peers = filtered.filter((i) => i.group === active.group);
+
+    el.trackerStage.innerHTML = `
+      <div class="target-head">
+        <div>
+          <h1 class="target-title">${escapeHtml(active.name)}</h1>
+          <div class="target-meta-line">${escapeHtml(active.stack)} · ${escapeHtml(
+            groupObj ? groupObj.label : active.group
+          )}</div>
+          <p class="target-desc">${escapeHtml(active.notes)}</p>
+        </div>
+        <span class="tag ${statusTagClass(active.status)}">${escapeHtml(active.statusLabel)}</span>
+      </div>
+
+      <div class="code-panel">
+        <div class="code-header">
+          <div class="code-file">
+            <span>data/trackers.json</span>
+            <span class="code-profile-tag">${escapeHtml(active.id)}</span>
+          </div>
+          <div class="code-actions">
+            <button type="button" class="code-btn" id="copyTrackerJsonBtn">Copy JSON</button>
+          </div>
+        </div>
+        <div class="spec-rows">
+          <div class="spec-row">
+            <span class="spec-key">readiness</span>
+            <span class="spec-val">${escapeHtml(active.statusLabel)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">crypto_stack</span>
+            <span class="spec-val">${escapeHtml(active.stack)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">tls_key_exchange</span>
+            <span class="spec-val">${escapeHtml(active.tlsKexLabel)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">signatures_pki</span>
+            <span class="spec-val">${escapeHtml(active.signaturesLabel)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-meta">
+        <div class="note-box">
+          <strong>Operator Action:</strong> ${escapeHtml(active.action)}
+        </div>
+      </div>
+
+      <div class="peer-section">
+        <h2 class="peer-title">${escapeHtml(groupObj ? groupObj.label : 'Platforms')} (${peers.length})</h2>
+        <div class="peer-list">
+          ${peers
+            .map(
+              (p) => `
+              <button type="button" class="peer-row ${p.id === active.id ? 'active' : ''}" data-peer-tracker="${p.id}">
+                <span class="peer-left">
+                  <span>${escapeHtml(p.name)}</span>
+                  <span class="peer-sub">${escapeHtml(p.tlsKexLabel)}</span>
+                </span>
+                <span class="tag ${statusTagClass(p.status)}">${escapeHtml(p.statusLabel)}</span>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('copyTrackerJsonBtn').addEventListener('click', (e) => {
+      copyText(JSON.stringify(active, null, 2), e.currentTarget, `Copied ${active.name} JSON`);
+    });
+
+    el.trackerStage.querySelectorAll('[data-peer-tracker]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeTrackerId = btn.dataset.peerTracker;
+        renderTrackersWorkbench();
+        history.replaceState(null, '', `#trackers/${state.activeTrackerId}`);
+      });
+    });
+  }
+
+  // =========================================================================
+  // VIEW 3: ALGORITHMS WORKBENCH (Matches Configs Layout)
+  // =========================================================================
+  const ALGO_GROUPS = [
+    { id: 'cnsa2', label: 'CNSA 2.0 Required', match: (a) => a.status === 'cnsa2' },
+    {
+      id: 'recommended',
+      label: 'NIST Recommended & Backup',
+      match: (a) => a.status === 'recommended' || a.status === 'emerging'
+    },
+    { id: 'deprecated', label: 'Legacy / Quantum-Vulnerable', match: (a) => a.status === 'deprecated' }
+  ];
+
+  function getFilteredAlgos() {
+    const q = state.algoSearch.trim().toLowerCase();
+    return data.algorithms.filter((a) => {
+      if (state.algoFilter === 'cnsa2' && a.status !== 'cnsa2') return false;
+      if (
+        state.algoFilter === 'recommended' &&
+        a.status !== 'recommended' &&
+        a.status !== 'cnsa2' &&
+        a.status !== 'emerging'
+      )
+        return false;
+      if (state.algoFilter === 'deprecated' && a.status !== 'deprecated') return false;
+      if (!q) return true;
+      const hay = [a.name, a.former, a.standard, a.category, a.family, a.replaces, a.notes]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderAlgosWorkbench() {
+    const filtered = getFilteredAlgos();
+    el.algoSummaryText.textContent = `${filtered.length} of ${data.algorithms.length} primitives`;
+
+    if (filtered.length && !filtered.some((a) => a.slug === state.activeAlgoSlug)) {
+      state.activeAlgoSlug = filtered[0].slug;
+    }
+
+    const railHtml = ALGO_GROUPS.map((g) => {
+      const items = filtered.filter(g.match);
+      if (!items.length) return '';
+      return `
+        <div class="rail-group">
+          <div class="rail-group-title">${escapeHtml(g.label)}</div>
+          ${items
+            .map((a) => {
+              const isActive = a.slug === state.activeAlgoSlug;
+              return `
+                <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-algo-slug="${a.slug}">
+                  <span>${escapeHtml(a.name)}</span>
+                  <span class="rail-status">${escapeHtml(a.standard.replace('NIST ', ''))}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    }).join('');
+
+    el.algoRailList.innerHTML =
+      railHtml ||
+      `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No algorithms match filter.</div>`;
+
+    el.mobileAlgoSelect.innerHTML = ALGO_GROUPS.map((g) => {
+      const items = filtered.filter(g.match);
+      if (!items.length) return '';
+      return `<optgroup label="${escapeHtml(g.label)}">${items
+        .map(
+          (a) =>
+            `<option value="${a.slug}" ${a.slug === state.activeAlgoSlug ? 'selected' : ''}>${escapeHtml(
+              a.name
+            )}</option>`
+        )
+        .join('')}</optgroup>`;
+    }).join('');
+
+    const active = filtered.find((a) => a.slug === state.activeAlgoSlug);
+    if (!active) {
+      el.algoStage.innerHTML = `<div class="note-box">No algorithms match the current filter.</div>`;
+      return;
+    }
+
+    const groupObj = ALGO_GROUPS.find((g) => g.match(active));
+    const peers = groupObj ? filtered.filter(groupObj.match) : filtered;
+
+    el.algoStage.innerHTML = `
+      <div class="target-head">
+        <div>
+          <h1 class="target-title">${escapeHtml(active.name)}</h1>
+          <div class="target-meta-line">${escapeHtml(active.standard)} · ${escapeHtml(active.category)} · ${escapeHtml(
+            active.family
+          )}</div>
+          <p class="target-desc">${escapeHtml(active.notes)}</p>
+        </div>
+        <span class="tag ${statusTagClass(active.status)}">${escapeHtml(active.statusLabel)}</span>
+      </div>
+
+      <div class="code-panel">
+        <div class="code-header">
+          <div class="code-file">
+            <span>data/algorithms.json</span>
+            <span class="code-profile-tag">${escapeHtml(active.standard)}</span>
+          </div>
+          <div class="code-actions">
+            <button type="button" class="code-btn" id="copyAlgoJsonBtn">Copy JSON</button>
+          </div>
+        </div>
+        <div class="spec-rows">
+          <div class="spec-row">
+            <span class="spec-key">algorithm</span>
+            <span class="spec-val">${escapeHtml(active.name)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">former_name</span>
+            <span class="spec-val">${escapeHtml(active.former)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">standard</span>
+            <span class="spec-val">${escapeHtml(active.standard)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">math_family</span>
+            <span class="spec-val">${escapeHtml(active.family)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">security_level</span>
+            <span class="spec-val">${escapeHtml(active.level)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">public_key_size</span>
+            <span class="spec-val">${escapeHtml(active.pubKey)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">wire_size</span>
+            <span class="spec-val">${escapeHtml(active.wire)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">replaces</span>
+            <span class="spec-val">${escapeHtml(active.replaces)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="peer-section">
+        <h2 class="peer-title">${escapeHtml(groupObj ? groupObj.label : 'Algorithms')} (${peers.length})</h2>
+        <div class="peer-list">
+          ${peers
+            .map(
+              (a) => `
+              <button type="button" class="peer-row ${a.slug === active.slug ? 'active' : ''}" data-peer-algo="${a.slug}">
+                <span class="peer-left">
+                  <span class="mono">${escapeHtml(a.name)}</span>
+                  <span class="peer-sub">${escapeHtml(a.standard)} · ${escapeHtml(a.pubKey)} / ${escapeHtml(a.wire)}</span>
+                </span>
+                <span class="tag ${statusTagClass(a.status)}">${escapeHtml(a.statusLabel)}</span>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('copyAlgoJsonBtn').addEventListener('click', (e) => {
+      const { slug, ...cleanObj } = active;
+      copyText(JSON.stringify(cleanObj, null, 2), e.currentTarget, `Copied ${active.name} JSON`);
+    });
+
+    el.algoStage.querySelectorAll('[data-peer-algo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeAlgoSlug = btn.dataset.peerAlgo;
+        renderAlgosWorkbench();
+        history.replaceState(null, '', `#algorithms/${state.activeAlgoSlug}`);
+      });
+    });
   }
 
   // ---------- Playbook Exporter ----------
@@ -586,9 +851,17 @@
     const hash = window.location.hash.replace(/^#/, '');
     if (!hash) return;
     if (hash.startsWith('configs/')) {
-      const target = hash.slice('configs/'.length);
-      if (data.configs.some((c) => c.id === target)) state.activeTargetId = target;
+      const id = hash.slice('configs/'.length);
+      if (data.configs.some((c) => c.id === id)) state.activeTargetId = id;
       setView('configs', false);
+    } else if (hash.startsWith('trackers/')) {
+      const id = hash.slice('trackers/'.length);
+      if (data.trackers.items.some((t) => t.id === id)) state.activeTrackerId = id;
+      setView('trackers', false);
+    } else if (hash.startsWith('algorithms/')) {
+      const slug = hash.slice('algorithms/'.length);
+      if (data.algorithms.some((a) => a.slug === slug)) state.activeAlgoSlug = slug;
+      setView('algorithms', false);
     } else if (el.views[hash]) {
       setView(hash, false);
     }
@@ -605,6 +878,7 @@
       setView('configs');
     });
 
+    // Configs rail & controls
     el.railList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-target-id]');
       if (!btn) return;
@@ -644,26 +918,69 @@
       renderConfigStage();
     });
 
-    el.trackerGroupTabs.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-tracker-group]');
+    // Trackers rail & controls
+    el.trackerRailList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tracker-id]');
       if (!btn) return;
-      state.trackerGroup = btn.dataset.trackerGroup;
-      renderTrackers();
+      state.activeTrackerId = btn.dataset.trackerId;
+      renderTrackersWorkbench();
+      history.replaceState(null, '', `#trackers/${state.activeTrackerId}`);
+    });
+
+    el.mobileTrackerSelect.addEventListener('change', (e) => {
+      state.activeTrackerId = e.target.value;
+      renderTrackersWorkbench();
     });
 
     el.trackerSearch.addEventListener('input', (e) => {
       state.trackerSearch = e.target.value;
-      renderTrackers();
+      renderTrackersWorkbench();
+    });
+
+    el.trackerStatusFilter.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tracker-status]');
+      if (!btn) return;
+      state.trackerStatus = btn.dataset.trackerStatus;
+      el.trackerStatusFilter.querySelectorAll('.seg-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-checked', String(active));
+      });
+      renderTrackersWorkbench();
+    });
+
+    // Algorithms rail & controls
+    el.algoRailList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-algo-slug]');
+      if (!btn) return;
+      state.activeAlgoSlug = btn.dataset.algoSlug;
+      renderAlgosWorkbench();
+      history.replaceState(null, '', `#algorithms/${state.activeAlgoSlug}`);
+    });
+
+    el.mobileAlgoSelect.addEventListener('change', (e) => {
+      state.activeAlgoSlug = e.target.value;
+      renderAlgosWorkbench();
+    });
+
+    el.algoSearch.addEventListener('input', (e) => {
+      state.algoSearch = e.target.value;
+      renderAlgosWorkbench();
     });
 
     el.algoFilters.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-algo-filter]');
       if (!btn) return;
       state.algoFilter = btn.dataset.algoFilter;
-      el.algoFilters.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      renderAlgorithms();
+      el.algoFilters.querySelectorAll('.seg-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-checked', String(active));
+      });
+      renderAlgosWorkbench();
     });
 
+    // Playbook & Theme
     el.exportBundleBtn.addEventListener('click', exportPlaybook);
     el.clearPlaybookBtn.addEventListener('click', () => {
       state.playbook.clear();
@@ -683,11 +1000,13 @@
       } catch {}
     });
 
+    // '/' focuses active tab search box
     document.addEventListener('keydown', (e) => {
       if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
         e.preventDefault();
         if (state.view === 'configs') el.targetSearch.focus();
         else if (state.view === 'trackers') el.trackerSearch.focus();
+        else if (state.view === 'algorithms') el.algoSearch.focus();
       }
     });
   }
@@ -701,8 +1020,8 @@
       renderProfileSelector();
       renderRail();
       renderConfigStage();
-      renderTrackers();
-      renderAlgorithms();
+      renderTrackersWorkbench();
+      renderAlgosWorkbench();
       bindEvents();
     } catch (err) {
       el.loadError.hidden = false;
