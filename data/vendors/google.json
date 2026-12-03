@@ -1,43 +1,98 @@
 {
   "id": "google",
-  "name": "Google",
+  "name": "Google / GCP",
   "group": "cloud-tech",
   "cryptoStack": "BoringSSL · Tink · Conscrypt",
-  "posture": "Industry leader on browser/cloud TLS & KMS; embedded consumer hardware lags",
+  "posture": "Industry leader across Chrome, Cloud KMS (ML-KEM/X-Wing/ML-DSA/SLH-DSA), and Cloud Load Balancing with a published 2029 GCP roadmap",
   "roadmapUrl": "https://cloud.google.com/security/products/kms",
   "updated": "2026-12-03",
-  "summary": "Chrome, Google Cloud Load Balancing, and Cloud KMS natively ship FIPS 203/204/205, while embedded streaming and smart-home hardware (Chromecast, Nest) face long firmware/DRM transition lifecycles.",
+  "summary": "Google leads on browser and cloud PQC via BoringSSL (`X25519MLKEM768`) and Cloud KMS GA (`ML-KEM-768/1024`, `X-Wing`, `ML-DSA`, `SLH-DSA`), guided by a phased 2029 GCP roadmap (2027 SNDL mitigation, 2028 signatures/HSMs, 2029 full readiness) — while embedded consumer devices (Chromecast, Nest) face longer hardware lifecycles.",
   "products": [
     {
       "name": "Google Chrome",
       "type": "Browser",
-      "surface": "TLS Key Exchange",
+      "surface": "TLS Key Exchange · WebPKI",
       "status": "ready",
       "statusLabel": "Default On",
       "details": [
         "`X25519MLKEM768` enabled by default since Chrome 131.",
-        "Actively piloting Merkle Tree Certificates for post-quantum WebPKI."
+        "Actively piloting Merkle Tree Certificates (MTC) for compact post-quantum WebPKI."
       ]
     },
     {
       "name": "Google Cloud Load Balancing & APIs",
       "type": "Cloud Edge / GFE",
-      "surface": "TLS Key Exchange",
+      "surface": "TLS 1.3 Key Exchange",
       "status": "ready",
       "statusLabel": "Default On",
       "details": [
-        "All `*.googleapis.com` endpoints and Cloud Load Balancers support `X25519MLKEM768` on TLS 1.3.",
-        "Attach a `RESTRICTED` TLS 1.3 SSL policy to enforce modern handshakes."
+        "All `*.googleapis.com` endpoints, Global/Regional External ALBs, Internal ALBs, and External Proxy NLBs support `X25519MLKEM768` on TLS 1.3.",
+        "Attach a `RESTRICTED` TLS 1.3 SSL policy; custom policy enforcement phases through late 2027."
       ]
     },
     {
       "name": "Google Cloud KMS",
-      "type": "Cloud HSM / Signing",
-      "surface": "ML-KEM · ML-DSA · SLH-DSA",
+      "type": "Cloud Key Management",
+      "surface": "ML-KEM · X-Wing · ML-DSA · SLH-DSA",
       "status": "ready",
-      "statusLabel": "Prod Ready",
+      "statusLabel": "Full PQC GA",
       "details": [
-        "Native support for `FIPS 203` (ML-KEM), `FIPS 204` (ML-DSA), and `FIPS 205` (SLH-DSA) key operations."
+        "GA support for FIPS 203 `ML-KEM-768`, `ML-KEM-1024`, and hybrid `X-Wing` (`ML-KEM-768 + X25519`) with `KEY_ENCAPSULATION` purpose.",
+        "GA support for FIPS 204 `ML-DSA` and FIPS 205 `SLH-DSA` digital signatures, including external-mu variants for large payloads."
+      ]
+    },
+    {
+      "name": "Google Kubernetes Engine (GKE) & Cloud Service Mesh",
+      "type": "Managed Kubernetes & Mesh",
+      "surface": "Control Plane · Envoy mTLS",
+      "status": "ready",
+      "statusLabel": "GKE 1.33+ Ready",
+      "details": [
+        "GKE `1.33+` control planes inherit Go `1.24+` default `X25519MLKEM768` on the Kubernetes API endpoint.",
+        "Cloud Service Mesh (Envoy/BoringSSL) supports `X25519MLKEM768` on ingress gateways and east-west mTLS (2026–2027 SNDL rollout)."
+      ]
+    },
+    {
+      "name": "Cloud VPN, Cloud Interconnect & GCE OS Login",
+      "type": "Cloud Networking & SSH",
+      "surface": "IPsec IKEv2 · SSH KEX",
+      "status": "in-progress",
+      "statusLabel": "2026–2027 Roadmap",
+      "details": [
+        "Targeted under Domain 1 of Google Cloud’s PQC roadmap (Store-Now-Decrypt-Later mitigation by late 2027).",
+        "Use `MACsec` (`AES-256-GCM-XPN`) on Cloud Interconnect today for Grover-resistant link encryption."
+      ]
+    },
+    {
+      "name": "Cloud SQL, AlloyDB, Spanner & BigQuery",
+      "type": "Managed Databases & Analytics",
+      "surface": "API TLS · CMEK AES-256",
+      "status": "in-progress",
+      "statusLabel": "CMEK Ready · CLI 2027",
+      "details": [
+        "Customer-Managed Encryption Keys (CMEK) encrypt storage at rest with `AES-256`; Spanner/BigQuery HTTPS APIs route through Google Front Ends (`X25519MLKEM768`).",
+        "BigQuery CLI, Storage Transfer Service, and direct SQL wire proxies track GCP’s 2026–2027 SNDL milestones."
+      ]
+    },
+    {
+      "name": "Cloud HSM & Confidential Computing (vTPM)",
+      "type": "Hardware Roots & Attestation",
+      "surface": "FIPS HSM · vTPM Attestation",
+      "status": "in-progress",
+      "statusLabel": "2028 Target",
+      "details": [
+        "Domain 2–3 of Google Cloud’s roadmap targets FIPS-validated hardware PQC in Cloud HSM and quantum-safe Confidential Computing vTPM attestation by late 2028."
+      ]
+    },
+    {
+      "name": "Firebase & Firestore",
+      "type": "Hosted App & Database APIs",
+      "surface": "GFE HTTPS TLS · Auth JWT",
+      "status": "in-progress",
+      "statusLabel": "PQ Edge / Classical JWT",
+      "details": [
+        "Firestore, Realtime Database, and Firebase Hosting HTTPS APIs inherit Google Front End `X25519MLKEM768` TLS 1.3.",
+        "Firebase Auth ID tokens (`RS256`) remain classical until OIDC/JOSE PQC signing profiles ship."
       ]
     },
     {
@@ -49,6 +104,17 @@
       "details": [
         "BoringSSL/Conscrypt negotiates hybrid `X25519MLKEM768` TLS automatically.",
         "Titan M2 hardware keystore and verified boot PQC signing are still evolving."
+      ]
+    },
+    {
+      "name": "Google Workspace (Gmail / Drive / Meet)",
+      "type": "Enterprise SaaS",
+      "surface": "Transport TLS · S/MIME",
+      "status": "in-progress",
+      "statusLabel": "TLS Ready · S/MIME Legacy",
+      "details": [
+        "Browser-to-Google transport uses `X25519MLKEM768`.",
+        "S/MIME and Client-Side Encryption (CSE) remain classical RSA/ECC."
       ]
     },
     {
@@ -71,17 +137,6 @@
       "details": [
         "Constrained home devices use classical ECDSA Matter/Thread credentials.",
         "Factory attestation keys are hardware-burned at manufacture."
-      ]
-    },
-    {
-      "name": "Google Workspace (Gmail / Drive / Meet)",
-      "type": "SaaS",
-      "surface": "Transport TLS · S/MIME",
-      "status": "in-progress",
-      "statusLabel": "TLS Ready · S/MIME Legacy",
-      "details": [
-        "Browser-to-Google transport uses `X25519MLKEM768`.",
-        "S/MIME and Client-Side Encryption (CSE) remain classical RSA/ECC."
       ]
     }
   ]
