@@ -1,4 +1,4 @@
-// pqc.list — Pure JSON-Driven App Controller
+// pqctimeline.com — Pure JSON-Driven App Controller
 (function () {
   'use strict';
 
