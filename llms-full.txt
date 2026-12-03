@@ -443,6 +443,121 @@ resource "aws_cloudfront_distribution" "edge" {
 
 **Verify:** `aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'`
 
+#### AWS Site-to-Site VPN, SFTP & CloudTrail Audit
+- Minimum Version: AWS CLI v2.34.54+ (OpenSSL 3.5+)
+- Support: ML-KEM GA (VPN & SFTP)
+- Summary: Enables RFC 9370 ML-KEM-768/1024 on AWS Site-to-Site VPN tunnels, configures ML-KEM SFTP security policies on AWS Transfer Family, and audits non-PQ API callers via CloudTrail.
+- Note: Site-to-Site VPN uses IANA Method 35 (ML-KEM-512), Method 36 (ML-KEM-768), and Method 37 (ML-KEM-1024) on IKEv2 tunnels. CloudTrail logs negotiated key exchange in `tlsDetails.keyExchange`.
+
+**Hybrid Modern (Recommended):**
+```bash
+# aws-vpn-sftp-pqc.sh — Hybrid Modern (ML-KEM-768 VPN + SFTP + CloudTrail Audit)
+# 1. Enable RFC 9370 ML-KEM-768 (Method 36) on an AWS Site-to-Site VPN IKEv2 tunnel
+aws ec2 modify-vpn-tunnel-options \
+  --vpn-connection-id <VPN_CONNECTION_ID> \
+  --vpn-tunnel-outside-ip-address <TUNNEL_OUTSIDE_IP> \
+  --tunnel-options '{
+    "IKEVersions": [{"Value": "ikev2"}],
+    "Phase1EncryptionAlgorithms": [{"Value": "AES256-GCM-16"}],
+    "Phase2EncryptionAlgorithms": [{"Value": "AES256-GCM-16"}],
+    "Phase1DHGroupNumbers": [{"Value": 20}, {"Value": 36}],
+    "Phase2DHGroupNumbers": [{"Value": 20}, {"Value": 36}]
+  }'
+
+# 2. Enable standardized ML-KEM SSH KEX on AWS Transfer Family (SFTP)
+aws transfer update-server \
+  --server-id <TRANSFER_SERVER_ID> \
+  --security-policy-name TransferSecurityPolicy-2025-03
+
+# 3. Athena SQL: Find non-PQ API clients hitting S3/KMS in AWS CloudTrail
+# SELECT useragent, eventSource, tlsDetails.keyExchange, count(*) AS calls
+# FROM cloudtrail_logs
+# WHERE tlsDetails.keyExchange IS NOT NULL
+#   AND tlsDetails.keyExchange NOT LIKE '%MLKEM%'
+# GROUP BY 1, 2, 3 ORDER BY calls DESC LIMIT 50;
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# aws-vpn-sftp-pqc.sh — CNSA 2.0 Level 5 (ML-KEM-1024 Method 37 + FIPS SFTP)
+# 1. Enforce ML-KEM-1024 (Method 37) + P-384 (DH Group 20) + AES256-GCM-16 on IKEv2
+aws ec2 modify-vpn-tunnel-options \
+  --vpn-connection-id <VPN_CONNECTION_ID> \
+  --vpn-tunnel-outside-ip-address <TUNNEL_OUTSIDE_IP> \
+  --tunnel-options '{
+    "IKEVersions": [{"Value": "ikev2"}],
+    "Phase1EncryptionAlgorithms": [{"Value": "AES256-GCM-16"}],
+    "Phase2EncryptionAlgorithms": [{"Value": "AES256-GCM-16"}],
+    "Phase1IntegrityAlgorithms": [{"Value": "SHA2-384"}],
+    "Phase2IntegrityAlgorithms": [{"Value": "SHA2-384"}],
+    "Phase1DHGroupNumbers": [{"Value": 20}, {"Value": 37}],
+    "Phase2DHGroupNumbers": [{"Value": 20}, {"Value": 37}]
+  }'
+
+# 2. Enforce FIPS 140-3 ML-KEM SSH policy on AWS Transfer Family
+aws transfer update-server \
+  --server-id <TRANSFER_SERVER_ID> \
+  --security-policy-name TransferSecurityPolicy-FIPS-2025-03
+```
+
+**Verify:** `aws ec2 describe-vpn-connections --vpn-connection-ids <VPN_ID> --query 'VpnConnections[*].Options.TunnelOptions[*].{InsideCidr:TunnelInsideCidr,IKE:IkeVersions}'`
+
+#### AWS KMS ML-KEM, Private CA & CloudHSM
+- Minimum Version: AWS CLI v2.34+ · CloudHSM hsm2m.medium
+- Support: FIPS 140-3 L3 GA
+- Summary: Provisions FIPS 203 ML-KEM keys in AWS KMS (`Encapsulate`/`Decapsulate`), creates an ML-DSA root/subordinate CA in AWS Private CA, and generates FIPS-mode ML-DSA keys in AWS CloudHSM `hsm2m.medium`.
+- Note: AWS Private CA requires matching `KeyAlgorithm` and `SigningAlgorithm` (`ML_DSA_65`/`ML_DSA_87`). AWS CloudHSM `ML-DSA` requires `hsm2m.medium` clusters (available Sept 1, 2026+).
+
+**Hybrid Modern (Recommended):**
+```bash
+# aws-kms-pca-hsm-pqc.sh — Hybrid Modern (ML-KEM-768 + Private CA ML-DSA-65)
+# 1. Provision FIPS 203 ML-KEM-768 key in AWS KMS (FIPS 140-3 L3 HSM)
+KEM_ID=$(aws kms create-key \
+  --key-spec ML_KEM_768 \
+  --key-usage ENCAPSULATE_DECAPSULATE \
+  --description "FIPS 203 ML-KEM-768 key encapsulation for example.com" \
+  --query 'KeyMetadata.KeyId' --output text)
+aws kms create-alias --alias-name alias/pqc-kem-768 --target-key-id "$KEM_ID"
+
+# Encapsulate & decapsulate a 32-byte shared secret:
+aws kms encapsulate --key-id alias/pqc-kem-768 --key-encapsulation-algorithm ML_KEM_768
+
+# 2. Create ML-DSA-65 Subordinate CA in AWS Private CA
+aws acm-pca create-certificate-authority \
+  --certificate-authority-type SUBORDINATE \
+  --certificate-authority-configuration '{
+    "KeyAlgorithm": "ML_DSA_65",
+    "SigningAlgorithm": "ML_DSA_65",
+    "Subject": {"CommonName": "PQC Issuing CA (example.com)", "Country": "US"}
+  }'
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# aws-kms-pca-hsm-pqc.sh — CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 + CloudHSM hsm2m)
+# 1. Provision CNSA 2.0 ML-KEM-1024 key in AWS KMS
+KEM_ID=$(aws kms create-key \
+  --key-spec ML_KEM_1024 \
+  --key-usage ENCAPSULATE_DECAPSULATE \
+  --description "CNSA 2.0 ML-KEM-1024 key for example.com" \
+  --query 'KeyMetadata.KeyId' --output text)
+aws kms create-alias --alias-name alias/pqc-kem-1024 --target-key-id "$KEM_ID"
+
+# 2. Create CNSA 2.0 ML-DSA-87 Root CA in AWS Private CA
+aws acm-pca create-certificate-authority \
+  --certificate-authority-type ROOT \
+  --certificate-authority-configuration '{
+    "KeyAlgorithm": "ML_DSA_87",
+    "SigningAlgorithm": "ML_DSA_87",
+    "Subject": {"CommonName": "CNSA 2.0 Root CA (example.com)", "Country": "US"}
+  }'
+
+# 3. Generate FIPS-mode ML-DSA-87 key pair inside AWS CloudHSM (hsm2m.medium CLI):
+# aws-cloudhsm > key generate-asymmetric-pair ml-dsa --mldsa-algorithm ML-DSA-87 --public-label pqc-pub --private-label pqc-priv
+```
+
+**Verify:** `aws kms describe-key --key-id alias/pqc-kem-768 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage}'`
+
 #### Google Cloud (Load Balancing)
 - Minimum Version: GCP Global / Regional App LB
 - Support: X25519MLKEM768 Native
@@ -571,6 +686,307 @@ resource "cloudflare_zone_settings_override" "pqc_hardening" {
 ```
 
 **Verify:** `curl -s https://example.com/cdn-cgi/trace | grep -E 'tls=|kex='`
+
+### Category: Kubernetes & EKS
+
+#### EKS AWS Load Balancer Controller (ALB & NLB)
+- Minimum Version: AWS LB Controller v2.11+ · Amazon EKS
+- Support: Opt-In Policy / Helm Default
+- Summary: Pins AWS hybrid ML-KEM TLS policies (`ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`) on EKS ALB Ingress resources, NLB TLS Services, and cluster-wide via the AWS Load Balancer Controller Helm chart.
+- Note: CRITICAL EKS GOTCHA: Without `--set defaultSSLPolicy=...` on the controller or `alb.ingress.kubernetes.io/ssl-policy` on each Ingress, AWS Load Balancer Controller defaults listeners to legacy `ELBSecurityPolicy-2016-08`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# eks-alb-nlb-pqc.yaml — Amazon EKS ALB Ingress + NLB Service (Hybrid Modern)
+# 1. Recommended: Override cluster-wide controller default via Helm so no Ingress falls back to 2016-08:
+# helm upgrade --install aws-load-balancer-controller eks/aws-load-balancer-controller \
+#   -n kube-system --set clusterName=my-eks-cluster \
+#   --set defaultSSLPolicy=ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-alb-pqc
+  namespace: default
+  annotations:
+    alb.ingress.kubernetes.io/scheme: "internet-facing"
+    alb.ingress.kubernetes.io/target-type: "ip"
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:us-east-1:123456789012:certificate/YOUR-CERT-UUID"
+    # Enables X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024
+    alb.ingress.kubernetes.io/ssl-policy: "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+spec:
+  ingressClassName: alb
+  rules:
+    - host: "example.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: app-svc
+                port:
+                  number: 8080
+---
+# 2. EKS NLB TLS Service (L4 TLS termination with hybrid ML-KEM):
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-nlb-pqc
+  namespace: default
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "external"
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: "ip"
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: "arn:aws:acm:us-east-1:123456789012:certificate/YOUR-CERT-UUID"
+    service.beta.kubernetes.io/aws-load-balancer-ssl-ports: "443"
+    service.beta.kubernetes.io/aws-load-balancer-ssl-negotiation-policy: "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+spec:
+  type: LoadBalancer
+  selector:
+    app: my-app
+  ports:
+    - name: https
+      port: 443
+      targetPort: 8080
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# eks-alb-nlb-pqc.yaml — Amazon EKS ALB/NLB (FIPS 140-3 PQ / CNSA 2.0)
+# Cluster-wide Helm default for FIPS-validated hybrid ML-KEM:
+# helm upgrade --install aws-load-balancer-controller eks/aws-load-balancer-controller \
+#   -n kube-system --set clusterName=my-eks-cluster \
+#   --set defaultSSLPolicy=ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-alb-fips-pqc
+  namespace: default
+  annotations:
+    alb.ingress.kubernetes.io/scheme: "internet-facing"
+    alb.ingress.kubernetes.io/target-type: "ip"
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:us-east-1:123456789012:certificate/YOUR-CERT-UUID"
+    alb.ingress.kubernetes.io/ssl-policy: "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09"
+spec:
+  ingressClassName: alb
+  rules:
+    - host: "example.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: app-svc
+                port:
+                  number: 8080
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Kubernetes Gateway API (Envoy Gateway)
+- Minimum Version: Envoy Gateway v1.3+ · Gateway API v1.2+
+- Support: Recommended Ingress Replacement
+- Summary: Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) on Kubernetes Gateway API listeners using Envoy Gateway’s `ClientTrafficPolicy` CRD (the recommended successor to retired `ingress-nginx`).
+- Note: With community `ingress-nginx` archived read-only in March 2026, Envoy Gateway + Gateway API is the primary cloud-native path for BoringSSL-backed `X25519MLKEM768`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# envoy-gateway-pqc.yaml — Gateway API + Envoy Gateway (Hybrid Modern)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: pqc-gateway
+  namespace: default
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "example.com"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: tls-cert-secret
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: tls-pqc-policy
+  namespace: default
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: pqc-gateway
+  tls:
+    minVersion: "1.3"
+    ecdhCurves:
+      - X25519MLKEM768
+      - X25519
+      - P-256
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# envoy-gateway-pqc.yaml — Envoy Gateway (CNSA 2.0 / Strict TLS 1.3)
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: tls-pqc-cnsa2-policy
+  namespace: default
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: pqc-gateway
+  tls:
+    minVersion: "1.3"
+    ecdhCurves:
+      - SecP384r1MLKEM1024
+      - X25519MLKEM768
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Kubernetes Ingress-NGINX (Legacy / EOL)
+- Minimum Version: OpenSSL 3.5+ Build · Community EOL Mar 2026
+- Support: Retired Mar 2026 — Migrate
+- Summary: Cluster-wide `ConfigMap` enabling `X25519MLKEM768` on OpenSSL 3.5+ NGINX Ingress builds — with urgent migration notice because community `ingress-nginx` was archived read-only in March 2026 (`v1.15.1`).
+- Note: WARNING: Community `ingress-nginx` reached EOL in March 2026 and stock builds lack OpenSSL 3.5+ updates. Verify `nginx -V` before applying `ssl-ecdh-curve`, and plan migration to Gateway API (Envoy Gateway / NGINX Gateway Fabric) or EKS AWS Load Balancer Controller.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# ingress-nginx-pqc-configmap.yaml — Hybrid Modern (Requires OpenSSL 3.5+ Build)
+# NOTE: Community ingress-nginx was archived read-only in March 2026 (v1.15.1).
+# Migrate to Gateway API (Envoy Gateway / NGINX Gateway Fabric) or AWS LB Controller.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-nginx-controller
+  namespace: ingress-nginx
+data:
+  ssl-protocols: "TLSv1.3"
+  ssl-ecdh-curve: "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+  ssl-session-tickets: "false"
+  hsts: "true"
+  hsts-max-age: "63072000"
+  hsts-include-subdomains: "true"
+  hsts-preload: "true"
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# ingress-nginx-pqc-configmap.yaml — CNSA 2.0 Strict (Requires OpenSSL 3.5+ Build)
+# Consider migrating to AWS ALB FIPS-PQ or Envoy Gateway for actively patched PQC.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-nginx-controller
+  namespace: ingress-nginx
+data:
+  ssl-protocols: "TLSv1.3"
+  ssl-ecdh-curve: "SecP384r1MLKEM1024:MLKEM1024"
+  ssl-session-tickets: "false"
+  hsts: "true"
+  hsts-max-age: "63072000"
+  hsts-include-subdomains: "true"
+  hsts-preload: "true"
+```
+
+**Verify:** `kubectl -n ingress-nginx exec deploy/ingress-nginx-controller -- nginx -V 2>&1 | grep -i openssl && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Istio Service Mesh (Ingress & mTLS)
+- Minimum Version: Istio 1.27+ · Envoy BoringSSL PQ
+- Support: Native meshConfig Curves
+- Summary: Configures hybrid ML-KEM (`X25519MLKEM768`) across Istio ingress gateways and east-west mTLS via `meshConfig.tlsDefaults.ecdhCurves`.
+- Note: In Istio 1.27+, `meshConfig.tlsDefaults.ecdhCurves` propagates post-quantum curve preferences across sidecars, ztunnel/ambient waypoints, and ingress gateways.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# istio-pqc-operator.yaml — Istio 1.27+ Hybrid Modern (Ingress + Mesh mTLS)
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+spec:
+  meshConfig:
+    tlsDefaults:
+      minProtocolVersion: TLSV1_3
+      ecdhCurves:
+        - X25519MLKEM768
+        - X25519
+        - P-256
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# istio-pqc-operator.yaml — Istio 1.27+ Strict PQC / Compliance Profile
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+spec:
+  values:
+    global:
+      pilotCertProvider: istiod
+  meshConfig:
+    tlsDefaults:
+      minProtocolVersion: TLSV1_3
+      ecdhCurves:
+        - SecP384r1MLKEM1024
+        - X25519MLKEM768
+  components:
+    pilot:
+      k8s:
+        env:
+          - name: COMPLIANCE_POLICY
+            value: "fips-140-2"
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+#### Kubernetes Control Plane (kube-apiserver & etcd)
+- Minimum Version: Kubernetes v1.33+ (Go 1.24+)
+- Support: Default in K8s v1.33+
+- Summary: Verifies Go 1.24+ default `X25519MLKEM768` on `kube-apiserver`, `kubelet`, and `etcd`, and enforces `--tls-min-version=VersionTLS13` to prevent classical fallback.
+- Note: VERSION SKEW TRAP: Kubernetes 1.32 used Go 1.23 (`X25519Kyber768Draft00`), while K8s 1.33+ uses Go 1.24+ (`X25519MLKEM768`). Mixing 1.32 and 1.33+ silently falls back to classical `X25519`!
+
+**Hybrid Modern (Recommended):**
+```bash
+# k8s-control-plane-pqc.sh — Verify K8s v1.33+ (Go 1.24+) Control Plane Hybrid PQ-TLS
+# 1. Confirm both kubectl client and kube-apiserver are compiled with Go >= 1.24:
+kubectl version -o json | jq '{
+  kubectl_go: .clientVersion.goVersion,
+  apiserver_go: .serverVersion.goVersion,
+  k8s_version: .serverVersion.gitVersion
+}'
+
+# 2. Probe kube-apiserver TLS 1.3 key exchange (expect: Negotiated TLS1.3 group: X25519MLKEM768)
+openssl s_client -connect example.com:6443 -tls1_3 -brief 2>&1 | grep -iE 'TLSv1.3|group|temp key'
+
+# 3. Self-managed kube-apiserver manifest flag (/etc/kubernetes/manifests/kube-apiserver.yaml):
+#   - --tls-min-version=VersionTLS13
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# k8s-control-plane-pqc.sh — Enforce TLS 1.3 Only on kube-apiserver & etcd (Self-Managed)
+# /etc/kubernetes/manifests/kube-apiserver.yaml:
+#   - --tls-min-version=VersionTLS13
+#
+# /etc/kubernetes/manifests/etcd.yaml (ensure etcd binary is built with Go >= 1.24):
+#   - --tls-min-version=TLS1.3
+#   - --client-cert-auth=true
+#   - --peer-client-cert-auth=true
+
+# Verify etcd Go toolchain version:
+kubectl -n kube-system exec etcd-control-plane-1 -- etcd --version
+```
+
+**Verify:** `openssl s_client -connect example.com:6443 -tls1_3 -brief 2>&1 | grep -iE 'protocol|group|key'`
 
 ### Category: SSH, VPN & Mail
 
@@ -795,6 +1211,70 @@ smtpd_tls_mandatory_protocols = >=TLSv1.3
 ```
 
 **Verify:** `openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.example.com:25 -brief`
+
+#### Self-Hosted GitLab (gitlab.rb)
+- Minimum Version: GitLab 18.2.4+ · OpenSSL 3.5+ (or External Proxy)
+- Support: ML-KEM SSH + Bundled/External TLS
+- Summary: Configures hybrid post-quantum TLS 1.3 (`ssl_ecdh_curve`) for Omnibus GitLab web, Container Registry, and Pages alongside `gitlab-sshd` hybrid `mlkem768x25519-sha256` SSH key exchange.
+- Note: Check bundled NGINX OpenSSL first (`/opt/gitlab/embedded/sbin/gitlab-nginx -V 2>&1 | grep -i openssl`). If < 3.5, terminate PQ-TLS on an external OpenSSL 3.5+ NGINX/HAProxy/ALB and set `nginx['listen_https'] = false`. Apply changes with `sudo gitlab-ctl reconfigure`.
+
+**Hybrid Modern (Recommended):**
+```ruby
+# /etc/gitlab/gitlab.rb — Self-Hosted GitLab Omnibus (Hybrid Modern)
+# Apply with: sudo gitlab-ctl reconfigure
+
+external_url 'https://example.com'
+
+# 1. Bundled NGINX TLS 1.3 + Hybrid ML-KEM (requires OpenSSL 3.5+)
+nginx['ssl_protocols'] = "TLSv1.3"
+nginx['ssl_ecdh_curve'] = "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+nginx['ssl_prefer_server_ciphers'] = "off"
+nginx['hsts_max_age'] = 63072000
+nginx['hsts_include_subdomains'] = true
+
+# Container Registry & GitLab Pages NGINX blocks
+registry_nginx['ssl_protocols'] = "TLSv1.3"
+registry_nginx['ssl_ecdh_curve'] = "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+pages_nginx['ssl_protocols'] = "TLSv1.3"
+pages_nginx['ssl_ecdh_curve'] = "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+
+# 2. GitLab Shell SSH (gitlab-sshd — Go 1.24+ ML-KEM KEX in GitLab 18.2.4+)
+# Note: gitlab-sshd does NOT read /etc/ssh/sshd_config!
+gitlab_sshd['enable'] = true
+gitlab_sshd['kex_algorithms'] = %w(
+  mlkem768x25519-sha256
+  curve25519-sha256
+  ecdh-sha2-nistp384
+)
+gitlab_sshd['ciphers'] = %w(
+  aes256-gcm@openssh.com
+  chacha20-poly1305@openssh.com
+)
+```
+
+**CNSA 2.0 Strict:**
+```ruby
+# /etc/gitlab/gitlab.rb — Self-Hosted GitLab Omnibus (CNSA 2.0 Strict)
+# Apply with: sudo gitlab-ctl reconfigure
+external_url 'https://example.com'
+
+nginx['ssl_protocols'] = "TLSv1.3"
+nginx['ssl_ecdh_curve'] = "SecP384r1MLKEM1024:MLKEM1024"
+nginx['ssl_ciphers'] = "TLS_AES_256_GCM_SHA384"
+nginx['hsts_max_age'] = 63072000
+nginx['hsts_include_subdomains'] = true
+
+registry_nginx['ssl_protocols'] = "TLSv1.3"
+registry_nginx['ssl_ecdh_curve'] = "SecP384r1MLKEM1024:MLKEM1024"
+
+# Enforce Post-Quantum SSH KEX exclusively on gitlab-sshd
+gitlab_sshd['enable'] = true
+gitlab_sshd['kex_algorithms'] = %w(mlkem768x25519-sha256)
+gitlab_sshd['ciphers'] = %w(aes256-gcm@openssh.com)
+gitlab_sshd['macs'] = %w(hmac-sha2-512-etm@openssh.com)
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief && ssh -vv -T git@example.com 2>&1 | grep 'kex: algorithm:'`
 
 ### Category: PKI, KMS, Disk & DB
 
@@ -1069,50 +1549,6 @@ password_encryption = 'scram-sha-256'
 ```
 
 **Verify:** `openssl s_client -starttls postgres -connect example.com:5432 -tls1_3 -groups X25519MLKEM768 -brief`
-
-#### Kubernetes Ingress-NGINX
-- Minimum Version: ingress-nginx v1.13+ · OpenSSL 3.5+
-- Support: Native OpenSSL 3.5+
-- Summary: Enables cluster-wide TLS 1.3 hybrid ML-KEM key exchange in the ingress-nginx controller ConfigMap for all Kubernetes HTTPS Ingress resources.
-- Note: Confirm the ingress-nginx controller image ships OpenSSL 3.5+ (`kubectl -n ingress-nginx exec deploy/ingress-nginx-controller -- nginx -V 2>&1 | grep OpenSSL`) before applying `ssl-ecdh-curve`.
-
-**Hybrid Modern (Recommended):**
-```yaml
-# ingress-nginx-pqc-configmap.yaml — Hybrid Modern (Cluster-Wide)
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: ingress-nginx-controller
-  namespace: ingress-nginx
-data:
-  ssl-protocols: "TLSv1.3"
-  ssl-ecdh-curve: "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
-  ssl-session-tickets: "false"
-  hsts: "true"
-  hsts-max-age: "63072000"
-  hsts-include-subdomains: "true"
-  hsts-preload: "true"
-```
-
-**CNSA 2.0 Strict:**
-```yaml
-# ingress-nginx-pqc-configmap.yaml — CNSA 2.0 Strict (Level 5)
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: ingress-nginx-controller
-  namespace: ingress-nginx
-data:
-  ssl-protocols: "TLSv1.3"
-  ssl-ecdh-curve: "SecP384r1MLKEM1024:MLKEM1024"
-  ssl-session-tickets: "false"
-  hsts: "true"
-  hsts-max-age: "63072000"
-  hsts-include-subdomains: "true"
-  hsts-preload: "true"
-```
-
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 ### Category: Languages & SDKs
 
@@ -1469,34 +1905,152 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 
 **Verify:** `openssl version && openssl list -kem-algorithms | grep -i ml-kem`
 
+#### Ruby / Rails & Puma
+- Minimum Version: Ruby 3.3 / 3.4+ · OpenSSL 3.5+
+- Support: System OpenSSL 3.5+
+- Summary: Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) in Ruby `OpenSSL::SSL::SSLContext`, `Net::HTTP` clients, and standalone Puma servers linked against OpenSSL 3.5+.
+- Note: Verify Ruby's linked OpenSSL via `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'`. For Rails apps behind NGINX/HAProxy/ALB, enable PQC on the reverse proxy AND rebuild Ruby against OpenSSL 3.5+ for outbound API calls.
+
+**Hybrid Modern (Recommended):**
+```ruby
+# pqc_tls.rb — Ruby 3.3/3.4+ with OpenSSL 3.5+ (Hybrid Modern)
+require 'net/http'
+require 'openssl'
+require 'uri'
+
+# 1. Outbound Net::HTTP / SSLContext enforcing TLS 1.3 + X25519MLKEM768
+uri = URI('https://example.com/')
+http = Net::HTTP.new(uri.host, uri.port)
+http.use_ssl = true
+http.min_version = OpenSSL::SSL::TLS1_3_VERSION
+http.verify_mode = OpenSSL::SSL::VERIFY_PEER
+
+# Programmatic SSLContext (works for TCPSocket / custom servers / Faraday)
+ctx = OpenSSL::SSL::SSLContext.new
+ctx.min_version = OpenSSL::SSL::TLS1_3_VERSION
+ctx.ecdh_curves = 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1'
+
+# 2. Standalone config/puma.rb (inherits OpenSSL 3.5+ default X25519MLKEM768):
+# ssl_bind '0.0.0.0', '443', {
+#   key: '/etc/ssl/private/example.com-privkey.pem',
+#   cert: '/etc/ssl/certs/example.com-fullchain.pem',
+#   verify_mode: 'none',
+#   no_tlsv1: true, no_tlsv1_1: true, no_tlsv1_2: true
+# }
+```
+
+**CNSA 2.0 Strict:**
+```ruby
+# pqc_tls.rb — Ruby with OpenSSL 3.5+ (CNSA 2.0 Level 5)
+require 'openssl'
+
+ctx = OpenSSL::SSL::SSLContext.new
+ctx.min_version = OpenSSL::SSL::TLS1_3_VERSION
+ctx.ciphersuites = 'TLS_AES_256_GCM_SHA384'
+ctx.ecdh_curves = 'SecP384r1MLKEM1024:MLKEM1024'
+ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER
+
+# Ensure container base image sets /etc/ssl/openssl.cnf Groups = SecP384r1MLKEM1024:MLKEM1024
+# so Net::HTTP, Sidekiq/Redis TLS, and pg (libpq) inherit CNSA 2.0 curves globally.
+```
+
+**Verify:** `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION' && openssl list -tls-groups | grep -i mlkem`
+
 ---
 
 ## 3. Vendor, OS & Impacted Product Trackers
 
 ### Amazon / AWS
-- Crypto Stack: AWS-LC · s2n-tls
-- Posture: Strong on AWS cloud edge; consumer IoT/camera lines largely unannounced
-- Summary: AWS cloud services lead on hybrid ML-KEM (CloudFront, KMS, ALB/NLB), while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV) represents long-lived embedded firmware & TLS exposure.
+- Crypto Stack: AWS-LC (FIPS 140-3) · s2n-tls · s2n-quic
+- Posture: Industry leader across AWS cloud edge, KMS/Private CA/CloudHSM, S3, and VPN; consumer IoT/camera lines largely unannounced
+- Summary: AWS anchors its entire cloud PQC rollout in formally verified `AWS-LC` (`mlkem-native`/`mldsa-native`) and `s2n-tls`, shipping production `ML-KEM` and `ML-DSA` across KMS, Private CA, CloudHSM `hsm2m.medium`, S3, CloudFront, ALB/NLB, API Gateway, Site-to-Site VPN, Transfer Family, Aurora PostgreSQL 18+, and IAM Roles Anywhere — while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV, Eero) represents long-lived embedded firmware & TLS exposure.
 - Vendor Docs: https://aws.amazon.com/security/post-quantum-cryptography/
 
-- **AWS CloudFront** (CDN / Edge · TLS Key Exchange) — **Default On**
-  - Hybrid ML-KEM enabled by default across all viewer security policies.
-  - Use `TLS1.3_2025` to enforce strict TLS 1.3-only connections.
+- **Amazon CloudFront** (CDN / Edge · TLS Key Exchange) — **Default On**
+  - Hybrid `ML-KEM` (`X25519MLKEM768`) enabled by default across viewer TLS 1.3 security policies.
+  - Use `TLS1.3_2025` to enforce strict TLS 1.3-only connections at the edge.
+  - Harden CloudFront-to-origin TLS separately (e.g., ALB PQ policy or OpenSSL `3.5+` origin).
 - **AWS ALB & NLB** (Cloud Load Balancer · TLS Key Exchange) — **Opt-In Policy**
-  - Pin `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` (or the `FIPS-PQ` variant) explicitly.
-  - Terraform, CDK, and CloudFormation still default to legacy `2016-08` policies unless overridden.
-- **AWS KMS, ACM & Secrets Manager** (Cloud PKI & Secrets · TLS + Signatures) — **Prod Ready**
-  - Service endpoints negotiate hybrid ML-KEM TLS.
-  - AWS KMS supports native `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` signing keys.
+  - Pin `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` (or `ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09`) supporting `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`.
+  - Critical IaC gotcha: Terraform, CDK, and CloudFormation still default listeners to legacy `ELBSecurityPolicy-2016-08` unless `ssl_policy` is explicitly set.
+  - Verify negotiated hybrid groups in ALB connection logs (field 13) and NLB access logs.
+- **Amazon API Gateway** (API Management · TLS Key Exchange) — **Opt-In REST PQ**
+  - REST APIs and custom domains support opt-in enhanced TLS policies (`SecurityPolicy_*PQ*`) preferring hybrid `ML-KEM` key exchange.
+  - Track negotiated TLS via `$context.tlsVersion` / `$context.cipherSuite` access log variables and AWS Config PQC Readiness Scanner.
+  - HTTP/WebSocket APIs and API Gateway-to-backend integrations remain constrained to classical TLS 1.2/1.3 defaults.
+- **AWS KMS** (Key Management / HSM · ML-KEM · ML-DSA · TLS) — **Full PQC GA**
+  - Supports native FIPS 204 signing keys (`ML_DSA_44`, `ML_DSA_65`, `ML_DSA_87` with `ML_DSA_SHAKE_256`) inside FIPS 140-3 Level 3 HSMs.
+  - Supports native FIPS 203 key encapsulation (`ML_KEM_512`, `ML_KEM_768`, `ML_KEM_1024` with `--key-usage ENCAPSULATE_DECAPSULATE`) via `Encapsulate`, `Decapsulate`, and `GetPublicKey`.
+  - Service API endpoints negotiate hybrid `X25519MLKEM768` PQ-TLS by default; symmetric `AES-256-GCM` keys are Grover-resistant.
+- **AWS Private CA (ACM PCA)** (Enterprise PKI · ML-DSA Certificates · CRL · OCSP) — **ML-DSA GA**
+  - Creates quantum-resistant root and subordinate CAs using `ML_DSA_44`, `ML_DSA_65`, and `ML_DSA_87` (`KeyAlgorithm` and matching `SigningAlgorithm`).
+  - Issues `ML-DSA` end-entity X.509 certificates, CRLs, and OCSP responses across Commercial, AWS GovCloud (US), and China Regions.
+  - Pairs with AWS KMS `ML-DSA` and IAM Roles Anywhere for post-quantum mTLS, IKEv2, device identity, and code-signing roots of trust.
+- **AWS CloudHSM** (Dedicated Cloud HSM · FIPS 140-3 Signatures) — **ML-DSA on hsm2m**
+  - Launched FIPS-mode `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` on `hsm2m.medium` clusters starting September 1, 2026 (`key generate-asymmetric-pair ml-dsa`).
+  - Legacy `hsm1.medium` clusters lack `ML-DSA` support — migrate dedicated HSM workloads to `hsm2m.medium`.
+- **AWS Certificate Manager (ACM) & Secrets Manager** (Public PKI & Secrets · TLS Endpoints · WebPKI Certs) — **PQ TLS / Classical Certs**
+  - ACM and Secrets Manager API endpoints negotiate hybrid `X25519MLKEM768` PQ-TLS by default; Secrets Manager encrypts secrets at rest via KMS `AES-256-GCM`.
+  - Public ACM TLS certificates remain classical RSA/ECDSA (`P-256`/`P-384`) pending browser/CA/B Forum WebPKI PQC root adoption.
+- **AWS Payment Cryptography** (Financial HSM Service · API TLS · Payment Keys) — **PQ TLS API**
+  - API endpoints support hybrid `ML-KEM` PQ-TLS to protect payment commands and key exchanges in transit against HNDL.
+  - Underlying payment network schemes (TR-31/TR-34, EMV, PIN blocks) remain classical until PCI/card-network PQC specs land.
+- **AWS IAM & IAM Roles Anywhere** (Cloud Identity & Federation · TLS · ML-DSA X.509 · SigV4) — **PQ TLS + ML-DSA**
+  - IAM control-plane endpoints negotiate hybrid `ML-KEM` TLS; AWS `SigV4` request signing uses symmetric `HMAC-SHA256` (Grover-resistant).
+  - IAM Roles Anywhere supports `ML-DSA` X.509 certificates (e.g., from AWS Private CA) for authenticating off-AWS workloads.
+- **Amazon Cognito & IAM Identity Center** (Workforce & Customer Auth · OIDC / SAML Tokens · TLS) — **PQ TLS / Classical JWT**
+  - Authentication endpoints inherit AWS hybrid `ML-KEM` transport TLS and support hardened minimum TLS policies.
+  - OIDC JWT (`RS256`) and SAML assertion signing keys remain classical until IETF JOSE/SAML PQC profiles ship.
+- **AWS Signer & Amazon ECR** (Code & Container Signing · Software Supply Chain) — **KMS/PCA ML-DSA Path**
+  - Quantum-resistant binary and OCI container signing pipelines can be built today using AWS KMS `ML-DSA` + AWS Private CA `ML-DSA` with Notation/Sigstore workflows.
+  - Legacy managed AWS Signer platform profiles (Lambda/IoT) still issue classical RSA/ECDSA signatures — plan dual-signing.
+- **AWS CloudTrail & AWS Config (PQC Auditing)** (Observability & Compliance · CBOM · TLS Telemetry) — **Audit Ready**
+  - AWS CloudTrail logs `tlsDetails.keyExchange` (e.g., `X25519MLKEM768` vs classical `x25519`) across S3, KMS, and Secrets Manager events for Athena/CloudWatch auditing.
+  - AWS Config PQC Readiness Scanner conformance packs inventory ALB, NLB, and API Gateway TLS policies across multi-account AWS Organizations.
+- **Amazon S3** (Object Storage · TLS Key Exchange · At-Rest AES-256) — **Default On**
+  - Hybrid `X25519MLKEM768` PQ-TLS enabled across regional endpoints, S3 Express One Zone, S3 Tables, S3 Vectors, and AWS PrivateLink interface endpoints.
+  - SSE-S3 and SSE-KMS use `AES-256-GCM` at rest (quantum-resistant symmetric strength); audit non-PQ clients via CloudTrail `tlsDetails.keyExchange`.
+- **Amazon EBS & Amazon EFS** (Block & File Storage · At-Rest AES-256 · In-Transit TLS) — **AES-256 / PQ Transfer**
+  - EBS and EFS encrypt data at rest with `AES-256` (`XTS`/`GCM`) managed via AWS KMS — inherently resistant to Shor’s algorithm.
+  - EFS access over AWS Transfer Family SFTP negotiates hybrid `ML-KEM` KEX; audit `efs-utils` / OpenSSL `3.5+` on EC2 mounts for in-transit PQ TLS.
+- **Amazon Aurora & Amazon RDS** (Managed Relational Databases · Database TLS · CA Roots) — **Aurora PG 18+ PQ TLS**
+  - Amazon Aurora PostgreSQL 18+ supports configurable hybrid PQ-TLS key exchange via the `ssl_groups` parameter.
+  - RDS for PostgreSQL, MySQL, and MariaDB are rolling out opt-in PQ-TLS; legacy `rds-ca-rsa2048-g1` / `rds-ca-ecc384-g1` server certificates remain classical.
+- **Amazon DynamoDB, SQS, SNS, ElastiCache & MSK** (NoSQL, Caching & Streaming · API TLS · SSE-KMS) — **PQ TLS Rolling Out**
+  - Public HTTPS service APIs are transitioning under AWS’s global hybrid `ML-KEM` TLS rollout; requires updated client SDKs/OpenSSL `3.5+` to negotiate.
+  - Encryption at rest via SSE-KMS (`AES-256`) is quantum-safe; MSK Kafka broker mTLS relies on cluster TLS/ACM PCA configuration.
+- **AWS Site-to-Site VPN & Direct Connect** (Hybrid Cloud Networking · IKEv2 RFC 9370 · MACsec) — **ML-KEM IKEv2 GA**
+  - AWS Site-to-Site VPN supports RFC 9370 IKEv2 additional key exchanges (`CreateVpnConnection` / `ModifyVpnTunnelOptions`) for Method `35` (`ML-KEM-512`), Method `36` (`ML-KEM-768`), and Method `37` (`ML-KEM-1024`).
+  - Starting March 1, 2027, new Site-to-Site VPN connections default to AWS’s modernized cryptographic baseline; existing tunnels require explicit reconfiguration.
+  - AWS Direct Connect supports `MACsec` (`AES-256-GCM-XPN`, Grover-safe) and can layer Site-to-Site VPN (`ML-KEM`) or PQ-TLS over VIFs.
+- **AWS Transfer Family (SFTP)** (Managed File Transfer · SSH Key Exchange) — **ML-KEM SFTP GA**
+  - Assign `TransferSecurityPolicy-2025-03` or `TransferSecurityPolicy-FIPS-2025-03` for standardized FIPS 203 SSH hybrid KEX (`mlkem768x25519-sha256`, `mlkem768nistp256-sha256`, `mlkem1024nistp384-sha384`).
+  - Replaces deprecated pre-standard Kyber SFTP policies; compatible with OpenSSH `10+` and modern PuTTY/JSch clients.
+- **Amazon Route 53 (DNSSEC) & VPC Lattice** (DNS & Service Mesh · DNSSEC Signing · Service TLS) — **DNSSEC Classical**
+  - VPC Lattice leverages modernized TLS policies across managed service-to-service HTTPS traffic.
+  - Route 53 DNSSEC zone signing remains classical ECDSA/RSA pending IETF post-quantum DNSSEC standards that address UDP fragmentation.
+- **AWS-LC, s2n-tls, Amazon Linux 2023 & Corretto** (Core Crypto, OS & Runtimes · FIPS 140-3 · System Crypto) — **FIPS 140-3 PQC**
+  - `AWS-LC` achieved FIPS 140-3 validation with formally verified `mlkem-native` and `mldsa-native` assembly, powering `s2n-tls`, `s2n-quic`, and `aws-lc-rs`.
+  - Amazon Linux 2023 enables system-wide PQC via `sudo update-crypto-policies --set DEFAULT:PQ` (propagating to OpenSSL `3.5+`, GnuTLS, and NSS).
+  - Amazon Corretto integrates high-performance PQC primitives via the Amazon Corretto Crypto Provider (`ACCP`).
+- **AWS CLI, AWS SDKs & EC2 Nitro** (Developer Tooling & Compute · Client PQ-TLS · VPC Backbone) — **Default in Latest SDKs**
+  - Default-on `X25519MLKEM768` in AWS CLI `2.34.54+`, AWS SDK for Java v2 CRT `2.35.11+`, AWS SDK for Rust (Aug 2025+), Go `1.24+`, Node `22.20+`/`24.9+`, and `boto3` on OpenSSL `3.5+`.
+  - AWS Nitro hardware automatically enforces `AES-256-GCM` encryption across Nitro-to-Nitro VPC traffic and AWS backbone links.
+- **Amazon SES & AWS Wickr** (Email & Encrypted Messaging · SMTP STARTTLS · E2EE) — **API PQ / Classical E2EE**
+  - SES HTTPS API endpoints inherit AWS hybrid `ML-KEM` TLS; outbound/inbound SMTP STARTTLS PQ negotiation depends on peer MTA support.
+  - AWS Wickr enforces 256-bit zero-trust E2EE; monitor AWS PQC announcements for hybrid `ML-KEM` ratchet upgrades.
+- **AWS IoT Core & FreeRTOS** (IoT Fleet Management · Device X.509 · MQTT TLS) — **Long-Lived Fleet Risk**
+  - Fielded embedded devices typically run classical RSA/ECC X.509 certificates over MQTT/TLS with constrained RAM/flash.
+  - Plan OTA-capable MCU refreshes and AWS Private CA `ML-DSA` trust anchors for newly manufactured IoT fleets.
 - **Blink Cameras & Sync Module** (Consumer IoT / Video · Firmware · Cloud TLS) — **Impacted / Unknown**
   - Battery-constrained embedded cameras rely on classical TLS and firmware signing.
   - No public `ML-KEM` or `LMS/XMSS` hardware roadmap published.
 - **Ring Cameras & Doorbells** (Consumer IoT / Video · Firmware · Video E2EE) — **Impacted / Unknown**
   - Long-lived residential hardware uses classical E2EE and cloud upload channels.
   - Monitor firmware root-of-trust updates across older camera generations.
-- **Amazon Echo / Alexa & Fire TV** (Consumer IoT / Media · TLS · DRM · Firmware) — **Tracking**
-  - Cloud endpoints benefit from AWS PQ edge rollout.
-  - On-device OS stacks and bootloader signing vary widely by hardware generation.
+- **Amazon Echo / Alexa, Kindle & Fire TV** (Consumer IoT / Media · TLS · DRM · Firmware) — **Tracking**
+  - Cloud backend endpoints benefit from AWS PQ edge rollout.
+  - On-device OS stacks, DRM, and bootloader signing vary widely by hardware generation.
 - **Amazon Eero Routers** (Consumer Networking · Firmware · Management TLS) — **Impacted / Unknown**
   - Home mesh routers carry multi-year hardware lifecycles.
   - Management plane and WireGuard/VPN tunnels remain classical.
@@ -2137,6 +2691,55 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
   - `SPQR` (rolled out Oct 2025 with PQShield) adds bandwidth-efficient continuous post-quantum ratcheting throughout long-lived conversations.
 - **Signal Identity Keys & Sealed Sender** (Messaging Identity · Curve25519 / XEdDSA Identity Verification) — **Confidentiality PQ · Identity Classical**
   - Message confidentiality is fully protected against HNDL today; long-term identity authentication keys remain `Curve25519`/`XEdDSA`.
+
+### Kubernetes & CNCF Ecosystem
+- Crypto Stack: Go 1.24+ crypto/tls · BoringSSL · OpenSSL 3.5+
+- Posture: Control plane PQ-ready in v1.33+; community ingress-nginx archived Mar 2026 — migrate to Gateway API / EKS ALB
+- Summary: Kubernetes `v1.33+` ships default `X25519MLKEM768` across `kube-apiserver` and `kubelet` via Go `1.24+`, while ingress security has pivoted sharply following the March 2026 retirement of community `ingress-nginx` toward Gateway API (`Envoy Gateway`), Istio `1.27+`, and cloud-native controllers like the AWS Load Balancer Controller on EKS.
+- Vendor Docs: https://kubernetes.io/blog/
+
+- **Kubernetes Control Plane (v1.33+)** (Container Orchestration · kube-apiserver · kubelet · etcd) — **Default in v1.33+**
+  - Kubernetes `v1.33+` (compiled with Go `1.24+`) negotiates hybrid `X25519MLKEM768` by default on `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, and `kubelet`.
+  - Avoid K8s `1.32` (Go `1.23` draft `X25519Kyber768Draft00`) version skew, which causes silent fallback to classical `X25519`.
+  - Audit `etcd` Go build versions separately (`etcd --version`) to ensure peer and client TLS links also use Go `1.24+`.
+- **Amazon EKS & Bottlerocket OS** (Managed Kubernetes · Control Plane · Nodes · CSI) — **EKS 1.33+ Ready**
+  - EKS `1.33+` clusters inherit Go `1.24+` hybrid `X25519MLKEM768` on the Kubernetes API endpoint, while AWS Secrets Store CSI Driver traffic to KMS/Secrets Manager uses AWS hybrid PQ-TLS.
+  - Bottlerocket OS delivers locked-down containerized kits (`core-kit`, `kernel-kit`) simplifying fleet-wide crypto library upgrades across EKS and EKS Hybrid Nodes.
+- **AWS Load Balancer Controller (EKS ALB / NLB)** (EKS Ingress & Service LB · Edge TLS Key Exchange) — **Opt-In Policy / Helm**
+  - Set `alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` (or `FIPS-PQ` variant) on ALB Ingresses and `service.beta.kubernetes.io/aws-load-balancer-ssl-negotiation-policy` on NLB TLS Services.
+  - Set cluster-wide Helm flag `--set defaultSSLPolicy=ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` so new Ingresses never fall back to legacy `ELBSecurityPolicy-2016-08`.
+- **Kubernetes Gateway API & Envoy Gateway** (Modern Ingress / Gateway · Edge TLS (BoringSSL)) — **Recommended Successor**
+  - Primary CNCF-recommended replacement for retired `ingress-nginx`, built on BoringSSL with native `X25519MLKEM768` support.
+  - Pin `spec.tls.minVersion: "1.3"` and `spec.tls.ecdhCurves: [X25519MLKEM768, X25519, P-256]` via Envoy Gateway `ClientTrafficPolicy` CRDs.
+- **Istio Service Mesh (1.27+)** (Service Mesh · Ingress · East-West mTLS) — **Prod Ready**
+  - Istio `1.27+` supports `meshConfig.tlsDefaults.ecdhCurves: [X25519MLKEM768, X25519]` across ingress gateways and mesh mTLS.
+  - Pair with `COMPLIANCE_POLICY` and strict `TLSV1_3` defaults to eliminate classical east-west downgrade.
+- **Ingress-NGINX (Community Controller)** (Legacy Ingress Controller · Edge TLS · Unpatched EOL) — **EOL Mar 2026 — Migrate**
+  - Community `ingress-nginx` officially reached end-of-life and was archived read-only in March 2026 (`v1.15.1` final release) with no further security or OpenSSL `3.5+` patches.
+  - Migrate clusters to Gateway API (`Envoy Gateway`, NGINX Gateway Fabric), Traefik `v3.4+`, or AWS Load Balancer Controller on EKS.
+- **cert-manager** (Kubernetes PKI Automation · ACME · Private CA · ML-DSA) — **Short-Lived Ready / ML-DSA Tracked**
+  - Provides automated ACME and AWS Private CA (`aws-privateca-issuer`) renewal — essential for the CA/B Forum 47-day cert schedule and crypto-agility.
+  - Native `ML-DSA` X.509 certificate issuance is tracked alongside Go’s `crypto/mldsa` standard library evolution.
+
+### GitLab (Self-Hosted & Cloud)
+- Crypto Stack: Omnibus OpenSSL 3 · Go 1.24+ (gitlab-sshd / Runner) · Ruby OpenSSL
+- Posture: gitlab-sshd 18.2.4+ ships ML-KEM SSH KEX; web TLS depends on OpenSSL 3.5+ or external PQ proxy
+- Summary: Self-hosted GitLab combines a Ruby/Rails application core, bundled NGINX (OpenSSL 3), and Go-based `gitlab-sshd` / GitLab Runner. GitLab `18.2.4+` added hybrid `mlkem768x25519-sha256` SSH KEX in `gitlab-sshd`, while HTTPS PQ-TLS requires either an OpenSSL `3.5+` bundled NGINX build or an external PQ-capable reverse proxy.
+- Vendor Docs: https://docs.gitlab.com/omnibus/settings/ssl/
+
+- **Self-Hosted GitLab (Omnibus & Helm)** (DevSecOps Platform · HTTPS TLS · Container Registry · Pages) — **OpenSSL 3.5+ / External Proxy**
+  - Set `nginx['ssl_protocols'] = "TLSv1.3"` and `nginx['ssl_ecdh_curve'] = "X25519MLKEM768:..."` (plus `registry_nginx` and `pages_nginx`) in `/etc/gitlab/gitlab.rb` once bundled NGINX links OpenSSL `3.5+`.
+  - Verify bundled version with `/opt/gitlab/embedded/sbin/gitlab-nginx -V 2>&1 | grep -i openssl`; if `< 3.5`, terminate PQ-TLS on an external OpenSSL `3.5+` NGINX, HAProxy, or AWS ALB PQ proxy.
+- **GitLab Shell (gitlab-sshd & Host OpenSSH)** (Git-over-SSH Transport · SSH Key Exchange) — **ML-KEM in 18.2.4+**
+  - Go-based `gitlab-sshd` supports hybrid `mlkem768x25519-sha256` starting in GitLab `18.2.4+`, resolving OpenSSH `10.1+` `WarnWeakCrypto` client warnings.
+  - Configure `gitlab_sshd['kex_algorithms'] = %w(mlkem768x25519-sha256 curve25519-sha256)` inside `/etc/gitlab/gitlab.rb` (`gitlab-sshd` ignores `/etc/ssh/sshd_config`).
+  - Instances relying on host OpenSSH instead of `gitlab-sshd` require OS OpenSSH `9.9+` (`10.0+` recommended).
+- **GitLab Runner & FIPS Builds** (CI/CD Execution · Runner HTTPS · Host FIPS Crypto) — **Go 1.24+ / Host FIPS**
+  - Standard GitLab Runner binaries compiled with Go `1.24+` negotiate `X25519MLKEM768` automatically against PQ-enabled GitLab HTTPS endpoints.
+  - FIPS-compliant Omnibus and GitLab Runner builds dynamically link to the host OS FIPS module (e.g., RHEL), tracking RHEL’s FIPS 140-3 PQC rollout.
+- **Commit & Artifact Signing (GPG / SSH / X.509)** (Supply Chain Integrity · Digital Signatures) — **Classical Signatures**
+  - Signed commits, tags, and releases currently rely on classical RSA, Ed25519, or ECDSA keys.
+  - Monitor OpenPGP PQC, OpenSSH PQ host/user keys, and Sigstore/Cosign `ML-DSA` support for long-lived release signing.
 
 ---
 

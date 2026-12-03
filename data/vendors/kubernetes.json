@@ -1,0 +1,90 @@
+{
+  "id": "kubernetes",
+  "name": "Kubernetes & CNCF Ecosystem",
+  "group": "os-linux",
+  "cryptoStack": "Go 1.24+ crypto/tls · BoringSSL · OpenSSL 3.5+",
+  "posture": "Control plane PQ-ready in v1.33+; community ingress-nginx archived Mar 2026 — migrate to Gateway API / EKS ALB",
+  "roadmapUrl": "https://kubernetes.io/blog/",
+  "updated": "2026-12-03",
+  "summary": "Kubernetes `v1.33+` ships default `X25519MLKEM768` across `kube-apiserver` and `kubelet` via Go `1.24+`, while ingress security has pivoted sharply following the March 2026 retirement of community `ingress-nginx` toward Gateway API (`Envoy Gateway`), Istio `1.27+`, and cloud-native controllers like the AWS Load Balancer Controller on EKS.",
+  "products": [
+    {
+      "name": "Kubernetes Control Plane (v1.33+)",
+      "type": "Container Orchestration",
+      "surface": "kube-apiserver · kubelet · etcd",
+      "status": "ready",
+      "statusLabel": "Default in v1.33+",
+      "details": [
+        "Kubernetes `v1.33+` (compiled with Go `1.24+`) negotiates hybrid `X25519MLKEM768` by default on `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, and `kubelet`.",
+        "Avoid K8s `1.32` (Go `1.23` draft `X25519Kyber768Draft00`) version skew, which causes silent fallback to classical `X25519`.",
+        "Audit `etcd` Go build versions separately (`etcd --version`) to ensure peer and client TLS links also use Go `1.24+`."
+      ]
+    },
+    {
+      "name": "Amazon EKS & Bottlerocket OS",
+      "type": "Managed Kubernetes",
+      "surface": "Control Plane · Nodes · CSI",
+      "status": "ready",
+      "statusLabel": "EKS 1.33+ Ready",
+      "details": [
+        "EKS `1.33+` clusters inherit Go `1.24+` hybrid `X25519MLKEM768` on the Kubernetes API endpoint, while AWS Secrets Store CSI Driver traffic to KMS/Secrets Manager uses AWS hybrid PQ-TLS.",
+        "Bottlerocket OS delivers locked-down containerized kits (`core-kit`, `kernel-kit`) simplifying fleet-wide crypto library upgrades across EKS and EKS Hybrid Nodes."
+      ]
+    },
+    {
+      "name": "AWS Load Balancer Controller (EKS ALB / NLB)",
+      "type": "EKS Ingress & Service LB",
+      "surface": "Edge TLS Key Exchange",
+      "status": "ready",
+      "statusLabel": "Opt-In Policy / Helm",
+      "details": [
+        "Set `alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` (or `FIPS-PQ` variant) on ALB Ingresses and `service.beta.kubernetes.io/aws-load-balancer-ssl-negotiation-policy` on NLB TLS Services.",
+        "Set cluster-wide Helm flag `--set defaultSSLPolicy=ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` so new Ingresses never fall back to legacy `ELBSecurityPolicy-2016-08`."
+      ]
+    },
+    {
+      "name": "Kubernetes Gateway API & Envoy Gateway",
+      "type": "Modern Ingress / Gateway",
+      "surface": "Edge TLS (BoringSSL)",
+      "status": "ready",
+      "statusLabel": "Recommended Successor",
+      "details": [
+        "Primary CNCF-recommended replacement for retired `ingress-nginx`, built on BoringSSL with native `X25519MLKEM768` support.",
+        "Pin `spec.tls.minVersion: \"1.3\"` and `spec.tls.ecdhCurves: [X25519MLKEM768, X25519, P-256]` via Envoy Gateway `ClientTrafficPolicy` CRDs."
+      ]
+    },
+    {
+      "name": "Istio Service Mesh (1.27+)",
+      "type": "Service Mesh",
+      "surface": "Ingress · East-West mTLS",
+      "status": "ready",
+      "statusLabel": "Prod Ready",
+      "details": [
+        "Istio `1.27+` supports `meshConfig.tlsDefaults.ecdhCurves: [X25519MLKEM768, X25519]` across ingress gateways and mesh mTLS.",
+        "Pair with `COMPLIANCE_POLICY` and strict `TLSV1_3` defaults to eliminate classical east-west downgrade."
+      ]
+    },
+    {
+      "name": "Ingress-NGINX (Community Controller)",
+      "type": "Legacy Ingress Controller",
+      "surface": "Edge TLS · Unpatched EOL",
+      "status": "impacted",
+      "statusLabel": "EOL Mar 2026 — Migrate",
+      "details": [
+        "Community `ingress-nginx` officially reached end-of-life and was archived read-only in March 2026 (`v1.15.1` final release) with no further security or OpenSSL `3.5+` patches.",
+        "Migrate clusters to Gateway API (`Envoy Gateway`, NGINX Gateway Fabric), Traefik `v3.4+`, or AWS Load Balancer Controller on EKS."
+      ]
+    },
+    {
+      "name": "cert-manager",
+      "type": "Kubernetes PKI Automation",
+      "surface": "ACME · Private CA · ML-DSA",
+      "status": "in-progress",
+      "statusLabel": "Short-Lived Ready / ML-DSA Tracked",
+      "details": [
+        "Provides automated ACME and AWS Private CA (`aws-privateca-issuer`) renewal — essential for the CA/B Forum 47-day cert schedule and crypto-agility.",
+        "Native `ML-DSA` X.509 certificate issuance is tracked alongside Go’s `crypto/mldsa` standard library evolution."
+      ]
+    }
+  ]
+}

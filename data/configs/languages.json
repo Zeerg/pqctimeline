@@ -464,5 +464,73 @@
         "Groups = *X25519MLKEM768:*X25519:prime256v1:secp384r1"
       ]
     }
+  },
+  {
+    "id": "ruby",
+    "name": "Ruby / Rails & Puma",
+    "category": "lang",
+    "lang": "ruby",
+    "filename": "pqc_tls.rb",
+    "minVersion": "Ruby 3.3 / 3.4+ · OpenSSL 3.5+",
+    "support": "System OpenSSL 3.5+",
+    "supportTone": "emerald",
+    "tags": ["ruby", "rails", "puma", "openssl", "net/http", "X25519MLKEM768"],
+    "summary": "Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) in Ruby `OpenSSL::SSL::SSLContext`, `Net::HTTP` clients, and standalone Puma servers linked against OpenSSL 3.5+.",
+    "note": "Verify Ruby's linked OpenSSL via `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'`. For Rails apps behind NGINX/HAProxy/ALB, enable PQC on the reverse proxy AND rebuild Ruby against OpenSSL 3.5+ for outbound API calls.",
+    "verify": {
+      "hybrid": "ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION' && openssl list -tls-groups | grep -i mlkem",
+      "cnsa2": "ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION' && openssl list -tls-groups | grep -i mlkem1024",
+      "compat": "ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'"
+    },
+    "templates": {
+      "hybrid": [
+        "# pqc_tls.rb — Ruby 3.3/3.4+ with OpenSSL 3.5+ (Hybrid Modern)",
+        "require 'net/http'",
+        "require 'openssl'",
+        "require 'uri'",
+        "",
+        "# 1. Outbound Net::HTTP / SSLContext enforcing TLS 1.3 + X25519MLKEM768",
+        "uri = URI('https://{{domain}}/')",
+        "http = Net::HTTP.new(uri.host, uri.port)",
+        "http.use_ssl = true",
+        "http.min_version = OpenSSL::SSL::TLS1_3_VERSION",
+        "http.verify_mode = OpenSSL::SSL::VERIFY_PEER",
+        "",
+        "# Programmatic SSLContext (works for TCPSocket / custom servers / Faraday)",
+        "ctx = OpenSSL::SSL::SSLContext.new",
+        "ctx.min_version = OpenSSL::SSL::TLS1_3_VERSION",
+        "ctx.ecdh_curves = 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1'",
+        "",
+        "# 2. Standalone config/puma.rb (inherits OpenSSL 3.5+ default X25519MLKEM768):",
+        "# ssl_bind '0.0.0.0', '443', {",
+        "#   key: '/etc/ssl/private/{{domain}}-privkey.pem',",
+        "#   cert: '/etc/ssl/certs/{{domain}}-fullchain.pem',",
+        "#   verify_mode: 'none',",
+        "#   no_tlsv1: true, no_tlsv1_1: true, no_tlsv1_2: true",
+        "# }"
+      ],
+      "cnsa2": [
+        "# pqc_tls.rb — Ruby with OpenSSL 3.5+ (CNSA 2.0 Level 5)",
+        "require 'openssl'",
+        "",
+        "ctx = OpenSSL::SSL::SSLContext.new",
+        "ctx.min_version = OpenSSL::SSL::TLS1_3_VERSION",
+        "ctx.ciphersuites = 'TLS_AES_256_GCM_SHA384'",
+        "ctx.ecdh_curves = 'SecP384r1MLKEM1024:MLKEM1024'",
+        "ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER",
+        "",
+        "# Ensure container base image sets /etc/ssl/openssl.cnf Groups = SecP384r1MLKEM1024:MLKEM1024",
+        "# so Net::HTTP, Sidekiq/Redis TLS, and pg (libpq) inherit CNSA 2.0 curves globally."
+      ],
+      "compat": [
+        "# pqc_tls.rb — Ruby Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)",
+        "require 'openssl'",
+        "",
+        "ctx = OpenSSL::SSL::SSLContext.new",
+        "ctx.min_version = OpenSSL::SSL::TLS1_2_VERSION",
+        "ctx.ecdh_curves = 'X25519MLKEM768:X25519:prime256v1:secp384r1'",
+        "ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER"
+      ]
+    }
   }
 ]
