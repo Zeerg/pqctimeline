@@ -77,6 +77,15 @@
       .replace(/'/g, '&#39;');
   }
 
+  function formatInlineCode(str) {
+    return escapeHtml(str).replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+
+  function toBulletList(details) {
+    if (Array.isArray(details)) return details.filter(Boolean);
+    return details ? [String(details)] : [];
+  }
+
   function slugify(str) {
     return String(str || '')
       .toLowerCase()
@@ -380,7 +389,7 @@
         </div>
 
         <div class="note-box">
-          <strong>Note:</strong> ${escapeHtml(cfg.note)}
+          <strong>Note:</strong> ${formatInlineCode(cfg.note)}
         </div>
 
         <div class="profile-footnote">
@@ -427,7 +436,9 @@
     return data.vendors.items.filter((v) => {
       if (!q) return true;
       const productHay = (v.products || [])
-        .map((p) => [p.name, p.type, p.surface, p.statusLabel, p.details].join(' '))
+        .map((p) =>
+          [p.name, p.type, p.surface, p.statusLabel, ...toBulletList(p.details)].join(' ')
+        )
         .join(' ');
       const hay = [v.name, v.cryptoStack, v.posture, v.summary, productHay].join(' ').toLowerCase();
       return hay.includes(q);
@@ -506,7 +517,10 @@
       if (!q) return true;
       // If search matches the vendor name itself, show all products; otherwise filter to matching products
       if (active.name.toLowerCase().includes(q)) return true;
-      return [p.name, p.type, p.surface, p.statusLabel, p.details].join(' ').toLowerCase().includes(q);
+      return [p.name, p.type, p.surface, p.statusLabel, ...toBulletList(p.details)]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
     });
 
     const groupObj = data.vendors.groups.find((g) => g.id === active.group);
@@ -567,7 +581,11 @@
                         <span class="tag ${vendorProductTagClass(p.status)}">${escapeHtml(p.statusLabel)}</span>
                       </div>
                       <div class="product-meta">${escapeHtml(p.type)} · ${escapeHtml(p.surface)}</div>
-                      <p class="product-details">${escapeHtml(p.details)}</p>
+                      <ul class="product-bullets">
+                        ${toBulletList(p.details)
+                          .map((line) => `<li>${formatInlineCode(line)}</li>`)
+                          .join('')}
+                      </ul>
                     </div>
                   `
                   )

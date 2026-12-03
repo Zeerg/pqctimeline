@@ -127,6 +127,12 @@ def validate_all():
             for pidx, prod in enumerate(products):
                 pctx = f"{ctx}.products[{pidx}]"
                 require_keys(prod, ["name", "type", "surface", "status", "statusLabel", "details"], pctx)
+                det = prod.get("details")
+                if isinstance(det, list):
+                    if not det or not all(isinstance(x, str) and x.strip() for x in det):
+                        err(f"{pctx}: details array must contain non-empty strings")
+                elif not isinstance(det, str) or not det.strip():
+                    err(f"{pctx}: details must be a non-empty string or array of bullet strings")
                 if prod.get("status") not in ("ready", "in-progress", "impacted"):
                     err(f"{pctx}: invalid status '{prod.get('status')}' (expected ready|in-progress|impacted)")
 
