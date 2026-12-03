@@ -1,5 +1,10 @@
 # pqctimeline.com — Post-Quantum Cryptography Configs & OS Trackers
 
+[![CI](https://github.com/Zeerg/pqctimeline/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Zeerg/pqctimeline/actions/workflows/ci.yml)
+[![Deploy GitHub Pages](https://github.com/Zeerg/pqctimeline/actions/workflows/deploy.yml/badge.svg?branch=deploy)](https://github.com/Zeerg/pqctimeline/actions/workflows/deploy.yml)
+[![Live Site](https://img.shields.io/badge/live-pqctimeline.com-0969da)](https://pqctimeline.com/)
+[![llms.txt](https://img.shields.io/badge/LLM-llms.txt-1a7f37)](https://pqctimeline.com/llms.txt)
+
 Clean, JSON-driven Post-Quantum Cryptography configuration workbench and OS/platform readiness tracker built around **NIST FIPS 203 (ML-KEM)**, **FIPS 204 (ML-DSA)**, **FIPS 205 (SLH-DSA)**, **SP 800-208 (LMS/XMSS)**, and the **NSA December 2, 2026 Immediate Transition Advisory (CNSA 2.0 / Press Release 4662430)**.
 
 ## Easy JSON Editing
@@ -9,30 +14,25 @@ All site data lives in plain JSON under `data/`—no build step, no bundler, no 
 ```text
 data/
 ├── meta.json             # Advisory link, security profiles, category manifest
-├── advisories.json       # Overview summary + ongoing public advisories & reference table
-├── algorithms.json       # NIST FIPS 203/204/205 & CNSA 2.0 algorithm matrix
-├── vendors/              # Per-vendor, OS, Linux & browser impacted product trackers
+├── advisories.json       # Overview summary + government, standards & industry advisories
+├── algorithms.json       # NIST FIPS 203/204/205, CNSA 2.0 & "Standards That Need to Ship"
+├── vendors/              # 62 vendor, cloud, OS, database, networking & hardware trackers
 │   ├── index.json        # Vendor group manifest & file list
-│   ├── amazon.json       # AWS, Blink, Ring, Echo, Eero
+│   ├── amazon.json       # AWS (27 services), Blink, Ring, Echo, Eero
 │   ├── google.json       # Chrome, GCP, KMS, Android, Chromecast, Nest, Workspace
 │   ├── microsoft.json    # Azure, Windows 11, Server 2025/AD CS, Edge, Entra ID, UEFI
 │   ├── apple.json        # macOS 26/15, iOS 26, Safari, iMessage PQ3, iCloud, AirTag
 │   ├── cloudflare.json   # CDN/WAF, Tunnel, WARP, PKI
-│   ├── canonical.json    # Ubuntu 26.04 LTS, Ubuntu 24.04/22.04 LTS
-│   ├── redhat.json       # RHEL 10.1+ / Fedora 42+, RHEL 9 / Rocky 9
-│   ├── debian.json       # Debian 13 (Trixie), Debian 12 (Bookworm)
-│   ├── alpine.json       # Alpine 3.22+, Alpine 3.21 & older
-│   ├── mozilla.json      # Firefox 132+, NSS & Thunderbird
-│   ├── cisco.json        # IOS XE, Secure Firewall, Meraki, Duo
-│   ├── paloalto.json     # PAN-OS, Prisma Access, GlobalProtect
-│   ├── fortinet.json     # FortiGate, FortiClient, FortiSwitch/AP
-│   ├── tailscale.json    # Tailscale v1.106.3+ (ML-KEM-768 / Noise IKhfs), Appliances
-│   └── ubiquiti.json     # UniFi Gateways, Protect Cameras, APs
+│   ├── kubernetes.json   # Kubernetes, EKS, Ingress, cert-manager, Istio/Envoy
+│   ├── gitlab.json       # Self-hosted GitLab (gitlab.rb, gitlab-sshd, Ruby/Puma)
+│   └── ...               # Linux distros, hosted DBs, HSM/PKI, IdPs, firewalls & SaaS
 └── configs/
-    ├── web.json          # NGINX, Apache, HAProxy, Caddy, Envoy/Istio, Traefik
-    ├── cloud.json        # AWS, Google Cloud, Microsoft Azure, Cloudflare
+    ├── web.json          # NGINX, Apache, HAProxy, Caddy, Envoy/Istio, Traefik, GitLab
+    ├── cloud.json        # AWS, Google Cloud, Microsoft Azure, Cloudflare, Hosted DB APIs
+    ├── k8s.json          # Kubernetes Ingress, EKS, cert-manager, Istio/Envoy PQC
     ├── infra.json        # OpenSSH, Tailscale, WireGuard + Rosenpass, strongSwan, Postfix & Dovecot
-    └── languages.json    # Go, Node.js, Rust, Python, Java, OpenSSL 3.5+
+    ├── pki-disk.json     # OpenSSL PKI, HashiCorp Vault, LUKS2, BitLocker, FileVault
+    └── languages.json    # Go, Node.js, Rust, Python, Java, .NET 10, Ruby/Puma, OpenSSL 3.5+
 ```
 
 ### Adding or Editing a Config Target
@@ -44,13 +44,20 @@ Open any file in `data/configs/` and add an object with `templates.hybrid`, `tem
 ### Adding or Updating a Vendor / OS / Product Tracker
 Add or edit a JSON file under `data/vendors/` (e.g., `data/vendors/canonical.json`) and list it in `data/vendors/index.json`—each product tracks `name`, `type`, `surface`, `status` (`ready` | `in-progress` | `impacted`), `statusLabel`, and `details`.
 
-## Regenerate `llms.txt`, `llms-full.txt` & `sitemap.xml`
+## Validate & Regenerate `llms.txt`, `llms-full.txt` & `sitemap.xml`
 
-After editing any JSON file under `data/`, regenerate the LLM index and SEO sitemap in one command:
+After editing any JSON file under `data/`, regenerate the LLM index and SEO sitemap and run the schema + security validator:
 
 ```bash
 python3 scripts/generate-llms.py
+python3 scripts/validate.py
+node --check app.js
 ```
+
+## Release Flow
+
+- Changes merge via pull request into `main` (validated by `CI / lint-and-validate`).
+- Production publishes automatically to [pqctimeline.com](https://pqctimeline.com/) via `Deploy GitHub Pages` when `main` is promoted into the protected `deploy` branch.
 
 ## Local Preview
 

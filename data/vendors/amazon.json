@@ -86,7 +86,8 @@
       "status": "in-progress",
       "statusLabel": "PQ TLS / Classical Certs",
       "details": [
-        "ACM and Secrets Manager API endpoints negotiate hybrid `X25519MLKEM768` PQ-TLS by default; Secrets Manager encrypts secrets at rest via KMS `AES-256-GCM`.",
+        "ACM and Secrets Manager API endpoints negotiate hybrid `ML-KEM` (`FIPS 203`, phasing out Kyber) PQ-TLS by default since April 2026; Secrets Manager encrypts secrets at rest via KMS `AES-256-GCM`.",
+        "Upgrade runtime secret fetchers to AWS Secrets Manager Agent `v2.0.0+`, AWS Parameters and Secrets Lambda Extensions `v19+`, and AWS Secrets Store CSI Driver `v2.0.0+` to negotiate hybrid `ML-KEM`.",
         "Public ACM TLS certificates remain classical RSA/ECDSA (`P-256`/`P-384`) pending browser/CA/B Forum WebPKI PQC root adoption."
       ]
     },
@@ -242,7 +243,8 @@
       "status": "ready",
       "statusLabel": "Default in Latest SDKs",
       "details": [
-        "Default-on `X25519MLKEM768` in AWS CLI `2.34.54+`, AWS SDK for Java v2 CRT `2.35.11+`, AWS SDK for Rust (Aug 2025+), Go `1.24+`, Node `22.20+`/`24.9+`, and `boto3` on OpenSSL `3.5+`.",
+        "Default-on `X25519MLKEM768` (`FIPS 203`, replacing pre-standard Kyber) in AWS CLI `2.34.54+`, AWS SDK for Java v2 CRT `2.35.11+`, AWS SDK for Rust (Aug 2025+), Go `1.24+`, Node `22.20+`/`24.9+`, and `boto3` on OpenSSL `3.5+`.",
+        "Real-world AWS `ML-KEM` benchmarks show ~1,600 bytes and 80-150 microseconds per new TLS handshake (~0.05% amortized overhead on persistent TLS connections); audit legacy Deep Packet Inspection (DPI) firewalls and corporate proxies that drop larger ~1.6 KB `ClientHello` packets.",
         "AWS Nitro hardware automatically enforces `AES-256-GCM` encryption across Nitro-to-Nitro VPC traffic and AWS backbone links."
       ]
     },
