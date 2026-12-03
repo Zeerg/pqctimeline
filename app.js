@@ -85,6 +85,11 @@
       .replace(/'/g, '&#39;');
   }
 
+  function safeHttpsUrl(url) {
+    const raw = String(url ?? '').trim();
+    return /^https:\/\/[^\s"'<>()[\]]+$/.test(raw) ? raw : '';
+  }
+
   function formatInlineCode(str) {
     return escapeHtml(str)
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
@@ -348,9 +353,9 @@
             ? advisories.length
             : advisories.filter((a) => a.category === cat.id).length;
         const active = state.advisoryCategory === cat.id;
-        return `<button type="button" class="seg-btn ${active ? 'active' : ''}" data-advisory-cat="${
+        return `<button type="button" class="seg-btn ${active ? 'active' : ''}" data-advisory-cat="${escapeHtml(
           cat.id
-        }" role="radio" aria-checked="${active}">${escapeHtml(cat.label)} (${count})</button>`;
+        )}" role="radio" aria-checked="${active}">${escapeHtml(cat.label)} (${count})</button>`;
       })
       .join('');
 
@@ -367,20 +372,26 @@
     el.advisoryTableBody.innerHTML = filtered.length
       ? filtered
           .map(
-            (a) => `
+            (a) => {
+              const safeUrl = safeHttpsUrl(a.url);
+              const titleHtml = safeUrl
+                ? `<a class="ref-title" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+                    a.title
+                  )} ↗</a>`
+                : `<span class="ref-title">${escapeHtml(a.title)}</span>`;
+              return `
             <tr>
               <td class="ref-date">${escapeHtml(a.date)}</td>
               <td class="ref-issuer">${escapeHtml(a.issuer)}</td>
               <td>
-                <a class="ref-title" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-                  a.title
-                )} ↗</a>
+                ${titleHtml}
                 <p class="ref-summary">${formatInlineCode(a.summary)}</p>
               </td>
               <td class="ref-milestone">${escapeHtml(a.milestone)}</td>
               <td><span class="tag ${advisoryTagClass(a.status)}">${escapeHtml(a.statusLabel)}</span></td>
             </tr>
-          `
+          `;
+            }
           )
           .join('')
       : `<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:24px;">No advisories match "${escapeHtml(
@@ -395,7 +406,7 @@
     el.profileSelector.innerHTML = data.meta.profiles
       .map((p) => {
         const active = state.profile === p.id;
-        return `<button type="button" class="seg-btn ${active ? 'active' : ''}" data-profile="${p.id}" role="radio" aria-checked="${active}">${escapeHtml(
+        return `<button type="button" class="seg-btn ${active ? 'active' : ''}" data-profile="${escapeHtml(p.id)}" role="radio" aria-checked="${active}">${escapeHtml(
           p.name
         )}</button>`;
       })
@@ -424,7 +435,7 @@
               .map((item) => {
                 const isActive = item.id === state.activeTargetId;
                 return `
-                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-target-id="${item.id}">
+                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-target-id="${escapeHtml(item.id)}">
                     <span>${escapeHtml(item.name)}</span>
                   </button>
                 `;
@@ -447,7 +458,7 @@
         return `<optgroup label="${escapeHtml(cat.label)}">${items
           .map(
             (item) =>
-              `<option value="${item.id}" ${
+              `<option value="${escapeHtml(item.id)}" ${
                 item.id === state.activeTargetId ? 'selected' : ''
               }>${escapeHtml(item.name)}</option>`
           )
@@ -575,7 +586,7 @@
                 const isActive = v.id === state.activeVendorId;
                 const impactedCount = (v.products || []).filter((p) => p.status === 'impacted').length;
                 return `
-                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-vendor-id="${v.id}">
+                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-vendor-id="${escapeHtml(v.id)}">
                     <span>${escapeHtml(v.name)}</span>
                     <span class="rail-status ${impactedCount ? 'bad' : 'ok'}">${(v.products || []).length}</span>
                   </button>
@@ -600,7 +611,7 @@
         return `<optgroup label="${escapeHtml(g.label)}">${items
           .map(
             (v) =>
-              `<option value="${v.id}" ${v.id === state.activeVendorId ? 'selected' : ''}>${escapeHtml(
+              `<option value="${escapeHtml(v.id)}" ${v.id === state.activeVendorId ? 'selected' : ''}>${escapeHtml(
                 v.name
               )}</option>`
           )
@@ -645,8 +656,8 @@
           <p class="target-desc">${escapeHtml(active.summary)}</p>
         </div>
         ${
-          active.roadmapUrl
-            ? `<a href="${escapeHtml(active.roadmapUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Vendor PQC Docs ↗</a>`
+          safeHttpsUrl(active.roadmapUrl)
+            ? `<a href="${escapeHtml(safeHttpsUrl(active.roadmapUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Vendor PQC Docs ↗</a>`
             : ''
         }
       </div>
@@ -762,7 +773,7 @@
             .map((a) => {
               const isActive = a.slug === state.activeAlgoSlug;
               return `
-                <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-algo-slug="${a.slug}">
+                <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-algo-slug="${escapeHtml(a.slug)}">
                   <span>${escapeHtml(a.name)}</span>
                   <span class="rail-status">${escapeHtml(a.standard.replace('NIST ', ''))}</span>
                 </button>
@@ -783,7 +794,7 @@
       return `<optgroup label="${escapeHtml(g.label)}">${items
         .map(
           (a) =>
-            `<option value="${a.slug}" ${a.slug === state.activeAlgoSlug ? 'selected' : ''}>${escapeHtml(
+            `<option value="${escapeHtml(a.slug)}" ${a.slug === state.activeAlgoSlug ? 'selected' : ''}>${escapeHtml(
               a.name
             )}</option>`
         )

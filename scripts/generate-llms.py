@@ -6,13 +6,20 @@ so LLM documentation and SEO sitemaps stay 100% in sync with the JSON database.
 
 import json
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = (ROOT / "data").resolve()
 SITE_URL = "https://pqctimeline.com"
 
 
 def load_json(rel_path: str):
-    return json.loads((ROOT / rel_path).read_text(encoding="utf-8"))
+    if not isinstance(rel_path, str) or rel_path.startswith("/") or ".." in Path(rel_path).parts:
+        raise ValueError(f"Unsafe data path: {rel_path}")
+    target = (ROOT / rel_path).resolve()
+    if not target.is_relative_to(DATA_DIR) or target.suffix != ".json":
+        raise ValueError(f"Refusing to load JSON outside data/: {rel_path}")
+    return json.loads(target.read_text(encoding="utf-8"))
 
 
 def render_template(cfg: dict, profile: str) -> str:
@@ -219,10 +226,10 @@ def build_all():
         sm.extend(
             [
                 "  <url>",
-                f"    <loc>{loc}</loc>",
-                f"    <lastmod>{updated}</lastmod>",
-                f"    <changefreq>{freq}</changefreq>",
-                f"    <priority>{prio}</priority>",
+                f"    <loc>{xml_escape(loc)}</loc>",
+                f"    <lastmod>{xml_escape(str(updated))}</lastmod>",
+                f"    <changefreq>{xml_escape(freq)}</changefreq>",
+                f"    <priority>{xml_escape(prio)}</priority>",
                 "  </url>",
             ]
         )
