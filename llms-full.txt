@@ -581,6 +581,45 @@ PermitRootLogin prohibit-password
 
 **Verify:** `sudo sshd -T | grep -i kexalgorithms && ssh -vv example.com 2>&1 | grep 'kex: algorithm:'`
 
+#### Tailscale (v1.106.3+)
+- Minimum Version: Tailscale v1.106.3+ (Dec 2, 2026)
+- Support: Default On (Noise IKhfs)
+- Summary: Upgrades nodes to Tailscale v1.106.3+ for automatic ML-KEM-768 (Noise IKhfs) WireGuard handshakes and audits your tailnet for stale peers that force classical fallback.
+- Note: Both peers MUST run Tailscale v1.106.3+ to negotiate ML-KEM-768. A single outdated exit node, subnet router, or NAS appliance silently falls back to classical Noise IK.
+
+**Hybrid Modern (Recommended):**
+```bash
+# tailscale-pqc-audit.sh — Tailscale v1.106.3+ ML-KEM-768 (Noise IKhfs)
+# Released Dec 2, 2026: hybrid ML-KEM-768 is enabled automatically when both peers >= v1.106.3
+
+# 1. Upgrade local node (Linux / macOS / Windows CLI)
+sudo tailscale update --yes
+tailscale version
+
+# 2. Enable automatic updates on Linux servers & exit nodes
+sudo tailscale set --auto-update
+
+# 3. Audit tailnet via Tailscale API for any nodes below 1.106.3 (silent Noise IK fallback!)
+curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" | \
+  jq -r '.devices[] | select(.clientVersion | split("-")[0] | split(".") | map(tonumber) < [1,106,3]) | "STALE: \(.hostname) (\(.clientVersion)) - \(.os)"'
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# Note: Tailscale v1.106.3 uses ML-KEM-768 (NIST Level 3) inside Noise IKhfs.
+# For strict NSA CNSA 2.0 Level 5 (ML-KEM-1024), use strongSwan IKEv2 (RFC 9370).
+
+# Upgrade all Tailscale nodes & enforce auto-updates to avoid classical Noise IK fallback:
+sudo tailscale update --yes
+sudo tailscale set --auto-update
+
+# Audit stale nodes < 1.106.3 via API:
+curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" | \
+  jq -r '.devices[] | select(.clientVersion | split("-")[0] | split(".") | map(tonumber) < [1,106,3]) | "STALE: \(.hostname) (\(.clientVersion))"'
+```
+
+**Verify:** `tailscale version && tailscale status --json | jq -r '.Peer[] | [.HostName, .OS, .Online] | @tsv'`
+
 #### WireGuard + Rosenpass
 - Minimum Version: WireGuard + Rosenpass 0.2.2+
 - Support: Hybrid PQ-PSK Sidecar
@@ -1277,6 +1316,18 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 - **FortiGate / FortiOS (7.6+)** (NGFW / IPsec VPN · IKEv2 ML-KEM · SSL Inspection) — **IKEv2 PQ in 7.6+**: Supports hybrid ML-KEM key exchanges in IKEv2 (RFC 9370); test deep SSL inspection against Chrome/Firefox X25519MLKEM768 handshakes.
 - **FortiClient VPN** (Remote Access Client · IPsec / SSL VPN) — **Rolling Out**: Migrate off SSL-VPN toward IPsec IKEv2 with hybrid ML-KEM support on current FortiClient builds.
 - **FortiSwitch & FortiAP** (Campus Switching / Wi-Fi · CAPWAP · Firmware Signing) — **Impacted / Tracking**: Long-lived access-layer switches and APs rely on classical management tunnels and firmware validation.
+
+### Tailscale
+- Crypto Stack: Go crypto/mlkem · WireGuard Noise IKhfs (ML-KEM-768)
+- Posture: Hybrid ML-KEM-768 WireGuard handshakes default on since v1.106.3 (Dec 2, 2026); stale peers silently fall back
+- Summary: Tailscale v1.106.3 (released Dec 2, 2026) added automatic hybrid ML-KEM-768 post-quantum key exchange (Noise IKhfs) to peer-to-peer WireGuard handshakes across all platforms. Any un-upgraded peer or appliance silently downgrades that link to classical Noise IK.
+- Vendor Docs: https://tailscale.com/changelog#2026-12-02
+
+- **Tailscale Mesh VPN (v1.106.3+)** (Mesh VPN / WireGuard · Peer-to-Peer Handshake (Noise IKhfs)) — **Default On (v1.106.3+)**: Automatically negotiates hybrid ML-KEM-768 + X25519 (Noise IKhfs) between any two peers running v1.106.3 or later on Linux, macOS, Windows, iOS, and Android.
+- **Tailscale Subnet Routers & Exit Nodes** (Gateway / Routing · WireGuard Transit Handshake) — **Audit & Upgrade Fleet**: Mixed-version links silently fall back to classical Noise IK without warning. Upgrade all exit nodes and subnet routers to v1.106.3+ first so central traffic is protected against HNDL.
+- **Tailscale Control Plane & DERP Relays** (Control & Relay Infrastructure · TLS 1.3 · Noise Control Channel) — **Go TLS 1.3 Hybrid**: Modern Go runtime endpoints negotiate X25519MLKEM768 TLS 1.3, and DERP relays only forward end-to-end encrypted WireGuard packets.
+- **Tailscale SSH, Serve & Funnel** (Access & Ingress · Tunnel PQ · Node Identity Keys) — **Tunnel PQ · Identity Classical**: Tailscale SSH and Serve inherit ML-KEM-768 tunnel confidentiality between v1.106.3+ peers; static WireGuard/node identity keys remain classical Curve25519.
+- **Appliance & Embedded Builds (Synology, pfSense, GL.iNet, tvOS)** (Third-Party / Embedded Devices · Lagging Package Versions · MTU) — **Impacted / Version Lag**: NAS, router, and appliance packages frequently lag behind v1.106.3, silently forcing classical Noise IK fallback. Also monitor low-MTU WANs as ML-KEM-768 adds ~1.1 KB to handshake packets.
 
 ### Ubiquiti (UniFi)
 - Crypto Stack: OpenSSL / WireGuard / Linux

@@ -51,6 +51,60 @@
     }
   },
   {
+    "id": "tailscale",
+    "name": "Tailscale (v1.106.3+)",
+    "category": "infra",
+    "lang": "bash",
+    "filename": "tailscale-pqc-audit.sh",
+    "minVersion": "Tailscale v1.106.3+ (Dec 2, 2026)",
+    "support": "Default On (Noise IKhfs)",
+    "supportTone": "emerald",
+    "tags": ["tailscale", "wireguard", "vpn", "ml-kem-768", "noise ikhfs", "mesh"],
+    "summary": "Upgrades nodes to Tailscale v1.106.3+ for automatic ML-KEM-768 (Noise IKhfs) WireGuard handshakes and audits your tailnet for stale peers that force classical fallback.",
+    "note": "Both peers MUST run Tailscale v1.106.3+ to negotiate ML-KEM-768. A single outdated exit node, subnet router, or NAS appliance silently falls back to classical Noise IK.",
+    "verify": {
+      "hybrid": "tailscale version && tailscale status --json | jq -r '.Peer[] | [.HostName, .OS, .Online] | @tsv'",
+      "cnsa2": "tailscale version",
+      "compat": "tailscale version && tailscale status"
+    },
+    "templates": {
+      "hybrid": [
+        "# tailscale-pqc-audit.sh — Tailscale v1.106.3+ ML-KEM-768 (Noise IKhfs)",
+        "# Released Dec 2, 2026: hybrid ML-KEM-768 is enabled automatically when both peers >= v1.106.3",
+        "",
+        "# 1. Upgrade local node (Linux / macOS / Windows CLI)",
+        "sudo tailscale update --yes",
+        "tailscale version",
+        "",
+        "# 2. Enable automatic updates on Linux servers & exit nodes",
+        "sudo tailscale set --auto-update",
+        "",
+        "# 3. Audit tailnet via Tailscale API for any nodes below 1.106.3 (silent Noise IK fallback!)",
+        "curl -s -u \"$TS_API_KEY:\" \"https://api.tailscale.com/api/v2/tailnet/-/devices\" | \\",
+        "  jq -r '.devices[] | select(.clientVersion | split(\"-\")[0] | split(\".\") | map(tonumber) < [1,106,3]) | \"STALE: \\(.hostname) (\\(.clientVersion)) - \\(.os)\"'"
+      ],
+      "cnsa2": [
+        "# Note: Tailscale v1.106.3 uses ML-KEM-768 (NIST Level 3) inside Noise IKhfs.",
+        "# For strict NSA CNSA 2.0 Level 5 (ML-KEM-1024), use strongSwan IKEv2 (RFC 9370).",
+        "",
+        "# Upgrade all Tailscale nodes & enforce auto-updates to avoid classical Noise IK fallback:",
+        "sudo tailscale update --yes",
+        "sudo tailscale set --auto-update",
+        "",
+        "# Audit stale nodes < 1.106.3 via API:",
+        "curl -s -u \"$TS_API_KEY:\" \"https://api.tailscale.com/api/v2/tailnet/-/devices\" | \\",
+        "  jq -r '.devices[] | select(.clientVersion | split(\"-\")[0] | split(\".\") | map(tonumber) < [1,106,3]) | \"STALE: \\(.hostname) (\\(.clientVersion))\"'"
+      ],
+      "compat": [
+        "# tailscale-pqc-audit.sh — Transitional Rollout",
+        "# Tailscale v1.106.3+ interoperates transparently with older peers (falling back to Noise IK)",
+        "# Prioritize upgrading Exit Nodes and Subnet Routers first:",
+        "sudo tailscale update --yes",
+        "tailscale status"
+      ]
+    }
+  },
+  {
     "id": "wireguard",
     "name": "WireGuard + Rosenpass",
     "category": "infra",
