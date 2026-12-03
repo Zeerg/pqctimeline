@@ -33,6 +33,7 @@ def render_template(cfg: dict, profile: str) -> str:
 def build_all():
     meta = load_json("data/meta.json")
     updated = meta.get("site", {}).get("updated", "2026-12-03")
+    advisories_doc = load_json("data/advisories.json")
     algorithms = load_json("data/algorithms.json")
     vendor_index = load_json("data/vendors/index.json")
 
@@ -68,6 +69,7 @@ def build_all():
 
     llms_lines.extend(["", "## Machine-Readable JSON Datasets", ""])
     llms_lines.append(f"- [Site Metadata & Profiles]({SITE_URL}/data/meta.json): Advisory links, security profiles, and config manifest.")
+    llms_lines.append(f"- [Public Advisories & References]({SITE_URL}/data/advisories.json): NSA PR 4662430 (Dec 2, 2026), ONCD/NSA/CISA joint statement, UK NCSC, CISA, NIST IR 8547 & FIPS 203/204/205.")
     llms_lines.append(f"- [NIST FIPS & CNSA 2.0 Algorithms]({SITE_URL}/data/algorithms.json): ML-KEM, ML-DSA, SLH-DSA, LMS/XMSS, HQC, symmetric, and deprecated classical algorithms.")
     llms_lines.append(f"- [Vendor, OS & Product Index]({SITE_URL}/data/vendors/index.json): Manifest of per-vendor JSON files covering cloud, OSes (Windows, macOS, Ubuntu, RHEL, Debian, Alpine), browsers, and networking gear.")
 
@@ -100,9 +102,22 @@ def build_all():
         "",
         "---",
         "",
-        "## 1. Security Profiles",
+        "## 0. Overview & Ongoing Public Advisories",
+        "",
+        advisories_doc["summary"]["lead"],
         "",
     ]
+    for adv in advisories_doc["advisories"]:
+        full.append(
+            f"- **{adv['date']} · {adv['issuer']}** — [{adv['title']}]({adv['url']}) ({adv['statusLabel']}; {adv['milestone']}): {adv['summary']}"
+        )
+    full.extend([
+        "",
+        "---",
+        "",
+        "## 1. Security Profiles",
+        "",
+    ])
     for p in meta["profiles"]:
         full.append(f"### {p['name']} (`{p['id']}`)")
         full.append(f"- Minimum TLS: {p['tlsMin']}")
@@ -187,6 +202,7 @@ def build_all():
         (f"{SITE_URL}/llms.txt", "0.9", "daily"),
         (f"{SITE_URL}/llms-full.txt", "0.9", "daily"),
         (f"{SITE_URL}/data/meta.json", "0.7", "weekly"),
+        (f"{SITE_URL}/data/advisories.json", "0.9", "daily"),
         (f"{SITE_URL}/data/algorithms.json", "0.8", "weekly"),
         (f"{SITE_URL}/data/vendors/index.json", "0.8", "weekly"),
     ]

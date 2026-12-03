@@ -95,7 +95,32 @@ def validate_all():
                     if not t or (isinstance(t, list) and len(t) == 0):
                         err(f"{ctx}: missing or empty template for profile '{pid}'")
 
-    # 4. Validate vendors/index.json & per-vendor files
+    # 4. Validate advisories.json
+    advisories_doc = load_json("data/advisories.json")
+    if isinstance(advisories_doc, dict):
+        require_keys(advisories_doc, ["summary", "categories", "advisories"], "data/advisories.json")
+        acats = {c.get("id") for c in advisories_doc.get("categories", [])}
+        seen_aids: set[str] = set()
+        for idx, adv in enumerate(advisories_doc.get("advisories", [])):
+            ctx = f"data/advisories.json[{idx}] ({adv.get('id', '?')})"
+            require_keys(
+                adv,
+                ["id", "date", "issuer", "category", "status", "statusLabel", "title", "milestone", "summary", "url"],
+                ctx,
+            )
+            if adv.get("id") in seen_aids:
+                err(f"{ctx}: duplicate advisory id")
+            seen_aids.add(adv.get("id"))
+            if adv.get("category") not in acats:
+                err(f"{ctx}: unknown category '{adv.get('category')}'")
+            if adv.get("status") not in ("active", "ongoing", "standard"):
+                err(f"{ctx}: invalid status '{adv.get('status')}' (expected active|ongoing|standard)")
+            if not str(adv.get("url", "")).startswith("https://"):
+                err(f"{ctx}: url must start with https://")
+    else:
+        err("data/advisories.json: expected JSON object")
+
+    # 5. Validate vendors/index.json & per-vendor files
     vindex = load_json("data/vendors/index.json")
     if vindex:
         vgroups = {g.get("id") for g in vindex.get("groups", [])}
