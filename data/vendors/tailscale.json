@@ -1,0 +1,52 @@
+{
+  "id": "tailscale",
+  "name": "Tailscale",
+  "group": "net-sec",
+  "cryptoStack": "Go crypto/mlkem · WireGuard Noise IKhfs (ML-KEM-768)",
+  "posture": "Hybrid ML-KEM-768 WireGuard handshakes default on since v1.106.3 (Dec 2, 2026); stale peers silently fall back",
+  "roadmapUrl": "https://tailscale.com/changelog#2026-12-02",
+  "updated": "2026-12-03",
+  "summary": "Tailscale v1.106.3 (released Dec 2, 2026) added automatic hybrid ML-KEM-768 post-quantum key exchange (Noise IKhfs) to peer-to-peer WireGuard handshakes across all platforms. Any un-upgraded peer or appliance silently downgrades that link to classical Noise IK.",
+  "products": [
+    {
+      "name": "Tailscale Mesh VPN (v1.106.3+)",
+      "type": "Mesh VPN / WireGuard",
+      "surface": "Peer-to-Peer Handshake (Noise IKhfs)",
+      "status": "ready",
+      "statusLabel": "Default On (v1.106.3+)",
+      "details": "Automatically negotiates hybrid ML-KEM-768 + X25519 (Noise IKhfs) between any two peers running v1.106.3 or later on Linux, macOS, Windows, iOS, and Android."
+    },
+    {
+      "name": "Tailscale Subnet Routers & Exit Nodes",
+      "type": "Gateway / Routing",
+      "surface": "WireGuard Transit Handshake",
+      "status": "in-progress",
+      "statusLabel": "Audit & Upgrade Fleet",
+      "details": "Mixed-version links silently fall back to classical Noise IK without warning. Upgrade all exit nodes and subnet routers to v1.106.3+ first so central traffic is protected against HNDL."
+    },
+    {
+      "name": "Tailscale Control Plane & DERP Relays",
+      "type": "Control & Relay Infrastructure",
+      "surface": "TLS 1.3 · Noise Control Channel",
+      "status": "ready",
+      "statusLabel": "Go TLS 1.3 Hybrid",
+      "details": "Modern Go runtime endpoints negotiate X25519MLKEM768 TLS 1.3, and DERP relays only forward end-to-end encrypted WireGuard packets."
+    },
+    {
+      "name": "Tailscale SSH, Serve & Funnel",
+      "type": "Access & Ingress",
+      "surface": "Tunnel PQ · Node Identity Keys",
+      "status": "in-progress",
+      "statusLabel": "Tunnel PQ · Identity Classical",
+      "details": "Tailscale SSH and Serve inherit ML-KEM-768 tunnel confidentiality between v1.106.3+ peers; static WireGuard/node identity keys remain classical Curve25519."
+    },
+    {
+      "name": "Appliance & Embedded Builds (Synology, pfSense, GL.iNet, tvOS)",
+      "type": "Third-Party / Embedded Devices",
+      "surface": "Lagging Package Versions · MTU",
+      "status": "impacted",
+      "statusLabel": "Impacted / Version Lag",
+      "details": "NAS, router, and appliance packages frequently lag behind v1.106.3, silently forcing classical Noise IK fallback. Also monitor low-MTU WANs as ML-KEM-768 adds ~1.1 KB to handshake packets."
+    }
+  ]
+}

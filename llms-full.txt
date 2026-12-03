@@ -581,6 +581,45 @@ PermitRootLogin prohibit-password
 
 **Verify:** `sudo sshd -T | grep -i kexalgorithms && ssh -vv example.com 2>&1 | grep 'kex: algorithm:'`
 
+#### Tailscale (v1.106.3+)
+- Minimum Version: Tailscale v1.106.3+ (Dec 2, 2026)
+- Support: Default On (Noise IKhfs)
+- Summary: Upgrades nodes to Tailscale v1.106.3+ for automatic ML-KEM-768 (Noise IKhfs) WireGuard handshakes and audits your tailnet for stale peers that force classical fallback.
+- Note: Both peers MUST run Tailscale v1.106.3+ to negotiate ML-KEM-768. A single outdated exit node, subnet router, or NAS appliance silently falls back to classical Noise IK.
+
+**Hybrid Modern (Recommended):**
+```bash
+# tailscale-pqc-audit.sh — Tailscale v1.106.3+ ML-KEM-768 (Noise IKhfs)
+# Released Dec 2, 2026: hybrid ML-KEM-768 is enabled automatically when both peers >= v1.106.3
+
+# 1. Upgrade local node (Linux / macOS / Windows CLI)
+sudo tailscale update --yes
+tailscale version
+
+# 2. Enable automatic updates on Linux servers & exit nodes
+sudo tailscale set --auto-update
+
+# 3. Audit tailnet via Tailscale API for any nodes below 1.106.3 (silent Noise IK fallback!)
+curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" | \
+  jq -r '.devices[] | select(.clientVersion | split("-")[0] | split(".") | map(tonumber) < [1,106,3]) | "STALE: \(.hostname) (\(.clientVersion)) - \(.os)"'
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# Note: Tailscale v1.106.3 uses ML-KEM-768 (NIST Level 3) inside Noise IKhfs.
+# For strict NSA CNSA 2.0 Level 5 (ML-KEM-1024), use strongSwan IKEv2 (RFC 9370).
+
+# Upgrade all Tailscale nodes & enforce auto-updates to avoid classical Noise IK fallback:
+sudo tailscale update --yes
+sudo tailscale set --auto-update
+
+# Audit stale nodes < 1.106.3 via API:
+curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" | \
+  jq -r '.devices[] | select(.clientVersion | split("-")[0] | split(".") | map(tonumber) < [1,106,3]) | "STALE: \(.hostname) (\(.clientVersion))"'
+```
+
+**Verify:** `tailscale version && tailscale status --json | jq -r '.Peer[] | [.HostName, .OS, .Online] | @tsv'`
+
 #### WireGuard + Rosenpass
 - Minimum Version: WireGuard + Rosenpass 0.2.2+
 - Support: Hybrid PQ-PSK Sidecar
@@ -1085,102 +1124,7 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 
 ---
 
-## 3. OS, Linux & Browser PQC Readiness Trackers
-
-### Windows 11 (24H2 / 25H2+) — GA · Opt-In Policy
-- Crypto Stack: SymCrypt · CNG · Schannel
-- TLS Key Exchange: X25519MLKEM768 (Jul 2026 GA)
-- Signatures / PKI: ML-DSA-44/65/87 (CNG)
-- Operator Action: Enable Schannel hybrid PQC curve group via Group Policy / PowerShell (`Enable-TlsEccCurve`).
-- Notes: SymCrypt powers native FIPS 203/204 in Windows 11 and .NET 10. Schannel hybrid ML-KEM reached GA in July 2026.
-
-### Windows Server 2025 — GA · Opt-In Policy
-- Crypto Stack: SymCrypt · Schannel · AD CS
-- TLS Key Exchange: X25519MLKEM768 (Schannel)
-- Signatures / PKI: AD CS ML-DSA Certs (KB5087539)
-- Operator Action: Deploy a parallel ML-DSA CA hierarchy for AD CS (in-place CA upgrades are not supported); enable Schannel PQ groups.
-- Notes: May 2026 update added AD CS ML-DSA issuance for TLS, code signing, and OCSP; July 2026 enabled Schannel hybrid TLS 1.3.
-
-### macOS 26 (Tahoe) & iOS 26 — Default On
-- Crypto Stack: Network.framework · CryptoKit
-- TLS Key Exchange: X25519MLKEM768 (Default On)
-- Signatures / PKI: ML-DSA-65/87 + Secure Enclave
-- Operator Action: No action needed for URLSession / Safari TLS; audit legacy third-party binaries statically linked to older OpenSSL.
-- Notes: System TLS negotiates X25519MLKEM768 automatically. Swift CryptoKit ships native ML-KEM-768/1024, ML-DSA, and X-Wing HPKE.
-
-### macOS 15 (Sequoia) & older — Upgrade OS
-- Crypto Stack: Security.framework · Legacy
-- TLS Key Exchange: App/Browser-dependent
-- Signatures / PKI: No native CryptoKit ML-DSA
-- Operator Action: Plan upgrade to macOS 26 (Tahoe); use Chrome/Firefox or Homebrew OpenSSL 3.5 / OpenSSH 10 in the interim.
-- Notes: Lacks native system-wide CryptoKit ML-KEM/ML-DSA and default URLSession hybrid TLS 1.3.
-
-### Android 15 / 16+ — TLS Default On
-- Crypto Stack: Conscrypt · BoringSSL
-- TLS Key Exchange: X25519MLKEM768 (BoringSSL)
-- Signatures / PKI: BoringSSL / Keystore rolling out
-- Operator Action: Keep Play System / Conscrypt module updated; verify pinned-TLS mobile apps do not disable TLS 1.3.
-- Notes: Chrome and modern BoringSSL-backed Android networking negotiate X25519MLKEM768 automatically.
-
-### Ubuntu 26.04 LTS — Default On
-- Crypto Stack: OpenSSL 3.5+ · OpenSSH 10.x
-- TLS Key Exchange: X25519MLKEM768 (Default On)
-- Signatures / PKI: ML-DSA & SLH-DSA (OpenSSL 3.5)
-- Operator Action: Remove legacy hardcoded `ssl_ecdh_curve` or `KexAlgorithms` overrides that strip out OpenSSL 3.5 / OpenSSH 10 defaults.
-- Notes: Full out-of-the-box hybrid PQC for TLS 1.3 and OpenSSH (`mlkem768x25519-sha256`).
-
-### Debian 13 (Trixie) — Default On
-- Crypto Stack: OpenSSL 3.5.x · OpenSSH 10.x
-- TLS Key Exchange: X25519MLKEM768 (Default On)
-- Signatures / PKI: ML-DSA & SLH-DSA (OpenSSL 3.5)
-- Operator Action: Upgrade base Docker images from `debian:bookworm` to `debian:trixie` for native zero-config PQC.
-- Notes: Ships OpenSSL 3.5 LTS directly in stable repositories.
-
-### RHEL 10.1+ & Fedora 42+ — Default On
-- Crypto Stack: OpenSSL 3.5 · crypto-policies
-- TLS Key Exchange: DEFAULT policy includes PQ
-- Signatures / PKI: ML-DSA / SLH-DSA native
-- Operator Action: Verify via `update-crypto-policies --show` (use `DEFAULT` or `DEFAULT:TEST-PQ` on earlier 10.0 builds).
-- Notes: Centralized `crypto-policies` manages TLS, OpenSSH, and IPsec PQC uniformly across system daemons.
-
-### Alpine Linux 3.22+ — Default On
-- Crypto Stack: OpenSSL 3.5 · OpenSSH 10
-- TLS Key Exchange: X25519MLKEM768 (Default On)
-- Signatures / PKI: ML-DSA & SLH-DSA
-- Operator Action: Bump container base images to `alpine:3.22` or newer.
-- Notes: Minimal container footprint with native OpenSSL 3.5 LTS.
-
-### Ubuntu 24.04 LTS / Debian 12 / RHEL 9 — Upgrade Needed
-- Crypto Stack: OpenSSL 3.0–3.2 (Legacy)
-- TLS Key Exchange: No native ML-KEM in OpenSSL
-- Signatures / PKI: Requires oqsprovider / backport
-- Operator Action: Terminate TLS at an OpenSSL 3.5 / Go 1.24+ edge proxy (or upgrade base OS to Ubuntu 26.04 / Debian 13 / RHEL 10).
-- Notes: Pre-3.5 OpenSSL lacks built-in FIPS 203/204/205. Go 1.24+ and Rust (`rustls`) static binaries still provide PQ on these hosts.
-
-### Chrome & Edge (131+) — TLS Default On
-- Crypto Stack: BoringSSL
-- TLS Key Exchange: X25519MLKEM768 (Default On)
-- Signatures / PKI: PQC cert pilots / Merkle Tree Certs
-- Operator Action: Inspect `DevTools → Security` tab to verify `X25519MLKEM768` on your domains.
-- Notes: Migrated from draft X25519Kyber768 to final FIPS 203 X25519MLKEM768 in Chrome 131.
-
-### Mozilla Firefox (132+) — TLS Default On
-- Crypto Stack: NSS
-- TLS Key Exchange: X25519MLKEM768 (Default On)
-- Signatures / PKI: NSS ML-DSA development
-- Operator Action: Verify `security.tls.enable_kyber` / ML-KEM is not disabled by enterprise policies.
-- Notes: Ships standardized FIPS 203 X25519MLKEM768 enabled by default.
-
-### Safari (macOS 26 / iOS 26) — TLS Default On
-- Crypto Stack: Apple Network.framework
-- TLS Key Exchange: X25519MLKEM768 (Default On)
-- Signatures / PKI: WebPKI PQC pending CA/B Forum
-- Operator Action: Inherits OS TLS stack; macOS 26 / iOS 26 negotiate hybrid ML-KEM automatically.
-- Notes: Older Safari on macOS 15 / iOS 18 uses classical X25519.
-
----
-
-## 4. Vendor & Impacted Product Trackers
+## 3. Vendor, OS & Impacted Product Trackers
 
 ### Amazon / AWS
 - Crypto Stack: AWS-LC · s2n-tls
@@ -1217,7 +1161,8 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 - Vendor Docs: https://www.microsoft.com/en-us/security/business/quantum-safe
 
 - **Azure Front Door** (Cloud CDN / Edge · TLS Key Exchange) — **Default On**: TLS 1.3 Standard policy negotiates X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024.
-- **Windows 11 & Windows Server 2025** (OS / Enterprise PKI · Schannel TLS · AD CS ML-DSA) — **GA · Opt-In Policy**: AD CS ML-DSA cert issuance shipped May 2026 (KB5087539); Schannel hybrid ML-KEM reached GA July 2026.
+- **Windows 11 (24H2 / 25H2+)** (Desktop OS · SymCrypt · CNG · Schannel TLS) — **GA · Opt-In Policy**: SymCrypt powers native ML-KEM and ML-DSA in Windows 11 and .NET 10. Schannel hybrid ML-KEM (X25519MLKEM768) reached GA July 2026; enable via Group Policy or `Enable-TlsEccCurve`.
+- **Windows Server 2025 & AD CS** (Server OS / Enterprise PKI · Schannel TLS · AD CS ML-DSA Certs) — **GA · Opt-In Policy**: May 2026 update (KB5087539) added AD CS ML-DSA issuance for TLS, code signing, and OCSP (requires a parallel CA hierarchy; in-place CA upgrades are not supported); July 2026 added Schannel hybrid TLS 1.3.
 - **Microsoft Edge** (Browser · TLS Key Exchange) — **Default On**: Chromium BoringSSL X25519MLKEM768 enabled by default.
 - **Azure Key Vault & Managed HSM** (Cloud HSM · ML-KEM · ML-DSA) — **Rolling Out**: SymCrypt PQC primitives transitioning from preview into Managed HSM and Key Vault APIs.
 - **Microsoft Entra ID & Microsoft 365** (Identity & SaaS · OAuth/OIDC · SAML · S/MIME) — **TLS Ready · Tokens Classical**: Edge TLS supports hybrid ML-KEM, while SAML/OIDC JWT signing keys and Purview S/MIME remain classical RSA/ECC.
@@ -1229,7 +1174,8 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 - Summary: Apple led consumer messaging with iMessage PQ3 and enabled X25519MLKEM768 by default in macOS 26 / iOS 26, while older OSes and constrained accessories (AirTags, HomePod, Apple TV) remain classical.
 - Vendor Docs: https://security.apple.com/blog/imessage-pq3/
 
-- **macOS 26 (Tahoe), iOS 26 & Safari** (OS & Browser · TLS · CryptoKit · Secure Enclave) — **Default On**: URLSession and Network.framework negotiate X25519MLKEM768 by default; CryptoKit exposes ML-KEM, ML-DSA, and X-Wing.
+- **macOS 26 (Tahoe), iOS 26 & Safari** (OS & Browser · TLS · CryptoKit · Secure Enclave) — **Default On**: URLSession and Network.framework negotiate X25519MLKEM768 by default; CryptoKit exposes ML-KEM-768/1024, ML-DSA-65/87, Secure Enclave support, and X-Wing HPKE.
+- **macOS 15 (Sequoia) & older** (Legacy Desktop OS · Security.framework · Safari Legacy TLS) — **Upgrade OS**: Lacks native system-wide CryptoKit ML-KEM/ML-DSA and default URLSession hybrid TLS 1.3. Upgrade to macOS 26 (Tahoe) or use Chrome/Firefox and Homebrew OpenSSL 3.5 / OpenSSH 10 in the interim.
 - **iMessage (PQ3)** (Messaging · E2EE Key Exchange & Ratchet) — **Default On**: Level 3 continuous post-quantum ratcheting deployed globally since iOS 17.4 / macOS 14.4.
 - **iCloud & Apple Front Ends** (Cloud Storage & Services · Transport TLS · ADP) — **TLS Ready · Keys Tracking**: Transport TLS uses hybrid ML-KEM on modern OS clients; Advanced Data Protection key wrapping migration is ongoing.
 - **Apple TV, HomePod & Apple Watch** (Consumer Hardware · Firmware · AirPlay · TLS) — **Version Dependent**: tvOS 26 / watchOS 26 inherit modern TLS; older hardware generations stuck on legacy releases remain classical.
@@ -1245,6 +1191,51 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 - **Edge-to-Origin & Cloudflare Tunnel** (Ingress / Origin Proxy · Origin TLS · cloudflared) — **Default On**: Offers X25519MLKEM768 to OpenSSL 3.5+ origins and supports PQ hybrid transport in cloudflared.
 - **Cloudflare WARP / Zero Trust** (SASE / VPN · MASQUE / WireGuard Tunnel) — **Prod Ready**: Post-quantum hybrid encryption supported on Zero Trust WARP MASQUE tunnels.
 - **Cloudflare SSL / Internal PKI & JWTs** (Certificates & Auth · WebPKI · Access JWTs) — **In Progress**: Public leaf certificates await CA/Browser Forum WebPKI standardization; Access JWT and internal service auth migrating under Project Quantum Leap.
+
+### Canonical (Ubuntu)
+- Crypto Stack: OpenSSL 3.5+ · OpenSSH 10.x (26.04 LTS)
+- Posture: Ubuntu 26.04 LTS ships default-on hybrid PQC; 24.04/22.04 LTS lack native OpenSSL ML-KEM
+- Summary: Ubuntu 26.04 LTS brings native OpenSSL 3.5 LTS (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10.x (mlkem768x25519-sha256) out of the box. Older LTS releases remain on OpenSSL 3.0 without native ML-KEM.
+- Vendor Docs: https://ubuntu.com/blog/tag/post-quantum
+
+- **Ubuntu 26.04 LTS** (Linux OS / Container Base · OpenSSL 3.5 TLS · OpenSSH 10 · ML-DSA) — **Default On**: Negotiates X25519MLKEM768 for TLS 1.3 and mlkem768x25519-sha256 for SSH automatically. Remove legacy hardcoded ssl_ecdh_curve or KexAlgorithms overrides that strip PQC defaults.
+- **Ubuntu 24.04 LTS & 22.04 LTS** (Linux OS (Legacy OpenSSL 3.0) · System OpenSSL · Package Signing) — **Upgrade Needed**: Ships OpenSSL 3.0.x with no native FIPS 203/204/205 support. Terminate TLS at an OpenSSL 3.5 / Go 1.24+ edge proxy or upgrade hosts and base container images to 26.04 LTS.
+
+### Red Hat & Fedora
+- Crypto Stack: OpenSSL 3.5 · crypto-policies · OpenSSH 10
+- Posture: RHEL 10.1+ and Fedora 42+ enable hybrid PQC in the system DEFAULT crypto-policy
+- Summary: Red Hat manages PQC centrally through system-wide crypto-policies across TLS, SSH, and IPsec in RHEL 10.1+ and Fedora. RHEL 9 and clones (Rocky/Alma 9) remain on OpenSSL 3.0–3.2.
+- Vendor Docs: https://www.redhat.com/en/topics/security/post-quantum-cryptography
+
+- **RHEL 10.1+ & Fedora 42+** (Enterprise Linux OS · crypto-policies · OpenSSL 3.5 · OpenSSH · IPsec) — **Default On**: System-wide DEFAULT crypto-policy prefers hybrid ML-KEM uniformly across TLS, SSH, and strongSwan. Verify with `update-crypto-policies --show` (use `DEFAULT:TEST-PQ` on 10.0).
+- **RHEL 9 / Rocky 9 / AlmaLinux 9** (Enterprise Linux (Legacy OpenSSL 3.0/3.2) · System OpenSSL · FIPS Module) — **Upgrade Needed**: Pre-3.5 OpenSSL lacks native ML-KEM/ML-DSA. Plan upgrades to RHEL 10.1+ or front workloads with PQC-capable ingress proxies (Go 1.24+ / rustls / OpenSSL 3.5).
+
+### Debian
+- Crypto Stack: OpenSSL 3.5 LTS · OpenSSH 10.x (Trixie)
+- Posture: Debian 13 (Trixie) ships OpenSSL 3.5 LTS with default-on hybrid ML-KEM
+- Summary: Debian 13 (Trixie) ships OpenSSL 3.5 LTS and OpenSSH 10 directly in stable repositories, giving servers and `debian:trixie` Docker images native zero-config hybrid PQC.
+- Vendor Docs: https://www.debian.org/releases/trixie/
+
+- **Debian 13 (Trixie)** (Linux OS / Container Base · OpenSSL 3.5 TLS · OpenSSH 10 · ML-DSA) — **Default On**: Native X25519MLKEM768 TLS 1.3 and mlkem768x25519-sha256 SSH out of the box. Upgrade base Docker images from `debian:bookworm` to `debian:trixie`.
+- **Debian 12 (Bookworm) & older** (Linux OS (Legacy OpenSSL 3.0) · System OpenSSL · Legacy Packages) — **Upgrade Needed**: OpenSSL 3.0 lacks built-in FIPS 203/204/205. Static Go 1.24+ or Rust (rustls) binaries still negotiate PQC, but OpenSSL-linked daemons (NGINX, Apache, Postfix, Python) require Trixie.
+
+### Alpine Linux
+- Crypto Stack: OpenSSL 3.5 · OpenSSH 10 · musl
+- Posture: Alpine 3.22+ ships native OpenSSL 3.5 LTS for minimal container workloads
+- Summary: Alpine 3.22+ provides the smallest container footprint with native OpenSSL 3.5 LTS (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10.
+- Vendor Docs: https://alpinelinux.org/releases/
+
+- **Alpine Linux 3.22+** (Container / Minimal Linux OS · OpenSSL 3.5 TLS · OpenSSH 10) — **Default On**: Bump container base images to `alpine:3.22` or newer for automatic hybrid ML-KEM TLS 1.3 across NGINX, HAProxy, Python, and Node.js.
+- **Alpine Linux 3.21 & older** (Container OS (Legacy OpenSSL) · OpenSSL 3.1 / 3.3) — **Upgrade Needed**: Pre-3.5 OpenSSL lacks native FIPS 203/204/205; audit Dockerfiles pinned to older Alpine tags.
+
+### Mozilla
+- Crypto Stack: NSS (Network Security Services)
+- Posture: Firefox 132+ negotiates X25519MLKEM768 by default; NSS ML-DSA and Thunderbird S/MIME tracking
+- Summary: Mozilla’s NSS stack powers Firefox, Thunderbird, and enterprise Linux crypto utilities. Hybrid ML-KEM TLS 1.3 is default on in Firefox 132+.
+- Vendor Docs: https://wiki.mozilla.org/Security/Post_Quantum_Cryptography
+
+- **Mozilla Firefox (132+)** (Browser · TLS Key Exchange (NSS)) — **Default On**: Ships standardized FIPS 203 X25519MLKEM768 enabled by default. Verify enterprise policies do not disable `security.tls.enable_kyber` / ML-KEM.
+- **NSS Library & Thunderbird** (Crypto Library & Email Client · ML-DSA · S/MIME · OpenPGP) — **In Progress**: Transport TLS benefits from NSS ML-KEM; S/MIME and OpenPGP end-to-end email encryption/signing remain classical until PQC email standards ship.
 
 ### Cisco
 - Crypto Stack: CiscoSSL · IKEv2 RFC 9370 / PPK
@@ -1278,6 +1269,18 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 - **FortiClient VPN** (Remote Access Client · IPsec / SSL VPN) — **Rolling Out**: Migrate off SSL-VPN toward IPsec IKEv2 with hybrid ML-KEM support on current FortiClient builds.
 - **FortiSwitch & FortiAP** (Campus Switching / Wi-Fi · CAPWAP · Firmware Signing) — **Impacted / Tracking**: Long-lived access-layer switches and APs rely on classical management tunnels and firmware validation.
 
+### Tailscale
+- Crypto Stack: Go crypto/mlkem · WireGuard Noise IKhfs (ML-KEM-768)
+- Posture: Hybrid ML-KEM-768 WireGuard handshakes default on since v1.106.3 (Dec 2, 2026); stale peers silently fall back
+- Summary: Tailscale v1.106.3 (released Dec 2, 2026) added automatic hybrid ML-KEM-768 post-quantum key exchange (Noise IKhfs) to peer-to-peer WireGuard handshakes across all platforms. Any un-upgraded peer or appliance silently downgrades that link to classical Noise IK.
+- Vendor Docs: https://tailscale.com/changelog#2026-12-02
+
+- **Tailscale Mesh VPN (v1.106.3+)** (Mesh VPN / WireGuard · Peer-to-Peer Handshake (Noise IKhfs)) — **Default On (v1.106.3+)**: Automatically negotiates hybrid ML-KEM-768 + X25519 (Noise IKhfs) between any two peers running v1.106.3 or later on Linux, macOS, Windows, iOS, and Android.
+- **Tailscale Subnet Routers & Exit Nodes** (Gateway / Routing · WireGuard Transit Handshake) — **Audit & Upgrade Fleet**: Mixed-version links silently fall back to classical Noise IK without warning. Upgrade all exit nodes and subnet routers to v1.106.3+ first so central traffic is protected against HNDL.
+- **Tailscale Control Plane & DERP Relays** (Control & Relay Infrastructure · TLS 1.3 · Noise Control Channel) — **Go TLS 1.3 Hybrid**: Modern Go runtime endpoints negotiate X25519MLKEM768 TLS 1.3, and DERP relays only forward end-to-end encrypted WireGuard packets.
+- **Tailscale SSH, Serve & Funnel** (Access & Ingress · Tunnel PQ · Node Identity Keys) — **Tunnel PQ · Identity Classical**: Tailscale SSH and Serve inherit ML-KEM-768 tunnel confidentiality between v1.106.3+ peers; static WireGuard/node identity keys remain classical Curve25519.
+- **Appliance & Embedded Builds (Synology, pfSense, GL.iNet, tvOS)** (Third-Party / Embedded Devices · Lagging Package Versions · MTU) — **Impacted / Version Lag**: NAS, router, and appliance packages frequently lag behind v1.106.3, silently forcing classical Noise IK fallback. Also monitor low-MTU WANs as ML-KEM-768 adds ~1.1 KB to handshake packets.
+
 ### Ubiquiti (UniFi)
 - Crypto Stack: OpenSSL / WireGuard / Linux
 - Posture: Classical WireGuard/IPsec and embedded Protect camera firmware; no public PQC roadmap
@@ -1290,7 +1293,7 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 
 ---
 
-## 5. NIST FIPS & CNSA 2.0 Algorithm Matrix
+## 4. NIST FIPS & CNSA 2.0 Algorithm Matrix
 
 | Algorithm | Former Name | Standard | Role | Security Level | Public Key | Wire Size | Status | Replaces |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

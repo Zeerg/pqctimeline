@@ -33,7 +33,6 @@ def render_template(cfg: dict, profile: str) -> str:
 def build_all():
     meta = load_json("data/meta.json")
     updated = meta.get("site", {}).get("updated", "2026-12-03")
-    trackers = load_json("data/trackers.json")
     algorithms = load_json("data/algorithms.json")
     vendor_index = load_json("data/vendors/index.json")
 
@@ -52,7 +51,7 @@ def build_all():
     llms_lines = [
         "# pqctimeline.com",
         "",
-        "> Copy-pasteable Post-Quantum Cryptography (PQC) configurations, OS/platform readiness trackers, vendor impacted-product inventories, and NIST FIPS 203/204/205 & NSA CNSA 2.0 algorithm references.",
+        "> Copy-pasteable Post-Quantum Cryptography (PQC) configurations, vendor/OS/browser impacted-product readiness trackers, and NIST FIPS 203/204/205 & NSA CNSA 2.0 algorithm references.",
         "",
         f"Updated: {updated}",
         f"Canonical URL: {SITE_URL}/",
@@ -69,9 +68,8 @@ def build_all():
 
     llms_lines.extend(["", "## Machine-Readable JSON Datasets", ""])
     llms_lines.append(f"- [Site Metadata & Profiles]({SITE_URL}/data/meta.json): Advisory links, security profiles, and config manifest.")
-    llms_lines.append(f"- [OS & Browser PQC Trackers]({SITE_URL}/data/trackers.json): Windows 11/Server 2025, macOS 26/15, iOS/Android, Ubuntu, Debian, RHEL/Fedora, Alpine, Chrome, Firefox, Safari.")
     llms_lines.append(f"- [NIST FIPS & CNSA 2.0 Algorithms]({SITE_URL}/data/algorithms.json): ML-KEM, ML-DSA, SLH-DSA, LMS/XMSS, HQC, symmetric, and deprecated classical algorithms.")
-    llms_lines.append(f"- [Vendor Index]({SITE_URL}/data/vendors/index.json): Manifest of per-vendor impacted product JSON files.")
+    llms_lines.append(f"- [Vendor, OS & Product Index]({SITE_URL}/data/vendors/index.json): Manifest of per-vendor JSON files covering cloud, OSes (Windows, macOS, Ubuntu, RHEL, Debian, Alpine), browsers, and networking gear.")
 
     llms_lines.extend(["", "## Configuration JSON Files", ""])
     for cat in meta["categories"]:
@@ -139,17 +137,7 @@ def build_all():
                 full.append(f"**Verify:** `{verify.replace('{{domain}}', 'example.com')}`")
                 full.append("")
 
-    full.extend(["---", "", "## 3. OS, Linux & Browser PQC Readiness Trackers", ""])
-    for item in trackers["items"]:
-        full.append(f"### {item['name']} — {item['statusLabel']}")
-        full.append(f"- Crypto Stack: {item['stack']}")
-        full.append(f"- TLS Key Exchange: {item['tlsKexLabel']}")
-        full.append(f"- Signatures / PKI: {item['signaturesLabel']}")
-        full.append(f"- Operator Action: {item['action']}")
-        full.append(f"- Notes: {item['notes']}")
-        full.append("")
-
-    full.extend(["---", "", "## 4. Vendor & Impacted Product Trackers", ""])
+    full.extend(["---", "", "## 3. Vendor, OS & Impacted Product Trackers", ""])
     for v in vendors:
         full.append(f"### {v['name']}")
         full.append(f"- Crypto Stack: {v['cryptoStack']}")
@@ -163,7 +151,7 @@ def build_all():
             )
         full.append("")
 
-    full.extend(["---", "", "## 5. NIST FIPS & CNSA 2.0 Algorithm Matrix", ""])
+    full.extend(["---", "", "## 4. NIST FIPS & CNSA 2.0 Algorithm Matrix", ""])
     full.append("| Algorithm | Former Name | Standard | Role | Security Level | Public Key | Wire Size | Status | Replaces |")
     full.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
     for a in algorithms:
@@ -198,7 +186,6 @@ def build_all():
         (f"{SITE_URL}/llms.txt", "0.9", "daily"),
         (f"{SITE_URL}/llms-full.txt", "0.9", "daily"),
         (f"{SITE_URL}/data/meta.json", "0.7", "weekly"),
-        (f"{SITE_URL}/data/trackers.json", "0.8", "weekly"),
         (f"{SITE_URL}/data/algorithms.json", "0.8", "weekly"),
         (f"{SITE_URL}/data/vendors/index.json", "0.8", "weekly"),
     ]

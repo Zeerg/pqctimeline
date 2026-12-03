@@ -1,0 +1,28 @@
+{
+  "id": "redhat",
+  "name": "Red Hat & Fedora",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.5 · crypto-policies · OpenSSH 10",
+  "posture": "RHEL 10.1+ and Fedora 42+ enable hybrid PQC in the system DEFAULT crypto-policy",
+  "roadmapUrl": "https://www.redhat.com/en/topics/security/post-quantum-cryptography",
+  "updated": "2026-12-03",
+  "summary": "Red Hat manages PQC centrally through system-wide crypto-policies across TLS, SSH, and IPsec in RHEL 10.1+ and Fedora. RHEL 9 and clones (Rocky/Alma 9) remain on OpenSSL 3.0–3.2.",
+  "products": [
+    {
+      "name": "RHEL 10.1+ & Fedora 42+",
+      "type": "Enterprise Linux OS",
+      "surface": "crypto-policies · OpenSSL 3.5 · OpenSSH · IPsec",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": "System-wide DEFAULT crypto-policy prefers hybrid ML-KEM uniformly across TLS, SSH, and strongSwan. Verify with `update-crypto-policies --show` (use `DEFAULT:TEST-PQ` on 10.0)."
+    },
+    {
+      "name": "RHEL 9 / Rocky 9 / AlmaLinux 9",
+      "type": "Enterprise Linux (Legacy OpenSSL 3.0/3.2)",
+      "surface": "System OpenSSL · FIPS Module",
+      "status": "impacted",
+      "statusLabel": "Upgrade Needed",
+      "details": "Pre-3.5 OpenSSL lacks native ML-KEM/ML-DSA. Plan upgrades to RHEL 10.1+ or front workloads with PQC-capable ingress proxies (Go 1.24+ / rustls / OpenSSL 3.5)."
+    }
+  ]
+}
