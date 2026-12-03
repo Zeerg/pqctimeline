@@ -727,11 +727,8 @@
   // =========================================================================
   const ALGO_GROUPS = [
     { id: 'cnsa2', label: 'CNSA 2.0 Required', match: (a) => a.status === 'cnsa2' },
-    {
-      id: 'recommended',
-      label: 'NIST Recommended & Backup',
-      match: (a) => a.status === 'recommended' || a.status === 'emerging'
-    },
+    { id: 'recommended', label: 'NIST Standardized', match: (a) => a.status === 'recommended' },
+    { id: 'emerging', label: 'Standards That Need to Ship', match: (a) => a.status === 'emerging' },
     { id: 'deprecated', label: 'Legacy / Quantum-Vulnerable', match: (a) => a.status === 'deprecated' }
   ];
 
@@ -739,16 +736,11 @@
     const q = state.algoSearch.trim().toLowerCase();
     return data.algorithms.filter((a) => {
       if (state.algoFilter === 'cnsa2' && a.status !== 'cnsa2') return false;
-      if (
-        state.algoFilter === 'recommended' &&
-        a.status !== 'recommended' &&
-        a.status !== 'cnsa2' &&
-        a.status !== 'emerging'
-      )
-        return false;
+      if (state.algoFilter === 'recommended' && a.status !== 'recommended' && a.status !== 'cnsa2') return false;
+      if (state.algoFilter === 'emerging' && a.status !== 'emerging') return false;
       if (state.algoFilter === 'deprecated' && a.status !== 'deprecated') return false;
       if (!q) return true;
-      const hay = [a.name, a.former, a.standard, a.category, a.family, a.replaces, a.notes]
+      const hay = [a.name, a.former, a.standard, a.category, a.family, a.replaces, a.blocked || '', a.notes]
         .join(' ')
         .toLowerCase();
       return hay.includes(q);
@@ -865,6 +857,14 @@
             <span class="spec-key">replaces</span>
             <span class="spec-val">${escapeHtml(active.replaces)}</span>
           </div>
+          ${
+            active.blocked
+              ? `<div class="spec-row">
+            <span class="spec-key">waiting_on_this</span>
+            <span class="spec-val">${escapeHtml(active.blocked)}</span>
+          </div>`
+              : ''
+          }
         </div>
       </div>
 
@@ -874,7 +874,7 @@
           ${peers
             .map(
               (a) => `
-              <button type="button" class="peer-row ${a.slug === active.slug ? 'active' : ''}" data-peer-algo="${a.slug}">
+              <button type="button" class="peer-row ${a.slug === active.slug ? 'active' : ''}" data-peer-algo="${escapeHtml(a.slug)}">
                 <span class="peer-left">
                   <span class="mono">${escapeHtml(a.name)}</span>
                   <span class="peer-sub">${escapeHtml(a.standard)} · ${escapeHtml(a.pubKey)} / ${escapeHtml(a.wire)}</span>

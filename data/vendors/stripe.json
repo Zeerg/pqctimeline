@@ -1,0 +1,34 @@
+{
+  "id": "stripe",
+  "name": "Stripe",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 API Edge · HMAC-SHA256 Webhooks",
+  "posture": "Strict TLS 1.2/1.3 enforcement & Grover-safe HMAC-SHA256 webhooks; verify PQ-TLS on api.stripe.com",
+  "roadmapUrl": "https://docs.stripe.com/security",
+  "updated": "2026-12-03",
+  "summary": "Stripe secures payment APIs (`api.stripe.com`) and Stripe.js checkout flows over hardened TLS with Grover-resistant `HMAC-SHA256` webhook signatures (`Stripe-Signature`), while payment card networks track PCI SSC PQC guidance.",
+  "products": [
+    {
+      "name": "Stripe Payment APIs & Stripe.js",
+      "type": "Payments API",
+      "surface": "HTTPS TLS 1.3 Key Exchange",
+      "status": "in-progress",
+      "statusLabel": "Audit Edge PQ-TLS",
+      "details": [
+        "Enforces modern TLS across `api.stripe.com` and `js.stripe.com`; upgrade backend SDK runtimes (OpenSSL `3.5+`, Go `1.24+`, Node `22.20+`) to negotiate hybrid PQ as Stripe rolls out `X25519MLKEM768`.",
+        "Verify active key exchange against `api.stripe.com:443` with OpenSSL `3.5+`."
+      ]
+    },
+    {
+      "name": "Stripe Webhooks (Stripe-Signature)",
+      "type": "Webhook Verification",
+      "surface": "HMAC-SHA256",
+      "status": "ready",
+      "statusLabel": "Grover-Resistant HMAC",
+      "details": [
+        "Webhook payloads are authenticated using symmetric `HMAC-SHA256`, which is resistant to Shor’s algorithm.",
+        "Enable `X25519MLKEM768` on your own webhook receiver endpoint to protect inbound webhook payloads in transit."
+      ]
+    }
+  ]
+}

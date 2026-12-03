@@ -33,6 +33,11 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2022-09-07 · NSA** — [NSA Commercial National Security Algorithm Suite 2.0 (CNSA 2.0) & Quantum Computing FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF) (CNSA 2.0 FAQ; 2025 firmware · 2027 acquisition · 2030/2033 exclusive): Authoritative NSA technical FAQ detailing NSS algorithm parameters (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`, `AES-256`, `SHA-384/512`), product category deadlines, and pure vs. hybrid interoperability rules.
 - **2022-05-04 · White House** — [National Security Memorandum 10 (NSM-10): Mitigating Risks to Vulnerable Cryptographic Systems](https://www.whitehouse.gov/briefing-room/statements-releases/2022/05/04/national-security-memorandum-on-promoting-united-states-leadership-in-quantum-computing-while-mitigating-risks-to-vulnerable-cryptographic-systems/) (Directive; Annual OMB federal crypto inventories · 2035 full transition): U.S. executive directive establishing the whole-of-government PQC migration mandate, annual federal cryptographic inventory reporting under OMB M-23-02, and the 2035 target to mitigate quantum risks across federal systems.
 - **2020-10-01 · NIST** — [NIST SP 800-208: Recommendation for Stateful Hash-Based Signature Schemes (LMS & XMSS)](https://csrc.nist.gov/pubs/sp/800/208/final) (SP 800-208; CNSA 2.0 approved for firmware & software code signing): Specifies `LMS`/`HSS` and `XMSS`/`XMSS^MT` stateful hash-based digital signatures with mandatory HSM state management — approved by NSA CNSA 2.0 for immediate long-lived firmware and boot-ROM signing.
+- **2025-06-15 · Canada CCCS** — [Canadian Centre for Cyber Security (ITSM.40.001): Government of Canada PQC Migration Roadmap](https://www.cyber.gc.ca) (National Roadmap; Apr 2026 plans · 2031 high-priority · 2035 full): Mandates departmental PQC migration plans and annual progress reporting starting April 2026, completion of high-priority system migrations by end of 2031, and full transition by end of 2035.
+- **2025-05-01 · Australia ASD / ACSC** — [Australian Signals Directorate (ASD) Information Security Manual & PQC Transition Guidance](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism) (ISM Guidance; 2030 legacy phase-out alignment · Vendor risk guide): Provides Australian government and critical infrastructure transition requirements under the Information Security Manual (ISM) alongside procurement questions to evaluate vendor PQC readiness.
+- **2025-04-01 · NIST NCCoE** — [NIST SP 1800-38: Migration to Post-Quantum Cryptography Practice Guide (Discovery & Interop)](https://www.nccoe.nist.gov/crypto-agility-considerations-migrating-post-quantum-cryptographic-algorithms) (SP 1800-38; CBOM discovery tools · TLS/PKI interoperability): Practical NIST NCCoE engineering guide covering automated cryptographic discovery (SP 1800-38B), CBOM generation, and real-world interoperability/performance testing of `ML-KEM` and `ML-DSA` (SP 1800-38C).
+- **2025-02-15 · Singapore MAS** — [Monetary Authority of Singapore (MAS): Quantum-Safe Migration & FSTI Quantum Programme](https://www.mas.gov.sg) (Financial Advisory; Financial sector PQC readiness & QKD/PQC pilots): Guides financial institutions across APAC on cryptographic inventorying, hybrid PQC pilots, and phased quantum-safe migration under MAS technology risk management guidelines.
+- **2026-06-01 · Google Cloud** — [Google Cloud Post-Quantum Cryptography Roadmap to 2029](https://cloud.google.com/security/products/kms) (Cloud Roadmap; 2027 SNDL mitigation · 2028 HSM/vTPM · 2029 full): Published hyperscaler PQC schedule targeting late 2027 for full Store-Now-Decrypt-Later transport coverage (Load Balancing, Cloud VPN, GKE, BigQuery), late 2028 for Cloud HSM/vTPM signatures, and full readiness by 2029.
 
 ---
 
@@ -1991,6 +1996,55 @@ ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER
 
 **Verify:** `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION' && openssl list -tls-groups | grep -i mlkem`
 
+#### .NET 10 / C# (MLKem & MLDsa)
+- Minimum Version: .NET 10+ · Windows CNG / OpenSSL 3.5+
+- Support: Native BCL (MLKem/MLDsa/SlhDsa)
+- Summary: Uses .NET 10’s built-in `System.Security.Cryptography.MLKem`, `MLDsa`, and `SlhDsa` classes backed by Windows CNG/SymCrypt or Linux OpenSSL 3.5+ alongside Kestrel TLS 1.3.
+- Note: Always check `MLKem.IsSupported` / `MLDsa.IsSupported` at startup — Linux containers require OpenSSL 3.5+ (or SymCrypt-OpenSSL on Azure Linux) and Windows requires Server 2025 / Windows 11 24H2+.
+
+**Hybrid Modern (Recommended):**
+```csharp
+// PqcCrypto.cs — .NET 10 Native FIPS 203 (ML-KEM-768) & FIPS 204 (ML-DSA-65)
+using System.Security.Cryptography;
+using System.Text;
+
+if (!MLKem.IsSupported || !MLDsa.IsSupported)
+    throw new PlatformNotSupportedException("Requires Windows CNG PQC or OpenSSL 3.5+");
+
+// 1. FIPS 203 ML-KEM-768 Key Encapsulation
+using var kemKey = MLKem.GenerateKey(MLKemAlgorithm.MLKem768);
+byte[] pubKey = kemKey.ExportEncapsulationKey();
+using var peerPub = MLKem.ImportEncapsulationKey(MLKemAlgorithm.MLKem768, pubKey);
+peerPub.Encapsulate(out byte[] ciphertext, out byte[] sharedSecret);
+byte[] decapsulated = kemKey.Decapsulate(ciphertext);
+
+// 2. FIPS 204 ML-DSA-65 Digital Signature
+using var dsaKey = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
+byte[] msg = Encoding.UTF8.GetBytes("artifact-manifest-example.com");
+byte[] sig = dsaKey.SignData(msg);
+bool ok = dsaKey.VerifyData(msg, sig);
+```
+
+**CNSA 2.0 Strict:**
+```csharp
+// PqcCrypto.cs — .NET 10 CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 + Kestrel TLS 1.3)
+using System.Security.Authentication;
+using System.Security.Cryptography;
+
+// 1. CNSA 2.0 Level 5 primitives
+using var kem1024 = MLKem.GenerateKey(MLKemAlgorithm.MLKem1024);
+using var dsa87 = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa87);
+
+// 2. Enforce TLS 1.3 exclusively in ASP.NET Core Kestrel (Program.cs):
+// builder.WebHost.ConfigureKestrel(options => {
+//     options.ConfigureHttpsDefaults(https => {
+//         https.SslProtocols = SslProtocols.Tls13;
+//     });
+// });
+```
+
+**Verify:** `dotnet --info && openssl list -tls-groups 2>/dev/null | grep -i mlkem`
+
 ---
 
 ## 3. Vendor, OS & Impacted Product Trackers
@@ -2090,54 +2144,78 @@ ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER
   - Home mesh routers carry multi-year hardware lifecycles.
   - Management plane and WireGuard/VPN tunnels remain classical.
 
-### Google
+### Google / GCP
 - Crypto Stack: BoringSSL · Tink · Conscrypt
-- Posture: Industry leader on browser/cloud TLS & KMS; embedded consumer hardware lags
-- Summary: Chrome, Google Cloud Load Balancing, and Cloud KMS natively ship FIPS 203/204/205, while embedded streaming and smart-home hardware (Chromecast, Nest) face long firmware/DRM transition lifecycles.
+- Posture: Industry leader across Chrome, Cloud KMS (ML-KEM/X-Wing/ML-DSA/SLH-DSA), and Cloud Load Balancing with a published 2029 GCP roadmap
+- Summary: Google leads on browser and cloud PQC via BoringSSL (`X25519MLKEM768`) and Cloud KMS GA (`ML-KEM-768/1024`, `X-Wing`, `ML-DSA`, `SLH-DSA`), guided by a phased 2029 GCP roadmap (2027 SNDL mitigation, 2028 signatures/HSMs, 2029 full readiness) — while embedded consumer devices (Chromecast, Nest) face longer hardware lifecycles.
 - Vendor Docs: https://cloud.google.com/security/products/kms
 
-- **Google Chrome** (Browser · TLS Key Exchange) — **Default On**
+- **Google Chrome** (Browser · TLS Key Exchange · WebPKI) — **Default On**
   - `X25519MLKEM768` enabled by default since Chrome 131.
-  - Actively piloting Merkle Tree Certificates for post-quantum WebPKI.
-- **Google Cloud Load Balancing & APIs** (Cloud Edge / GFE · TLS Key Exchange) — **Default On**
-  - All `*.googleapis.com` endpoints and Cloud Load Balancers support `X25519MLKEM768` on TLS 1.3.
-  - Attach a `RESTRICTED` TLS 1.3 SSL policy to enforce modern handshakes.
-- **Google Cloud KMS** (Cloud HSM / Signing · ML-KEM · ML-DSA · SLH-DSA) — **Prod Ready**
-  - Native support for `FIPS 203` (ML-KEM), `FIPS 204` (ML-DSA), and `FIPS 205` (SLH-DSA) key operations.
+  - Actively piloting Merkle Tree Certificates (MTC) for compact post-quantum WebPKI.
+- **Google Cloud Load Balancing & APIs** (Cloud Edge / GFE · TLS 1.3 Key Exchange) — **Default On**
+  - All `*.googleapis.com` endpoints, Global/Regional External ALBs, Internal ALBs, and External Proxy NLBs support `X25519MLKEM768` on TLS 1.3.
+  - Attach a `RESTRICTED` TLS 1.3 SSL policy; custom policy enforcement phases through late 2027.
+- **Google Cloud KMS** (Cloud Key Management · ML-KEM · X-Wing · ML-DSA · SLH-DSA) — **Full PQC GA**
+  - GA support for FIPS 203 `ML-KEM-768`, `ML-KEM-1024`, and hybrid `X-Wing` (`ML-KEM-768 + X25519`) with `KEY_ENCAPSULATION` purpose.
+  - GA support for FIPS 204 `ML-DSA` and FIPS 205 `SLH-DSA` digital signatures, including external-mu variants for large payloads.
+- **Google Kubernetes Engine (GKE) & Cloud Service Mesh** (Managed Kubernetes & Mesh · Control Plane · Envoy mTLS) — **GKE 1.33+ Ready**
+  - GKE `1.33+` control planes inherit Go `1.24+` default `X25519MLKEM768` on the Kubernetes API endpoint.
+  - Cloud Service Mesh (Envoy/BoringSSL) supports `X25519MLKEM768` on ingress gateways and east-west mTLS (2026–2027 SNDL rollout).
+- **Cloud VPN, Cloud Interconnect & GCE OS Login** (Cloud Networking & SSH · IPsec IKEv2 · SSH KEX) — **2026–2027 Roadmap**
+  - Targeted under Domain 1 of Google Cloud’s PQC roadmap (Store-Now-Decrypt-Later mitigation by late 2027).
+  - Use `MACsec` (`AES-256-GCM-XPN`) on Cloud Interconnect today for Grover-resistant link encryption.
+- **Cloud SQL, AlloyDB, Spanner & BigQuery** (Managed Databases & Analytics · API TLS · CMEK AES-256) — **CMEK Ready · CLI 2027**
+  - Customer-Managed Encryption Keys (CMEK) encrypt storage at rest with `AES-256`; Spanner/BigQuery HTTPS APIs route through Google Front Ends (`X25519MLKEM768`).
+  - BigQuery CLI, Storage Transfer Service, and direct SQL wire proxies track GCP’s 2026–2027 SNDL milestones.
+- **Cloud HSM & Confidential Computing (vTPM)** (Hardware Roots & Attestation · FIPS HSM · vTPM Attestation) — **2028 Target**
+  - Domain 2–3 of Google Cloud’s roadmap targets FIPS-validated hardware PQC in Cloud HSM and quantum-safe Confidential Computing vTPM attestation by late 2028.
+- **Firebase & Firestore** (Hosted App & Database APIs · GFE HTTPS TLS · Auth JWT) — **PQ Edge / Classical JWT**
+  - Firestore, Realtime Database, and Firebase Hosting HTTPS APIs inherit Google Front End `X25519MLKEM768` TLS 1.3.
+  - Firebase Auth ID tokens (`RS256`) remain classical until OIDC/JOSE PQC signing profiles ship.
 - **Android (15 / 16+) & Pixel** (Mobile OS / Hardware · TLS · Bootloader · Titan M2) — **TLS Ready · HW Tracking**
   - BoringSSL/Conscrypt negotiates hybrid `X25519MLKEM768` TLS automatically.
   - Titan M2 hardware keystore and verified boot PQC signing are still evolving.
+- **Google Workspace (Gmail / Drive / Meet)** (Enterprise SaaS · Transport TLS · S/MIME) — **TLS Ready · S/MIME Legacy**
+  - Browser-to-Google transport uses `X25519MLKEM768`.
+  - S/MIME and Client-Side Encryption (CSE) remain classical RSA/ECC.
 - **Chromecast & Google TV** (Media Hardware · Firmware · Widevine DRM · TLS) — **Impacted / Unknown**
   - Older Chromecast units run frozen OS/TLS stacks.
   - Widevine device certificates and firmware roots rely on classical RSA/ECC.
 - **Google Nest (Cameras, Thermostats, Hubs)** (Smart Home IoT · Firmware · Matter/Thread · TLS) — **Impacted / Unknown**
   - Constrained home devices use classical ECDSA Matter/Thread credentials.
   - Factory attestation keys are hardware-burned at manufacture.
-- **Google Workspace (Gmail / Drive / Meet)** (SaaS · Transport TLS · S/MIME) — **TLS Ready · S/MIME Legacy**
-  - Browser-to-Google transport uses `X25519MLKEM768`.
-  - S/MIME and Client-Side Encryption (CSE) remain classical RSA/ECC.
 
-### Microsoft
-- Crypto Stack: SymCrypt · CNG · Schannel
-- Posture: Unified SymCrypt rollout across Windows 11, Server 2025, .NET 10 & Azure Front Door
-- Summary: Microsoft anchored Windows, Azure Linux, and .NET on SymCrypt with FIPS 203/204 GA in 2026; enterprise identity tokens (Entra ID), Exchange/M365, and UEFI hardware roots remain major migration surfaces.
+### Microsoft / Azure
+- Crypto Stack: SymCrypt · CNG · Schannel · .NET 10
+- Posture: Unified SymCrypt rollout across Windows 11, Server 2025/AD CS, .NET 10 & Azure Front Door; Key Vault, VPN & Entra ID migrating
+- Summary: Microsoft anchored Windows, Azure Linux, and `.NET 10` on SymCrypt with FIPS 203/204/205 support GA in 2026 (including AD CS `ML-DSA` and Schannel hybrid TLS); Azure Key Vault/Managed HSM, VPN Gateway, Entra ID tokens, and UEFI hardware roots remain key migration phases.
 - Vendor Docs: https://www.microsoft.com/en-us/security/business/quantum-safe
 
-- **Azure Front Door** (Cloud CDN / Edge · TLS Key Exchange) — **Default On**
+- **Azure Front Door** (Cloud CDN / Edge · TLS 1.3 Key Exchange) — **Default On**
   - TLS 1.3 Standard policy negotiates `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`.
   - Harden edge-to-origin TLS separately on your backend services.
 - **Windows 11 (24H2 / 25H2+)** (Desktop OS · SymCrypt · CNG · Schannel TLS) — **GA · Opt-In Policy**
-  - SymCrypt powers native `ML-KEM` and `ML-DSA` in Windows 11 and `.NET 10`.
-  - Schannel hybrid `X25519MLKEM768` reached GA in July 2026.
-  - Enable via Group Policy or PowerShell (`Enable-TlsEccCurve`).
+  - SymCrypt powers native `ML-KEM`, `ML-DSA`, and `SLH-DSA` via Windows CNG.
+  - Schannel hybrid `X25519_MLKEM768` reached GA in July 2026; enable via Group Policy or PowerShell (`Enable-TlsEccCurve -Name X25519_MLKEM768 -Position 0`).
 - **Windows Server 2025 & AD CS** (Server OS / Enterprise PKI · Schannel TLS · AD CS ML-DSA Certs) — **GA · Opt-In Policy**
   - May 2026 update (`KB5087539`) added AD CS `ML-DSA` issuance for TLS, code signing, and OCSP.
   - Requires building a parallel CA hierarchy — in-place CA upgrades are not supported.
   - July 2026 update enabled Schannel hybrid ML-KEM TLS 1.3.
+- **.NET 10 Runtime & BCL** (Developer Platform · MLKem · MLDsa · SlhDsa · CompositeMLDsa) — **GA in .NET 10**
+  - Ships first-class `System.Security.Cryptography.MLKem`, `MLDsa`, `SlhDsa`, and `CompositeMLDsa` APIs backed by Windows CNG and Linux OpenSSL `3.5+` / SymCrypt.
+  - Check platform availability at runtime via `MLKem.IsSupported` and `MLDsa.IsSupported`.
+- **Azure Linux & AKS (Kubernetes)** (Cloud OS & Managed K8s · SymCrypt-OpenSSL · Go 1.24+ API) — **AKS 1.33+ Ready**
+  - AKS `1.33+` clusters inherit Go `1.24+` default `X25519MLKEM768` on the Kubernetes API server.
+  - Azure Linux pairs SymCrypt with OpenSSL (`SCOSSL`) to bring unified Microsoft PQC primitives to Linux containers.
 - **Microsoft Edge** (Browser · TLS Key Exchange) — **Default On**
   - Chromium BoringSSL `X25519MLKEM768` enabled by default.
-- **Azure Key Vault & Managed HSM** (Cloud HSM · ML-KEM · ML-DSA) — **Rolling Out**
-  - SymCrypt PQC primitives are transitioning from preview into Managed HSM and Key Vault APIs.
+- **Azure Key Vault & Managed HSM** (Cloud KMS / HSM · ML-KEM · ML-DSA) — **Preview / Rolling Out**
+  - SymCrypt-backed native `ML-KEM` and `ML-DSA` key types are progressing through Key Vault and Managed HSM rollout phases.
+  - Symmetric `AES-256` wrapping and storage encryption are already Grover-resistant.
+- **Azure Application Gateway & VPN Gateway** (Cloud Load Balancing & IPsec · TLS Policies · IKEv2) — **Tracking**
+  - Application Gateway tracks platform TLS 1.3 policy updates; place Azure Front Door in front for immediate `X25519MLKEM768` / `SecP384r1MLKEM1024` edge termination.
+  - Azure VPN Gateway IPsec/IKEv2 PQC support is tracking IETF RFC 9370 transition milestones.
 - **Microsoft Entra ID & Microsoft 365** (Identity & SaaS · OAuth/OIDC · SAML · S/MIME) — **TLS Ready · Tokens Classical**
   - Edge TLS supports hybrid ML-KEM.
   - SAML/OIDC JWT signing keys and Purview S/MIME remain classical RSA/ECC.
@@ -2875,6 +2953,125 @@ ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER
   - Native Redis connections enforce TLS in transit and cloud-backed encryption at rest (`AES-256`).
   - Verify both server and Redis client (`ioredis` / `redis-py` on OpenSSL `3.5+` or `go-redis` on Go `1.24+`) negotiate TLS 1.3 hybrid ML-KEM.
 
+### Atlassian
+- Crypto Stack: Cloudflare / AWS Edge · Java / OpenSSH (Data Center)
+- Posture: Cloud web apps inherit PQ edge TLS; Bitbucket SSH KEX & self-hosted Data Center require explicit upgrades
+- Summary: Atlassian Cloud (Jira, Confluence, Bitbucket) benefits from cloud edge TLS modernization, while Git-over-SSH on Bitbucket and self-hosted Data Center deployments (Tomcat/JDK + reverse proxy) require explicit PQC hardening.
+- Vendor Docs: https://www.atlassian.com/trust/security
+
+- **Jira, Confluence & Bitbucket Cloud (HTTPS)** (Enterprise SaaS · Edge TLS 1.3 Key Exchange) — **PQ Edge TLS**
+  - Atlassian Cloud HTTPS endpoints route through modern cloud edges supporting hybrid `X25519MLKEM768` TLS 1.3.
+  - Data at rest is encrypted with `AES-256` (including Bring-Your-Own-Key AWS KMS integration on Enterprise plans).
+- **Bitbucket SSH & Self-Hosted Data Center** (Git SSH & On-Prem Java Apps · SSH KEX · Reverse Proxy TLS) — **Audit SSH & Proxy**
+  - Verify `git@bitbucket.org` SSH KEX negotiation with `ssh -vv -T git@bitbucket.org` against OpenSSH `10+` `WarnWeakCrypto` warnings.
+  - For self-hosted Jira/Confluence/Bitbucket Data Center, terminate TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy and upgrade JVM runtimes to JDK `24+`.
+
+### Datadog
+- Crypto Stack: Go Datadog Agent · Cloud Edge TLS
+- Posture: Go 1.24+ Datadog Agent ready for hybrid PQ-TLS; audit intake endpoints & OpenTelemetry collectors
+- Summary: Datadog ingests high-volume telemetry (logs, APM traces, security events) from Go-based Agents and OpenTelemetry collectors over HTTPS; upgrading Agents to Go `1.24+` builds ensures automatic `X25519MLKEM768` client negotiation as intake edges enable PQC.
+- Vendor Docs: https://www.datadoghq.com/security/
+
+- **Datadog Agent & Telemetry Intake APIs** (Observability / SIEM · Agent-to-Cloud TLS 1.3) — **Upgrade Agent to Go 1.24+**
+  - Datadog Agents compiled with Go `1.24+` advertise `X25519MLKEM768` automatically on outbound TLS 1.3 telemetry streams.
+  - Audit regional intake domains (`*.datadoghq.com` / `*.datadoghq.eu`) and use AWS PrivateLink where available for sensitive logs.
+- **Datadog Cloud SIEM & AppSec** (Security Analytics · TLS Telemetry · CBOM Visibility) — **Audit / Detection Ready**
+  - Can ingest AWS CloudTrail `tlsDetails.keyExchange` and ALB connection logs to alert on classical TLS fallbacks across production fleets.
+
+### IBM
+- Crypto Stack: Crypto Express 8S (IBM z17 / LinuxONE 5 / Power11) · IBM Quantum Safe
+- Posture: Hardware-accelerated NIST PQC on IBM z17/Crypto Express 8S HSMs + enterprise CBOM discovery via IBM Quantum Safe
+- Summary: IBM ships hardware-accelerated NIST PQC (`ML-KEM`, `ML-DSA`) inside Crypto Express 8S and IBM 4770 HSMs across IBM z17, LinuxONE 5, and Power11 systems, paired with the unified IBM Quantum Safe / Guardium suite for enterprise CBOM discovery and remediation.
+- Vendor Docs: https://www.ibm.com/quantum/quantum-safe
+
+- **IBM z17, LinuxONE 5 & Power11 (Crypto Express 8S)** (Mainframe & Hardware HSM · Hardware ML-KEM · ML-DSA · Dual-Signed Firmware) — **Hardware PQC GA**
+  - Crypto Express 8S and IBM 4770 PCIe HSMs provide tamper-resistant, hardware-accelerated NIST `ML-KEM` and `ML-DSA` operations at mainframe scale.
+  - Protects secure boot, firmware verification, and high-throughput financial/government transactions against HNDL and forgery.
+- **IBM Quantum Safe (Guardium Cryptography Manager)** (CBOM & Discovery Platform · Crypto Inventory · Remediation) — **Prod Ready**
+  - Discovers cryptographic assets across codebases, networks, and Red Hat OpenShift clusters to generate Cryptographic Bills of Materials (CBOMs).
+  - Prioritizes high-risk RSA/ECC endpoints and tracks remediation progress against CNSA 2.0 and NIST IR 8547.
+- **Legacy IBM z14/z15 & Older Crypto Express Modules** (Legacy Mainframe Silicon · Hardware Roots · Classical HSM) — **Hardware Refresh Needed**
+  - Pre-z16/Crypto Express 8S hardware lacks native silicon-accelerated lattice PQC — plan mainframe refresh cycles ahead of 2030/2033 deadlines.
+
+### Netlify
+- Crypto Stack: Netlify Edge · Deno / Node.js · ACME
+- Posture: Modern TLS 1.3 edge network with automated ACME certs; verify hybrid PQ group per domain
+- Summary: Netlify delivers managed TLS 1.3 and automated ACME certificate lifecycle across its global edge network and Edge Functions; operators should verify negotiated `X25519MLKEM768` groups on custom domains and outbound origin connections.
+- Vendor Docs: https://www.netlify.com/security/
+
+- **Netlify Edge CDN & Custom Domains** (Edge Hosting / CDN · Inbound TLS 1.3 Key Exchange) — **Verify TLS Group**
+  - Enforces TLS 1.3 with automated Let’s Encrypt ACME certificate renewal across custom domains.
+  - Probe your Netlify custom domain with `openssl s_client -tls1_3 -groups X25519MLKEM768 -brief` to confirm hybrid PQC negotiation.
+- **Netlify Functions & Edge Functions** (Serverless / Edge Compute · Outbound API TLS) — **Runtime Dependent**
+  - Pin recent Node.js (`v22.20+`/`v24.9+`) or modern Deno runtimes so outbound API fetches to databases and third-party APIs negotiate `X25519MLKEM768`.
+
+### Oracle / OCI
+- Crypto Stack: OCI Vault HSM · OpenJDK 24+ · Oracle Linux OpenSSL 3.5+
+- Posture: Java 24+ & Oracle Linux 10 carry native PQC; OCI native ML-KEM/ML-DSA Vault & LB services evolving
+- Summary: Oracle’s upstream Java (`JDK 24+` `JEP 496/497` `ML-KEM`/`ML-DSA`) and Oracle Linux (RHEL-aligned OpenSSL `3.5+`) provide strong language/OS PQC foundations, while OCI Vault, OCI Load Balancer, and Oracle Database rely on `AES-256` at rest and partner/ecosystem PQC integrations.
+- Vendor Docs: https://www.oracle.com/security/
+
+- **Oracle Java (JDK 24 / 25 LTS)** (Language Runtime · JCA ML-KEM · ML-DSA · TLS 1.3) — **GA in JDK 24+**
+  - Ships native `ML-KEM` (`JEP 496`) and `ML-DSA` (`JEP 497`) in `java.security` plus hybrid `X25519MLKEM768` TLS 1.3 in JSSE.
+- **Oracle Cloud Infrastructure (OCI Vault, Load Balancer & Networking)** (Cloud Platform · TLS 1.3 · KMS AES-256 · Partner PQC) — **AES-256 / Partner PQC**
+  - OCI Vault encrypts cloud storage and keys with FIPS 140-2/3 Level 3 HSM-backed `AES-256`; OCI supports partner quantum-safe overlays (e.g., Arqit) for defense/hybrid workloads.
+  - Verify OCI Flexible Load Balancer TLS 1.3 cipher policies and terminate `X25519MLKEM768` via OpenSSL `3.5+` proxies where required.
+- **Oracle Database (Autonomous & On-Prem)** (Enterprise Database · TDE AES-256 · Oracle Net TLS) — **TDE Safe / Audit Net TLS**
+  - Transparent Data Encryption (`TDE`) uses `AES-256` (Grover-resistant at rest).
+  - Audit Oracle Net Services (`sqlnet.ora`) TLS 1.3 version and underlying crypto library for hybrid PQC readiness.
+
+### Salesforce
+- Crypto Stack: Hyperforce / Cloudflare Edge · Shield AES-256
+- Posture: Hyperforce edge TLS & Shield AES-256 at rest; SAML/OAuth/mutual-TLS integrations remain classical
+- Summary: Salesforce Hyperforce runs on cloud/CDN edges with `AES-256` Shield Platform Encryption at rest, while customer-managed OAuth/SAML SSO, API integrations, and Apex callouts require careful shared-responsibility crypto-agility audits.
+- Vendor Docs: https://trust.salesforce.com/
+
+- **Salesforce Hyperforce & My Domain Edge** (Enterprise CRM / SaaS · Inbound TLS 1.3 Key Exchange) — **Shared Responsibility Edge**
+  - Customer-facing Salesforce Experience Cloud and Hyperforce CDN edges leverage modern TLS 1.3 stacks; verify `X25519MLKEM768` per My Domain endpoint.
+  - Audit external Apex callouts and MuleSoft integrations to ensure TLS 1.3 readiness.
+- **Shield Platform Encryption (BYOK)** (At-Rest Field & File Encryption · AES-256 · KMS Key Wrapping) — **AES-256 Quantum-Safe**
+  - Encrypts CRM fields, files, and search indexes with `AES-256` (Grover-resistant), supporting Cache-Only Keys backed by customer HSMs/KMS.
+- **Salesforce SSO (SAML / OIDC) & Connected Apps** (Identity & API Auth · RSA/ECDSA Certificates & JWTs) — **Classical Certificates**
+  - SAML assertion certificates, Connected App JWT bearer tokens, and mutual-TLS client certs remain classical RSA/ECDSA.
+
+### Stripe
+- Crypto Stack: TLS 1.3 API Edge · HMAC-SHA256 Webhooks
+- Posture: Strict TLS 1.2/1.3 enforcement & Grover-safe HMAC-SHA256 webhooks; verify PQ-TLS on api.stripe.com
+- Summary: Stripe secures payment APIs (`api.stripe.com`) and Stripe.js checkout flows over hardened TLS with Grover-resistant `HMAC-SHA256` webhook signatures (`Stripe-Signature`), while payment card networks track PCI SSC PQC guidance.
+- Vendor Docs: https://docs.stripe.com/security
+
+- **Stripe Payment APIs & Stripe.js** (Payments API · HTTPS TLS 1.3 Key Exchange) — **Audit Edge PQ-TLS**
+  - Enforces modern TLS across `api.stripe.com` and `js.stripe.com`; upgrade backend SDK runtimes (OpenSSL `3.5+`, Go `1.24+`, Node `22.20+`) to negotiate hybrid PQ as Stripe rolls out `X25519MLKEM768`.
+  - Verify active key exchange against `api.stripe.com:443` with OpenSSL `3.5+`.
+- **Stripe Webhooks (Stripe-Signature)** (Webhook Verification · HMAC-SHA256) — **Grover-Resistant HMAC**
+  - Webhook payloads are authenticated using symmetric `HMAC-SHA256`, which is resistant to Shor’s algorithm.
+  - Enable `X25519MLKEM768` on your own webhook receiver endpoint to protect inbound webhook payloads in transit.
+
+### Vercel
+- Crypto Stack: Vercel Edge Network · TLS 1.3 X25519MLKEM768
+- Posture: Hybrid X25519MLKEM768 enabled by default on all incoming edge TLS connections
+- Summary: Vercel enables hybrid post-quantum `X25519MLKEM768` by default for incoming HTTPS traffic across the Vercel Edge Network, protecting web apps and APIs against HNDL with zero customer configuration.
+- Vendor Docs: https://vercel.com/security
+
+- **Vercel Edge Network & Custom Domains** (Edge CDN / Hosting · Inbound TLS 1.3 Key Exchange) — **Default On**
+  - Negotiates `X25519MLKEM768` automatically for incoming TLS 1.3 connections from modern browsers and clients.
+  - Automated ACME certificate rotation keeps custom domains aligned with CA/B Forum short-lived validity schedules.
+- **Vercel Functions & Outbound Fetch** (Serverless Runtime · Outbound API TLS) — **Node 22/24+ PQ Ready**
+  - Serverless functions running modern Node.js (`v22.20+` / `v24.9+`) negotiate `X25519MLKEM768` on outbound `fetch()` calls to PQ-enabled origins (AWS, PlanetScale, Supabase).
+
+### Zoom
+- Crypto Stack: ML-KEM-768 (Kyber-768) E2EE · AES-256-GCM
+- Posture: Pioneer in UCaaS post-quantum E2EE (ML-KEM-768 GA across Zoom Workplace Meetings & Phone)
+- Summary: Zoom shipped global post-quantum end-to-end encryption (E2EE) powered by `ML-KEM-768` (Kyber-768) for Zoom Workplace Meetings and Zoom Phone, protecting sensitive audio/video calls against Harvest-Now-Decrypt-Later.
+- Vendor Docs: https://www.zoom.com/en/trust/security/
+
+- **Zoom Workplace Meetings & Phone (PQ E2EE)** (Enterprise Communications · E2EE Media Key Exchange) — **ML-KEM-768 E2EE GA**
+  - Uses `ML-KEM-768` (Kyber-768) combined with `AES-256-GCM` for post-quantum end-to-end encrypted meetings and Zoom Phone calls.
+  - Enable E2EE in account admin settings and enforce minimum desktop/mobile client versions so legacy clients cannot downgrade calls.
+- **Zoom Cloud Recording, AI Companion & Standard Meetings** (Cloud-Terminated Media · Transport TLS · Cloud Storage) — **Standard TLS / AES-256**
+  - Non-E2EE meetings (required for cloud recordings and AI Companion) terminate encryption in Zoom’s cloud using `AES-256`.
+  - Audit Zoom web portal and API endpoints for hybrid `X25519MLKEM768` TLS 1.3 negotiation.
+
 ---
 
 ## 4. NIST FIPS & CNSA 2.0 Algorithm Matrix
@@ -2888,7 +3085,18 @@ ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER
 | ML-DSA-65 | CRYSTALS-Dilithium3 | FIPS 204 | Digital Signature | Level 3 (AES-192 eq.) | 1,952 B | 3,309 B sig | Recommended | RSA-2048, ECDSA P-256, Ed25519 |
 | LMS / XMSS | Stateful Hash-Based | NIST SP 800-208 | Firmware Signature | Level 5 (SHA-256/512) | 56–64 B | 2.5–9 KB sig | CNSA 2.0 Firmware | RSA / ECDSA firmware signing |
 | SLH-DSA (SHA2/SHAKE) | SPHINCS+ | FIPS 205 | Stateless Signature | Level 1 / 3 / 5 | 32–64 B | 7.8–49.8 KB sig | Conservative Backup | Long-lived Root CAs, offline signing |
-| HQC | Hamming Quasi-Cyclic | NIST Backup KEM | Backup KEM | Level 1 / 3 / 5 | 2.2–7.2 KB | 4.4–14.4 KB ct | Code-Based Backup | Non-lattice backup to ML-KEM |
+| HQC (FIPS 207) | Hamming Quasi-Cyclic | NIST Draft Backup KEM | Pending Core Standard | Level 1 / 3 / 5 | 2.2–7.2 KB | 4.4–14.4 KB ct | Needs Final FIPS | Non-lattice backup to ML-KEM |
+| FN-DSA (FIPS 206 / FALCON) | FALCON-512 / FALCON-1024 | NIST Draft FIPS 206 | Pending Core Standard | Level 1 / 5 | 897–1,793 B | 666–1,280 B sig | Needs Final FIPS | Size-constrained ECDSA / Ed25519 |
+| FIDO2 / WebAuthn / CTAP2 PQC | Passkeys & Roaming Keys | RFC 9964 (COSE) · W3C / FIDO Pending | Pending Protocol Standard | Level 3 / 5 (Target) | 1,952 B (ML-DSA-65) | 3,309 B sig (NFC/BLE limit) | Needs W3C / CTAP Spec | ES256 / EdDSA Passkeys & Hardware Keys |
+| WebPKI Merkle Tree Certificates (MTC) | Public PQC TLS Certificates | draft-ietf-plants-merkle-tree-certs | Pending Protocol Standard | WebPKI Public Trust | Compact inclusion proof | Avoids 10–15 KB X.509 chains | Needs IETF / CA/B Ballot | Classical RSA / ECDSA Public TLS Certs |
+| JOSE / OIDC / SAML 2.0 Enterprise SSO PQC | JWT & SAML PQC Signing | RFC 9964 · IETF JOSE Drafts · OASIS SAML | Pending Protocol Standard | Identity Token Integrity | 1,952–2,592 B | 3.3–4.6 KB JWT/XML sig | Needs IdP / RP Adoption | RS256 / ES256 JWTs & RSA SAML Assertions |
+| OpenSSH PQ Host & User Auth Keys | ssh-mldsa / PQ SSH Identity | IETF SSHEXT / OpenSSH Pending | Pending Protocol Standard | SSH Authentication | 1,952–2,592 B | 3.3–4.6 KB auth sig | Needs OpenSSH Auth Spec | ssh-ed25519, ecdsa-sha2-*, ssh-rsa |
+| DNSSEC Post-Quantum Signing | PQC DNS Zone Signing | IETF DNSOP Pending (FN-DSA / ML-DSA) | Pending Protocol Standard | DNS Integrity | ~897 B (FN-DSA-512) | < 1,232 B UDP MTU constraint | Blocked by UDP MTU | ECDSA P-256 (Alg 13) / RSA-2048 DNSSEC |
+| TCG TPM 2.0 v185 PQC Silicon | Post-Quantum TPM Hardware | TCG TPM 2.0 v185 Spec (Silicon Pending) | Pending Hardware Standard | Hardware Root of Trust | ML-KEM EK / ML-DSA AK | Sequenced TPM commands | Spec Shipped · Silicon Pending | Classical RSA-2048 / ECC P-256 TPM 2.0 |
+| UEFI Secure Boot Post-Quantum | PQC Firmware Boot Roots | UEFI Forum Pending (ML-DSA / LMS) | Pending Hardware Standard | Pre-Boot Firmware Integrity | 56 B (LMS) / 2.5 KB (ML-DSA) | UEFI KEK / DB / Shim certs | Needs UEFI & OEM Rollout | RSA-2048 / RSA-4096 UEFI KEK & DB |
+| S/MIME & OpenPGP PQC Email Interop | Post-Quantum E2EE Email | RFC 9980 (OpenPGP) · RFC 10073/10082 (CMS) | Pending Protocol Standard | End-to-End Email Security | Hybrid X25519+ML-KEM / ML-DSA | Larger MIME / PGP blocks | RFCs Shipped · Clients Pending | Classical RSA / ECDH S/MIME & OpenPGP |
+| Payment Networks & PCI / EMV PQC | TR-31 / TR-34 / EMV Smartcards | PCI SSC / EMVCo / ANSI X9 Pending | Pending Industry Standard | Financial & Card Security | TBD (Smartcard RAM/APDU limits) | Constrained ISO 7816 / NFC | Needs PCI / EMVCo Specs | RSA / 3DES EMV & TR-34 Key Exchange |
+| Wi-Fi (IEEE 802.11 WPA3-SAE / EAP-TLS / OWE) | Post-Quantum Wi-Fi Layer 2 | IEEE 802.11 / Wi-Fi Alliance Pending | Pending Wireless Standard | Wireless Layer-2 HNDL Risk | 1.2–2.5 KB (802.1X EAP MTU) | Fragmented EAP / RF frames | Needs 802.11 / RADIUS Rollout | WPA3 Dragonfly ECDH (P-256) & Classical EAP-TLS |
 | AES-256-GCM / SHA-384+ | Symmetric & Hashing | FIPS 197 / 180-4 | Symmetric & Hash | Quantum-Safe (Grover) | 32 B key | 16 B tag / 48–64 B | CNSA 2.0 | AES-128 (NSS), SHA-1 |
 | RSA (2048 / 3072 / 4096) | Legacy Public-Key | Deprecated for PQ | Legacy Asymmetric | Broken by Shor | 256–512 B | 256–512 B | Vulnerable | Migrate to ML-KEM + ML-DSA |
 | ECDH / ECDSA / X25519 (Standalone) | Classical ECC | Hybridize or Migrate | Legacy Asymmetric | Broken by Shor | 32–96 B | 32–96 B | Hybrid Only | Wrap in X25519MLKEM768 / SecP384r1MLKEM1024 |

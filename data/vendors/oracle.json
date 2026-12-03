@@ -1,0 +1,44 @@
+{
+  "id": "oracle",
+  "name": "Oracle / OCI",
+  "group": "cloud-tech",
+  "cryptoStack": "OCI Vault HSM · OpenJDK 24+ · Oracle Linux OpenSSL 3.5+",
+  "posture": "Java 24+ & Oracle Linux 10 carry native PQC; OCI native ML-KEM/ML-DSA Vault & LB services evolving",
+  "roadmapUrl": "https://www.oracle.com/security/",
+  "updated": "2026-12-03",
+  "summary": "Oracle’s upstream Java (`JDK 24+` `JEP 496/497` `ML-KEM`/`ML-DSA`) and Oracle Linux (RHEL-aligned OpenSSL `3.5+`) provide strong language/OS PQC foundations, while OCI Vault, OCI Load Balancer, and Oracle Database rely on `AES-256` at rest and partner/ecosystem PQC integrations.",
+  "products": [
+    {
+      "name": "Oracle Java (JDK 24 / 25 LTS)",
+      "type": "Language Runtime",
+      "surface": "JCA ML-KEM · ML-DSA · TLS 1.3",
+      "status": "ready",
+      "statusLabel": "GA in JDK 24+",
+      "details": [
+        "Ships native `ML-KEM` (`JEP 496`) and `ML-DSA` (`JEP 497`) in `java.security` plus hybrid `X25519MLKEM768` TLS 1.3 in JSSE."
+      ]
+    },
+    {
+      "name": "Oracle Cloud Infrastructure (OCI Vault, Load Balancer & Networking)",
+      "type": "Cloud Platform",
+      "surface": "TLS 1.3 · KMS AES-256 · Partner PQC",
+      "status": "in-progress",
+      "statusLabel": "AES-256 / Partner PQC",
+      "details": [
+        "OCI Vault encrypts cloud storage and keys with FIPS 140-2/3 Level 3 HSM-backed `AES-256`; OCI supports partner quantum-safe overlays (e.g., Arqit) for defense/hybrid workloads.",
+        "Verify OCI Flexible Load Balancer TLS 1.3 cipher policies and terminate `X25519MLKEM768` via OpenSSL `3.5+` proxies where required."
+      ]
+    },
+    {
+      "name": "Oracle Database (Autonomous & On-Prem)",
+      "type": "Enterprise Database",
+      "surface": "TDE AES-256 · Oracle Net TLS",
+      "status": "in-progress",
+      "statusLabel": "TDE Safe / Audit Net TLS",
+      "details": [
+        "Transparent Data Encryption (`TDE`) uses `AES-256` (Grover-resistant at rest).",
+        "Audit Oracle Net Services (`sqlnet.ora`) TLS 1.3 version and underlying crypto library for hybrid PQC readiness."
+      ]
+    }
+  ]
+}
