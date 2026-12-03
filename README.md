@@ -1,34 +1,37 @@
-# PQC.LIST — Strong Post-Quantum Crypto for Everything
+# pqc.list — Post-Quantum Cryptography Configs & OS Trackers
 
-A zero-dependency, copy-pasteable Post-Quantum Cryptography (PQC) configuration reference inspired by `cipherli.st` and built around **NIST FIPS 203 (ML-KEM)**, **FIPS 204 (ML-DSA)**, **FIPS 205 (SLH-DSA)**, **NIST SP 800-208 (LMS/XMSS)**, and the **NSA December 2, 2026 Immediate Transition Advisory (CNSA 2.0 / Press Release 4662430)**.
+Clean, JSON-driven Post-Quantum Cryptography configuration workbench and OS/platform readiness tracker built around **NIST FIPS 203 (ML-KEM)**, **FIPS 204 (ML-DSA)**, **FIPS 205 (SLH-DSA)**, **SP 800-208 (LMS/XMSS)**, and the **NSA December 2, 2026 Immediate Transition Advisory (CNSA 2.0 / Press Release 4662430)**.
 
-## What's Included
+## Easy JSON Editing
 
-- **3 Live Security Profiles**:
-  - **Hybrid Modern (Recommended)** — `X25519MLKEM768` + classical fallback for immediate Harvest-Now-Decrypt-Later (HNDL) protection.
-  - **CNSA 2.0 Strict (NSS / DoD Level 5)** — `SecP384r1MLKEM1024` / `ML-KEM-1024`, `ML-DSA-87`, `AES-256-GCM`, `SHA-384+`, TLS 1.3 only.
-  - **Transitional** — Hybrid PQ TLS 1.3 preferred with hardened AEAD-only TLS 1.2 fallback.
-- **20 Production Configuration Targets**:
-  - **Web Servers & Proxies:** NGINX, Apache (`mod_ssl`), HAProxy, Caddy, Envoy / Istio, Traefik
-  - **Cloud Providers & Edge:** AWS (ALB/NLB/CloudFront Terraform), Google Cloud (Cloud Load Balancing), Microsoft Azure (Front Door), Cloudflare
-  - **SSH, VPN & Mail:** OpenSSH 10.x, WireGuard + Rosenpass, strongSwan (RFC 9370 IKEv2), Postfix 3.10+ & Dovecot
-  - **Languages & Runtimes:** Go 1.24+, Node.js v24.7+, Rust (`rustls`), Python (`ssl`), Java (JDK 24+ JEP 496/497), OpenSSL 3.5+ System Policy
-- **Interactive Tooling**:
-  - Live domain & HSTS substitution across all configs and verification commands
-  - Custom Stack Playbook exporter (`pqc-migration-playbook-<domain>.md`)
-  - Filterable NIST FIPS & CNSA 2.0 Algorithm Reference Matrix
-  - Verification & 1.4 KB ClientHello Middlebox Fragmentation Diagnostics
-  - CNSA 2.0 Timeline (2024–2035) + Persistent Migration Readiness Checklist
+All site data lives in plain JSON under `data/`—no build step, no bundler, no hardcoded JS templates:
 
-## Run Locally
-
-Open `index.html` directly in any browser, or serve locally:
-
-```bash
-python3 -m http.server 8080
-# then open http://localhost:8080
+```text
+data/
+├── meta.json             # Advisory banner, security profiles, category manifest
+├── trackers.json         # OS & platform readiness tracker (Windows, macOS, Linux, Browsers, Cloud)
+├── algorithms.json       # NIST FIPS 203/204/205 & CNSA 2.0 algorithm matrix
+├── roadmap.json          # CNSA 2.0 milestones (2024–2035) + immediate checklist
+├── diagnostics.json      # OpenSSL / SSH / MTU / CBOM verification probes
+└── configs/
+    ├── web.json          # NGINX, Apache, HAProxy, Caddy, Envoy/Istio, Traefik
+    ├── cloud.json        # AWS, Google Cloud, Microsoft Azure, Cloudflare
+    ├── infra.json        # OpenSSH, WireGuard + Rosenpass, strongSwan, Postfix & Dovecot
+    └── languages.json    # Go, Node.js, Rust, Python, Java, OpenSSL 3.5+
 ```
 
-## Deploy
+### Adding or Editing a Config Target
+Open any file in `data/configs/` and add an object with `templates.hybrid`, `templates.cnsa2`, and `templates.compat` as plain arrays of lines. Supported placeholders:
+- `{{domain}}` — live-substituted from the Domain input (default `example.com`)
+- `{{domain_slug}}` — hyphenated domain (e.g., `example-com`)
+- `{{hsts_line}}` — replaced with `hstsLine` when the HSTS toggle is enabled
 
-This is a 100% static site (no build step, no bundler, no runtime dependencies). Deploy the root directory directly to **Cloudflare Pages**, **GitHub Pages**, **Netlify**, or **AWS S3 + CloudFront**.
+### Adding or Updating an OS / Platform Tracker
+Edit `data/trackers.json` directly—each entry tracks `name`, `group` (`os` | `linux` | `browser` | `cloud`), `stack`, `tlsKex`, `signatures`, `status` (`default` | `ready` | `legacy`), `action`, and `notes`.
+
+## Local Preview
+
+```bash
+python3 -m http.server 4173
+# open http://localhost:4173
+```

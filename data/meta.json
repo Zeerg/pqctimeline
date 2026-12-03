@@ -1,0 +1,52 @@
+{
+  "site": {
+    "name": "pqc.list",
+    "tagline": "Post-Quantum Cryptography Configurations",
+    "updated": "2026-12-03"
+  },
+  "advisory": {
+    "label": "NSA Advisory · Dec 2, 2026",
+    "shortText": "NSA advises immediate transition to Post-Quantum Cryptography (CNSA 2.0)",
+    "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+    "deadlineIso": "2027-01-01T00:00:00Z",
+    "deadlineLabel": "Jan 1, 2027 NSS acquisition gate"
+  },
+  "profiles": [
+    {
+      "id": "hybrid",
+      "name": "Hybrid Modern",
+      "tag": "Recommended",
+      "tone": "emerald",
+      "tlsMin": "TLS 1.3",
+      "kex": "X25519MLKEM768",
+      "groups": "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1",
+      "summary": "ML-KEM-768 + X25519 hybrid key exchange in TLS 1.3 and OpenSSH. Blocks Harvest-Now-Decrypt-Later today with broad browser and CDN compatibility."
+    },
+    {
+      "id": "cnsa2",
+      "name": "CNSA 2.0 Strict",
+      "tag": "NSS / Level 5",
+      "tone": "amber",
+      "tlsMin": "TLS 1.3 Only",
+      "kex": "SecP384r1MLKEM1024 / ML-KEM-1024",
+      "groups": "SecP384r1MLKEM1024:MLKEM1024",
+      "summary": "Enforces NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Strictly disables TLS 1.2."
+    },
+    {
+      "id": "compat",
+      "name": "Transitional",
+      "tag": "Legacy Fallback",
+      "tone": "slate",
+      "tlsMin": "TLS 1.3 + TLS 1.2",
+      "kex": "X25519MLKEM768 (ECDHE fallback)",
+      "groups": "X25519MLKEM768:X25519:prime256v1:secp384r1",
+      "summary": "Prefers hybrid PQC for every TLS 1.3 peer while retaining hardened AEAD-only TLS 1.2 fallbacks during active legacy burn-down."
+    }
+  ],
+  "categories": [
+    { "id": "web", "label": "Web & Proxies", "file": "data/configs/web.json" },
+    { "id": "cloud", "label": "Cloud & Edge", "file": "data/configs/cloud.json" },
+    { "id": "infra", "label": "SSH, VPN & Mail", "file": "data/configs/infra.json" },
+    { "id": "lang", "label": "Languages & SDKs", "file": "data/configs/languages.json" }
+  ]
+}

@@ -1,50 +1,69 @@
-// PQC.LIST — Interactive Controller, Syntax Highlighter & Playbook Exporter
+// pqc.list — Pure JSON-Driven App Controller
 (function () {
   'use strict';
 
-  const { PROFILES, ALGORITHMS, TIMELINE, CHECKLIST, CATEGORIES, CONFIGS } = window.PQC_DATA;
+  const STORAGE = {
+    theme: 'pqclist_theme_v2',
+    playbook: 'pqclist_playbook_v2',
+    checklist: 'pqclist_checklist_v2'
+  };
 
-  const STORAGE_KEYS = {
-    theme: 'pqclist_theme',
-    checklist: 'pqclist_checklist_v1',
-    playbook: 'pqclist_playbook_v1'
+  const data = {
+    meta: null,
+    configs: [],
+    trackers: null,
+    algorithms: [],
+    roadmap: null,
+    diagnostics: []
   };
 
   const state = {
+    view: 'configs',
+    activeTargetId: 'nginx',
     profile: 'hybrid',
     domain: 'example.com',
     hsts: true,
-    category: 'all',
-    search: '',
+    targetSearch: '',
+    trackerGroup: 'all',
+    trackerSearch: '',
     algoFilter: 'all',
-    playbook: new Set(loadJson(STORAGE_KEYS.playbook, [])),
-    checked: new Set(loadJson(STORAGE_KEYS.checklist, []))
+    playbook: new Set(loadJson(STORAGE.playbook, [])),
+    checked: new Set(loadJson(STORAGE.checklist, []))
   };
 
-  // DOM References
   const el = {
-    countdown: document.getElementById('cnsaCountdown'),
-    statTargets: document.getElementById('statTargets'),
+    loadError: document.getElementById('loadError'),
+    advisoryPill: document.getElementById('advisoryPill'),
+    advisoryPillText: document.getElementById('advisoryPillText'),
+    tabBtns: document.querySelectorAll('.tab-btn'),
+    views: {
+      configs: document.getElementById('view-configs'),
+      trackers: document.getElementById('view-trackers'),
+      algorithms: document.getElementById('view-algorithms'),
+      roadmap: document.getElementById('view-roadmap')
+    },
+    targetSearch: document.getElementById('targetSearch'),
+    railList: document.getElementById('railList'),
+    clearPlaybookBtn: document.getElementById('clearPlaybookBtn'),
+    mobileTargetSelect: document.getElementById('mobileTargetSelect'),
     profileSelector: document.getElementById('profileSelector'),
     domainInput: document.getElementById('domainInput'),
+    hstsWrap: document.getElementById('hstsWrap'),
     hstsToggle: document.getElementById('hstsToggle'),
-    searchInput: document.getElementById('searchInput'),
-    sidebarNav: document.getElementById('sidebarNav'),
-    clearSelectionBtn: document.getElementById('clearSelectionBtn'),
-    profileBanner: document.getElementById('profileBanner'),
-    categoryTabs: document.getElementById('categoryTabs'),
-    configsGrid: document.getElementById('configsGrid'),
-    emptyState: document.getElementById('emptyState'),
-    emptyQuery: document.getElementById('emptyQuery'),
-    resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+    configStage: document.getElementById('configStage'),
+    trackerSummary: document.getElementById('trackerSummary'),
+    trackerGroupTabs: document.getElementById('trackerGroupTabs'),
+    trackerSearch: document.getElementById('trackerSearch'),
+    trackerTableBody: document.getElementById('trackerTableBody'),
     algoFilters: document.getElementById('algoFilters'),
     algoTableBody: document.getElementById('algoTableBody'),
-    verifyDomainLabel: document.getElementById('verifyDomainLabel'),
-    verifyGrid: document.getElementById('verifyGrid'),
+    advisoryHero: document.getElementById('advisoryHero'),
+    verifyDomainChip: document.getElementById('verifyDomainChip'),
+    diagnosticsGrid: document.getElementById('diagnosticsGrid'),
     timelineList: document.getElementById('timelineList'),
-    checklistItems: document.getElementById('checklistItems'),
     checklistProgress: document.getElementById('checklistProgress'),
     checklistBar: document.getElementById('checklistBar'),
+    checklistItems: document.getElementById('checklistItems'),
     resetChecklistBtn: document.getElementById('resetChecklistBtn'),
     exportBundleBtn: document.getElementById('exportBundleBtn'),
     bundleCount: document.getElementById('bundleCount'),
@@ -67,12 +86,12 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // Ignore storage quota / privacy mode errors
+      // ignore storage errors
     }
   }
 
   function escapeHtml(str) {
-    return String(str)
+    return String(str ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -80,7 +99,7 @@
       .replace(/'/g, '&#39;');
   }
 
-  function sanitizeDomain(raw) {
+  function cleanDomain(raw) {
     const cleaned = String(raw || '')
       .trim()
       .replace(/^https?:\/\//i, '')
@@ -89,14 +108,14 @@
     return cleaned || 'example.com';
   }
 
-  function showToast(message) {
-    el.toast.textContent = message;
+  function showToast(msg) {
+    el.toast.textContent = msg;
     el.toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2000);
   }
 
-  async function copyText(text, triggerBtn, label = 'Copied to clipboard') {
+  async function copyText(text, btn, toastMsg = 'Copied to clipboard') {
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
@@ -110,16 +129,16 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-      if (triggerBtn) {
-        const orig = triggerBtn.innerHTML;
-        triggerBtn.classList.add('copied');
-        triggerBtn.textContent = 'Copied!';
+      if (btn) {
+        const prev = btn.textContent;
+        btn.classList.add('copied');
+        btn.textContent = 'Copied';
         setTimeout(() => {
-          triggerBtn.classList.remove('copied');
-          triggerBtn.innerHTML = orig;
-        }, 1500);
+          btn.classList.remove('copied');
+          btn.textContent = prev;
+        }, 1400);
       }
-      showToast(label);
+      showToast(toastMsg);
     } catch {
       showToast('Copy failed — please copy manually');
     }
@@ -138,7 +157,37 @@
     showToast(`Downloaded ${filename}`);
   }
 
-  // Zero-dependency line-by-line syntax highlighter with PQC primitive emphasis
+  // ---------- Template Renderer (for pure JSON config arrays) ----------
+  function renderTemplate(cfg, profileId) {
+    const raw = cfg.templates[profileId] || cfg.templates.hybrid || [];
+    const lines = Array.isArray(raw) ? raw : String(raw).split('\n');
+    const domain = cleanDomain(state.domain);
+    const domainSlug = domain.replace(/\./g, '-');
+
+    const out = [];
+    for (const line of lines) {
+      if (line.trim() === '{{hsts_line}}') {
+        if (state.hsts && cfg.hstsLine) {
+          out.push(cfg.hstsLine.replace(/\{\{domain\}\}/g, domain));
+        }
+        continue;
+      }
+      out.push(
+        line
+          .replace(/\{\{domain\}\}/g, domain)
+          .replace(/\{\{domain_slug\}\}/g, domainSlug)
+      );
+    }
+    return out.join('\n');
+  }
+
+  function renderVerify(cfg, profileId) {
+    const domain = cleanDomain(state.domain);
+    const raw = (cfg.verify && (cfg.verify[profileId] || cfg.verify.hybrid)) || '';
+    return raw.replace(/\{\{domain\}\}/g, domain);
+  }
+
+  // ---------- Zero-Dependency Syntax Highlighter ----------
   const PQC_TOKEN_RE =
     /\b(X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024|MLKEM1024|MLKEM768|ML-KEM-1024|ML-KEM-768|ML-KEM|ML-DSA-87|ML-DSA-65|ML-DSA|SLH-DSA(?:-[A-Z0-9]+)?|mlkem768x25519-sha256|sntrup761x25519-sha512(?:@openssh\.com)?|ke1_mlkem1024|ke1_mlkem768|ELBSecurityPolicy-[A-Za-z0-9-]+PQ-[0-9-]+|TLS1\.3_2025|TLSv1\.3|VersionTLS13|TLSv1_3|TLS_1_3|TLS13|TLS_AES_256_GCM_SHA384|TLS_CHACHA20_POLY1305_SHA256|GenerateKey1024|GenerateKey768|ML_KEM_1024|ML_KEM_768|ML_DSA_87|ML_DSA_65|ml-kem-1024|ml-kem-768|ml-dsa-87|ml-dsa-65)\b/g;
 
@@ -150,236 +199,349 @@
       .split('\n')
       .map((line) => {
         const trimmed = line.trimStart();
-        // Full-line comments (# or //)
         if (trimmed.startsWith('#') || trimmed.startsWith('//')) {
           return `<span class="syn-comment">${escapeHtml(line)}</span>`;
         }
-
-        // Split inline comment (# ...) if not inside quotes
         let codePart = line;
         let commentPart = '';
-        const hashIdx = line.search(/\s+#\s/);
-        const slashIdx = line.search(/\s+\/\/\s/);
-        const splitIdx =
-          hashIdx >= 0 && slashIdx >= 0
-            ? Math.min(hashIdx, slashIdx)
-            : Math.max(hashIdx, slashIdx);
-
-        if (splitIdx > -1) {
-          codePart = line.slice(0, splitIdx);
-          commentPart = line.slice(splitIdx);
+        const hIdx = line.search(/\s+#\s/);
+        const sIdx = line.search(/\s+\/\/\s/);
+        const idx = hIdx >= 0 && sIdx >= 0 ? Math.min(hIdx, sIdx) : Math.max(hIdx, sIdx);
+        if (idx > -1) {
+          codePart = line.slice(0, idx);
+          commentPart = line.slice(idx);
         }
-
         let html = escapeHtml(codePart);
-
-        // Highlight directive keys at start of line
         html = html.replace(DIRECTIVE_RE, '$1<span class="syn-key">$2</span>');
-
-        // Highlight quoted strings
         html = html.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g, '<span class="syn-string">$1</span>');
-
-        // Highlight PQC algorithms & TLS 1.3 identifiers cleanly (even inside strings)
         html = html.replace(PQC_TOKEN_RE, '<span class="syn-pqc">$1</span>');
-
-        if (commentPart) {
-          html += `<span class="syn-comment">${escapeHtml(commentPart)}</span>`;
-        }
+        if (commentPart) html += `<span class="syn-comment">${escapeHtml(commentPart)}</span>`;
         return html;
       })
       .join('\n');
   }
 
-  // ---------- Countdown to Jan 1, 2027 CNSA 2.0 NSS Gate ----------
-  function renderCountdown() {
-    const target = new Date('2027-01-01T00:00:00Z');
-    const now = new Date();
-    const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
-    if (diffDays > 0) {
-      el.countdown.textContent = `${diffDays} days until Jan 1, 2027 CNSA 2.0 NSS acquisition mandate.`;
-    } else {
-      el.countdown.textContent = `Jan 1, 2027 CNSA 2.0 NSS new-acquisition mandate is now in effect.`;
+  // ---------- Load All JSON Files ----------
+  async function fetchJson(path) {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`Failed to load ${path} (${res.status})`);
+    return res.json();
+  }
+
+  async function loadAllData() {
+    const meta = await fetchJson('data/meta.json');
+    const [trackers, algorithms, roadmap, diagnostics, ...configGroups] = await Promise.all([
+      fetchJson('data/trackers.json'),
+      fetchJson('data/algorithms.json'),
+      fetchJson('data/roadmap.json'),
+      fetchJson('data/diagnostics.json'),
+      ...meta.categories.map((cat) => fetchJson(cat.file))
+    ]);
+
+    data.meta = meta;
+    data.trackers = trackers;
+    data.algorithms = algorithms;
+    data.roadmap = roadmap;
+    data.diagnostics = diagnostics;
+    data.configs = configGroups.flat();
+  }
+
+  // ---------- Helpers ----------
+  function getProfile(id) {
+    return data.meta.profiles.find((p) => p.id === id) || data.meta.profiles[0];
+  }
+
+  function getActiveConfig() {
+    return data.configs.find((c) => c.id === state.activeTargetId) || data.configs[0];
+  }
+
+  function daysUntilDeadline() {
+    const target = new Date(data.meta.advisory.deadlineIso);
+    return Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24));
+  }
+
+  // ---------- View Switching ----------
+  function setView(viewName, updateHash = true) {
+    if (!el.views[viewName]) return;
+    state.view = viewName;
+
+    Object.entries(el.views).forEach(([k, node]) => {
+      node.hidden = k !== viewName;
+      node.classList.toggle('active', k === viewName);
+    });
+
+    el.tabBtns.forEach((btn) => {
+      const active = btn.dataset.view === viewName;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+
+    if (updateHash) {
+      const hash = viewName === 'configs' ? `#configs/${state.activeTargetId}` : `#${viewName}`;
+      history.replaceState(null, '', hash);
     }
   }
 
-  // ---------- Profile Banner ----------
-  function renderProfileBanner() {
-    const p = PROFILES[state.profile];
-    const toneClass =
-      p.badgeTone === 'amber' ? 'tone-amber' : p.badgeTone === 'slate' ? 'tone-slate' : '';
-    const badgeClass = `badge-${p.badgeTone}`;
+  // ---------- Render: Header / Playbook Count ----------
+  function renderTopMeta() {
+    const adv = data.meta.advisory;
+    const days = daysUntilDeadline();
+    el.advisoryPill.href = adv.url;
+    el.advisoryPillText.textContent =
+      days > 0 ? `${adv.label} · ${days}d to NSS gate ↗` : `${adv.label} ↗`;
 
-    el.profileBanner.className = `profile-banner ${toneClass}`;
-    el.profileBanner.innerHTML = `
-      <div class="profile-banner-top">
-        <div class="profile-title-row">
-          <h3>Active Profile: ${escapeHtml(p.name)}</h3>
-          <span class="badge ${badgeClass}">${escapeHtml(p.badge)}</span>
-        </div>
-        <button type="button" class="btn btn-outline btn-xs" id="copyGroupsBtn">
-          Copy TLS Groups String
-        </button>
-      </div>
-      <p>${escapeHtml(p.summary)}</p>
-      <div class="profile-specs">
-        <span class="spec-chip"><strong>Min TLS</strong> <code>${escapeHtml(p.tlsMin)}</code></span>
-        <span class="spec-chip"><strong>Primary KEX</strong> <code>${escapeHtml(p.kexPrimary)}</code></span>
-        <span class="spec-chip"><strong>OpenSSL Groups</strong> <code>${escapeHtml(p.tlsGroups)}</code></span>
-      </div>
-    `;
-
-    document.getElementById('copyGroupsBtn').addEventListener('click', (e) => {
-      copyText(p.tlsGroups, e.currentTarget, 'Copied OpenSSL TLS groups string');
-    });
-  }
-
-  // ---------- Category Filter Tabs ----------
-  function renderCategoryTabs() {
-    el.categoryTabs.innerHTML = CATEGORIES.map((cat) => {
-      const count =
-        cat.id === 'all'
-          ? CONFIGS.length
-          : CONFIGS.filter((c) => c.category === cat.id).length;
-      const active = state.category === cat.id ? 'active' : '';
-      return `<button type="button" class="pill-btn ${active}" role="tab" aria-selected="${
-        state.category === cat.id
-      }" data-category="${cat.id}">${escapeHtml(cat.short)} (${count})</button>`;
-    }).join('');
-  }
-
-  // ---------- Sidebar Index ----------
-  function renderSidebar() {
-    const grouped = CATEGORIES.filter((c) => c.id !== 'all');
-    el.sidebarNav.innerHTML =
-      grouped
-        .map((cat) => {
-          const items = CONFIGS.filter((cfg) => cfg.category === cat.id);
-          return `
-            <div class="sidebar-group">
-              <div class="sidebar-group-title">${escapeHtml(cat.label)}</div>
-              ${items
-                .map((item) => {
-                  const inBundle = state.playbook.has(item.id);
-                  return `<a href="#cfg-${item.id}" class="sidebar-link ${
-                    inBundle ? 'selected' : ''
-                  }" data-jump="${item.id}">
-                    <span>${escapeHtml(item.name)}</span>
-                    ${inBundle ? '<span class="sidebar-check">✓</span>' : ''}
-                  </a>`;
-                })
-                .join('')}
-            </div>
-          `;
-        })
-        .join('') +
-      `<div class="sidebar-group">
-        <div class="sidebar-group-title">Reference</div>
-        <a href="#algorithms" class="sidebar-link">Algorithm Matrix</a>
-        <a href="#verify" class="sidebar-link">Verification Toolkit</a>
-        <a href="#roadmap" class="sidebar-link">CNSA 2.0 Roadmap</a>
-      </div>`;
-
-    el.clearSelectionBtn.hidden = state.playbook.size === 0;
     el.bundleCount.textContent = String(state.playbook.size);
-    el.bundleCount.classList.toggle('has-items', state.playbook.size > 0);
+    el.bundleCount.classList.toggle('active', state.playbook.size > 0);
+    el.clearPlaybookBtn.hidden = state.playbook.size === 0;
   }
 
-  // ---------- Config Cards ----------
-  function getFilteredConfigs() {
-    const q = state.search.trim().toLowerCase();
-    return CONFIGS.filter((cfg) => {
-      if (state.category !== 'all' && cfg.category !== state.category) return false;
-      if (!q) return true;
-      const hay = [cfg.name, cfg.summary, cfg.minVersion, cfg.supportLabel, ...cfg.tags]
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
-    });
-  }
-
-  function supportBadgeTone(level) {
-    if (level === 'default') return 'badge-emerald';
-    if (level === 'native') return 'badge-emerald';
-    if (level === 'hybrid') return 'badge-amber';
-    return 'badge-slate';
-  }
-
-  function renderConfigs() {
-    const ctx = {
-      profile: state.profile,
-      domain: sanitizeDomain(state.domain),
-      hsts: state.hsts
-    };
-
-    const list = getFilteredConfigs();
-    el.emptyState.hidden = list.length > 0;
-    el.emptyQuery.textContent = state.search || state.category;
-
-    el.configsGrid.innerHTML = list
-      .map((cfg) => {
-        const code = cfg.render(ctx);
-        const verifyCmd = cfg.verify(ctx);
-        const inBundle = state.playbook.has(cfg.id);
-
+  // ---------- Render: Profile Selector ----------
+  function renderProfileSelector() {
+    el.profileSelector.innerHTML = data.meta.profiles
+      .map((p) => {
+        const active = state.profile === p.id;
         return `
-          <article class="config-card ${inBundle ? 'in-playbook' : ''}" id="cfg-${cfg.id}">
-            <div class="card-head">
-              <div class="card-title-block">
-                <div class="card-title-row">
-                  <h3 class="card-title">${escapeHtml(cfg.name)}</h3>
-                  <a href="#cfg-${cfg.id}" class="card-anchor" aria-label="Permalink to ${escapeHtml(cfg.name)}">#</a>
-                  <span class="badge ${supportBadgeTone(cfg.supportLevel)}">${escapeHtml(cfg.supportLabel)}</span>
-                  <span class="badge badge-slate">${escapeHtml(cfg.minVersion)}</span>
-                </div>
-                <p class="card-summary">${escapeHtml(cfg.summary)}</p>
-              </div>
-              <div class="card-meta-actions">
-                <button
-                  type="button"
-                  class="btn btn-outline playbook-toggle ${inBundle ? 'active' : ''}"
-                  data-playbook="${cfg.id}"
-                  aria-pressed="${inBundle}"
-                >
-                  ${inBundle ? '✓ In Playbook' : '+ Playbook'}
-                </button>
-              </div>
-            </div>
-
-            <div class="code-window">
-              <div class="code-bar">
-                <div class="code-meta">
-                  <span class="code-filename">${escapeHtml(cfg.filename)}</span>
-                  <span class="code-req">${escapeHtml(PROFILES[state.profile].name)}</span>
-                </div>
-                <div class="code-actions">
-                  <button type="button" class="code-btn" data-copy-config="${cfg.id}">Copy</button>
-                  <button type="button" class="code-btn" data-download-config="${cfg.id}">Download</button>
-                </div>
-              </div>
-              <pre class="code-pre"><code>${highlightCode(code)}</code></pre>
-            </div>
-
-            <div class="card-foot">
-              <div class="verify-strip">
-                <div class="verify-left">
-                  <span class="verify-label">Verify</span>
-                  <code class="verify-cmd">${escapeHtml(verifyCmd)}</code>
-                </div>
-                <button type="button" class="btn btn-outline btn-xs" data-copy-verify="${cfg.id}">Copy</button>
-              </div>
-              <div class="gotcha-note">
-                <span class="gotcha-tag">NOTE</span>
-                <span>${escapeHtml(cfg.gotcha)}</span>
-              </div>
-            </div>
-          </article>
+          <button type="button" class="seg-btn ${active ? 'active' : ''}" data-profile="${p.id}" role="radio" aria-checked="${active}">
+            <span class="dot dot-${p.tone}"></span>
+            <span>${escapeHtml(p.name)}</span>
+          </button>
         `;
       })
       .join('');
   }
 
-  // ---------- Algorithm Matrix ----------
+  // ---------- Render: Left Target Rail & Mobile Select ----------
+  function renderRail() {
+    const q = state.targetSearch.trim().toLowerCase();
+
+    const groupsHtml = data.meta.categories
+      .map((cat) => {
+        const items = data.configs.filter((cfg) => {
+          if (cfg.category !== cat.id) return false;
+          if (!q) return true;
+          const hay = [cfg.name, cfg.summary, cfg.minVersion, ...(cfg.tags || [])]
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        });
+        if (!items.length) return '';
+
+        return `
+          <div class="rail-group">
+            <div class="rail-group-title">${escapeHtml(cat.label)}</div>
+            ${items
+              .map((item) => {
+                const isActive = item.id === state.activeTargetId;
+                const inBundle = state.playbook.has(item.id);
+                return `
+                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-target-id="${item.id}">
+                    <span>${escapeHtml(item.name)}</span>
+                    ${inBundle ? '<span class="rail-dot" title="In Playbook"></span>' : ''}
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      })
+      .join('');
+
+    el.railList.innerHTML =
+      groupsHtml ||
+      `<div style="padding:18px 10px;color:var(--text-3);font-size:12.5px;">No targets match "${escapeHtml(
+        state.targetSearch
+      )}"</div>`;
+
+    // Sync mobile dropdown
+    el.mobileTargetSelect.innerHTML = data.meta.categories
+      .map((cat) => {
+        const items = data.configs.filter((c) => c.category === cat.id);
+        return `<optgroup label="${escapeHtml(cat.label)}">${items
+          .map(
+            (item) =>
+              `<option value="${item.id}" ${
+                item.id === state.activeTargetId ? 'selected' : ''
+              }>${escapeHtml(item.name)}</option>`
+          )
+          .join('')}</optgroup>`;
+      })
+      .join('');
+  }
+
+  // ---------- Render: Focused Config Stage ----------
+  function renderConfigStage() {
+    const cfg = getActiveConfig();
+    if (!cfg) return;
+
+    const prof = getProfile(state.profile);
+    const code = renderTemplate(cfg, state.profile);
+    const verifyCmd = renderVerify(cfg, state.profile);
+    const inBundle = state.playbook.has(cfg.id);
+
+    // Show HSTS toggle only for targets that support hstsLine
+    el.hstsWrap.style.display = cfg.hstsLine ? 'inline-flex' : 'none';
+
+    const tone = cfg.supportTone === 'amber' ? 'tone-amber' : 'tone-emerald';
+
+    el.configStage.innerHTML = `
+      <div class="target-head">
+        <div>
+          <div class="target-title-row">
+            <h1 class="target-title">${escapeHtml(cfg.name)}</h1>
+            <span class="status-pill ${tone}">${escapeHtml(cfg.support)}</span>
+            <span class="status-pill">${escapeHtml(cfg.minVersion)}</span>
+          </div>
+          <p class="target-desc">${escapeHtml(cfg.summary)}</p>
+        </div>
+        <button type="button" class="btn btn-sm ${
+          inBundle ? 'btn-primary-soft' : ''
+        }" id="togglePlaybookBtn">
+          ${inBundle ? '✓ In Playbook' : '+ Add to Playbook'}
+        </button>
+      </div>
+
+      <div class="code-panel">
+        <div class="code-header">
+          <div class="code-file">
+            <span>${escapeHtml(cfg.filename)}</span>
+            <span class="code-profile-tag">${escapeHtml(prof.name)} · ${escapeHtml(prof.tlsMin)}</span>
+          </div>
+          <div class="code-actions">
+            <button type="button" class="code-btn" id="copyConfigBtn">Copy</button>
+            <button type="button" class="code-btn" id="downloadConfigBtn">Download</button>
+          </div>
+        </div>
+        <pre class="code-body"><code>${highlightCode(code)}</code></pre>
+      </div>
+
+      <div class="stage-meta">
+        <div class="meta-row">
+          <div class="meta-row-left">
+            <span class="meta-tag">Verify</span>
+            <code class="meta-cmd">${escapeHtml(verifyCmd)}</code>
+          </div>
+          <button type="button" class="btn btn-xs" id="copyVerifyBtn">Copy</button>
+        </div>
+
+        <div class="note-box">
+          <span class="status-pill tone-amber">Note</span>
+          <span>${escapeHtml(cfg.note)}</span>
+        </div>
+
+        <div class="profile-footnote">
+          <span><strong>${escapeHtml(prof.name)}:</strong> ${escapeHtml(prof.summary)}</span>
+          <button type="button" class="text-link mono" id="copyGroupsBtn" title="Copy OpenSSL TLS Groups string">
+            Groups: ${escapeHtml(prof.groups)}
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('copyConfigBtn').addEventListener('click', (e) => {
+      copyText(code, e.currentTarget, `Copied ${cfg.name} (${prof.name})`);
+    });
+    document.getElementById('downloadConfigBtn').addEventListener('click', () => {
+      downloadFile(cfg.filename, code);
+    });
+    document.getElementById('copyVerifyBtn').addEventListener('click', (e) => {
+      copyText(verifyCmd, e.currentTarget, 'Copied verify command');
+    });
+    document.getElementById('copyGroupsBtn').addEventListener('click', () => {
+      copyText(prof.groups, null, 'Copied TLS groups string');
+    });
+    document.getElementById('togglePlaybookBtn').addEventListener('click', () => {
+      if (state.playbook.has(cfg.id)) state.playbook.delete(cfg.id);
+      else state.playbook.add(cfg.id);
+      saveJson(STORAGE.playbook, Array.from(state.playbook));
+      renderTopMeta();
+      renderRail();
+      renderConfigStage();
+    });
+  }
+
+  // ---------- Render: OS & Platform Tracker ----------
+  function renderTrackers() {
+    const { groups, items } = data.trackers;
+
+    // Summary counts
+    const defaultOn = items.filter((i) => i.status === 'default').length;
+    const readyOptIn = items.filter((i) => i.status === 'ready').length;
+    const legacyCount = items.filter((i) => i.status === 'legacy').length;
+    el.trackerSummary.innerHTML = `
+      <span class="status-pill tone-emerald"><span class="dot dot-emerald"></span>${defaultOn} Default On</span>
+      <span class="status-pill tone-blue">${readyOptIn} GA / Opt-In</span>
+      <span class="status-pill tone-rose">${legacyCount} Upgrade Needed</span>
+    `;
+
+    // Filter tabs
+    el.trackerGroupTabs.innerHTML = groups
+      .map((g) => {
+        const count = g.id === 'all' ? items.length : items.filter((i) => i.group === g.id).length;
+        const active = state.trackerGroup === g.id;
+        return `<button type="button" class="pill ${active ? 'active' : ''}" data-tracker-group="${g.id}">${escapeHtml(
+          g.label
+        )} (${count})</button>`;
+      })
+      .join('');
+
+    const q = state.trackerSearch.trim().toLowerCase();
+    const filtered = items.filter((i) => {
+      if (state.trackerGroup !== 'all' && i.group !== state.trackerGroup) return false;
+      if (!q) return true;
+      const hay = [i.name, i.stack, i.tlsKexLabel, i.signaturesLabel, i.action, i.notes]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+
+    el.trackerTableBody.innerHTML = filtered.length
+      ? filtered
+          .map((item) => {
+            const statusTone =
+              item.status === 'default'
+                ? 'tone-emerald'
+                : item.status === 'ready'
+                ? 'tone-blue'
+                : 'tone-rose';
+
+            const kexTone =
+              item.tlsKex === 'default'
+                ? 'tone-emerald'
+                : item.tlsKex === 'opt-in'
+                ? 'tone-blue'
+                : item.tlsKex === 'partial'
+                ? 'tone-amber'
+                : 'tone-rose';
+
+            return `
+              <tr>
+                <td>
+                  <span class="cell-title">${escapeHtml(item.name)}</span>
+                  <span class="cell-sub mono">${escapeHtml(item.stack)}</span>
+                </td>
+                <td><span class="status-pill ${statusTone}">${escapeHtml(item.statusLabel)}</span></td>
+                <td>
+                  <span class="status-pill ${kexTone}">${escapeHtml(item.tlsKexLabel)}</span>
+                </td>
+                <td>
+                  <span class="cell-note">${escapeHtml(item.signaturesLabel)}</span>
+                </td>
+                <td>
+                  <span class="cell-title" style="font-size:12.5px;">${escapeHtml(item.action)}</span>
+                  <span class="cell-sub">${escapeHtml(item.notes)}</span>
+                </td>
+              </tr>
+            `;
+          })
+          .join('')
+      : `<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:28px;">No platforms match "${escapeHtml(
+          state.trackerSearch
+        )}"</td></tr>`;
+  }
+
+  // ---------- Render: Algorithms Matrix ----------
   function renderAlgorithms() {
-    const filtered = ALGORITHMS.filter((a) => {
+    const filtered = data.algorithms.filter((a) => {
       if (state.algoFilter === 'all') return true;
       if (state.algoFilter === 'cnsa2') return a.status === 'cnsa2';
       if (state.algoFilter === 'recommended')
@@ -392,31 +554,32 @@
       .map((a) => {
         const tone =
           a.status === 'cnsa2'
-            ? 'badge-amber'
+            ? 'tone-amber'
             : a.status === 'recommended'
-            ? 'badge-emerald'
+            ? 'tone-emerald'
             : a.status === 'deprecated'
-            ? 'badge-crimson'
-            : 'badge-slate';
+            ? 'tone-rose'
+            : 'tone-blue';
+
         return `
           <tr>
             <td>
-              <span class="algo-name">${escapeHtml(a.name)}</span>
-              <span class="algo-former">${escapeHtml(a.former)}</span>
+              <span class="cell-mono">${escapeHtml(a.name)}</span>
+              <span class="cell-sub">${escapeHtml(a.former)}</span>
             </td>
-            <td><code class="inline-code">${escapeHtml(a.standard)}</code></td>
+            <td><code class="code-chip">${escapeHtml(a.standard)}</code></td>
             <td>
-              <div>${escapeHtml(a.category)}</div>
-              <span class="algo-former">${escapeHtml(a.family)} · ${escapeHtml(a.nistLevel)}</span>
+              <span>${escapeHtml(a.category)}</span>
+              <span class="cell-sub">${escapeHtml(a.family)} · ${escapeHtml(a.level)}</span>
             </td>
-            <td class="algo-size">
-              <div>PK: ${escapeHtml(a.pubKeyBytes)}</div>
-              <div class="algo-former">Wire: ${escapeHtml(a.sigOrCtBytes)}</div>
+            <td class="mono" style="font-size:12px;white-space:nowrap;">
+              <div>PK: ${escapeHtml(a.pubKey)}</div>
+              <div class="cell-sub">Wire: ${escapeHtml(a.wire)}</div>
             </td>
-            <td><span class="badge ${tone}">${escapeHtml(a.statusLabel)}</span></td>
+            <td><span class="status-pill ${tone}">${escapeHtml(a.statusLabel)}</span></td>
             <td>
-              <span class="algo-replaces">${escapeHtml(a.replaces)}</span>
-              <span class="algo-notes">${escapeHtml(a.notes)}</span>
+              <span class="cell-title" style="font-size:12.5px;">${escapeHtml(a.replaces)}</span>
+              <span class="cell-note">${escapeHtml(a.notes)}</span>
             </td>
           </tr>
         `;
@@ -424,392 +587,304 @@
       .join('');
   }
 
-  // ---------- Verification Toolkit ----------
-  function renderVerifyToolkit() {
-    const domain = sanitizeDomain(state.domain);
+  // ---------- Render: Roadmap, Diagnostics & Checklist ----------
+  function renderRoadmapView() {
+    const adv = data.meta.advisory;
+    const days = daysUntilDeadline();
+    el.advisoryHero.innerHTML = `
+      <div>
+        <h2>${escapeHtml(adv.label)} — ${
+          days > 0 ? `${days} days until ${escapeHtml(adv.deadlineLabel)}` : escapeHtml(adv.deadlineLabel)
+        }</h2>
+        <p>${escapeHtml(adv.shortText)}</p>
+      </div>
+      <a class="btn btn-sm" href="${escapeHtml(adv.url)}" target="_blank" rel="noopener noreferrer">
+        Read Press Release 4662430 ↗
+      </a>
+    `;
+
+    // Diagnostics
+    const domain = cleanDomain(state.domain);
     const group = state.profile === 'cnsa2' ? 'SecP384r1MLKEM1024' : 'X25519MLKEM768';
-    el.verifyDomainLabel.textContent = domain;
+    el.verifyDomainChip.textContent = domain;
 
-    const checks = [
-      {
-        title: '1. Probe Negotiated TLS 1.3 ML-KEM Group',
-        desc: 'Verifies live hybrid post-quantum key exchange using OpenSSL 3.5+. Look for "Negotiated TLS1.3 group: ' + group + '".',
-        cmd: `openssl s_client -connect ${domain}:443 -servername ${domain} -tls1_3 -groups ${group} -brief`
-      },
-      {
-        title: '2. Middlebox & 1.4 KB ClientHello Fragmentation Test',
-        desc: 'Hybrid ML-KEM ClientHello packets span ~1,400 bytes (2 TCP segments). Compare response time vs classical X25519 to detect silent firewall drops.',
-        cmd: `time openssl s_client -connect ${domain}:443 -servername ${domain} -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 | grep -E "Negotiated|Protocol|Cipher"`
-      },
-      {
-        title: '3. Audit OpenSSH Post-Quantum KEX',
-        desc: 'Checks whether your bastion or SSH server negotiates FIPS 203 mlkem768x25519-sha256 without falling back to classical curve25519.',
-        cmd: `ssh -o BatchMode=yes -o ConnectTimeout=5 -vv ${domain} 2>&1 | grep -E "kex: algorithm:|WARNING: connection is not"`
-      },
-      {
-        title: '4. Quick CBOM Inventory (Local Certs & Key Types)',
-        desc: 'Scans /etc/ssl or a target directory for quantum-vulnerable RSA/ECDSA keys and prints certificate algorithms & expiration dates.',
-        cmd: `find /etc/ssl/certs -maxdepth 2 -name "*.pem" -o -name "*.crt" 2>/dev/null | xargs -I{} sh -c 'echo "=== {} ==="; openssl x509 -in "{}" -noout -subject -text 2>/dev/null | grep -E "Public Key Algorithm|Signature Algorithm|Not After" | head -n 3'`
-      }
-    ];
-
-    el.verifyGrid.innerHTML = checks
-      .map(
-        (chk, i) => `
-        <div class="verify-card">
-          <div class="verify-card-head">
-            <h3>${escapeHtml(chk.title)}</h3>
-            <button type="button" class="btn btn-outline btn-xs" data-copy-toolkit="${i}">Copy</button>
+    el.diagnosticsGrid.innerHTML = data.diagnostics
+      .map((d) => {
+        const desc = d.desc.replace(/\{\{group\}\}/g, group).replace(/\{\{domain\}\}/g, domain);
+        const cmd = d.cmd.replace(/\{\{group\}\}/g, group).replace(/\{\{domain\}\}/g, domain);
+        return `
+          <div class="diag-card">
+            <div class="diag-head">
+              <h3>${escapeHtml(d.title)}</h3>
+              <button type="button" class="btn btn-xs" data-copy-diag="${d.id}">Copy</button>
+            </div>
+            <p>${escapeHtml(desc)}</p>
+            <div class="diag-cmd">${escapeHtml(cmd)}</div>
           </div>
-          <p>${escapeHtml(chk.desc)}</p>
-          <div class="verify-code-box">${escapeHtml(chk.cmd)}</div>
-        </div>
-      `
-      )
+        `;
+      })
       .join('');
 
-    el.verifyGrid.querySelectorAll('[data-copy-toolkit]').forEach((btn) => {
+    el.diagnosticsGrid.querySelectorAll('[data-copy-diag]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-copy-toolkit'));
-        copyText(checks[idx].cmd, btn, 'Copied verification command');
+        const d = data.diagnostics.find((x) => x.id === btn.dataset.copyDiag);
+        if (!d) return;
+        const cmd = d.cmd.replace(/\{\{group\}\}/g, group).replace(/\{\{domain\}\}/g, domain);
+        copyText(cmd, btn, 'Copied diagnostic command');
       });
     });
-  }
 
-  // ---------- CNSA 2.0 Timeline & Interactive Checklist ----------
-  function renderTimeline() {
-    el.timelineList.innerHTML = TIMELINE.map((t) => {
-      const badge =
-        t.state === 'current'
-          ? '<span class="badge badge-amber">NOW</span>'
-          : t.state === 'upcoming'
-          ? '<span class="badge badge-crimson">NEXT GATE</span>'
-          : '';
-      return `
-        <div class="timeline-item state-${t.state}">
-          <span class="timeline-dot" aria-hidden="true"></span>
-          <div class="timeline-head">
-            <span class="timeline-year">${escapeHtml(t.year)}</span>
-            <span class="timeline-phase">${escapeHtml(t.phase)}</span>
-            ${badge}
+    // Timeline
+    el.timelineList.innerHTML = data.roadmap.timeline
+      .map((t) => {
+        const badgeTone = t.state === 'current' ? 'tone-amber' : 'tone-rose';
+        return `
+          <div class="tl-item state-${t.state}">
+            <span class="tl-dot" aria-hidden="true"></span>
+            <div class="tl-head">
+              <span class="tl-year">${escapeHtml(t.year)}</span>
+              <span class="tl-phase">${escapeHtml(t.phase)}</span>
+              ${t.badge ? `<span class="status-pill ${badgeTone}">${escapeHtml(t.badge)}</span>` : ''}
+            </div>
+            <ul class="tl-list">
+              ${t.items.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}
+            </ul>
           </div>
-          <ul class="timeline-ul">
-            ${t.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-          </ul>
-        </div>
-      `;
-    }).join('');
+        `;
+      })
+      .join('');
+
+    // Checklist
+    renderChecklist();
   }
 
   function renderChecklist() {
-    const doneCount = state.checked.size;
-    const total = CHECKLIST.length;
-    const pct = Math.round((doneCount / total) * 100);
-
-    el.checklistProgress.textContent = `${doneCount} / ${total} Complete`;
+    const list = data.roadmap.checklist;
+    const done = state.checked.size;
+    const pct = Math.round((done / list.length) * 100);
+    el.checklistProgress.textContent = `${done} / ${list.length}`;
     el.checklistBar.style.width = `${pct}%`;
 
-    el.checklistItems.innerHTML = CHECKLIST.map((item) => {
-      const isDone = state.checked.has(item.id);
-      return `
-        <label class="check-row ${isDone ? 'done' : ''}">
-          <input type="checkbox" data-check-id="${item.id}" ${isDone ? 'checked' : ''} />
-          <div>
-            <span class="check-priority">${escapeHtml(item.priority)}</span>
-            <span class="check-title">${escapeHtml(item.title)}</span>
-            <span class="check-detail">${escapeHtml(item.detail)}</span>
-          </div>
-        </label>
-      `;
-    }).join('');
+    el.checklistItems.innerHTML = list
+      .map((item) => {
+        const isDone = state.checked.has(item.id);
+        return `
+          <label class="check-item ${isDone ? 'done' : ''}">
+            <input type="checkbox" data-check-id="${item.id}" ${isDone ? 'checked' : ''} />
+            <div>
+              <span class="check-prio">${escapeHtml(item.priority)}</span>
+              <span class="check-title">${escapeHtml(item.title)}</span>
+              <span class="check-detail">${escapeHtml(item.detail)}</span>
+            </div>
+          </label>
+        `;
+      })
+      .join('');
   }
 
-  // ---------- Export Multi-Service Markdown Playbook ----------
+  // ---------- Playbook Exporter ----------
   function exportPlaybook() {
-    const selectedIds =
-      state.playbook.size > 0
-        ? Array.from(state.playbook)
-        : getFilteredConfigs()
-            .slice(0, 5)
-            .map((c) => c.id);
+    const ids = state.playbook.size > 0 ? Array.from(state.playbook) : [state.activeTargetId];
+    const items = data.configs.filter((c) => ids.includes(c.id));
+    const prof = getProfile(state.profile);
+    const domain = cleanDomain(state.domain);
 
-    const ctx = {
-      profile: state.profile,
-      domain: sanitizeDomain(state.domain),
-      hsts: state.hsts
-    };
-    const p = PROFILES[state.profile];
-    const items = CONFIGS.filter((c) => selectedIds.includes(c.id));
-
-    const lines = [
-      `# Post-Quantum Migration Playbook — ${ctx.domain}`,
+    const md = [
+      `# Post-Quantum Migration Playbook — ${domain}`,
       ``,
-      `- **Generated by:** PQC.LIST (${new Date().toISOString().slice(0, 10)})`,
-      `- **Security Profile:** ${p.name} (${p.badge})`,
-      `- **Minimum TLS:** ${p.tlsMin}`,
-      `- **Primary KEX:** ${p.kexPrimary}`,
-      `- **OpenSSL Groups:** \`${p.tlsGroups}\``,
-      `- **Reference:** NSA Press Release 4662430 (Dec 2, 2026) — CNSA 2.0 Immediate Transition`,
-      ``,
-      `> ${state.playbook.size === 0 ? 'Tip: Select specific stack targets with "+ Playbook" to customize this bundle. Defaulting to top visible targets.' : `Custom stack bundle containing ${items.length} selected target(s).`}`,
+      `- **Generated:** ${new Date().toISOString().slice(0, 10)} via pqc.list`,
+      `- **Profile:** ${prof.name} (${prof.tag})`,
+      `- **Minimum TLS:** ${prof.tlsMin}`,
+      `- **OpenSSL Groups:** \`${prof.groups}\``,
       ``,
       `---`,
       ``
     ];
 
     items.forEach((cfg) => {
-      lines.push(`## ${cfg.name}`);
-      lines.push(`- **Minimum Version:** ${cfg.minVersion}`);
-      lines.push(`- **Support Status:** ${cfg.supportLabel}`);
-      lines.push(`- **Filename:** \`${cfg.filename}\``);
-      lines.push(`- **Important Note:** ${cfg.gotcha}`);
-      lines.push(``);
-      lines.push('```' + cfg.lang);
-      lines.push(cfg.render(ctx));
-      lines.push('```');
-      lines.push(``);
-      lines.push(`**Verify:**`);
-      lines.push('```bash');
-      lines.push(cfg.verify(ctx));
-      lines.push('```');
-      lines.push(``);
-      lines.push(`---`);
-      lines.push(``);
+      md.push(`## ${cfg.name}`);
+      md.push(`- **Version:** ${cfg.minVersion}`);
+      md.push(`- **Support:** ${cfg.support}`);
+      md.push(`- **Note:** ${cfg.note}`);
+      md.push('');
+      md.push('```' + cfg.lang);
+      md.push(renderTemplate(cfg, state.profile));
+      md.push('```');
+      md.push('');
+      md.push('**Verify:**');
+      md.push('```bash');
+      md.push(renderVerify(cfg, state.profile));
+      md.push('```');
+      md.push('');
     });
 
-    downloadFile(
-      `pqc-migration-playbook-${ctx.domain}.md`,
-      lines.join('\n'),
-      'text/markdown;charset=utf-8'
-    );
+    downloadFile(`pqc-playbook-${domain}.md`, md.join('\n'), 'text/markdown;charset=utf-8');
   }
 
-  // ---------- Theme Handling ----------
+  // ---------- Theme & Hash Routing ----------
   function initTheme() {
-    const saved = localStorage.getItem(STORAGE_KEYS.theme);
-    const prefersDark =
-      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const theme = saved || (prefersDark ? 'dark' : 'light');
+    const saved = localStorage.getItem(STORAGE.theme);
+    const theme = saved || 'dark';
     document.documentElement.setAttribute('data-theme', theme);
   }
 
-  function toggleTheme() {
-    const current = document.documentElement.getAttribute('data-theme');
-    const next = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    try {
-      localStorage.setItem(STORAGE_KEYS.theme, next);
-    } catch {
-      // ignore
+  function hydrateFromHash() {
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash) return;
+    if (hash.startsWith('configs/')) {
+      const target = hash.slice('configs/'.length);
+      if (data.configs.some((c) => c.id === target)) state.activeTargetId = target;
+      setView('configs', false);
+    } else if (el.views[hash]) {
+      setView(hash, false);
     }
   }
 
-  // ---------- URL Query Sync ----------
-  function hydrateFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const prof = params.get('profile');
-    if (prof && PROFILES[prof]) state.profile = prof;
-    const dom = params.get('domain');
-    if (dom) {
-      state.domain = sanitizeDomain(dom);
-      el.domainInput.value = state.domain;
-    }
-    syncProfileButtons();
-  }
-
-  function syncProfileButtons() {
-    el.profileSelector.querySelectorAll('.seg-btn').forEach((btn) => {
-      const active = btn.dataset.profile === state.profile;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-checked', String(active));
-    });
-  }
-
-  // ---------- Event Bindings ----------
+  // ---------- Events ----------
   function bindEvents() {
-    // Profile switcher
+    // Top view tabs
+    el.tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.dataset.view));
+    });
+
+    document.querySelector('[data-view-link="configs"]').addEventListener('click', (e) => {
+      e.preventDefault();
+      setView('configs');
+    });
+
+    // Rail target selection
+    el.railList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-target-id]');
+      if (!btn) return;
+      state.activeTargetId = btn.dataset.targetId;
+      renderRail();
+      renderConfigStage();
+      history.replaceState(null, '', `#configs/${state.activeTargetId}`);
+    });
+
+    // Mobile target select
+    el.mobileTargetSelect.addEventListener('change', (e) => {
+      state.activeTargetId = e.target.value;
+      renderRail();
+      renderConfigStage();
+    });
+
+    // Target search
+    el.targetSearch.addEventListener('input', (e) => {
+      state.targetSearch = e.target.value;
+      renderRail();
+    });
+
+    // Profile switch
     el.profileSelector.addEventListener('click', (e) => {
-      const btn = e.target.closest('.seg-btn');
+      const btn = e.target.closest('[data-profile]');
       if (!btn) return;
       state.profile = btn.dataset.profile;
-      syncProfileButtons();
-      renderProfileBanner();
-      renderConfigs();
-      renderVerifyToolkit();
-      showToast(`Switched to ${PROFILES[state.profile].name}`);
+      renderProfileSelector();
+      renderConfigStage();
+      renderRoadmapView();
+      showToast(`Profile: ${getProfile(state.profile).name}`);
     });
 
-    // Domain input
+    // Domain & HSTS
     el.domainInput.addEventListener('input', (e) => {
       state.domain = e.target.value;
-      renderConfigs();
-      renderVerifyToolkit();
+      renderConfigStage();
+      renderRoadmapView();
     });
 
-    // HSTS toggle
     el.hstsToggle.addEventListener('change', (e) => {
       state.hsts = e.target.checked;
-      renderConfigs();
+      renderConfigStage();
     });
 
-    // Search input
-    el.searchInput.addEventListener('input', (e) => {
-      state.search = e.target.value;
-      renderConfigs();
-    });
-
-    // Keyboard shortcuts: '/' focuses search, Escape clears
-    document.addEventListener('keydown', (e) => {
-      if (
-        e.key === '/' &&
-        document.activeElement.tagName !== 'INPUT' &&
-        document.activeElement.tagName !== 'TEXTAREA'
-      ) {
-        e.preventDefault();
-        el.searchInput.focus();
-      } else if (e.key === 'Escape' && document.activeElement === el.searchInput) {
-        state.search = '';
-        el.searchInput.value = '';
-        el.searchInput.blur();
-        renderConfigs();
-      }
-    });
-
-    // Category tabs
-    el.categoryTabs.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-category]');
+    // Tracker filters
+    el.trackerGroupTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tracker-group]');
       if (!btn) return;
-      state.category = btn.dataset.category;
-      renderCategoryTabs();
-      renderConfigs();
+      state.trackerGroup = btn.dataset.trackerGroup;
+      renderTrackers();
     });
 
-    // Reset filters
-    el.resetFiltersBtn.addEventListener('click', () => {
-      state.category = 'all';
-      state.search = '';
-      el.searchInput.value = '';
-      renderCategoryTabs();
-      renderConfigs();
+    el.trackerSearch.addEventListener('input', (e) => {
+      state.trackerSearch = e.target.value;
+      renderTrackers();
     });
-
-    // Config card actions (Copy, Download, Verify Copy, Playbook Toggle)
-    el.configsGrid.addEventListener('click', (e) => {
-      const ctx = {
-        profile: state.profile,
-        domain: sanitizeDomain(state.domain),
-        hsts: state.hsts
-      };
-
-      const copyBtn = e.target.closest('[data-copy-config]');
-      if (copyBtn) {
-        const cfg = CONFIGS.find((c) => c.id === copyBtn.dataset.copyConfig);
-        if (cfg) copyText(cfg.render(ctx), copyBtn, `Copied ${cfg.name} config`);
-        return;
-      }
-
-      const dlBtn = e.target.closest('[data-download-config]');
-      if (dlBtn) {
-        const cfg = CONFIGS.find((c) => c.id === dlBtn.dataset.downloadConfig);
-        if (cfg) downloadFile(cfg.filename, cfg.render(ctx));
-        return;
-      }
-
-      const verifyBtn = e.target.closest('[data-copy-verify]');
-      if (verifyBtn) {
-        const cfg = CONFIGS.find((c) => c.id === verifyBtn.dataset.copyVerify);
-        if (cfg) copyText(cfg.verify(ctx), verifyBtn, `Copied ${cfg.name} verify command`);
-        return;
-      }
-
-      const pbBtn = e.target.closest('[data-playbook]');
-      if (pbBtn) {
-        const id = pbBtn.dataset.playbook;
-        if (state.playbook.has(id)) {
-          state.playbook.delete(id);
-        } else {
-          state.playbook.add(id);
-        }
-        saveJson(STORAGE_KEYS.playbook, Array.from(state.playbook));
-        renderSidebar();
-        renderConfigs();
-      }
-    });
-
-    // Sidebar jump resets category filter if target is hidden
-    el.sidebarNav.addEventListener('click', (e) => {
-      const link = e.target.closest('[data-jump]');
-      if (!link) return;
-      if (state.category !== 'all' || state.search) {
-        state.category = 'all';
-        state.search = '';
-        el.searchInput.value = '';
-        renderCategoryTabs();
-        renderConfigs();
-      }
-    });
-
-    // Clear playbook selection
-    el.clearSelectionBtn.addEventListener('click', () => {
-      state.playbook.clear();
-      saveJson(STORAGE_KEYS.playbook, []);
-      renderSidebar();
-      renderConfigs();
-      showToast('Cleared playbook selection');
-    });
-
-    // Export playbook
-    el.exportBundleBtn.addEventListener('click', exportPlaybook);
 
     // Algorithm filters
     el.algoFilters.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-algo-filter]');
       if (!btn) return;
       state.algoFilter = btn.dataset.algoFilter;
-      el.algoFilters.querySelectorAll('.pill-btn').forEach((b) => {
-        b.classList.toggle('active', b === btn);
-      });
+      el.algoFilters.querySelectorAll('.pill').forEach((p) => p.classList.toggle('active', p === btn));
       renderAlgorithms();
     });
 
-    // Checklist checkboxes
+    // Checklist
     el.checklistItems.addEventListener('change', (e) => {
       const cb = e.target.closest('[data-check-id]');
       if (!cb) return;
-      const id = cb.dataset.checkId;
-      if (cb.checked) state.checked.add(id);
-      else state.checked.delete(id);
-      saveJson(STORAGE_KEYS.checklist, Array.from(state.checked));
+      if (cb.checked) state.checked.add(cb.dataset.checkId);
+      else state.checked.delete(cb.dataset.checkId);
+      saveJson(STORAGE.checklist, Array.from(state.checked));
       renderChecklist();
     });
 
-    // Reset checklist
     el.resetChecklistBtn.addEventListener('click', () => {
       state.checked.clear();
-      saveJson(STORAGE_KEYS.checklist, []);
+      saveJson(STORAGE.checklist, []);
       renderChecklist();
       showToast('Checklist reset');
     });
 
+    // Playbook export & clear
+    el.exportBundleBtn.addEventListener('click', exportPlaybook);
+    el.clearPlaybookBtn.addEventListener('click', () => {
+      state.playbook.clear();
+      saveJson(STORAGE.playbook, []);
+      renderTopMeta();
+      renderRail();
+      renderConfigStage();
+      showToast('Cleared playbook selection');
+    });
+
     // Theme toggle
-    el.themeToggle.addEventListener('click', toggleTheme);
+    el.themeToggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem(STORAGE.theme, next);
+      } catch {}
+    });
+
+    // '/' keyboard shortcut focuses active search box
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        if (state.view === 'configs') el.targetSearch.focus();
+        else if (state.view === 'trackers') el.trackerSearch.focus();
+      }
+    });
   }
 
   // ---------- Bootstrap ----------
-  function init() {
+  async function init() {
     initTheme();
-    hydrateFromUrl();
-    el.statTargets.textContent = String(CONFIGS.length);
-    renderCountdown();
-    renderProfileBanner();
-    renderCategoryTabs();
-    renderSidebar();
-    renderConfigs();
-    renderAlgorithms();
-    renderVerifyToolkit();
-    renderTimeline();
-    renderChecklist();
-    bindEvents();
+    try {
+      await loadAllData();
+      hydrateFromHash();
+      renderTopMeta();
+      renderProfileSelector();
+      renderRail();
+      renderConfigStage();
+      renderTrackers();
+      renderAlgorithms();
+      renderRoadmapView();
+      bindEvents();
+    } catch (err) {
+      el.loadError.hidden = false;
+      el.loadError.textContent = `Could not load JSON data files (${err.message}). Serve this folder over HTTP (e.g. python3 -m http.server) or GitHub Pages.`;
+    }
   }
 
   init();
