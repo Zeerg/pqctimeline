@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PQC.LIST — Strong Post-Quantum Crypto for Everything</title>
+  <meta
+    name="description"
+    content="Copy-pasteable post-quantum cryptography configurations (ML-KEM, ML-DSA, CNSA 2.0) for NGINX, Apache, HAProxy, Caddy, Envoy, AWS, GCP, Azure, Cloudflare, OpenSSH, WireGuard, Go, Rust, Node.js, Python & Java."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- NSA Dec 2, 2026 Advisory Strip -->
+  <div class="advisory-bar" role="region" aria-label="NSA Post-Quantum Advisory">
+    <div class="advisory-inner">
+      <div class="advisory-left">
+        <span class="advisory-dot" aria-hidden="true"></span>
+        <span class="advisory-tag">NSA ADVISORY · DEC 2, 2026</span>
+        <span class="advisory-text">
+          NSA advises immediate transition to Post-Quantum Cryptography (CNSA 2.0).
+          <strong id="cnsaCountdown">Jan 1, 2027 NSS acquisition gate approaching.</strong>
+        </span>
+      </div>
+      <a
+        class="advisory-link"
+        href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Read Press Release 4662430 ↗
+      </a>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="#top" class="brand-logo" aria-label="PQC.LIST home">
+          <span class="brand-mark" aria-hidden="true">PQ</span>
+          <span class="brand-name">pqc<span class="brand-dot">.</span>list</span>
+        </a>
+        <span class="brand-tagline">Strong post-quantum crypto for everything — the cipherli.st of the quantum era</span>
+      </div>
+
+      <nav class="header-nav" aria-label="Primary sections">
+        <a href="#configs" class="nav-link">Configs</a>
+        <a href="#algorithms" class="nav-link">Algorithms</a>
+        <a href="#verify" class="nav-link">Verify</a>
+        <a href="#roadmap" class="nav-link">CNSA 2.0</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="exportBundleBtn" class="btn btn-outline btn-sm" type="button" title="Export selected stack configs as a single Markdown playbook">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Playbook</span>
+          <span id="bundleCount" class="count-pill">0</span>
+        </button>
+        <button id="themeToggle" class="btn btn-icon" type="button" aria-label="Toggle color theme" title="Toggle Light / Dark theme">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero + Command Deck -->
+  <section id="top" class="hero-section">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">FIPS 203 (ML-KEM) · FIPS 204 (ML-DSA) · FIPS 205 (SLH-DSA) · SP 800-208 (LMS/XMSS)</div>
+          <h1>Copy-pasteable Post-Quantum Crypto configs for your stack.</h1>
+          <p class="hero-lead">
+            Immediate, verified configurations for web servers, cloud load balancers, SSH, VPNs, mail relays,
+            and language runtimes. Switch between <strong>Hybrid Modern</strong>, <strong>NSA CNSA 2.0 Strict</strong>,
+            and <strong>Transitional</strong> profiles—every snippet updates live.
+          </p>
+        </div>
+
+        <div class="hero-stats" aria-label="Reference coverage">
+          <div class="stat-cell">
+            <span class="stat-num" id="statTargets">20</span>
+            <span class="stat-label">Verified Targets</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-num">3</span>
+            <span class="stat-label">Security Profiles</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-num">FIPS 203–205</span>
+            <span class="stat-label">NIST Standards</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-num">CNSA 2.0</span>
+            <span class="stat-label">NSA Compliant</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Interactive Command Deck -->
+  <div class="command-deck" id="commandDeck">
+    <div class="container deck-inner">
+      <div class="deck-group profile-group" role="radiogroup" aria-label="Security Profile">
+        <span class="deck-label">Profile</span>
+        <div class="segmented" id="profileSelector">
+          <button type="button" class="seg-btn active" data-profile="hybrid" aria-checked="true" role="radio">
+            <span class="seg-dot dot-emerald"></span>Hybrid Modern
+          </button>
+          <button type="button" class="seg-btn" data-profile="cnsa2" aria-checked="false" role="radio">
+            <span class="seg-dot dot-amber"></span>CNSA 2.0 Strict
+          </button>
+          <button type="button" class="seg-btn" data-profile="compat" aria-checked="false" role="radio">
+            <span class="seg-dot dot-slate"></span>Transitional
+          </button>
+        </div>
+      </div>
+
+      <div class="deck-group domain-group">
+        <label class="deck-label" for="domainInput">Domain</label>
+        <input
+          id="domainInput"
+          type="text"
+          class="deck-input mono"
+          value="example.com"
+          placeholder="example.com"
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="deck-group toggle-group">
+        <label class="switch-label" for="hstsToggle">
+          <input id="hstsToggle" type="checkbox" checked />
+          <span class="switch-track"></span>
+          <span>HSTS</span>
+        </label>
+      </div>
+
+      <div class="deck-group search-group">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            id="searchInput"
+            type="search"
+            class="deck-input search-input"
+            placeholder="Filter nginx, aws, ssh, go, ml-kem..."
+            aria-label="Filter configurations"
+          />
+          <kbd class="kbd-hint">/</kbd>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="container workspace">
+    <!-- Sticky Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Configuration Index">
+      <div class="sidebar-sticky">
+        <div class="sidebar-header">
+          <span>Quick Jump</span>
+          <button id="clearSelectionBtn" class="text-btn" type="button" hidden>Clear playbook</button>
+        </div>
+        <div id="sidebarNav" class="sidebar-nav"></div>
+      </div>
+    </aside>
+
+    <!-- Primary Content Stream -->
+    <main class="main-content">
+      <!-- Active Profile Spec Banner -->
+      <section class="profile-banner" id="profileBanner" aria-live="polite"></section>
+
+      <!-- Configurations Section -->
+      <section id="configs" class="content-section">
+        <div class="section-head">
+          <div>
+            <h2>Configuration Recipes</h2>
+            <p class="section-sub">Click <strong>+ Playbook</strong> on any items in your stack to export a single tailored migration bundle.</p>
+          </div>
+          <div id="categoryTabs" class="category-tabs" role="tablist" aria-label="Filter by category"></div>
+        </div>
+
+        <div id="configsGrid" class="configs-stream"></div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <p>No configurations match <strong id="emptyQuery"></strong>.</p>
+          <button id="resetFiltersBtn" type="button" class="btn btn-outline btn-sm">Reset filters</button>
+        </div>
+      </section>
+
+      <!-- Algorithm Reference Matrix -->
+      <section id="algorithms" class="content-section">
+        <div class="section-head">
+          <div>
+            <h2>NIST FIPS &amp; CNSA 2.0 Algorithm Matrix</h2>
+            <p class="section-sub">Standardized post-quantum primitives, wire sizes, security levels, and deprecated classical schemes.</p>
+          </div>
+          <div class="algo-filters" id="algoFilters">
+            <button type="button" class="pill-btn active" data-algo-filter="all">All</button>
+            <button type="button" class="pill-btn" data-algo-filter="cnsa2">CNSA 2.0</button>
+            <button type="button" class="pill-btn" data-algo-filter="recommended">Recommended</button>
+            <button type="button" class="pill-btn" data-algo-filter="deprecated">Quantum-Vulnerable</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="algo-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Standard</th>
+                  <th>Role &amp; Family</th>
+                  <th>Key / Wire Size</th>
+                  <th>Status</th>
+                  <th>Replaces &amp; Guidance</th>
+                </tr>
+              </thead>
+              <tbody id="algoTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Verification & Middlebox Diagnostics -->
+      <section id="verify" class="content-section">
+        <div class="section-head">
+          <div>
+            <h2>Verification &amp; Diagnostics Toolkit</h2>
+            <p class="section-sub">Live probes tailored to <code id="verifyDomainLabel" class="inline-code">example.com</code> — check negotiated ML-KEM groups, SSH KEX, and middlebox fragmentation.</p>
+          </div>
+        </div>
+
+        <div id="verifyGrid" class="verify-grid"></div>
+      </section>
+
+      <!-- CNSA 2.0 Timeline + Interactive NSA Readiness Checklist -->
+      <section id="roadmap" class="content-section">
+        <div class="section-head">
+          <div>
+            <h2>CNSA 2.0 Timeline &amp; Immediate Action Checklist</h2>
+            <p class="section-sub">Key NSA National Security System milestones alongside the 4 immediate actions from Press Release 4662430 (Dec 2, 2026).</p>
+          </div>
+          <div class="progress-badge" id="checklistProgress">0 / 6 Complete</div>
+        </div>
+
+        <div class="roadmap-split">
+          <div class="timeline-card">
+            <h3 class="sub-heading">NSA CNSA 2.0 Transition Milestones</h3>
+            <div id="timelineList" class="timeline-list"></div>
+          </div>
+
+          <div class="checklist-card">
+            <div class="checklist-head">
+              <h3 class="sub-heading">Migration Readiness Checklist</h3>
+              <button id="resetChecklistBtn" type="button" class="text-btn">Reset</button>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="checklistBar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="checklistItems" class="checklist-items"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>pqc.list</strong> — Inspired by <a href="https://cipherli.st" target="_blank" rel="noopener noreferrer">cipherli.st</a> &amp; Mozilla SSL Config Generator. Built for the Post-Quantum Transition (Dec 2026).
+      </div>
+      <div class="footer-meta">
+        Zero trackers · Zero external API calls · Static client-side generator · Always test in staging before production cutover.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Data & App Scripts (classic scripts work over both file:// and http://) -->
+  <script src="data/algorithms.js"></script>
+  <script src="data/configs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
