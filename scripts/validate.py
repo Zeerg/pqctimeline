@@ -1,19 +1,127 @@
 #!/usr/bin/env python3
 """
-Schema, JSON integrity, asset reference, and CNAME validator for pqctimeline.com.
-Exits non-zero on any lint or data error.
+Schema, JSON integrity, asset reference, CNAME, and security validator for pqctimeline.com.
+Guards against:
+  - Broken JSON / missing required schema fields / orphan files
+  - Path traversal outside data/
+  - Non-HTTPS / javascript: / Markdown-breaking URLs
+  - Invalid IDs that could break HTML attributes
+  - Indirect LLM prompt injection (stealth Unicode Tag/Bidi/zero-width chars,
+    HTML comments, instruction-override markers, Markdown code-fence breakouts)
+  - Malicious copy-pasteable shell payloads (pipe-to-shell RCE, destructive commands)
+Exits non-zero on any lint, schema, or security error.
 """
 
+from __future__ import annotations
+
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("PQCTIMELINE_ROOT") or Path(__file__).resolve().parent.parent).resolve()
+DATA_DIR = (ROOT / "data").resolve()
 ERRORS: list[str] = []
+
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
+SAFE_URL_RE = re.compile(r"^https://[^\s\"'<>()\[\]]+$")
+
+# Prompt-injection & raw HTML smuggling patterns (case-insensitive)
+INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("HTML comment", re.compile(r"<!--|-->")),
+    ("raw HTML tag", re.compile(r"<\s*/?\s*(script|iframe|object|embed|svg|style|link|meta|img|form)\b", re.I)),
+    ("javascript/data URI", re.compile(r"\b(?:javascript|vbscript)\s*:|\bdata\s*:\s*(?:[a-z0-9.+-]+/[a-z0-9.+-]+|;base64)", re.I)),
+    ("LLM prompt override", re.compile(
+        r"\b(ignore\s+(all\s+|any\s+)?(previous|prior|above)\s+instructions?"
+        r"|disregard\s+(all\s+|any\s+)?(previous|prior|above)\s+instructions?"
+        r"|forget\s+(everything|all\s+previous)"
+        r"|reveal\s+(your|the)\s+system\s+prompt"
+        r"|override\s+system\s+instructions?"
+        r"|you\s+are\s+now\s+(a|an)\s+[a-z]+\s+(assistant|ai|agent))\b",
+        re.I,
+    )),
+    ("LLM chat delimiter", re.compile(
+        r"(<\|im_start\|>|<\|im_end\|>|<\|system\|>|<\|endoftext\|>|<\s*/?\s*(system|assistant|user_instructions)\s*>)",
+        re.I,
+    )),
+]
+
+# Dangerous copy-pasteable shell payloads in config templates / verify commands
+DANGEROUS_SHELL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("pipe remote download to shell", re.compile(r"\b(curl|wget)\b[^\n|]*\|\s*(sudo\s+)?(ba|z|da)?sh\b", re.I)),
+    ("base64 decode piped to shell", re.compile(r"base64\s+(-d|--decode)[^\n|]*\|\s*(sudo\s+)?(ba|z|da)?sh\b", re.I)),
+    ("reverse shell /dev/tcp", re.compile(r"/dev/(tcp|udp)/", re.I)),
+    ("netcat shell exec", re.compile(r"\b(nc|ncat)\b[^\n]*\s-e\s", re.I)),
+    ("destructive rm -rf /", re.compile(r"\brm\s+-[a-z]*r[a-z]*f[a-z]*\s+/(?:\s|$)", re.I)),
+]
 
 
 def err(msg: str):
     ERRORS.append(msg)
+
+
+def check_safe_data_path(rel: str, ctx: str) -> Path | None:
+    if not isinstance(rel, str) or not rel or rel.startswith("/") or ".." in Path(rel).parts:
+        err(f"{ctx}: invalid or unsafe relative data path '{rel}'")
+        return None
+    resolved = (ROOT / rel).resolve()
+    if not resolved.is_relative_to(DATA_DIR) or resolved.suffix != ".json":
+        err(f"{ctx}: path '{rel}' must resolve to a .json file inside data/")
+        return None
+    return resolved
+
+
+def check_id(val, ctx: str):
+    if not isinstance(val, str) or not ID_RE.match(val):
+        err(f"{ctx}: invalid id '{val}' (must match ^[a-z0-9][a-z0-9_-]{{0,63}}$)")
+
+
+def check_https_url(val, ctx: str, required: bool = True):
+    if not val:
+        if required:
+            err(f"{ctx}: missing required HTTPS url")
+        return
+    if not isinstance(val, str) or not SAFE_URL_RE.match(val):
+        err(f"{ctx}: url '{val}' must be a valid https:// URL with no whitespace, quotes, or Markdown/HTML brackets")
+
+
+def check_stealth_unicode(text: str, ctx: str):
+    for ch in text:
+        cp = ord(ch)
+        # Disallow Unicode Tag block (stealth LLM prompt injection), Bidi overrides/isolates,
+        # zero-width/invisible controls, and non-whitespace ASCII control characters.
+        if (
+            (0xE0000 <= cp <= 0xE007F)
+            or (0x202A <= cp <= 0x202E)
+            or (0x2066 <= cp <= 0x2069)
+            or cp in (0x061C, 0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2060, 0xFEFF, 0x00AD)
+            or (cp < 0x20 and ch not in ("\n", "\r", "\t"))
+            or cp == 0x7F
+        ):
+            err(f"{ctx}: disallowed invisible/control/bidi Unicode character U+{cp:04X}")
+            return
+
+
+def scan_json_security(obj, ctx: str, is_code_field: bool = False):
+    if isinstance(obj, str):
+        check_stealth_unicode(obj, ctx)
+        for label, pat in INJECTION_PATTERNS:
+            if pat.search(obj):
+                err(f"{ctx}: potential prompt/HTML injection ({label}) detected")
+        if is_code_field:
+            if "```" in obj:
+                err(f"{ctx}: triple-backtick code fence breakout is disallowed inside templates/verify")
+            for label, pat in DANGEROUS_SHELL_PATTERNS:
+                if pat.search(obj):
+                    err(f"{ctx}: dangerous shell pattern ({label}) detected")
+    elif isinstance(obj, list):
+        for i, item in enumerate(obj):
+            scan_json_security(item, f"{ctx}[{i}]", is_code_field=is_code_field)
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            code_child = is_code_field or k in ("templates", "verify", "hstsLine")
+            scan_json_security(v, f"{ctx}.{k}", is_code_field=code_child)
 
 
 def load_json(rel: str):
@@ -55,16 +163,23 @@ def validate_all():
         if not (ROOT / asset).exists():
             err(f"Missing required site asset: {asset}")
 
-    # 2. Validate every .json file in data/ parses cleanly
-    for jp in sorted((ROOT / "data").rglob("*.json")):
+    # 2. Validate every .json file in data/ parses cleanly & passes LLM/XSS security scan
+    for jp in sorted(DATA_DIR.rglob("*.json")):
         rel = jp.relative_to(ROOT).as_posix()
-        load_json(rel)
+        doc = load_json(rel)
+        if doc is not None:
+            scan_json_security(doc, rel)
 
     # 3. Validate meta.json & configs
     meta = load_json("data/meta.json")
     if meta:
         require_keys(meta, ["site", "advisory", "profiles", "categories"], "data/meta.json")
+        if isinstance(meta.get("advisory"), dict):
+            check_https_url(meta["advisory"].get("url"), "data/meta.json.advisory", required=True)
+
         profile_ids = [p.get("id") for p in meta.get("profiles", [])]
+        for p in meta.get("profiles", []):
+            check_id(p.get("id"), "data/meta.json.profiles")
         for expected in ("hybrid", "cnsa2", "compat"):
             if expected not in profile_ids:
                 err(f"data/meta.json: missing required profile '{expected}'")
@@ -72,6 +187,9 @@ def validate_all():
         seen_cfg_ids: set[str] = set()
         for cat in meta.get("categories", []):
             require_keys(cat, ["id", "label", "file"], "data/meta.json category")
+            check_id(cat.get("id"), "data/meta.json category")
+            if check_safe_data_path(cat.get("file", ""), "data/meta.json category") is None:
+                continue
             items = load_json(cat["file"])
             if not isinstance(items, list):
                 err(f"{cat['file']}: expected top-level JSON array")
@@ -84,6 +202,7 @@ def validate_all():
                     ctx,
                 )
                 cid = cfg.get("id")
+                check_id(cid, ctx)
                 if cid in seen_cfg_ids:
                     err(f"{ctx}: duplicate config id '{cid}'")
                 seen_cfg_ids.add(cid)
@@ -99,7 +218,10 @@ def validate_all():
     advisories_doc = load_json("data/advisories.json")
     if isinstance(advisories_doc, dict):
         require_keys(advisories_doc, ["summary", "categories", "advisories"], "data/advisories.json")
-        acats = {c.get("id") for c in advisories_doc.get("categories", [])}
+        acats = set()
+        for c in advisories_doc.get("categories", []):
+            check_id(c.get("id"), "data/advisories.json.categories")
+            acats.add(c.get("id"))
         seen_aids: set[str] = set()
         for idx, adv in enumerate(advisories_doc.get("advisories", [])):
             ctx = f"data/advisories.json[{idx}] ({adv.get('id', '?')})"
@@ -108,6 +230,7 @@ def validate_all():
                 ["id", "date", "issuer", "category", "status", "statusLabel", "title", "milestone", "summary", "url"],
                 ctx,
             )
+            check_id(adv.get("id"), ctx)
             if adv.get("id") in seen_aids:
                 err(f"{ctx}: duplicate advisory id")
             seen_aids.add(adv.get("id"))
@@ -115,20 +238,22 @@ def validate_all():
                 err(f"{ctx}: unknown category '{adv.get('category')}'")
             if adv.get("status") not in ("active", "ongoing", "standard"):
                 err(f"{ctx}: invalid status '{adv.get('status')}' (expected active|ongoing|standard)")
-            if not str(adv.get("url", "")).startswith("https://"):
-                err(f"{ctx}: url must start with https://")
+            check_https_url(adv.get("url"), ctx, required=True)
     else:
         err("data/advisories.json: expected JSON object")
 
     # 5. Validate vendors/index.json & per-vendor files
     vindex = load_json("data/vendors/index.json")
     if vindex:
-        vgroups = {g.get("id") for g in vindex.get("groups", [])}
+        vgroups = set()
+        for g in vindex.get("groups", []):
+            check_id(g.get("id"), "data/vendors/index.json.groups")
+            vgroups.add(g.get("id"))
         seen_vids: set[str] = set()
         referenced_files = set(vindex.get("files", []))
 
         # Catch orphan vendor JSON files not listed in index.json
-        for disk_file in sorted((ROOT / "data" / "vendors").glob("*.json")):
+        for disk_file in sorted((DATA_DIR / "vendors").glob("*.json")):
             if disk_file.name == "index.json":
                 continue
             rel = disk_file.relative_to(ROOT).as_posix()
@@ -136,11 +261,15 @@ def validate_all():
                 err(f"{rel}: vendor JSON exists on disk but is not listed in data/vendors/index.json")
 
         for vf in vindex.get("files", []):
+            if check_safe_data_path(vf, "data/vendors/index.json.files") is None:
+                continue
             v = load_json(vf)
             if not isinstance(v, dict):
                 continue
             ctx = f"{vf} ({v.get('id', '?')})"
             require_keys(v, ["id", "name", "group", "cryptoStack", "posture", "updated", "summary", "products"], ctx)
+            check_id(v.get("id"), ctx)
+            check_https_url(v.get("roadmapUrl"), f"{ctx}.roadmapUrl", required=False)
             if v.get("id") in seen_vids:
                 err(f"{ctx}: duplicate vendor id")
             seen_vids.add(v.get("id"))
@@ -185,7 +314,7 @@ def validate_all():
             print(f"  - {e}", file=sys.stderr)
         sys.exit(1)
 
-    print("OK: All JSON schemas, configs, trackers, vendors, algorithms, and site assets validated cleanly.")
+    print("OK: All JSON schemas, configs, vendors, advisories, algorithms, URLs, and LLM/XSS security checks passed.")
 
 
 if __name__ == "__main__":

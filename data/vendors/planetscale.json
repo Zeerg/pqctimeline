@@ -1,0 +1,34 @@
+{
+  "id": "planetscale",
+  "name": "PlanetScale",
+  "group": "cloud-tech",
+  "cryptoStack": "Go / Vitess Edge · TLS 1.3 Hybrid ML-KEM",
+  "posture": "All public PlanetScale endpoints support hybrid post-quantum TLS 1.3 key exchange",
+  "roadmapUrl": "https://planetscale.com/docs/concepts/security",
+  "updated": "2026-12-03",
+  "summary": "PlanetScale leads hosted relational databases on transport PQC: all public PlanetScale endpoints negotiate hybrid post-quantum key exchange (`X25519MLKEM768`) over TLS 1.3 across both the `@planetscale/database` HTTPS serverless driver and direct Vitess/MySQL/Postgres connections.",
+  "products": [
+    {
+      "name": "PlanetScale Serverless HTTP Driver & Data API",
+      "type": "HTTPS Database API",
+      "surface": "TLS 1.3 Key Exchange",
+      "status": "ready",
+      "statusLabel": "PQ TLS Default On",
+      "details": [
+        "All public PlanetScale HTTPS endpoints support hybrid post-quantum key exchange (`X25519MLKEM768`) over TLS 1.3 by default.",
+        "Ideal for serverless/edge runtimes (Cloudflare Workers, Vercel, Node `22.20+`, Go `1.24+`) to prevent HNDL without managing raw TCP pools."
+      ]
+    },
+    {
+      "name": "PlanetScale Vitess / MySQL & Postgres Wire Endpoints",
+      "type": "Managed SQL Wire Protocol",
+      "surface": "TLS 1.3 · PrivateLink",
+      "status": "ready",
+      "statusLabel": "PQ TLS Supported",
+      "details": [
+        "Public database wire endpoints negotiate hybrid PQ key exchange when clients connect with TLS 1.3 and OpenSSL `3.5+` / Go `1.24+` drivers.",
+        "Supports AWS PrivateLink and GCP Private Service Connect plus `AES-256` cloud encryption at rest."
+      ]
+    }
+  ]
+}

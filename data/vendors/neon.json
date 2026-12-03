@@ -1,0 +1,34 @@
+{
+  "id": "neon",
+  "name": "Neon (Serverless Postgres)",
+  "group": "cloud-tech",
+  "cryptoStack": "Rust Proxy (rustls) · PostgreSQL · AWS / Azure KMS",
+  "posture": "Mandatory TLS on HTTPS/WSS serverless driver & Postgres proxy; PQC tracks rustls / OpenSSL 3.5+ rollout",
+  "roadmapUrl": "https://neon.com/docs/security/security-overview",
+  "updated": "2026-12-03",
+  "summary": "Neon routes serverless Postgres traffic through a Rust-based proxy supporting both `@neondatabase/serverless` (HTTPS/WebSockets) and standard Postgres wire connections (`sslmode=require`), positioning it well for `rustls` / `aws-lc-rs` `X25519MLKEM768` adoption.",
+  "products": [
+    {
+      "name": "Neon Serverless Driver (HTTPS / WebSockets)",
+      "type": "Hosted SQL over HTTPS/WSS",
+      "surface": "TLS 1.3 Key Exchange",
+      "status": "in-progress",
+      "statusLabel": "Verify TLS Group",
+      "details": [
+        "`@neondatabase/serverless` tunnels Postgres queries over HTTPS/WSS through Neon’s Rust proxy (`rustls`).",
+        "Verify negotiated TLS 1.3 key exchange group directly against your regional Neon endpoint (`openssl s_client -connect <host>:443 -tls1_3 -groups X25519MLKEM768 -brief`)."
+      ]
+    },
+    {
+      "name": "Neon Direct Postgres & Pooled Wire Endpoints",
+      "type": "Managed Postgres Wire Protocol",
+      "surface": "Port 5432 TLS · At-Rest AES-256",
+      "status": "in-progress",
+      "statusLabel": "Tracking Rustls PQ",
+      "details": [
+        "Enforces mandatory TLS (`sslmode=require` / `verify-full`) with `SCRAM-SHA-256` authentication and `AES-256` storage encryption at rest.",
+        "Audit both the Neon proxy TLS stack and client `libpq` / Node `pg` OpenSSL version (`3.5+` required on clients for `X25519MLKEM768`)."
+      ]
+    }
+  ]
+}
