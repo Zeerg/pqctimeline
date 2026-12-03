@@ -532,5 +532,70 @@
         "ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER"
       ]
     }
+  },
+  {
+    "id": "dotnet",
+    "name": ".NET 10 / C# (MLKem & MLDsa)",
+    "category": "lang",
+    "lang": "csharp",
+    "filename": "PqcCrypto.cs",
+    "minVersion": ".NET 10+ · Windows CNG / OpenSSL 3.5+",
+    "support": "Native BCL (MLKem/MLDsa/SlhDsa)",
+    "supportTone": "emerald",
+    "tags": ["dotnet", ".net 10", "csharp", "c#", "mlkem", "mldsa", "slhdsa", "symcrypt"],
+    "summary": "Uses .NET 10’s built-in `System.Security.Cryptography.MLKem`, `MLDsa`, and `SlhDsa` classes backed by Windows CNG/SymCrypt or Linux OpenSSL 3.5+ alongside Kestrel TLS 1.3.",
+    "note": "Always check `MLKem.IsSupported` / `MLDsa.IsSupported` at startup — Linux containers require OpenSSL 3.5+ (or SymCrypt-OpenSSL on Azure Linux) and Windows requires Server 2025 / Windows 11 24H2+.",
+    "verify": {
+      "hybrid": "dotnet --info && openssl list -tls-groups 2>/dev/null | grep -i mlkem",
+      "cnsa2": "dotnet --info",
+      "compat": "dotnet --version"
+    },
+    "templates": {
+      "hybrid": [
+        "// PqcCrypto.cs — .NET 10 Native FIPS 203 (ML-KEM-768) & FIPS 204 (ML-DSA-65)",
+        "using System.Security.Cryptography;",
+        "using System.Text;",
+        "",
+        "if (!MLKem.IsSupported || !MLDsa.IsSupported)",
+        "    throw new PlatformNotSupportedException(\"Requires Windows CNG PQC or OpenSSL 3.5+\");",
+        "",
+        "// 1. FIPS 203 ML-KEM-768 Key Encapsulation",
+        "using var kemKey = MLKem.GenerateKey(MLKemAlgorithm.MLKem768);",
+        "byte[] pubKey = kemKey.ExportEncapsulationKey();",
+        "using var peerPub = MLKem.ImportEncapsulationKey(MLKemAlgorithm.MLKem768, pubKey);",
+        "peerPub.Encapsulate(out byte[] ciphertext, out byte[] sharedSecret);",
+        "byte[] decapsulated = kemKey.Decapsulate(ciphertext);",
+        "",
+        "// 2. FIPS 204 ML-DSA-65 Digital Signature",
+        "using var dsaKey = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);",
+        "byte[] msg = Encoding.UTF8.GetBytes(\"artifact-manifest-{{domain}}\");",
+        "byte[] sig = dsaKey.SignData(msg);",
+        "bool ok = dsaKey.VerifyData(msg, sig);"
+      ],
+      "cnsa2": [
+        "// PqcCrypto.cs — .NET 10 CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 + Kestrel TLS 1.3)",
+        "using System.Security.Authentication;",
+        "using System.Security.Cryptography;",
+        "",
+        "// 1. CNSA 2.0 Level 5 primitives",
+        "using var kem1024 = MLKem.GenerateKey(MLKemAlgorithm.MLKem1024);",
+        "using var dsa87 = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa87);",
+        "",
+        "// 2. Enforce TLS 1.3 exclusively in ASP.NET Core Kestrel (Program.cs):",
+        "// builder.WebHost.ConfigureKestrel(options => {",
+        "//     options.ConfigureHttpsDefaults(https => {",
+        "//         https.SslProtocols = SslProtocols.Tls13;",
+        "//     });",
+        "// });"
+      ],
+      "compat": [
+        "// PqcCrypto.cs — .NET 10 Runtime Feature Detection & Safe Fallback",
+        "using System.Security.Cryptography;",
+        "",
+        "Console.WriteLine($\"ML-KEM supported:  {MLKem.IsSupported}\");",
+        "Console.WriteLine($\"ML-DSA supported:  {MLDsa.IsSupported}\");",
+        "Console.WriteLine($\"SLH-DSA supported: {SlhDsa.IsSupported}\");"
+      ]
+    }
   }
 ]

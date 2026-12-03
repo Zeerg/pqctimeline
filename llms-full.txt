@@ -33,6 +33,11 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2022-09-07 · NSA** — [NSA Commercial National Security Algorithm Suite 2.0 (CNSA 2.0) & Quantum Computing FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF) (CNSA 2.0 FAQ; 2025 firmware · 2027 acquisition · 2030/2033 exclusive): Authoritative NSA technical FAQ detailing NSS algorithm parameters (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`, `AES-256`, `SHA-384/512`), product category deadlines, and pure vs. hybrid interoperability rules.
 - **2022-05-04 · White House** — [National Security Memorandum 10 (NSM-10): Mitigating Risks to Vulnerable Cryptographic Systems](https://www.whitehouse.gov/briefing-room/statements-releases/2022/05/04/national-security-memorandum-on-promoting-united-states-leadership-in-quantum-computing-while-mitigating-risks-to-vulnerable-cryptographic-systems/) (Directive; Annual OMB federal crypto inventories · 2035 full transition): U.S. executive directive establishing the whole-of-government PQC migration mandate, annual federal cryptographic inventory reporting under OMB M-23-02, and the 2035 target to mitigate quantum risks across federal systems.
 - **2020-10-01 · NIST** — [NIST SP 800-208: Recommendation for Stateful Hash-Based Signature Schemes (LMS & XMSS)](https://csrc.nist.gov/pubs/sp/800/208/final) (SP 800-208; CNSA 2.0 approved for firmware & software code signing): Specifies `LMS`/`HSS` and `XMSS`/`XMSS^MT` stateful hash-based digital signatures with mandatory HSM state management — approved by NSA CNSA 2.0 for immediate long-lived firmware and boot-ROM signing.
+- **2025-06-15 · Canada CCCS** — [Canadian Centre for Cyber Security (ITSM.40.001): Government of Canada PQC Migration Roadmap](https://www.cyber.gc.ca) (National Roadmap; Apr 2026 plans · 2031 high-priority · 2035 full): Mandates departmental PQC migration plans and annual progress reporting starting April 2026, completion of high-priority system migrations by end of 2031, and full transition by end of 2035.
+- **2025-05-01 · Australia ASD / ACSC** — [Australian Signals Directorate (ASD) Information Security Manual & PQC Transition Guidance](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism) (ISM Guidance; 2030 legacy phase-out alignment · Vendor risk guide): Provides Australian government and critical infrastructure transition requirements under the Information Security Manual (ISM) alongside procurement questions to evaluate vendor PQC readiness.
+- **2025-04-01 · NIST NCCoE** — [NIST SP 1800-38: Migration to Post-Quantum Cryptography Practice Guide (Discovery & Interop)](https://www.nccoe.nist.gov/crypto-agility-considerations-migrating-post-quantum-cryptographic-algorithms) (SP 1800-38; CBOM discovery tools · TLS/PKI interoperability): Practical NIST NCCoE engineering guide covering automated cryptographic discovery (SP 1800-38B), CBOM generation, and real-world interoperability/performance testing of `ML-KEM` and `ML-DSA` (SP 1800-38C).
+- **2025-02-15 · Singapore MAS** — [Monetary Authority of Singapore (MAS): Quantum-Safe Migration & FSTI Quantum Programme](https://www.mas.gov.sg) (Financial Advisory; Financial sector PQC readiness & QKD/PQC pilots): Guides financial institutions across APAC on cryptographic inventorying, hybrid PQC pilots, and phased quantum-safe migration under MAS technology risk management guidelines.
+- **2026-06-01 · Google Cloud** — [Google Cloud Post-Quantum Cryptography Roadmap to 2029](https://cloud.google.com/security/products/kms) (Cloud Roadmap; 2027 SNDL mitigation · 2028 HSM/vTPM · 2029 full): Published hyperscaler PQC schedule targeting late 2027 for full Store-Now-Decrypt-Later transport coverage (Load Balancing, Cloud VPN, GKE, BigQuery), late 2028 for Cloud HSM/vTPM signatures, and full readiness by 2029.
 
 ---
 
@@ -1990,6 +1995,55 @@ ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER
 ```
 
 **Verify:** `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION' && openssl list -tls-groups | grep -i mlkem`
+
+#### .NET 10 / C# (MLKem & MLDsa)
+- Minimum Version: .NET 10+ · Windows CNG / OpenSSL 3.5+
+- Support: Native BCL (MLKem/MLDsa/SlhDsa)
+- Summary: Uses .NET 10’s built-in `System.Security.Cryptography.MLKem`, `MLDsa`, and `SlhDsa` classes backed by Windows CNG/SymCrypt or Linux OpenSSL 3.5+ alongside Kestrel TLS 1.3.
+- Note: Always check `MLKem.IsSupported` / `MLDsa.IsSupported` at startup — Linux containers require OpenSSL 3.5+ (or SymCrypt-OpenSSL on Azure Linux) and Windows requires Server 2025 / Windows 11 24H2+.
+
+**Hybrid Modern (Recommended):**
+```csharp
+// PqcCrypto.cs — .NET 10 Native FIPS 203 (ML-KEM-768) & FIPS 204 (ML-DSA-65)
+using System.Security.Cryptography;
+using System.Text;
+
+if (!MLKem.IsSupported || !MLDsa.IsSupported)
+    throw new PlatformNotSupportedException("Requires Windows CNG PQC or OpenSSL 3.5+");
+
+// 1. FIPS 203 ML-KEM-768 Key Encapsulation
+using var kemKey = MLKem.GenerateKey(MLKemAlgorithm.MLKem768);
+byte[] pubKey = kemKey.ExportEncapsulationKey();
+using var peerPub = MLKem.ImportEncapsulationKey(MLKemAlgorithm.MLKem768, pubKey);
+peerPub.Encapsulate(out byte[] ciphertext, out byte[] sharedSecret);
+byte[] decapsulated = kemKey.Decapsulate(ciphertext);
+
+// 2. FIPS 204 ML-DSA-65 Digital Signature
+using var dsaKey = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
+byte[] msg = Encoding.UTF8.GetBytes("artifact-manifest-example.com");
+byte[] sig = dsaKey.SignData(msg);
+bool ok = dsaKey.VerifyData(msg, sig);
+```
+
+**CNSA 2.0 Strict:**
+```csharp
+// PqcCrypto.cs — .NET 10 CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 + Kestrel TLS 1.3)
+using System.Security.Authentication;
+using System.Security.Cryptography;
+
+// 1. CNSA 2.0 Level 5 primitives
+using var kem1024 = MLKem.GenerateKey(MLKemAlgorithm.MLKem1024);
+using var dsa87 = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa87);
+
+// 2. Enforce TLS 1.3 exclusively in ASP.NET Core Kestrel (Program.cs):
+// builder.WebHost.ConfigureKestrel(options => {
+//     options.ConfigureHttpsDefaults(https => {
+//         https.SslProtocols = SslProtocols.Tls13;
+//     });
+// });
+```
+
+**Verify:** `dotnet --info && openssl list -tls-groups 2>/dev/null | grep -i mlkem`
 
 ---
 
