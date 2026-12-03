@@ -3077,29 +3077,176 @@ using var dsa87 = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa87);
 
 ---
 
-## 4. NIST FIPS & CNSA 2.0 Algorithm Matrix
+## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
+
+### Wi-Fi (IEEE 802.11 WPA3-SAE / EAP-TLS / OWE) — Blocked · No 802.11 Spec (Stage 1/4)
+- Governing Body: IEEE 802.11 / Wi-Fi Alliance (Wireless & Layer 2)
+- Spec Reference: IEEE 802.11 / Wi-Fi Alliance Pending
+- Target Window: 2028+ (AP & OS Refresh)
+- Primary Blocker: No finalized IEEE 802.11 PQ-SAE/OWE amendment; RADIUS servers and OS supplicants must handle EAP-TLS 1.3 hybrid ML-KEM packet fragmentation.
+- Waiting On This: Cisco, Ubiquiti UniFi, HPE Aruba, Juniper Mist, Amazon Eero, FreeRADIUS, Windows/macOS/iOS/Android Wi-Fi Supplicants
+- Mitigation Today: Enforce WPA3-Enterprise 192-bit (`GCMP-256` symmetric AES-256 bulk encryption) where supported, and never rely on Layer-2 Wi-Fi alone for confidentiality: enforce Layer-3/7 hybrid `ML-KEM` TLS 1.3 and PQ VPNs (`Tailscale v1.106.3+`, `WireGuard + Rosenpass`, `IKEv2 RFC 9370`) over wireless networks.
+- Reference URL: https://www.wi-fi.org/discover-wi-fi/security
+
+### DNSSEC Post-Quantum Zone Signing — Blocked · 1,232 B UDP MTU (Stage 1/4)
+- Governing Body: IETF DNSOP (Internet Infrastructure)
+- Spec Reference: IETF DNSOP Pending (FN-DSA / ML-DSA)
+- Target Window: 2027-2029 (Awaits FIPS 206)
+- Primary Blocker: Standard `ML-DSA` signatures (2.4-4.6 KB) exceed safe 1,232-byte DNS UDP packet limits, risking fragmentation and DDoS amplification; awaits compact `FN-DSA` (FIPS 206) and IETF DNSOP codepoints.
+- Waiting On This: AWS Route 53, Cloudflare DNS, Google Cloud DNS, BIND, Unbound, PowerDNS, TLD Registries
+- Mitigation Today: Maintain automated DNSSEC key rollovers (`ECDSA P-256`) and protect recursive DNS transport in transit with `DoH` / `DoT` over hybrid `X25519MLKEM768` TLS 1.3.
+- Reference URL: https://datatracker.ietf.org/wg/dnsop/about/
+
+### UEFI Secure Boot Post-Quantum Roots — Blocked · OEM Firmware Cycle (Stage 1/4)
+- Governing Body: UEFI Forum / Silicon & OEMs (Hardware & Firmware)
+- Spec Reference: UEFI Forum Pending (ML-DSA / LMS)
+- Target Window: 2028+ (Hardware Refresh)
+- Primary Blocker: Motherboard UEFI firmware trust stores, OS shims, and SPI flash NVRAM limits require UEFI Forum specification updates plus multi-year OEM BIOS and silicon refresh cycles.
+- Waiting On This: Windows 11 / Server, RHEL / Ubuntu / Debian Shim, Dell / HPE / Lenovo / Supermicro BIOS & BMCs, Microsoft Surface
+- Mitigation Today: Complete classical UEFI 2023 CA migrations cleanly, require `LMS`/`XMSS` (`NIST SP 800-208`) or `ML-DSA` firmware root-of-trust roadmaps in 2027+ server/endpoint RFPs, and inventory long-lived hardware lifecycles.
+- Reference URL: https://uefi.org/specifications
+
+### Payment Networks & PCI / EMV PQC — Blocked · Card & HSM Specs (Stage 1/4)
+- Governing Body: PCI SSC / EMVCo / ANSI X9 (Financial & Cards)
+- Spec Reference: PCI SSC / EMVCo / ANSI X9 Pending
+- Target Window: 2028-2030+
+- Primary Blocker: Card-present EMV chips and POS terminals have tight smartcard memory and contactless latency budgets; TR-34 key block exchange and card network PQC profiles are not yet finalized.
+- Waiting On This: AWS Payment Cryptography, Stripe, Card Acquirers, Payment HSMs (Thales payShield), EMV Smartcards, POS Terminals
+- Mitigation Today: Enable hybrid `ML-KEM` PQ-TLS on all payment API endpoints (AWS Payment Cryptography, Stripe, issuer APIs) today and enforce `AES-256` / `TR-31` symmetric key blocks where supported.
+- Reference URL: https://www.pcisecuritystandards.org/
+
+### FIDO2 / WebAuthn / CTAP2 Post-Quantum Auth — In Draft · Needs W3C / CTAP2 (Stage 2/4)
+- Governing Body: W3C / FIDO Alliance / IETF COSE (Identity & Authentication)
+- Spec Reference: RFC 9964 (COSE) · W3C WebAuthn & CTAP2 Pending
+- Target Window: 2027-2028
+- Primary Blocker: IETF `RFC 9964` standardized `ML-DSA` in COSE, but W3C WebAuthn algorithm profiles, CTAP2 roaming key USB/NFC/BLE payload handling, and FIDO Metadata Service (MDS) attestation chains still need to ship.
+- Waiting On This: YubiKey, Okta FastPass, Apple/Google/Microsoft Passkeys, 1Password, Bitwarden, Enterprise FIDO2 Relying Parties
+- Mitigation Today: Continue rolling out phishing-resistant FIDO2/Passkeys today (short-lived auth challenges are NOT exposed to passive HNDL capture like TLS traffic), and ensure hardware key procurement cycles account for PQC-capable next-gen silicon.
+- Reference URL: https://fidoalliance.org/specifications/
+
+### WebPKI Merkle Tree Certificates (MTC) — In Draft · IETF PLANTS / CA/B (Stage 2/4)
+- Governing Body: IETF PLANTS / CA/Browser Forum (Public PKI & Browsers)
+- Spec Reference: draft-ietf-plants-merkle-tree-certs
+- Target Window: 2027-2028
+- Primary Blocker: Traditional X.509 chains carrying `ML-DSA` root + intermediate + leaf signatures bloat TLS handshakes to 10-15 KB; public browsers and CAs are standardizing log-backed Merkle Tree Certificates in IETF PLANTS and CA/B Forum.
+- Waiting On This: Let's Encrypt, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari
+- Mitigation Today: Automate short-lived ACME certificates now ahead of CA/B Forum Ballot SC081v3 (200d -> 100d -> 47d validity) so your fleet can seamlessly adopt PQC / MTC certificates the moment public CAs enable them.
+- Reference URL: https://datatracker.ietf.org/wg/plants/about/
+
+### OpenSSH PQ Host & User Auth Keys — In Draft · Auth Spec Pending (Stage 2/4)
+- Governing Body: IETF SSHEXT / OpenSSH (Transport & Remote Access)
+- Spec Reference: IETF SSHEXT / OpenSSH Pending (ssh-mldsa)
+- Target Window: 2027
+- Primary Blocker: OpenSSH 10+ solved session confidentiality with `mlkem768x25519-sha256` KEX, but standardized post-quantum SSH host keys, user authentication keys, and SSH CA certificates have not yet landed upstream.
+- Waiting On This: OpenSSH, GitHub, GitLab (gitlab-sshd), Bitbucket, Linux Bastions, 1Password SSH Agent, HashiCorp Vault SSH CA
+- Mitigation Today: Upgrade all SSH servers and clients to `OpenSSH 10.0+` immediately so every session negotiates `mlkem768x25519-sha256` KEX, and audit weak peers via `WarnWeakCrypto`.
+- Reference URL: https://www.openssh.com/pq.html
+
+### FN-DSA (NIST Draft FIPS 206 / FALCON) — In Draft · Finalizing FIPS 206 (Stage 2/4)
+- Governing Body: NIST (Core Cryptography)
+- Spec Reference: NIST Draft FIPS 206
+- Target Window: 2026-2027
+- Primary Blocker: Final FIPS 206 publication is finalizing deterministic fixed-point / floating-point implementation guidance and Known Answer Tests (KATs) to prevent side-channel leaks during FFT Gaussian sampling.
+- Waiting On This: DNSSEC (Route 53, Cloudflare, BIND), Constrained IoT, Compact Certificates & Embedded Tokens
+- Mitigation Today: Deploy finalized `FIPS 204 ML-DSA` (`ML-DSA-65`/`ML-DSA-87`) for general-purpose PKI, code signing, and APIs today rather than waiting for `FN-DSA`.
+- Reference URL: https://csrc.nist.gov/projects/post-quantum-cryptography
+
+### HQC (NIST Draft FIPS 207 Backup KEM) — In Draft · Backup KEM (Stage 2/4)
+- Governing Body: NIST (Core Cryptography)
+- Spec Reference: NIST IR 8545 -> Draft FIPS 207
+- Target Window: 2027
+- Primary Blocker: Selected by NIST in March 2025 (`NIST IR 8545`) as a code-based fallback to lattice `ML-KEM`; formal Draft FIPS publication, parameter finalization, and OpenSSL/BoringSSL/AWS-LC integration are still in progress.
+- Waiting On This: OpenSSL, BoringSSL, AWS-LC, Cloud KMS, High-Assurance Multi-Family Crypto Agility
+- Mitigation Today: Deploy `FIPS 203 ML-KEM` (`X25519MLKEM768` / `SecP384r1MLKEM1024`) everywhere today while keeping TLS and KMS layers crypto-agile to plug in `HQC` if a future lattice breakthrough occurs.
+- Reference URL: https://csrc.nist.gov/projects/post-quantum-cryptography
+
+### TCG TPM 2.0 v185 PQC Silicon — Spec Final · Silicon Pending (Stage 3/4)
+- Governing Body: Trusted Computing Group (TCG) (Hardware & Firmware)
+- Spec Reference: TCG TPM 2.0 Library Spec Rev 1.85
+- Target Window: 2027-2028 (Discrete & fTPM)
+- Primary Blocker: TCG published TPM 2.0 Rev 1.85 adding `ML-DSA` attestation, `ML-KEM` endorsement, and sequenced signing commands, but commercial discrete TPMs, firmware TPMs, and OS disk-sealing stacks must still ship v185 silicon.
+- Waiting On This: Infineon OPTIGA TPM, Intel PTT, AMD fTPM, Microsoft Pluton, Windows BitLocker, Linux LUKS2 / systemd-cryptenroll
+- Mitigation Today: Enforce `AES-256-XTS` disk encryption (Grover-safe symmetric keys) in BitLocker, FileVault, and LUKS2 today, and require TPM 2.0 v185 PQC readiness in upcoming hardware procurement.
+- Reference URL: https://trustedcomputinggroup.org/work-groups/trusted-platform-module/
+
+### JOSE / COSE / OIDC / SAML 2.0 Enterprise SSO PQC — Spec Final · IdP Rollout Pending (Stage 3/4)
+- Governing Body: IETF COSE & JOSE / OASIS (Identity & Authentication)
+- Spec Reference: RFC 9964 (COSE/JOSE) · Hybrid Drafts · OASIS SAML
+- Target Window: 2027-2028
+- Primary Blocker: `RFC 9964` standardized `ML-DSA` encoding for COSE/JOSE, but major Identity Providers, Relying Party SDKs, reverse-proxy HTTP header limits (8 KB cookies/headers), and SAML 2.0 XML-DSig remain classical.
+- Waiting On This: Okta, Auth0, Microsoft Entra ID, AWS Cognito, Keycloak, Supabase Auth, Firebase Auth, Salesforce
+- Mitigation Today: Keep OIDC/JWT access tokens short-lived (5-15 minutes), wrap all IdP endpoints in hybrid `ML-KEM` TLS 1.3, and verify reverse-proxy header buffer sizes can tolerate larger `ML-DSA` JWTs once IdPs enable them.
+- Reference URL: https://datatracker.ietf.org/wg/jose/about/
+
+### S/MIME & OpenPGP PQC Email Interop — Spec Final · Clients Pending (Stage 3/4)
+- Governing Body: IETF LAMPS / OpenPGP WG (Email & Messaging)
+- Spec Reference: RFC 9980 (OpenPGP) · RFC 10073 / 10082 (CMS)
+- Target Window: 2027
+- Primary Blocker: IETF published `RFC 9980` (OpenPGP PQC) and LAMPS composite CMS RFCs (`10073`/`10082`) in 2026, but mainstream enterprise email clients still lack interoperable production PQC S/MIME and OpenPGP support.
+- Waiting On This: Gmail, Microsoft 365 / Outlook, Apple Mail, Mozilla Thunderbird, GnuPG, External Proton Mail Interop
+- Mitigation Today: Upgrade mail servers (`Postfix`, `Dovecot`, Exchange Online) to negotiate hybrid `X25519MLKEM768` over `SMTP STARTTLS` (`MTA-STS` / `DANE`) to protect email transit against HNDL today.
+- Reference URL: https://datatracker.ietf.org/wg/lamps/about/
+
+### NIST FIPS 203, 204 & 205 (ML-KEM, ML-DSA, SLH-DSA) — Shipped · Production GA (Stage 4/4)
+- Governing Body: NIST (Core Cryptography)
+- Spec Reference: FIPS 203 · FIPS 204 · FIPS 205 (Aug 2024)
+- Target Window: Shipped (Aug 2024)
+- Primary Blocker: None — finalized standards shipped in OpenSSL 3.5+, BoringSSL, AWS-LC (FIPS 140-3), Go, Rust, Node.js, JDK 24+, .NET 10, and cloud KMS/HSMs.
+- Waiting On This: All Web Servers, Clouds (AWS, GCP, Azure, Cloudflare), OSes (Windows, macOS, Linux), HSMs & Private PKI
+- Mitigation Today: Adopt `FIPS 203` (`ML-KEM-768`/`1024`), `FIPS 204` (`ML-DSA-65`/`87`), and `FIPS 205` (`SLH-DSA`) immediately using the copy-pasteable configs in the Configs tab.
+- Reference URL: https://csrc.nist.gov/pubs/fips/203/final
+
+### TLS 1.3 Hybrid Key Exchange (RFC 10024) — Shipped · Internet Default (Stage 4/4)
+- Governing Body: IETF TLS WG (Transport & Remote Access)
+- Spec Reference: RFC 10024 (X25519MLKEM768 · SecP384r1MLKEM1024)
+- Target Window: Shipped (2025-2026)
+- Primary Blocker: None at standards layer — audit legacy Deep Packet Inspection (DPI) firewalls and corporate proxies that drop larger ~1.6 KB `ClientHello` packets.
+- Waiting On This: Chrome, Firefox, Safari, Edge, NGINX, Apache, HAProxy, Envoy, Caddy, Cloudflare, AWS, GCP, Azure
+- Mitigation Today: Enable `X25519MLKEM768` (or `SecP384r1MLKEM1024` for CNSA 2.0) on every public and internal TLS 1.3 listener now — >70% of browser HTTPS traffic already negotiates it.
+- Reference URL: https://datatracker.ietf.org/doc/html/rfc10024
+
+### IKEv2 Multiple Key Exchanges for IPsec (RFC 9370) — Shipped · VPN Production (Stage 4/4)
+- Governing Body: IETF IPSECME WG (Transport & Remote Access)
+- Spec Reference: RFC 9370 (ADDKE ML-KEM-768 / 1024)
+- Target Window: Shipped (2023-2026)
+- Primary Blocker: None at standards layer — existing site-to-site VPN tunnels require explicit reconfiguration on both peers.
+- Waiting On This: AWS Site-to-Site VPN, strongSwan, Palo Alto PAN-OS, Fortinet FortiGate, Cisco IOS XE / FTD, Juniper SRX
+- Mitigation Today: Configure `IKEv2` `ADDKE` (`ke1_mlkem768` / `ke1_mlkem1024` or AWS Methods `36`/`37`) on site-to-site IPsec tunnels and test UDP fragmentation with `IKEv2` fragmentation enabled.
+- Reference URL: https://datatracker.ietf.org/doc/html/rfc9370
+
+### OpenSSH Hybrid PQ Key Exchange (mlkem768x25519-sha256) — Shipped · OpenSSH 10 Default (Stage 4/4)
+- Governing Body: OpenSSH / IETF SSHEXT (Transport & Remote Access)
+- Spec Reference: mlkem768x25519-sha256 (OpenSSH 10.0+ Default)
+- Target Window: Shipped (Apr 2025)
+- Primary Blocker: None for transport confidentiality — upgrade legacy servers running OpenSSH < 9.9 (`Ubuntu 22.04`, `RHEL 9`) to stop HNDL on SSH traffic.
+- Waiting On This: OpenSSH 10+, Ubuntu 26.04, RHEL 10, Debian 13, macOS 26, GitHub, GitLab (gitlab-sshd), AWS Transfer Family
+- Mitigation Today: Pin `KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512` on bastions and SFTP servers (`TransferSecurityPolicy-2025-03` on AWS Transfer Family).
+- Reference URL: https://www.openssh.com/pq.html
+
+### Stateful Hash-Based Firmware Signing (NIST SP 800-208) — Shipped · CNSA 2.0 Firmware (Stage 4/4)
+- Governing Body: NIST / NSA CNSA 2.0 (Hardware & Firmware)
+- Spec Reference: NIST SP 800-208 (LMS/HSS & XMSS)
+- Target Window: Shipped (Oct 2020 · CNSA 2025)
+- Primary Blocker: None at standards layer — requires strict FIPS 140-3 HSM one-time signature state management to prevent catastrophic key-state reuse.
+- Waiting On This: Intel, AMD, Infineon, NXP, Thales Luna HSM, Keyfactor, Entrust nShield, Defense & Critical Infrastructure Firmware
+- Mitigation Today: Adopt HSM-backed `LMS`/`HSS` or `XMSS` for long-lived boot-ROM, FPGA, and embedded firmware signing pipelines ahead of the Jan 1, 2027 CNSA 2.0 acquisition gate.
+- Reference URL: https://csrc.nist.gov/pubs/sp/800/208/final
+
+---
+
+## 5. NIST FIPS & CNSA 2.0 Algorithm Matrix
 
 | Algorithm | Former Name | Standard | Role | Security Level | Public Key | Wire Size | Status | Replaces |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| ML-KEM-1024 | CRYSTALS-Kyber-1024 | FIPS 203 | Key Encapsulation | Level 5 (AES-256 eq.) | 1,568 B | 1,568 B ct | CNSA 2.0 | RSA-KEM, ECDH P-384, DH |
-| X25519MLKEM768 | X25519Kyber768 | IETF / FIPS 203 | Hybrid TLS & SSH KEX | Level 3 + 128-bit ECC | 1,216 B | 1,120 B ct | Internet Default | X25519-only, ECDHE P-256 |
-| ML-KEM-768 | CRYSTALS-Kyber-768 | FIPS 203 | Key Encapsulation | Level 3 (AES-192 eq.) | 1,184 B | 1,088 B ct | Recommended | RSA-2048/3072, ECDH P-256 |
-| ML-DSA-87 | CRYSTALS-Dilithium5 | FIPS 204 | Digital Signature | Level 5 (AES-256 eq.) | 2,592 B | 4,627 B sig | CNSA 2.0 | RSA-PSS 3072+, ECDSA P-384 |
-| ML-DSA-65 | CRYSTALS-Dilithium3 | FIPS 204 | Digital Signature | Level 3 (AES-192 eq.) | 1,952 B | 3,309 B sig | Recommended | RSA-2048, ECDSA P-256, Ed25519 |
-| LMS / XMSS | Stateful Hash-Based | NIST SP 800-208 | Firmware Signature | Level 5 (SHA-256/512) | 56–64 B | 2.5–9 KB sig | CNSA 2.0 Firmware | RSA / ECDSA firmware signing |
-| SLH-DSA (SHA2/SHAKE) | SPHINCS+ | FIPS 205 | Stateless Signature | Level 1 / 3 / 5 | 32–64 B | 7.8–49.8 KB sig | Conservative Backup | Long-lived Root CAs, offline signing |
-| HQC (FIPS 207) | Hamming Quasi-Cyclic | NIST Draft Backup KEM | Pending Core Standard | Level 1 / 3 / 5 | 2.2–7.2 KB | 4.4–14.4 KB ct | Needs Final FIPS | Non-lattice backup to ML-KEM |
-| FN-DSA (FIPS 206 / FALCON) | FALCON-512 / FALCON-1024 | NIST Draft FIPS 206 | Pending Core Standard | Level 1 / 5 | 897–1,793 B | 666–1,280 B sig | Needs Final FIPS | Size-constrained ECDSA / Ed25519 |
-| FIDO2 / WebAuthn / CTAP2 PQC | Passkeys & Roaming Keys | RFC 9964 (COSE) · W3C / FIDO Pending | Pending Protocol Standard | Level 3 / 5 (Target) | 1,952 B (ML-DSA-65) | 3,309 B sig (NFC/BLE limit) | Needs W3C / CTAP Spec | ES256 / EdDSA Passkeys & Hardware Keys |
-| WebPKI Merkle Tree Certificates (MTC) | Public PQC TLS Certificates | draft-ietf-plants-merkle-tree-certs | Pending Protocol Standard | WebPKI Public Trust | Compact inclusion proof | Avoids 10–15 KB X.509 chains | Needs IETF / CA/B Ballot | Classical RSA / ECDSA Public TLS Certs |
-| JOSE / OIDC / SAML 2.0 Enterprise SSO PQC | JWT & SAML PQC Signing | RFC 9964 · IETF JOSE Drafts · OASIS SAML | Pending Protocol Standard | Identity Token Integrity | 1,952–2,592 B | 3.3–4.6 KB JWT/XML sig | Needs IdP / RP Adoption | RS256 / ES256 JWTs & RSA SAML Assertions |
-| OpenSSH PQ Host & User Auth Keys | ssh-mldsa / PQ SSH Identity | IETF SSHEXT / OpenSSH Pending | Pending Protocol Standard | SSH Authentication | 1,952–2,592 B | 3.3–4.6 KB auth sig | Needs OpenSSH Auth Spec | ssh-ed25519, ecdsa-sha2-*, ssh-rsa |
-| DNSSEC Post-Quantum Signing | PQC DNS Zone Signing | IETF DNSOP Pending (FN-DSA / ML-DSA) | Pending Protocol Standard | DNS Integrity | ~897 B (FN-DSA-512) | < 1,232 B UDP MTU constraint | Blocked by UDP MTU | ECDSA P-256 (Alg 13) / RSA-2048 DNSSEC |
-| TCG TPM 2.0 v185 PQC Silicon | Post-Quantum TPM Hardware | TCG TPM 2.0 v185 Spec (Silicon Pending) | Pending Hardware Standard | Hardware Root of Trust | ML-KEM EK / ML-DSA AK | Sequenced TPM commands | Spec Shipped · Silicon Pending | Classical RSA-2048 / ECC P-256 TPM 2.0 |
-| UEFI Secure Boot Post-Quantum | PQC Firmware Boot Roots | UEFI Forum Pending (ML-DSA / LMS) | Pending Hardware Standard | Pre-Boot Firmware Integrity | 56 B (LMS) / 2.5 KB (ML-DSA) | UEFI KEK / DB / Shim certs | Needs UEFI & OEM Rollout | RSA-2048 / RSA-4096 UEFI KEK & DB |
-| S/MIME & OpenPGP PQC Email Interop | Post-Quantum E2EE Email | RFC 9980 (OpenPGP) · RFC 10073/10082 (CMS) | Pending Protocol Standard | End-to-End Email Security | Hybrid X25519+ML-KEM / ML-DSA | Larger MIME / PGP blocks | RFCs Shipped · Clients Pending | Classical RSA / ECDH S/MIME & OpenPGP |
-| Payment Networks & PCI / EMV PQC | TR-31 / TR-34 / EMV Smartcards | PCI SSC / EMVCo / ANSI X9 Pending | Pending Industry Standard | Financial & Card Security | TBD (Smartcard RAM/APDU limits) | Constrained ISO 7816 / NFC | Needs PCI / EMVCo Specs | RSA / 3DES EMV & TR-34 Key Exchange |
-| Wi-Fi (IEEE 802.11 WPA3-SAE / EAP-TLS / OWE) | Post-Quantum Wi-Fi Layer 2 | IEEE 802.11 / Wi-Fi Alliance Pending | Pending Wireless Standard | Wireless Layer-2 HNDL Risk | 1.2–2.5 KB (802.1X EAP MTU) | Fragmented EAP / RF frames | Needs 802.11 / RADIUS Rollout | WPA3 Dragonfly ECDH (P-256) & Classical EAP-TLS |
-| AES-256-GCM / SHA-384+ | Symmetric & Hashing | FIPS 197 / 180-4 | Symmetric & Hash | Quantum-Safe (Grover) | 32 B key | 16 B tag / 48–64 B | CNSA 2.0 | AES-128 (NSS), SHA-1 |
-| RSA (2048 / 3072 / 4096) | Legacy Public-Key | Deprecated for PQ | Legacy Asymmetric | Broken by Shor | 256–512 B | 256–512 B | Vulnerable | Migrate to ML-KEM + ML-DSA |
-| ECDH / ECDSA / X25519 (Standalone) | Classical ECC | Hybridize or Migrate | Legacy Asymmetric | Broken by Shor | 32–96 B | 32–96 B | Hybrid Only | Wrap in X25519MLKEM768 / SecP384r1MLKEM1024 |
+| ML-KEM-1024 | CRYSTALS-Kyber-1024 | FIPS 203 | Key Encapsulation | Level 5 (AES-256 eq.) | 1,568 B | 1,568 B ct | CNSA 2.0 Required | RSA-KEM, ECDH P-384, DH |
+| X25519MLKEM768 | X25519Kyber768 | RFC 10024 / FIPS 203 | Hybrid TLS & SSH KEX | Level 3 + 128-bit ECC | 1,216 B | 1,120 B ct | Internet Default | X25519-only, ECDHE P-256 |
+| ML-KEM-768 | CRYSTALS-Kyber-768 | FIPS 203 | Key Encapsulation | Level 3 (AES-192 eq.) | 1,184 B | 1,088 B ct | Standardized | RSA-2048/3072, ECDH P-256 |
+| ML-DSA-87 | CRYSTALS-Dilithium5 | FIPS 204 | Digital Signature | Level 5 (AES-256 eq.) | 2,592 B | 4,627 B sig | CNSA 2.0 Required | RSA-PSS 3072+, ECDSA P-384 |
+| ML-DSA-65 | CRYSTALS-Dilithium3 | FIPS 204 | Digital Signature | Level 3 (AES-192 eq.) | 1,952 B | 3,309 B sig | Standardized | RSA-2048, ECDSA P-256, Ed25519 |
+| LMS / XMSS | Stateful Hash-Based | NIST SP 800-208 | Firmware Signature | Level 5 (SHA-256/512) | 56-64 B | 2.5-9 KB sig | CNSA 2.0 Firmware | RSA / ECDSA firmware signing |
+| SLH-DSA (SHA2/SHAKE) | SPHINCS+ | FIPS 205 | Stateless Signature | Level 1 / 3 / 5 | 32-64 B | 7.8-49.8 KB sig | Conservative Backup | Long-lived Root CAs, offline signing |
+| FN-DSA (FIPS 206 / FALCON) | FALCON-512 / FALCON-1024 | NIST Draft FIPS 206 | Compact Lattice Signature | Level 1 / 5 | 897-1,793 B | 666-1,280 B sig | Draft FIPS 206 | Size-constrained ECDSA / Ed25519 |
+| HQC (FIPS 207) | Hamming Quasi-Cyclic | NIST Draft FIPS 207 | Backup KEM | Level 1 / 3 / 5 | 2.2-7.2 KB | 4.4-14.4 KB ct | Draft FIPS 207 | Non-lattice backup to ML-KEM |
+| AES-256-GCM / SHA-384+ | Symmetric & Hashing | FIPS 197 / 180-4 | Symmetric & Hash | Quantum-Safe (Grover) | 32 B key | 16 B tag / 48-64 B | CNSA 2.0 Required | AES-128 (NSS), SHA-1 |
+| RSA (2048 / 3072 / 4096) | Legacy Public-Key | NIST IR 8547 Deprecated | Legacy Asymmetric | Broken by Shor | 256-512 B | 256-512 B | Quantum-Vulnerable | Migrate to ML-KEM + ML-DSA |
+| ECDH / ECDSA / X25519 (Standalone) | Classical ECC | NIST IR 8547 Hybrid Only | Legacy Asymmetric | Broken by Shor | 32-96 B | 32-96 B | Hybrid Only | Wrap in X25519MLKEM768 / SecP384r1MLKEM1024 |

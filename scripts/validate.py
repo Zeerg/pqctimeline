@@ -290,7 +290,58 @@ def validate_all():
                 if prod.get("status") not in ("ready", "in-progress", "impacted"):
                     err(f"{pctx}: invalid status '{prod.get('status')}' (expected ready|in-progress|impacted)")
 
-    # 6. Validate algorithms.json
+    # 6. Validate standards.json
+    standards_doc = load_json("data/standards.json")
+    if isinstance(standards_doc, dict):
+        require_keys(standards_doc, ["updated", "stages", "standards"], "data/standards.json")
+        stage_ids = set()
+        for idx, st in enumerate(standards_doc.get("stages", [])):
+            sctx = f"data/standards.json.stages[{idx}]"
+            require_keys(st, ["id", "step", "label", "shortLabel", "description"], sctx)
+            check_id(st.get("id"), sctx)
+            stage_ids.add(st.get("id"))
+        for expected_stage in ("blocked", "in-draft", "spec-final", "shipped"):
+            if expected_stage not in stage_ids:
+                err(f"data/standards.json.stages: missing required stage '{expected_stage}'")
+        seen_sids: set[str] = set()
+        for idx, item in enumerate(standards_doc.get("standards", [])):
+            ctx = f"data/standards.json.standards[{idx}] ({item.get('id', '?')})"
+            require_keys(
+                item,
+                [
+                    "id",
+                    "name",
+                    "shortName",
+                    "domain",
+                    "body",
+                    "specRef",
+                    "status",
+                    "stage",
+                    "statusLabel",
+                    "targetWindow",
+                    "wireImpact",
+                    "replaces",
+                    "blocker",
+                    "impactedEcosystem",
+                    "mitigationNow",
+                    "summary",
+                    "url",
+                ],
+                ctx,
+            )
+            check_id(item.get("id"), ctx)
+            if item.get("id") in seen_sids:
+                err(f"{ctx}: duplicate standard id")
+            seen_sids.add(item.get("id"))
+            if item.get("status") not in ("blocked", "in-draft", "spec-final", "shipped"):
+                err(f"{ctx}: invalid status '{item.get('status')}' (expected blocked|in-draft|spec-final|shipped)")
+            if not isinstance(item.get("stage"), int) or item.get("stage") not in (1, 2, 3, 4):
+                err(f"{ctx}: stage must be integer 1..4")
+            check_https_url(item.get("url"), ctx, required=True)
+    else:
+        err("data/standards.json: expected JSON object")
+
+    # 7. Validate algorithms.json
     algos = load_json("data/algorithms.json")
     if isinstance(algos, list):
         for idx, a in enumerate(algos):
@@ -305,7 +356,7 @@ def validate_all():
     else:
         err("data/algorithms.json: expected JSON array")
 
-    # 7. Validate site.webmanifest JSON
+    # 8. Validate site.webmanifest JSON
     load_json("site.webmanifest")
 
     if ERRORS:
@@ -314,7 +365,7 @@ def validate_all():
             print(f"  - {e}", file=sys.stderr)
         sys.exit(1)
 
-    print("OK: All JSON schemas, configs, vendors, advisories, algorithms, URLs, and LLM/XSS security checks passed.")
+    print("OK: All JSON schemas, configs, vendors, advisories, standards, algorithms, URLs, and LLM/XSS security checks passed.")
 
 
 if __name__ == "__main__":

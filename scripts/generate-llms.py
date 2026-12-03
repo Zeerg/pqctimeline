@@ -41,6 +41,7 @@ def build_all():
     meta = load_json("data/meta.json")
     updated = meta.get("site", {}).get("updated", "2026-12-03")
     advisories_doc = load_json("data/advisories.json")
+    standards_doc = load_json("data/standards.json")
     algorithms = load_json("data/algorithms.json")
     vendor_index = load_json("data/vendors/index.json")
 
@@ -77,7 +78,8 @@ def build_all():
     llms_lines.extend(["", "## Machine-Readable JSON Datasets", ""])
     llms_lines.append(f"- [Site Metadata & Profiles]({SITE_URL}/data/meta.json): Advisory links, security profiles, and config manifest.")
     llms_lines.append(f"- [Public Advisories & References]({SITE_URL}/data/advisories.json): NSA PR 4662430 (Dec 2, 2026), ONCD/NSA/CISA joint statement, UK NCSC, CISA, NIST IR 8547 & FIPS 203/204/205.")
-    llms_lines.append(f"- [NIST FIPS & CNSA 2.0 Algorithms]({SITE_URL}/data/algorithms.json): ML-KEM, ML-DSA, SLH-DSA, LMS/XMSS, HQC, symmetric, and deprecated classical algorithms.")
+    llms_lines.append(f"- [PQC Standards Pipeline]({SITE_URL}/data/standards.json): 4-stage lifecycle tracker (Blocked, In Draft, Spec Final, Shipped) covering Wi-Fi WPA3/802.11, DNSSEC, UEFI Secure Boot, PCI/EMV, FIDO2/WebAuthn, WebPKI Merkle Tree Certs, OpenSSH Auth, TPM 2.0 v185, JOSE/OIDC/SAML, S/MIME/OpenPGP, FIPS 203-207 & RFC 10024/9370.")
+    llms_lines.append(f"- [NIST FIPS & CNSA 2.0 Algorithms]({SITE_URL}/data/algorithms.json): ML-KEM, ML-DSA, SLH-DSA, LMS/XMSS, FN-DSA, HQC, symmetric, and deprecated classical algorithms.")
     llms_lines.append(f"- [Vendor, OS & Product Index]({SITE_URL}/data/vendors/index.json): Manifest of per-vendor JSON files covering cloud, OSes (Windows, macOS, Ubuntu, RHEL, Debian, Alpine), browsers, and networking gear.")
 
     llms_lines.extend(["", "## Configuration JSON Files", ""])
@@ -174,7 +176,19 @@ def build_all():
                 full.append(f"  - {bullet}")
         full.append("")
 
-    full.extend(["---", "", "## 4. NIST FIPS & CNSA 2.0 Algorithm Matrix", ""])
+    full.extend(["---", "", "## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)", ""])
+    for s in standards_doc.get("standards", []):
+        full.append(f"### {s['name']} — {s['statusLabel']} (Stage {s['stage']}/4)")
+        full.append(f"- Governing Body: {s['body']} ({s['domain']})")
+        full.append(f"- Spec Reference: {s['specRef']}")
+        full.append(f"- Target Window: {s['targetWindow']}")
+        full.append(f"- Primary Blocker: {s['blocker']}")
+        full.append(f"- Waiting On This: {s['impactedEcosystem']}")
+        full.append(f"- Mitigation Today: {s['mitigationNow']}")
+        full.append(f"- Reference URL: {s['url']}")
+        full.append("")
+
+    full.extend(["---", "", "## 5. NIST FIPS & CNSA 2.0 Algorithm Matrix", ""])
     full.append("| Algorithm | Former Name | Standard | Role | Security Level | Public Key | Wire Size | Status | Replaces |")
     full.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
     for a in algorithms:
@@ -210,6 +224,7 @@ def build_all():
         (f"{SITE_URL}/llms-full.txt", "0.9", "daily"),
         (f"{SITE_URL}/data/meta.json", "0.7", "weekly"),
         (f"{SITE_URL}/data/advisories.json", "0.9", "daily"),
+        (f"{SITE_URL}/data/standards.json", "0.9", "daily"),
         (f"{SITE_URL}/data/algorithms.json", "0.8", "weekly"),
         (f"{SITE_URL}/data/vendors/index.json", "0.8", "weekly"),
     ]

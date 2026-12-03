@@ -15,7 +15,8 @@ All site data lives in plain JSON under `data/`—no build step, no bundler, no 
 data/
 ├── meta.json             # Advisory link, security profiles, category manifest
 ├── advisories.json       # Overview summary + government, standards & industry advisories
-├── algorithms.json       # NIST FIPS 203/204/205, CNSA 2.0 & "Standards That Need to Ship"
+├── standards.json        # Dedicated Standards tab: 4-stage pipeline (Blocked, Draft, Spec Final, Shipped)
+├── algorithms.json       # NIST FIPS 203/204/205/206/207, CNSA 2.0 & legacy algorithm matrix
 ├── vendors/              # 62 vendor, cloud, OS, database, networking & hardware trackers
 │   ├── index.json        # Vendor group manifest & file list
 │   ├── amazon.json       # AWS (27 services), Blink, Ring, Echo, Eero
