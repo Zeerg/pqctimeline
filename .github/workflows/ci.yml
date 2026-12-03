@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-validate:
+    name: lint-and-validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JavaScript syntax
+        run: node --check app.js
+
+      - name: Validate JSON schemas, vendor links & site assets
+        run: python3 scripts/validate.py
+
+      - name: Verify llms.txt, llms-full.txt & sitemap.xml are up to date
+        run: |
+          python3 scripts/generate-llms.py
+          if ! git diff --exit-code llms.txt llms-full.txt robots.txt sitemap.xml; then
+            echo "::error::Generated files are out of sync with data/*.json. Run 'python3 scripts/generate-llms.py' and commit the changes."
+            exit 1
+          fi

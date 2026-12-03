@@ -5,12 +5,10 @@ so LLM documentation and SEO sitemaps stay 100% in sync with the JSON database.
 """
 
 import json
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://pqctimeline.com"
-TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
 def load_json(rel_path: str):
@@ -34,6 +32,7 @@ def render_template(cfg: dict, profile: str) -> str:
 
 def build_all():
     meta = load_json("data/meta.json")
+    updated = meta.get("site", {}).get("updated", "2026-12-03")
     trackers = load_json("data/trackers.json")
     algorithms = load_json("data/algorithms.json")
     vendor_index = load_json("data/vendors/index.json")
@@ -55,7 +54,7 @@ def build_all():
         "",
         "> Copy-pasteable Post-Quantum Cryptography (PQC) configurations, OS/platform readiness trackers, vendor impacted-product inventories, and NIST FIPS 203/204/205 & NSA CNSA 2.0 algorithm references.",
         "",
-        f"Updated: {TODAY}",
+        f"Updated: {updated}",
         f"Canonical URL: {SITE_URL}/",
         f"Full inline context: {SITE_URL}/llms-full.txt",
         f"NSA Advisory Reference: {meta['advisory']['url']}",
@@ -98,7 +97,7 @@ def build_all():
         "",
         "> Complete inline export of all PQC configurations, OS readiness trackers, vendor impacted products, and NIST/CNSA 2.0 algorithms from https://pqctimeline.com/",
         "",
-        f"- Updated: {TODAY}",
+        f"- Updated: {updated}",
         f"- NSA Dec 2, 2026 Advisory: {meta['advisory']['url']}",
         "",
         "---",
@@ -217,7 +216,7 @@ def build_all():
             [
                 "  <url>",
                 f"    <loc>{loc}</loc>",
-                f"    <lastmod>{TODAY}</lastmod>",
+                f"    <lastmod>{updated}</lastmod>",
                 f"    <changefreq>{freq}</changefreq>",
                 f"    <priority>{prio}</priority>",
                 "  </url>",
