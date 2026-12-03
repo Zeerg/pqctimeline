@@ -1,0 +1,44 @@
+{
+  "id": "intel",
+  "name": "Intel",
+  "group": "hw-pki",
+  "cryptoStack": "Intel QAT · AVX-512 · Intel PTT / fTPM · Boot Guard",
+  "posture": "Strong CPU/AVX-512 ML-KEM & ML-DSA optimization; deployed Boot Guard & PTT firmware roots remain classical",
+  "roadmapUrl": "https://www.intel.com/content/www/us/en/security/security-practices/post-quantum-cryptography.html",
+  "updated": "2026-12-03",
+  "summary": "Intel accelerates NIST ML-KEM and ML-DSA performance on Xeon and client CPUs via AVX-512 and crypto libraries, while platform firmware roots (Boot Guard, PTT fTPM, TDX attestation) face long silicon replacement lifecycles.",
+  "products": [
+    {
+      "name": "Intel Xeon / AVX-512 & IPP Cryptography",
+      "type": "CPU Acceleration & Crypto Libraries",
+      "surface": "ML-KEM · ML-DSA · LMS / XMSS",
+      "status": "ready",
+      "statusLabel": "Optimized / Prod Ready",
+      "details": [
+        "Hardware SIMD/AVX-512 optimizations minimize CPU latency overhead for `ML-KEM` and `ML-DSA` in OpenSSL 3.5+, BoringSSL, and IPP Crypto.",
+        "Enables high-throughput hybrid TLS termination without dedicated crypto cards."
+      ]
+    },
+    {
+      "name": "Intel PTT (Firmware TPM) & Boot Guard",
+      "type": "Platform Root of Trust / Firmware",
+      "surface": "UEFI Boot Verification · fTPM Attestation",
+      "status": "impacted",
+      "statusLabel": "Silicon Lifecycle Bound",
+      "details": [
+        "Deployed Boot Guard fuses and PTT fTPM keys rely on classical `RSA-2048`/`RSA-3072` roots.",
+        "CNSA 2.0 firmware signing (`LMS`/`XMSS`) requires newer platform silicon and OEM BIOS support."
+      ]
+    },
+    {
+      "name": "Intel TDX / SGX Confidential Computing",
+      "type": "Confidential Compute / Attestation",
+      "surface": "Quote Signing (ECDSA P-256)",
+      "status": "in-progress",
+      "statusLabel": "Tracking",
+      "details": [
+        "Hardware attestation quotes currently sign with classical `ECDSA P-256`; monitor Intel attestation service transition to PQC signatures."
+      ]
+    }
+  ]
+}
