@@ -361,7 +361,7 @@
             <span class="status-card-label">Standards Pipeline</span>
             <span class="status-card-arrow">→</span>
           </div>
-          <div class="status-card-value">${sPending} Need to Ship · ${sShipped} Shipped</div>
+          <div class="status-card-value">${sPending} Pending · ${sShipped} Shipped</div>
           ${renderStatusBar([
             { tone: 'ok', count: sShipped },
             { tone: 'info', count: sSpecFinal },
@@ -394,7 +394,7 @@
           ${renderStatusBar([
             { tone: 'ok', count: data.configs.length }
           ])}
-          <div class="status-card-meta">Hybrid Modern, CNSA 2.0 &amp; Compat profiles</div>
+          <div class="status-card-meta">Hybrid Modern · CNSA 2.0 · Compat</div>
         </button>
 
         <button type="button" class="status-card" data-jump-view="algorithms">
