@@ -32,8 +32,8 @@ jobs:
       - name: Flag sensitive non-data file changes on PRs
         if: github.event_name == 'pull_request'
         run: |
-          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
-          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          git fetch --no-tags origin "refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" 2>/dev/null || git diff --name-only "origin/${{ github.base_ref }}" HEAD)
           SENSITIVE=$(echo "$CHANGED" | grep -E '^(\.github/|scripts/|index\.html$|app\.js$|styles\.css$|CNAME$)' || true)
           if [ -n "$SENSITIVE" ]; then
             {
