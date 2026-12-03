@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>pqctimeline.com — Post-Quantum Cryptography Configs &amp; OS Trackers</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta
     name="description"
     content="pqctimeline.com — Copy-pasteable Post-Quantum Cryptography configurations (ML-KEM, ML-DSA, CNSA 2.0) and OS/platform readiness trackers for Windows, macOS, Linux, cloud providers, and runtimes."
@@ -15,7 +16,10 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-left">
-        <a href="#configs" class="brand" data-view-link="configs">pqctimeline.com</a>
+        <a href="#configs" class="brand" data-view-link="configs">
+          <img src="favicon.svg" class="brand-icon" width="20" height="20" alt="" aria-hidden="true" />
+          <span>pqctimeline.com</span>
+        </a>
 
         <nav class="main-tabs" role="tablist" aria-label="Workspace sections">
           <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-view="configs">
@@ -23,6 +27,9 @@
           </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="trackers">
             OS &amp; Trackers
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="vendors">
+            Vendors
           </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="algorithms">
             Algorithms
@@ -166,7 +173,56 @@
   </section>
 
   <!-- =====================================================================
-       VIEW 3: ALGORITHMS WORKBENCH (Same Layout as Configs)
+       VIEW 3: VENDORS WORKBENCH (Same Layout as Configs)
+       ===================================================================== -->
+  <section id="view-vendors" class="view" hidden>
+    <div class="workbench">
+      <aside class="rail" aria-label="Tracked vendors">
+        <div class="rail-search">
+          <input
+            id="vendorSearch"
+            type="search"
+            class="field search-field"
+            placeholder="Filter vendor or product (/)"
+            aria-label="Filter vendors and impacted products"
+          />
+        </div>
+
+        <div id="vendorRailList" class="rail-list"></div>
+
+        <div class="rail-footer">
+          <a href="https://github.com/Zeerg/pqctimeline/tree/main/data/vendors" target="_blank" rel="noopener noreferrer" class="rail-edit-link">
+            Edit vendors/ JSON ↗
+          </a>
+        </div>
+      </aside>
+
+      <section class="stage" aria-live="polite">
+        <div class="mobile-target-bar">
+          <label class="field-label" for="mobileVendorSelect">Vendor</label>
+          <select id="mobileVendorSelect" class="field"></select>
+        </div>
+
+        <div class="controls-bar">
+          <div class="segmented" id="vendorProductFilter" role="radiogroup" aria-label="Filter vendor products by status">
+            <button type="button" class="seg-btn active" data-vendor-status="all" role="radio" aria-checked="true">All Products</button>
+            <button type="button" class="seg-btn" data-vendor-status="ready" role="radio" aria-checked="false">PQ Ready</button>
+            <button type="button" class="seg-btn" data-vendor-status="in-progress" role="radio" aria-checked="false">In Progress</button>
+            <button type="button" class="seg-btn" data-vendor-status="impacted" role="radio" aria-checked="false">Impacted</button>
+          </div>
+
+          <div class="controls-right">
+            <span id="vendorSummaryText" class="controls-meta mono"></span>
+          </div>
+        </div>
+
+        <div id="vendorStage" class="config-stage"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 4: ALGORITHMS WORKBENCH (Same Layout as Configs)
        ===================================================================== -->
   <section id="view-algorithms" class="view" hidden>
     <div class="workbench">

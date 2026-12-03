@@ -9,8 +9,19 @@ All site data lives in plain JSON under `data/`—no build step, no bundler, no 
 ```text
 data/
 ├── meta.json             # Advisory link, security profiles, category manifest
-├── trackers.json         # OS & platform readiness tracker (Windows, macOS, Linux, Browsers, Cloud)
+├── trackers.json         # OS, Linux & browser readiness trackers
 ├── algorithms.json       # NIST FIPS 203/204/205 & CNSA 2.0 algorithm matrix
+├── vendors/              # Per-vendor impacted product trackers (one JSON per vendor)
+│   ├── index.json        # Vendor group manifest & file list
+│   ├── amazon.json       # AWS, Blink, Ring, Echo, Eero
+│   ├── google.json       # Chrome, GCP, KMS, Android, Chromecast, Nest, Workspace
+│   ├── microsoft.json    # Azure, Windows, Edge, Entra ID, UEFI
+│   ├── apple.json        # macOS/iOS 26, iMessage PQ3, iCloud, AirTag
+│   ├── cloudflare.json   # CDN/WAF, Tunnel, WARP, PKI
+│   ├── cisco.json        # IOS XE, Secure Firewall, Meraki, Duo
+│   ├── paloalto.json     # PAN-OS, Prisma Access, GlobalProtect
+│   ├── fortinet.json     # FortiGate, FortiClient, FortiSwitch/AP
+│   └── ubiquiti.json     # UniFi Gateways, Protect Cameras, APs
 └── configs/
     ├── web.json          # NGINX, Apache, HAProxy, Caddy, Envoy/Istio, Traefik
     ├── cloud.json        # AWS, Google Cloud, Microsoft Azure, Cloudflare

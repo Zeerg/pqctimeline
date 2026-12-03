@@ -1,0 +1,68 @@
+{
+  "id": "google",
+  "name": "Google",
+  "group": "cloud-tech",
+  "cryptoStack": "BoringSSL · Tink · Conscrypt",
+  "posture": "Industry leader on browser/cloud TLS & KMS; embedded consumer hardware lags",
+  "roadmapUrl": "https://cloud.google.com/security/products/kms",
+  "updated": "2026-12-03",
+  "summary": "Chrome, Google Cloud Load Balancing, and Cloud KMS natively ship FIPS 203/204/205, while embedded streaming and smart-home hardware (Chromecast, Nest) face long firmware/DRM transition lifecycles.",
+  "products": [
+    {
+      "name": "Google Chrome",
+      "type": "Browser",
+      "surface": "TLS Key Exchange",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": "X25519MLKEM768 enabled by default since Chrome 131; actively piloting Merkle Tree Certificates for WebPKI."
+    },
+    {
+      "name": "Google Cloud Load Balancing & APIs",
+      "type": "Cloud Edge / GFE",
+      "surface": "TLS Key Exchange",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": "All *.googleapis.com endpoints and Cloud Load Balancers support X25519MLKEM768 on TLS 1.3."
+    },
+    {
+      "name": "Google Cloud KMS",
+      "type": "Cloud HSM / Signing",
+      "surface": "ML-KEM · ML-DSA · SLH-DSA",
+      "status": "ready",
+      "statusLabel": "Prod Ready",
+      "details": "Native support for FIPS 203, FIPS 204, and FIPS 205 key operations."
+    },
+    {
+      "name": "Android (15 / 16+) & Pixel",
+      "type": "Mobile OS / Hardware",
+      "surface": "TLS · Bootloader · Titan M2",
+      "status": "in-progress",
+      "statusLabel": "TLS Ready · HW Tracking",
+      "details": "BoringSSL/Conscrypt handles hybrid ML-KEM TLS; Titan M2 hardware keystore & verified boot PQC signing still evolving."
+    },
+    {
+      "name": "Chromecast & Google TV",
+      "type": "Media Hardware",
+      "surface": "Firmware · Widevine DRM · TLS",
+      "status": "impacted",
+      "statusLabel": "Impacted / Unknown",
+      "details": "Older Chromecast units run frozen OS/TLS stacks with classical RSA/ECC Widevine device certificates and firmware roots."
+    },
+    {
+      "name": "Google Nest (Cameras, Thermostats, Hubs)",
+      "type": "Smart Home IoT",
+      "surface": "Firmware · Matter/Thread · TLS",
+      "status": "impacted",
+      "statusLabel": "Impacted / Unknown",
+      "details": "Constrained home devices using classical ECDSA Matter/Thread credentials and hardware-burned factory attestation keys."
+    },
+    {
+      "name": "Google Workspace (Gmail / Drive / Meet)",
+      "type": "SaaS",
+      "surface": "Transport TLS · S/MIME",
+      "status": "in-progress",
+      "statusLabel": "TLS Ready · S/MIME Legacy",
+      "details": "Browser-to-Google transport uses X25519MLKEM768; S/MIME and client-side encryption (CSE) remain classical RSA/ECC."
+    }
+  ]
+}

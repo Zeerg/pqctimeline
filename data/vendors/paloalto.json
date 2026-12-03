@@ -1,0 +1,36 @@
+{
+  "id": "paloalto",
+  "name": "Palo Alto Networks",
+  "group": "net-sec",
+  "cryptoStack": "PAN-OS Crypto Engine",
+  "posture": "Active PQC proxy, cipher translation, and IKEv2 PQC support in modern PAN-OS",
+  "roadmapUrl": "https://www.paloaltonetworks.com/cyberpedia/what-is-post-quantum-cryptography",
+  "updated": "2026-12-03",
+  "summary": "Palo Alto NGFWs sit directly in the path of corporate TLS traffic—making ClientHello fragmentation handling and SSL decryption compatibility an immediate operational priority.",
+  "products": [
+    {
+      "name": "PAN-OS / Strata NGFW",
+      "type": "Firewall / SSL Inspection",
+      "surface": "TLS Decryption · IKEv2 · Proxy",
+      "status": "in-progress",
+      "statusLabel": "Supported in Current PAN-OS",
+      "details": "Modern PAN-OS supports quantum-safe IKEv2 and inline PQC cipher translation; older PAN-OS releases can drop or downgrade 1.4 KB X25519MLKEM768 ClientHellos during SSL decryption."
+    },
+    {
+      "name": "Prisma Access & GlobalProtect",
+      "type": "SASE / Remote VPN",
+      "surface": "IPsec / SSL VPN Tunnels",
+      "status": "in-progress",
+      "statusLabel": "Rolling Out",
+      "details": "Hybrid PQC key exchange rolling out for gateway tunnels; verify GlobalProtect client versions across managed laptops."
+    },
+    {
+      "name": "Legacy PA-Series Appliances",
+      "type": "Hardware Firewall",
+      "surface": "Hardware Lifecycle",
+      "status": "impacted",
+      "statusLabel": "Hardware Refresh Risk",
+      "details": "Older PA-series appliances nearing EoL cannot run newer PAN-OS PQC features or CNSA 2.0 firmware verification."
+    }
+  ]
+}

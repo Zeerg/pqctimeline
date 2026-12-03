@@ -1,0 +1,52 @@
+{
+  "id": "apple",
+  "name": "Apple",
+  "group": "cloud-tech",
+  "cryptoStack": "corecrypto · CryptoKit · Network.framework",
+  "posture": "Default PQ TLS on macOS 26 / iOS 26 and PQ3 in iMessage; embedded accessories lag",
+  "roadmapUrl": "https://security.apple.com/blog/imessage-pq3/",
+  "updated": "2026-12-03",
+  "summary": "Apple led consumer messaging with iMessage PQ3 and enabled X25519MLKEM768 by default in macOS 26 / iOS 26, while older OSes and constrained accessories (AirTags, HomePod, Apple TV) remain classical.",
+  "products": [
+    {
+      "name": "macOS 26 (Tahoe), iOS 26 & Safari",
+      "type": "OS & Browser",
+      "surface": "TLS · CryptoKit · Secure Enclave",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": "URLSession and Network.framework negotiate X25519MLKEM768 by default; CryptoKit exposes ML-KEM, ML-DSA, and X-Wing."
+    },
+    {
+      "name": "iMessage (PQ3)",
+      "type": "Messaging",
+      "surface": "E2EE Key Exchange & Ratchet",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": "Level 3 continuous post-quantum ratcheting deployed globally since iOS 17.4 / macOS 14.4."
+    },
+    {
+      "name": "iCloud & Apple Front Ends",
+      "type": "Cloud Storage & Services",
+      "surface": "Transport TLS · ADP",
+      "status": "in-progress",
+      "statusLabel": "TLS Ready · Keys Tracking",
+      "details": "Transport TLS uses hybrid ML-KEM on modern OS clients; Advanced Data Protection key wrapping migration is ongoing."
+    },
+    {
+      "name": "Apple TV, HomePod & Apple Watch",
+      "type": "Consumer Hardware",
+      "surface": "Firmware · AirPlay · TLS",
+      "status": "in-progress",
+      "statusLabel": "Version Dependent",
+      "details": "tvOS 26 / watchOS 26 inherit modern TLS; older hardware generations stuck on legacy releases remain classical."
+    },
+    {
+      "name": "AirTag & Find My Network",
+      "type": "BLE / Constrained IoT",
+      "surface": "ECC Rotating Beacons",
+      "status": "impacted",
+      "statusLabel": "Impacted / Hardware Bound",
+      "details": "Find My relies on compact P-224 elliptic curve rotating keys due to tiny BLE advertisement packet limits; PQC keys do not fit BLE 4/5 frames."
+    }
+  ]
+}

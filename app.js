@@ -11,6 +11,7 @@
     meta: null,
     configs: [],
     trackers: null,
+    vendors: { groups: [], items: [] },
     algorithms: []
   };
 
@@ -18,6 +19,7 @@
     view: 'configs',
     activeTargetId: 'nginx',
     activeTrackerId: 'windows-11',
+    activeVendorId: 'amazon',
     activeAlgoSlug: 'ml-kem-1024',
     profile: 'hybrid',
     domain: 'example.com',
@@ -25,6 +27,8 @@
     targetSearch: '',
     trackerStatus: 'all',
     trackerSearch: '',
+    vendorStatus: 'all',
+    vendorSearch: '',
     algoFilter: 'all',
     algoSearch: '',
     playbook: new Set(loadJson(STORAGE.playbook, []))
@@ -37,6 +41,7 @@
     views: {
       configs: document.getElementById('view-configs'),
       trackers: document.getElementById('view-trackers'),
+      vendors: document.getElementById('view-vendors'),
       algorithms: document.getElementById('view-algorithms')
     },
     // Configs workbench
@@ -56,6 +61,13 @@
     trackerStatusFilter: document.getElementById('trackerStatusFilter'),
     trackerSummaryText: document.getElementById('trackerSummaryText'),
     trackerStage: document.getElementById('trackerStage'),
+    // Vendors workbench
+    vendorSearch: document.getElementById('vendorSearch'),
+    vendorRailList: document.getElementById('vendorRailList'),
+    mobileVendorSelect: document.getElementById('mobileVendorSelect'),
+    vendorProductFilter: document.getElementById('vendorProductFilter'),
+    vendorSummaryText: document.getElementById('vendorSummaryText'),
+    vendorStage: document.getElementById('vendorStage'),
     // Algorithms workbench
     algoSearch: document.getElementById('algoSearch'),
     algoRailList: document.getElementById('algoRailList'),
@@ -234,15 +246,20 @@
   }
 
   async function loadAllData() {
-    const meta = await fetchJson('data/meta.json');
-    const [trackers, algorithms, ...configGroups] = await Promise.all([
+    const [meta, vendorIndex] = await Promise.all([
+      fetchJson('data/meta.json'),
+      fetchJson('data/vendors/index.json')
+    ]);
+    const [trackers, algorithms, configGroups, vendorItems] = await Promise.all([
       fetchJson('data/trackers.json'),
       fetchJson('data/algorithms.json'),
-      ...meta.categories.map((cat) => fetchJson(cat.file))
+      Promise.all(meta.categories.map((cat) => fetchJson(cat.file))),
+      Promise.all(vendorIndex.files.map((file) => fetchJson(file)))
     ]);
 
     data.meta = meta;
     data.trackers = trackers;
+    data.vendors = { groups: vendorIndex.groups, items: vendorItems };
     data.algorithms = algorithms.map((a) => ({ ...a, slug: slugify(a.name) }));
     data.configs = configGroups.flat();
   }
@@ -275,6 +292,7 @@
       let hash = `#${viewName}`;
       if (viewName === 'configs') hash = `#configs/${state.activeTargetId}`;
       else if (viewName === 'trackers') hash = `#trackers/${state.activeTrackerId}`;
+      else if (viewName === 'vendors') hash = `#vendors/${state.activeVendorId}`;
       else if (viewName === 'algorithms') hash = `#algorithms/${state.activeAlgoSlug}`;
       history.replaceState(null, '', hash);
     }
@@ -617,7 +635,177 @@
   }
 
   // =========================================================================
-  // VIEW 3: ALGORITHMS WORKBENCH (Matches Configs Layout)
+  // VIEW 3: VENDORS WORKBENCH (Matches Configs Layout)
+  // =========================================================================
+  function vendorProductTagClass(status) {
+    if (status === 'ready') return 'tag-ok';
+    if (status === 'in-progress') return 'tag-warn';
+    return 'tag-bad';
+  }
+
+  function getFilteredVendors() {
+    const q = state.vendorSearch.trim().toLowerCase();
+    return data.vendors.items.filter((v) => {
+      if (!q) return true;
+      const productHay = (v.products || [])
+        .map((p) => [p.name, p.type, p.surface, p.statusLabel, p.details].join(' '))
+        .join(' ');
+      const hay = [v.name, v.cryptoStack, v.posture, v.summary, productHay].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderVendorsWorkbench() {
+    const filteredVendors = getFilteredVendors();
+    const totalProducts = data.vendors.items.reduce((sum, v) => sum + (v.products || []).length, 0);
+
+    if (filteredVendors.length && !filteredVendors.some((v) => v.id === state.activeVendorId)) {
+      state.activeVendorId = filteredVendors[0].id;
+    }
+
+    const railHtml = data.vendors.groups
+      .map((g) => {
+        const items = filteredVendors.filter((v) => v.group === g.id);
+        if (!items.length) return '';
+        return `
+          <div class="rail-group">
+            <div class="rail-group-title">${escapeHtml(g.label)}</div>
+            ${items
+              .map((v) => {
+                const isActive = v.id === state.activeVendorId;
+                const impactedCount = (v.products || []).filter((p) => p.status === 'impacted').length;
+                return `
+                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-vendor-id="${v.id}">
+                    <span>${escapeHtml(v.name)}</span>
+                    <span class="rail-status ${impactedCount ? 'bad' : 'ok'}">${(v.products || []).length}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      })
+      .join('');
+
+    el.vendorRailList.innerHTML =
+      railHtml ||
+      `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No vendors or products match "${escapeHtml(
+        state.vendorSearch
+      )}"</div>`;
+
+    el.mobileVendorSelect.innerHTML = data.vendors.groups
+      .map((g) => {
+        const items = filteredVendors.filter((v) => v.group === g.id);
+        if (!items.length) return '';
+        return `<optgroup label="${escapeHtml(g.label)}">${items
+          .map(
+            (v) =>
+              `<option value="${v.id}" ${v.id === state.activeVendorId ? 'selected' : ''}>${escapeHtml(
+                v.name
+              )}</option>`
+          )
+          .join('')}</optgroup>`;
+      })
+      .join('');
+
+    const active = filteredVendors.find((v) => v.id === state.activeVendorId);
+    if (!active) {
+      el.vendorSummaryText.textContent = `${data.vendors.items.length} vendors · ${totalProducts} products`;
+      el.vendorStage.innerHTML = `<div class="note-box">No vendors match the current filter.</div>`;
+      return;
+    }
+
+    const allProducts = active.products || [];
+    const readyCount = allProducts.filter((p) => p.status === 'ready').length;
+    const progressCount = allProducts.filter((p) => p.status === 'in-progress').length;
+    const impactedCount = allProducts.filter((p) => p.status === 'impacted').length;
+    el.vendorSummaryText.textContent = `${readyCount} ready · ${progressCount} in progress · ${impactedCount} impacted`;
+
+    const q = state.vendorSearch.trim().toLowerCase();
+    const visibleProducts = allProducts.filter((p) => {
+      if (state.vendorStatus !== 'all' && p.status !== state.vendorStatus) return false;
+      if (!q) return true;
+      // If search matches the vendor name itself, show all products; otherwise filter to matching products
+      if (active.name.toLowerCase().includes(q)) return true;
+      return [p.name, p.type, p.surface, p.statusLabel, p.details].join(' ').toLowerCase().includes(q);
+    });
+
+    const groupObj = data.vendors.groups.find((g) => g.id === active.group);
+
+    el.vendorStage.innerHTML = `
+      <div class="target-head">
+        <div>
+          <h1 class="target-title">${escapeHtml(active.name)}</h1>
+          <div class="target-meta-line">${escapeHtml(groupObj ? groupObj.label : active.group)} · ${
+            allProducts.length
+          } tracked products · updated ${escapeHtml(active.updated)}</div>
+          <p class="target-desc">${escapeHtml(active.summary)}</p>
+        </div>
+        ${
+          active.roadmapUrl
+            ? `<a href="${escapeHtml(active.roadmapUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Vendor PQC Docs ↗</a>`
+            : ''
+        }
+      </div>
+
+      <div class="code-panel">
+        <div class="code-header">
+          <div class="code-file">
+            <span>data/vendors/${escapeHtml(active.id)}.json</span>
+            <span class="code-profile-tag">${escapeHtml(active.cryptoStack)}</span>
+          </div>
+          <div class="code-actions">
+            <button type="button" class="code-btn" id="copyVendorJsonBtn">Copy JSON</button>
+          </div>
+        </div>
+        <div class="spec-rows">
+          <div class="spec-row">
+            <span class="spec-key">crypto_stack</span>
+            <span class="spec-val">${escapeHtml(active.cryptoStack)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">posture</span>
+            <span class="spec-val">${escapeHtml(active.posture)}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">product_breakdown</span>
+            <span class="spec-val">${readyCount} ready / ${progressCount} in progress / ${impactedCount} impacted</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="peer-section" style="margin-top:16px;padding-top:14px;">
+        <h2 class="peer-title">Tracked &amp; Impacted Products (${visibleProducts.length})</h2>
+        ${
+          visibleProducts.length
+            ? `<div class="product-list">
+                ${visibleProducts
+                  .map(
+                    (p) => `
+                    <div class="product-item">
+                      <div class="product-top">
+                        <span class="product-name">${escapeHtml(p.name)}</span>
+                        <span class="tag ${vendorProductTagClass(p.status)}">${escapeHtml(p.statusLabel)}</span>
+                      </div>
+                      <div class="product-meta">${escapeHtml(p.type)} · ${escapeHtml(p.surface)}</div>
+                      <p class="product-details">${escapeHtml(p.details)}</p>
+                    </div>
+                  `
+                  )
+                  .join('')}
+              </div>`
+            : `<div class="note-box">No products match the selected status filter for ${escapeHtml(active.name)}.</div>`
+        }
+      </div>
+    `;
+
+    document.getElementById('copyVendorJsonBtn').addEventListener('click', (e) => {
+      copyText(JSON.stringify(active, null, 2), e.currentTarget, `Copied ${active.name} JSON`);
+    });
+  }
+
+  // =========================================================================
+  // VIEW 4: ALGORITHMS WORKBENCH (Matches Configs Layout)
   // =========================================================================
   const ALGO_GROUPS = [
     { id: 'cnsa2', label: 'CNSA 2.0 Required', match: (a) => a.status === 'cnsa2' },
@@ -858,6 +1046,10 @@
       const id = hash.slice('trackers/'.length);
       if (data.trackers.items.some((t) => t.id === id)) state.activeTrackerId = id;
       setView('trackers', false);
+    } else if (hash.startsWith('vendors/')) {
+      const id = hash.slice('vendors/'.length);
+      if (data.vendors.items.some((v) => v.id === id)) state.activeVendorId = id;
+      setView('vendors', false);
     } else if (hash.startsWith('algorithms/')) {
       const slug = hash.slice('algorithms/'.length);
       if (data.algorithms.some((a) => a.slug === slug)) state.activeAlgoSlug = slug;
@@ -949,6 +1141,37 @@
       renderTrackersWorkbench();
     });
 
+    // Vendors rail & controls
+    el.vendorRailList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-vendor-id]');
+      if (!btn) return;
+      state.activeVendorId = btn.dataset.vendorId;
+      renderVendorsWorkbench();
+      history.replaceState(null, '', `#vendors/${state.activeVendorId}`);
+    });
+
+    el.mobileVendorSelect.addEventListener('change', (e) => {
+      state.activeVendorId = e.target.value;
+      renderVendorsWorkbench();
+    });
+
+    el.vendorSearch.addEventListener('input', (e) => {
+      state.vendorSearch = e.target.value;
+      renderVendorsWorkbench();
+    });
+
+    el.vendorProductFilter.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-vendor-status]');
+      if (!btn) return;
+      state.vendorStatus = btn.dataset.vendorStatus;
+      el.vendorProductFilter.querySelectorAll('.seg-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-checked', String(active));
+      });
+      renderVendorsWorkbench();
+    });
+
     // Algorithms rail & controls
     el.algoRailList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-algo-slug]');
@@ -1006,6 +1229,7 @@
         e.preventDefault();
         if (state.view === 'configs') el.targetSearch.focus();
         else if (state.view === 'trackers') el.trackerSearch.focus();
+        else if (state.view === 'vendors') el.vendorSearch.focus();
         else if (state.view === 'algorithms') el.algoSearch.focus();
       }
     });
@@ -1021,6 +1245,7 @@
       renderRail();
       renderConfigStage();
       renderTrackersWorkbench();
+      renderVendorsWorkbench();
       renderAlgosWorkbench();
       bindEvents();
     } catch (err) {

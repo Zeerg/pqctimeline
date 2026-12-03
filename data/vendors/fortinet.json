@@ -1,0 +1,36 @@
+{
+  "id": "fortinet",
+  "name": "Fortinet",
+  "group": "net-sec",
+  "cryptoStack": "FortiOS Crypto / SPU",
+  "posture": "ML-KEM hybrid IKEv2 in FortiOS 7.6+; verify SSL inspection for 1.4 KB ClientHello",
+  "roadmapUrl": "https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography",
+  "updated": "2026-12-03",
+  "summary": "FortiGate firewalls introduced hybrid ML-KEM IKEv2 support in recent FortiOS releases, while legacy branches and campus hardware require upgrade planning.",
+  "products": [
+    {
+      "name": "FortiGate / FortiOS (7.6+)",
+      "type": "NGFW / IPsec VPN",
+      "surface": "IKEv2 ML-KEM · SSL Inspection",
+      "status": "in-progress",
+      "statusLabel": "IKEv2 PQ in 7.6+",
+      "details": "Supports hybrid ML-KEM key exchanges in IKEv2 (RFC 9370); test deep SSL inspection against Chrome/Firefox X25519MLKEM768 handshakes."
+    },
+    {
+      "name": "FortiClient VPN",
+      "type": "Remote Access Client",
+      "surface": "IPsec / SSL VPN",
+      "status": "in-progress",
+      "statusLabel": "Rolling Out",
+      "details": "Migrate off SSL-VPN toward IPsec IKEv2 with hybrid ML-KEM support on current FortiClient builds."
+    },
+    {
+      "name": "FortiSwitch & FortiAP",
+      "type": "Campus Switching / Wi-Fi",
+      "surface": "CAPWAP · Firmware Signing",
+      "status": "impacted",
+      "statusLabel": "Impacted / Tracking",
+      "details": "Long-lived access-layer switches and APs rely on classical management tunnels and firmware validation."
+    }
+  ]
+}
