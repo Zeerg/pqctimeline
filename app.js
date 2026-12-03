@@ -8,13 +8,16 @@
 
   const data = {
     meta: null,
+    advisories: null,
     configs: [],
     vendors: { groups: [], items: [] },
     algorithms: []
   };
 
   const state = {
-    view: 'configs',
+    view: 'overview',
+    advisoryCategory: 'all',
+    advisorySearch: '',
     activeTargetId: 'nginx',
     activeVendorId: 'amazon',
     activeAlgoSlug: 'ml-kem-1024',
@@ -33,10 +36,16 @@
     advisoryLink: document.getElementById('advisoryLink'),
     tabBtns: document.querySelectorAll('.tab-btn'),
     views: {
+      overview: document.getElementById('view-overview'),
       configs: document.getElementById('view-configs'),
       vendors: document.getElementById('view-vendors'),
       algorithms: document.getElementById('view-algorithms')
     },
+    // Overview
+    overviewSummary: document.getElementById('overviewSummary'),
+    advisoryCategoryFilter: document.getElementById('advisoryCategoryFilter'),
+    advisorySearch: document.getElementById('advisorySearch'),
+    advisoryTableBody: document.getElementById('advisoryTableBody'),
     // Configs workbench
     targetSearch: document.getElementById('targetSearch'),
     railList: document.getElementById('railList'),
@@ -78,7 +87,9 @@
   }
 
   function formatInlineCode(str) {
-    return escapeHtml(str).replace(/`([^`]+)`/g, '<code>$1</code>');
+    return escapeHtml(str)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
   }
 
   function toBulletList(details) {
@@ -227,13 +238,15 @@
       fetchJson('data/meta.json'),
       fetchJson('data/vendors/index.json')
     ]);
-    const [algorithms, configGroups, vendorItems] = await Promise.all([
+    const [advisories, algorithms, configGroups, vendorItems] = await Promise.all([
+      fetchJson('data/advisories.json'),
       fetchJson('data/algorithms.json'),
       Promise.all(meta.categories.map((cat) => fetchJson(cat.file))),
       Promise.all(vendorIndex.files.map((file) => fetchJson(file)))
     ]);
 
     data.meta = meta;
+    data.advisories = advisories;
     data.vendors = { groups: vendorIndex.groups, items: vendorItems };
     data.algorithms = algorithms.map((a) => ({ ...a, slug: slugify(a.name) }));
     data.configs = configGroups.flat();
@@ -276,6 +289,110 @@
     const adv = data.meta.advisory;
     el.advisoryLink.href = adv.url;
     el.advisoryLink.textContent = `${adv.label} ↗`;
+  }
+
+  // =========================================================================
+  // VIEW 0: OVERVIEW (NSA Summary + Ongoing Public Advisories Table)
+  // =========================================================================
+  function advisoryTagClass(status) {
+    if (status === 'active') return 'tag-bad';
+    if (status === 'standard') return 'tag-ok';
+    return 'tag-info';
+  }
+
+  function renderOverview() {
+    const { summary, categories, advisories } = data.advisories;
+
+    el.overviewSummary.innerHTML = `
+      <div class="target-head">
+        <div>
+          <h1 class="target-title">${escapeHtml(summary.title)}</h1>
+          <div class="target-meta-line">Updated ${escapeHtml(summary.updated)} · ${advisories.length} public advisories &amp; standards tracked</div>
+        </div>
+        <a href="https://github.com/Zeerg/pqctimeline/blob/main/data/advisories.json" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
+          Edit advisories.json ↗
+        </a>
+      </div>
+
+      <div class="code-panel">
+        <div class="code-header">
+          <div class="code-file">
+            <span>data/advisories.json</span>
+            <span class="code-profile-tag">Executive Summary · NSA PR 4662430 &amp; Ongoing Advisories</span>
+          </div>
+          <div class="code-actions">
+            <button type="button" class="code-btn" id="copyAdvisoriesJsonBtn">Copy JSON</button>
+          </div>
+        </div>
+        <div class="overview-summary-body">
+          <p class="overview-lead">${formatInlineCode(summary.lead)}</p>
+          <div class="overview-cols">
+            <div>
+              <h2 class="overview-col-title">Key Takeaways</h2>
+              <ul class="product-bullets">
+                ${summary.keyTakeaways.map((t) => `<li>${formatInlineCode(t)}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <h2 class="overview-col-title">Immediate Priorities</h2>
+              <ul class="product-bullets">
+                ${summary.immediateActions.map((a) => `<li>${formatInlineCode(a)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('copyAdvisoriesJsonBtn').addEventListener('click', (e) => {
+      copyText(JSON.stringify(data.advisories, null, 2), e.currentTarget, 'Copied advisories.json');
+    });
+
+    el.advisoryCategoryFilter.innerHTML = categories
+      .map((cat) => {
+        const count =
+          cat.id === 'all'
+            ? advisories.length
+            : advisories.filter((a) => a.category === cat.id).length;
+        const active = state.advisoryCategory === cat.id;
+        return `<button type="button" class="seg-btn ${active ? 'active' : ''}" data-advisory-cat="${
+          cat.id
+        }" role="radio" aria-checked="${active}">${escapeHtml(cat.label)} (${count})</button>`;
+      })
+      .join('');
+
+    const q = state.advisorySearch.trim().toLowerCase();
+    const filtered = advisories.filter((a) => {
+      if (state.advisoryCategory !== 'all' && a.category !== state.advisoryCategory) return false;
+      if (!q) return true;
+      return [a.date, a.issuer, a.title, a.milestone, a.summary, a.statusLabel]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+
+    el.advisoryTableBody.innerHTML = filtered.length
+      ? filtered
+          .map(
+            (a) => `
+            <tr>
+              <td class="ref-date">${escapeHtml(a.date)}</td>
+              <td class="ref-issuer">${escapeHtml(a.issuer)}</td>
+              <td>
+                <a class="ref-title" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+                  a.title
+                )} ↗</a>
+                <p class="ref-summary">${formatInlineCode(a.summary)}</p>
+              </td>
+              <td class="ref-milestone">${escapeHtml(a.milestone)}</td>
+              <td><span class="tag ${advisoryTagClass(a.status)}">${escapeHtml(a.statusLabel)}</span></td>
+            </tr>
+          `
+          )
+          .join('')
+      : `<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:24px;">No advisories match "${escapeHtml(
+          state.advisorySearch
+        )}"</td></tr>`;
   }
 
   // =========================================================================
@@ -821,9 +938,22 @@
       btn.addEventListener('click', () => setView(btn.dataset.view));
     });
 
-    document.querySelector('[data-view-link="configs"]').addEventListener('click', (e) => {
+    document.querySelector('[data-view-link="overview"]').addEventListener('click', (e) => {
       e.preventDefault();
-      setView('configs');
+      setView('overview');
+    });
+
+    // Overview advisory filters
+    el.advisoryCategoryFilter.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-advisory-cat]');
+      if (!btn) return;
+      state.advisoryCategory = btn.dataset.advisoryCat;
+      renderOverview();
+    });
+
+    el.advisorySearch.addEventListener('input', (e) => {
+      state.advisorySearch = e.target.value;
+      renderOverview();
     });
 
     // Configs rail & controls
@@ -942,7 +1072,8 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
         e.preventDefault();
-        if (state.view === 'configs') el.targetSearch.focus();
+        if (state.view === 'overview') el.advisorySearch.focus();
+        else if (state.view === 'configs') el.targetSearch.focus();
         else if (state.view === 'vendors') el.vendorSearch.focus();
         else if (state.view === 'algorithms') el.algoSearch.focus();
       }
@@ -955,6 +1086,7 @@
       await loadAllData();
       hydrateFromHash();
       renderTopMeta();
+      renderOverview();
       renderProfileSelector();
       renderRail();
       renderConfigStage();

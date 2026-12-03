@@ -61,6 +61,7 @@
         "distribution": [
           { "@type": "DataDownload", "encodingFormat": "text/markdown", "contentUrl": "https://pqctimeline.com/llms.txt" },
           { "@type": "DataDownload", "encodingFormat": "text/markdown", "contentUrl": "https://pqctimeline.com/llms-full.txt" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pqctimeline.com/data/advisories.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pqctimeline.com/data/algorithms.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pqctimeline.com/data/vendors/index.json" }
         ]
@@ -76,13 +77,16 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-left">
-        <a href="#configs" class="brand" data-view-link="configs">
+        <a href="#overview" class="brand" data-view-link="overview">
           <img src="favicon.svg" class="brand-icon" width="20" height="20" alt="" aria-hidden="true" />
           <span>pqctimeline.com</span>
         </a>
 
         <nav class="main-tabs" role="tablist" aria-label="Workspace sections">
-          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-view="configs">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-view="overview">
+            Overview
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="configs">
             Configs
           </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="vendors">
@@ -115,9 +119,48 @@
   <div id="loadError" class="load-error" hidden></div>
 
   <!-- =====================================================================
+       VIEW 0: OVERVIEW (NSA Summary + Ongoing Public Advisories Table)
+       ===================================================================== -->
+  <section id="view-overview" class="view active">
+    <div class="overview-wrap">
+      <div id="overviewSummary"></div>
+
+      <div class="controls-bar overview-controls">
+        <div class="segmented" id="advisoryCategoryFilter" role="radiogroup" aria-label="Filter advisories by category"></div>
+        <div class="controls-right">
+          <input
+            id="advisorySearch"
+            type="search"
+            class="field advisory-search"
+            placeholder="Filter advisories (/)"
+            aria-label="Filter public advisories"
+          />
+        </div>
+      </div>
+
+      <div class="ref-table-wrap">
+        <div class="ref-table-scroll">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Issuer</th>
+                <th>Advisory / Reference</th>
+                <th>Key Milestone</th>
+                <th>Type</th>
+              </tr>
+            </thead>
+            <tbody id="advisoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
        VIEW 1: CONFIGS WORKBENCH
        ===================================================================== -->
-  <main id="view-configs" class="view active">
+  <main id="view-configs" class="view" hidden>
     <div class="workbench">
       <aside class="rail" aria-label="Configuration targets">
         <div class="rail-search">
