@@ -6,89 +6,70 @@
   <title>pqc.list — Post-Quantum Cryptography Configs &amp; OS Trackers</title>
   <meta
     name="description"
-    content="Clean, JSON-driven Post-Quantum Cryptography configurations (ML-KEM, ML-DSA, CNSA 2.0) and OS/platform readiness trackers for Windows, macOS, Linux, cloud providers, and runtimes."
-  />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet"
+    content="Copy-pasteable Post-Quantum Cryptography configurations (ML-KEM, ML-DSA, CNSA 2.0) and OS/platform readiness trackers for Windows, macOS, Linux, cloud providers, and runtimes."
   />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Single Clean Top Bar -->
+  <!-- Clean Documentation Top Bar -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-left">
-        <a href="#configs" class="brand" data-view-link="configs">
-          <span class="brand-badge" aria-hidden="true">PQ</span>
-          <span class="brand-text">pqc<span class="accent-dot">.</span>list</span>
-        </a>
+        <a href="#configs" class="brand" data-view-link="configs">pqc.list</a>
 
+        <nav class="main-tabs" role="tablist" aria-label="Workspace sections">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-view="configs">
+            Configs
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="trackers">
+            OS &amp; Trackers
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="algorithms">
+            Algorithms
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
         <a
-          id="advisoryPill"
-          class="advisory-pill"
+          id="advisoryLink"
+          class="top-ext-link"
           href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
           target="_blank"
           rel="noopener noreferrer"
-          title="NSA Dec 2, 2026 Immediate Transition Advisory"
         >
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="advisoryPillText">NSA Dec 2, 2026 · CNSA 2.0 ↗</span>
+          NSA Dec 2, 2026 Advisory ↗
         </a>
-      </div>
 
-      <nav class="main-tabs" role="tablist" aria-label="Workspace sections">
-        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-view="configs">
-          Configs
-        </button>
-        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="trackers">
-          OS &amp; Trackers
-        </button>
-        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="algorithms">
-          Algorithms
-        </button>
-        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="roadmap">
-          CNSA 2.0 &amp; Verify
-        </button>
-      </nav>
-
-      <div class="topbar-right">
-        <button id="exportBundleBtn" class="btn btn-ghost btn-sm" type="button" title="Download selected configs as a Markdown playbook">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <button id="exportBundleBtn" class="btn btn-sm" type="button" title="Download selected configs as a Markdown playbook">
           <span class="hide-sm">Playbook</span>
-          <span id="bundleCount" class="pill-count">0</span>
+          <span id="bundleCount" class="count-tag">0</span>
         </button>
 
-        <button id="themeToggle" class="btn btn-icon" type="button" aria-label="Toggle theme" title="Switch Light / Dark theme">
-          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <button id="themeToggle" class="btn btn-sm" type="button" aria-label="Toggle theme" title="Switch Light / Dark theme">
+          <span id="themeLabel">Light</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Loading / Error Banner (if JSON fails to load) -->
   <div id="loadError" class="load-error" hidden></div>
 
   <!-- =====================================================================
-       VIEW 1: CONFIG WORKBENCH (Master-Detail, Zero Clutter)
+       VIEW 1: CONFIG WORKBENCH
        ===================================================================== -->
   <main id="view-configs" class="view active">
     <div class="workbench">
-      <!-- Left Rail: Searchable Target Selector -->
+      <!-- Left Rail -->
       <aside class="rail" aria-label="Configuration targets">
         <div class="rail-search">
-          <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input
             id="targetSearch"
             type="search"
             class="field search-field"
-            placeholder="Search targets..."
-            aria-label="Search configuration targets"
+            placeholder="Filter targets (/)"
+            aria-label="Filter configuration targets"
           />
-          <kbd class="kbd">/</kbd>
         </div>
 
         <div id="railList" class="rail-list"></div>
@@ -101,21 +82,19 @@
         </div>
       </aside>
 
-      <!-- Right Pane: Focused Config Generator -->
+      <!-- Main Config Stage -->
       <section class="stage" aria-live="polite">
-        <!-- Mobile target selector (hidden on desktop) -->
         <div class="mobile-target-bar">
           <label class="field-label" for="mobileTargetSelect">Target</label>
           <select id="mobileTargetSelect" class="field"></select>
         </div>
 
-        <!-- Inline Controls Bar -->
         <div class="controls-bar">
           <div class="segmented" id="profileSelector" role="radiogroup" aria-label="Security Profile"></div>
 
           <div class="controls-right">
-            <div class="inline-field">
-              <label for="domainInput" class="field-label">Domain</label>
+            <label class="inline-field" for="domainInput">
+              <span class="field-label">Domain</span>
               <input
                 id="domainInput"
                 type="text"
@@ -125,50 +104,45 @@
                 spellcheck="false"
                 autocomplete="off"
               />
-            </div>
+            </label>
 
-            <label class="toggle-chip" id="hstsWrap" for="hstsToggle">
+            <label class="checkbox-field" id="hstsWrap" for="hstsToggle">
               <input id="hstsToggle" type="checkbox" checked />
-              <span class="toggle-track"></span>
               <span>HSTS</span>
             </label>
           </div>
         </div>
 
-        <!-- Active Config Display -->
         <div id="configStage" class="config-stage"></div>
       </section>
     </div>
   </main>
 
   <!-- =====================================================================
-       VIEW 2: OS & PLATFORM TRACKERS (Windows, macOS, Linux, Browsers, Cloud)
+       VIEW 2: OS & PLATFORM TRACKERS
        ===================================================================== -->
   <section id="view-trackers" class="view" hidden>
     <div class="page-wrap">
       <div class="page-header">
         <div>
-          <h1>OS &amp; Platform PQC Readiness Tracker</h1>
+          <h1>OS &amp; Platform PQC Readiness</h1>
           <p class="page-sub">
-            Post-quantum TLS key exchange (`X25519MLKEM768`) and signature (`ML-DSA`) rollout status across Windows, macOS, Linux, browsers, and clouds.
-            Sourced from <code class="code-chip">data/trackers.json</code>.
+            TLS key exchange (<code>X25519MLKEM768</code>) and signature (<code>ML-DSA</code>) status across Windows, macOS, Linux, browsers, and clouds.
+            Editable in <code>data/trackers.json</code>.
           </p>
         </div>
         <div class="tracker-summary" id="trackerSummary"></div>
       </div>
 
       <div class="filter-toolbar">
-        <div id="trackerGroupTabs" class="pill-group" role="tablist"></div>
-        <div class="toolbar-search">
-          <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input
-            id="trackerSearch"
-            type="search"
-            class="field search-field"
-            placeholder="Filter Windows, macOS, Ubuntu, RHEL..."
-            aria-label="Filter trackers"
-          />
-        </div>
+        <div id="trackerGroupTabs" class="filter-group" role="tablist"></div>
+        <input
+          id="trackerSearch"
+          type="search"
+          class="field toolbar-search"
+          placeholder="Filter Windows, macOS, Ubuntu, RHEL..."
+          aria-label="Filter trackers"
+        />
       </div>
 
       <div class="surface-table">
@@ -178,9 +152,9 @@
               <tr>
                 <th>Platform &amp; Stack</th>
                 <th>Status</th>
-                <th>TLS Key Exchange (ML-KEM)</th>
-                <th>Signatures / PKI (ML-DSA)</th>
-                <th>Recommended Action</th>
+                <th>TLS Key Exchange</th>
+                <th>Signatures / PKI</th>
+                <th>Operator Action</th>
               </tr>
             </thead>
             <tbody id="trackerTableBody"></tbody>
@@ -191,7 +165,7 @@
   </section>
 
   <!-- =====================================================================
-       VIEW 3: NIST FIPS & CNSA 2.0 ALGORITHM MATRIX
+       VIEW 3: ALGORITHMS
        ===================================================================== -->
   <section id="view-algorithms" class="view" hidden>
     <div class="page-wrap">
@@ -199,15 +173,15 @@
         <div>
           <h1>NIST FIPS &amp; CNSA 2.0 Algorithms</h1>
           <p class="page-sub">
-            Standardized post-quantum primitives, wire overhead, security levels, and deprecated classical algorithms.
-            Sourced from <code class="code-chip">data/algorithms.json</code>.
+            Standardized post-quantum primitives, key/wire sizes, and deprecated classical schemes.
+            Editable in <code>data/algorithms.json</code>.
           </p>
         </div>
-        <div id="algoFilters" class="pill-group">
-          <button type="button" class="pill active" data-algo-filter="all">All</button>
-          <button type="button" class="pill" data-algo-filter="cnsa2">CNSA 2.0</button>
-          <button type="button" class="pill" data-algo-filter="recommended">Recommended</button>
-          <button type="button" class="pill" data-algo-filter="deprecated">Quantum-Vulnerable</button>
+        <div id="algoFilters" class="filter-group">
+          <button type="button" class="filter-btn active" data-algo-filter="all">All</button>
+          <button type="button" class="filter-btn" data-algo-filter="cnsa2">CNSA 2.0</button>
+          <button type="button" class="filter-btn" data-algo-filter="recommended">Recommended</button>
+          <button type="button" class="filter-btn" data-algo-filter="deprecated">Quantum-Vulnerable</button>
         </div>
       </div>
 
@@ -221,49 +195,11 @@
                 <th>Role &amp; Family</th>
                 <th>Key / Wire Size</th>
                 <th>Status</th>
-                <th>Replaces &amp; Guidance</th>
+                <th>Replaces &amp; Notes</th>
               </tr>
             </thead>
             <tbody id="algoTableBody"></tbody>
           </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       VIEW 4: CNSA 2.0 ROADMAP, CHECKLIST & VERIFICATION TOOLKIT
-       ===================================================================== -->
-  <section id="view-roadmap" class="view" hidden>
-    <div class="page-wrap">
-      <div class="advisory-hero" id="advisoryHero"></div>
-
-      <div class="sub-section">
-        <div class="sub-head">
-          <div>
-            <h2>Verification &amp; Diagnostics</h2>
-            <p class="page-sub">Live probes customized for <code id="verifyDomainChip" class="code-chip">example.com</code>.</p>
-          </div>
-        </div>
-        <div id="diagnosticsGrid" class="diag-grid"></div>
-      </div>
-
-      <div class="roadmap-grid">
-        <div class="panel">
-          <h2 class="panel-title">CNSA 2.0 Milestones (2024–2035)</h2>
-          <div id="timelineList" class="timeline"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-title-row">
-            <h2 class="panel-title">Immediate Readiness Checklist</h2>
-            <div class="checklist-meta">
-              <span id="checklistProgress" class="status-pill tone-emerald">0 / 6</span>
-              <button id="resetChecklistBtn" type="button" class="text-link">Reset</button>
-            </div>
-          </div>
-          <div class="progress-bar"><div id="checklistBar" class="progress-fill"></div></div>
-          <div id="checklistItems" class="checklist"></div>
         </div>
       </div>
     </div>

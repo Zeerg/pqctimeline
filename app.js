@@ -4,17 +4,14 @@
 
   const STORAGE = {
     theme: 'pqclist_theme_v2',
-    playbook: 'pqclist_playbook_v2',
-    checklist: 'pqclist_checklist_v2'
+    playbook: 'pqclist_playbook_v2'
   };
 
   const data = {
     meta: null,
     configs: [],
     trackers: null,
-    algorithms: [],
-    roadmap: null,
-    diagnostics: []
+    algorithms: []
   };
 
   const state = {
@@ -27,20 +24,17 @@
     trackerGroup: 'all',
     trackerSearch: '',
     algoFilter: 'all',
-    playbook: new Set(loadJson(STORAGE.playbook, [])),
-    checked: new Set(loadJson(STORAGE.checklist, []))
+    playbook: new Set(loadJson(STORAGE.playbook, []))
   };
 
   const el = {
     loadError: document.getElementById('loadError'),
-    advisoryPill: document.getElementById('advisoryPill'),
-    advisoryPillText: document.getElementById('advisoryPillText'),
+    advisoryLink: document.getElementById('advisoryLink'),
     tabBtns: document.querySelectorAll('.tab-btn'),
     views: {
       configs: document.getElementById('view-configs'),
       trackers: document.getElementById('view-trackers'),
-      algorithms: document.getElementById('view-algorithms'),
-      roadmap: document.getElementById('view-roadmap')
+      algorithms: document.getElementById('view-algorithms')
     },
     targetSearch: document.getElementById('targetSearch'),
     railList: document.getElementById('railList'),
@@ -57,17 +51,10 @@
     trackerTableBody: document.getElementById('trackerTableBody'),
     algoFilters: document.getElementById('algoFilters'),
     algoTableBody: document.getElementById('algoTableBody'),
-    advisoryHero: document.getElementById('advisoryHero'),
-    verifyDomainChip: document.getElementById('verifyDomainChip'),
-    diagnosticsGrid: document.getElementById('diagnosticsGrid'),
-    timelineList: document.getElementById('timelineList'),
-    checklistProgress: document.getElementById('checklistProgress'),
-    checklistBar: document.getElementById('checklistBar'),
-    checklistItems: document.getElementById('checklistItems'),
-    resetChecklistBtn: document.getElementById('resetChecklistBtn'),
     exportBundleBtn: document.getElementById('exportBundleBtn'),
     bundleCount: document.getElementById('bundleCount'),
     themeToggle: document.getElementById('themeToggle'),
+    themeLabel: document.getElementById('themeLabel'),
     toast: document.getElementById('toast')
   };
 
@@ -85,9 +72,7 @@
   function saveJson(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // ignore storage errors
-    }
+    } catch {}
   }
 
   function escapeHtml(str) {
@@ -112,7 +97,7 @@
     el.toast.textContent = msg;
     el.toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2000);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 1800);
   }
 
   async function copyText(text, btn, toastMsg = 'Copied to clipboard') {
@@ -157,7 +142,7 @@
     showToast(`Downloaded ${filename}`);
   }
 
-  // ---------- Template Renderer (for pure JSON config arrays) ----------
+  // ---------- Template Renderer ----------
   function renderTemplate(cfg, profileId) {
     const raw = cfg.templates[profileId] || cfg.templates.hybrid || [];
     const lines = Array.isArray(raw) ? raw : String(raw).split('\n');
@@ -187,7 +172,7 @@
     return raw.replace(/\{\{domain\}\}/g, domain);
   }
 
-  // ---------- Zero-Dependency Syntax Highlighter ----------
+  // ---------- Restrained Syntax Highlighter ----------
   const PQC_TOKEN_RE =
     /\b(X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024|MLKEM1024|MLKEM768|ML-KEM-1024|ML-KEM-768|ML-KEM|ML-DSA-87|ML-DSA-65|ML-DSA|SLH-DSA(?:-[A-Z0-9]+)?|mlkem768x25519-sha256|sntrup761x25519-sha512(?:@openssh\.com)?|ke1_mlkem1024|ke1_mlkem768|ELBSecurityPolicy-[A-Za-z0-9-]+PQ-[0-9-]+|TLS1\.3_2025|TLSv1\.3|VersionTLS13|TLSv1_3|TLS_1_3|TLS13|TLS_AES_256_GCM_SHA384|TLS_CHACHA20_POLY1305_SHA256|GenerateKey1024|GenerateKey768|ML_KEM_1024|ML_KEM_768|ML_DSA_87|ML_DSA_65|ml-kem-1024|ml-kem-768|ml-dsa-87|ml-dsa-65)\b/g;
 
@@ -221,7 +206,7 @@
       .join('\n');
   }
 
-  // ---------- Load All JSON Files ----------
+  // ---------- Load JSON Files ----------
   async function fetchJson(path) {
     const res = await fetch(path);
     if (!res.ok) throw new Error(`Failed to load ${path} (${res.status})`);
@@ -230,34 +215,24 @@
 
   async function loadAllData() {
     const meta = await fetchJson('data/meta.json');
-    const [trackers, algorithms, roadmap, diagnostics, ...configGroups] = await Promise.all([
+    const [trackers, algorithms, ...configGroups] = await Promise.all([
       fetchJson('data/trackers.json'),
       fetchJson('data/algorithms.json'),
-      fetchJson('data/roadmap.json'),
-      fetchJson('data/diagnostics.json'),
       ...meta.categories.map((cat) => fetchJson(cat.file))
     ]);
 
     data.meta = meta;
     data.trackers = trackers;
     data.algorithms = algorithms;
-    data.roadmap = roadmap;
-    data.diagnostics = diagnostics;
     data.configs = configGroups.flat();
   }
 
-  // ---------- Helpers ----------
   function getProfile(id) {
     return data.meta.profiles.find((p) => p.id === id) || data.meta.profiles[0];
   }
 
   function getActiveConfig() {
     return data.configs.find((c) => c.id === state.activeTargetId) || data.configs[0];
-  }
-
-  function daysUntilDeadline() {
-    const target = new Date(data.meta.advisory.deadlineIso);
-    return Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24));
   }
 
   // ---------- View Switching ----------
@@ -282,35 +257,29 @@
     }
   }
 
-  // ---------- Render: Header / Playbook Count ----------
+  // ---------- Header Meta ----------
   function renderTopMeta() {
     const adv = data.meta.advisory;
-    const days = daysUntilDeadline();
-    el.advisoryPill.href = adv.url;
-    el.advisoryPillText.textContent =
-      days > 0 ? `${adv.label} · ${days}d to NSS gate ↗` : `${adv.label} ↗`;
+    el.advisoryLink.href = adv.url;
+    el.advisoryLink.textContent = `${adv.label} ↗`;
 
-    el.bundleCount.textContent = String(state.playbook.size);
-    el.bundleCount.classList.toggle('active', state.playbook.size > 0);
+    el.bundleCount.textContent = `(${state.playbook.size})`;
     el.clearPlaybookBtn.hidden = state.playbook.size === 0;
   }
 
-  // ---------- Render: Profile Selector ----------
+  // ---------- Profile Selector (Plain, No Colored Dots) ----------
   function renderProfileSelector() {
     el.profileSelector.innerHTML = data.meta.profiles
       .map((p) => {
         const active = state.profile === p.id;
-        return `
-          <button type="button" class="seg-btn ${active ? 'active' : ''}" data-profile="${p.id}" role="radio" aria-checked="${active}">
-            <span class="dot dot-${p.tone}"></span>
-            <span>${escapeHtml(p.name)}</span>
-          </button>
-        `;
+        return `<button type="button" class="seg-btn ${active ? 'active' : ''}" data-profile="${p.id}" role="radio" aria-checked="${active}">${escapeHtml(
+          p.name
+        )}</button>`;
       })
       .join('');
   }
 
-  // ---------- Render: Left Target Rail & Mobile Select ----------
+  // ---------- Left Target Rail ----------
   function renderRail() {
     const q = state.targetSearch.trim().toLowerCase();
 
@@ -336,7 +305,7 @@
                 return `
                   <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-target-id="${item.id}">
                     <span>${escapeHtml(item.name)}</span>
-                    ${inBundle ? '<span class="rail-dot" title="In Playbook"></span>' : ''}
+                    ${inBundle ? '<span class="rail-check" title="In Playbook">✓</span>' : ''}
                   </button>
                 `;
               })
@@ -348,11 +317,10 @@
 
     el.railList.innerHTML =
       groupsHtml ||
-      `<div style="padding:18px 10px;color:var(--text-3);font-size:12.5px;">No targets match "${escapeHtml(
+      `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No targets match "${escapeHtml(
         state.targetSearch
       )}"</div>`;
 
-    // Sync mobile dropdown
     el.mobileTargetSelect.innerHTML = data.meta.categories
       .map((cat) => {
         const items = data.configs.filter((c) => c.category === cat.id);
@@ -368,7 +336,7 @@
       .join('');
   }
 
-  // ---------- Render: Focused Config Stage ----------
+  // ---------- Focused Config Stage ----------
   function renderConfigStage() {
     const cfg = getActiveConfig();
     if (!cfg) return;
@@ -378,24 +346,16 @@
     const verifyCmd = renderVerify(cfg, state.profile);
     const inBundle = state.playbook.has(cfg.id);
 
-    // Show HSTS toggle only for targets that support hstsLine
     el.hstsWrap.style.display = cfg.hstsLine ? 'inline-flex' : 'none';
-
-    const tone = cfg.supportTone === 'amber' ? 'tone-amber' : 'tone-emerald';
 
     el.configStage.innerHTML = `
       <div class="target-head">
         <div>
-          <div class="target-title-row">
-            <h1 class="target-title">${escapeHtml(cfg.name)}</h1>
-            <span class="status-pill ${tone}">${escapeHtml(cfg.support)}</span>
-            <span class="status-pill">${escapeHtml(cfg.minVersion)}</span>
-          </div>
+          <h1 class="target-title">${escapeHtml(cfg.name)}</h1>
+          <div class="target-meta-line">${escapeHtml(cfg.minVersion)} · ${escapeHtml(cfg.support)}</div>
           <p class="target-desc">${escapeHtml(cfg.summary)}</p>
         </div>
-        <button type="button" class="btn btn-sm ${
-          inBundle ? 'btn-primary-soft' : ''
-        }" id="togglePlaybookBtn">
+        <button type="button" class="btn btn-sm ${inBundle ? 'btn-active' : ''}" id="togglePlaybookBtn">
           ${inBundle ? '✓ In Playbook' : '+ Add to Playbook'}
         </button>
       </div>
@@ -417,15 +377,14 @@
       <div class="stage-meta">
         <div class="meta-row">
           <div class="meta-row-left">
-            <span class="meta-tag">Verify</span>
+            <span class="meta-tag">Verify:</span>
             <code class="meta-cmd">${escapeHtml(verifyCmd)}</code>
           </div>
           <button type="button" class="btn btn-xs" id="copyVerifyBtn">Copy</button>
         </div>
 
         <div class="note-box">
-          <span class="status-pill tone-amber">Note</span>
-          <span>${escapeHtml(cfg.note)}</span>
+          <strong>Note:</strong> ${escapeHtml(cfg.note)}
         </div>
 
         <div class="profile-footnote">
@@ -459,26 +418,24 @@
     });
   }
 
-  // ---------- Render: OS & Platform Tracker ----------
+  // ---------- OS & Platform Tracker ----------
   function renderTrackers() {
     const { groups, items } = data.trackers;
 
-    // Summary counts
     const defaultOn = items.filter((i) => i.status === 'default').length;
     const readyOptIn = items.filter((i) => i.status === 'ready').length;
     const legacyCount = items.filter((i) => i.status === 'legacy').length;
     el.trackerSummary.innerHTML = `
-      <span class="status-pill tone-emerald"><span class="dot dot-emerald"></span>${defaultOn} Default On</span>
-      <span class="status-pill tone-blue">${readyOptIn} GA / Opt-In</span>
-      <span class="status-pill tone-rose">${legacyCount} Upgrade Needed</span>
+      <span class="tag tag-ok">${defaultOn} Default On</span>
+      <span class="tag tag-info">${readyOptIn} GA / Opt-In</span>
+      <span class="tag tag-bad">${legacyCount} Upgrade Needed</span>
     `;
 
-    // Filter tabs
     el.trackerGroupTabs.innerHTML = groups
       .map((g) => {
         const count = g.id === 'all' ? items.length : items.filter((i) => i.group === g.id).length;
         const active = state.trackerGroup === g.id;
-        return `<button type="button" class="pill ${active ? 'active' : ''}" data-tracker-group="${g.id}">${escapeHtml(
+        return `<button type="button" class="filter-btn ${active ? 'active' : ''}" data-tracker-group="${g.id}">${escapeHtml(
           g.label
         )} (${count})</button>`;
       })
@@ -497,21 +454,12 @@
     el.trackerTableBody.innerHTML = filtered.length
       ? filtered
           .map((item) => {
-            const statusTone =
+            const statusClass =
               item.status === 'default'
-                ? 'tone-emerald'
+                ? 'tag-ok'
                 : item.status === 'ready'
-                ? 'tone-blue'
-                : 'tone-rose';
-
-            const kexTone =
-              item.tlsKex === 'default'
-                ? 'tone-emerald'
-                : item.tlsKex === 'opt-in'
-                ? 'tone-blue'
-                : item.tlsKex === 'partial'
-                ? 'tone-amber'
-                : 'tone-rose';
+                ? 'tag-info'
+                : 'tag-bad';
 
             return `
               <tr>
@@ -519,27 +467,23 @@
                   <span class="cell-title">${escapeHtml(item.name)}</span>
                   <span class="cell-sub mono">${escapeHtml(item.stack)}</span>
                 </td>
-                <td><span class="status-pill ${statusTone}">${escapeHtml(item.statusLabel)}</span></td>
+                <td><span class="tag ${statusClass}">${escapeHtml(item.statusLabel)}</span></td>
+                <td><span class="cell-note">${escapeHtml(item.tlsKexLabel)}</span></td>
+                <td><span class="cell-note">${escapeHtml(item.signaturesLabel)}</span></td>
                 <td>
-                  <span class="status-pill ${kexTone}">${escapeHtml(item.tlsKexLabel)}</span>
-                </td>
-                <td>
-                  <span class="cell-note">${escapeHtml(item.signaturesLabel)}</span>
-                </td>
-                <td>
-                  <span class="cell-title" style="font-size:12.5px;">${escapeHtml(item.action)}</span>
+                  <span class="cell-title" style="font-size:12.5px;font-weight:500;">${escapeHtml(item.action)}</span>
                   <span class="cell-sub">${escapeHtml(item.notes)}</span>
                 </td>
               </tr>
             `;
           })
           .join('')
-      : `<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:28px;">No platforms match "${escapeHtml(
+      : `<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:24px;">No platforms match "${escapeHtml(
           state.trackerSearch
         )}"</td></tr>`;
   }
 
-  // ---------- Render: Algorithms Matrix ----------
+  // ---------- Algorithms Matrix ----------
   function renderAlgorithms() {
     const filtered = data.algorithms.filter((a) => {
       if (state.algoFilter === 'all') return true;
@@ -552,14 +496,14 @@
 
     el.algoTableBody.innerHTML = filtered
       .map((a) => {
-        const tone =
+        const tagClass =
           a.status === 'cnsa2'
-            ? 'tone-amber'
+            ? 'tag-warn'
             : a.status === 'recommended'
-            ? 'tone-emerald'
+            ? 'tag-ok'
             : a.status === 'deprecated'
-            ? 'tone-rose'
-            : 'tone-blue';
+            ? 'tag-bad'
+            : 'tag-info';
 
         return `
           <tr>
@@ -567,7 +511,7 @@
               <span class="cell-mono">${escapeHtml(a.name)}</span>
               <span class="cell-sub">${escapeHtml(a.former)}</span>
             </td>
-            <td><code class="code-chip">${escapeHtml(a.standard)}</code></td>
+            <td><code>${escapeHtml(a.standard)}</code></td>
             <td>
               <span>${escapeHtml(a.category)}</span>
               <span class="cell-sub">${escapeHtml(a.family)} · ${escapeHtml(a.level)}</span>
@@ -576,107 +520,12 @@
               <div>PK: ${escapeHtml(a.pubKey)}</div>
               <div class="cell-sub">Wire: ${escapeHtml(a.wire)}</div>
             </td>
-            <td><span class="status-pill ${tone}">${escapeHtml(a.statusLabel)}</span></td>
+            <td><span class="tag ${tagClass}">${escapeHtml(a.statusLabel)}</span></td>
             <td>
-              <span class="cell-title" style="font-size:12.5px;">${escapeHtml(a.replaces)}</span>
+              <span class="cell-title" style="font-size:12.5px;font-weight:500;">${escapeHtml(a.replaces)}</span>
               <span class="cell-note">${escapeHtml(a.notes)}</span>
             </td>
           </tr>
-        `;
-      })
-      .join('');
-  }
-
-  // ---------- Render: Roadmap, Diagnostics & Checklist ----------
-  function renderRoadmapView() {
-    const adv = data.meta.advisory;
-    const days = daysUntilDeadline();
-    el.advisoryHero.innerHTML = `
-      <div>
-        <h2>${escapeHtml(adv.label)} — ${
-          days > 0 ? `${days} days until ${escapeHtml(adv.deadlineLabel)}` : escapeHtml(adv.deadlineLabel)
-        }</h2>
-        <p>${escapeHtml(adv.shortText)}</p>
-      </div>
-      <a class="btn btn-sm" href="${escapeHtml(adv.url)}" target="_blank" rel="noopener noreferrer">
-        Read Press Release 4662430 ↗
-      </a>
-    `;
-
-    // Diagnostics
-    const domain = cleanDomain(state.domain);
-    const group = state.profile === 'cnsa2' ? 'SecP384r1MLKEM1024' : 'X25519MLKEM768';
-    el.verifyDomainChip.textContent = domain;
-
-    el.diagnosticsGrid.innerHTML = data.diagnostics
-      .map((d) => {
-        const desc = d.desc.replace(/\{\{group\}\}/g, group).replace(/\{\{domain\}\}/g, domain);
-        const cmd = d.cmd.replace(/\{\{group\}\}/g, group).replace(/\{\{domain\}\}/g, domain);
-        return `
-          <div class="diag-card">
-            <div class="diag-head">
-              <h3>${escapeHtml(d.title)}</h3>
-              <button type="button" class="btn btn-xs" data-copy-diag="${d.id}">Copy</button>
-            </div>
-            <p>${escapeHtml(desc)}</p>
-            <div class="diag-cmd">${escapeHtml(cmd)}</div>
-          </div>
-        `;
-      })
-      .join('');
-
-    el.diagnosticsGrid.querySelectorAll('[data-copy-diag]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const d = data.diagnostics.find((x) => x.id === btn.dataset.copyDiag);
-        if (!d) return;
-        const cmd = d.cmd.replace(/\{\{group\}\}/g, group).replace(/\{\{domain\}\}/g, domain);
-        copyText(cmd, btn, 'Copied diagnostic command');
-      });
-    });
-
-    // Timeline
-    el.timelineList.innerHTML = data.roadmap.timeline
-      .map((t) => {
-        const badgeTone = t.state === 'current' ? 'tone-amber' : 'tone-rose';
-        return `
-          <div class="tl-item state-${t.state}">
-            <span class="tl-dot" aria-hidden="true"></span>
-            <div class="tl-head">
-              <span class="tl-year">${escapeHtml(t.year)}</span>
-              <span class="tl-phase">${escapeHtml(t.phase)}</span>
-              ${t.badge ? `<span class="status-pill ${badgeTone}">${escapeHtml(t.badge)}</span>` : ''}
-            </div>
-            <ul class="tl-list">
-              ${t.items.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}
-            </ul>
-          </div>
-        `;
-      })
-      .join('');
-
-    // Checklist
-    renderChecklist();
-  }
-
-  function renderChecklist() {
-    const list = data.roadmap.checklist;
-    const done = state.checked.size;
-    const pct = Math.round((done / list.length) * 100);
-    el.checklistProgress.textContent = `${done} / ${list.length}`;
-    el.checklistBar.style.width = `${pct}%`;
-
-    el.checklistItems.innerHTML = list
-      .map((item) => {
-        const isDone = state.checked.has(item.id);
-        return `
-          <label class="check-item ${isDone ? 'done' : ''}">
-            <input type="checkbox" data-check-id="${item.id}" ${isDone ? 'checked' : ''} />
-            <div>
-              <span class="check-prio">${escapeHtml(item.priority)}</span>
-              <span class="check-title">${escapeHtml(item.title)}</span>
-              <span class="check-detail">${escapeHtml(item.detail)}</span>
-            </div>
-          </label>
         `;
       })
       .join('');
@@ -722,10 +571,15 @@
   }
 
   // ---------- Theme & Hash Routing ----------
+  function syncThemeLabel(theme) {
+    el.themeLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
+  }
+
   function initTheme() {
     const saved = localStorage.getItem(STORAGE.theme);
     const theme = saved || 'dark';
     document.documentElement.setAttribute('data-theme', theme);
+    syncThemeLabel(theme);
   }
 
   function hydrateFromHash() {
@@ -742,7 +596,6 @@
 
   // ---------- Events ----------
   function bindEvents() {
-    // Top view tabs
     el.tabBtns.forEach((btn) => {
       btn.addEventListener('click', () => setView(btn.dataset.view));
     });
@@ -752,7 +605,6 @@
       setView('configs');
     });
 
-    // Rail target selection
     el.railList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-target-id]');
       if (!btn) return;
@@ -762,35 +614,29 @@
       history.replaceState(null, '', `#configs/${state.activeTargetId}`);
     });
 
-    // Mobile target select
     el.mobileTargetSelect.addEventListener('change', (e) => {
       state.activeTargetId = e.target.value;
       renderRail();
       renderConfigStage();
     });
 
-    // Target search
     el.targetSearch.addEventListener('input', (e) => {
       state.targetSearch = e.target.value;
       renderRail();
     });
 
-    // Profile switch
     el.profileSelector.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-profile]');
       if (!btn) return;
       state.profile = btn.dataset.profile;
       renderProfileSelector();
       renderConfigStage();
-      renderRoadmapView();
       showToast(`Profile: ${getProfile(state.profile).name}`);
     });
 
-    // Domain & HSTS
     el.domainInput.addEventListener('input', (e) => {
       state.domain = e.target.value;
       renderConfigStage();
-      renderRoadmapView();
     });
 
     el.hstsToggle.addEventListener('change', (e) => {
@@ -798,7 +644,6 @@
       renderConfigStage();
     });
 
-    // Tracker filters
     el.trackerGroupTabs.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-tracker-group]');
       if (!btn) return;
@@ -811,33 +656,14 @@
       renderTrackers();
     });
 
-    // Algorithm filters
     el.algoFilters.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-algo-filter]');
       if (!btn) return;
       state.algoFilter = btn.dataset.algoFilter;
-      el.algoFilters.querySelectorAll('.pill').forEach((p) => p.classList.toggle('active', p === btn));
+      el.algoFilters.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
       renderAlgorithms();
     });
 
-    // Checklist
-    el.checklistItems.addEventListener('change', (e) => {
-      const cb = e.target.closest('[data-check-id]');
-      if (!cb) return;
-      if (cb.checked) state.checked.add(cb.dataset.checkId);
-      else state.checked.delete(cb.dataset.checkId);
-      saveJson(STORAGE.checklist, Array.from(state.checked));
-      renderChecklist();
-    });
-
-    el.resetChecklistBtn.addEventListener('click', () => {
-      state.checked.clear();
-      saveJson(STORAGE.checklist, []);
-      renderChecklist();
-      showToast('Checklist reset');
-    });
-
-    // Playbook export & clear
     el.exportBundleBtn.addEventListener('click', exportPlaybook);
     el.clearPlaybookBtn.addEventListener('click', () => {
       state.playbook.clear();
@@ -848,16 +674,15 @@
       showToast('Cleared playbook selection');
     });
 
-    // Theme toggle
     el.themeToggle.addEventListener('click', () => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
+      syncThemeLabel(next);
       try {
         localStorage.setItem(STORAGE.theme, next);
       } catch {}
     });
 
-    // '/' keyboard shortcut focuses active search box
     document.addEventListener('keydown', (e) => {
       if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
         e.preventDefault();
@@ -867,7 +692,6 @@
     });
   }
 
-  // ---------- Bootstrap ----------
   async function init() {
     initTheme();
     try {
@@ -879,11 +703,10 @@
       renderConfigStage();
       renderTrackers();
       renderAlgorithms();
-      renderRoadmapView();
       bindEvents();
     } catch (err) {
       el.loadError.hidden = false;
-      el.loadError.textContent = `Could not load JSON data files (${err.message}). Serve this folder over HTTP (e.g. python3 -m http.server) or GitHub Pages.`;
+      el.loadError.textContent = `Could not load JSON data files (${err.message}). Serve this folder over HTTP or GitHub Pages.`;
     }
   }
 

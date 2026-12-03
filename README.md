@@ -8,11 +8,9 @@ All site data lives in plain JSON under `data/`—no build step, no bundler, no 
 
 ```text
 data/
-├── meta.json             # Advisory banner, security profiles, category manifest
+├── meta.json             # Advisory link, security profiles, category manifest
 ├── trackers.json         # OS & platform readiness tracker (Windows, macOS, Linux, Browsers, Cloud)
 ├── algorithms.json       # NIST FIPS 203/204/205 & CNSA 2.0 algorithm matrix
-├── roadmap.json          # CNSA 2.0 milestones (2024–2035) + immediate checklist
-├── diagnostics.json      # OpenSSL / SSH / MTU / CBOM verification probes
 └── configs/
     ├── web.json          # NGINX, Apache, HAProxy, Caddy, Envoy/Istio, Traefik
     ├── cloud.json        # AWS, Google Cloud, Microsoft Azure, Cloudflare
