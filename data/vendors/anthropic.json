@@ -1,0 +1,44 @@
+{
+  "id": "anthropic",
+  "name": "Anthropic (Claude API & Research)",
+  "group": "cloud-tech",
+  "cryptoStack": "Cloudflare / AWS Edge PQ-TLS · AES-256",
+  "posture": "Dec 2, 2026 Joint Statement signer; Claude web & API edges negotiate hybrid X25519MLKEM768 via Cloudflare/AWS",
+  "roadmapUrl": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+  "updated": "2026-12-04",
+  "summary": "Anthropic co-signed the Dec 2, 2026 9-company Joint Statement urging immediate migration to NIST PQC standards following its Nov 30 theoretical lattice cryptanalysis papers (assessed by independent cryptographers as posing no practical threat to `ML-KEM`/`ML-DSA`). Claude web and API endpoints inherit hybrid `X25519MLKEM768` transport TLS.",
+  "products": [
+    {
+      "name": "Claude Web, Mobile & Messages API (`api.anthropic.com`)",
+      "type": "AI Platform & Inference API",
+      "surface": "Client-to-Edge TLS 1.3",
+      "status": "ready",
+      "statusLabel": "Edge PQ TLS On",
+      "details": [
+        "Public web and API endpoints fronted by Cloudflare/AWS negotiate hybrid `X25519MLKEM768` TLS 1.3 automatically with modern browsers and OpenSSL `3.5+` / Python / Node / Go SDK clients.",
+        "Upgrade enterprise HTTP clients (Python `httpx`/`urllib3` on OpenSSL `3.5+`, Node `22.20+`, Go `1.24+`) to ensure API prompt/response traffic is protected against HNDL."
+      ]
+    },
+    {
+      "name": "Enterprise SSO (SAML/OIDC) & Multi-Cloud Deployments (Bedrock / Vertex)",
+      "type": "Enterprise AI & Identity",
+      "surface": "SAML/OIDC · AWS/GCP PrivateLink",
+      "status": "in-progress",
+      "statusLabel": "TLS Ready · SSO Classical",
+      "details": [
+        "Amazon Bedrock and Google Cloud Vertex AI deployments inherit hyperscaler hybrid `ML-KEM` API TLS and `AES-256` KMS at rest.",
+        "Enterprise SAML/OIDC SSO assertions remain classical RSA/ECDSA pending IETF JOSE/SAML PQC standards."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Anthropic: Joint Statement on Transition to PQC (Dec 2, 2026)",
+      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+    },
+    {
+      "label": "Anthropic Trust Center",
+      "url": "https://trust.anthropic.com/"
+    }
+  ]
+}

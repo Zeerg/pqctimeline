@@ -14,6 +14,10 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-12-03 · NIST** — [NIST Statement on Implications of Recent Research on Cryptographic Security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) (Urgent Statement; PQC standards intact · More aggressive deprecation timeline incoming): Following assessment of recent research reported by Anthropic and the NSA, NIST reaffirmed confidence in its finalized PQC standards (`FIPS 203`/`204`/`205`), urged organizations to aggressively accelerate PQC migration on high-risk systems, and announced a revised, more aggressive deprecation timeline for quantum-vulnerable classical algorithms.
 - **2026-12-03 · Google Chrome** — [Keeping HTTPS Connections Safe in Chrome (ECDSA P-256 CA Distrust & Early 2027 MTCs)](https://blog.google/security/keeping-https-connections-safe-in-chrome/) (Urgent Deadline; Mar 15, 2027 P-256 CA distrust · Early 2027 MTCs): Chrome will stop trusting CA keys using `ECDSA P-256` (`secp256r1`) on March 15, 2027 (showing a full-page interstitial on impacted sites), urges migrating server keys off P-256 and enabling `X25519MLKEM768`, and confirms CA interop testing for Merkle Tree Certificates (MTCs) targeting very early 2027.
 - **2026-12-03 · Let's Encrypt (ISRG)** — [Let's Encrypt Cryptographic Algorithm Plans & Recommendations (ML-DSA MTCs, P-384, RSA-3072)](https://letsencrypt.org/2026/12/03/crypto-algorithms) (Accelerated Rollout; Early Feb 2027 ML-DSA MTCs · Default P-384 / RSA-3072): Citing the Dec 2 NSA advisory, Let's Encrypt is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA (urging ACME clients to add profiles, `ML-DSA`, and landmark relative certs), confirms its ECDSA roots/intermediates already use `P-384`, and recommends defaulting end-entity certs to `ECDSA P-384` or `RSA-3072`.
+- **2026-12-03 · Cloudflare** — [Project Quantum Leap: Cloudflare Pulls Full Post-Quantum Timeline Forward from 2029 to 2027](https://blog.cloudflare.com/project-quantum-leap/) (Accelerated 2027; Q1 2027 free MTCs · Q2 2027 PQ JWT/TLS/SSH · 2027 full): Cloudflare pulled its full-network post-quantum migration target forward by two years (2029 → 2027), noting ~73% of human browser connections are already PQ-encrypted, with free post-quantum Merkle Tree Certificates (MTCs) starting Q1 2027 and PQ JWTs, TLS, and SSH rolling out in Q2 2027.
+- **2026-12-03 · Mozilla** — [Accelerating Mozilla's Post-Quantum Cryptography Transition in Firefox](https://blog.mozilla.org/security/) (Accelerated Rollout; 52% Firefox TLS handshakes PQ · P-384 fallback over P-256): Following the Dec 2 NSA advisory, Mozilla accelerated Firefox's post-quantum roadmap, reporting 52% of Firefox-initiated TLS handshakes already use hybrid PQC and evaluating stronger classical baselines (`P-384` / `RSA-4096`) where hybrid `X25519MLKEM768` is unavailable on servers.
+- **2026-12-02 · Industry Coalition (9 Firms)** — [Joint Statement on Transition to Post-Quantum Cryptography (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) (Joint Statement; Unified industry backing for accelerated NIST PQC migration): Nine major technology and AI companies jointly endorsed U.S. government guidance urging immediate migration to NIST PQC standards (`ML-KEM`, `ML-DSA`), following Anthropic's theoretical lattice math disclosures (assessed by independent cryptographers as posing no practical threat to standardized parameters).
+- **2026-12-02 · Tailscale** — [Tailscale v1.106 Ships Automatic Hybrid ML-KEM-768 WireGuard Handshakes (Noise IKhfs)](https://tailscale.com/changelog#2026-12-02) (Shipped v1.106+; Default-on peer PQ tunnels · Verifiable via hybrid-pq / wg-v1-ts-pqh-v1): Tailscale `v1.106.3+` automatically upgrades peer-to-peer WireGuard tunnels to hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`), with `v1.106.4+` exposing `hybrid-pq` in `tailscale status --verbose` and `wg-v1-ts-pqh-v1` in JSON status while silently falling back for un-upgraded peers.
 - **2026-12-02 · NSA** — [NSA Advises Immediate Transition to Post-Quantum Cryptography (PR 4662430)](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) (Urgent Advisory; Jan 1, 2027 NSS acquisition gate · 2030 phase-out): Urges NSS owners, critical infrastructure operators, and vendors to accelerate CNSA 2.0 adoption immediately, highlighting frontier AI disclosures, HNDL interception, TLS 1.3 modernization, and firmware roots of trust.
 - **2026-12-02 · ONCD / NSA / CISA** — [Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) (Joint Statement; Expedited commercial & federal PQC migration): Clarifies that recent technological advances do not cause an immediate collapse of commercial internet encryption, while stressing urgent ecosystem upgrades to NIST PQC standards.
 - **2026-12-02 · UK NCSC** — [NCSC Advises Urgent Action on Migration to Post-Quantum Cryptography](https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography) (Urgent Advisory; 2028 discovery · 2031 high-priority · 2035 full): UK National Cyber Security Centre statement reinforcing international alignment and immediate discovery/planning for critical national infrastructure and large enterprises.
@@ -394,6 +398,46 @@ tls:
 **Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Traefik HTTPS & TLS Options Docs](https://doc.traefik.io/traefik/https/tls/), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
+
+#### Kong API Gateway
+- Minimum Version: Kong Gateway 3.10+ (OpenSSL 3.5+)
+- Support: Hybrid ML-KEM (Non-FIPS Builds)
+- Summary: Configures Kong Gateway (OpenResty / NGINX) for hybrid ML-KEM TLS 1.3 key exchange and documents Kong's strict FIPS-mode caveat where PQC groups are dropped unless a FIPS-validated PQC provider is present.
+- Note: Important Kong FIPS caveat: running Kong in strict FIPS mode with a classical OpenSSL FIPS provider drops post-quantum `ML-KEM` curves with a warning to maintain FIPS compliance. Verify OpenSSL version via `openresty -V`.
+
+**Hybrid Modern (Recommended):**
+```conf
+# /etc/kong/kong.conf — Hybrid Modern PQC TLS 1.3 (OpenSSL 3.5+)
+proxy_listen = 0.0.0.0:8443 ssl http2
+ssl_cipher_suite = custom
+nginx_http_ssl_protocols = TLSv1.3
+nginx_http_ssl_ecdh_curve = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+nginx_http_ssl_conf_command = Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+nginx_http_ssl_prefer_server_ciphers = off
+ssl_cert = /etc/ssl/certs/example.com-fullchain.pem
+ssl_cert_key = /etc/ssl/private/example.com-privkey.pem
+
+# Upstream proxy TLS 1.3 to backend services
+nginx_proxy_proxy_ssl_protocols = TLSv1.3
+nginx_proxy_proxy_ssl_server_name = on
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /etc/kong/kong.conf — CNSA 2.0 Strict (ML-KEM-1024)
+# Note: Requires an OpenSSL 3.5+ build with FIPS 203 provider support (check FIPS mode warning)
+proxy_listen = 0.0.0.0:8443 ssl http2
+ssl_cipher_suite = custom
+nginx_http_ssl_protocols = TLSv1.3
+nginx_http_ssl_ecdh_curve = SecP384r1MLKEM1024:X25519MLKEM768
+nginx_http_ssl_conf_command = Ciphersuites TLS_AES_256_GCM_SHA384
+ssl_cert = /etc/ssl/certs/example.com-fullchain.pem
+ssl_cert_key = /etc/ssl/private/example.com-privkey.pem
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Kong Gateway Official Documentation](https://developer.konghq.com/gateway/), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
 ### Category: Cloud & Edge
 
@@ -1080,15 +1124,17 @@ PermitRootLogin prohibit-password
 
 **Hybrid Modern (Recommended):**
 ```bash
-# tailscale-pqc-audit.sh — Tailscale v1.106.3+ ML-KEM-768 (Noise IKhfs)
+# tailscale-pqc-audit.sh — Tailscale v1.106.4+ ML-KEM-768 (Noise IKhfs)
 # Released Dec 2, 2026: hybrid ML-KEM-768 is enabled automatically when both peers >= v1.106.3
 
-# 1. Upgrade local node (Linux / macOS / Windows CLI)
+# 1. Upgrade local node (Linux / macOS / Windows CLI) and enable auto-updates
 sudo tailscale update --yes
+sudo tailscale set --auto-update
 tailscale version
 
-# 2. Enable automatic updates on Linux servers & exit nodes
-sudo tailscale set --auto-update
+# 2. Verify active hybrid PQ handshakes (v1.106.4+ reports hybrid-pq / wg-v1-ts-pqh-v1)
+tailscale status --verbose | grep -i hybrid-pq
+tailscale status --json | jq -r '.Peer[] | [.HostName, (.Protocol // "classical")] | @tsv'
 
 # 3. Audit tailnet via Tailscale API for any nodes below 1.106.3 (silent Noise IK fallback!)
 curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" | \
@@ -1109,7 +1155,7 @@ curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" |
   jq -r '.devices[] | select(.clientVersion | split("-")[0] | split(".") | map(tonumber) < [1,106,3]) | "STALE: \(.hostname) (\(.clientVersion))"'
 ```
 
-**Verify:** `tailscale version && tailscale status --json | jq -r '.Peer[] | [.HostName, .OS, .Online] | @tsv'`
+**Verify:** `tailscale status --verbose | grep hybrid-pq && tailscale status --json | jq -r '.Peer[] | [.HostName, .Protocol] | @tsv'`
 
 **References:** [Tailscale v1.106.3 Changelog (ML-KEM-768)](https://tailscale.com/changelog#2026-12-02), [Tailscale Security & WireGuard Architecture](https://tailscale.com/security)
 
@@ -1460,6 +1506,228 @@ eap {
 **Verify:** `kinit -k -t /etc/krb5.keytab -c /tmp/armor.cc && kinit -T /tmp/armor.cc user@example.com && klist -e`
 
 **References:** [IETF KITTEN Draft: PKINIT PQC with ML-KEM](https://datatracker.ietf.org/doc/draft-ietf-kitten-pkinit-pqc/), [IETF RFC 8009 (AES-256 HMAC-SHA-384 for Kerberos 5)](https://datatracker.ietf.org/doc/html/rfc8009), [IETF RFC 6113 (Kerberos FAST Armoring)](https://datatracker.ietf.org/doc/html/rfc6113), [MIT Kerberos krb5.conf Administration Docs](https://web.mit.edu/kerberos/krb5-latest/doc/admin/conf_files/krb5_conf.html)
+
+#### Apache Kafka / Confluent (TLS 1.3 PQC)
+- Minimum Version: Kafka 3.9+ / 4.0+ on JDK 24 / 25 LTS
+- Support: Via JDK 24+ JSSE Hybrid ML-KEM
+- Summary: Enforces TLS 1.3 with JDK 24+ hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) on Kafka broker listeners, inter-broker replication, and Java clients.
+- Note: Kafka brokers and JVM clients inherit JSSE hybrid `X25519MLKEM768` automatically on JDK `24+`/`25 LTS`. Pin `jdk.tls.namedGroups` in `KAFKA_OPTS` for strict preference order and upgrade librdkafka/Python/Go clients to OpenSSL `3.5+` or Go `1.24+`.
+
+**Hybrid Modern (Recommended):**
+```properties
+# server.properties — Apache Kafka Hybrid Modern PQC TLS (JDK 24/25 LTS)
+listeners=SSL://0.0.0.0:9093
+advertised.listeners=SSL://example.com:9093
+security.inter.broker.protocol=SSL
+
+ssl.protocol=TLSv1.3
+ssl.enabled.protocols=TLSv1.3
+ssl.cipher.suites=TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256
+ssl.client.auth=required
+ssl.endpoint.identification.algorithm=HTTPS
+ssl.keystore.location=/etc/kafka/secrets/kafka.broker.keystore.p12
+ssl.keystore.type=PKCS12
+ssl.truststore.location=/etc/kafka/secrets/kafka.broker.truststore.p12
+ssl.truststore.type=PKCS12
+
+# Set in broker & client environment (JDK 24+ JSSE hybrid ML-KEM):
+# export KAFKA_OPTS="-Djdk.tls.namedGroups=X25519MLKEM768,secp256r1MLKEM768,x25519,secp256r1"
+```
+
+**CNSA 2.0 Strict:**
+```properties
+# server.properties — Apache Kafka CNSA 2.0 Strict (ML-KEM-1024)
+listeners=SSL://0.0.0.0:9093
+advertised.listeners=SSL://example.com:9093
+security.inter.broker.protocol=SSL
+
+ssl.protocol=TLSv1.3
+ssl.enabled.protocols=TLSv1.3
+ssl.cipher.suites=TLS_AES_256_GCM_SHA384
+ssl.client.auth=required
+ssl.endpoint.identification.algorithm=HTTPS
+
+# Pin ML-KEM-1024 hybrid group on JDK 24/25 LTS brokers and clients:
+# export KAFKA_OPTS="-Djdk.tls.namedGroups=secp384r1MLKEM1024,X25519MLKEM768"
+```
+
+**Verify:** `openssl s_client -connect example.com:9093 -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Apache Kafka Documentation: Encryption & Authentication using SSL](https://kafka.apache.org/documentation/#security_ssl), [OpenJDK JEP 496: Quantum-Resistant Module-Lattice-Based KEM](https://openjdk.org/jeps/496), [Confluent Trust & Security Architecture](https://www.confluent.io/trust-and-security/)
+
+#### OpenVPN (OpenSSL 3.5+ Hybrid TLS 1.3)
+- Minimum Version: OpenVPN 2.6.13+ / 2.7+ (OpenSSL 3.5+)
+- Support: Hybrid ML-KEM Control + AES-256
+- Summary: Hardens OpenVPN's TLS 1.3 control channel with OpenSSL 3.5+ hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024), AES-256-GCM data channel, and symmetric tls-crypt-v2.
+- Note: Verify OpenVPN is linked against OpenSSL `3.5+` via `openvpn --version`. Adding `tls-crypt-v2` layers an extra 256-bit symmetric pre-shared key over the control channel (Grover-resistant even before clients upgrade to OpenSSL `3.5+`).
+
+**Hybrid Modern (Recommended):**
+```conf
+# /etc/openvpn/server/server.conf — Hybrid Modern (OpenSSL 3.5+)
+port 1194
+proto udp
+dev tun
+
+# Enforce TLS 1.3 control channel with FIPS 203 hybrid ML-KEM groups
+tls-version-min 1.3
+tls-groups X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+tls-ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+
+# Quantum-resistant symmetric data channel & control-channel wrapping
+data-ciphers AES-256-GCM:CHACHA20-POLY1305
+tls-crypt-v2 /etc/openvpn/server/example-com-tls-crypt-v2.key
+dh none
+ca /etc/openvpn/server/ca.crt
+cert /etc/openvpn/server/example.com.crt
+key /etc/openvpn/server/example.com.key
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /etc/openvpn/server/server.conf — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM)
+port 1194
+proto udp
+dev tun
+
+tls-version-min 1.3
+tls-groups SecP384r1MLKEM1024:X25519MLKEM768
+tls-ciphersuites TLS_AES_256_GCM_SHA384
+data-ciphers AES-256-GCM
+tls-crypt-v2 /etc/openvpn/server/example-com-tls-crypt-v2.key
+dh none
+ca /etc/openvpn/server/ca.crt
+cert /etc/openvpn/server/example.com.crt
+key /etc/openvpn/server/example.com.key
+```
+
+**Verify:** `openvpn --version && grep -E 'tls-version-min|tls-groups|data-ciphers' /etc/openvpn/server/server.conf`
+
+**References:** [OpenVPN 2.6 Reference Manual (tls-groups & tls-crypt-v2)](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/), [OpenVPN Security Advisories & Releases](https://openvpn.net/security-advisories/), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
+#### Dovecot IMAP / POP3 (OpenSSL 3.5+)
+- Minimum Version: Dovecot 2.3.21+ / 2.4+ (OpenSSL 3.5+)
+- Support: Via OpenSSL 3.5+ TLS 1.3
+- Summary: Pairs with Postfix to enforce TLS 1.3 and hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) on Dovecot IMAPS (993) and Submission/POP3S mailboxes.
+- Note: Confirm Dovecot is linked against OpenSSL `3.5+` (`ldd $(which dovecot) | grep ssl`). Protects mail-client retrieval against Harvest-Now-Decrypt-Later even while S/MIME and OpenPGP message bodies remain classical.
+
+**Hybrid Modern (Recommended):**
+```conf
+# /etc/dovecot/conf.d/10-ssl-pqc.conf — Hybrid Modern (OpenSSL 3.5+)
+ssl = required
+ssl_cert = </etc/ssl/certs/example.com-fullchain.pem
+ssl_key = </etc/ssl/private/example.com-privkey.pem
+
+ssl_min_protocol = TLSv1.3
+ssl_curve_list = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+ssl_prefer_server_ciphers = no
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /etc/dovecot/conf.d/10-ssl-pqc.conf — CNSA 2.0 Strict (ML-KEM-1024)
+ssl = required
+ssl_cert = </etc/ssl/certs/example.com-fullchain.pem
+ssl_key = </etc/ssl/private/example.com-privkey.pem
+
+ssl_min_protocol = TLSv1.3
+ssl_curve_list = SecP384r1MLKEM1024:X25519MLKEM768
+ssl_cipher_suites = TLS_AES_256_GCM_SHA384
+ssl_prefer_server_ciphers = yes
+```
+
+**Verify:** `openssl s_client -connect example.com:993 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Dovecot Official SSL/TLS Configuration Docs](https://doc.dovecot.org/latest/core/config/ssl.html), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
+#### Unbound DNS-over-TLS / DoH (OpenSSL 3.5+)
+- Minimum Version: Unbound 1.22+ (OpenSSL 3.5+)
+- Support: Hybrid PQ DoT / DoH Transport
+- Summary: Secures Unbound recursive DNS-over-TLS (port 853) and upstream DoT forwarding with OpenSSL 3.5+ hybrid ML-KEM TLS 1.3 while DNSSEC awaits post-quantum signing standards.
+- Note: Unbound inherits OpenSSL `3.5+` default hybrid `X25519MLKEM768` on both inbound DoT/DoH listeners (`tls-port: 853`) and upstream `forward-tls-upstream: yes` resolvers. DNSSEC signatures remain classical until IETF PQC DNSSEC ships.
+
+**Hybrid Modern (Recommended):**
+```conf
+# /etc/unbound/unbound.conf.d/pqc-dot.conf — Hybrid Modern DoT (OpenSSL 3.5+)
+server:
+    interface: 0.0.0.0@853
+    interface: ::0@853
+    tls-service-key: "/etc/ssl/private/example.com-privkey.pem"
+    tls-service-pem: "/etc/ssl/certs/example.com-fullchain.pem"
+    tls-port: 853
+    tls-ciphersuites: "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
+    tls-system-cert: yes
+
+# Upstream encrypted DoT forwarding (Cloudflare negotiates X25519MLKEM768 on port 853)
+forward-zone:
+    name: "."
+    forward-tls-upstream: yes
+    forward-addr: 1.1.1.1@853#cloudflare-dns.com
+    forward-addr: 1.0.0.1@853#cloudflare-dns.com
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /etc/unbound/unbound.conf.d/pqc-dot.conf — CNSA 2.0 Strict DoT
+# Pin Groups = SecP384r1MLKEM1024:X25519MLKEM768 in /etc/ssl/openssl.cnf
+server:
+    interface: 0.0.0.0@853
+    tls-service-key: "/etc/ssl/private/example.com-privkey.pem"
+    tls-service-pem: "/etc/ssl/certs/example.com-fullchain.pem"
+    tls-ciphersuites: "TLS_AES_256_GCM_SHA384"
+    tls-system-cert: yes
+```
+
+**Verify:** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [NLnet Labs Unbound Configuration Reference](https://nlnetlabs.nl/documentation/unbound/unbound.conf/), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
+#### etcd & NATS Server (Go 1.24+ PQ TLS)
+- Minimum Version: etcd 3.6+ / NATS 2.11+ (Go 1.24+)
+- Support: Default Hybrid X25519MLKEM768
+- Summary: Enforces TLS 1.3 on etcd clusters and NATS messaging servers compiled with Go 1.24+ so client and peer mTLS links negotiate hybrid X25519MLKEM768 automatically.
+- Note: Check the Go build toolchain via `etcd --version` or `nats-server -v`: Go `1.24+` enables `X25519MLKEM768` by default for TLS 1.3 unless explicitly disabled via `GODEBUG=tlsmlkem=0`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# etcd (Go 1.24+) — /etc/etcd/etcd.conf.yml
+listen-client-urls: https://0.0.0.0:2379
+listen-peer-urls: https://0.0.0.0:2380
+tls-min-version: TLS1.3
+client-transport-security:
+  cert-file: /etc/etcd/pki/example.com-server.crt
+  key-file: /etc/etcd/pki/example.com-server.key
+  trusted-ca-file: /etc/etcd/pki/ca.crt
+  client-cert-auth: true
+peer-transport-security:
+  cert-file: /etc/etcd/pki/example.com-peer.crt
+  key-file: /etc/etcd/pki/example.com-peer.key
+  trusted-ca-file: /etc/etcd/pki/ca.crt
+  client-cert-auth: true
+
+# NATS Server (Go 1.24+) — /etc/nats/nats-server.conf
+# tls {
+#   cert_file: "/etc/nats/pki/example.com.crt"
+#   key_file:  "/etc/nats/pki/example.com.key"
+#   ca_file:   "/etc/nats/pki/ca.crt"
+#   verify:    true
+#   curve_preferences: [ "X25519MLKEM768", "CurveP384", "X25519" ]
+# }
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# Note: Go 1.24/1.25 crypto/tls defaults to X25519MLKEM768 (NIST Level 3).
+# Enforce TLS 1.3 + mutual TLS on etcd & NATS and pair with KMS AES-256 encryption at rest:
+tls-min-version: TLS1.3
+client-transport-security:
+  client-cert-auth: true
+peer-transport-security:
+  client-cert-auth: true
+```
+
+**Verify:** `openssl s_client -connect example.com:2379 -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [etcd Security & Transport TLS Model](https://etcd.io/docs/v3.7/op-guide/security/), [NATS Server TLS Encryption Docs](https://docs.nats.io/learn/security/encryption), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
 ### Category: PKI, KMS, Disk & DB
 
@@ -1893,6 +2161,156 @@ aws kms sign \
 **Verify:** `openssl pkeyutl -verify -pubin -inkey mldsa65.pub -rawin -in image.digest -sigfile image.digest.mldsa65.sig`
 
 **References:** [Sigstore Official Documentation](https://docs.sigstore.dev/), [AWS KMS Post-Quantum ML-DSA Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [NIST FIPS 204 (ML-DSA Final Standard)](https://csrc.nist.gov/pubs/fips/204/final)
+
+#### Certbot / ACME (P-384 & ML-DSA MTC Prep)
+- Minimum Version: Certbot 2.11+ / acme.sh 3.0+
+- Support: P-384 Today · MTCs Q1 2027
+- Summary: Audits public TLS certificate chains for ECDSA P-256 CA keys ahead of Chrome's March 15, 2027 distrust cutoff, switches Certbot/ACME to ECDSA P-384 or RSA-3072, and prepares clients for Q1 2027 ML-DSA Merkle Tree Certificates.
+- Note: Chrome stops trusting CA keys using `ECDSA P-256` on March 15, 2027. Let's Encrypt ECDSA roots/intermediates already use `P-384` and target early Feb 2027 GA for `ML-DSA` MTCs (Cloudflare Q1 2027); ensure ACME clients support `profiles`, `ML-DSA`, and landmark relative certificates.
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# acme-p384-mtc-prep.sh — Migrate off P-256 & Prep for Early 2027 ML-DSA MTCs
+set -euo pipefail
+
+# 1. Audit live certificate chain for ECDSA P-256 (prime256v1) CA or leaf keys
+openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | \
+  awk '/BEGIN CERTIFICATE/,/END CERTIFICATE/{print}' | \
+  openssl crl2pkcs7 -nocrl -certfile /dev/stdin | \
+  openssl pkcs7 -print_certs -text -noout | \
+  grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'
+
+# 2. Re-issue leaf certificate with ECDSA P-384 (secp384r1) via Certbot
+sudo certbot certonly --webroot -w /var/www/html \
+  -d example.com \
+  --key-type ecdsa \
+  --elliptic-curve secp384r1 \
+  --force-renewal
+
+# 3. Persist P-384 default in /etc/letsencrypt/cli.ini for all future renewals
+grep -q '^elliptic-curve' /etc/letsencrypt/cli.ini 2>/dev/null || printf '\nkey-type = ecdsa\nelliptic-curve = secp384r1\n' | sudo tee -a /etc/letsencrypt/cli.ini
+```
+
+**CNSA 2.0 Strict:**
+```bash
+#!/usr/bin/env bash
+# acme-p384-mtc-prep.sh — CNSA 2.0 Prep (P-384 / RSA-3072 + Short-Lived Automation)
+set -euo pipefail
+
+# Request ECDSA P-384 certificate using Let's Encrypt shortlived profile where supported
+sudo certbot certonly --nginx \
+  -d example.com \
+  --key-type ecdsa \
+  --elliptic-curve secp384r1
+
+# Track ACME client upgrades for early Feb 2027 Let's Encrypt ML-DSA Merkle Tree Certificates
+certbot --version
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID|Signature Algorithm'`
+
+**References:** [Let's Encrypt: ML-DSA MTCs, P-384 & RSA-3072 Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Google Chrome: Keeping HTTPS Connections Safe (Mar 15, 2027 P-256 Cutoff)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [EFF Certbot Official Documentation](https://certbot.eff.org/)
+
+#### age v1.3+ & SOPS (MLKEM768-X25519)
+- Minimum Version: age 1.3.0+ / SOPS 3.10+
+- Support: Native Hybrid ML-KEM-768
+- Summary: Generates native hybrid ML-KEM-768 + X25519 recipients with age v1.3+ (age1pq1...) for quantum-resistant backups and GitOps secrets encryption, verifiable via age-inspect.
+- Note: `age` v1.3.0+ uses `mlkem768x25519` hybrid key encapsulation (`age1pq1...` recipients) so archived backups and GitOps secrets resist Harvest-Now-Decrypt-Later even if X25519 is broken. Verify legacy ciphertexts with `age-inspect` and re-encrypt classical `X25519` files.
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# age-sops-pqc.sh — age v1.3+ Hybrid ML-KEM-768 + X25519 File & Secrets Encryption
+set -euo pipefail
+
+# 1. Generate a hybrid ML-KEM-768 + X25519 key pair (recipient begins with age1pq1...)
+age-keygen -pq -o ~/.config/age/example-com-pq.key
+chmod 600 ~/.config/age/example-com-pq.key
+PQ_PUB=$(age-keygen -y ~/.config/age/example-com-pq.key)
+echo "PQ Recipient: $PQ_PUB"
+
+# 2. Encrypt a sensitive archive or database dump with mlkem768x25519
+age -r "$PQ_PUB" -o backup-example-com.tar.age backup-example-com.tar
+
+# 3. Verify the encrypted file uses mlkem768x25519 (not classical X25519)
+age-inspect backup-example-com.tar.age
+```
+
+**CNSA 2.0 Strict:**
+```bash
+#!/usr/bin/env bash
+# age-sops-pqc.sh — High-Assurance Secrets Workflow (age PQ + Passphrase / KMS)
+# Note: age v1.3 uses ML-KEM-768 (NIST Level 3) + X25519 (mlkem768x25519).
+# For strict CNSA 2.0 Level 5 (ML-KEM-1024), pair with AWS KMS ML_KEM_1024 or AES-256 symmetric scrypt.
+set -euo pipefail
+
+age-keygen -pq -o example-com-pq.key
+PQ_PUB=$(age-keygen -y example-com-pq.key)
+
+# Configure SOPS (.sops.yaml) to encrypt Kubernetes/Terraform secrets with age PQ
+cat > .sops.yaml <<EOF
+creation_rules:
+  - path_regex: '.*\.enc\.yaml$'
+    age: >-
+      ${PQ_PUB}
+EOF
+
+# Audit any existing .age archives for classical X25519 stanzas
+for f in *.age; do echo "=== $f ==="; age-inspect "$f"; done
+```
+
+**Verify:** `age --version && age-inspect backup-{{domain_slug}}.tar.age`
+
+**References:** [age Official Repository (v1.3+ Post-Quantum MLKEM768-X25519)](https://github.com/FiloSottile/age), [SOPS (Secrets OPerationS) Official Repository](https://github.com/getsops/sops), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final)
+
+#### MySQL / MariaDB (TLS 1.3 Hybrid PQC)
+- Minimum Version: MySQL 9 / MariaDB 11.8+ (OpenSSL 3.5+)
+- Support: Via OpenSSL 3.5+ TLS 1.3
+- Summary: Enforces TLS 1.3 with hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) for MySQL and MariaDB client, admin, and replication connections linked against OpenSSL 3.5+.
+- Note: Confirm MySQL/MariaDB is linked against OpenSSL `3.5+` (`SHOW GLOBAL STATUS LIKE 'Ssl_version';` and `ldd $(which mysqld)`). System OpenSSL `3.5+` defaults negotiate `X25519MLKEM768` automatically for TLS 1.3; use `openssl.cnf` `Groups` or MySQL PQC TLS flags (`--tls-kex`, `--force-pqc`) where supported.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/mysql/conf.d/mysql-pqc-tls.cnf — Hybrid Modern (OpenSSL 3.5+)
+[mysqld]
+require_secure_transport = ON
+tls_version = TLSv1.3
+tls_ciphersuites = TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+ssl_ca = /etc/mysql/certs/ca.pem
+ssl_cert = /etc/mysql/certs/example.com-cert.pem
+ssl_key = /etc/mysql/certs/example.com-key.pem
+
+# Pair with OpenSSL 3.5+ system/service config (/etc/ssl/openssl.cnf):
+# [system_default_sect]
+# MinProtocol = TLSv1.3
+# Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+
+# Client verification (MySQL CLI / OpenSSL 3.5+):
+# mysql --host=example.com --ssl-mode=VERIFY_IDENTITY --tls-version=TLSv1.3 -e "SHOW SESSION STATUS LIKE 'Ssl_%';"
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/mysql/conf.d/mysql-pqc-tls.cnf — CNSA 2.0 Strict (ML-KEM-1024)
+[mysqld]
+require_secure_transport = ON
+tls_version = TLSv1.3
+tls_ciphersuites = TLS_AES_256_GCM_SHA384
+ssl_ca = /etc/mysql/certs/ca.pem
+ssl_cert = /etc/mysql/certs/example.com-cert.pem
+ssl_key = /etc/mysql/certs/example.com-key.pem
+
+# Enforce SecP384r1MLKEM1024 in OpenSSL 3.5+ crypto policy / openssl.cnf:
+# [system_default_sect]
+# MinProtocol = TLSv1.3
+# Groups = SecP384r1MLKEM1024:X25519MLKEM768
+# Ciphersuites = TLS_AES_256_GCM_SHA384
+```
+
+**Verify:** `openssl s_client -starttls mysql -connect example.com:3306 -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [MySQL Server Source Repository (OpenSSL 3.5+ TLS)](https://github.com/mysql/mysql-server), [MariaDB: Securing Connections for Client and Server](https://mariadb.com/docs/server/security/encryption/data-in-transit-encryption/securing-connections-for-client-and-server), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
 ### Category: Languages & SDKs
 
@@ -2419,7 +2837,7 @@ done
 - Posture: Industry leader across AWS cloud edge, KMS/Private CA/CloudHSM, S3, and VPN; consumer IoT/camera lines largely unannounced
 - Summary: AWS anchors its entire cloud PQC rollout in formally verified `AWS-LC` (`mlkem-native`/`mldsa-native`) and `s2n-tls`, shipping production `ML-KEM` and `ML-DSA` across KMS, Private CA, CloudHSM `hsm2m.medium`, S3, CloudFront, ALB/NLB, API Gateway, Site-to-Site VPN, Transfer Family, Aurora PostgreSQL 18+, and IAM Roles Anywhere — while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV, Eero) represents long-lived embedded firmware & TLS exposure.
 - Vendor Docs: https://aws.amazon.com/security/post-quantum-cryptography/
-- References: [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks), [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html)
+- References: [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks), [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [Dec 2, 2026 Joint Statement on PQC Transition (Amazon Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
 
 - **Amazon CloudFront** (CDN / Edge · TLS Key Exchange) — **Default On**
   - Hybrid `ML-KEM` (`X25519MLKEM768`) enabled by default across viewer TLS 1.3 security policies.
@@ -2599,9 +3017,9 @@ done
 ### Apple
 - Crypto Stack: corecrypto · CryptoKit · Network.framework
 - Posture: Default PQ TLS on macOS 26 / iOS 26 and PQ3 in iMessage; older OSes & accessories lag
-- Summary: Apple led consumer messaging with iMessage PQ3 and enabled X25519MLKEM768 by default in macOS 26 / iOS 26, while older OSes and constrained accessories (AirTags, HomePod, Apple TV) remain classical.
+- Summary: Apple co-signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated NIST PQC migration. Apple led consumer messaging with iMessage PQ3 and enabled `X25519MLKEM768` by default in macOS 26 / iOS 26 (and iPhone/Watch links), while older OSes and constrained accessories (AirTags, HomePod, Apple TV) remain classical.
 - Vendor Docs: https://security.apple.com/blog/imessage-pq3/
-- References: [Apple Security Research: iMessage PQ3](https://security.apple.com/blog/imessage-pq3/), [Apple Platform Security Guide](https://support.apple.com/guide/security/welcome/web)
+- References: [Apple Security Research: iMessage PQ3](https://security.apple.com/blog/imessage-pq3/), [Apple Platform Security Guide](https://support.apple.com/guide/security/welcome/web), [Dec 2, 2026 Joint Statement on PQC Transition (Apple Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
 
 - **macOS 26 (Tahoe), iOS 26 & Safari** (OS & Browser · TLS · CryptoKit · Secure Enclave) — **Default On**
   - `URLSession` and `Network.framework` negotiate `X25519MLKEM768` by default.
@@ -2623,10 +3041,10 @@ done
 
 ### Cloudflare
 - Crypto Stack: BoringSSL · Go CIRCL
-- Posture: Default-on hybrid ML-KEM across edge, origin, and Zero Trust tunnels
-- Summary: Cloudflare operates one of the largest production PQC deployments (>70% of human HTTPS traffic) and accelerated full-stack migration under Project Quantum Leap.
-- Vendor Docs: https://blog.cloudflare.com/tag/post-quantum/
-- References: [Cloudflare Post-Quantum Cryptography Blog](https://blog.cloudflare.com/tag/post-quantum/), [Cloudflare SSL/TLS Post-Quantum Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/)
+- Posture: Default-on hybrid ML-KEM (~73% human traffic); Project Quantum Leap accelerated full PQC finish line from 2029 to 2027
+- Summary: Cloudflare operates one of the largest production PQC deployments (~73% of human browser HTTPS connections). On Dec 3, 2026, Project Quantum Leap pulled full-stack post-quantum readiness forward from 2029 to 2027 — adding free Merkle Tree Certificates (MTCs) in Q1 2027 and PQ JWTs/TLS/SSH in Q2 2027.
+- Vendor Docs: https://blog.cloudflare.com/project-quantum-leap/
+- References: [Cloudflare Project Quantum Leap (Dec 3, 2026)](https://blog.cloudflare.com/project-quantum-leap/), [Cloudflare Post-Quantum Cryptography Blog](https://blog.cloudflare.com/tag/post-quantum/), [Cloudflare SSL/TLS Post-Quantum Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/)
 
 - **Cloudflare CDN / WAF (Edge TLS)** (CDN / Edge Proxy · Client-to-Edge TLS) — **Default On**
   - Negotiates `X25519MLKEM768` automatically for all TLS 1.3 clients on every plan tier.
@@ -2636,9 +3054,9 @@ done
   - Supports hybrid post-quantum transport in `cloudflared`.
 - **Cloudflare WARP / Zero Trust** (SASE / VPN · MASQUE / WireGuard Tunnel) — **Prod Ready**
   - Post-quantum hybrid encryption supported on Zero Trust WARP MASQUE tunnels.
-- **Cloudflare SSL / Internal PKI & JWTs** (Certificates & Auth · WebPKI · Access JWTs) — **In Progress**
-  - Public leaf certificates await CA/Browser Forum WebPKI PQC standardization.
-  - Access JWTs and internal service auth are migrating under Project Quantum Leap.
+- **Cloudflare SSL / Internal PKI & JWTs** (Certificates & Auth · WebPKI MTCs · Access JWTs · Internal CA) — **Q1-Q2 2027 Rollout**
+  - Core internal CA reaches full post-quantum support by end of 2026.
+  - Free post-quantum Merkle Tree Certificates (MTCs) begin issuing in Q1 2027, followed by PQ JWTs, TLS, and SSH across internal and customer interfaces in Q2 2027.
 
 ### Canonical (Ubuntu)
 - Crypto Stack: OpenSSL 3.5+ · OpenSSH 10.x (26.04 LTS)
@@ -2698,13 +3116,14 @@ done
 
 ### Mozilla
 - Crypto Stack: NSS (Network Security Services)
-- Posture: Firefox 132+ negotiates X25519MLKEM768 by default; NSS ML-DSA and Thunderbird S/MIME tracking
-- Summary: Mozilla’s NSS stack powers Firefox, Thunderbird, and enterprise Linux crypto utilities. Hybrid ML-KEM TLS 1.3 is default on in Firefox 132+.
-- Vendor Docs: https://wiki.mozilla.org/Security/Server_Side_TLS
-- References: [Mozilla Wiki: Post-Quantum Cryptography](https://wiki.mozilla.org/Security/Server_Side_TLS), [Mozilla NSS (Network Security Services) Docs](https://firefox-source-docs.mozilla.org/security/nss/index.html)
+- Posture: 52% of Firefox TLS handshakes already PQ-protected; Dec 2026 acceleration preferring P-384 fallback over P-256
+- Summary: Mozilla’s NSS stack powers Firefox, Thunderbird, and enterprise Linux crypto utilities. Hybrid `X25519MLKEM768` protects 52% of Firefox TLS handshakes, and in December 2026 Mozilla accelerated its PQC roadmap while favoring `P-384` fallback where servers lack hybrid PQC.
+- Vendor Docs: https://blog.mozilla.org/security/
+- References: [Mozilla Security Blog (PQC & Firefox TLS Updates)](https://blog.mozilla.org/security/), [Mozilla Wiki: Server Side TLS](https://wiki.mozilla.org/Security/Server_Side_TLS), [Mozilla NSS (Network Security Services) Docs](https://firefox-source-docs.mozilla.org/security/nss/index.html)
 
 - **Mozilla Firefox (132+)** (Browser · TLS Key Exchange (NSS)) — **Default On**
-  - Ships standardized FIPS 203 `X25519MLKEM768` enabled by default.
+  - Ships standardized FIPS 203 `X25519MLKEM768` enabled by default (~52% of Firefox-initiated TLS handshakes already PQ-protected as of Dec 2026).
+  - Accelerating PQC transition following the Dec 2 NSA advisory, favoring stronger classical baselines (`P-384` / `RSA-4096`) over `P-256` where servers lack hybrid PQC.
   - Verify enterprise policies do not disable `security.tls.enable_kyber` / ML-KEM.
 - **NSS Library & Thunderbird** (Crypto Library & Email Client · ML-DSA · S/MIME · OpenPGP) — **In Progress**
   - Transport TLS benefits from NSS `ML-KEM`.
@@ -2771,8 +3190,8 @@ done
 - References: [Tailscale v1.106.3 Changelog (ML-KEM-768)](https://tailscale.com/changelog#2026-12-02), [Tailscale Security Architecture](https://tailscale.com/security)
 
 - **Tailscale Mesh VPN (v1.106.3+)** (Mesh VPN / WireGuard · Peer-to-Peer Handshake (Noise IKhfs)) — **Default On (v1.106.3+)**
-  - Automatically negotiates hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`) between any two peers running `v1.106.3+`.
-  - Available across Linux, macOS, Windows, iOS, and Android.
+  - Automatically negotiates hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`) between any two peers running `v1.106.3+` across Linux, macOS, Windows, iOS, and Android.
+  - In `v1.106.4+`, verify active hybrid tunnels via `tailscale status --verbose` (`hybrid-pq` indicator) or `tailscale status --json` (`"Protocol": "wg-v1-ts-pqh-v1"`).
 - **Tailscale Subnet Routers & Exit Nodes** (Gateway / Routing · WireGuard Transit Handshake) — **Audit & Upgrade Fleet**
   - Mixed-version links silently fall back to classical `Noise IK` without warning.
   - Upgrade all exit nodes and subnet routers to `v1.106.3+` first to protect central transit against HNDL.
@@ -2781,7 +3200,7 @@ done
   - DERP relays only forward end-to-end encrypted WireGuard packets.
 - **Tailscale SSH, Serve & Funnel** (Access & Ingress · Tunnel PQ · Node Identity Keys) — **Tunnel PQ · Identity Classical**
   - Tailscale SSH and Serve inherit `ML-KEM-768` tunnel confidentiality between `v1.106.3+` peers.
-  - Static WireGuard/node identity keys remain classical `Curve25519`.
+  - Static WireGuard node identity keys, Tailnet Lock signatures, and HTTPS certificates remain classical.
 - **Appliance & Embedded Builds (Synology, pfSense, GL.iNet, tvOS)** (Third-Party / Embedded Devices · Lagging Package Versions · MTU) — **Impacted / Version Lag**
   - NAS, router, and appliance packages frequently lag behind `v1.106.3`, silently forcing classical `Noise IK` fallback.
   - Watch low-MTU WANs: `ML-KEM-768` adds ~1.1 KB to initial handshake packets.
@@ -2888,14 +3307,14 @@ done
 - Posture: Private PQC/hybrid CAs & CBOM discovery via Quantum Central; public WebPKI awaits CA/B Forum
 - Summary: DigiCert provides PQC discovery, SBOM/CBOM ingestion, and private hybrid/PQC test CAs through DigiCert ONE Quantum Central, while public TLS leaf certs track CA/Browser Forum standards.
 - Vendor Docs: https://www.digicert.com/post-quantum-cryptography
-- References: [DigiCert Post-Quantum Cryptography Hub](https://www.digicert.com/post-quantum-cryptography), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
+- References: [DigiCert Post-Quantum Cryptography Hub](https://www.digicert.com/post-quantum-cryptography), [DigiCert ONE (Quantum Central & Trust Lifecycle Manager)](https://www.digicert.com/digicert-one), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
 
 - **DigiCert ONE (Quantum Central & Trust Lifecycle Manager)** (Enterprise CLM / CBOM / Private PKI · Crypto Discovery · Hybrid / ML-DSA Private CAs) — **Prod Ready (Private PKI)**
   - Quantum Central centralizes CBOM discovery, SBOM ingestion, and PQC migration tracking.
   - Supports issuing private `ML-DSA` and hybrid test certificates for lab and internal validation.
 - **DigiCert Public TLS Certificates** (Public WebPKI CA · Public X.509 TLS · 47-Day Automation) — **Pending CA/B Forum WebPKI**
-  - Publicly trusted browsers do not yet accept standalone `ML-DSA` leaf certs in general WebPKI.
-  - Automate ACME renewal ahead of CA/Browser Forum 47-day max validity deadlines (2029).
+  - Publicly trusted browsers do not yet accept standalone `ML-DSA` X.509 leaf certs in general WebPKI; Merkle Tree Certificates (MTCs) are accelerating toward Q1 2027.
+  - Audit DigiCert intermediate chains for `ECDSA P-256` CA keys ahead of Chrome's March 15, 2027 distrust cutoff and automate ACME renewal ahead of 47-day max validity deadlines (2029).
 - **DigiCert Software Trust Manager** (Code & Firmware Signing · LMS / XMSS · ML-DSA Code Signing) — **PQC Signing Rolling Out**
   - Supports hardware-backed signing pipelines preparing for CNSA 2.0 `LMS`/`XMSS` and `ML-DSA` software/firmware signing.
 
@@ -3157,9 +3576,9 @@ done
 ### Meta (WhatsApp & Messenger)
 - Crypto Stack: Fizz TLS 1.3 · Noise / Signal Protocol
 - Posture: Meta edge TLS uses Fizz hybrid ML-KEM; WhatsApp & Messenger E2EE protocols trail Signal's PQXDH/SPQR
-- Summary: Meta protects frontend web and mobile API transport with Fizz hybrid ML-KEM TLS 1.3, while WhatsApp’s massive E2EE messaging graph relies on the classical Signal Protocol handshake.
+- Summary: Meta co-signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated NIST PQC migration. Meta protects frontend web and mobile API transport with `Fizz` hybrid `ML-KEM` TLS 1.3, while WhatsApp’s massive E2EE messaging graph relies on the classical Signal Protocol handshake.
 - Vendor Docs: https://engineering.fb.com/category/security/
-- References: [Engineering at Meta: Security](https://engineering.fb.com/category/security/), [Meta Fizz Open-Source TLS 1.3 Library](https://github.com/facebookincubator/fizz)
+- References: [Engineering at Meta: Security](https://engineering.fb.com/category/security/), [Meta Fizz Open-Source TLS 1.3 Library](https://github.com/facebookincubator/fizz), [Dec 2, 2026 Joint Statement on PQC Transition (Meta Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
 
 - **Meta Edge & Mobile APIs (Fizz TLS 1.3)** (Edge Transport · Client-to-Edge TLS 1.3) — **Default On**
   - Meta’s open-source `Fizz` TLS 1.3 implementation negotiates hybrid `X25519MLKEM768` across Facebook, Instagram, and WhatsApp web/API edges.
@@ -3439,15 +3858,18 @@ done
 ### Oracle / OCI
 - Crypto Stack: OCI Vault HSM · OpenJDK 24+ · Oracle Linux OpenSSL 3.5+
 - Posture: Java 24+ & Oracle Linux 10 carry native PQC; OCI native ML-KEM/ML-DSA Vault & LB services evolving
-- Summary: Oracle’s upstream Java (`JDK 24+` `JEP 496/497` `ML-KEM`/`ML-DSA`) and Oracle Linux (RHEL-aligned OpenSSL `3.5+`) provide strong language/OS PQC foundations, while OCI Vault, OCI Load Balancer, and Oracle Database rely on `AES-256` at rest and partner/ecosystem PQC integrations.
+- Summary: Oracle signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated NIST PQC migration. Upstream Java (`JDK 24+` `JEP 496/497`), Oracle Linux (OpenSSL `3.5+`), and MySQL builds on OpenSSL `3.5+` provide production `ML-KEM`/`ML-DSA` support, while OCI Vault, Load Balancer, and Oracle Database rely on `AES-256` at rest and evolving PQC transport.
 - Vendor Docs: https://www.oracle.com/security/
-- References: [Oracle Cloud & Product Security Hub](https://www.oracle.com/security/), [OpenJDK JEP 496/497 (Java PQC)](https://openjdk.org/jeps/496)
+- References: [Oracle Cloud & Product Security Hub](https://www.oracle.com/security/), [OpenJDK JEP 496/497 (Java PQC)](https://openjdk.org/jeps/496), [Dec 2, 2026 Joint Statement on PQC Transition (Oracle Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
 
 - **Oracle Java (JDK 24 / 25 LTS)** (Language Runtime · JCA ML-KEM · ML-DSA · TLS 1.3) — **GA in JDK 24+**
   - Ships native `ML-KEM` (`JEP 496`) and `ML-DSA` (`JEP 497`) in `java.security` plus hybrid `X25519MLKEM768` TLS 1.3 in JSSE.
 - **Oracle Cloud Infrastructure (OCI Vault, Load Balancer & Networking)** (Cloud Platform · TLS 1.3 · KMS AES-256 · Partner PQC) — **AES-256 / Partner PQC**
   - OCI Vault encrypts cloud storage and keys with FIPS 140-2/3 Level 3 HSM-backed `AES-256`; OCI supports partner quantum-safe overlays (e.g., Arqit) for defense/hybrid workloads.
   - Verify OCI Flexible Load Balancer TLS 1.3 cipher policies and terminate `X25519MLKEM768` via OpenSSL `3.5+` proxies where required.
+- **MySQL (OpenSSL 3.5+ Builds)** (Relational Database · TLS 1.3 Hybrid KEX · Client & Replication) — **OpenSSL 3.5+ Ready**
+  - MySQL builds linked against OpenSSL `3.5+` support hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` across TLS 1.3 client, administrative, X Plugin, and replication channels.
+  - Enforce `require_secure_transport=ON` and `tls_version=TLSv1.3` across production instances and audit older connector libraries.
 - **Oracle Database (Autonomous & On-Prem)** (Enterprise Database · TDE AES-256 · Oracle Net TLS) — **TDE Safe / Audit Net TLS**
   - Transparent Data Encryption (`TDE`) uses `AES-256` (Grover-resistant at rest).
   - Audit Oracle Net Services (`sqlnet.ora`) TLS 1.3 version and underlying crypto library for hybrid PQC readiness.
@@ -3709,6 +4131,137 @@ done
   - Legacy Notary v1 (`DOCKER_CONTENT_TRUST`) relies strictly on classical ECDSA/RSA keys and has no PQC migration path.
   - Migrate container verification pipelines to Notation / Sigstore with crypto-agile KMS-backed key management.
 
+### Confluent / Apache Kafka
+- Crypto Stack: JDK 24+ JSSE · OpenSSL 3.5+ (librdkafka) · AES-256
+- Posture: Self-hosted Kafka on JDK 24+ supports hybrid ML-KEM TLS 1.3; Confluent Cloud tracks crypto-agile TLS 1.3 & ML-KEM/ML-DSA roadmap
+- Summary: High-throughput Apache Kafka event streams frequently carry multi-year sensitive telemetry exposed to Harvest-Now-Decrypt-Later. Self-managed Kafka brokers and JVM clients gain hybrid `X25519MLKEM768` on `JDK 24+`, while Confluent Cloud enforces TLS 1.3 + `AES-256` at rest and evaluates FIPS `ML-KEM`/`ML-DSA` transport upgrades.
+- Vendor Docs: https://www.confluent.io/trust-and-security/
+- References: [Confluent Trust & Security Hub](https://www.confluent.io/trust-and-security/), [Apache Kafka Security & SSL Documentation](https://kafka.apache.org/documentation/#security_ssl), [OpenJDK JEP 496 (Java ML-KEM)](https://openjdk.org/jeps/496)
+
+- **Self-Managed Apache Kafka / Confluent Platform (JDK 24+)** (Event Streaming Platform · Broker & Inter-Broker TLS 1.3 · librdkafka) — **JDK 24+ Ready**
+  - Brokers and JVM clients on `JDK 24+` / `25 LTS` negotiate hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` via JSSE TLS 1.3.
+  - Upgrade C/C++/Python/Go clients (`librdkafka` linked against OpenSSL `3.5+`, `franz-go` on Go `1.24+`) to avoid classical fallback on producers/consumers.
+- **Confluent Cloud (Managed Kafka & Schema Registry)** (Managed Cloud Streaming · TLS 1.3 · BYOK AES-256 · PrivateLink) — **AES-256 / PQC Roadmap**
+  - Enforces TLS 1.3 in transit and `AES-256` encryption at rest (with customer-managed AWS KMS / Azure Key Vault / GCP KMS keys).
+  - Evaluating NIST FIPS 203 (`ML-KEM`) hybrid key exchange and FIPS 204 (`ML-DSA`) signatures for managed cluster endpoints; isolate sensitive streams over PrivateLink/Private Service Connect.
+- **Kafka mTLS Certificates & SASL/OAUTHBEARER Tokens** (Cluster Identity & Auth · X.509 mTLS · OIDC JWT) — **Classical Certs / JWT**
+  - Cluster mTLS keystores/truststores and OAuth/OIDC broker tokens remain classical RSA/ECDSA pending `ML-DSA` X.509 and IETF JOSE PQC ecosystem support.
+
+### OpenVPN (Access Server & CloudConnexa)
+- Crypto Stack: OpenSSL 3.5+ · TLS 1.3 · AES-256-GCM · tls-crypt-v2
+- Posture: Hybrid X25519MLKEM768 supported on OpenSSL 3.5+ builds, Access Server & CloudConnexa; legacy TLS 1.2 clients fall back
+- Summary: OpenVPN protects its data channel with Grover-resistant `AES-256-GCM` and gains hybrid post-quantum `X25519MLKEM768` TLS 1.3 control-channel key agreement when running on OpenSSL `3.5+` across community builds, Access Server, and CloudConnexa.
+- Vendor Docs: https://openvpn.net/security-advisories/
+- References: [OpenVPN 2.6 Reference Manual](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/), [OpenVPN Security Advisories](https://openvpn.net/security-advisories/)
+
+- **OpenVPN Community Server & Clients (OpenSSL 3.5+)** (Open-Source VPN · TLS 1.3 Control Channel · tls-crypt-v2) — **OpenSSL 3.5+ Ready**
+  - Supports `tls-groups X25519MLKEM768` on OpenVPN builds compiled with OpenSSL `3.5+`.
+  - Pairing `tls-crypt-v2` adds a 256-bit symmetric pre-shared key layer protecting control-channel handshakes against HNDL even for older clients.
+- **OpenVPN Access Server & CloudConnexa** (Commercial Enterprise VPN / ZTNA · Hybrid ML-KEM Control Channel · AES-256) — **Hybrid PQC Supported**
+  - Upgraded crypto stacks enable hybrid `X25519MLKEM768` TLS 1.3 control-channel negotiation alongside `AES-256-GCM` data channels.
+  - Audit older OpenVPN Connect client versions across endpoints to prevent silent fallback to classical ECDHE.
+- **OpenVPN PKI / Easy-RSA Certificates** (Internal VPN PKI · X.509 Client & Server Certs) — **Classical X.509 Certs**
+  - Most deployed Easy-RSA / internal VPN CAs still issue classical RSA/ECDSA certificates; migrate control-channel KEX to `ML-KEM` and `tls-crypt-v2` first, then plan `ML-DSA` cert rollover.
+
+### Mullvad VPN
+- Crypto Stack: WireGuard · DAITA · ML-KEM-1024 + Classic McEliece PQ-PSK
+- Posture: Industry pioneer: quantum-resistant WireGuard PQ-PSK tunnels enabled by default across desktop and mobile apps
+- Summary: Mullvad was one of the earliest VPN providers to ship production quantum-resistant WireGuard tunnels, using an ephemeral post-quantum key exchange (`ML-KEM-1024` + Classic McEliece) to derive a fresh WireGuard pre-shared key (PSK) on every connection by default.
+- Vendor Docs: https://mullvad.net/en/help/wireguard-and-mullvad-vpn
+- References: [Mullvad Help: WireGuard & Quantum-Resistant Tunnels](https://mullvad.net/en/help/wireguard-and-mullvad-vpn), [Mullvad Security & Engineering Blog](https://mullvad.net/en/blog)
+
+- **Mullvad VPN Apps (Windows, macOS, Linux, iOS, Android)** (Consumer & Privacy VPN · WireGuard PQ-PSK Tunnel) — **Default On**
+  - Negotiates a fresh post-quantum WireGuard pre-shared key (`ML-KEM-1024` + Classic McEliece) inside an ephemeral tunnel before establishing the main WireGuard session.
+  - Enabled by default in modern Mullvad VPN apps across desktop and mobile platforms, blocking HNDL against WireGuard's classical `Curve25519` handshake.
+- **Raw WireGuard Config Exports (Router / Third-Party Clients)** (Manual Router / CLI WireGuard · Standard WireGuard Noise IK) — **Classical Unless Paired**
+  - Static `.conf` WireGuard files imported into third-party routers (OpenWrt, pfSense, GL.iNet) do not run Mullvad's PQ-PSK negotiation automatically and rely on classical `Curve25519` unless paired with an external PQ-PSK exchange.
+
+### Smallstep (step-ca)
+- Crypto Stack: Go crypto/tls (ML-KEM) · step-ca · ACME · TPM 2.0
+- Posture: step-ca & step CLI negotiate hybrid X25519MLKEM768 TLS 1.3; short-lived automated certs bridge the ML-DSA & TPM 2.0 transition
+- Summary: Smallstep's open-source `step-ca` and commercial Device Identity platform run on modern Go (`X25519MLKEM768` transport TLS) and emphasize short-lived, automated X.509/SSH lifecycles to achieve crypto-agility while X.509 `ML-DSA` and hardware TPM 2.0 PQC specs mature.
+- Vendor Docs: https://smallstep.com/docs/step-ca/
+- References: [Smallstep step-ca Documentation](https://smallstep.com/docs/step-ca/), [Smallstep Security & PKI Engineering Blog](https://smallstep.com/blog/)
+
+- **step-ca & step CLI (Private PKI / ACME Server)** (Open-Source Internal CA · TLS 1.3 Transport · ACME Automation) — **PQ TLS / Crypto-Agile**
+  - Built on Go `1.24+` with hybrid `X25519MLKEM768` TLS 1.3 enabled by default on CA API and ACME endpoints.
+  - Automating short-lived (24-hour) internal certificates makes future root/leaf migration to `ML-DSA` a zero-downtime rollover.
+- **Smallstep Device Identity (TPM 2.0 / Secure Enclave Attestation)** (Hardware-Backed Device Identity · TPM 2.0 EK/AK · X.509 Leaf Signatures) — **Hardware TPM Bound**
+  - Existing enterprise TPM 2.0 hardware roots are strictly classical RSA/ECC until TCG TPM 2.0 v1.85+ PQC silicon ships.
+  - Short-lived mTLS certs combined with hybrid `ML-KEM` TLS protect active transport against HNDL today.
+
+### Kong (API & AI Gateway)
+- Crypto Stack: OpenResty / NGINX · OpenSSL 3.5+ · Kong Konnect
+- Posture: Standard Kong Gateway builds support hybrid ML-KEM & ML-DSA via OpenSSL 3.5+; strict FIPS mode drops PQC groups
+- Summary: Kong Gateway (built on OpenResty/NGINX) supports hybrid `X25519MLKEM768` TLS 1.3 key exchange and `ML-DSA` experimentation on OpenSSL `3.5+` builds, with an important compliance boundary: running in strict FIPS mode without a FIPS-validated PQC provider automatically drops PQC curves.
+- Vendor Docs: https://developer.konghq.com/gateway/
+- References: [Kong Gateway Developer Documentation](https://developer.konghq.com/gateway/), [Kong Developer Portal](https://developer.konghq.com/)
+
+- **Kong Gateway (Self-Managed / Enterprise)** (API & AI Gateway · Client-to-Proxy & Upstream TLS 1.3) — **OpenSSL 3.5+ Ready**
+  - Negotiates hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` via `nginx_http_ssl_ecdh_curve` on OpenSSL `3.5+` builds.
+  - Strict FIPS mode drops PQC configurations with a warning when backed by classical FIPS-only OpenSSL providers.
+- **Kong Konnect (Managed Control Plane & Dedicated Cloud Gateways)** (Cloud API Management · Control Plane TLS · Data Plane mTLS) — **Rolling Out**
+  - Verify data-plane gateway runtime images track OpenSSL `3.5+` and enforce TLS 1.3 on external API consumers and upstream AI model backends.
+
+### NetScaler (Citrix ADC)
+- Crypto Stack: NetScaler SSL Offload Engine · OpenSSL / Hardware Crypto
+- Posture: Frontend hybrid PQC TLS 1.3 offloading supported on modern NetScaler ADC builds; legacy MPX/VPX appliances require upgrades
+- Summary: NetScaler ADC terminates enterprise web, VDI/Gateway, and API TLS traffic across data centers and clouds. Modern builds add hybrid post-quantum TLS 1.3 key exchange on frontend virtual servers, while legacy appliances and older FIPS HSM modules require hardware/firmware lifecycle planning.
+- Vendor Docs: https://docs.netscaler.com/
+- References: [NetScaler Official Documentation](https://docs.netscaler.com/), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final)
+
+- **NetScaler ADC (VPX / MPX / BLX / CPX)** (Application Delivery Controller / Load Balancer · Frontend TLS 1.3 Hybrid KEX · SSL Offload) — **Modern Builds Ready**
+  - Supports hybrid post-quantum TLS 1.3 key exchange on frontend SSL virtual servers to shield legacy backend enterprise applications against HNDL.
+  - Audit SSL profiles across all vServers to ensure TLS 1.3 and hybrid PQC ECC/KEM groups are bound.
+- **NetScaler Gateway (ICA Proxy / VPN) & Legacy Hardware FIPS** (Remote Access / Hardware Crypto · Client Endpoints · FIPS 140-2 HSM Cards) — **Audit Appliances & Clients**
+  - Older MPX FIPS cards and legacy Citrix Workspace/VPN clients may lack hybrid `ML-KEM` support and fall back to classical TLS 1.2/1.3.
+  - Verify management interfaces (`NSIP`) and backend server-to-ADC TLS profiles separately.
+
+### NVIDIA (cuPQC / GPUs / BlueField)
+- Crypto Stack: NVIDIA cuPQC SDK · CUDA · BlueField DOCA · Hardware RoT
+- Posture: cuPQC SDK ships GPU-accelerated ML-KEM & ML-DSA; GPU firmware roots of trust & Confidential Computing attestation remain classical
+- Summary: NVIDIA provides high-throughput GPU acceleration for NIST post-quantum primitives (`ML-KEM-512/768/1024`, `ML-DSA`) via the `cuPQC` SDK on H100/Blackwell GPUs, while hardware firmware signing, Confidential Computing attestation, and BlueField DPU offload pipelines track multi-year hardware PQC transitions.
+- Vendor Docs: https://developer.nvidia.com/cupqc
+- References: [NVIDIA cuPQC Developer Hub](https://developer.nvidia.com/cupqc), [NVIDIA CUDA cuPQC Official Documentation](https://docs.nvidia.com/cuda/cupqc/)
+
+- **NVIDIA cuPQC SDK (CUDA Post-Quantum Cryptography)** (GPU Crypto Acceleration SDK · ML-KEM (512/768/1024) · ML-DSA) — **GA SDK**
+  - Delivers GPU-accelerated FIPS 203 (`ML-KEM`) and FIPS 204 (`ML-DSA`) batch operations capable of millions of encapsulations/signatures per second on H100-class GPUs.
+  - Enables high-throughput PQC offload for AI inference gateways, telemetry signing, and crypto-agile server workloads.
+- **NVIDIA BlueField DPU & DOCA Networking** (SmartNIC / DPU Offload · IPsec · TLS Offload · OpenSSL) — **Host Stack / Offload Tracking**
+  - BlueField ARM host Linux stacks can run OpenSSL `3.5+` hybrid `X25519MLKEM768` and `strongSwan` RFC 9370 IKEv2.
+  - Hardware-offloaded inline IPsec/TLS silicon pipelines continue transitioning from classical ECDHE/RSA to PQC acceleration.
+- **GPU Confidential Computing & Firmware Roots of Trust (Hopper / Blackwell)** (Hardware Security / Attestation · VBIOS Firmware Signing · SPDM Attestation) — **Classical Hardware RoT**
+  - Fielded datacenter GPUs use classical ECDSA/RSA hardware root-of-trust attestation chains and VBIOS signing keys.
+  - Plan CNSA 2.0 `LMS`/`XMSS` or `ML-DSA` firmware root verification across future datacenter silicon refresh cycles.
+
+### Anthropic (Claude API & Research)
+- Crypto Stack: Cloudflare / AWS Edge PQ-TLS · AES-256
+- Posture: Dec 2, 2026 Joint Statement signer; Claude web & API edges negotiate hybrid X25519MLKEM768 via Cloudflare/AWS
+- Summary: Anthropic co-signed the Dec 2, 2026 9-company Joint Statement urging immediate migration to NIST PQC standards following its Nov 30 theoretical lattice cryptanalysis papers (assessed by independent cryptographers as posing no practical threat to `ML-KEM`/`ML-DSA`). Claude web and API endpoints inherit hybrid `X25519MLKEM768` transport TLS.
+- Vendor Docs: https://www.anthropic.com/news/joint-statement-post-quantum-cryptography
+- References: [Anthropic: Joint Statement on Transition to PQC (Dec 2, 2026)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography), [Anthropic Trust Center](https://trust.anthropic.com/)
+
+- **Claude Web, Mobile & Messages API (`api.anthropic.com`)** (AI Platform & Inference API · Client-to-Edge TLS 1.3) — **Edge PQ TLS On**
+  - Public web and API endpoints fronted by Cloudflare/AWS negotiate hybrid `X25519MLKEM768` TLS 1.3 automatically with modern browsers and OpenSSL `3.5+` / Python / Node / Go SDK clients.
+  - Upgrade enterprise HTTP clients (Python `httpx`/`urllib3` on OpenSSL `3.5+`, Node `22.20+`, Go `1.24+`) to ensure API prompt/response traffic is protected against HNDL.
+- **Enterprise SSO (SAML/OIDC) & Multi-Cloud Deployments (Bedrock / Vertex)** (Enterprise AI & Identity · SAML/OIDC · AWS/GCP PrivateLink) — **TLS Ready · SSO Classical**
+  - Amazon Bedrock and Google Cloud Vertex AI deployments inherit hyperscaler hybrid `ML-KEM` API TLS and `AES-256` KMS at rest.
+  - Enterprise SAML/OIDC SSO assertions remain classical RSA/ECDSA pending IETF JOSE/SAML PQC standards.
+
+### OpenAI (ChatGPT & API)
+- Crypto Stack: Cloudflare / Azure Front Door PQ-TLS · AES-256 EKM
+- Posture: Dec 2, 2026 Joint Statement signer; ChatGPT & API edges negotiate hybrid X25519MLKEM768 with AES-256 at rest
+- Summary: OpenAI co-signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated migration to NIST PQC standards (`ML-KEM`, `ML-DSA`). ChatGPT and OpenAI API front doors negotiate hybrid `X25519MLKEM768` TLS 1.3, while enterprise EKM and SAML/OIDC identity layers track cloud KMS and JOSE PQC milestones.
+- Vendor Docs: https://openai.com/security-and-privacy/
+- References: [OpenAI Security & Privacy Portal](https://openai.com/security-and-privacy/), [Dec 2, 2026 Joint Statement on PQC Transition (OpenAI Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
+
+- **ChatGPT & OpenAI API (`api.openai.com`)** (AI Platform & Inference API · Client-to-Edge TLS 1.3 · AES-256) — **Edge PQ TLS On**
+  - Fronted by Cloudflare and Azure edge infrastructure negotiating hybrid `X25519MLKEM768` TLS 1.3 with modern browsers and upgraded API SDK runtimes.
+  - Customer data at rest uses `AES-256` encryption (Grover-resistant symmetric strength).
+- **ChatGPT Enterprise EKM, Azure OpenAI & SSO** (Enterprise AI Governance · EKM KMS · SAML / OIDC Tokens) — **TLS Ready · SSO Classical**
+  - Enterprise Key Management (EKM) integrates with customer cloud KMS (`AES-256`); Azure OpenAI inherits Azure Front Door hybrid `ML-KEM` edge TLS.
+  - Enterprise SAML/OIDC federation tokens remain classical RSA/ECDSA until identity PQC standards ship.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
@@ -3761,11 +4314,11 @@ done
 ### WebPKI Merkle Tree Certificates (MTC) — Accelerating · Early 2027 GA (Stage 2/4)
 - Governing Body: IETF PLANTS / Chrome / Let's Encrypt (Public PKI & Browsers)
 - Spec Reference: draft-ietf-plants-merkle-tree-certs (ML-DSA)
-- Target Window: Early Feb 2027 (Let's Encrypt & Chrome Target)
+- Target Window: Q1 2027 (Let's Encrypt Early Feb · Cloudflare Q1 · Chrome)
 - Primary Blocker: Chrome and CAs have active MTC interop testing underway, and Let's Encrypt is targeting early February 2027 GA for `ML-DSA` MTCs — remaining work centers on ACME client support (profiles, `ML-DSA`, landmark relative certificates) and multi-browser/root-program coordination.
-- Waiting On This: Let's Encrypt, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari, ACME Clients
-- Mitigation Today: Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, verify your TLS chains use non-P-256 CAs (e.g., Let's Encrypt `P-384` chains), configure ACME clients to default to `ECDSA P-384` or `RSA-3072`, and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of early Feb 2027 MTCs.
-- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Let's Encrypt: ML-DSA MTCs & Algorithm Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [IETF PLANTS Draft (Merkle Tree Certificates)](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [CA/Browser Forum Ballot SC081v3 (47-Day Certs)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)
+- Waiting On This: Let's Encrypt, Cloudflare, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari, ACME Clients
+- Mitigation Today: Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, verify your TLS chains use non-P-256 CAs (e.g., Let's Encrypt `P-384` chains), configure ACME clients to default to `ECDSA P-384` or `RSA-3072`, and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of Q1 2027 MTCs.
+- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Let's Encrypt: ML-DSA MTCs & Algorithm Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Cloudflare Project Quantum Leap (Q1 2027 Free MTCs)](https://blog.cloudflare.com/project-quantum-leap/), [IETF PLANTS Draft (Merkle Tree Certificates)](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [CA/Browser Forum Ballot SC081v3 (47-Day Certs)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)
 
 ### OpenSSH PQ Host & User Auth Keys — In Draft · Auth Spec Pending (Stage 2/4)
 - Governing Body: IETF SSHEXT / OpenSSH (Transport & Remote Access)
