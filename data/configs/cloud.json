@@ -8,7 +8,15 @@
     "minVersion": "AWS PQ Policies (2025-09+)",
     "support": "Opt-In ALB · Default CF",
     "supportTone": "emerald",
-    "tags": ["aws", "alb", "nlb", "cloudfront", "terraform", "ELBSecurityPolicy", "fips"],
+    "tags": [
+      "aws",
+      "alb",
+      "nlb",
+      "cloudfront",
+      "terraform",
+      "ELBSecurityPolicy",
+      "fips"
+    ],
     "summary": "Terraform configuration pinning AWS hybrid ML-KEM policies on Application Load Balancers and CloudFront distributions.",
     "note": "CRITICAL IaC GOTCHA: Terraform, CDK, and CloudFormation still default ALB listeners to legacy ELBSecurityPolicy-2016-08 unless ssl_policy is explicitly set.",
     "verify": {
@@ -100,7 +108,21 @@
         "  }",
         "}"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "AWS Post-Quantum Cryptography Hub",
+        "url": "https://aws.amazon.com/security/post-quantum-cryptography/"
+      },
+      {
+        "label": "AWS ALB TLS Security Policies",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html"
+      },
+      {
+        "label": "Amazon CloudFront Security Policies",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html"
+      }
+    ]
   },
   {
     "id": "aws-vpn-transfer-audit",
@@ -111,7 +133,15 @@
     "minVersion": "AWS CLI v2.34.54+ (OpenSSL 3.5+)",
     "support": "ML-KEM GA (VPN & SFTP)",
     "supportTone": "emerald",
-    "tags": ["aws", "site-to-site vpn", "transfer family", "sftp", "cloudtrail", "ml-kem", "rfc 9370"],
+    "tags": [
+      "aws",
+      "site-to-site vpn",
+      "transfer family",
+      "sftp",
+      "cloudtrail",
+      "ml-kem",
+      "rfc 9370"
+    ],
     "summary": "Enables RFC 9370 ML-KEM-768/1024 on AWS Site-to-Site VPN tunnels, configures ML-KEM SFTP security policies on AWS Transfer Family, and audits non-PQ API callers via CloudTrail.",
     "note": "Site-to-Site VPN uses IANA Method 35 (ML-KEM-512), Method 36 (ML-KEM-768), and Method 37 (ML-KEM-1024) on IKEv2 tunnels. CloudTrail logs negotiated key exchange in `tlsDetails.keyExchange`.",
     "verify": {
@@ -177,7 +207,21 @@
         "sudo update-crypto-policies --set DEFAULT:PQ",
         "update-crypto-policies --show"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "AWS Site-to-Site VPN Post-Quantum Tunnel Options",
+        "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html"
+      },
+      {
+        "label": "AWS Transfer Family Security Policies",
+        "url": "https://docs.aws.amazon.com/transfer/latest/userguide/security-policies.html"
+      },
+      {
+        "label": "AWS CloudTrail tlsDetails Record Contents",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html"
+      }
+    ]
   },
   {
     "id": "aws-kms-pca-cloudhsm",
@@ -188,7 +232,16 @@
     "minVersion": "AWS CLI v2.34+ · CloudHSM hsm2m.medium",
     "support": "FIPS 140-3 L3 GA",
     "supportTone": "emerald",
-    "tags": ["aws", "kms", "ml-kem", "private ca", "acm-pca", "cloudhsm", "hsm2m", "ml-dsa"],
+    "tags": [
+      "aws",
+      "kms",
+      "ml-kem",
+      "private ca",
+      "acm-pca",
+      "cloudhsm",
+      "hsm2m",
+      "ml-dsa"
+    ],
     "summary": "Provisions FIPS 203 ML-KEM keys in AWS KMS (`Encapsulate`/`Decapsulate`), creates an ML-DSA root/subordinate CA in AWS Private CA, and generates FIPS-mode ML-DSA keys in AWS CloudHSM `hsm2m.medium`.",
     "note": "AWS Private CA requires matching `KeyAlgorithm` and `SigningAlgorithm` (`ML_DSA_65`/`ML_DSA_87`). AWS CloudHSM `ML-DSA` requires `hsm2m.medium` clusters (available Sept 1, 2026+).",
     "verify": {
@@ -246,7 +299,21 @@
         "# Clients encapsulate locally using AWS-LC / OpenSSL 3.5+ and call kms:Decapsulate server-side",
         "aws kms get-public-key --key-id alias/pqc-kem-768 --output text --query PublicKey | base64 --decode > mlkem768.pub.der"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "AWS KMS Post-Quantum Cryptography Docs",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html"
+      },
+      {
+        "label": "AWS Private CA Cryptographic Algorithms",
+        "url": "https://docs.aws.amazon.com/privateca/latest/userguide/PCACryptography.html"
+      },
+      {
+        "label": "AWS Builder Center: ML-KEM on AWS in Production",
+        "url": "https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks"
+      }
+    ]
   },
   {
     "id": "gcp",
@@ -257,7 +324,13 @@
     "minVersion": "GCP Global / Regional App LB",
     "support": "X25519MLKEM768 Native",
     "supportTone": "emerald",
-    "tags": ["gcp", "google cloud", "load balancer", "ssl-policy", "gcloud"],
+    "tags": [
+      "gcp",
+      "google cloud",
+      "load balancer",
+      "ssl-policy",
+      "gcloud"
+    ],
     "summary": "Creates and attaches a hardened TLS 1.3 SSL policy on Google Cloud Load Balancers using hybrid X25519MLKEM768.",
     "note": "Google Front Ends (GFEs) negotiate X25519MLKEM768 automatically on TLS 1.3. Avoid the COMPATIBLE profile.",
     "verify": {
@@ -306,7 +379,17 @@
         "  --ssl-policy=pqc-tls-compat \\",
         "  --global"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Google Cloud KMS & Post-Quantum Cryptography",
+        "url": "https://cloud.google.com/security/products/security-key-management"
+      },
+      {
+        "label": "Google Cloud Load Balancing SSL Policies",
+        "url": "https://cloud.google.com/load-balancing/docs/ssl-policies-concepts"
+      }
+    ]
   },
   {
     "id": "azure",
@@ -317,7 +400,13 @@
     "minVersion": "Azure Front Door Standard / Premium",
     "support": "Default on TLS 1.3",
     "supportTone": "emerald",
-    "tags": ["azure", "front door", "microsoft", "bicep", "SecP384r1MLKEM1024"],
+    "tags": [
+      "azure",
+      "front door",
+      "microsoft",
+      "bicep",
+      "SecP384r1MLKEM1024"
+    ],
     "summary": "Enforces TLS 1.3 with hybrid ML-KEM (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024) on Azure Front Door.",
     "note": "Front Door PQC protects client-to-edge; harden your origin TLS separately to protect edge-to-origin traffic.",
     "verify": {
@@ -361,7 +450,17 @@
         "  --minimum-tls-version TLS12 \\",
         "  --certificate-type ManagedCertificate"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Microsoft Quantum-Safe Security Hub",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/"
+      },
+      {
+        "label": "Azure Front Door End-to-End TLS Docs",
+        "url": "https://learn.microsoft.com/en-us/azure/frontdoor/end-to-end-tls"
+      }
+    ]
   },
   {
     "id": "cloudflare",
@@ -372,7 +471,13 @@
     "minVersion": "All Cloudflare Plans",
     "support": "Default Edge + Origin PQ",
     "supportTone": "emerald",
-    "tags": ["cloudflare", "cdn", "waf", "terraform", "X25519MLKEM768"],
+    "tags": [
+      "cloudflare",
+      "cdn",
+      "waf",
+      "terraform",
+      "X25519MLKEM768"
+    ],
     "summary": "Enforces TLS 1.3, Full (Strict) origin validation, and end-to-end hybrid post-quantum key agreement.",
     "note": "Cloudflare negotiates X25519MLKEM768 on >70% of browser traffic by default and offers hybrid ML-KEM to OpenSSL 3.5+ origins.",
     "verify": {
@@ -432,6 +537,16 @@
         "  }",
         "}"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Cloudflare Post-Quantum Cryptography Blog",
+        "url": "https://blog.cloudflare.com/tag/post-quantum/"
+      },
+      {
+        "label": "Cloudflare SSL/TLS Post-Quantum Support Docs",
+        "url": "https://developers.cloudflare.com/ssl/post-quantum-cryptography/"
+      }
+    ]
   }
 ]
