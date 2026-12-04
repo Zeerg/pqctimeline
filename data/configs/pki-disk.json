@@ -936,5 +936,93 @@
         "url": "https://csrc.nist.gov/pubs/fips/203/final"
       }
     ]
+  },
+  {
+    "id": "mysql-mariadb-tls",
+    "name": "MySQL / MariaDB (TLS 1.3 Hybrid PQC)",
+    "category": "pki-disk",
+    "lang": "ini",
+    "filename": "mysql-pqc-tls.cnf",
+    "minVersion": "MySQL 9 / MariaDB 11.8+ (OpenSSL 3.5+)",
+    "support": "Via OpenSSL 3.5+ TLS 1.3",
+    "supportTone": "emerald",
+    "tags": [
+      "mysql",
+      "mariadb",
+      "database",
+      "tls",
+      "openssl 3.5",
+      "X25519MLKEM768",
+      "secp384r1MLKEM1024",
+      "replication"
+    ],
+    "summary": "Enforces TLS 1.3 with hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) for MySQL and MariaDB client, admin, and replication connections linked against OpenSSL 3.5+.",
+    "note": "Confirm MySQL/MariaDB is linked against OpenSSL `3.5+` (`SHOW GLOBAL STATUS LIKE 'Ssl_version';` and `ldd $(which mysqld)`). System OpenSSL `3.5+` defaults negotiate `X25519MLKEM768` automatically for TLS 1.3; use `openssl.cnf` `Groups` or MySQL PQC TLS flags (`--tls-kex`, `--force-pqc`) where supported.",
+    "verify": {
+      "hybrid": "openssl s_client -starttls mysql -connect {{domain}}:3306 -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -starttls mysql -connect {{domain}}:3306 -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -starttls mysql -connect {{domain}}:3306 -groups X25519MLKEM768:X25519 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/mysql/conf.d/mysql-pqc-tls.cnf — Hybrid Modern (OpenSSL 3.5+)",
+        "[mysqld]",
+        "require_secure_transport = ON",
+        "tls_version = TLSv1.3",
+        "tls_ciphersuites = TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256",
+        "ssl_ca = /etc/mysql/certs/ca.pem",
+        "ssl_cert = /etc/mysql/certs/{{domain}}-cert.pem",
+        "ssl_key = /etc/mysql/certs/{{domain}}-key.pem",
+        "",
+        "# Pair with OpenSSL 3.5+ system/service config (/etc/ssl/openssl.cnf):",
+        "# [system_default_sect]",
+        "# MinProtocol = TLSv1.3",
+        "# Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1",
+        "",
+        "# Client verification (MySQL CLI / OpenSSL 3.5+):",
+        "# mysql --host={{domain}} --ssl-mode=VERIFY_IDENTITY --tls-version=TLSv1.3 -e \"SHOW SESSION STATUS LIKE 'Ssl_%';\""
+      ],
+      "cnsa2": [
+        "# /etc/mysql/conf.d/mysql-pqc-tls.cnf — CNSA 2.0 Strict (ML-KEM-1024)",
+        "[mysqld]",
+        "require_secure_transport = ON",
+        "tls_version = TLSv1.3",
+        "tls_ciphersuites = TLS_AES_256_GCM_SHA384",
+        "ssl_ca = /etc/mysql/certs/ca.pem",
+        "ssl_cert = /etc/mysql/certs/{{domain}}-cert.pem",
+        "ssl_key = /etc/mysql/certs/{{domain}}-key.pem",
+        "",
+        "# Enforce SecP384r1MLKEM1024 in OpenSSL 3.5+ crypto policy / openssl.cnf:",
+        "# [system_default_sect]",
+        "# MinProtocol = TLSv1.3",
+        "# Groups = SecP384r1MLKEM1024:X25519MLKEM768",
+        "# Ciphersuites = TLS_AES_256_GCM_SHA384"
+      ],
+      "compat": [
+        "# /etc/mysql/conf.d/mysql-pqc-tls.cnf — Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
+        "[mysqld]",
+        "require_secure_transport = ON",
+        "tls_version = TLSv1.2,TLSv1.3",
+        "tls_ciphersuites = TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256",
+        "ssl_cipher = ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384",
+        "ssl_ca = /etc/mysql/certs/ca.pem",
+        "ssl_cert = /etc/mysql/certs/{{domain}}-cert.pem",
+        "ssl_key = /etc/mysql/certs/{{domain}}-key.pem"
+      ]
+    },
+    "references": [
+      {
+        "label": "MySQL Server Source Repository (OpenSSL 3.5+ TLS)",
+        "url": "https://github.com/mysql/mysql-server"
+      },
+      {
+        "label": "MariaDB: Securing Connections for Client and Server",
+        "url": "https://mariadb.com/docs/server/security/encryption/data-in-transit-encryption/securing-connections-for-client-and-server"
+      },
+      {
+        "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      }
+    ]
   }
 ]
