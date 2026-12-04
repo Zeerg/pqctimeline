@@ -1,0 +1,55 @@
+{
+  "id": "nvidia",
+  "name": "NVIDIA (cuPQC / GPUs / BlueField)",
+  "group": "hw-pki",
+  "cryptoStack": "NVIDIA cuPQC SDK · CUDA · BlueField DOCA · Hardware RoT",
+  "posture": "cuPQC SDK ships GPU-accelerated ML-KEM & ML-DSA; GPU firmware roots of trust & Confidential Computing attestation remain classical",
+  "roadmapUrl": "https://developer.nvidia.com/cupqc",
+  "updated": "2026-12-04",
+  "summary": "NVIDIA provides high-throughput GPU acceleration for NIST post-quantum primitives (`ML-KEM-512/768/1024`, `ML-DSA`) via the `cuPQC` SDK on H100/Blackwell GPUs, while hardware firmware signing, Confidential Computing attestation, and BlueField DPU offload pipelines track multi-year hardware PQC transitions.",
+  "products": [
+    {
+      "name": "NVIDIA cuPQC SDK (CUDA Post-Quantum Cryptography)",
+      "type": "GPU Crypto Acceleration SDK",
+      "surface": "ML-KEM (512/768/1024) · ML-DSA",
+      "status": "ready",
+      "statusLabel": "GA SDK",
+      "details": [
+        "Delivers GPU-accelerated FIPS 203 (`ML-KEM`) and FIPS 204 (`ML-DSA`) batch operations capable of millions of encapsulations/signatures per second on H100-class GPUs.",
+        "Enables high-throughput PQC offload for AI inference gateways, telemetry signing, and crypto-agile server workloads."
+      ]
+    },
+    {
+      "name": "NVIDIA BlueField DPU & DOCA Networking",
+      "type": "SmartNIC / DPU Offload",
+      "surface": "IPsec · TLS Offload · OpenSSL",
+      "status": "in-progress",
+      "statusLabel": "Host Stack / Offload Tracking",
+      "details": [
+        "BlueField ARM host Linux stacks can run OpenSSL `3.5+` hybrid `X25519MLKEM768` and `strongSwan` RFC 9370 IKEv2.",
+        "Hardware-offloaded inline IPsec/TLS silicon pipelines continue transitioning from classical ECDHE/RSA to PQC acceleration."
+      ]
+    },
+    {
+      "name": "GPU Confidential Computing & Firmware Roots of Trust (Hopper / Blackwell)",
+      "type": "Hardware Security / Attestation",
+      "surface": "VBIOS Firmware Signing · SPDM Attestation",
+      "status": "impacted",
+      "statusLabel": "Classical Hardware RoT",
+      "details": [
+        "Fielded datacenter GPUs use classical ECDSA/RSA hardware root-of-trust attestation chains and VBIOS signing keys.",
+        "Plan CNSA 2.0 `LMS`/`XMSS` or `ML-DSA` firmware root verification across future datacenter silicon refresh cycles."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "NVIDIA cuPQC Developer Hub",
+      "url": "https://developer.nvidia.com/cupqc"
+    },
+    {
+      "label": "NVIDIA CUDA cuPQC Official Documentation",
+      "url": "https://docs.nvidia.com/cuda/cupqc/"
+    }
+  ]
+}

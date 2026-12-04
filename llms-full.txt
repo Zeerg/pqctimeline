@@ -4092,6 +4092,51 @@ done
   - Older MPX FIPS cards and legacy Citrix Workspace/VPN clients may lack hybrid `ML-KEM` support and fall back to classical TLS 1.2/1.3.
   - Verify management interfaces (`NSIP`) and backend server-to-ADC TLS profiles separately.
 
+### NVIDIA (cuPQC / GPUs / BlueField)
+- Crypto Stack: NVIDIA cuPQC SDK · CUDA · BlueField DOCA · Hardware RoT
+- Posture: cuPQC SDK ships GPU-accelerated ML-KEM & ML-DSA; GPU firmware roots of trust & Confidential Computing attestation remain classical
+- Summary: NVIDIA provides high-throughput GPU acceleration for NIST post-quantum primitives (`ML-KEM-512/768/1024`, `ML-DSA`) via the `cuPQC` SDK on H100/Blackwell GPUs, while hardware firmware signing, Confidential Computing attestation, and BlueField DPU offload pipelines track multi-year hardware PQC transitions.
+- Vendor Docs: https://developer.nvidia.com/cupqc
+- References: [NVIDIA cuPQC Developer Hub](https://developer.nvidia.com/cupqc), [NVIDIA CUDA cuPQC Official Documentation](https://docs.nvidia.com/cuda/cupqc/)
+
+- **NVIDIA cuPQC SDK (CUDA Post-Quantum Cryptography)** (GPU Crypto Acceleration SDK · ML-KEM (512/768/1024) · ML-DSA) — **GA SDK**
+  - Delivers GPU-accelerated FIPS 203 (`ML-KEM`) and FIPS 204 (`ML-DSA`) batch operations capable of millions of encapsulations/signatures per second on H100-class GPUs.
+  - Enables high-throughput PQC offload for AI inference gateways, telemetry signing, and crypto-agile server workloads.
+- **NVIDIA BlueField DPU & DOCA Networking** (SmartNIC / DPU Offload · IPsec · TLS Offload · OpenSSL) — **Host Stack / Offload Tracking**
+  - BlueField ARM host Linux stacks can run OpenSSL `3.5+` hybrid `X25519MLKEM768` and `strongSwan` RFC 9370 IKEv2.
+  - Hardware-offloaded inline IPsec/TLS silicon pipelines continue transitioning from classical ECDHE/RSA to PQC acceleration.
+- **GPU Confidential Computing & Firmware Roots of Trust (Hopper / Blackwell)** (Hardware Security / Attestation · VBIOS Firmware Signing · SPDM Attestation) — **Classical Hardware RoT**
+  - Fielded datacenter GPUs use classical ECDSA/RSA hardware root-of-trust attestation chains and VBIOS signing keys.
+  - Plan CNSA 2.0 `LMS`/`XMSS` or `ML-DSA` firmware root verification across future datacenter silicon refresh cycles.
+
+### Anthropic (Claude API & Research)
+- Crypto Stack: Cloudflare / AWS Edge PQ-TLS · AES-256
+- Posture: Dec 2, 2026 Joint Statement signer; Claude web & API edges negotiate hybrid X25519MLKEM768 via Cloudflare/AWS
+- Summary: Anthropic co-signed the Dec 2, 2026 9-company Joint Statement urging immediate migration to NIST PQC standards following its Nov 30 theoretical lattice cryptanalysis papers (assessed by independent cryptographers as posing no practical threat to `ML-KEM`/`ML-DSA`). Claude web and API endpoints inherit hybrid `X25519MLKEM768` transport TLS.
+- Vendor Docs: https://www.anthropic.com/news/joint-statement-post-quantum-cryptography
+- References: [Anthropic: Joint Statement on Transition to PQC (Dec 2, 2026)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography), [Anthropic Trust Center](https://trust.anthropic.com/)
+
+- **Claude Web, Mobile & Messages API (`api.anthropic.com`)** (AI Platform & Inference API · Client-to-Edge TLS 1.3) — **Edge PQ TLS On**
+  - Public web and API endpoints fronted by Cloudflare/AWS negotiate hybrid `X25519MLKEM768` TLS 1.3 automatically with modern browsers and OpenSSL `3.5+` / Python / Node / Go SDK clients.
+  - Upgrade enterprise HTTP clients (Python `httpx`/`urllib3` on OpenSSL `3.5+`, Node `22.20+`, Go `1.24+`) to ensure API prompt/response traffic is protected against HNDL.
+- **Enterprise SSO (SAML/OIDC) & Multi-Cloud Deployments (Bedrock / Vertex)** (Enterprise AI & Identity · SAML/OIDC · AWS/GCP PrivateLink) — **TLS Ready · SSO Classical**
+  - Amazon Bedrock and Google Cloud Vertex AI deployments inherit hyperscaler hybrid `ML-KEM` API TLS and `AES-256` KMS at rest.
+  - Enterprise SAML/OIDC SSO assertions remain classical RSA/ECDSA pending IETF JOSE/SAML PQC standards.
+
+### OpenAI (ChatGPT & API)
+- Crypto Stack: Cloudflare / Azure Front Door PQ-TLS · AES-256 EKM
+- Posture: Dec 2, 2026 Joint Statement signer; ChatGPT & API edges negotiate hybrid X25519MLKEM768 with AES-256 at rest
+- Summary: OpenAI co-signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated migration to NIST PQC standards (`ML-KEM`, `ML-DSA`). ChatGPT and OpenAI API front doors negotiate hybrid `X25519MLKEM768` TLS 1.3, while enterprise EKM and SAML/OIDC identity layers track cloud KMS and JOSE PQC milestones.
+- Vendor Docs: https://openai.com/security-and-privacy/
+- References: [OpenAI Security & Privacy Portal](https://openai.com/security-and-privacy/), [Dec 2, 2026 Joint Statement on PQC Transition (OpenAI Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
+
+- **ChatGPT & OpenAI API (`api.openai.com`)** (AI Platform & Inference API · Client-to-Edge TLS 1.3 · AES-256) — **Edge PQ TLS On**
+  - Fronted by Cloudflare and Azure edge infrastructure negotiating hybrid `X25519MLKEM768` TLS 1.3 with modern browsers and upgraded API SDK runtimes.
+  - Customer data at rest uses `AES-256` encryption (Grover-resistant symmetric strength).
+- **ChatGPT Enterprise EKM, Azure OpenAI & SSO** (Enterprise AI Governance · EKM KMS · SAML / OIDC Tokens) — **TLS Ready · SSO Classical**
+  - Enterprise Key Management (EKM) integrates with customer cloud KMS (`AES-256`); Azure OpenAI inherits Azure Front Door hybrid `ML-KEM` edge TLS.
+  - Enterprise SAML/OIDC federation tokens remain classical RSA/ECDSA until identity PQC standards ship.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
