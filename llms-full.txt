@@ -41,6 +41,7 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2025-05-01 · Australia ASD / ACSC** — [Australian Signals Directorate (ASD) Information Security Manual & PQC Transition Guidance](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism) (ISM Guidance; 2030 legacy phase-out alignment · Vendor risk guide): Provides Australian government and critical infrastructure transition requirements under the Information Security Manual (ISM) alongside procurement questions to evaluate vendor PQC readiness.
 - **2025-04-01 · NIST NCCoE** — [NIST SP 1800-38: Migration to Post-Quantum Cryptography Practice Guide (Discovery & Interop)](https://www.nccoe.nist.gov/crypto-agility-considerations-migrating-post-quantum-cryptographic-algorithms) (SP 1800-38; CBOM discovery tools · TLS/PKI interoperability): Practical NIST NCCoE engineering guide covering automated cryptographic discovery (SP 1800-38B), CBOM generation, and real-world interoperability/performance testing of `ML-KEM` and `ML-DSA` (SP 1800-38C).
 - **2025-02-15 · Singapore MAS** — [Monetary Authority of Singapore (MAS): Quantum-Safe Migration & FSTI Quantum Programme](https://www.mas.gov.sg) (Financial Advisory; Financial sector PQC readiness & QKD/PQC pilots): Guides financial institutions across APAC on cryptographic inventorying, hybrid PQC pilots, and phased quantum-safe migration under MAS technology risk management guidelines.
+- **2026-05-12 · Microsoft** — [Microsoft Security Adoption Framework: Post-Quantum Cryptography Readiness & AD CS ML-DSA Hierarchy](https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness) (Architecture Guide; Parallel AD CS hierarchy · Server 2025 KB5087539 · CNG KSP only): Details Microsoft's enterprise PQC readiness guidance, including that existing AD CS CAs cannot be migrated in-place to `ML-DSA` and require standing up a parallel hierarchy on Windows Server 2025 (`KB5087539`, 2026-05) with a CNG KSP (e.g., `ML-DSA:87 Microsoft Software Key Storage Provider`, no legacy CSPs) where every certificate in the chain is `ML-DSA`.
 - **2026-06-01 · Google Cloud** — [Google Cloud Post-Quantum Cryptography Roadmap to 2029](https://cloud.google.com/security/products/security-key-management) (Cloud Roadmap; 2027 SNDL mitigation · 2028 HSM/vTPM · 2029 full): Published hyperscaler PQC schedule targeting late 2027 for full Store-Now-Decrypt-Later transport coverage (Load Balancing, Cloud VPN, GKE, BigQuery), late 2028 for Cloud HSM/vTPM signatures, and full readiness by 2029.
 
 ---
@@ -1463,10 +1464,10 @@ eap {
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
-- Minimum Version: Windows Server 2025 / Windows 11 24H2+
+- Minimum Version: Windows Server 2025 (KB5087539+) / Windows 11 24H2+
 - Support: Native CNG / Schannel
-- Summary: Prioritizes hybrid ML-KEM curves in Windows Schannel TLS 1.3 via PowerShell and audits Active Directory Certificate Services (AD CS) templates for legacy RSA/ECC keys.
-- Note: Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`). Domain Group Policy (`SSL Curve Order`) overrides local PowerShell edits.
+- Summary: Prioritizes hybrid ML-KEM curves in Windows Schannel TLS 1.3 via PowerShell and audits Active Directory Certificate Services (AD CS) for parallel ML-DSA CNG hierarchy readiness.
+- Note: Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`); Domain GPO (`SSL Curve Order`) overrides local PowerShell. You cannot in-place migrate an AD CS CA to `ML-DSA` — stand up a parallel hierarchy on Windows Server 2025 with the 2026-05 security update (`KB5087539`) and a CNG provider like `ML-DSA:87 Microsoft Software Key Storage Provider` (legacy CSPs unsupported). Full protection only counts if every certificate in the chain uses `ML-DSA`.
 
 **Hybrid Modern (Recommended):**
 ```powershell
@@ -1481,7 +1482,11 @@ Enable-TlsEccCurve -Name "SecP384r1_MLKEM1024" -Position 2
 # 2. Verify active Schannel TLS curve priority order
 Get-TlsEccCurve
 
-# 3. Audit AD CS CA cryptographic provider & issued RSA/ECC templates
+# 3. Verify AD CS prerequisites (2026-05 update KB5087539) & audit CA provider
+# Note: No in-place CA migration — deploy a parallel ML-DSA CNG hierarchy
+# using a KSP such as 'ML-DSA:87 Microsoft Software Key Storage Provider'
+# (legacy CSPs are unsupported; every cert in the chain must be ML-DSA).
+Get-HotFix -Id KB5087539 -ErrorAction SilentlyContinue
 certutil -getreg CA\CSP\Provider
 certutil -CATemplates
 ```
@@ -1500,14 +1505,15 @@ New-Item -Path "$tls12\Client" -Force | Out-Null
 Set-ItemProperty -Path "$tls12\Server" -Name "Enabled" -Value 0 -Type DWord
 Set-ItemProperty -Path "$tls12\Client" -Name "Enabled" -Value 0 -Type DWord
 
-# Verify curve priority and audit AD CS KSP for ML-DSA readiness
+# Verify curve priority, KB5087539, and CNG KSP for parallel ML-DSA:87 hierarchy
 Get-TlsEccCurve
+Get-HotFix -Id KB5087539 -ErrorAction SilentlyContinue
 certutil -csplist | Select-String -Pattern "Software Key Storage|HSM|ML-DSA"
 ```
 
 **Verify:** `Get-TlsEccCurve`
 
-**References:** [Microsoft Quantum-Safe Security Guidance](https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/), [Windows TLS Cipher Suites & Schannel Docs](https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-cipher-suites-in-windows-11)
+**References:** [Microsoft Learn: Post-Quantum Cryptography Readiness (SAF)](https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness), [Microsoft Quantum-Safe Security Guidance](https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/), [Windows TLS Cipher Suites & Schannel Docs](https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-cipher-suites-in-windows-11)
 
 #### BitLocker Full Disk Encryption
 - Minimum Version: Windows 10/11 / Server 2019+
@@ -2555,7 +2561,7 @@ done
 - Posture: Unified SymCrypt rollout across Windows 11, Server 2025/AD CS, .NET 10 & Azure Front Door; Key Vault, VPN & Entra ID migrating
 - Summary: Microsoft anchored Windows, Azure Linux, and `.NET 10` on SymCrypt with FIPS 203/204/205 support GA in 2026 (including AD CS `ML-DSA` and Schannel hybrid TLS); Azure Key Vault/Managed HSM, VPN Gateway, Entra ID tokens, and UEFI hardware roots remain key migration phases.
 - Vendor Docs: https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/
-- References: [Microsoft Quantum-Safe Security Program](https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/), [Microsoft SymCrypt Open-Source Crypto Library](https://github.com/microsoft/SymCrypt)
+- References: [Microsoft Learn: Post-Quantum Cryptography Readiness (SAF)](https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness), [Microsoft Quantum-Safe Security Program](https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/), [Microsoft SymCrypt Open-Source Crypto Library](https://github.com/microsoft/SymCrypt)
 
 - **Azure Front Door** (Cloud CDN / Edge · TLS 1.3 Key Exchange) — **Default On**
   - TLS 1.3 Standard policy negotiates `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`.
@@ -2564,7 +2570,9 @@ done
   - SymCrypt powers native `ML-KEM`, `ML-DSA`, and `SLH-DSA` via Windows CNG.
   - Schannel hybrid `X25519_MLKEM768` reached GA in July 2026; enable via Group Policy or PowerShell (`Enable-TlsEccCurve -Name X25519_MLKEM768 -Position 0`).
 - **Windows Server 2025 & AD CS / Kerberos** (Server OS / Enterprise PKI & AD · Schannel TLS · AD CS ML-DSA · Kerberos RFC 8009) — **GA · Opt-In Policy**
-  - May 2026 update (`KB5087539`) added AD CS `ML-DSA` issuance for TLS, code signing, and OCSP (requires a parallel CA hierarchy).
+  - No in-place migration: you cannot convert an existing classical AD CS CA to `ML-DSA` — you must stand up a new PKI hierarchy in parallel.
+  - Requires Windows Server 2025 with the 2026-05 security update (`KB5087539`) and a CNG provider such as `ML-DSA:87 Microsoft Software Key Storage Provider` (legacy CSPs are not supported; supports `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87`).
+  - Full post-quantum signature protection only counts if every certificate in the chain (root, subordinate/issuing CA, and leaf) uses `ML-DSA`.
   - July 2026 update enabled Schannel hybrid `ML-KEM` TLS 1.3.
   - Windows Server 2025 natively supports Kerberos `RFC 8009` (`aes256-cts-hmac-sha384-192`) + symmetric Kerberos Armoring (`FAST`); smartcard `PKINIT` awaits `draft-ietf-kitten-pkinit-pqc` (`ML-KEM`) and PIV hardware support.
 - **.NET 10 Runtime & BCL** (Developer Platform · MLKem · MLDsa · SlhDsa · CompositeMLDsa) — **GA in .NET 10**
