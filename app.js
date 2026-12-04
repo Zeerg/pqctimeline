@@ -1028,7 +1028,6 @@
     }
 
     const activeStage = stages.find((st) => st.id === active.status) || stages[0];
-    const peers = filtered.filter((s) => s.status === active.status);
     const safeUrl = safeHttpsUrl(active.url);
 
     el.standardStage.innerHTML = `
@@ -1123,39 +1122,10 @@
       </div>
 
       ${renderReferencesBlock(active.references)}
-
-      <div class="peer-section">
-        <h2 class="peer-title">${escapeHtml(activeStage ? activeStage.label : 'Standards')} (${peers.length})</h2>
-        <div class="peer-list">
-          ${peers
-            .map(
-              (s) => `
-              <button type="button" class="peer-row ${s.id === active.id ? 'active' : ''}" data-peer-standard="${escapeHtml(
-                s.id
-              )}">
-                <span class="peer-left">
-                  <span class="mono">${escapeHtml(s.name)}</span>
-                  <span class="peer-sub">${escapeHtml(s.body)} · ${escapeHtml(s.targetWindow)}</span>
-                </span>
-                <span class="tag ${standardTagClass(s.status)}">${escapeHtml(s.statusLabel)}</span>
-              </button>
-            `
-            )
-            .join('')}
-        </div>
-      </div>
     `;
 
     document.getElementById('copyStandardJsonBtn').addEventListener('click', (e) => {
       copyText(JSON.stringify(active, null, 2), e.currentTarget, `Copied ${active.shortName || active.name} JSON`);
-    });
-
-    el.standardStage.querySelectorAll('[data-peer-standard]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.activeStandardId = btn.dataset.peerStandard;
-        renderStandardsWorkbench();
-        history.replaceState(null, '', `#standards/${state.activeStandardId}`);
-      });
     });
   }
 
