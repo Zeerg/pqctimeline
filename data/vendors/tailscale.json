@@ -5,7 +5,7 @@
   "cryptoStack": "Go crypto/mlkem · WireGuard Noise IKhfs (ML-KEM-768)",
   "posture": "Hybrid ML-KEM-768 WireGuard handshakes default on since v1.106.3 (Dec 2, 2026); stale peers silently fall back",
   "roadmapUrl": "https://tailscale.com/changelog#2026-12-02",
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "summary": "Tailscale v1.106.3 (released Dec 2, 2026) added automatic hybrid ML-KEM-768 post-quantum key exchange (Noise IKhfs) to peer-to-peer WireGuard handshakes across all platforms. Any un-upgraded peer or appliance silently downgrades that link to classical Noise IK.",
   "products": [
     {
@@ -15,8 +15,8 @@
       "status": "ready",
       "statusLabel": "Default On (v1.106.3+)",
       "details": [
-        "Automatically negotiates hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`) between any two peers running `v1.106.3+`.",
-        "Available across Linux, macOS, Windows, iOS, and Android."
+        "Automatically negotiates hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`) between any two peers running `v1.106.3+` across Linux, macOS, Windows, iOS, and Android.",
+        "In `v1.106.4+`, verify active hybrid tunnels via `tailscale status --verbose` (`hybrid-pq` indicator) or `tailscale status --json` (`\"Protocol\": \"wg-v1-ts-pqh-v1\"`)."
       ]
     },
     {
@@ -49,7 +49,7 @@
       "statusLabel": "Tunnel PQ · Identity Classical",
       "details": [
         "Tailscale SSH and Serve inherit `ML-KEM-768` tunnel confidentiality between `v1.106.3+` peers.",
-        "Static WireGuard/node identity keys remain classical `Curve25519`."
+        "Static WireGuard node identity keys, Tailnet Lock signatures, and HTTPS certificates remain classical."
       ]
     },
     {
