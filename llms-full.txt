@@ -1604,6 +1604,131 @@ key /etc/openvpn/server/example.com.key
 
 **References:** [OpenVPN 2.6 Reference Manual (tls-groups & tls-crypt-v2)](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/), [OpenVPN Security Advisories & Releases](https://openvpn.net/security-advisories/), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
+#### Dovecot IMAP / POP3 (OpenSSL 3.5+)
+- Minimum Version: Dovecot 2.3.21+ / 2.4+ (OpenSSL 3.5+)
+- Support: Via OpenSSL 3.5+ TLS 1.3
+- Summary: Pairs with Postfix to enforce TLS 1.3 and hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) on Dovecot IMAPS (993) and Submission/POP3S mailboxes.
+- Note: Confirm Dovecot is linked against OpenSSL `3.5+` (`ldd $(which dovecot) | grep ssl`). Protects mail-client retrieval against Harvest-Now-Decrypt-Later even while S/MIME and OpenPGP message bodies remain classical.
+
+**Hybrid Modern (Recommended):**
+```conf
+# /etc/dovecot/conf.d/10-ssl-pqc.conf — Hybrid Modern (OpenSSL 3.5+)
+ssl = required
+ssl_cert = </etc/ssl/certs/example.com-fullchain.pem
+ssl_key = </etc/ssl/private/example.com-privkey.pem
+
+ssl_min_protocol = TLSv1.3
+ssl_curve_list = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+ssl_prefer_server_ciphers = no
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /etc/dovecot/conf.d/10-ssl-pqc.conf — CNSA 2.0 Strict (ML-KEM-1024)
+ssl = required
+ssl_cert = </etc/ssl/certs/example.com-fullchain.pem
+ssl_key = </etc/ssl/private/example.com-privkey.pem
+
+ssl_min_protocol = TLSv1.3
+ssl_curve_list = SecP384r1MLKEM1024:X25519MLKEM768
+ssl_cipher_suites = TLS_AES_256_GCM_SHA384
+ssl_prefer_server_ciphers = yes
+```
+
+**Verify:** `openssl s_client -connect example.com:993 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Dovecot Official SSL/TLS Configuration Docs](https://doc.dovecot.org/latest/core/config/ssl.html), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
+#### Unbound DNS-over-TLS / DoH (OpenSSL 3.5+)
+- Minimum Version: Unbound 1.22+ (OpenSSL 3.5+)
+- Support: Hybrid PQ DoT / DoH Transport
+- Summary: Secures Unbound recursive DNS-over-TLS (port 853) and upstream DoT forwarding with OpenSSL 3.5+ hybrid ML-KEM TLS 1.3 while DNSSEC awaits post-quantum signing standards.
+- Note: Unbound inherits OpenSSL `3.5+` default hybrid `X25519MLKEM768` on both inbound DoT/DoH listeners (`tls-port: 853`) and upstream `forward-tls-upstream: yes` resolvers. DNSSEC signatures remain classical until IETF PQC DNSSEC ships.
+
+**Hybrid Modern (Recommended):**
+```conf
+# /etc/unbound/unbound.conf.d/pqc-dot.conf — Hybrid Modern DoT (OpenSSL 3.5+)
+server:
+    interface: 0.0.0.0@853
+    interface: ::0@853
+    tls-service-key: "/etc/ssl/private/example.com-privkey.pem"
+    tls-service-pem: "/etc/ssl/certs/example.com-fullchain.pem"
+    tls-port: 853
+    tls-ciphersuites: "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
+    tls-system-cert: yes
+
+# Upstream encrypted DoT forwarding (Cloudflare negotiates X25519MLKEM768 on port 853)
+forward-zone:
+    name: "."
+    forward-tls-upstream: yes
+    forward-addr: 1.1.1.1@853#cloudflare-dns.com
+    forward-addr: 1.0.0.1@853#cloudflare-dns.com
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /etc/unbound/unbound.conf.d/pqc-dot.conf — CNSA 2.0 Strict DoT
+# Pin Groups = SecP384r1MLKEM1024:X25519MLKEM768 in /etc/ssl/openssl.cnf
+server:
+    interface: 0.0.0.0@853
+    tls-service-key: "/etc/ssl/private/example.com-privkey.pem"
+    tls-service-pem: "/etc/ssl/certs/example.com-fullchain.pem"
+    tls-ciphersuites: "TLS_AES_256_GCM_SHA384"
+    tls-system-cert: yes
+```
+
+**Verify:** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [NLnet Labs Unbound Configuration Reference](https://nlnetlabs.nl/documentation/unbound/unbound.conf/), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
+#### etcd & NATS Server (Go 1.24+ PQ TLS)
+- Minimum Version: etcd 3.6+ / NATS 2.11+ (Go 1.24+)
+- Support: Default Hybrid X25519MLKEM768
+- Summary: Enforces TLS 1.3 on etcd clusters and NATS messaging servers compiled with Go 1.24+ so client and peer mTLS links negotiate hybrid X25519MLKEM768 automatically.
+- Note: Check the Go build toolchain via `etcd --version` or `nats-server -v`: Go `1.24+` enables `X25519MLKEM768` by default for TLS 1.3 unless explicitly disabled via `GODEBUG=tlsmlkem=0`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# etcd (Go 1.24+) — /etc/etcd/etcd.conf.yml
+listen-client-urls: https://0.0.0.0:2379
+listen-peer-urls: https://0.0.0.0:2380
+tls-min-version: TLS1.3
+client-transport-security:
+  cert-file: /etc/etcd/pki/example.com-server.crt
+  key-file: /etc/etcd/pki/example.com-server.key
+  trusted-ca-file: /etc/etcd/pki/ca.crt
+  client-cert-auth: true
+peer-transport-security:
+  cert-file: /etc/etcd/pki/example.com-peer.crt
+  key-file: /etc/etcd/pki/example.com-peer.key
+  trusted-ca-file: /etc/etcd/pki/ca.crt
+  client-cert-auth: true
+
+# NATS Server (Go 1.24+) — /etc/nats/nats-server.conf
+# tls {
+#   cert_file: "/etc/nats/pki/example.com.crt"
+#   key_file:  "/etc/nats/pki/example.com.key"
+#   ca_file:   "/etc/nats/pki/ca.crt"
+#   verify:    true
+#   curve_preferences: [ "X25519MLKEM768", "CurveP384", "X25519" ]
+# }
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# Note: Go 1.24/1.25 crypto/tls defaults to X25519MLKEM768 (NIST Level 3).
+# Enforce TLS 1.3 + mutual TLS on etcd & NATS and pair with KMS AES-256 encryption at rest:
+tls-min-version: TLS1.3
+client-transport-security:
+  client-cert-auth: true
+peer-transport-security:
+  client-cert-auth: true
+```
+
+**Verify:** `openssl s_client -connect example.com:2379 -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [etcd Security & Transport TLS Model](https://etcd.io/docs/v3.7/op-guide/security/), [NATS Server TLS Encryption Docs](https://docs.nats.io/learn/security/encryption), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -2712,7 +2837,7 @@ done
 - Posture: Industry leader across AWS cloud edge, KMS/Private CA/CloudHSM, S3, and VPN; consumer IoT/camera lines largely unannounced
 - Summary: AWS anchors its entire cloud PQC rollout in formally verified `AWS-LC` (`mlkem-native`/`mldsa-native`) and `s2n-tls`, shipping production `ML-KEM` and `ML-DSA` across KMS, Private CA, CloudHSM `hsm2m.medium`, S3, CloudFront, ALB/NLB, API Gateway, Site-to-Site VPN, Transfer Family, Aurora PostgreSQL 18+, and IAM Roles Anywhere — while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV, Eero) represents long-lived embedded firmware & TLS exposure.
 - Vendor Docs: https://aws.amazon.com/security/post-quantum-cryptography/
-- References: [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks), [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html)
+- References: [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks), [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [Dec 2, 2026 Joint Statement on PQC Transition (Amazon Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
 
 - **Amazon CloudFront** (CDN / Edge · TLS Key Exchange) — **Default On**
   - Hybrid `ML-KEM` (`X25519MLKEM768`) enabled by default across viewer TLS 1.3 security policies.
@@ -2892,9 +3017,9 @@ done
 ### Apple
 - Crypto Stack: corecrypto · CryptoKit · Network.framework
 - Posture: Default PQ TLS on macOS 26 / iOS 26 and PQ3 in iMessage; older OSes & accessories lag
-- Summary: Apple led consumer messaging with iMessage PQ3 and enabled X25519MLKEM768 by default in macOS 26 / iOS 26, while older OSes and constrained accessories (AirTags, HomePod, Apple TV) remain classical.
+- Summary: Apple co-signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated NIST PQC migration. Apple led consumer messaging with iMessage PQ3 and enabled `X25519MLKEM768` by default in macOS 26 / iOS 26 (and iPhone/Watch links), while older OSes and constrained accessories (AirTags, HomePod, Apple TV) remain classical.
 - Vendor Docs: https://security.apple.com/blog/imessage-pq3/
-- References: [Apple Security Research: iMessage PQ3](https://security.apple.com/blog/imessage-pq3/), [Apple Platform Security Guide](https://support.apple.com/guide/security/welcome/web)
+- References: [Apple Security Research: iMessage PQ3](https://security.apple.com/blog/imessage-pq3/), [Apple Platform Security Guide](https://support.apple.com/guide/security/welcome/web), [Dec 2, 2026 Joint Statement on PQC Transition (Apple Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
 
 - **macOS 26 (Tahoe), iOS 26 & Safari** (OS & Browser · TLS · CryptoKit · Secure Enclave) — **Default On**
   - `URLSession` and `Network.framework` negotiate `X25519MLKEM768` by default.
@@ -3451,9 +3576,9 @@ done
 ### Meta (WhatsApp & Messenger)
 - Crypto Stack: Fizz TLS 1.3 · Noise / Signal Protocol
 - Posture: Meta edge TLS uses Fizz hybrid ML-KEM; WhatsApp & Messenger E2EE protocols trail Signal's PQXDH/SPQR
-- Summary: Meta protects frontend web and mobile API transport with Fizz hybrid ML-KEM TLS 1.3, while WhatsApp’s massive E2EE messaging graph relies on the classical Signal Protocol handshake.
+- Summary: Meta co-signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated NIST PQC migration. Meta protects frontend web and mobile API transport with `Fizz` hybrid `ML-KEM` TLS 1.3, while WhatsApp’s massive E2EE messaging graph relies on the classical Signal Protocol handshake.
 - Vendor Docs: https://engineering.fb.com/category/security/
-- References: [Engineering at Meta: Security](https://engineering.fb.com/category/security/), [Meta Fizz Open-Source TLS 1.3 Library](https://github.com/facebookincubator/fizz)
+- References: [Engineering at Meta: Security](https://engineering.fb.com/category/security/), [Meta Fizz Open-Source TLS 1.3 Library](https://github.com/facebookincubator/fizz), [Dec 2, 2026 Joint Statement on PQC Transition (Meta Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
 
 - **Meta Edge & Mobile APIs (Fizz TLS 1.3)** (Edge Transport · Client-to-Edge TLS 1.3) — **Default On**
   - Meta’s open-source `Fizz` TLS 1.3 implementation negotiates hybrid `X25519MLKEM768` across Facebook, Instagram, and WhatsApp web/API edges.
