@@ -46,9 +46,12 @@
       algorithms: document.getElementById('view-algorithms')
     },
     // Overview
+    overviewRail: document.getElementById('overviewRail'),
     overviewSummary: document.getElementById('overviewSummary'),
+    overviewSummaryMeta: document.getElementById('overviewSummaryMeta'),
     advisoryCategoryFilter: document.getElementById('advisoryCategoryFilter'),
     advisorySearch: document.getElementById('advisorySearch'),
+    mobileAdvisorySearch: document.getElementById('mobileAdvisorySearch'),
     advisoryTableBody: document.getElementById('advisoryTableBody'),
     // Configs workbench
     targetSearch: document.getElementById('targetSearch'),
@@ -317,10 +320,42 @@
     return data.configs.find((c) => c.id === state.activeTargetId) || data.configs[0];
   }
 
-  // ---------- View Switching ----------
+  // ---------- View Switching (Lazy Render + Scoped Rail Sync) ----------
+  const renderedViews = new Set();
+
+  function syncRailActive(railEl, selectEl, attr, activeVal) {
+    if (!railEl) return;
+    const prev = railEl.querySelector('.rail-item.active');
+    if (prev) prev.classList.remove('active');
+    const next = railEl.querySelector(`[data-${attr}="${CSS.escape(activeVal)}"]`);
+    if (next) next.classList.add('active');
+    if (selectEl && selectEl.value !== activeVal) selectEl.value = activeVal;
+  }
+
+  function ensureViewRendered(viewName) {
+    if (renderedViews.has(viewName)) return;
+    renderedViews.add(viewName);
+    if (viewName === 'overview') {
+      renderOverviewStatic();
+      renderAdvisoryFilterBar();
+      renderAdvisoryTable();
+    } else if (viewName === 'configs') {
+      renderProfileSelector();
+      renderRail();
+      renderConfigStage();
+    } else if (viewName === 'vendors') {
+      renderVendorsWorkbench(true);
+    } else if (viewName === 'standards') {
+      renderStandardsWorkbench(true);
+    } else if (viewName === 'algorithms') {
+      renderAlgosWorkbench(true);
+    }
+  }
+
   function setView(viewName, updateHash = true) {
     if (!el.views[viewName]) return;
     state.view = viewName;
+    ensureViewRendered(viewName);
 
     Object.entries(el.views).forEach(([k, node]) => {
       node.hidden = k !== viewName;
@@ -363,8 +398,84 @@
     return `T-${diffDays}D`;
   }
 
-  function renderOverview() {
-    const { summary, categories, advisories } = data.advisories;
+  function handleOverviewJump(target) {
+    const [view, id] = String(target || '').split('/');
+    if (view === 'standards' && id) {
+      state.standardSearch = '';
+      el.standardSearch.value = '';
+      state.standardFilter = 'all';
+      resetSegGroup(el.standardFilters, 'standardFilter', 'all');
+      state.activeStandardId = id;
+      setView('standards');
+      renderStandardsWorkbench(true);
+    } else if (view === 'vendors' && id) {
+      state.vendorSearch = '';
+      el.vendorSearch.value = '';
+      state.vendorStatus = 'all';
+      resetSegGroup(el.vendorProductFilter, 'vendorStatus', 'all');
+      state.activeVendorId = id;
+      setView('vendors');
+      renderVendorsWorkbench(true);
+    } else if (el.views[view]) {
+      setView(view);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderCutoffButtonsHtml() {
+    const cutoffs = [
+      {
+        target: 'algorithms',
+        date: 'JAN 1, 2027',
+        dateCls: '',
+        cd: daysUntil('2027-01-01'),
+        title: 'NSA CNSA 2.0 Gate',
+        sub: 'NSS acquisition cutoff · ML-KEM-1024 / ML-DSA-87'
+      },
+      {
+        target: 'standards/webpki-merkle-tree-certs',
+        date: 'EARLY FEB 2027',
+        dateCls: 'accent',
+        cd: 'TARGET',
+        title: "Let's Encrypt MTCs",
+        sub: 'ML-DSA Merkle Tree Certs GA rollout'
+      },
+      {
+        target: 'vendors/google',
+        date: 'MAR 15, 2027',
+        dateCls: '',
+        cd: daysUntil('2027-03-15'),
+        title: 'Chrome P-256 Cutoff',
+        sub: 'ECDSA P-256 CA distrust interstitial'
+      },
+      {
+        target: 'standards',
+        date: '2030 / 2035',
+        dateCls: 'muted',
+        cd: 'ACCELERATING',
+        title: 'NIST IR 8547 Revision',
+        sub: 'More aggressive deprecation incoming'
+      }
+    ];
+
+    return cutoffs
+      .map(
+        (c) => `
+        <button type="button" class="rail-cutoff" data-jump-target="${escapeHtml(c.target)}">
+          <span class="rail-cutoff-top">
+            <span class="rail-cutoff-date ${c.dateCls}">${escapeHtml(c.date)}</span>
+            <span class="rail-cutoff-cd">${escapeHtml(c.cd)}</span>
+          </span>
+          <span class="rail-cutoff-title">${escapeHtml(c.title)}</span>
+          <span class="rail-cutoff-sub">${escapeHtml(c.sub)}</span>
+        </button>
+      `
+      )
+      .join('');
+  }
+
+  function renderOverviewStatic() {
+    const { summary, advisories } = data.advisories;
 
     const allProducts = data.vendors.items.flatMap((v) => v.products || []);
     const vReady = allProducts.filter((p) => p.status === 'ready').length;
@@ -373,56 +484,45 @@
     const sShipped = allStandards.filter((s) => s.status === 'shipped').length;
     const sPending = allStandards.length - sShipped;
 
+    const cutoffButtonsHtml = renderCutoffButtonsHtml();
+
+    el.overviewRail.innerHTML = `
+      <div class="rail-group">
+        <div class="rail-group-title">Upcoming Cutoffs</div>
+        ${cutoffButtonsHtml}
+      </div>
+      <div class="rail-group">
+        <div class="rail-group-title">Dataset Index</div>
+        <button type="button" class="rail-item" data-jump-target="standards">
+          <span class="rail-item-main"><span class="rail-dot warn" aria-hidden="true"></span><span class="rail-item-label">Standards</span></span>
+          <span class="rail-status warn">${sPending} pend · ${sShipped} ship</span>
+        </button>
+        <button type="button" class="rail-item" data-jump-target="vendors">
+          <span class="rail-item-main"><span class="rail-dot ok" aria-hidden="true"></span><span class="rail-item-label">Vendors</span></span>
+          <span class="rail-status ok">${vReady}/${allProducts.length}</span>
+        </button>
+        <button type="button" class="rail-item" data-jump-target="configs">
+          <span class="rail-item-main"><span class="rail-dot info" aria-hidden="true"></span><span class="rail-item-label">Configs</span></span>
+          <span class="rail-status info">${data.configs.length}</span>
+        </button>
+        <button type="button" class="rail-item" data-jump-target="algorithms">
+          <span class="rail-item-main"><span class="rail-dot purple" aria-hidden="true"></span><span class="rail-item-label">Algorithms</span></span>
+          <span class="rail-status purple">${data.algorithms.length}</span>
+        </button>
+      </div>
+    `;
+
     el.overviewSummary.innerHTML = `
-      <div class="overview-hero">
-        <div class="overview-kicker">Cryptographic Transition Reference · Updated ${escapeHtml(summary.updated)}</div>
-        <h1 class="overview-h1">Post-Quantum Cryptography Transition Reference.</h1>
-        <p class="overview-lead">${formatInlineCode(summary.lead)}</p>
+      <div class="target-head">
+        <div>
+          <h1 class="target-title">Post-Quantum Cryptography Transition Reference</h1>
+          <div class="target-meta-line">Updated ${escapeHtml(summary.updated)} · ${advisories.length} advisories · ${allStandards.length} standards · ${data.vendors.items.length} vendors · ${data.configs.length} configs</div>
+          <p class="target-desc">${formatInlineCode(summary.lead)}</p>
+        </div>
       </div>
 
-      <div class="timeline-rail" aria-label="Upcoming PQC deadlines">
-        <button type="button" class="timeline-node" data-jump-target="algorithms">
-          <div class="timeline-top">
-            <span class="timeline-date">JAN 1, 2027</span>
-            <span class="timeline-countdown">${escapeHtml(daysUntil('2027-01-01'))}</span>
-          </div>
-          <div class="timeline-title">NSA CNSA 2.0 Gate</div>
-          <div class="timeline-sub">NSS acquisition cutoff · ML-KEM-1024 &amp; ML-DSA-87</div>
-        </button>
-
-        <button type="button" class="timeline-node" data-jump-target="standards/webpki-merkle-tree-certs">
-          <div class="timeline-top">
-            <span class="timeline-date accent">EARLY FEB 2027</span>
-            <span class="timeline-countdown">TARGET</span>
-          </div>
-          <div class="timeline-title">Let's Encrypt MTCs</div>
-          <div class="timeline-sub">ML-DSA Merkle Tree Certificates GA rollout</div>
-        </button>
-
-        <button type="button" class="timeline-node" data-jump-target="vendors/google">
-          <div class="timeline-top">
-            <span class="timeline-date">MAR 15, 2027</span>
-            <span class="timeline-countdown">${escapeHtml(daysUntil('2027-03-15'))}</span>
-          </div>
-          <div class="timeline-title">Chrome P-256 Cutoff</div>
-          <div class="timeline-sub">ECDSA P-256 CA distrust full-page interstitial</div>
-        </button>
-
-        <button type="button" class="timeline-node" data-jump-target="standards">
-          <div class="timeline-top">
-            <span class="timeline-date muted">2030 / 2035</span>
-            <span class="timeline-countdown">ACCELERATING</span>
-          </div>
-          <div class="timeline-title">NIST IR 8547 Revision</div>
-          <div class="timeline-sub">More aggressive classical deprecation incoming</div>
-        </button>
-      </div>
-
-      <div class="index-strip">
-        <button type="button" class="index-link" data-jump-view="standards"><strong>${sPending} pending</strong> / ${sShipped} shipped standards →</button>
-        <button type="button" class="index-link" data-jump-view="vendors"><strong>${vReady} / ${allProducts.length}</strong> vendor products ready →</button>
-        <button type="button" class="index-link" data-jump-view="configs"><strong>${data.configs.length}</strong> copy-paste configs →</button>
-        <button type="button" class="index-link" data-jump-view="algorithms"><strong>${data.algorithms.length}</strong> algorithms →</button>
+      <div class="mobile-cutoffs" aria-label="Upcoming PQC deadlines">
+        ${cutoffButtonsHtml}
       </div>
 
       <div class="overview-cols">
@@ -440,41 +540,10 @@
         </div>
       </div>
     `;
+  }
 
-    el.overviewSummary.querySelectorAll('[data-jump-target]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.jumpTarget || '';
-        const [view, id] = target.split('/');
-        if (view === 'standards' && id) {
-          state.standardSearch = '';
-          el.standardSearch.value = '';
-          state.standardFilter = 'all';
-          resetSegGroup(el.standardFilters, 'standardFilter', 'all');
-          state.activeStandardId = id;
-          setView('standards');
-          renderStandardsWorkbench();
-        } else if (view === 'vendors' && id) {
-          state.vendorSearch = '';
-          el.vendorSearch.value = '';
-          state.vendorStatus = 'all';
-          resetSegGroup(el.vendorProductFilter, 'vendorStatus', 'all');
-          state.activeVendorId = id;
-          setView('vendors');
-          renderVendorsWorkbench();
-        } else if (el.views[view]) {
-          setView(view);
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-
-    el.overviewSummary.querySelectorAll('[data-jump-view]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        setView(btn.dataset.jumpView);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-
+  function renderAdvisoryFilterBar() {
+    const { categories, advisories } = data.advisories;
     el.advisoryCategoryFilter.innerHTML = categories
       .map((cat) => {
         const count =
@@ -487,7 +556,10 @@
         )}" role="radio" aria-checked="${active}">${escapeHtml(cat.label)} (${count})</button>`;
       })
       .join('');
+  }
 
+  function renderAdvisoryTable() {
+    const { summary, advisories } = data.advisories;
     const q = state.advisorySearch.trim().toLowerCase();
     const filtered = advisories.filter((a) => {
       if (state.advisoryCategory !== 'all' && a.category !== state.advisoryCategory) return false;
@@ -498,17 +570,23 @@
         .includes(q);
     });
 
+    if (el.overviewSummaryMeta) {
+      el.overviewSummaryMeta.textContent =
+        filtered.length === advisories.length
+          ? `${advisories.length} advisories · updated ${summary.updated}`
+          : `${filtered.length} of ${advisories.length} advisories`;
+    }
+
     el.advisoryTableBody.innerHTML = filtered.length
       ? filtered
-          .map(
-            (a) => {
-              const safeUrl = safeHttpsUrl(a.url);
-              const titleHtml = safeUrl
-                ? `<a class="ref-title" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-                    a.title
-                  )} ↗</a>`
-                : `<span class="ref-title">${escapeHtml(a.title)}</span>`;
-              return `
+          .map((a) => {
+            const safeUrl = safeHttpsUrl(a.url);
+            const titleHtml = safeUrl
+              ? `<a class="ref-title" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+                  a.title
+                )} ↗</a>`
+              : `<span class="ref-title">${escapeHtml(a.title)}</span>`;
+            return `
             <tr data-advisory-id="${escapeHtml(a.id)}">
               <td class="ref-date">${escapeHtml(a.date)}</td>
               <td class="ref-issuer">${escapeHtml(a.issuer)}</td>
@@ -520,10 +598,9 @@
               <td><span class="tag ${advisoryTagClass(a.status)}">${escapeHtml(a.statusLabel)}</span></td>
             </tr>
           `;
-            }
-          )
+          })
           .join('')
-      : `<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:24px;">No advisories match "${escapeHtml(
+      : `<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:20px;">No advisories match "${escapeHtml(
           state.advisorySearch
         )}"</td></tr>`;
   }
@@ -725,7 +802,7 @@
     });
   }
 
-  function renderVendorsWorkbench() {
+  function renderVendorsWorkbench(rebuildRail = true) {
     const filteredVendors = getFilteredVendors();
     const totalProducts = data.vendors.items.reduce((sum, v) => sum + (v.products || []).length, 0);
 
@@ -733,55 +810,59 @@
       state.activeVendorId = filteredVendors[0].id;
     }
 
-    const railHtml = data.vendors.groups
-      .map((g) => {
-        const items = filteredVendors.filter((v) => v.group === g.id);
-        if (!items.length) return '';
-        return `
-          <div class="rail-group">
-            <div class="rail-group-title">${escapeHtml(g.label)}</div>
-            ${items
-              .map((v) => {
-                const isActive = v.id === state.activeVendorId;
-                const prods = v.products || [];
-                const readyCount = prods.filter((p) => p.status === 'ready').length;
-                const tone = vendorRailTone(prods);
-                return `
-                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-vendor-id="${escapeHtml(v.id)}">
-                    <span class="rail-item-main">
-                      <span class="rail-dot ${tone}" aria-hidden="true"></span>
-                      <span class="rail-item-label">${escapeHtml(v.name)}</span>
-                    </span>
-                    <span class="rail-status ${tone}" title="${readyCount} of ${prods.length} products PQ ready">${readyCount}/${prods.length}</span>
-                  </button>
-                `;
-              })
-              .join('')}
-          </div>
-        `;
-      })
-      .join('');
+    if (rebuildRail) {
+      const railHtml = data.vendors.groups
+        .map((g) => {
+          const items = filteredVendors.filter((v) => v.group === g.id);
+          if (!items.length) return '';
+          return `
+            <div class="rail-group">
+              <div class="rail-group-title">${escapeHtml(g.label)}</div>
+              ${items
+                .map((v) => {
+                  const isActive = v.id === state.activeVendorId;
+                  const prods = v.products || [];
+                  const readyCount = prods.filter((p) => p.status === 'ready').length;
+                  const tone = vendorRailTone(prods);
+                  return `
+                    <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-vendor-id="${escapeHtml(v.id)}">
+                      <span class="rail-item-main">
+                        <span class="rail-dot ${tone}" aria-hidden="true"></span>
+                        <span class="rail-item-label">${escapeHtml(v.name)}</span>
+                      </span>
+                      <span class="rail-status ${tone}" title="${readyCount} of ${prods.length} products PQ ready">${readyCount}/${prods.length}</span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        })
+        .join('');
 
-    el.vendorRailList.innerHTML =
-      railHtml ||
-      `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No vendors or products match "${escapeHtml(
-        state.vendorSearch
-      )}"</div>`;
+      el.vendorRailList.innerHTML =
+        railHtml ||
+        `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No vendors or products match "${escapeHtml(
+          state.vendorSearch
+        )}"</div>`;
 
-    el.mobileVendorSelect.innerHTML = data.vendors.groups
-      .map((g) => {
-        const items = filteredVendors.filter((v) => v.group === g.id);
-        if (!items.length) return '';
-        return `<optgroup label="${escapeHtml(g.label)}">${items
-          .map(
-            (v) =>
-              `<option value="${escapeHtml(v.id)}" ${v.id === state.activeVendorId ? 'selected' : ''}>${escapeHtml(
-                v.name
-              )}</option>`
-          )
-          .join('')}</optgroup>`;
-      })
-      .join('');
+      el.mobileVendorSelect.innerHTML = data.vendors.groups
+        .map((g) => {
+          const items = filteredVendors.filter((v) => v.group === g.id);
+          if (!items.length) return '';
+          return `<optgroup label="${escapeHtml(g.label)}">${items
+            .map(
+              (v) =>
+                `<option value="${escapeHtml(v.id)}" ${v.id === state.activeVendorId ? 'selected' : ''}>${escapeHtml(
+                  v.name
+                )}</option>`
+            )
+            .join('')}</optgroup>`;
+        })
+        .join('');
+    } else {
+      syncRailActive(el.vendorRailList, el.mobileVendorSelect, 'vendor-id', state.activeVendorId);
+    }
 
     const active = filteredVendors.find((v) => v.id === state.activeVendorId);
     if (!active) {
@@ -940,83 +1021,87 @@
     });
   }
 
-  function renderStandardsWorkbench() {
+  function renderStandardsWorkbench(rebuildRail = true) {
     const allStandards = data.standards.standards || [];
     const stages = data.standards.stages || [];
     const filtered = getFilteredStandards();
-
-    const blockedCount = allStandards.filter((s) => s.status === 'blocked').length;
-    const draftCount = allStandards.filter((s) => s.status === 'in-draft').length;
-    const specFinalCount = allStandards.filter((s) => s.status === 'spec-final').length;
-    const shippedCount = allStandards.filter((s) => s.status === 'shipped').length;
-    const needsShipCount = blockedCount + draftCount + specFinalCount;
-
-    const filterLabels = {
-      all: `All (${allStandards.length})`,
-      'needs-ship': `Needs to Ship (${needsShipCount})`,
-      blocked: `Blocked (${blockedCount})`,
-      'in-draft': `In Draft (${draftCount})`,
-      'spec-final': `Spec Final (${specFinalCount})`,
-      shipped: `Shipped (${shippedCount})`
-    };
-    el.standardFilters.querySelectorAll('[data-standard-filter]').forEach((b) => {
-      const key = b.dataset.standardFilter;
-      if (filterLabels[key]) b.textContent = filterLabels[key];
-    });
-
-    el.standardSummaryText.textContent = `${needsShipCount} need to ship · ${shippedCount} shipped`;
 
     if (filtered.length && !filtered.some((s) => s.id === state.activeStandardId)) {
       state.activeStandardId = filtered[0].id;
     }
 
-    const railHtml = stages
-      .map((st) => {
-        const items = filtered.filter((s) => s.status === st.id);
-        if (!items.length) return '';
-        const tone = standardTone(st.id);
-        return `
-          <div class="rail-group">
-            <div class="rail-group-title">${escapeHtml(st.label)} (${items.length})</div>
-            ${items
-              .map((s) => {
-                const isActive = s.id === state.activeStandardId;
-                return `
-                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-standard-id="${escapeHtml(s.id)}">
-                    <span class="rail-item-main">
-                      <span class="rail-dot ${tone}" aria-hidden="true"></span>
-                      <span class="rail-item-label">${escapeHtml(s.shortName || s.name)}</span>
-                    </span>
-                    <span class="rail-status ${tone}">${Number(s.stage)}/4</span>
-                  </button>
-                `;
-              })
-              .join('')}
-          </div>
-        `;
-      })
-      .join('');
+    if (rebuildRail) {
+      const blockedCount = allStandards.filter((s) => s.status === 'blocked').length;
+      const draftCount = allStandards.filter((s) => s.status === 'in-draft').length;
+      const specFinalCount = allStandards.filter((s) => s.status === 'spec-final').length;
+      const shippedCount = allStandards.filter((s) => s.status === 'shipped').length;
+      const needsShipCount = blockedCount + draftCount + specFinalCount;
 
-    el.standardRailList.innerHTML =
-      railHtml ||
-      `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No standards match "${escapeHtml(
-        state.standardSearch
-      )}"</div>`;
+      const filterLabels = {
+        all: `All (${allStandards.length})`,
+        'needs-ship': `Needs to Ship (${needsShipCount})`,
+        blocked: `Blocked (${blockedCount})`,
+        'in-draft': `In Draft (${draftCount})`,
+        'spec-final': `Spec Final (${specFinalCount})`,
+        shipped: `Shipped (${shippedCount})`
+      };
+      el.standardFilters.querySelectorAll('[data-standard-filter]').forEach((b) => {
+        const key = b.dataset.standardFilter;
+        if (filterLabels[key]) b.textContent = filterLabels[key];
+      });
 
-    el.mobileStandardSelect.innerHTML = stages
-      .map((st) => {
-        const items = filtered.filter((s) => s.status === st.id);
-        if (!items.length) return '';
-        return `<optgroup label="${escapeHtml(st.label)}">${items
-          .map(
-            (s) =>
-              `<option value="${escapeHtml(s.id)}" ${s.id === state.activeStandardId ? 'selected' : ''}>${escapeHtml(
-                s.shortName || s.name
-              )}</option>`
-          )
-          .join('')}</optgroup>`;
-      })
-      .join('');
+      el.standardSummaryText.textContent = `${needsShipCount} need to ship · ${shippedCount} shipped`;
+
+      const railHtml = stages
+        .map((st) => {
+          const items = filtered.filter((s) => s.status === st.id);
+          if (!items.length) return '';
+          const tone = standardTone(st.id);
+          return `
+            <div class="rail-group">
+              <div class="rail-group-title">${escapeHtml(st.label)} (${items.length})</div>
+              ${items
+                .map((s) => {
+                  const isActive = s.id === state.activeStandardId;
+                  return `
+                    <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-standard-id="${escapeHtml(s.id)}">
+                      <span class="rail-item-main">
+                        <span class="rail-dot ${tone}" aria-hidden="true"></span>
+                        <span class="rail-item-label">${escapeHtml(s.shortName || s.name)}</span>
+                      </span>
+                      <span class="rail-status ${tone}">${Number(s.stage)}/4</span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        })
+        .join('');
+
+      el.standardRailList.innerHTML =
+        railHtml ||
+        `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No standards match "${escapeHtml(
+          state.standardSearch
+        )}"</div>`;
+
+      el.mobileStandardSelect.innerHTML = stages
+        .map((st) => {
+          const items = filtered.filter((s) => s.status === st.id);
+          if (!items.length) return '';
+          return `<optgroup label="${escapeHtml(st.label)}">${items
+            .map(
+              (s) =>
+                `<option value="${escapeHtml(s.id)}" ${s.id === state.activeStandardId ? 'selected' : ''}>${escapeHtml(
+                  s.shortName || s.name
+                )}</option>`
+            )
+            .join('')}</optgroup>`;
+        })
+        .join('');
+    } else {
+      syncRailActive(el.standardRailList, el.mobileStandardSelect, 'standard-id', state.activeStandardId);
+    }
 
     const active = filtered.find((s) => s.id === state.activeStandardId);
     if (!active) {
@@ -1146,72 +1231,77 @@
     });
   }
 
-  function renderAlgosWorkbench() {
+  function renderAlgosWorkbench(rebuildRail = true) {
     const filtered = getFilteredAlgos();
-    const cnsaCount = data.algorithms.filter((a) => a.status === 'cnsa2').length;
-    const recCount = data.algorithms.filter((a) => a.status === 'recommended').length;
-    const draftCount = data.algorithms.filter((a) => a.status === 'emerging').length;
-    const depCount = data.algorithms.filter((a) => a.status === 'deprecated').length;
-
-    const algoFilterLabels = {
-      all: `All (${data.algorithms.length})`,
-      cnsa2: `CNSA 2.0 (${cnsaCount})`,
-      recommended: `Standardized (${recCount})`,
-      emerging: `Draft FIPS (${draftCount})`,
-      deprecated: `Vulnerable (${depCount})`
-    };
-    el.algoFilters.querySelectorAll('[data-algo-filter]').forEach((b) => {
-      const key = b.dataset.algoFilter;
-      if (algoFilterLabels[key]) b.textContent = algoFilterLabels[key];
-    });
-
-    el.algoSummaryText.textContent = `${filtered.length} of ${data.algorithms.length} primitives`;
 
     if (filtered.length && !filtered.some((a) => a.slug === state.activeAlgoSlug)) {
       state.activeAlgoSlug = filtered[0].slug;
     }
 
-    const railHtml = ALGO_GROUPS.map((g) => {
-      const items = filtered.filter(g.match);
-      if (!items.length) return '';
-      return `
-        <div class="rail-group">
-          <div class="rail-group-title">${escapeHtml(g.label)}</div>
-          ${items
-            .map((a) => {
-              const isActive = a.slug === state.activeAlgoSlug;
-              const tone = algoTone(a.status);
-              return `
-                <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-algo-slug="${escapeHtml(a.slug)}">
-                  <span class="rail-item-main">
-                    <span class="rail-dot ${tone}" aria-hidden="true"></span>
-                    <span class="rail-item-label">${escapeHtml(a.name)}</span>
-                  </span>
-                  <span class="rail-status ${tone}">${escapeHtml(a.standard.replace('NIST ', ''))}</span>
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
-      `;
-    }).join('');
+    if (rebuildRail) {
+      const cnsaCount = data.algorithms.filter((a) => a.status === 'cnsa2').length;
+      const recCount = data.algorithms.filter((a) => a.status === 'recommended').length;
+      const draftCount = data.algorithms.filter((a) => a.status === 'emerging').length;
+      const depCount = data.algorithms.filter((a) => a.status === 'deprecated').length;
 
-    el.algoRailList.innerHTML =
-      railHtml ||
-      `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No algorithms match filter.</div>`;
+      const algoFilterLabels = {
+        all: `All (${data.algorithms.length})`,
+        cnsa2: `CNSA 2.0 (${cnsaCount})`,
+        recommended: `Standardized (${recCount})`,
+        emerging: `Draft FIPS (${draftCount})`,
+        deprecated: `Vulnerable (${depCount})`
+      };
+      el.algoFilters.querySelectorAll('[data-algo-filter]').forEach((b) => {
+        const key = b.dataset.algoFilter;
+        if (algoFilterLabels[key]) b.textContent = algoFilterLabels[key];
+      });
 
-    el.mobileAlgoSelect.innerHTML = ALGO_GROUPS.map((g) => {
-      const items = filtered.filter(g.match);
-      if (!items.length) return '';
-      return `<optgroup label="${escapeHtml(g.label)}">${items
-        .map(
-          (a) =>
-            `<option value="${escapeHtml(a.slug)}" ${a.slug === state.activeAlgoSlug ? 'selected' : ''}>${escapeHtml(
-              a.name
-            )}</option>`
-        )
-        .join('')}</optgroup>`;
-    }).join('');
+      el.algoSummaryText.textContent = `${filtered.length} of ${data.algorithms.length} primitives`;
+
+      const railHtml = ALGO_GROUPS.map((g) => {
+        const items = filtered.filter(g.match);
+        if (!items.length) return '';
+        return `
+          <div class="rail-group">
+            <div class="rail-group-title">${escapeHtml(g.label)}</div>
+            ${items
+              .map((a) => {
+                const isActive = a.slug === state.activeAlgoSlug;
+                const tone = algoTone(a.status);
+                return `
+                  <button type="button" class="rail-item ${isActive ? 'active' : ''}" data-algo-slug="${escapeHtml(a.slug)}">
+                    <span class="rail-item-main">
+                      <span class="rail-dot ${tone}" aria-hidden="true"></span>
+                      <span class="rail-item-label">${escapeHtml(a.name)}</span>
+                    </span>
+                    <span class="rail-status ${tone}">${escapeHtml(a.standard.replace('NIST ', ''))}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      }).join('');
+
+      el.algoRailList.innerHTML =
+        railHtml ||
+        `<div style="padding:14px 10px;color:var(--text-3);font-size:12.5px;">No algorithms match filter.</div>`;
+
+      el.mobileAlgoSelect.innerHTML = ALGO_GROUPS.map((g) => {
+        const items = filtered.filter(g.match);
+        if (!items.length) return '';
+        return `<optgroup label="${escapeHtml(g.label)}">${items
+          .map(
+            (a) =>
+              `<option value="${escapeHtml(a.slug)}" ${a.slug === state.activeAlgoSlug ? 'selected' : ''}>${escapeHtml(
+                a.name
+              )}</option>`
+          )
+          .join('')}</optgroup>`;
+      }).join('');
+    } else {
+      syncRailActive(el.algoRailList, el.mobileAlgoSelect, 'algo-slug', state.activeAlgoSlug);
+    }
 
     const active = filtered.find((a) => a.slug === state.activeAlgoSlug);
     if (!active) {
@@ -1322,7 +1412,7 @@
     el.algoStage.querySelectorAll('[data-peer-algo]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.activeAlgoSlug = btn.dataset.peerAlgo;
-        renderAlgosWorkbench();
+        renderAlgosWorkbench(false);
         history.replaceState(null, '', `#algorithms/${state.activeAlgoSlug}`);
       });
     });
@@ -1382,32 +1472,48 @@
       setView('overview');
     });
 
-    // Overview advisory filters
+    // Overview rail & mobile cutoffs delegated jumps + scoped advisory filters
+    const onOverviewJump = (e) => {
+      const btn = e.target.closest('[data-jump-target]');
+      if (btn) handleOverviewJump(btn.dataset.jumpTarget);
+    };
+    el.overviewRail.addEventListener('click', onOverviewJump);
+    el.overviewSummary.addEventListener('click', onOverviewJump);
+
     el.advisoryCategoryFilter.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-advisory-cat]');
       if (!btn) return;
       state.advisoryCategory = btn.dataset.advisoryCat;
-      renderOverview();
+      renderAdvisoryFilterBar();
+      renderAdvisoryTable();
     });
 
-    el.advisorySearch.addEventListener('input', (e) => {
-      state.advisorySearch = e.target.value;
-      renderOverview();
-    });
+    const onAdvisorySearch = (val) => {
+      state.advisorySearch = val;
+      if (el.advisorySearch.value !== val) el.advisorySearch.value = val;
+      if (el.mobileAdvisorySearch && el.mobileAdvisorySearch.value !== val) {
+        el.mobileAdvisorySearch.value = val;
+      }
+      renderAdvisoryTable();
+    };
+    el.advisorySearch.addEventListener('input', (e) => onAdvisorySearch(e.target.value));
+    if (el.mobileAdvisorySearch) {
+      el.mobileAdvisorySearch.addEventListener('input', (e) => onAdvisorySearch(e.target.value));
+    }
 
-    // Configs rail & controls
+    // Configs rail & controls (scoped updates — no full rail rebuild on selection)
     el.railList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-target-id]');
       if (!btn) return;
       state.activeTargetId = btn.dataset.targetId;
-      renderRail();
+      syncRailActive(el.railList, el.mobileTargetSelect, 'target-id', state.activeTargetId);
       renderConfigStage();
       history.replaceState(null, '', `#configs/${state.activeTargetId}`);
     });
 
     el.mobileTargetSelect.addEventListener('change', (e) => {
       state.activeTargetId = e.target.value;
-      renderRail();
+      syncRailActive(el.railList, el.mobileTargetSelect, 'target-id', state.activeTargetId);
       renderConfigStage();
     });
 
@@ -1435,23 +1541,23 @@
       renderConfigStage();
     });
 
-    // Vendors rail & controls
+    // Vendors rail & controls (scoped updates)
     el.vendorRailList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-vendor-id]');
       if (!btn) return;
       state.activeVendorId = btn.dataset.vendorId;
-      renderVendorsWorkbench();
+      renderVendorsWorkbench(false);
       history.replaceState(null, '', `#vendors/${state.activeVendorId}`);
     });
 
     el.mobileVendorSelect.addEventListener('change', (e) => {
       state.activeVendorId = e.target.value;
-      renderVendorsWorkbench();
+      renderVendorsWorkbench(false);
     });
 
     el.vendorSearch.addEventListener('input', (e) => {
       state.vendorSearch = e.target.value;
-      renderVendorsWorkbench();
+      renderVendorsWorkbench(true);
     });
 
     el.vendorProductFilter.addEventListener('click', (e) => {
@@ -1463,27 +1569,27 @@
         b.classList.toggle('active', active);
         b.setAttribute('aria-checked', String(active));
       });
-      renderVendorsWorkbench();
+      renderVendorsWorkbench(false);
     });
 
-    // Standards rail & controls
+    // Standards rail & controls (scoped updates)
     el.standardRailList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-standard-id]');
       if (!btn) return;
       state.activeStandardId = btn.dataset.standardId;
-      renderStandardsWorkbench();
+      renderStandardsWorkbench(false);
       history.replaceState(null, '', `#standards/${state.activeStandardId}`);
     });
 
     el.mobileStandardSelect.addEventListener('change', (e) => {
       state.activeStandardId = e.target.value;
-      renderStandardsWorkbench();
+      renderStandardsWorkbench(false);
       history.replaceState(null, '', `#standards/${state.activeStandardId}`);
     });
 
     el.standardSearch.addEventListener('input', (e) => {
       state.standardSearch = e.target.value;
-      renderStandardsWorkbench();
+      renderStandardsWorkbench(true);
     });
 
     el.standardFilters.addEventListener('click', (e) => {
@@ -1495,26 +1601,26 @@
         b.classList.toggle('active', active);
         b.setAttribute('aria-checked', String(active));
       });
-      renderStandardsWorkbench();
+      renderStandardsWorkbench(true);
     });
 
-    // Algorithms rail & controls
+    // Algorithms rail & controls (scoped updates)
     el.algoRailList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-algo-slug]');
       if (!btn) return;
       state.activeAlgoSlug = btn.dataset.algoSlug;
-      renderAlgosWorkbench();
+      renderAlgosWorkbench(false);
       history.replaceState(null, '', `#algorithms/${state.activeAlgoSlug}`);
     });
 
     el.mobileAlgoSelect.addEventListener('change', (e) => {
       state.activeAlgoSlug = e.target.value;
-      renderAlgosWorkbench();
+      renderAlgosWorkbench(false);
     });
 
     el.algoSearch.addEventListener('input', (e) => {
       state.algoSearch = e.target.value;
-      renderAlgosWorkbench();
+      renderAlgosWorkbench(true);
     });
 
     el.algoFilters.addEventListener('click', (e) => {
@@ -1526,7 +1632,7 @@
         b.classList.toggle('active', active);
         b.setAttribute('aria-checked', String(active));
       });
-      renderAlgosWorkbench();
+      renderAlgosWorkbench(true);
     });
 
     // Theme
@@ -1775,8 +1881,10 @@
       state.advisoryCategory = 'all';
       state.advisorySearch = '';
       el.advisorySearch.value = '';
+      if (el.mobileAdvisorySearch) el.mobileAdvisorySearch.value = '';
       setView('overview');
-      renderOverview();
+      renderAdvisoryFilterBar();
+      renderAdvisoryTable();
       const row = el.advisoryTableBody.querySelector(`[data-advisory-id="${CSS.escape(item.id)}"]`);
       if (row) flashElement(row);
     }
@@ -1935,13 +2043,7 @@
     try {
       await loadAllData();
       hydrateFromHash();
-      renderOverview();
-      renderProfileSelector();
-      renderRail();
-      renderConfigStage();
-      renderVendorsWorkbench();
-      renderStandardsWorkbench();
-      renderAlgosWorkbench();
+      ensureViewRendered(state.view);
       bindEvents();
     } catch (err) {
       el.loadError.hidden = false;
