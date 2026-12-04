@@ -2,21 +2,33 @@
   "id": "letsencrypt",
   "name": "Let's Encrypt (ISRG)",
   "group": "hw-pki",
-  "cryptoStack": "Boulder CA (Go) · ACME Protocol",
-  "posture": "Leading ACME automation & short-lived certs; public PQC WebPKI certs pending browser/CA/B Forum standards",
-  "roadmapUrl": "https://letsencrypt.org/blog/",
-  "updated": "2026-12-03",
-  "summary": "Let's Encrypt drives global ACME automation and short-lived certificates (6-day profile), building the operational foundation required for WebPKI’s transition to Merkle Tree Certificates and ML-DSA.",
+  "cryptoStack": "Boulder CA (Go) · ACME Protocol · ML-DSA MTCs",
+  "posture": "Accelerating ML-DSA Merkle Tree Certificates toward early Feb 2027 GA; ECDSA roots/intermediates already P-384 (unaffected by Chrome's P-256 CA distrust)",
+  "roadmapUrl": "https://letsencrypt.org/2026/12/03/crypto-algorithms",
+  "updated": "2026-12-04",
+  "summary": "On December 3, 2026, Let's Encrypt announced it is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA in response to the NSA advisory, confirmed its ECDSA roots and intermediates already use `384-bit` (`P-384`) keys, and recommended all ACME clients default end-entity requests to `ECDSA P-384` or `RSA-3072`.",
   "products": [
     {
-      "name": "Let's Encrypt Public TLS Certificates (ACME)",
-      "type": "Public WebPKI CA",
-      "surface": "Public X.509 · Short-Lived 6-Day Certs",
+      "name": "Let's Encrypt ML-DSA Merkle Tree Certificates (MTCs)",
+      "type": "Post-Quantum WebPKI CA",
+      "surface": "ML-DSA · ACME Profiles · Landmark Certs",
       "status": "in-progress",
-      "statusLabel": "ACME Ready · WebPKI PQC Pending",
+      "statusLabel": "Early Feb 2027 Target",
       "details": [
-        "Public TLS certs remain classical `ECDSA`/`RSA` until browsers and CA/Browser Forum finalize PQC WebPKI (e.g., Merkle Tree Certificates).",
-        "Pair Let's Encrypt certs with `X25519MLKEM768` TLS 1.3 key exchange today to neutralize HNDL immediately."
+        "Accelerated in response to the Dec 2, 2026 NSA advisory; targeting General Availability in **early February 2027** (coordinated with Chrome and browser root programs).",
+        "All ACME clients (`certbot`, Caddy, Traefik, `cert-manager`) should add support for ACME `profiles`, `ML-DSA` algorithms, and **landmark relative certificates**."
+      ]
+    },
+    {
+      "name": "Let's Encrypt ECDSA & RSA Public Certificates (ACME)",
+      "type": "Public WebPKI CA",
+      "surface": "P-384 ECDSA Chains · RSA-3072/4096",
+      "status": "ready",
+      "statusLabel": "P-384 CA Ready",
+      "details": [
+        "Let's Encrypt's ECDSA roots and intermediates already use `384-bit` (`P-384`) keys, keeping Let's Encrypt ECDSA chains safe from Chrome's **March 15, 2027** `ECDSA P-256` CA distrust.",
+        "Recommends all ACME clients default to `ECDSA P-384` (instead of `P-256`) or `RSA-3072` (instead of `RSA-2048`) for end-entity certificates.",
+        "RSA roots use `4096-bit` keys; Let's Encrypt is evaluating upgrading its `2048-bit` RSA intermediates to `3072` or `4096` bits."
       ]
     },
     {
@@ -26,14 +38,18 @@
       "status": "ready",
       "statusLabel": "Automation Ready",
       "details": [
-        "Automated ACME clients (`certbot`, Caddy, Traefik, `cert-manager`) make future PQC certificate rollover seamless once WebPKI roots launch."
+        "Automated ACME workflows and 6-day short-lived certificate profiles prepare fleets for rapid cutover to `ML-DSA` MTCs and 47-day CA/B Forum validity (`SC081v3`)."
       ]
     }
   ],
   "references": [
     {
-      "label": "Let's Encrypt Official Blog",
-      "url": "https://letsencrypt.org/blog/"
+      "label": "Let's Encrypt: Cryptographic Algorithm Plans & Recommendations (Dec 3, 2026)",
+      "url": "https://letsencrypt.org/2026/12/03/crypto-algorithms"
+    },
+    {
+      "label": "Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)",
+      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
     },
     {
       "label": "IETF PLANTS Merkle Tree Certificates Draft",

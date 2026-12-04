@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "stages": [
     {
       "id": "blocked",
@@ -189,27 +189,31 @@
       "name": "WebPKI Merkle Tree Certificates (MTC)",
       "shortName": "WebPKI Merkle Tree Certs",
       "domain": "Public PKI & Browsers",
-      "body": "IETF PLANTS / CA/Browser Forum",
-      "specRef": "draft-ietf-plants-merkle-tree-certs",
+      "body": "IETF PLANTS / Chrome / Let's Encrypt",
+      "specRef": "draft-ietf-plants-merkle-tree-certs (ML-DSA)",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft · IETF PLANTS / CA/B",
-      "targetWindow": "2027-2028",
+      "statusLabel": "Accelerating · Early 2027 GA",
+      "targetWindow": "Early Feb 2027 (Let's Encrypt & Chrome Target)",
       "wireImpact": "Compact Merkle inclusion proofs (avoids 10-15 KB X.509 chains)",
       "replaces": "Classical RSA / ECDSA Public TLS Certificates",
-      "blocker": "Traditional X.509 chains carrying `ML-DSA` root + intermediate + leaf signatures bloat TLS handshakes to 10-15 KB; public browsers and CAs are standardizing log-backed Merkle Tree Certificates in IETF PLANTS and CA/B Forum.",
-      "impactedEcosystem": "Let's Encrypt, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari",
-      "mitigationNow": "Automate short-lived ACME certificates now ahead of CA/B Forum Ballot SC081v3 (200d -> 100d -> 47d validity) so your fleet can seamlessly adopt PQC / MTC certificates the moment public CAs enable them.",
-      "summary": "Public HTTPS already protects confidentiality with hybrid `X25519MLKEM768` KEX, while public server authentication certificates remain classical until IETF PLANTS finalizes Merkle Tree Certificates and browser root programs approve PQC roots.",
+      "blocker": "Chrome and CAs have active MTC interop testing underway, and Let's Encrypt is targeting early February 2027 GA for `ML-DSA` MTCs — remaining work centers on ACME client support (profiles, `ML-DSA`, landmark relative certificates) and multi-browser/root-program coordination.",
+      "impactedEcosystem": "Let's Encrypt, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari, ACME Clients",
+      "mitigationNow": "Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, verify your TLS chains use non-P-256 CAs (e.g., Let's Encrypt `P-384` chains), configure ACME clients to default to `ECDSA P-384` or `RSA-3072`, and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of early Feb 2027 MTCs.",
+      "summary": "Following the Dec 2, 2026 NSA advisory, Chrome confirmed very early 2027 MTC availability with active CA interop testing (plus a March 15, 2027 `ECDSA P-256` CA distrust deadline), while Let's Encrypt accelerated `ML-DSA` Merkle Tree Certificates toward early February 2027 GA.",
       "url": "https://datatracker.ietf.org/wg/plants/about/",
       "references": [
         {
-          "label": "IETF PLANTS Draft (Merkle Tree Certificates)",
-          "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/"
+          "label": "Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)",
+          "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
         },
         {
-          "label": "IETF PLANTS Working Group",
-          "url": "https://datatracker.ietf.org/wg/plants/about/"
+          "label": "Let's Encrypt: ML-DSA MTCs & Algorithm Plans (Dec 3, 2026)",
+          "url": "https://letsencrypt.org/2026/12/03/crypto-algorithms"
+        },
+        {
+          "label": "IETF PLANTS Draft (Merkle Tree Certificates)",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/"
         },
         {
           "label": "CA/Browser Forum Ballot SC081v3 (47-Day Certs)",
