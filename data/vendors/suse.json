@@ -1,0 +1,58 @@
+{
+  "id": "suse",
+  "name": "SUSE (SLES 16 & openSUSE)",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.5+ · OpenSSH 10+ · SUSE Crypto Policies",
+  "posture": "SLES 16 and openSUSE Tumbleweed ship native OpenSSL 3.5+ and OpenSSH 10+ hybrid PQC; SLES 15 SP6/SP7 remain classical",
+  "roadmapUrl": "https://documentation.suse.com/",
+  "updated": "2026-12-03",
+  "summary": "SUSE Linux Enterprise Server `16` and `openSUSE Tumbleweed` integrate native `OpenSSL 3.5+` and `OpenSSH 10+` out of the box with default hybrid `X25519MLKEM768` TLS 1.3 and `mlkem768x25519-sha256` SSH key exchange — eliminating legacy third-party `oqs-provider` workarounds.",
+  "products": [
+    {
+      "name": "SUSE Linux Enterprise Server (SLES) 16",
+      "type": "Enterprise Linux OS",
+      "surface": "OpenSSL 3.5+ · OpenSSH 10+ · System TLS",
+      "status": "ready",
+      "statusLabel": "Native OpenSSL 3.5+",
+      "details": [
+        "Ships `OpenSSL 3.5+` natively with `FIPS 203 ML-KEM`, `FIPS 204 ML-DSA`, and `FIPS 205 SLH-DSA` built in.",
+        "Negotiates hybrid `X25519MLKEM768` for TLS 1.3 and `mlkem768x25519-sha256` for SSH by default."
+      ]
+    },
+    {
+      "name": "openSUSE Tumbleweed",
+      "type": "Rolling Linux Distribution",
+      "surface": "OpenSSL 3.5+ · OpenSSH 10+ · strongSwan 6",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": [
+        "Rolling packages deliver upstream `OpenSSL 3.5+`, `OpenSSH 10+`, `strongSwan 6+`, and `Go 1.24+` with hybrid PQC enabled by default."
+      ]
+    },
+    {
+      "name": "SLES 15 SP6 / SP7 (Legacy LTS)",
+      "type": "Legacy Enterprise Linux",
+      "surface": "OpenSSL 3.1/3.2 · Classical SSH",
+      "status": "impacted",
+      "statusLabel": "No Native ML-KEM",
+      "details": [
+        "Older `SLES 15` service packs ship pre-3.5 OpenSSL without native `FIPS 203`/`204` algorithms.",
+        "Plan migrations to `SLES 16` or terminate PQ-TLS on an external `OpenSSL 3.5+` edge load balancer."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "SUSE Official Documentation",
+      "url": "https://documentation.suse.com/"
+    },
+    {
+      "label": "SUSE Engineering & Security Blog",
+      "url": "https://www.suse.com/blog/"
+    },
+    {
+      "label": "OpenSSL 3.5 Final Release Announcement",
+      "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+    }
+  ]
+}

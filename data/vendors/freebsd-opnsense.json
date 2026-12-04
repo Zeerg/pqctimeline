@@ -1,0 +1,59 @@
+{
+  "id": "freebsd-opnsense",
+  "name": "FreeBSD & OPNsense",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.5+ · OpenSSH 10+ · strongSwan 6+ · WireGuard",
+  "posture": "FreeBSD 15 / ports and OPNsense integrate OpenSSL 3.5+, OpenSSH 10+, and strongSwan 6 RFC 9370 ML-KEM IPsec",
+  "roadmapUrl": "https://www.freebsd.org/security/",
+  "updated": "2026-12-03",
+  "summary": "Modern `FreeBSD` (15 / updated ports) and `OPNsense` firewalls bring native `OpenSSL 3.5+`, `OpenSSH 10+`, and `strongSwan 6.0+` (`RFC 9370` hybrid `ML-KEM` IPsec IKEv2) to open-source routers and servers, while base WireGuard tunnels still require Rosenpass or Tailscale `v1.106.3+`.",
+  "products": [
+    {
+      "name": "FreeBSD 15 & Modern Ports (OpenSSL 3.5+ / OpenSSH 10+)",
+      "type": "Unix Server OS",
+      "surface": "System TLS · SSH KEX · PF",
+      "status": "ready",
+      "statusLabel": "OpenSSL 3.5 / SSH 10",
+      "details": [
+        "Modern FreeBSD branches and ports provide native `OpenSSL 3.5+` (`X25519MLKEM768`) and `OpenSSH 10+` (`mlkem768x25519-sha256`).",
+        "Verify active OpenSSL version with `openssl version` and test TLS groups with `openssl list -kem-algorithms`."
+      ]
+    },
+    {
+      "name": "OPNsense Firewall (IPsec strongSwan 6+)",
+      "type": "Open-Source Firewall / Router",
+      "surface": "IKEv2 RFC 9370 · WebGUI TLS",
+      "status": "ready",
+      "statusLabel": "ML-KEM IPsec Ready",
+      "details": [
+        "OPNsense integrates `strongSwan 6+` exposing `RFC 9370` hybrid `ML-KEM` (`ke1_mlkem768` / `ke1_mlkem1024`) proposals in Swanctl IPsec configurations.",
+        "Supports interoperability with AWS Site-to-Site VPN Methods `36`/`37` and Linux `strongSwan 6+` peers."
+      ]
+    },
+    {
+      "name": "OPNsense / FreeBSD WireGuard & Legacy FreeBSD 13/14",
+      "type": "VPN & Legacy OS Branches",
+      "surface": "Noise IK · OpenSSL 3.0 Base",
+      "status": "impacted",
+      "statusLabel": "Classical WireGuard / Base",
+      "details": [
+        "Native kernel WireGuard uses classical `Noise IK` (`Curve25519`) without PQ key encapsulation unless paired with Rosenpass PSK rotation.",
+        "Legacy FreeBSD 13/14 base OpenSSL `3.0.x` lacks native `ML-KEM` — upgrade to OpenSSL `3.5+` ports or FreeBSD 15."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "FreeBSD Security Information",
+      "url": "https://www.freebsd.org/security/"
+    },
+    {
+      "label": "OPNsense VPN & IPsec Documentation",
+      "url": "https://docs.opnsense.org/manual/vpnet.html"
+    },
+    {
+      "label": "OPNsense Official Project",
+      "url": "https://opnsense.org/"
+    }
+  ]
+}

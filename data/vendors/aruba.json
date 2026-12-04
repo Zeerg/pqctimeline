@@ -1,0 +1,59 @@
+{
+  "id": "aruba",
+  "name": "HPE Aruba Networking",
+  "group": "net-sec",
+  "cryptoStack": "AOS-8 / AOS-10 · IKEv2 PPK (RFC 8784) · ClearPass RADIUS",
+  "posture": "IKEv2 Post-Quantum Pre-Shared Keys (PPK) shipped in AOS gateways; Wi-Fi WPA3-SAE and 802.1X EAP-TLS await IEEE 802.11 PQC specs",
+  "roadmapUrl": "https://arubanetworking.hpe.com/techdocs/",
+  "updated": "2026-12-03",
+  "summary": "HPE Aruba Networking supports `RFC 8784` Post-Quantum Pre-Shared Keys (`PPK`) for branch/controller IPsec tunnels in `AOS-8`/`AOS-10`, while enterprise Wi-Fi access points (`WPA3-SAE`) and `ClearPass` 802.1X `EAP-TLS` remain exposed to Layer-2 RF HNDL until IEEE 802.11 PQC specs ship.",
+  "products": [
+    {
+      "name": "Aruba Mobility Gateways & EdgeConnect SD-WAN",
+      "type": "Branch Gateway / SD-WAN",
+      "surface": "IKEv2 PPK (RFC 8784) · IPsec",
+      "status": "ready",
+      "statusLabel": "IKEv2 PPK Ready",
+      "details": [
+        "`AOS-8` and enterprise gateways support `RFC 8784` Post-Quantum Pre-Shared Keys (`PPK`) inside `IKEv2` IPsec tunnels for symmetric quantum resistance.",
+        "Track HPE Aruba firmware releases for `RFC 9370` dynamic `ML-KEM` additional key exchanges."
+      ]
+    },
+    {
+      "name": "Aruba ClearPass Policy Manager (RADIUS / 802.1X)",
+      "type": "NAC / RADIUS Authentication",
+      "surface": "EAP-TLS 1.3 · Management TLS",
+      "status": "in-progress",
+      "statusLabel": "EAP-TLS Classical",
+      "details": [
+        "Supports `WPA3-Enterprise 192-bit` (`GCMP-256` symmetric bulk encryption) with `EAP-TLS`, protecting bulk Wi-Fi frames against Grover's algorithm.",
+        "Hybrid `ML-KEM` inside `EAP-TLS 1.3` requires OpenSSL `3.5+` RADIUS support, EAP MTU fragmentation tuning, and OS supplicant updates."
+      ]
+    },
+    {
+      "name": "Aruba Instant / Central Wi-Fi Access Points (WPA3-SAE)",
+      "type": "Enterprise Wireless APs",
+      "surface": "802.11 WPA3-SAE · Firmware",
+      "status": "impacted",
+      "statusLabel": "Layer-2 802.11 Gap",
+      "details": [
+        "WPA3-Personal (`SAE Dragonfly`) and `OWE` rely on classical P-256 ECDH vulnerable to passive RF recording and HNDL.",
+        "Enforce Layer-3/7 hybrid `ML-KEM` TLS 1.3 and PQ VPNs across wireless VLANs until IEEE 802.11 PQC amendments ship."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "HPE Aruba Networking TechDocs Portal",
+      "url": "https://arubanetworking.hpe.com/techdocs/"
+    },
+    {
+      "label": "IETF RFC 8784 (Mixing Preshared Keys in IKEv2 for PQC)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc8784"
+    },
+    {
+      "label": "Wi-Fi Alliance Security Overview (WPA3)",
+      "url": "https://www.wi-fi.org/discover-wi-fi/security"
+    }
+  ]
+}
