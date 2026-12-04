@@ -1515,6 +1515,55 @@ ssl.endpoint.identification.algorithm=HTTPS
 
 **References:** [Apache Kafka Documentation: Encryption & Authentication using SSL](https://kafka.apache.org/documentation/#security_ssl), [OpenJDK JEP 496: Quantum-Resistant Module-Lattice-Based KEM](https://openjdk.org/jeps/496), [Confluent Trust & Security Architecture](https://www.confluent.io/trust-and-security/)
 
+#### OpenVPN (OpenSSL 3.5+ Hybrid TLS 1.3)
+- Minimum Version: OpenVPN 2.6.13+ / 2.7+ (OpenSSL 3.5+)
+- Support: Hybrid ML-KEM Control + AES-256
+- Summary: Hardens OpenVPN's TLS 1.3 control channel with OpenSSL 3.5+ hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024), AES-256-GCM data channel, and symmetric tls-crypt-v2.
+- Note: Verify OpenVPN is linked against OpenSSL `3.5+` via `openvpn --version`. Adding `tls-crypt-v2` layers an extra 256-bit symmetric pre-shared key over the control channel (Grover-resistant even before clients upgrade to OpenSSL `3.5+`).
+
+**Hybrid Modern (Recommended):**
+```conf
+# /etc/openvpn/server/server.conf — Hybrid Modern (OpenSSL 3.5+)
+port 1194
+proto udp
+dev tun
+
+# Enforce TLS 1.3 control channel with FIPS 203 hybrid ML-KEM groups
+tls-version-min 1.3
+tls-groups X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+tls-ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+
+# Quantum-resistant symmetric data channel & control-channel wrapping
+data-ciphers AES-256-GCM:CHACHA20-POLY1305
+tls-crypt-v2 /etc/openvpn/server/example-com-tls-crypt-v2.key
+dh none
+ca /etc/openvpn/server/ca.crt
+cert /etc/openvpn/server/example.com.crt
+key /etc/openvpn/server/example.com.key
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /etc/openvpn/server/server.conf — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM)
+port 1194
+proto udp
+dev tun
+
+tls-version-min 1.3
+tls-groups SecP384r1MLKEM1024:X25519MLKEM768
+tls-ciphersuites TLS_AES_256_GCM_SHA384
+data-ciphers AES-256-GCM
+tls-crypt-v2 /etc/openvpn/server/example-com-tls-crypt-v2.key
+dh none
+ca /etc/openvpn/server/ca.crt
+cert /etc/openvpn/server/example.com.crt
+key /etc/openvpn/server/example.com.key
+```
+
+**Verify:** `openvpn --version && grep -E 'tls-version-min|tls-groups|data-ciphers' /etc/openvpn/server/server.conf`
+
+**References:** [OpenVPN 2.6 Reference Manual (tls-groups & tls-crypt-v2)](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/), [OpenVPN Security Advisories & Releases](https://openvpn.net/security-advisories/), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -3932,6 +3981,35 @@ done
   - Evaluating NIST FIPS 203 (`ML-KEM`) hybrid key exchange and FIPS 204 (`ML-DSA`) signatures for managed cluster endpoints; isolate sensitive streams over PrivateLink/Private Service Connect.
 - **Kafka mTLS Certificates & SASL/OAUTHBEARER Tokens** (Cluster Identity & Auth · X.509 mTLS · OIDC JWT) — **Classical Certs / JWT**
   - Cluster mTLS keystores/truststores and OAuth/OIDC broker tokens remain classical RSA/ECDSA pending `ML-DSA` X.509 and IETF JOSE PQC ecosystem support.
+
+### OpenVPN (Access Server & CloudConnexa)
+- Crypto Stack: OpenSSL 3.5+ · TLS 1.3 · AES-256-GCM · tls-crypt-v2
+- Posture: Hybrid X25519MLKEM768 supported on OpenSSL 3.5+ builds, Access Server & CloudConnexa; legacy TLS 1.2 clients fall back
+- Summary: OpenVPN protects its data channel with Grover-resistant `AES-256-GCM` and gains hybrid post-quantum `X25519MLKEM768` TLS 1.3 control-channel key agreement when running on OpenSSL `3.5+` across community builds, Access Server, and CloudConnexa.
+- Vendor Docs: https://openvpn.net/security-advisories/
+- References: [OpenVPN 2.6 Reference Manual](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/), [OpenVPN Security Advisories](https://openvpn.net/security-advisories/)
+
+- **OpenVPN Community Server & Clients (OpenSSL 3.5+)** (Open-Source VPN · TLS 1.3 Control Channel · tls-crypt-v2) — **OpenSSL 3.5+ Ready**
+  - Supports `tls-groups X25519MLKEM768` on OpenVPN builds compiled with OpenSSL `3.5+`.
+  - Pairing `tls-crypt-v2` adds a 256-bit symmetric pre-shared key layer protecting control-channel handshakes against HNDL even for older clients.
+- **OpenVPN Access Server & CloudConnexa** (Commercial Enterprise VPN / ZTNA · Hybrid ML-KEM Control Channel · AES-256) — **Hybrid PQC Supported**
+  - Upgraded crypto stacks enable hybrid `X25519MLKEM768` TLS 1.3 control-channel negotiation alongside `AES-256-GCM` data channels.
+  - Audit older OpenVPN Connect client versions across endpoints to prevent silent fallback to classical ECDHE.
+- **OpenVPN PKI / Easy-RSA Certificates** (Internal VPN PKI · X.509 Client & Server Certs) — **Classical X.509 Certs**
+  - Most deployed Easy-RSA / internal VPN CAs still issue classical RSA/ECDSA certificates; migrate control-channel KEX to `ML-KEM` and `tls-crypt-v2` first, then plan `ML-DSA` cert rollover.
+
+### Mullvad VPN
+- Crypto Stack: WireGuard · DAITA · ML-KEM-1024 + Classic McEliece PQ-PSK
+- Posture: Industry pioneer: quantum-resistant WireGuard PQ-PSK tunnels enabled by default across desktop and mobile apps
+- Summary: Mullvad was one of the earliest VPN providers to ship production quantum-resistant WireGuard tunnels, using an ephemeral post-quantum key exchange (`ML-KEM-1024` + Classic McEliece) to derive a fresh WireGuard pre-shared key (PSK) on every connection by default.
+- Vendor Docs: https://mullvad.net/en/help/wireguard-and-mullvad-vpn
+- References: [Mullvad Help: WireGuard & Quantum-Resistant Tunnels](https://mullvad.net/en/help/wireguard-and-mullvad-vpn), [Mullvad Security & Engineering Blog](https://mullvad.net/en/blog)
+
+- **Mullvad VPN Apps (Windows, macOS, Linux, iOS, Android)** (Consumer & Privacy VPN · WireGuard PQ-PSK Tunnel) — **Default On**
+  - Negotiates a fresh post-quantum WireGuard pre-shared key (`ML-KEM-1024` + Classic McEliece) inside an ephemeral tunnel before establishing the main WireGuard session.
+  - Enabled by default in modern Mullvad VPN apps across desktop and mobile platforms, blocking HNDL against WireGuard's classical `Curve25519` handshake.
+- **Raw WireGuard Config Exports (Router / Third-Party Clients)** (Manual Router / CLI WireGuard · Standard WireGuard Noise IK) — **Classical Unless Paired**
+  - Static `.conf` WireGuard files imported into third-party routers (OpenWrt, pfSense, GL.iNet) do not run Mullvad's PQ-PSK negotiation automatically and rely on classical `Curve25519` unless paired with an external PQ-PSK exchange.
 
 ---
 
