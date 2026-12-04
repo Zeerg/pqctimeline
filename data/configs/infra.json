@@ -8,7 +8,13 @@
     "minVersion": "OpenSSH 10.0+",
     "support": "Default in OpenSSH 10.0+",
     "supportTone": "emerald",
-    "tags": ["ssh", "openssh", "sshd_config", "mlkem768x25519-sha256", "sntrup761x25519"],
+    "tags": [
+      "ssh",
+      "openssh",
+      "sshd_config",
+      "mlkem768x25519-sha256",
+      "sntrup761x25519"
+    ],
     "summary": "Enforces FIPS 203 mlkem768x25519-sha256 hybrid KEX (with sntrup761x25519 fallback) and warns on non-PQ sessions.",
     "note": "Legacy hardening baselines that pin `KexAlgorithms curve25519-sha256` silently DISABLE OpenSSH 10’s built-in PQC! Audit /etc/ssh/sshd_config.d/.",
     "verify": {
@@ -48,7 +54,17 @@
         "Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com",
         "MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "OpenSSH Post-Quantum Cryptography Guidance",
+        "url": "https://www.openssh.com/pq.html"
+      },
+      {
+        "label": "OpenSSH Release Notes",
+        "url": "https://www.openssh.com/releasenotes.html"
+      }
+    ]
   },
   {
     "id": "tailscale",
@@ -59,7 +75,14 @@
     "minVersion": "Tailscale v1.106.3+ (Dec 2, 2026)",
     "support": "Default On (Noise IKhfs)",
     "supportTone": "emerald",
-    "tags": ["tailscale", "wireguard", "vpn", "ml-kem-768", "noise ikhfs", "mesh"],
+    "tags": [
+      "tailscale",
+      "wireguard",
+      "vpn",
+      "ml-kem-768",
+      "noise ikhfs",
+      "mesh"
+    ],
     "summary": "Upgrades nodes to Tailscale v1.106.3+ for automatic ML-KEM-768 (Noise IKhfs) WireGuard handshakes and audits your tailnet for stale peers that force classical fallback.",
     "note": "Both peers MUST run Tailscale v1.106.3+ to negotiate ML-KEM-768. A single outdated exit node, subnet router, or NAS appliance silently falls back to classical Noise IK.",
     "verify": {
@@ -102,7 +125,17 @@
         "sudo tailscale update --yes",
         "tailscale status"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Tailscale v1.106.3 Changelog (ML-KEM-768)",
+        "url": "https://tailscale.com/changelog#2026-12-02"
+      },
+      {
+        "label": "Tailscale Security & WireGuard Architecture",
+        "url": "https://tailscale.com/security"
+      }
+    ]
   },
   {
     "id": "wireguard",
@@ -113,7 +146,13 @@
     "minVersion": "WireGuard + Rosenpass 0.2.2+",
     "support": "Hybrid PQ-PSK Sidecar",
     "supportTone": "amber",
-    "tags": ["wireguard", "rosenpass", "vpn", "mceliece", "ml-kem"],
+    "tags": [
+      "wireguard",
+      "rosenpass",
+      "vpn",
+      "mceliece",
+      "ml-kem"
+    ],
     "summary": "Pairs WireGuard’s X25519 Noise handshake with Rosenpass (Classic McEliece + ML-KEM) rotating fresh PQ preshared keys every ~2 minutes.",
     "note": "Allow UDP 9999 alongside WireGuard UDP 51820. Lower wg0 MTU to 1380 across restrictive WAN links.",
     "verify": {
@@ -169,7 +208,17 @@
         "       outfile /run/rosenpass/wg0-peer.psk \\",
         "       wg wg0 <CLIENT_WG_PUBLIC_KEY>"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Rosenpass Post-Quantum WireGuard Protocol",
+        "url": "https://rosenpass.eu/"
+      },
+      {
+        "label": "WireGuard Protocol & Cryptography",
+        "url": "https://www.wireguard.com/protocol/"
+      }
+    ]
   },
   {
     "id": "strongswan",
@@ -180,7 +229,14 @@
     "minVersion": "strongSwan 6.0+ · ml plugin",
     "support": "Native RFC 9370 ML-KEM",
     "supportTone": "emerald",
-    "tags": ["strongswan", "ipsec", "ikev2", "vpn", "mlkem1024", "rfc 9370"],
+    "tags": [
+      "strongswan",
+      "ipsec",
+      "ikev2",
+      "vpn",
+      "mlkem1024",
+      "rfc 9370"
+    ],
     "summary": "Configures RFC 9370 Multiple Key Exchanges in IKEv2 combining classical ECDH with ML-KEM-768 or CNSA 2.0 ML-KEM-1024.",
     "note": "Always set `fragmentation = yes` because ML-KEM-1024 IKE_INTERMEDIATE payloads exceed 1500-byte Ethernet MTU.",
     "verify": {
@@ -258,7 +314,17 @@
         "  }",
         "}"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "strongSwan Post-Quantum Cryptography Docs",
+        "url": "https://docs.strongswan.org/docs/latest/config/IKEv2CipherSuites.html"
+      },
+      {
+        "label": "IETF RFC 9370 (IKEv2 Multiple Key Exchanges)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc9370"
+      }
+    ]
   },
   {
     "id": "postfix",
@@ -269,7 +335,14 @@
     "minVersion": "Postfix 3.10+ · Dovecot 2.4+ · OpenSSL 3.5+",
     "support": "Native OpenSSL 3.5+",
     "supportTone": "emerald",
-    "tags": ["postfix", "dovecot", "smtp", "imap", "mail", "tls_eecdh_auto_curves"],
+    "tags": [
+      "postfix",
+      "dovecot",
+      "smtp",
+      "imap",
+      "mail",
+      "tls_eecdh_auto_curves"
+    ],
     "summary": "Enables hybrid X25519MLKEM768 key exchange for SMTP STARTTLS and IMAPS via Postfix 3.10+ tls_eecdh_auto_curves.",
     "note": "Keep inbound Port 25 SMTP opportunistic (`may`) so legacy MTAs do not bounce mail; enforce TLS 1.3 on Submission (587/465) and IMAPS (993).",
     "verify": {
@@ -320,7 +393,17 @@
         "smtpd_tls_mandatory_protocols = >=TLSv1.2",
         "smtpd_tls_ciphers             = high"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Postfix TLS Support README",
+        "url": "https://www.postfix.org/TLS_README.html"
+      },
+      {
+        "label": "Dovecot SSL/TLS Configuration Docs",
+        "url": "https://doc.dovecot.org/"
+      }
+    ]
   },
   {
     "id": "gitlab-omnibus",
@@ -331,7 +414,15 @@
     "minVersion": "GitLab 18.2.4+ · OpenSSL 3.5+ (or External Proxy)",
     "support": "ML-KEM SSH + Bundled/External TLS",
     "supportTone": "emerald",
-    "tags": ["gitlab", "omnibus", "gitlab.rb", "gitlab-sshd", "ruby", "mlkem768x25519-sha256", "X25519MLKEM768"],
+    "tags": [
+      "gitlab",
+      "omnibus",
+      "gitlab.rb",
+      "gitlab-sshd",
+      "ruby",
+      "mlkem768x25519-sha256",
+      "X25519MLKEM768"
+    ],
     "summary": "Configures hybrid post-quantum TLS 1.3 (`ssl_ecdh_curve`) for Omnibus GitLab web, Container Registry, and Pages alongside `gitlab-sshd` hybrid `mlkem768x25519-sha256` SSH key exchange.",
     "note": "Check bundled NGINX OpenSSL first (`/opt/gitlab/embedded/sbin/gitlab-nginx -V 2>&1 | grep -i openssl`). If < 3.5, terminate PQ-TLS on an external OpenSSL 3.5+ NGINX/HAProxy/ALB and set `nginx['listen_https'] = false`. Apply changes with `sudo gitlab-ctl reconfigure`.",
     "verify": {
@@ -409,6 +500,16 @@
         "  ecdh-sha2-nistp384",
         ")"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "GitLab Omnibus SSL / NGINX Configuration",
+        "url": "https://docs.gitlab.com/omnibus/settings/ssl/"
+      },
+      {
+        "label": "GitLab SSH (gitlab-sshd) Administration Docs",
+        "url": "https://docs.gitlab.com/administration/operations/gitlab_sshd/"
+      }
+    ]
   }
 ]

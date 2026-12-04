@@ -8,7 +8,13 @@
     "minVersion": "Go 1.24 / 1.25+",
     "support": "Stdlib Native",
     "supportTone": "emerald",
-    "tags": ["go", "golang", "crypto/tls", "crypto/mlkem", "X25519MLKEM768"],
+    "tags": [
+      "go",
+      "golang",
+      "crypto/tls",
+      "crypto/mlkem",
+      "X25519MLKEM768"
+    ],
     "summary": "Zero-dependency Go standard library support for hybrid TLS 1.3 (tls.X25519MLKEM768) and FIPS 203 ML-KEM.",
     "note": "Go 1.24+ enables X25519MLKEM768 automatically when CurvePreferences is nil unless GODEBUG=tlsmlkem=0 is set.",
     "verify": {
@@ -90,7 +96,17 @@
         "    },",
         "}"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Go Standard Library crypto/mlkem Package",
+        "url": "https://pkg.go.dev/crypto/mlkem"
+      },
+      {
+        "label": "Go Standard Library crypto/tls Package",
+        "url": "https://pkg.go.dev/crypto/tls"
+      }
+    ]
   },
   {
     "id": "nodejs",
@@ -101,7 +117,14 @@
     "minVersion": "Node.js v24.7+ · OpenSSL 3.5+",
     "support": "Native node:crypto",
     "supportTone": "emerald",
-    "tags": ["node", "nodejs", "javascript", "typescript", "ml-kem", "ml-dsa"],
+    "tags": [
+      "node",
+      "nodejs",
+      "javascript",
+      "typescript",
+      "ml-kem",
+      "ml-dsa"
+    ],
     "summary": "Enforces hybrid ML-KEM TLS 1.3 in node:https and demonstrates native ML-KEM / ML-DSA primitives in node:crypto.",
     "note": "Check `node -p process.versions.openssl` — must be 3.5.0+ for native X25519MLKEM768, crypto.encapsulate(), and ML-DSA.",
     "verify": {
@@ -167,7 +190,17 @@
         "  ecdhCurve: 'X25519MLKEM768:X25519:prime256v1:secp384r1',",
         "}, (req, res) => res.end('ok')).listen(443);"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Node.js TLS / SSL API Documentation",
+        "url": "https://nodejs.org/api/tls.html"
+      },
+      {
+        "label": "Node.js Crypto API Documentation",
+        "url": "https://nodejs.org/api/crypto.html"
+      }
+    ]
   },
   {
     "id": "rust",
@@ -178,7 +211,13 @@
     "minVersion": "rustls 0.23.25+ · aws-lc-rs",
     "support": "Memory-Safe Native PQ",
     "supportTone": "emerald",
-    "tags": ["rust", "rustls", "aws-lc-rs", "axum", "tokio"],
+    "tags": [
+      "rust",
+      "rustls",
+      "aws-lc-rs",
+      "axum",
+      "tokio"
+    ],
     "summary": "Enables memory-safe hybrid X25519MLKEM768 TLS 1.3 in Rust using rustls backed by aws-lc-rs.",
     "note": "Use the default `aws_lc_rs` feature in `rustls` (not legacy `ring`, which does not implement FIPS 203 ML-KEM).",
     "verify": {
@@ -247,7 +286,17 @@
         "    .with_no_client_auth()",
         "    .with_single_cert(certs, key)?;"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Rustls Post-Quantum TLS Documentation",
+        "url": "https://docs.rs/rustls/latest/rustls/"
+      },
+      {
+        "label": "AWS-LC for Rust (aws-lc-rs)",
+        "url": "https://github.com/aws/aws-lc-rs"
+      }
+    ]
   },
   {
     "id": "python",
@@ -258,7 +307,14 @@
     "minVersion": "Python 3.13+ · OpenSSL 3.5+",
     "support": "OpenSSL 3.5+ Linked",
     "supportTone": "emerald",
-    "tags": ["python", "ssl", "cryptography", "fastapi", "uvicorn", "django"],
+    "tags": [
+      "python",
+      "ssl",
+      "cryptography",
+      "fastapi",
+      "uvicorn",
+      "django"
+    ],
     "summary": "Configures Python’s ssl.SSLContext for TLS 1.3 hybrid ML-KEM and guards against older OpenSSL builds at startup.",
     "note": "Python inherits the OpenSSL library it was compiled against. Verify with `python3 -c \"import ssl; print(ssl.OPENSSL_VERSION)\"`.",
     "verify": {
@@ -311,7 +367,17 @@
         "    ctx.load_cert_chain(certfile=certfile, keyfile=keyfile)",
         "    return ctx"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Python Standard Library ssl Module Docs",
+        "url": "https://docs.python.org/3/library/ssl.html"
+      },
+      {
+        "label": "OpenSSL 3.5 Post-Quantum Cryptography",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      }
+    ]
   },
   {
     "id": "java",
@@ -322,7 +388,14 @@
     "minVersion": "OpenJDK 24+ (LTS: JDK 25)",
     "support": "Native JEP 496 & 497",
     "supportTone": "emerald",
-    "tags": ["java", "jdk 24", "jdk 25", "spring boot", "jep 496", "jep 497"],
+    "tags": [
+      "java",
+      "jdk 24",
+      "jdk 25",
+      "spring boot",
+      "jep 496",
+      "jep 497"
+    ],
     "summary": "Native JDK 24/25+ APIs for FIPS 203 ML-KEM (JEP 496), FIPS 204 ML-DSA (JEP 497), and JSSE hybrid TLS named groups.",
     "note": "No Bouncy Castle required on JDK 24+. Pass `-Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp384r1` to Spring Boot / Tomcat JVMs.",
     "verify": {
@@ -392,7 +465,17 @@
         "// -Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp256r1,secp384r1",
         "// -Djdk.tls.client.protocols=TLSv1.3,TLSv1.2"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "OpenJDK JEP 496 (Quantum-Resistant ML-KEM)",
+        "url": "https://openjdk.org/jeps/496"
+      },
+      {
+        "label": "OpenJDK JEP 497 (Quantum-Resistant ML-DSA)",
+        "url": "https://openjdk.org/jeps/497"
+      }
+    ]
   },
   {
     "id": "openssl",
@@ -403,7 +486,14 @@
     "minVersion": "OpenSSL 3.5.0 LTS+",
     "support": "System-Wide Policy",
     "supportTone": "emerald",
-    "tags": ["openssl", "openssl.cnf", "linux", "ml-dsa", "slh-dsa", "system"],
+    "tags": [
+      "openssl",
+      "openssl.cnf",
+      "linux",
+      "ml-dsa",
+      "slh-dsa",
+      "system"
+    ],
     "summary": "Host-wide OpenSSL 3.5+ default PQC groups (affecting curl, Python, Ruby, PHP, Postfix) plus ML-DSA / SLH-DSA keygen CLI.",
     "note": "Prefixing a group with `*` sends its key_share proactively in the TLS 1.3 ClientHello, avoiding a HelloRetryRequest round-trip.",
     "verify": {
@@ -463,7 +553,17 @@
         "MinProtocol = TLSv1.2",
         "Groups = *X25519MLKEM768:*X25519:prime256v1:secp384r1"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "OpenSSL 3.5 Final Release Announcement",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      },
+      {
+        "label": "OpenSSL Manual Pages (EVP_PKEY-ML-KEM)",
+        "url": "https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/"
+      }
+    ]
   },
   {
     "id": "ruby",
@@ -474,7 +574,14 @@
     "minVersion": "Ruby 3.3 / 3.4+ · OpenSSL 3.5+",
     "support": "System OpenSSL 3.5+",
     "supportTone": "emerald",
-    "tags": ["ruby", "rails", "puma", "openssl", "net/http", "X25519MLKEM768"],
+    "tags": [
+      "ruby",
+      "rails",
+      "puma",
+      "openssl",
+      "net/http",
+      "X25519MLKEM768"
+    ],
     "summary": "Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) in Ruby `OpenSSL::SSL::SSLContext`, `Net::HTTP` clients, and standalone Puma servers linked against OpenSSL 3.5+.",
     "note": "Verify Ruby's linked OpenSSL via `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'`. For Rails apps behind NGINX/HAProxy/ALB, enable PQC on the reverse proxy AND rebuild Ruby against OpenSSL 3.5+ for outbound API calls.",
     "verify": {
@@ -531,7 +638,17 @@
         "ctx.ecdh_curves = 'X25519MLKEM768:X25519:prime256v1:secp384r1'",
         "ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Ruby OpenSSL Standard Library Docs",
+        "url": "https://docs.ruby-lang.org/en/master/OpenSSL/SSL/SSLContext.html"
+      },
+      {
+        "label": "Puma Web Server SSL Configuration",
+        "url": "https://puma.io/puma/"
+      }
+    ]
   },
   {
     "id": "dotnet",
@@ -542,7 +659,16 @@
     "minVersion": ".NET 10+ · Windows CNG / OpenSSL 3.5+",
     "support": "Native BCL (MLKem/MLDsa/SlhDsa)",
     "supportTone": "emerald",
-    "tags": ["dotnet", ".net 10", "csharp", "c#", "mlkem", "mldsa", "slhdsa", "symcrypt"],
+    "tags": [
+      "dotnet",
+      ".net 10",
+      "csharp",
+      "c#",
+      "mlkem",
+      "mldsa",
+      "slhdsa",
+      "symcrypt"
+    ],
     "summary": "Uses .NET 10’s built-in `System.Security.Cryptography.MLKem`, `MLDsa`, and `SlhDsa` classes backed by Windows CNG/SymCrypt or Linux OpenSSL 3.5+ alongside Kestrel TLS 1.3.",
     "note": "Always check `MLKem.IsSupported` / `MLDsa.IsSupported` at startup — Linux containers require OpenSSL 3.5+ (or SymCrypt-OpenSSL on Azure Linux) and Windows requires Server 2025 / Windows 11 24H2+.",
     "verify": {
@@ -596,6 +722,16 @@
         "Console.WriteLine($\"ML-DSA supported:  {MLDsa.IsSupported}\");",
         "Console.WriteLine($\"SLH-DSA supported: {SlhDsa.IsSupported}\");"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": ".NET Post-Quantum Cryptography (MLKem / MLDsa)",
+        "url": "https://learn.microsoft.com/en-us/dotnet/standard/security/cryptography-model"
+      },
+      {
+        "label": ".NET System.Security.Cryptography.MLKem API",
+        "url": "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.mlkem"
+      }
+    ]
   }
 ]

@@ -45,6 +45,25 @@ Open any file in `data/configs/` and add an object with `templates.hybrid`, `tem
 ### Adding or Updating a Vendor / OS / Product Tracker
 Add or edit a JSON file under `data/vendors/` (e.g., `data/vendors/canonical.json`) and list it in `data/vendors/index.json`—each product tracks `name`, `type`, `surface`, `status` (`ready` | `in-progress` | `impacted`), `statusLabel`, and `details`.
 
+## Mandatory Primary References Standard
+
+Every dataset entry on `pqctimeline.com` **must** cite primary, verifiable `https://` documentation, RFCs, FIPS/SP standards, or vendor security advisories—enforced automatically in CI by `scripts/validate.py`:
+
+```json
+"references": [
+  {
+    "label": "Official Specification or Vendor PQC Docs",
+    "url": "https://..."
+  }
+]
+```
+
+- **Configs (`data/configs/*.json`):** Required `references` array (`>= 1` primary source).
+- **Vendors (`data/vendors/*.json`):** Required `roadmapUrl` and `references` array (`>= 1` primary source).
+- **Standards (`data/standards.json`):** Required `url` and `references` array (`>= 2` authoritative spec/WG sources).
+- **Algorithms (`data/algorithms.json`):** Required `references` array (`>= 1` NIST/IETF/NSA source).
+- **Advisories (`data/advisories.json`):** Required `url` pointing directly to the official publication.
+
 ## Validate & Regenerate `llms.txt`, `llms-full.txt` & `sitemap.xml`
 
 After editing any JSON file under `data/`, regenerate the LLM index and SEO sitemap and run the schema + security validator:
