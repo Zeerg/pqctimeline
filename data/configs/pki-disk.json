@@ -753,5 +753,97 @@
         "url": "https://csrc.nist.gov/pubs/fips/204/final"
       }
     ]
+  },
+  {
+    "id": "acme-certbot-p384",
+    "name": "Certbot / ACME (P-384 & ML-DSA MTC Prep)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "acme-p384-mtc-prep.sh",
+    "minVersion": "Certbot 2.11+ / acme.sh 3.0+",
+    "support": "P-384 Today · MTCs Q1 2027",
+    "supportTone": "amber",
+    "tags": [
+      "certbot",
+      "acme",
+      "letsencrypt",
+      "p-384",
+      "p-256",
+      "mtc",
+      "merkle tree certificates",
+      "chrome",
+      "ml-dsa"
+    ],
+    "summary": "Audits public TLS certificate chains for ECDSA P-256 CA keys ahead of Chrome's March 15, 2027 distrust cutoff, switches Certbot/ACME to ECDSA P-384 or RSA-3072, and prepares clients for Q1 2027 ML-DSA Merkle Tree Certificates.",
+    "note": "Chrome stops trusting CA keys using `ECDSA P-256` on March 15, 2027. Let's Encrypt ECDSA roots/intermediates already use `P-384` and target early Feb 2027 GA for `ML-DSA` MTCs (Cloudflare Q1 2027); ensure ACME clients support `profiles`, `ML-DSA`, and landmark relative certificates.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID|Signature Algorithm'",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERT/{i++} i>0{print}'",
+      "compat": "certbot certificates"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# acme-p384-mtc-prep.sh — Migrate off P-256 & Prep for Early 2027 ML-DSA MTCs",
+        "set -euo pipefail",
+        "",
+        "# 1. Audit live certificate chain for ECDSA P-256 (prime256v1) CA or leaf keys",
+        "openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | \\",
+        "  awk '/BEGIN CERTIFICATE/,/END CERTIFICATE/{print}' | \\",
+        "  openssl crl2pkcs7 -nocrl -certfile /dev/stdin | \\",
+        "  openssl pkcs7 -print_certs -text -noout | \\",
+        "  grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'",
+        "",
+        "# 2. Re-issue leaf certificate with ECDSA P-384 (secp384r1) via Certbot",
+        "sudo certbot certonly --webroot -w /var/www/html \\",
+        "  -d {{domain}} \\",
+        "  --key-type ecdsa \\",
+        "  --elliptic-curve secp384r1 \\",
+        "  --force-renewal",
+        "",
+        "# 3. Persist P-384 default in /etc/letsencrypt/cli.ini for all future renewals",
+        "grep -q '^elliptic-curve' /etc/letsencrypt/cli.ini 2>/dev/null || printf '\\nkey-type = ecdsa\\nelliptic-curve = secp384r1\\n' | sudo tee -a /etc/letsencrypt/cli.ini"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# acme-p384-mtc-prep.sh — CNSA 2.0 Prep (P-384 / RSA-3072 + Short-Lived Automation)",
+        "set -euo pipefail",
+        "",
+        "# Request ECDSA P-384 certificate using Let's Encrypt shortlived profile where supported",
+        "sudo certbot certonly --nginx \\",
+        "  -d {{domain}} \\",
+        "  --key-type ecdsa \\",
+        "  --elliptic-curve secp384r1",
+        "",
+        "# Track ACME client upgrades for early Feb 2027 Let's Encrypt ML-DSA Merkle Tree Certificates",
+        "certbot --version"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# acme-p384-mtc-prep.sh — Broad Legacy Compatibility (RSA-3072 Default)",
+        "set -euo pipefail",
+        "",
+        "# Let's Encrypt recommends RSA-3072 where clients cannot consume ECDSA P-384",
+        "sudo certbot certonly --webroot -w /var/www/html \\",
+        "  -d {{domain}} \\",
+        "  --key-type rsa \\",
+        "  --rsa-key-size 3072 \\",
+        "  --force-renewal"
+      ]
+    },
+    "references": [
+      {
+        "label": "Let's Encrypt: ML-DSA MTCs, P-384 & RSA-3072 Plans (Dec 3, 2026)",
+        "url": "https://letsencrypt.org/2026/12/03/crypto-algorithms"
+      },
+      {
+        "label": "Google Chrome: Keeping HTTPS Connections Safe (Mar 15, 2027 P-256 Cutoff)",
+        "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+      },
+      {
+        "label": "EFF Certbot Official Documentation",
+        "url": "https://certbot.eff.org/"
+      }
+    ]
   }
 ]
