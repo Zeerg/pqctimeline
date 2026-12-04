@@ -5,18 +5,19 @@
   "cryptoStack": "BoringSSL · Tink · Conscrypt",
   "posture": "Industry leader across Chrome, Cloud KMS (ML-KEM/X-Wing/ML-DSA/SLH-DSA), and Cloud Load Balancing with a published 2029 GCP roadmap",
   "roadmapUrl": "https://cloud.google.com/security/products/security-key-management",
-  "updated": "2026-12-03",
-  "summary": "Google leads on browser and cloud PQC via BoringSSL (`X25519MLKEM768`) and Cloud KMS GA (`ML-KEM-768/1024`, `X-Wing`, `ML-DSA`, `SLH-DSA`), guided by a phased 2029 GCP roadmap (2027 SNDL mitigation, 2028 signatures/HSMs, 2029 full readiness) — while embedded consumer devices (Chromecast, Nest) face longer hardware lifecycles.",
+  "updated": "2026-12-04",
+  "summary": "Google leads on browser and cloud PQC via BoringSSL (`X25519MLKEM768`) and Cloud KMS GA (`ML-KEM-768/1024`, `X-Wing`, `ML-DSA`, `SLH-DSA`). On Dec 3, 2026, Chrome announced it will stop trusting `ECDSA P-256` CA keys on March 15, 2027 while accelerating Merkle Tree Certificates (MTCs) for very early 2027 — while embedded consumer devices (Chromecast, Nest) face longer hardware lifecycles.",
   "products": [
     {
       "name": "Google Chrome",
       "type": "Browser",
-      "surface": "TLS Key Exchange · WebPKI",
+      "surface": "TLS Key Exchange · WebPKI · MTCs",
       "status": "ready",
-      "statusLabel": "Default On",
+      "statusLabel": "Default PQ · Mar 2027 P-256 Cutoff",
       "details": [
-        "`X25519MLKEM768` enabled by default since Chrome 131.",
-        "Actively piloting Merkle Tree Certificates (MTC) for compact post-quantum WebPKI."
+        "`X25519MLKEM768` enabled by default since Chrome 131; Chrome urges all site operators to adopt hybrid `ML-KEM` and migrate server leaf keys off `ECDSA P-256`.",
+        "**March 15, 2027 deadline:** Chrome will stop trusting CA keys using `ECDSA P-256` (`secp256r1`) and display a full-page interstitial on sites chaining to a P-256 CA (replace with CNSA 1.0-compliant CA chains such as `P-384`).",
+        "Merkle Tree Certificates (MTCs) for post-quantum WebPKI authentication are in active CA interop testing, targeting availability in very early 2027."
       ]
     },
     {
@@ -142,11 +143,15 @@
   ],
   "references": [
     {
+      "label": "Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)",
+      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+    },
+    {
       "label": "Google Cloud KMS & PQC Roadmap",
       "url": "https://cloud.google.com/security/products/security-key-management"
     },
     {
-      "label": "Chrome Post-Quantum TLS Protection",
+      "label": "Google Security Blog",
       "url": "https://security.googleblog.com/"
     }
   ]
