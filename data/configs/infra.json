@@ -86,21 +86,23 @@
     "summary": "Upgrades nodes to Tailscale v1.106.3+ for automatic ML-KEM-768 (Noise IKhfs) WireGuard handshakes and audits your tailnet for stale peers that force classical fallback.",
     "note": "Both peers MUST run Tailscale v1.106.3+ to negotiate ML-KEM-768. A single outdated exit node, subnet router, or NAS appliance silently falls back to classical Noise IK.",
     "verify": {
-      "hybrid": "tailscale version && tailscale status --json | jq -r '.Peer[] | [.HostName, .OS, .Online] | @tsv'",
-      "cnsa2": "tailscale version",
-      "compat": "tailscale version && tailscale status"
+      "hybrid": "tailscale status --verbose | grep hybrid-pq && tailscale status --json | jq -r '.Peer[] | [.HostName, .Protocol] | @tsv'",
+      "cnsa2": "tailscale version && tailscale status --verbose",
+      "compat": "tailscale version && tailscale status --verbose"
     },
     "templates": {
       "hybrid": [
-        "# tailscale-pqc-audit.sh — Tailscale v1.106.3+ ML-KEM-768 (Noise IKhfs)",
+        "# tailscale-pqc-audit.sh — Tailscale v1.106.4+ ML-KEM-768 (Noise IKhfs)",
         "# Released Dec 2, 2026: hybrid ML-KEM-768 is enabled automatically when both peers >= v1.106.3",
         "",
-        "# 1. Upgrade local node (Linux / macOS / Windows CLI)",
+        "# 1. Upgrade local node (Linux / macOS / Windows CLI) and enable auto-updates",
         "sudo tailscale update --yes",
+        "sudo tailscale set --auto-update",
         "tailscale version",
         "",
-        "# 2. Enable automatic updates on Linux servers & exit nodes",
-        "sudo tailscale set --auto-update",
+        "# 2. Verify active hybrid PQ handshakes (v1.106.4+ reports hybrid-pq / wg-v1-ts-pqh-v1)",
+        "tailscale status --verbose | grep -i hybrid-pq",
+        "tailscale status --json | jq -r '.Peer[] | [.HostName, (.Protocol // \"classical\")] | @tsv'",
         "",
         "# 3. Audit tailnet via Tailscale API for any nodes below 1.106.3 (silent Noise IK fallback!)",
         "curl -s -u \"$TS_API_KEY:\" \"https://api.tailscale.com/api/v2/tailnet/-/devices\" | \\",

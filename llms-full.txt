@@ -17,6 +17,7 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-12-03 · Cloudflare** — [Project Quantum Leap: Cloudflare Pulls Full Post-Quantum Timeline Forward from 2029 to 2027](https://blog.cloudflare.com/project-quantum-leap/) (Accelerated 2027; Q1 2027 free MTCs · Q2 2027 PQ JWT/TLS/SSH · 2027 full): Cloudflare pulled its full-network post-quantum migration target forward by two years (2029 → 2027), noting ~73% of human browser connections are already PQ-encrypted, with free post-quantum Merkle Tree Certificates (MTCs) starting Q1 2027 and PQ JWTs, TLS, and SSH rolling out in Q2 2027.
 - **2026-12-03 · Mozilla** — [Accelerating Mozilla's Post-Quantum Cryptography Transition in Firefox](https://blog.mozilla.org/security/) (Accelerated Rollout; 52% Firefox TLS handshakes PQ · P-384 fallback over P-256): Following the Dec 2 NSA advisory, Mozilla accelerated Firefox's post-quantum roadmap, reporting 52% of Firefox-initiated TLS handshakes already use hybrid PQC and evaluating stronger classical baselines (`P-384` / `RSA-4096`) where hybrid `X25519MLKEM768` is unavailable on servers.
 - **2026-12-02 · Industry Coalition (9 Firms)** — [Joint Statement on Transition to Post-Quantum Cryptography (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) (Joint Statement; Unified industry backing for accelerated NIST PQC migration): Nine major technology and AI companies jointly endorsed U.S. government guidance urging immediate migration to NIST PQC standards (`ML-KEM`, `ML-DSA`), following Anthropic's theoretical lattice math disclosures (assessed by independent cryptographers as posing no practical threat to standardized parameters).
+- **2026-12-02 · Tailscale** — [Tailscale v1.106 Ships Automatic Hybrid ML-KEM-768 WireGuard Handshakes (Noise IKhfs)](https://tailscale.com/changelog#2026-12-02) (Shipped v1.106+; Default-on peer PQ tunnels · Verifiable via hybrid-pq / wg-v1-ts-pqh-v1): Tailscale `v1.106.3+` automatically upgrades peer-to-peer WireGuard tunnels to hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`), with `v1.106.4+` exposing `hybrid-pq` in `tailscale status --verbose` and `wg-v1-ts-pqh-v1` in JSON status while silently falling back for un-upgraded peers.
 - **2026-12-02 · NSA** — [NSA Advises Immediate Transition to Post-Quantum Cryptography (PR 4662430)](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) (Urgent Advisory; Jan 1, 2027 NSS acquisition gate · 2030 phase-out): Urges NSS owners, critical infrastructure operators, and vendors to accelerate CNSA 2.0 adoption immediately, highlighting frontier AI disclosures, HNDL interception, TLS 1.3 modernization, and firmware roots of trust.
 - **2026-12-02 · ONCD / NSA / CISA** — [Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) (Joint Statement; Expedited commercial & federal PQC migration): Clarifies that recent technological advances do not cause an immediate collapse of commercial internet encryption, while stressing urgent ecosystem upgrades to NIST PQC standards.
 - **2026-12-02 · UK NCSC** — [NCSC Advises Urgent Action on Migration to Post-Quantum Cryptography](https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography) (Urgent Advisory; 2028 discovery · 2031 high-priority · 2035 full): UK National Cyber Security Centre statement reinforcing international alignment and immediate discovery/planning for critical national infrastructure and large enterprises.
@@ -1083,15 +1084,17 @@ PermitRootLogin prohibit-password
 
 **Hybrid Modern (Recommended):**
 ```bash
-# tailscale-pqc-audit.sh — Tailscale v1.106.3+ ML-KEM-768 (Noise IKhfs)
+# tailscale-pqc-audit.sh — Tailscale v1.106.4+ ML-KEM-768 (Noise IKhfs)
 # Released Dec 2, 2026: hybrid ML-KEM-768 is enabled automatically when both peers >= v1.106.3
 
-# 1. Upgrade local node (Linux / macOS / Windows CLI)
+# 1. Upgrade local node (Linux / macOS / Windows CLI) and enable auto-updates
 sudo tailscale update --yes
+sudo tailscale set --auto-update
 tailscale version
 
-# 2. Enable automatic updates on Linux servers & exit nodes
-sudo tailscale set --auto-update
+# 2. Verify active hybrid PQ handshakes (v1.106.4+ reports hybrid-pq / wg-v1-ts-pqh-v1)
+tailscale status --verbose | grep -i hybrid-pq
+tailscale status --json | jq -r '.Peer[] | [.HostName, (.Protocol // "classical")] | @tsv'
 
 # 3. Audit tailnet via Tailscale API for any nodes below 1.106.3 (silent Noise IK fallback!)
 curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" | \
@@ -1112,7 +1115,7 @@ curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" |
   jq -r '.devices[] | select(.clientVersion | split("-")[0] | split(".") | map(tonumber) < [1,106,3]) | "STALE: \(.hostname) (\(.clientVersion))"'
 ```
 
-**Verify:** `tailscale version && tailscale status --json | jq -r '.Peer[] | [.HostName, .OS, .Online] | @tsv'`
+**Verify:** `tailscale status --verbose | grep hybrid-pq && tailscale status --json | jq -r '.Peer[] | [.HostName, .Protocol] | @tsv'`
 
 **References:** [Tailscale v1.106.3 Changelog (ML-KEM-768)](https://tailscale.com/changelog#2026-12-02), [Tailscale Security & WireGuard Architecture](https://tailscale.com/security)
 
@@ -2775,8 +2778,8 @@ done
 - References: [Tailscale v1.106.3 Changelog (ML-KEM-768)](https://tailscale.com/changelog#2026-12-02), [Tailscale Security Architecture](https://tailscale.com/security)
 
 - **Tailscale Mesh VPN (v1.106.3+)** (Mesh VPN / WireGuard · Peer-to-Peer Handshake (Noise IKhfs)) — **Default On (v1.106.3+)**
-  - Automatically negotiates hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`) between any two peers running `v1.106.3+`.
-  - Available across Linux, macOS, Windows, iOS, and Android.
+  - Automatically negotiates hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`) between any two peers running `v1.106.3+` across Linux, macOS, Windows, iOS, and Android.
+  - In `v1.106.4+`, verify active hybrid tunnels via `tailscale status --verbose` (`hybrid-pq` indicator) or `tailscale status --json` (`"Protocol": "wg-v1-ts-pqh-v1"`).
 - **Tailscale Subnet Routers & Exit Nodes** (Gateway / Routing · WireGuard Transit Handshake) — **Audit & Upgrade Fleet**
   - Mixed-version links silently fall back to classical `Noise IK` without warning.
   - Upgrade all exit nodes and subnet routers to `v1.106.3+` first to protect central transit against HNDL.
@@ -2785,7 +2788,7 @@ done
   - DERP relays only forward end-to-end encrypted WireGuard packets.
 - **Tailscale SSH, Serve & Funnel** (Access & Ingress · Tunnel PQ · Node Identity Keys) — **Tunnel PQ · Identity Classical**
   - Tailscale SSH and Serve inherit `ML-KEM-768` tunnel confidentiality between `v1.106.3+` peers.
-  - Static WireGuard/node identity keys remain classical `Curve25519`.
+  - Static WireGuard node identity keys, Tailnet Lock signatures, and HTTPS certificates remain classical.
 - **Appliance & Embedded Builds (Synology, pfSense, GL.iNet, tvOS)** (Third-Party / Embedded Devices · Lagging Package Versions · MTU) — **Impacted / Version Lag**
   - NAS, router, and appliance packages frequently lag behind `v1.106.3`, silently forcing classical `Noise IK` fallback.
   - Watch low-MTU WANs: `ML-KEM-768` adds ~1.1 KB to initial handshake packets.
