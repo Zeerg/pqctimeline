@@ -80,7 +80,13 @@
     algoFilters: document.getElementById('algoFilters'),
     algoSummaryText: document.getElementById('algoSummaryText'),
     algoStage: document.getElementById('algoStage'),
-    // Header actions
+    // Header actions & Global search
+    globalSearchTrigger: document.getElementById('globalSearchTrigger'),
+    globalSearchKbd: document.getElementById('globalSearchKbd'),
+    searchModal: document.getElementById('searchModal'),
+    globalSearchInput: document.getElementById('globalSearchInput'),
+    globalSearchResults: document.getElementById('globalSearchResults'),
+    globalSearchMeta: document.getElementById('globalSearchMeta'),
     themeToggle: document.getElementById('themeToggle'),
     themeLabel: document.getElementById('themeLabel'),
     toast: document.getElementById('toast')
@@ -507,7 +513,7 @@
                   )} ↗</a>`
                 : `<span class="ref-title">${escapeHtml(a.title)}</span>`;
               return `
-            <tr>
+            <tr data-advisory-id="${escapeHtml(a.id)}">
               <td class="ref-date">${escapeHtml(a.date)}</td>
               <td class="ref-issuer">${escapeHtml(a.issuer)}</td>
               <td>
@@ -882,7 +888,7 @@
                 ${visibleProducts
                   .map(
                     (p) => `
-                    <div class="product-item">
+                    <div class="product-item" data-product-slug="${escapeHtml(slugify(p.name))}">
                       <div class="product-top">
                         <span class="product-name">${escapeHtml(p.name)}</span>
                         <span class="tag ${vendorProductTagClass(p.status)}">${escapeHtml(p.statusLabel)}</span>
@@ -1547,15 +1553,393 @@
       } catch {}
     });
 
-    // '/' focuses active tab search box
-    document.addEventListener('keydown', (e) => {
-      if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+    // Global Site Search (Cmd/Ctrl+K or '/' or topbar trigger)
+    bindGlobalSearch();
+  }
+
+  // =========================================================================
+  // GLOBAL SITE-WIDE SEARCH (Configs, Standards, Vendors/Products, Algos, Advisories)
+  // =========================================================================
+  const QUICK_SEARCH_TERMS = ['kerberos', 'pkinit', 'wi-fi', 'p-256', 'ml-dsa', 'fido2', 'aws', 'let\'s encrypt'];
+  let searchMatches = [];
+  let searchSelectedIdx = 0;
+
+  function scoreMatch(query, primary, secondary, body) {
+    const p = String(primary || '').toLowerCase();
+    const s = String(secondary || '').toLowerCase();
+    const b = String(body || '').toLowerCase();
+    const tokens = query.split(/\s+/).filter(Boolean);
+    if (!tokens.length) return 0;
+    const combined = `${p} ${s} ${b}`;
+    if (!tokens.every((t) => combined.includes(t))) return 0;
+    let score = 10;
+    if (p === query) score += 120;
+    else if (p.startsWith(query)) score += 75;
+    else if (p.includes(query)) score += 50;
+    else if (tokens.every((t) => p.includes(t))) score += 40;
+    if (s.includes(query)) score += 25;
+    return score;
+  }
+
+  function runGlobalSearch(rawQuery) {
+    const q = String(rawQuery || '').trim().toLowerCase();
+    if (!q) return [];
+
+    const groups = [
+      { key: 'configs', label: 'Configs', items: [] },
+      { key: 'standards', label: 'Standards', items: [] },
+      { key: 'vendors', label: 'Vendors & Products', items: [] },
+      { key: 'algorithms', label: 'Algorithms', items: [] },
+      { key: 'advisories', label: 'Advisories & News', items: [] }
+    ];
+
+    // 1. Configs
+    for (const c of data.configs) {
+      const score = scoreMatch(
+        q,
+        c.name,
+        `${c.id} ${c.filename} ${(c.tags || []).join(' ')}`,
+        `${c.minVersion} ${c.support} ${c.summary} ${c.note}`
+      );
+      if (score) {
+        const catObj = (data.meta && data.meta.categories || []).find((cat) => cat.id === c.category);
+        groups[0].items.push({
+          kind: 'config',
+          id: c.id,
+          title: c.name,
+          sub: `${c.filename} · ${c.minVersion}`,
+          badge: catObj ? catObj.label : 'Config',
+          badgeClass: c.supportTone === 'amber' ? 'tag-warn' : 'tag-ok',
+          score
+        });
+      }
+    }
+
+    // 2. Standards
+    for (const s of data.standards.standards || []) {
+      const score = scoreMatch(
+        q,
+        s.name,
+        `${s.shortName} ${s.specRef} ${s.body} ${s.domain}`,
+        `${s.blocker} ${s.impactedEcosystem} ${s.summary} ${s.mitigationNow} ${s.replaces}`
+      );
+      if (score) {
+        groups[1].items.push({
+          kind: 'standard',
+          id: s.id,
+          title: s.name,
+          sub: `${s.body} · ${s.targetWindow}`,
+          badge: s.statusLabel,
+          badgeClass: standardTagClass(s.status),
+          score
+        });
+      }
+    }
+
+    // 3. Vendors & Products
+    for (const v of data.vendors.items) {
+      const vScore = scoreMatch(q, v.name, `${v.id} ${v.cryptoStack}`, `${v.posture} ${v.summary}`);
+      if (vScore) {
+        const prods = v.products || [];
+        const ready = prods.filter((p) => p.status === 'ready').length;
+        const tone = vendorRailTone(prods);
+        groups[2].items.push({
+          kind: 'vendor',
+          vendorId: v.id,
+          title: v.name,
+          sub: `${v.cryptoStack} · ${ready}/${prods.length} PQ ready`,
+          badge: `${ready}/${prods.length} Ready`,
+          badgeClass: `tag-${tone}`,
+          score: vScore + 5
+        });
+      }
+      for (const p of v.products || []) {
+        const pScore = scoreMatch(
+          q,
+          p.name,
+          `${v.name} ${p.type} ${p.surface}`,
+          `${p.statusLabel} ${toBulletList(p.details).join(' ')}`
+        );
+        if (pScore) {
+          groups[2].items.push({
+            kind: 'product',
+            vendorId: v.id,
+            productSlug: slugify(p.name),
+            title: p.name,
+            sub: `${v.name} · ${p.type} · ${p.surface}`,
+            badge: p.statusLabel,
+            badgeClass: vendorProductTagClass(p.status),
+            score: pScore
+          });
+        }
+      }
+    }
+
+    // 4. Algorithms
+    for (const a of data.algorithms) {
+      const score = scoreMatch(
+        q,
+        a.name,
+        `${a.former} ${a.standard} ${a.family}`,
+        `${a.category} ${a.replaces} ${a.notes}`
+      );
+      if (score) {
+        groups[3].items.push({
+          kind: 'algorithm',
+          slug: a.slug,
+          title: a.name,
+          sub: `${a.standard} · ${a.family} · ${a.pubKey}`,
+          badge: a.statusLabel,
+          badgeClass: statusTagClass(a.status),
+          score
+        });
+      }
+    }
+
+    // 5. Advisories
+    for (const adv of (data.advisories && data.advisories.advisories) || []) {
+      const score = scoreMatch(
+        q,
+        adv.title,
+        `${adv.issuer} ${adv.date} ${adv.milestone}`,
+        `${adv.summary} ${adv.statusLabel}`
+      );
+      if (score) {
+        groups[4].items.push({
+          kind: 'advisory',
+          id: adv.id,
+          title: adv.title,
+          sub: `${adv.issuer} · ${adv.date} · ${adv.milestone}`,
+          badge: adv.statusLabel,
+          badgeClass: advisoryTagClass(adv.status),
+          score
+        });
+      }
+    }
+
+    return groups
+      .map((g) => ({
+        ...g,
+        items: g.items.sort((a, b) => b.score - a.score).slice(0, 6)
+      }))
+      .filter((g) => g.items.length > 0);
+  }
+
+  function flashElement(node) {
+    if (!node) return;
+    node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    node.classList.remove('jump-highlight');
+    void node.offsetWidth;
+    node.classList.add('jump-highlight');
+  }
+
+  function resetSegGroup(container, attr, val) {
+    container.querySelectorAll('.seg-btn').forEach((b) => {
+      const active = b.dataset[attr] === val;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-checked', String(active));
+    });
+  }
+
+  function jumpToSearchResult(item) {
+    closeGlobalSearch();
+    if (!item) return;
+
+    if (item.kind === 'config') {
+      state.targetSearch = '';
+      el.targetSearch.value = '';
+      state.activeTargetId = item.id;
+      setView('configs');
+      renderRail();
+      renderConfigStage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (item.kind === 'standard') {
+      state.standardSearch = '';
+      el.standardSearch.value = '';
+      state.standardFilter = 'all';
+      resetSegGroup(el.standardFilters, 'standardFilter', 'all');
+      state.activeStandardId = item.id;
+      setView('standards');
+      renderStandardsWorkbench();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (item.kind === 'vendor' || item.kind === 'product') {
+      state.vendorSearch = '';
+      el.vendorSearch.value = '';
+      state.vendorStatus = 'all';
+      resetSegGroup(el.vendorProductFilter, 'vendorStatus', 'all');
+      state.activeVendorId = item.vendorId;
+      setView('vendors');
+      renderVendorsWorkbench();
+      if (item.kind === 'product' && item.productSlug) {
+        const card = el.vendorStage.querySelector(`[data-product-slug="${CSS.escape(item.productSlug)}"]`);
+        if (card) flashElement(card);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    } else if (item.kind === 'algorithm') {
+      state.algoSearch = '';
+      el.algoSearch.value = '';
+      state.algoFilter = 'all';
+      resetSegGroup(el.algoFilters, 'algoFilter', 'all');
+      state.activeAlgoSlug = item.slug;
+      setView('algorithms');
+      renderAlgosWorkbench();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (item.kind === 'advisory') {
+      state.advisoryCategory = 'all';
+      state.advisorySearch = '';
+      el.advisorySearch.value = '';
+      setView('overview');
+      renderOverview();
+      const row = el.advisoryTableBody.querySelector(`[data-advisory-id="${CSS.escape(item.id)}"]`);
+      if (row) flashElement(row);
+    }
+  }
+
+  function renderGlobalSearchResults() {
+    const q = el.globalSearchInput.value.trim();
+    if (!q) {
+      searchMatches = [];
+      searchSelectedIdx = 0;
+      const totalProducts = data.vendors.items.reduce((s, v) => s + (v.products || []).length, 0);
+      el.globalSearchMeta.textContent = `${data.configs.length} configs · ${data.vendors.items.length} vendors · ${(data.standards.standards || []).length} standards`;
+      el.globalSearchResults.innerHTML = `
+        <div class="search-empty">
+          <div>Search across <strong>${data.configs.length}</strong> configs, <strong>${data.vendors.items.length}</strong> vendors (${totalProducts} products), <strong>${(data.standards.standards || []).length}</strong> standards, <strong>${data.algorithms.length}</strong> algorithms, and <strong>${((data.advisories && data.advisories.advisories) || []).length}</strong> advisories.</div>
+          <div class="search-suggestions">
+            ${QUICK_SEARCH_TERMS.map(
+              (term) => `<button type="button" class="search-suggest-chip" data-suggest="${escapeHtml(term)}">${escapeHtml(term)}</button>`
+            ).join('')}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const groups = runGlobalSearch(q);
+    searchMatches = groups.flatMap((g) => g.items);
+    if (searchSelectedIdx >= searchMatches.length) searchSelectedIdx = 0;
+
+    if (!searchMatches.length) {
+      el.globalSearchMeta.textContent = '0 matches';
+      el.globalSearchResults.innerHTML = `<div class="search-empty">No matches for "<strong>${escapeHtml(q)}</strong>". Try a vendor, RFC/FIPS number, protocol (e.g. <code>pkinit</code>, <code>wi-fi</code>, <code>ml-kem</code>), or config name.</div>`;
+      return;
+    }
+
+    el.globalSearchMeta.textContent = `${searchMatches.length} result${searchMatches.length === 1 ? '' : 's'}`;
+
+    let idxCounter = 0;
+    el.globalSearchResults.innerHTML = groups
+      .map(
+        (g) => `
+        <div class="search-group">
+          <div class="search-group-title">${escapeHtml(g.label)} (${g.items.length})</div>
+          ${g.items
+            .map((item) => {
+              const idx = idxCounter++;
+              const selected = idx === searchSelectedIdx;
+              return `
+                <button type="button" class="search-item ${selected ? 'selected' : ''}" role="option" aria-selected="${selected}" data-search-idx="${idx}">
+                  <span class="search-item-main">
+                    <span class="search-item-title">${escapeHtml(item.title)}</span>
+                    <span class="search-item-sub">${escapeHtml(item.sub)}</span>
+                  </span>
+                  <span class="tag ${escapeHtml(item.badgeClass)}">${escapeHtml(item.badge)}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  function openGlobalSearch(prefill = '') {
+    el.searchModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (prefill) el.globalSearchInput.value = prefill;
+    searchSelectedIdx = 0;
+    renderGlobalSearchResults();
+    requestAnimationFrame(() => {
+      el.globalSearchInput.focus();
+      el.globalSearchInput.select();
+    });
+  }
+
+  function closeGlobalSearch() {
+    if (el.searchModal.hidden) return;
+    el.searchModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function bindGlobalSearch() {
+    const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+    if (el.globalSearchKbd) el.globalSearchKbd.textContent = isMac ? '⌘K' : 'Ctrl K';
+
+    el.globalSearchTrigger.addEventListener('click', () => openGlobalSearch());
+
+    el.searchModal.addEventListener('click', (e) => {
+      if (e.target.closest('[data-close-search]')) {
+        closeGlobalSearch();
+        return;
+      }
+      const suggest = e.target.closest('[data-suggest]');
+      if (suggest) {
+        el.globalSearchInput.value = suggest.dataset.suggest;
+        searchSelectedIdx = 0;
+        renderGlobalSearchResults();
+        el.globalSearchInput.focus();
+        return;
+      }
+      const row = e.target.closest('[data-search-idx]');
+      if (row) {
+        const idx = Number(row.dataset.searchIdx);
+        jumpToSearchResult(searchMatches[idx]);
+      }
+    });
+
+    el.globalSearchInput.addEventListener('input', () => {
+      searchSelectedIdx = 0;
+      renderGlobalSearchResults();
+    });
+
+    el.globalSearchInput.addEventListener('keydown', (e) => {
+      if (!searchMatches.length) return;
+      if (e.key === 'ArrowDown') {
         e.preventDefault();
-        if (state.view === 'overview') el.advisorySearch.focus();
-        else if (state.view === 'configs') el.targetSearch.focus();
-        else if (state.view === 'vendors') el.vendorSearch.focus();
-        else if (state.view === 'standards') el.standardSearch.focus();
-        else if (state.view === 'algorithms') el.algoSearch.focus();
+        searchSelectedIdx = (searchSelectedIdx + 1) % searchMatches.length;
+        renderGlobalSearchResults();
+        const activeRow = el.globalSearchResults.querySelector('.search-item.selected');
+        if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        searchSelectedIdx = (searchSelectedIdx - 1 + searchMatches.length) % searchMatches.length;
+        renderGlobalSearchResults();
+        const activeRow = el.globalSearchResults.querySelector('.search-item.selected');
+        if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        jumpToSearchResult(searchMatches[searchSelectedIdx]);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (el.searchModal.hidden) openGlobalSearch();
+        else closeGlobalSearch();
+        return;
+      }
+      if (e.key === 'Escape' && !el.searchModal.hidden) {
+        e.preventDefault();
+        closeGlobalSearch();
+        return;
+      }
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        e.preventDefault();
+        openGlobalSearch();
       }
     });
   }
