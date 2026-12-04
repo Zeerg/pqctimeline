@@ -126,41 +126,62 @@
   <div id="loadError" class="load-error" hidden></div>
 
   <!-- =====================================================================
-       VIEW 0: OVERVIEW (NSA Summary + Ongoing Public Advisories Table)
+       VIEW 0: OVERVIEW (Unified 2-Column Shell: Deadlines Rail + Advisories)
        ===================================================================== -->
   <section id="view-overview" class="view active">
-    <div class="overview-wrap">
-      <div id="overviewSummary"></div>
-
-      <div class="controls-bar overview-controls">
-        <div class="segmented" id="advisoryCategoryFilter" role="radiogroup" aria-label="Filter advisories by category"></div>
-        <div class="controls-right">
+    <div class="workbench">
+      <aside class="rail" aria-label="Upcoming PQC deadlines and dataset index">
+        <div class="rail-search">
           <input
             id="advisorySearch"
             type="search"
-            class="field advisory-search"
+            class="field search-field"
             placeholder="Filter advisories (/)"
             aria-label="Filter public advisories"
           />
         </div>
-      </div>
 
-      <div class="ref-table-wrap">
-        <div class="ref-table-scroll">
-          <table class="ref-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Issuer</th>
-                <th>Advisory / Reference</th>
-                <th>Key Milestone</th>
-                <th>Type</th>
-              </tr>
-            </thead>
-            <tbody id="advisoryTableBody"></tbody>
-          </table>
+        <div id="overviewRail" class="rail-list"></div>
+      </aside>
+
+      <section class="stage" aria-live="polite">
+        <div class="mobile-target-bar">
+          <label class="field-label" for="mobileAdvisorySearch">Filter</label>
+          <input
+            id="mobileAdvisorySearch"
+            type="search"
+            class="field"
+            placeholder="Filter advisories…"
+            aria-label="Filter public advisories"
+          />
         </div>
-      </div>
+
+        <div class="controls-bar">
+          <div class="segmented" id="advisoryCategoryFilter" role="radiogroup" aria-label="Filter advisories by category"></div>
+          <div class="controls-right">
+            <span id="overviewSummaryMeta" class="controls-meta mono"></span>
+          </div>
+        </div>
+
+        <div id="overviewSummary"></div>
+
+        <div class="ref-table-wrap">
+          <div class="ref-table-scroll">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Issuer</th>
+                  <th>Advisory / Reference</th>
+                  <th>Key Milestone</th>
+                  <th>Type</th>
+                </tr>
+              </thead>
+              <tbody id="advisoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </div>
   </section>
 
