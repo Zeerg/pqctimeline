@@ -5,7 +5,7 @@
     "category": "pki-disk",
     "lang": "powershell",
     "filename": "windows-schannel-pqc.ps1",
-    "minVersion": "Windows Server 2025 / Windows 11 24H2+",
+    "minVersion": "Windows Server 2025 (KB5087539+) / Windows 11 24H2+",
     "support": "Native CNG / Schannel",
     "supportTone": "emerald",
     "tags": [
@@ -15,10 +15,13 @@
       "iis",
       "powershell",
       "X25519_MLKEM768",
-      "ml-dsa"
+      "ml-dsa",
+      "KB5087539",
+      "CNG",
+      "Microsoft Software Key Storage Provider"
     ],
-    "summary": "Prioritizes hybrid ML-KEM curves in Windows Schannel TLS 1.3 via PowerShell and audits Active Directory Certificate Services (AD CS) templates for legacy RSA/ECC keys.",
-    "note": "Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`). Domain Group Policy (`SSL Curve Order`) overrides local PowerShell edits.",
+    "summary": "Prioritizes hybrid ML-KEM curves in Windows Schannel TLS 1.3 via PowerShell and audits Active Directory Certificate Services (AD CS) for parallel ML-DSA CNG hierarchy readiness.",
+    "note": "Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`); Domain GPO (`SSL Curve Order`) overrides local PowerShell. You cannot in-place migrate an AD CS CA to `ML-DSA` — stand up a parallel hierarchy on Windows Server 2025 with the 2026-05 security update (`KB5087539`) and a CNG provider like `ML-DSA:87 Microsoft Software Key Storage Provider` (legacy CSPs unsupported). Full protection only counts if every certificate in the chain uses `ML-DSA`.",
     "verify": {
       "hybrid": "Get-TlsEccCurve",
       "cnsa2": "Get-TlsEccCurve",
@@ -37,7 +40,11 @@
         "# 2. Verify active Schannel TLS curve priority order",
         "Get-TlsEccCurve",
         "",
-        "# 3. Audit AD CS CA cryptographic provider & issued RSA/ECC templates",
+        "# 3. Verify AD CS prerequisites (2026-05 update KB5087539) & audit CA provider",
+        "# Note: No in-place CA migration — deploy a parallel ML-DSA CNG hierarchy",
+        "# using a KSP such as 'ML-DSA:87 Microsoft Software Key Storage Provider'",
+        "# (legacy CSPs are unsupported; every cert in the chain must be ML-DSA).",
+        "Get-HotFix -Id KB5087539 -ErrorAction SilentlyContinue",
         "certutil -getreg CA\\CSP\\Provider",
         "certutil -CATemplates"
       ],
@@ -54,8 +61,9 @@
         "Set-ItemProperty -Path \"$tls12\\Server\" -Name \"Enabled\" -Value 0 -Type DWord",
         "Set-ItemProperty -Path \"$tls12\\Client\" -Name \"Enabled\" -Value 0 -Type DWord",
         "",
-        "# Verify curve priority and audit AD CS KSP for ML-DSA readiness",
+        "# Verify curve priority, KB5087539, and CNG KSP for parallel ML-DSA:87 hierarchy",
         "Get-TlsEccCurve",
+        "Get-HotFix -Id KB5087539 -ErrorAction SilentlyContinue",
         "certutil -csplist | Select-String -Pattern \"Software Key Storage|HSM|ML-DSA\""
       ],
       "compat": [
@@ -69,6 +77,10 @@
       ]
     },
     "references": [
+      {
+        "label": "Microsoft Learn: Post-Quantum Cryptography Readiness (SAF)",
+        "url": "https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness"
+      },
       {
         "label": "Microsoft Quantum-Safe Security Guidance",
         "url": "https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/"
