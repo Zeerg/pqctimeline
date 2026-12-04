@@ -107,6 +107,15 @@
       </div>
 
       <div class="topbar-right">
+        <button id="globalSearchTrigger" class="search-trigger" type="button" aria-label="Search entire site" aria-haspopup="dialog" title="Search site (⌘K or /)">
+          <svg class="search-trigger-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.75"></circle>
+            <path d="M10.75 10.75L14 14"></path>
+          </svg>
+          <span class="search-trigger-text">Search<span class="hide-sm"> site…</span></span>
+          <kbd id="globalSearchKbd" class="search-kbd">⌘K</kbd>
+        </button>
+
         <button id="themeToggle" class="btn btn-sm" type="button" aria-label="Toggle theme" title="Switch Light / Dark theme">
           <span id="themeLabel">Light</span>
         </button>
@@ -364,6 +373,38 @@
       </section>
     </div>
   </section>
+
+  <!-- Global Command-Palette Site Search Modal -->
+  <div id="searchModal" class="search-modal" role="dialog" aria-modal="true" aria-label="Search pqctimeline.com" hidden>
+    <div class="search-backdrop" data-close-search="true"></div>
+    <div class="search-dialog">
+      <div class="search-input-row">
+        <svg class="search-dialog-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.75"></circle>
+          <path d="M10.75 10.75L14 14"></path>
+        </svg>
+        <input
+          id="globalSearchInput"
+          type="search"
+          class="search-dialog-input"
+          placeholder="Search configs, vendors, products, standards, algorithms, advisories…"
+          aria-label="Search entire site"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="button" class="search-esc-btn" data-close-search="true" aria-label="Close search">ESC</button>
+      </div>
+      <div id="globalSearchResults" class="search-results" role="listbox" aria-label="Search results"></div>
+      <div class="search-footer">
+        <span class="search-footer-hints">
+          <kbd class="search-kbd">↑↓</kbd> navigate
+          <kbd class="search-kbd">↵</kbd> jump
+          <kbd class="search-kbd">esc</kbd> close
+        </span>
+        <span id="globalSearchMeta" class="controls-meta mono"></span>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
