@@ -31,7 +31,7 @@ data/
     ├── web.json          # NGINX, Apache, HAProxy, Caddy, Envoy/Istio, Traefik, GitLab
     ├── cloud.json        # AWS, Google Cloud, Microsoft Azure, Cloudflare
     ├── k8s.json          # Kubernetes Ingress, EKS, Gateway API, Istio, Control Plane
-    ├── infra.json        # OpenSSH, Tailscale, WireGuard + Rosenpass, strongSwan, Postfix, FreeRADIUS
+    ├── infra.json        # OpenSSH, Tailscale, WireGuard + Rosenpass, strongSwan, Postfix, FreeRADIUS, Kerberos
     ├── pki-disk.json     # Windows Schannel, BitLocker, LUKS2, AWS KMS, Vault, Postgres, Redis/Valkey, Cosign ML-DSA
     └── languages.json    # Go, Node.js, Rust, Python, Java, .NET 10, Ruby/Puma, OpenSSL 3.5+, cURL Audit
 ```

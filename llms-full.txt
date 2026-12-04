@@ -1392,6 +1392,73 @@ eap {
 
 **References:** [FreeRADIUS Official Documentation](https://www.freeradius.org/documentation/), [IETF RFC 9190 (EAP-TLS 1.3)](https://datatracker.ietf.org/doc/html/rfc9190), [Wi-Fi Alliance Security Overview (WPA3)](https://www.wi-fi.org/discover-wi-fi/security)
 
+#### Kerberos (MIT krb5 & Active Directory)
+- Minimum Version: MIT krb5 1.15+ · Windows Server 2025 (RFC 8009) · SSSD
+- Support: Symmetric AES-256-SHA384 + FAST Ready (PKINIT PQC Draft)
+- Summary: Hardens Kerberos password and smartcard (PKINIT) authentication to RFC 8009 aes256-cts-hmac-sha384-192 with symmetric FAST armoring (RFC 6113) and TCP transport ahead of ML-KEM/ML-DSA PKINIT.
+- Note: Core Kerberos tickets using `aes256-cts-hmac-sha384-192` + symmetric machine-armored `FAST` (`RFC 6113`) are already quantum-resistant. Do NOT rely on ECC `SPAKE` or anonymous PKINIT alone for PQ security—wrap classical `PKINIT` inside symmetric `FAST` or a hybrid `X25519MLKEM768` TLS 1.3 `KKDCP` proxy until `draft-ietf-kitten-pkinit-pqc` ships.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/krb5.conf — Post-Quantum Hardened Kerberos (RFC 8009 + Symmetric FAST)
+# Password auth with symmetric FAST machine armor has zero classical asymmetric crypto.
+[libdefaults]
+    default_realm = EXAMPLE.COM
+    dns_lookup_kdc = false
+    dns_lookup_realm = false
+
+    # Force TCP over UDP (prevents fragmentation for future ML-KEM/ML-DSA PKINIT)
+    udp_preference_limit = 1
+
+    # RFC 8009 AES-256 + HMAC-SHA-384 (etype 20 — Grover-safe & CNSA 2.0 aligned)
+    permitted_enctypes   = aes256-cts-hmac-sha384-192
+    default_tkt_enctypes = aes256-cts-hmac-sha384-192
+    default_tgs_enctypes = aes256-cts-hmac-sha384-192
+
+[realms]
+    EXAMPLE.COM = {
+        kdc = kdc.example.com
+        admin_server = kdc.example.com
+        # Require symmetric FAST armoring (machine keytab TGT) — disable bare timestamps
+        disable_encrypted_timestamp = true
+
+        # Interim PKINIT smartcard hardening until draft-ietf-kitten-pkinit-pqc ships:
+        # Wrap PKINIT inside symmetric FAST (kinit -T) or PQ-TLS KKDCP proxy
+        pkinit_kdc_hostname = kdc.example.com
+        pkinit_dh_min_bits = 2048
+    }
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/krb5.conf — CNSA 2.0 Strict Kerberos (RFC 8009 AES-256-SHA384 + Mandatory FAST)
+# Pair with Windows Server 2025 Kerberos Armoring (FAST) GPO & AES-256-SHA384 enabled.
+[libdefaults]
+    default_realm = EXAMPLE.COM
+    dns_lookup_kdc = false
+    udp_preference_limit = 1
+
+    # Strictly disallow RC4, AES-128 (64-bit Grover), and SHA-1 enctypes
+    permitted_enctypes   = aes256-cts-hmac-sha384-192
+    default_tkt_enctypes = aes256-cts-hmac-sha384-192
+    default_tgs_enctypes = aes256-cts-hmac-sha384-192
+
+[realms]
+    EXAMPLE.COM = {
+        # Route external/WAN KDC traffic over hybrid ML-KEM TLS 1.3 KKDCP proxy
+        kdc = https://kdc.example.com/KdcProxy
+        admin_server = kdc.example.com
+        disable_encrypted_timestamp = true
+        pkinit_kdc_hostname = kdc.example.com
+        pkinit_dh_min_bits = 4096
+        pkinit_require_crl_checking = true
+    }
+```
+
+**Verify:** `kinit -k -t /etc/krb5.keytab -c /tmp/armor.cc && kinit -T /tmp/armor.cc user@example.com && klist -e`
+
+**References:** [IETF KITTEN Draft: PKINIT PQC with ML-KEM](https://datatracker.ietf.org/doc/draft-ietf-kitten-pkinit-pqc/), [IETF RFC 8009 (AES-256 HMAC-SHA-384 for Kerberos 5)](https://datatracker.ietf.org/doc/html/rfc8009), [IETF RFC 6113 (Kerberos FAST Armoring)](https://datatracker.ietf.org/doc/html/rfc6113), [MIT Kerberos krb5.conf Administration Docs](https://web.mit.edu/kerberos/krb5-latest/doc/admin/conf_files/krb5_conf.html)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -2495,10 +2562,10 @@ done
 - **Windows 11 (24H2 / 25H2+)** (Desktop OS · SymCrypt · CNG · Schannel TLS) — **GA · Opt-In Policy**
   - SymCrypt powers native `ML-KEM`, `ML-DSA`, and `SLH-DSA` via Windows CNG.
   - Schannel hybrid `X25519_MLKEM768` reached GA in July 2026; enable via Group Policy or PowerShell (`Enable-TlsEccCurve -Name X25519_MLKEM768 -Position 0`).
-- **Windows Server 2025 & AD CS** (Server OS / Enterprise PKI · Schannel TLS · AD CS ML-DSA Certs) — **GA · Opt-In Policy**
-  - May 2026 update (`KB5087539`) added AD CS `ML-DSA` issuance for TLS, code signing, and OCSP.
-  - Requires building a parallel CA hierarchy — in-place CA upgrades are not supported.
-  - July 2026 update enabled Schannel hybrid ML-KEM TLS 1.3.
+- **Windows Server 2025 & AD CS / Kerberos** (Server OS / Enterprise PKI & AD · Schannel TLS · AD CS ML-DSA · Kerberos RFC 8009) — **GA · Opt-In Policy**
+  - May 2026 update (`KB5087539`) added AD CS `ML-DSA` issuance for TLS, code signing, and OCSP (requires a parallel CA hierarchy).
+  - July 2026 update enabled Schannel hybrid `ML-KEM` TLS 1.3.
+  - Windows Server 2025 natively supports Kerberos `RFC 8009` (`aes256-cts-hmac-sha384-192`) + symmetric Kerberos Armoring (`FAST`); smartcard `PKINIT` awaits `draft-ietf-kitten-pkinit-pqc` (`ML-KEM`) and PIV hardware support.
 - **.NET 10 Runtime & BCL** (Developer Platform · MLKem · MLDsa · SlhDsa · CompositeMLDsa) — **GA in .NET 10**
   - Ships first-class `System.Security.Cryptography.MLKem`, `MLDsa`, `SlhDsa`, and `CompositeMLDsa` APIs backed by Windows CNG and Linux OpenSSL `3.5+` / SymCrypt.
   - Check platform availability at runtime via `MLKem.IsSupported` and `MLDsa.IsSupported`.
@@ -2585,9 +2652,9 @@ done
 - Vendor Docs: https://www.redhat.com/en/topics/security/post-quantum-cryptography
 - References: [Red Hat Post-Quantum Cryptography Overview](https://www.redhat.com/en/topics/security/post-quantum-cryptography), [RHEL System-Wide Cryptographic Policies Docs](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10)
 
-- **RHEL 10.1+ & Fedora 42+** (Enterprise Linux OS · crypto-policies · OpenSSL 3.5 · OpenSSH · IPsec) — **Default On**
-  - System-wide `DEFAULT` crypto-policy prefers hybrid ML-KEM across TLS, SSH, and strongSwan.
-  - Verify with `update-crypto-policies --show` (use `DEFAULT:TEST-PQ` on earlier 10.0 builds).
+- **RHEL 10.1+, Fedora 42+ & FreeIPA / MIT Kerberos** (Enterprise Linux OS & IdM · crypto-policies · OpenSSL 3.5 · OpenSSH · Kerberos) — **Default On**
+  - System-wide `DEFAULT` crypto-policy prefers hybrid ML-KEM across TLS, SSH, and strongSwan (`update-crypto-policies --show`).
+  - MIT Kerberos / FreeIPA supports quantum-safe symmetric `RFC 8009` (`aes256-cts-hmac-sha384-192`) + `FAST` armoring today, while Red Hat engineers co-author IETF `draft-ietf-kitten-pkinit-pqc` for `ML-KEM` smartcard PKINIT.
 - **RHEL 9 / Rocky 9 / AlmaLinux 9** (Enterprise Linux (Legacy OpenSSL 3.0/3.2) · System OpenSSL · FIPS Module) — **Upgrade Needed**
   - Pre-3.5 OpenSSL lacks native `ML-KEM` and `ML-DSA`.
   - Plan upgrades to RHEL 10.1+ or front workloads with PQC-capable ingress proxies (Go 1.24+ / `rustls` / OpenSSL 3.5).
@@ -3699,6 +3766,15 @@ done
 - Waiting On This: OpenSSH, GitHub, GitLab (gitlab-sshd), Bitbucket, Linux Bastions, 1Password SSH Agent, HashiCorp Vault SSH CA
 - Mitigation Today: Upgrade all SSH servers and clients to `OpenSSH 10.0+` immediately so every session negotiates `mlkem768x25519-sha256` KEX, and audit weak peers via `WarnWeakCrypto`.
 - References: [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html), [IETF SSHEXT Working Group](https://datatracker.ietf.org/wg/sshm/about/)
+
+### Kerberos PKINIT Post-Quantum (ML-KEM / ML-DSA) — In Draft · IETF KITTEN WG (Stage 2/4)
+- Governing Body: IETF KITTEN WG (Identity & Authentication)
+- Spec Reference: draft-ietf-kitten-pkinit-pqc · RFC 8009 · RFC 6113
+- Target Window: 2027-2029 (KDC & PIV Silicon)
+- Primary Blocker: Core symmetric Kerberos (`aes256-cts-hmac-sha384-192`) is already quantum-safe, but smartcard/certificate `PKINIT` (`RFC 4556`) uses quantum-vulnerable DH/ECDH/RSA. `draft-ietf-kitten-pkinit-pqc` adds `FIPS 203 ML-KEM` (`kemInfo` / `KDCKEMInfo`) and `HKDF-SHA-512`, while end-to-end smartcard support also awaits `ML-DSA` CMS integration in KDCs (Active Directory / MIT krb5) and next-gen PIV smartcard silicon.
+- Waiting On This: Microsoft Active Directory / AD CS, MIT Kerberos (krb5), FreeIPA, Samba AD, Heimdal, YubiKey PIV & Enterprise Smartcards
+- Mitigation Today: Enforce `aes256-cts-hmac-sha384-192` (`RFC 8009`), force TCP (`udp_preference_limit = 1`), and wrap both password auth and classical `PKINIT` inside symmetric `FAST` (`RFC 6113`) armored with a domain machine keytab/TGT (or tunnel KDC traffic over hybrid `X25519MLKEM768` TLS 1.3 `KKDCP` / PQ VPN). Note: ECC `SPAKE` pre-auth and anonymous PKINIT are NOT quantum-resistant on their own.
+- References: [IETF KITTEN Draft: PKINIT PQC with ML-KEM](https://datatracker.ietf.org/doc/draft-ietf-kitten-pkinit-pqc/), [IETF RFC 8009 (AES-256 HMAC-SHA-384 for Kerberos 5)](https://datatracker.ietf.org/doc/html/rfc8009), [IETF RFC 6113 (Kerberos FAST Armoring)](https://datatracker.ietf.org/doc/html/rfc6113), [IETF RFC 4556 (Kerberos PKINIT)](https://datatracker.ietf.org/doc/html/rfc4556)
 
 ### FN-DSA (NIST Draft FIPS 206 / FALCON) — In Draft · Finalizing FIPS 206 (Stage 2/4)
 - Governing Body: NIST (Core Cryptography)
