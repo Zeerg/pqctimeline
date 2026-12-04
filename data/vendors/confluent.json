@@ -1,0 +1,58 @@
+{
+  "id": "confluent",
+  "name": "Confluent / Apache Kafka",
+  "group": "cloud-tech",
+  "cryptoStack": "JDK 24+ JSSE · OpenSSL 3.5+ (librdkafka) · AES-256",
+  "posture": "Self-hosted Kafka on JDK 24+ supports hybrid ML-KEM TLS 1.3; Confluent Cloud tracks crypto-agile TLS 1.3 & ML-KEM/ML-DSA roadmap",
+  "roadmapUrl": "https://www.confluent.io/trust-and-security/",
+  "updated": "2026-12-04",
+  "summary": "High-throughput Apache Kafka event streams frequently carry multi-year sensitive telemetry exposed to Harvest-Now-Decrypt-Later. Self-managed Kafka brokers and JVM clients gain hybrid `X25519MLKEM768` on `JDK 24+`, while Confluent Cloud enforces TLS 1.3 + `AES-256` at rest and evaluates FIPS `ML-KEM`/`ML-DSA` transport upgrades.",
+  "products": [
+    {
+      "name": "Self-Managed Apache Kafka / Confluent Platform (JDK 24+)",
+      "type": "Event Streaming Platform",
+      "surface": "Broker & Inter-Broker TLS 1.3 · librdkafka",
+      "status": "ready",
+      "statusLabel": "JDK 24+ Ready",
+      "details": [
+        "Brokers and JVM clients on `JDK 24+` / `25 LTS` negotiate hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` via JSSE TLS 1.3.",
+        "Upgrade C/C++/Python/Go clients (`librdkafka` linked against OpenSSL `3.5+`, `franz-go` on Go `1.24+`) to avoid classical fallback on producers/consumers."
+      ]
+    },
+    {
+      "name": "Confluent Cloud (Managed Kafka & Schema Registry)",
+      "type": "Managed Cloud Streaming",
+      "surface": "TLS 1.3 · BYOK AES-256 · PrivateLink",
+      "status": "in-progress",
+      "statusLabel": "AES-256 / PQC Roadmap",
+      "details": [
+        "Enforces TLS 1.3 in transit and `AES-256` encryption at rest (with customer-managed AWS KMS / Azure Key Vault / GCP KMS keys).",
+        "Evaluating NIST FIPS 203 (`ML-KEM`) hybrid key exchange and FIPS 204 (`ML-DSA`) signatures for managed cluster endpoints; isolate sensitive streams over PrivateLink/Private Service Connect."
+      ]
+    },
+    {
+      "name": "Kafka mTLS Certificates & SASL/OAUTHBEARER Tokens",
+      "type": "Cluster Identity & Auth",
+      "surface": "X.509 mTLS · OIDC JWT",
+      "status": "in-progress",
+      "statusLabel": "Classical Certs / JWT",
+      "details": [
+        "Cluster mTLS keystores/truststores and OAuth/OIDC broker tokens remain classical RSA/ECDSA pending `ML-DSA` X.509 and IETF JOSE PQC ecosystem support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Confluent Trust & Security Hub",
+      "url": "https://www.confluent.io/trust-and-security/"
+    },
+    {
+      "label": "Apache Kafka Security & SSL Documentation",
+      "url": "https://kafka.apache.org/documentation/#security_ssl"
+    },
+    {
+      "label": "OpenJDK JEP 496 (Java ML-KEM)",
+      "url": "https://openjdk.org/jeps/496"
+    }
+  ]
+}
