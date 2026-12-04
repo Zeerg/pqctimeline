@@ -378,9 +378,6 @@
           <h1 class="target-title">${escapeHtml(summary.title)}</h1>
           <div class="target-meta-line">Updated ${escapeHtml(summary.updated)} · ${advisories.length} public advisories · ${allStandards.length} PQC standards · ${data.vendors.items.length} vendors tracked</div>
         </div>
-        <a href="https://github.com/Zeerg/pqctimeline/blob/main/data/advisories.json" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
-          Edit advisories.json ↗
-        </a>
       </div>
 
       <div class="status-strip">
