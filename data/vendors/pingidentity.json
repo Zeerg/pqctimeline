@@ -1,0 +1,59 @@
+{
+  "id": "pingidentity",
+  "name": "Ping Identity",
+  "group": "hw-pki",
+  "cryptoStack": "PingOne · PingGateway · PingFederate · PingDirectory",
+  "posture": "PingOne & PingGateway negotiate hybrid X25519MLKEM768 transport TLS; OIDC JWT & SAML signing await RFC 9964 IdP/RP rollout",
+  "roadmapUrl": "https://docs.pingidentity.com/",
+  "updated": "2026-12-03",
+  "summary": "Ping Identity protects cloud CIAM/IAM ingress on `PingOne` and `PingGateway` with hybrid `X25519MLKEM768` TLS 1.3, while enterprise federation tokens (`PingFederate` OIDC JWTs and SAML 2.0 assertions) remain classical pending IdP/RP `ML-DSA` adoption.",
+  "products": [
+    {
+      "name": "PingOne Cloud & PingGateway",
+      "type": "Cloud IAM & API Gateway",
+      "surface": "TLS Key Exchange",
+      "status": "ready",
+      "statusLabel": "Hybrid PQ TLS",
+      "details": [
+        "Cloud edge and `PingGateway` HTTPS endpoints negotiate hybrid `X25519MLKEM768` TLS 1.3 to shield credentials and session cookies from HNDL.",
+        "Use `PingGateway` in front of legacy apps to enforce PQ-TLS termination while backend stacks upgrade."
+      ]
+    },
+    {
+      "name": "PingFederate (OIDC / OAuth 2.0 / SAML 2.0)",
+      "type": "Enterprise Federation IdP",
+      "surface": "JWT / SAML Signatures · JVM TLS",
+      "status": "in-progress",
+      "statusLabel": "Classical JWT / SAML",
+      "details": [
+        "OIDC ID/access tokens (`RS256`/`ES256`) and SAML 2.0 XML-DSig assertions remain classical until `RFC 9964` (`ML-DSA`) rolls out across IdPs and Relying Party SDKs.",
+        "Keep access token lifetimes short (5-15 min) and migrate self-hosted `PingFederate` runtimes to `JDK 24+`."
+      ]
+    },
+    {
+      "name": "PingDirectory (LDAP / LDAPS)",
+      "type": "Enterprise Directory",
+      "surface": "LDAPS TLS · Directory Replication",
+      "status": "in-progress",
+      "statusLabel": "JVM TLS Dependent",
+      "details": [
+        "LDAPS and inter-node replication TLS depend on underlying JVM JSSE support (`JDK 24+` `JEP 496/497`).",
+        "Audit internal directory replication traffic and migrate CA certificates when JSSE `ML-DSA` cert chains mature."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Ping Identity Documentation Portal",
+      "url": "https://docs.pingidentity.com/"
+    },
+    {
+      "label": "Ping Identity Security Resources",
+      "url": "https://www.pingidentity.com/en-us/docs/resources"
+    },
+    {
+      "label": "IETF RFC 9964 (ML-DSA for JOSE & COSE)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9964"
+    }
+  ]
+}

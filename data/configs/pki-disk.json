@@ -552,5 +552,194 @@
         "url": "https://www.cockroachlabs.com/docs/cockroachcloud/security-overview"
       }
     ]
+  },
+  {
+    "id": "redis-valkey-tls",
+    "name": "Redis & Valkey (TLS 1.3 Hybrid)",
+    "category": "pki-disk",
+    "lang": "conf",
+    "filename": "redis-valkey-pqc-tls.conf",
+    "minVersion": "Redis 8+ / Valkey 8+ · OpenSSL 3.5+",
+    "support": "Native via OpenSSL 3.5+",
+    "supportTone": "emerald",
+    "tags": [
+      "redis",
+      "valkey",
+      "cache",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "openssl"
+    ],
+    "summary": "Enables strict TLS 1.3 with hybrid X25519MLKEM768 for Redis / Valkey client connections, replication, and cluster bus traffic via OpenSSL 3.5+.",
+    "note": "Redis and Valkey inherit hybrid `X25519MLKEM768` automatically from OpenSSL `3.5+` system defaults (or an explicit `OPENSSL_CONF` file specifying `Groups`). Verify with `redis-cli --tls` or `openssl s_client`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:6379 -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:6379 -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:6379 -tls1_3 -groups X25519MLKEM768:X25519 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/valkey/valkey.conf (or /etc/redis/redis.conf) — Hybrid Modern",
+        "# Requires: Redis 8+ or Valkey 8+ linked against OpenSSL 3.5+",
+        "port 0",
+        "tls-port 6379",
+        "",
+        "tls-cert-file /etc/ssl/certs/{{domain}}-fullchain.pem",
+        "tls-key-file /etc/ssl/private/{{domain}}-privkey.pem",
+        "tls-ca-cert-file /etc/ssl/certs/ca-bundle.pem",
+        "tls-auth-clients yes",
+        "",
+        "# Enforce TLS 1.3 so OpenSSL 3.5+ negotiates X25519MLKEM768 by default",
+        "tls-protocols \"TLSv1.3\"",
+        "tls-ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256",
+        "tls-prefer-server-ciphers yes",
+        "tls-session-caching no",
+        "",
+        "# Protect east-west cluster & replication traffic too",
+        "tls-replication yes",
+        "tls-cluster yes"
+      ],
+      "cnsa2": [
+        "# /etc/valkey/valkey.conf — CNSA 2.0 Strict (Pair with OPENSSL_CONF)",
+        "# Set OPENSSL_CONF=/etc/ssl/openssl-cnsa2.cnf (Groups = SecP384r1MLKEM1024:MLKEM1024)",
+        "port 0",
+        "tls-port 6379",
+        "",
+        "tls-cert-file /etc/ssl/certs/{{domain}}-cnsa2-fullchain.pem",
+        "tls-key-file /etc/ssl/private/{{domain}}-cnsa2-privkey.pem",
+        "tls-ca-cert-file /etc/ssl/certs/cnsa2-ca.pem",
+        "tls-auth-clients yes",
+        "",
+        "tls-protocols \"TLSv1.3\"",
+        "tls-ciphersuites TLS_AES_256_GCM_SHA384",
+        "tls-prefer-server-ciphers yes",
+        "tls-session-caching no",
+        "tls-replication yes",
+        "tls-cluster yes"
+      ],
+      "compat": [
+        "# /etc/valkey/valkey.conf — Transitional (TLS 1.2 + TLS 1.3 PQ Hybrid)",
+        "port 0",
+        "tls-port 6379",
+        "",
+        "tls-cert-file /etc/ssl/certs/{{domain}}-fullchain.pem",
+        "tls-key-file /etc/ssl/private/{{domain}}-privkey.pem",
+        "tls-ca-cert-file /etc/ssl/certs/ca-bundle.pem",
+        "tls-auth-clients optional",
+        "",
+        "tls-protocols \"TLSv1.2 TLSv1.3\"",
+        "tls-ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256",
+        "tls-ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384",
+        "tls-replication yes"
+      ]
+    },
+    "references": [
+      {
+        "label": "Redis TLS Encryption Docs",
+        "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/encryption/"
+      },
+      {
+        "label": "Valkey TLS Encryption Docs",
+        "url": "https://valkey.io/topics/encryption/"
+      },
+      {
+        "label": "OpenSSL 3.5 Post-Quantum Cryptography",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      }
+    ]
+  },
+  {
+    "id": "cosign-sigstore-mldsa",
+    "name": "OCI Container & Artifact Signing (ML-DSA)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "sign-oci-mldsa.sh",
+    "minVersion": "OpenSSL 3.5+ · AWS CLI 2.34+ · Cosign 2.4+",
+    "support": "FIPS 204 ML-DSA + KMS / Dual-Signing",
+    "supportTone": "emerald",
+    "tags": [
+      "cosign",
+      "sigstore",
+      "docker",
+      "oci",
+      "ml-dsa",
+      "supply-chain",
+      "kms"
+    ],
+    "summary": "Dual-signs OCI container digests and SBOMs with FIPS 204 ML-DSA (via AWS KMS or OpenSSL 3.5) alongside Sigstore Cosign while public Fulcio/Rekor PQC roots roll out.",
+    "note": "Sigstore's public Fulcio/Rekor PQC TUF root is rolling out separately; dual-signing release digests with `ML-DSA-65`/`ML-DSA-87` today protects long-lived software supply chains immediately.",
+    "verify": {
+      "hybrid": "openssl pkeyutl -verify -pubin -inkey mldsa65.pub -rawin -in image.digest -sigfile image.digest.mldsa65.sig",
+      "cnsa2": "aws kms verify --key-id alias/{{domain_slug}}-mldsa87 --signing-algorithm ML_DSA_SHAKE_256 --message fileb://image.digest --signature fileb://image.digest.mldsa87.sig",
+      "compat": "cosign verify ghcr.io/{{domain_slug}}/app:latest && openssl pkeyutl -verify -pubin -inkey mldsa65.pub -rawin -in image.digest -sigfile image.digest.mldsa65.sig"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# Hybrid OCI Artifact Signing — FIPS 204 ML-DSA-65 (OpenSSL 3.5+) + Cosign",
+        "set -euo pipefail",
+        "",
+        "IMAGE=\"ghcr.io/{{domain_slug}}/app@sha256:REPLACE_WITH_DIGEST\"",
+        "printf '%s' \"$IMAGE\" > image.digest",
+        "",
+        "# 1. Generate and sign with native FIPS 204 ML-DSA-65 (OpenSSL 3.5+)",
+        "openssl genpkey -algorithm ML-DSA-65 -out mldsa65.key",
+        "openssl pkey -in mldsa65.key -pubout -out mldsa65.pub",
+        "openssl pkeyutl -sign -inkey mldsa65.key -rawin -in image.digest -out image.digest.mldsa65.sig",
+        "",
+        "# 2. Verify ML-DSA-65 signature offline",
+        "openssl pkeyutl -verify -pubin -inkey mldsa65.pub -rawin -in image.digest -sigfile image.digest.mldsa65.sig"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# CNSA 2.0 Hardware-Backed OCI Signing — AWS KMS FIPS 204 ML-DSA-87",
+        "set -euo pipefail",
+        "",
+        "IMAGE=\"ghcr.io/{{domain_slug}}/app@sha256:REPLACE_WITH_DIGEST\"",
+        "printf '%s' \"$IMAGE\" > image.digest",
+        "",
+        "# 1. Create FIPS 140-3 Level 3 HSM-backed ML_DSA_87 key in AWS KMS",
+        "KEY_ID=$(aws kms create-key \\",
+        "  --key-spec ML_DSA_87 \\",
+        "  --key-usage SIGN_VERIFY \\",
+        "  --description \"CNSA 2.0 OCI signing key for {{domain}}\" \\",
+        "  --query 'KeyMetadata.KeyId' --output text)",
+        "",
+        "# 2. Sign container digest directly inside KMS HSM",
+        "aws kms sign \\",
+        "  --key-id \"$KEY_ID\" \\",
+        "  --signing-algorithm ML_DSA_SHAKE_256 \\",
+        "  --message fileb://image.digest \\",
+        "  --output text --query Signature | base64 -d > image.digest.mldsa87.sig"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# Dual-Sign Transitional Pipeline — Classical Cosign + Post-Quantum ML-DSA-65",
+        "set -euo pipefail",
+        "",
+        "IMAGE=\"ghcr.io/{{domain_slug}}/app@sha256:REPLACE_WITH_DIGEST\"",
+        "printf '%s' \"$IMAGE\" > image.digest",
+        "",
+        "# Classical keyless Sigstore Cosign signature for existing admission controllers",
+        "cosign sign --yes \"$IMAGE\"",
+        "",
+        "# Companion FIPS 204 ML-DSA-65 detached signature archived with release SBOM",
+        "openssl pkeyutl -sign -inkey mldsa65.key -rawin -in image.digest -out image.digest.mldsa65.sig"
+      ]
+    },
+    "references": [
+      {
+        "label": "Sigstore Official Documentation",
+        "url": "https://docs.sigstore.dev/"
+      },
+      {
+        "label": "AWS KMS Post-Quantum ML-DSA Docs",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html"
+      },
+      {
+        "label": "NIST FIPS 204 (ML-DSA Final Standard)",
+        "url": "https://csrc.nist.gov/pubs/fips/204/final"
+      }
+    ]
   }
 ]

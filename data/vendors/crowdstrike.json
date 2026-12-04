@@ -1,0 +1,55 @@
+{
+  "id": "crowdstrike",
+  "name": "CrowdStrike",
+  "group": "net-sec",
+  "cryptoStack": "Falcon Cloud TLS · OS Kernel Signing · Falcon for IT",
+  "posture": "Strong endpoint CBOM discovery via Falcon for IT & marketplace partners; sensor binaries remain tied to classical OS driver signing",
+  "roadmapUrl": "https://www.crowdstrike.com/en-us/platform/falcon-for-it/",
+  "updated": "2026-12-03",
+  "summary": "CrowdStrike helps enterprises inventory endpoint cryptographic libraries and certificates via `Falcon for IT` (plus Keyfactor AgileSec integrations), while Falcon sensor telemetry TLS and OS kernel driver signing track cloud edge and OS vendor PQC timelines.",
+  "products": [
+    {
+      "name": "Falcon for IT & Cryptographic Discovery",
+      "type": "Endpoint CBOM & Visibility",
+      "surface": "Crypto Inventory · Compliance",
+      "status": "ready",
+      "statusLabel": "CBOM Discovery",
+      "details": [
+        "Queries endpoint fleets to inventory OpenSSL versions, local TLS certificates, and legacy cipher suites for CBOM reporting.",
+        "Pairs with CrowdStrike Marketplace PQC discovery tools (e.g., Keyfactor AgileSec) to prioritize high-risk endpoints."
+      ]
+    },
+    {
+      "name": "Falcon Cloud Platform & Sensor Telemetry TLS",
+      "type": "EDR / Cloud Control Plane",
+      "surface": "API TLS · Telemetry Transport",
+      "status": "in-progress",
+      "statusLabel": "Cloud Edge Transitioning",
+      "details": [
+        "Falcon Console and cloud API ingress benefit from modern TLS 1.3 edge modernization.",
+        "Long-lived pinned sensor-to-cloud TLS channels require coordinated agent and cloud certificate-pinning updates for hybrid `ML-KEM`."
+      ]
+    },
+    {
+      "name": "Falcon Sensor Kernel & OS Code Signing",
+      "type": "Endpoint Agent Binaries",
+      "surface": "Authenticode · Apple Notarization · Linux Modules",
+      "status": "impacted",
+      "statusLabel": "OS Code-Sign Dependent",
+      "details": [
+        "Endpoint sensor binaries and kernel extensions are signed with classical RSA/ECDSA under Windows `Authenticode`, Apple notarization, and Linux module signing.",
+        "Cannot transition independently until Microsoft, Apple, and Linux kernel/UEFI roots ship `ML-DSA` / `LMS` verification."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "CrowdStrike Falcon for IT Platform",
+      "url": "https://www.crowdstrike.com/en-us/platform/falcon-for-it/"
+    },
+    {
+      "label": "CrowdStrike Falcon Platform Overview",
+      "url": "https://www.crowdstrike.com/en-us/platform/"
+    }
+  ]
+}

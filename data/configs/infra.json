@@ -511,5 +511,116 @@
         "url": "https://docs.gitlab.com/administration/operations/gitlab_sshd/"
       }
     ]
+  },
+  {
+    "id": "freeradius-eap-tls",
+    "name": "FreeRADIUS (802.1X Wi-Fi EAP-TLS 1.3)",
+    "category": "infra",
+    "lang": "conf",
+    "filename": "freeradius-eap-tls-pqc.conf",
+    "minVersion": "FreeRADIUS 3.2+ · OpenSSL 3.5+ · WPA3-Enterprise 192-bit",
+    "support": "EAP-TLS 1.3 + GCMP-256 (802.11 PQC Pending)",
+    "supportTone": "amber",
+    "tags": [
+      "freeradius",
+      "wifi",
+      "wpa3",
+      "802.1x",
+      "eap-tls",
+      "radius",
+      "openssl"
+    ],
+    "summary": "Hardens enterprise 802.1X Wi-Fi RADIUS authentication to EAP-TLS 1.3 on OpenSSL 3.5+, tunes EAP fragment_size for larger PQ handshakes, and enforces WPA3-Enterprise 192-bit (GCMP-256) while IEEE 802.11 PQ-SAE ships.",
+    "note": "WPA3-Personal (SAE Dragonfly) uses classical P-256 ECDH; use WPA3-Enterprise 192-bit (`GCMP-256` symmetric AES-256) plus Layer-3/7 PQ-TLS and PQ VPNs (`Tailscale v1.106.3+` / `IKEv2 RFC 9370`) over Wi-Fi.",
+    "verify": {
+      "hybrid": "eapol_test -c eap-tls13.conf -a 127.0.0.1 -s testing123 && openssl version",
+      "cnsa2": "eapol_test -c eap-tls13-cnsa2.conf -a 127.0.0.1 -s testing123",
+      "compat": "radiusd -XC && openssl s_client -help 2>&1 | grep -i groups"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/freeradius/3.0/mods-enabled/eap — Hybrid Modern EAP-TLS 1.3",
+        "# Requires: FreeRADIUS 3.2+ linked against OpenSSL 3.5+",
+        "eap {",
+        "    default_eap_type = tls",
+        "    tls-config tls-common {",
+        "        private_key_file = /etc/freeradius/3.0/certs/{{domain}}-key.pem",
+        "        certificate_file = /etc/freeradius/3.0/certs/{{domain}}-fullchain.pem",
+        "        ca_file = /etc/freeradius/3.0/certs/ca-bundle.pem",
+        "",
+        "        # Enforce TLS 1.3 (RFC 9190) for EAP-TLS",
+        "        tls_min_version = \"1.3\"",
+        "        tls_max_version = \"1.3\"",
+        "        cipher_list = \"PROFILE=SYSTEM\"",
+        "        ecdh_curve = \"X25519MLKEM768:X25519:prime256v1\"",
+        "",
+        "        # Safe UDP RADIUS MTU budget for larger hybrid PQ handshakes",
+        "        fragment_size = 1024",
+        "        include_length = yes",
+        "        disable_tlsv1_2 = yes",
+        "    }",
+        "    tls {",
+        "        tls = tls-common",
+        "    }",
+        "}"
+      ],
+      "cnsa2": [
+        "# /etc/freeradius/3.0/mods-enabled/eap — CNSA 2.0 / WPA3-Enterprise 192-bit",
+        "# Pair with AP Suite-B 192-bit (GCMP-256) + P-384 / ML-DSA private CA",
+        "eap {",
+        "    default_eap_type = tls",
+        "    tls-config tls-cnsa2 {",
+        "        private_key_file = /etc/freeradius/3.0/certs/{{domain}}-cnsa2-key.pem",
+        "        certificate_file = /etc/freeradius/3.0/certs/{{domain}}-cnsa2-fullchain.pem",
+        "        ca_file = /etc/freeradius/3.0/certs/cnsa2-ca.pem",
+        "",
+        "        tls_min_version = \"1.3\"",
+        "        tls_max_version = \"1.3\"",
+        "        ecdh_curve = \"SecP384r1MLKEM1024:secp384r1\"",
+        "        fragment_size = 1024",
+        "        include_length = yes",
+        "        disable_tlsv1_2 = yes",
+        "    }",
+        "    tls {",
+        "        tls = tls-cnsa2",
+        "    }",
+        "}"
+      ],
+      "compat": [
+        "# /etc/freeradius/3.0/mods-enabled/eap — Transitional Enterprise Wi-Fi",
+        "# Allows TLS 1.2 legacy supplicants while preferring TLS 1.3 hybrid ML-KEM",
+        "eap {",
+        "    default_eap_type = tls",
+        "    tls-config tls-compat {",
+        "        private_key_file = /etc/freeradius/3.0/certs/{{domain}}-key.pem",
+        "        certificate_file = /etc/freeradius/3.0/certs/{{domain}}-fullchain.pem",
+        "        ca_file = /etc/freeradius/3.0/certs/ca-bundle.pem",
+        "",
+        "        tls_min_version = \"1.2\"",
+        "        tls_max_version = \"1.3\"",
+        "        ecdh_curve = \"X25519MLKEM768:X25519:prime256v1:secp384r1\"",
+        "        fragment_size = 1024",
+        "        include_length = yes",
+        "    }",
+        "    tls {",
+        "        tls = tls-compat",
+        "    }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "FreeRADIUS Official Documentation",
+        "url": "https://www.freeradius.org/documentation/"
+      },
+      {
+        "label": "IETF RFC 9190 (EAP-TLS 1.3)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc9190"
+      },
+      {
+        "label": "Wi-Fi Alliance Security Overview (WPA3)",
+        "url": "https://www.wi-fi.org/discover-wi-fi/security"
+      }
+    ]
   }
 ]

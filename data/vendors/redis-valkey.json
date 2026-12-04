@@ -1,0 +1,59 @@
+{
+  "id": "redis-valkey",
+  "name": "Redis & Valkey",
+  "group": "cloud-tech",
+  "cryptoStack": "System OpenSSL (3.5+ Hybrid ML-KEM) · TLS 1.3",
+  "posture": "Redis 8+ and Valkey 8+ inherit native X25519MLKEM768 automatically when linked against OpenSSL 3.5+; older client SDKs lag",
+  "roadmapUrl": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/encryption/",
+  "updated": "2026-12-03",
+  "summary": "Both `Redis` and open-source `Valkey` delegate TLS 1.3 directly to OpenSSL — deploying servers and clients on `OpenSSL 3.5+` (Ubuntu 26.04, RHEL 10, Debian 13, Alpine 3.22+) immediately enables hybrid `X25519MLKEM768` across client connections and cluster replication.",
+  "products": [
+    {
+      "name": "Redis 8+ & Valkey 8+ (Self-Hosted on OpenSSL 3.5+)",
+      "type": "In-Memory Cache / Data Store",
+      "surface": "Client & Replication TLS 1.3",
+      "status": "ready",
+      "statusLabel": "OpenSSL 3.5+ Native",
+      "details": [
+        "Linking Redis or Valkey against `OpenSSL 3.5+` with `tls-protocols \"TLSv1.3\"` negotiates `X25519MLKEM768` by default.",
+        "Enable `tls-cluster yes` and `tls-replication yes` so east-west shard replication is also protected against HNDL."
+      ]
+    },
+    {
+      "name": "Redis Cloud / Managed Valkey Services",
+      "type": "Managed Cloud Cache",
+      "surface": "Managed TLS Endpoints",
+      "status": "in-progress",
+      "statusLabel": "Provider TLS Rollout",
+      "details": [
+        "Managed endpoints inherit underlying cloud proxy/OpenSSL upgrades; verify live negotiated groups with `openssl s_client -groups X25519MLKEM768`.",
+        "Use VPC PrivateLink / private peering plus TLS 1.3 for sensitive session and token caches."
+      ]
+    },
+    {
+      "name": "Legacy Redis Clients (hiredis / Older OpenSSL 3.0 SDKs)",
+      "type": "Client Drivers",
+      "surface": "Client-Side TLS Negotiation",
+      "status": "impacted",
+      "statusLabel": "Classical Fallback Risk",
+      "details": [
+        "Application containers shipping older `hiredis`, `redis-py`, or `ioredis` linked against OpenSSL `< 3.5` silently fall back to classical `X25519`.",
+        "Upgrade application base images to Node `22.20+`/`24.7+`, Go `1.24+`, or Python on OpenSSL `3.5+`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Redis TLS Encryption Documentation",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/encryption/"
+    },
+    {
+      "label": "Valkey TLS Encryption Documentation",
+      "url": "https://valkey.io/topics/encryption/"
+    },
+    {
+      "label": "OpenSSL 3.5 Post-Quantum Support",
+      "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+    }
+  ]
+}

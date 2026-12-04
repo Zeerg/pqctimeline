@@ -1,0 +1,60 @@
+{
+  "id": "checkpoint",
+  "name": "Check Point",
+  "group": "net-sec",
+  "cryptoStack": "Check Point Gaia / R82 QSKE (RFC 9370 ML-KEM)",
+  "posture": "R82 Quantum Security Gateways ship native RFC 9370 hybrid ML-KEM IPsec VPNs; R81.x appliances and internal SIC PKI require migration",
+  "roadmapUrl": "https://www.checkpoint.com/quantum/",
+  "updated": "2026-12-03",
+  "summary": "Check Point integrated Quantum-Safe Key Exchange (`QSKE`) into `R82` Quantum Security Gateways using `RFC 9370` + `RFC 9242` hybrid `ML-KEM` IKEv2 exchanges; older `R81.20` fleets and classical SmartConsole/SIC certificates still require upgrades.",
+  "products": [
+    {
+      "name": "Quantum Security Gateways (R82+ IPsec VPN)",
+      "type": "Enterprise Firewall & VPN",
+      "surface": "IKEv2 RFC 9370 · Hybrid ML-KEM",
+      "status": "ready",
+      "statusLabel": "R82 QSKE GA",
+      "details": [
+        "`R82` introduces Post-Quantum Hybrid Key Exchange (`QSKE`) combining classical ECDH with `FIPS 203 ML-KEM` over `RFC 9370` / `RFC 9242`.",
+        "Protects site-to-site and remote-access IPsec VPN tunnels against Harvest-Now-Decrypt-Later interception.",
+        "Requires both VPN peers to run `R82+` or an interoperable `RFC 9370` gateway (`AWS Site-to-Site VPN`, `strongSwan 6+`)."
+      ]
+    },
+    {
+      "name": "Harmony SASE & CloudGuard Network Security",
+      "type": "SASE / Cloud Firewall",
+      "surface": "TLS Inspection · Hybrid VPN",
+      "status": "in-progress",
+      "statusLabel": "R82 / TLS Inspection Audit",
+      "details": [
+        "CloudGuard gateways inherit `R82` hybrid `ML-KEM` IPsec capabilities once upgraded from `R81.x`.",
+        "Verify HTTPS Inspection engines do not strip or drop `~1.6 KB` hybrid `X25519MLKEM768` `ClientHello` packets on egress TLS."
+      ]
+    },
+    {
+      "name": "Quantum Gateways (R81.20 & Older) & Internal SIC PKI",
+      "type": "Legacy Firewall & Management PKI",
+      "surface": "Classical IKEv2 · Internal CA",
+      "status": "impacted",
+      "statusLabel": "Upgrade to R82",
+      "details": [
+        "Gateways pinned on `R81.20` and earlier lack `RFC 9370` `ML-KEM` IKEv2 key exchange.",
+        "SmartConsole / Internal Certificate Authority (`ICA`) SIC certificates remain classical RSA until post-quantum PKI upgrades ship."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Check Point Quantum Security Gateways",
+      "url": "https://www.checkpoint.com/quantum/"
+    },
+    {
+      "label": "Check Point Support Center (R82 Docs)",
+      "url": "https://support.checkpoint.com/"
+    },
+    {
+      "label": "IETF RFC 9370 (IKEv2 Multiple Key Exchanges)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9370"
+    }
+  ]
+}
