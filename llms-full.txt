@@ -14,6 +14,9 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-12-03 · NIST** — [NIST Statement on Implications of Recent Research on Cryptographic Security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) (Urgent Statement; PQC standards intact · More aggressive deprecation timeline incoming): Following assessment of recent research reported by Anthropic and the NSA, NIST reaffirmed confidence in its finalized PQC standards (`FIPS 203`/`204`/`205`), urged organizations to aggressively accelerate PQC migration on high-risk systems, and announced a revised, more aggressive deprecation timeline for quantum-vulnerable classical algorithms.
 - **2026-12-03 · Google Chrome** — [Keeping HTTPS Connections Safe in Chrome (ECDSA P-256 CA Distrust & Early 2027 MTCs)](https://blog.google/security/keeping-https-connections-safe-in-chrome/) (Urgent Deadline; Mar 15, 2027 P-256 CA distrust · Early 2027 MTCs): Chrome will stop trusting CA keys using `ECDSA P-256` (`secp256r1`) on March 15, 2027 (showing a full-page interstitial on impacted sites), urges migrating server keys off P-256 and enabling `X25519MLKEM768`, and confirms CA interop testing for Merkle Tree Certificates (MTCs) targeting very early 2027.
 - **2026-12-03 · Let's Encrypt (ISRG)** — [Let's Encrypt Cryptographic Algorithm Plans & Recommendations (ML-DSA MTCs, P-384, RSA-3072)](https://letsencrypt.org/2026/12/03/crypto-algorithms) (Accelerated Rollout; Early Feb 2027 ML-DSA MTCs · Default P-384 / RSA-3072): Citing the Dec 2 NSA advisory, Let's Encrypt is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA (urging ACME clients to add profiles, `ML-DSA`, and landmark relative certs), confirms its ECDSA roots/intermediates already use `P-384`, and recommends defaulting end-entity certs to `ECDSA P-384` or `RSA-3072`.
+- **2026-12-03 · Cloudflare** — [Project Quantum Leap: Cloudflare Pulls Full Post-Quantum Timeline Forward from 2029 to 2027](https://blog.cloudflare.com/project-quantum-leap/) (Accelerated 2027; Q1 2027 free MTCs · Q2 2027 PQ JWT/TLS/SSH · 2027 full): Cloudflare pulled its full-network post-quantum migration target forward by two years (2029 → 2027), noting ~73% of human browser connections are already PQ-encrypted, with free post-quantum Merkle Tree Certificates (MTCs) starting Q1 2027 and PQ JWTs, TLS, and SSH rolling out in Q2 2027.
+- **2026-12-03 · Mozilla** — [Accelerating Mozilla's Post-Quantum Cryptography Transition in Firefox](https://blog.mozilla.org/security/) (Accelerated Rollout; 52% Firefox TLS handshakes PQ · P-384 fallback over P-256): Following the Dec 2 NSA advisory, Mozilla accelerated Firefox's post-quantum roadmap, reporting 52% of Firefox-initiated TLS handshakes already use hybrid PQC and evaluating stronger classical baselines (`P-384` / `RSA-4096`) where hybrid `X25519MLKEM768` is unavailable on servers.
+- **2026-12-02 · Industry Coalition (9 Firms)** — [Joint Statement on Transition to Post-Quantum Cryptography (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) (Joint Statement; Unified industry backing for accelerated NIST PQC migration): Nine major technology and AI companies jointly endorsed U.S. government guidance urging immediate migration to NIST PQC standards (`ML-KEM`, `ML-DSA`), following Anthropic's theoretical lattice math disclosures (assessed by independent cryptographers as posing no practical threat to standardized parameters).
 - **2026-12-02 · NSA** — [NSA Advises Immediate Transition to Post-Quantum Cryptography (PR 4662430)](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) (Urgent Advisory; Jan 1, 2027 NSS acquisition gate · 2030 phase-out): Urges NSS owners, critical infrastructure operators, and vendors to accelerate CNSA 2.0 adoption immediately, highlighting frontier AI disclosures, HNDL interception, TLS 1.3 modernization, and firmware roots of trust.
 - **2026-12-02 · ONCD / NSA / CISA** — [Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) (Joint Statement; Expedited commercial & federal PQC migration): Clarifies that recent technological advances do not cause an immediate collapse of commercial internet encryption, while stressing urgent ecosystem upgrades to NIST PQC standards.
 - **2026-12-02 · UK NCSC** — [NCSC Advises Urgent Action on Migration to Post-Quantum Cryptography](https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography) (Urgent Advisory; 2028 discovery · 2031 high-priority · 2035 full): UK National Cyber Security Centre statement reinforcing international alignment and immediate discovery/planning for critical national infrastructure and large enterprises.
@@ -2623,10 +2626,10 @@ done
 
 ### Cloudflare
 - Crypto Stack: BoringSSL · Go CIRCL
-- Posture: Default-on hybrid ML-KEM across edge, origin, and Zero Trust tunnels
-- Summary: Cloudflare operates one of the largest production PQC deployments (>70% of human HTTPS traffic) and accelerated full-stack migration under Project Quantum Leap.
-- Vendor Docs: https://blog.cloudflare.com/tag/post-quantum/
-- References: [Cloudflare Post-Quantum Cryptography Blog](https://blog.cloudflare.com/tag/post-quantum/), [Cloudflare SSL/TLS Post-Quantum Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/)
+- Posture: Default-on hybrid ML-KEM (~73% human traffic); Project Quantum Leap accelerated full PQC finish line from 2029 to 2027
+- Summary: Cloudflare operates one of the largest production PQC deployments (~73% of human browser HTTPS connections). On Dec 3, 2026, Project Quantum Leap pulled full-stack post-quantum readiness forward from 2029 to 2027 — adding free Merkle Tree Certificates (MTCs) in Q1 2027 and PQ JWTs/TLS/SSH in Q2 2027.
+- Vendor Docs: https://blog.cloudflare.com/project-quantum-leap/
+- References: [Cloudflare Project Quantum Leap (Dec 3, 2026)](https://blog.cloudflare.com/project-quantum-leap/), [Cloudflare Post-Quantum Cryptography Blog](https://blog.cloudflare.com/tag/post-quantum/), [Cloudflare SSL/TLS Post-Quantum Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/)
 
 - **Cloudflare CDN / WAF (Edge TLS)** (CDN / Edge Proxy · Client-to-Edge TLS) — **Default On**
   - Negotiates `X25519MLKEM768` automatically for all TLS 1.3 clients on every plan tier.
@@ -2636,9 +2639,9 @@ done
   - Supports hybrid post-quantum transport in `cloudflared`.
 - **Cloudflare WARP / Zero Trust** (SASE / VPN · MASQUE / WireGuard Tunnel) — **Prod Ready**
   - Post-quantum hybrid encryption supported on Zero Trust WARP MASQUE tunnels.
-- **Cloudflare SSL / Internal PKI & JWTs** (Certificates & Auth · WebPKI · Access JWTs) — **In Progress**
-  - Public leaf certificates await CA/Browser Forum WebPKI PQC standardization.
-  - Access JWTs and internal service auth are migrating under Project Quantum Leap.
+- **Cloudflare SSL / Internal PKI & JWTs** (Certificates & Auth · WebPKI MTCs · Access JWTs · Internal CA) — **Q1-Q2 2027 Rollout**
+  - Core internal CA reaches full post-quantum support by end of 2026.
+  - Free post-quantum Merkle Tree Certificates (MTCs) begin issuing in Q1 2027, followed by PQ JWTs, TLS, and SSH across internal and customer interfaces in Q2 2027.
 
 ### Canonical (Ubuntu)
 - Crypto Stack: OpenSSL 3.5+ · OpenSSH 10.x (26.04 LTS)
@@ -2698,13 +2701,14 @@ done
 
 ### Mozilla
 - Crypto Stack: NSS (Network Security Services)
-- Posture: Firefox 132+ negotiates X25519MLKEM768 by default; NSS ML-DSA and Thunderbird S/MIME tracking
-- Summary: Mozilla’s NSS stack powers Firefox, Thunderbird, and enterprise Linux crypto utilities. Hybrid ML-KEM TLS 1.3 is default on in Firefox 132+.
-- Vendor Docs: https://wiki.mozilla.org/Security/Server_Side_TLS
-- References: [Mozilla Wiki: Post-Quantum Cryptography](https://wiki.mozilla.org/Security/Server_Side_TLS), [Mozilla NSS (Network Security Services) Docs](https://firefox-source-docs.mozilla.org/security/nss/index.html)
+- Posture: 52% of Firefox TLS handshakes already PQ-protected; Dec 2026 acceleration preferring P-384 fallback over P-256
+- Summary: Mozilla’s NSS stack powers Firefox, Thunderbird, and enterprise Linux crypto utilities. Hybrid `X25519MLKEM768` protects 52% of Firefox TLS handshakes, and in December 2026 Mozilla accelerated its PQC roadmap while favoring `P-384` fallback where servers lack hybrid PQC.
+- Vendor Docs: https://blog.mozilla.org/security/
+- References: [Mozilla Security Blog (PQC & Firefox TLS Updates)](https://blog.mozilla.org/security/), [Mozilla Wiki: Server Side TLS](https://wiki.mozilla.org/Security/Server_Side_TLS), [Mozilla NSS (Network Security Services) Docs](https://firefox-source-docs.mozilla.org/security/nss/index.html)
 
 - **Mozilla Firefox (132+)** (Browser · TLS Key Exchange (NSS)) — **Default On**
-  - Ships standardized FIPS 203 `X25519MLKEM768` enabled by default.
+  - Ships standardized FIPS 203 `X25519MLKEM768` enabled by default (~52% of Firefox-initiated TLS handshakes already PQ-protected as of Dec 2026).
+  - Accelerating PQC transition following the Dec 2 NSA advisory, favoring stronger classical baselines (`P-384` / `RSA-4096`) over `P-256` where servers lack hybrid PQC.
   - Verify enterprise policies do not disable `security.tls.enable_kyber` / ML-KEM.
 - **NSS Library & Thunderbird** (Crypto Library & Email Client · ML-DSA · S/MIME · OpenPGP) — **In Progress**
   - Transport TLS benefits from NSS `ML-KEM`.
@@ -3761,11 +3765,11 @@ done
 ### WebPKI Merkle Tree Certificates (MTC) — Accelerating · Early 2027 GA (Stage 2/4)
 - Governing Body: IETF PLANTS / Chrome / Let's Encrypt (Public PKI & Browsers)
 - Spec Reference: draft-ietf-plants-merkle-tree-certs (ML-DSA)
-- Target Window: Early Feb 2027 (Let's Encrypt & Chrome Target)
+- Target Window: Q1 2027 (Let's Encrypt Early Feb · Cloudflare Q1 · Chrome)
 - Primary Blocker: Chrome and CAs have active MTC interop testing underway, and Let's Encrypt is targeting early February 2027 GA for `ML-DSA` MTCs — remaining work centers on ACME client support (profiles, `ML-DSA`, landmark relative certificates) and multi-browser/root-program coordination.
-- Waiting On This: Let's Encrypt, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari, ACME Clients
-- Mitigation Today: Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, verify your TLS chains use non-P-256 CAs (e.g., Let's Encrypt `P-384` chains), configure ACME clients to default to `ECDSA P-384` or `RSA-3072`, and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of early Feb 2027 MTCs.
-- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Let's Encrypt: ML-DSA MTCs & Algorithm Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [IETF PLANTS Draft (Merkle Tree Certificates)](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [CA/Browser Forum Ballot SC081v3 (47-Day Certs)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)
+- Waiting On This: Let's Encrypt, Cloudflare, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari, ACME Clients
+- Mitigation Today: Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, verify your TLS chains use non-P-256 CAs (e.g., Let's Encrypt `P-384` chains), configure ACME clients to default to `ECDSA P-384` or `RSA-3072`, and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of Q1 2027 MTCs.
+- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Let's Encrypt: ML-DSA MTCs & Algorithm Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Cloudflare Project Quantum Leap (Q1 2027 Free MTCs)](https://blog.cloudflare.com/project-quantum-leap/), [IETF PLANTS Draft (Merkle Tree Certificates)](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [CA/Browser Forum Ballot SC081v3 (47-Day Certs)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)
 
 ### OpenSSH PQ Host & User Auth Keys — In Draft · Auth Spec Pending (Stage 2/4)
 - Governing Body: IETF SSHEXT / OpenSSH (Transport & Remote Access)

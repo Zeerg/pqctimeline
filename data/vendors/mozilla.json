@@ -3,10 +3,10 @@
   "name": "Mozilla",
   "group": "os-linux",
   "cryptoStack": "NSS (Network Security Services)",
-  "posture": "Firefox 132+ negotiates X25519MLKEM768 by default; NSS ML-DSA and Thunderbird S/MIME tracking",
-  "roadmapUrl": "https://wiki.mozilla.org/Security/Server_Side_TLS",
-  "updated": "2026-12-03",
-  "summary": "Mozilla’s NSS stack powers Firefox, Thunderbird, and enterprise Linux crypto utilities. Hybrid ML-KEM TLS 1.3 is default on in Firefox 132+.",
+  "posture": "52% of Firefox TLS handshakes already PQ-protected; Dec 2026 acceleration preferring P-384 fallback over P-256",
+  "roadmapUrl": "https://blog.mozilla.org/security/",
+  "updated": "2026-12-04",
+  "summary": "Mozilla’s NSS stack powers Firefox, Thunderbird, and enterprise Linux crypto utilities. Hybrid `X25519MLKEM768` protects 52% of Firefox TLS handshakes, and in December 2026 Mozilla accelerated its PQC roadmap while favoring `P-384` fallback where servers lack hybrid PQC.",
   "products": [
     {
       "name": "Mozilla Firefox (132+)",
@@ -15,7 +15,8 @@
       "status": "ready",
       "statusLabel": "Default On",
       "details": [
-        "Ships standardized FIPS 203 `X25519MLKEM768` enabled by default.",
+        "Ships standardized FIPS 203 `X25519MLKEM768` enabled by default (~52% of Firefox-initiated TLS handshakes already PQ-protected as of Dec 2026).",
+        "Accelerating PQC transition following the Dec 2 NSA advisory, favoring stronger classical baselines (`P-384` / `RSA-4096`) over `P-256` where servers lack hybrid PQC.",
         "Verify enterprise policies do not disable `security.tls.enable_kyber` / ML-KEM."
       ]
     },
@@ -33,7 +34,11 @@
   ],
   "references": [
     {
-      "label": "Mozilla Wiki: Post-Quantum Cryptography",
+      "label": "Mozilla Security Blog (PQC & Firefox TLS Updates)",
+      "url": "https://blog.mozilla.org/security/"
+    },
+    {
+      "label": "Mozilla Wiki: Server Side TLS",
       "url": "https://wiki.mozilla.org/Security/Server_Side_TLS"
     },
     {
