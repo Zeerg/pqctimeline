@@ -1,19 +1,19 @@
 {
   "summary": {
     "title": "Post-Quantum Cryptography Transition Overview",
-    "updated": "2026-12-03",
-    "lead": "On December 2, 2026, the NSA issued Press Release 4662430 urging immediate transition to Post-Quantum Cryptography (CNSA 2.0), alongside a joint ONCD/NSA/CISA statement and international guidance from the UK NCSC and NIST.",
+    "updated": "2026-12-04",
+    "lead": "On December 2, 2026, the NSA issued Press Release 4662430 urging immediate transition to Post-Quantum Cryptography (CNSA 2.0), followed on December 3 by Google Chrome's March 15, 2027 ECDSA P-256 CA distrust deadline and Let's Encrypt's accelerated early-February 2027 ML-DSA Merkle Tree Certificate (MTC) target.",
     "keyTakeaways": [
       "NSA Press Release `4662430` (Dec 2, 2026) cites responsible disclosures from frontier AI labs affecting legacy cryptographic assumptions alongside ongoing Harvest-Now-Decrypt-Later (HNDL) threats.",
-      "The concurrent ONCD / NSA / CISA joint statement clarifies there is no immediate collapse of commercial internet TLS today, but digital infrastructure must upgrade expeditiously.",
+      "On Dec 3, 2026, **Google Chrome** announced it will stop trusting Certification Authority (CA) keys using `ECDSA P-256` on **March 15, 2027** (full-page interstitial), while **Let's Encrypt** accelerated `ML-DSA` Merkle Tree Certificates (MTCs) toward **early February 2027** GA.",
       "The **January 1, 2027** NSA CNSA 2.0 procurement gate requires newly acquired National Security System (NSS) products to support quantum-resistant algorithms (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`).",
       "NIST finalized `FIPS 203` (ML-KEM), `FIPS 204` (ML-DSA), `FIPS 205` (SLH-DSA), and `NIST IR 8547` deprecating classical RSA/ECC after 2030 and disallowing them after 2035."
     ],
     "immediateActions": [
-      "Build a Cryptographic Bill of Materials (CBOM) covering TLS endpoints, VPNs, SSH bastions, internal CAs, KMS keys, and firmware signing pipelines.",
+      "Audit public TLS certificate chains for `ECDSA P-256` CA keys before Chrome's **March 15, 2027** distrust cutoff, switch ACME clients to request `ECDSA P-384` or `RSA-3072`, and prepare ACME clients for `ML-DSA` Merkle Tree Certificates (early Feb 2027).",
       "Enable hybrid `X25519MLKEM768` (or `SecP384r1MLKEM1024` for CNSA 2.0) on public load balancers, CDNs, and OpenSSH 10+ to stop HNDL immediately.",
-      "Prioritize hardware roots of trust and firmware signing (`LMS`/`XMSS` or `ML-DSA`/`SLH-DSA`) — silicon and embedded devices have the longest replacement lifecycles.",
-      "Require FIPS 203/204/205 support and crypto-agility clauses in all new vendor procurement contracts."
+      "Build a Cryptographic Bill of Materials (CBOM) covering TLS endpoints, VPNs, SSH bastions, internal CAs, KMS keys, and firmware signing pipelines.",
+      "Prioritize hardware roots of trust and firmware signing (`LMS`/`XMSS` or `ML-DSA`/`SLH-DSA`) and require FIPS 203/204/205 clauses in all new vendor procurement."
     ]
   },
   "categories": [
@@ -23,6 +23,30 @@
     { "id": "industry", "label": "Industry & Ecosystem" }
   ],
   "advisories": [
+    {
+      "id": "chrome-ecdsa-p256-mtc-2026",
+      "date": "2026-12-03",
+      "issuer": "Google Chrome",
+      "category": "industry",
+      "status": "active",
+      "statusLabel": "Urgent Deadline",
+      "title": "Keeping HTTPS Connections Safe in Chrome (ECDSA P-256 CA Distrust & Early 2027 MTCs)",
+      "milestone": "Mar 15, 2027 P-256 CA distrust · Early 2027 MTCs",
+      "summary": "Chrome will stop trusting CA keys using `ECDSA P-256` (`secp256r1`) on March 15, 2027 (showing a full-page interstitial on impacted sites), urges migrating server keys off P-256 and enabling `X25519MLKEM768`, and confirms CA interop testing for Merkle Tree Certificates (MTCs) targeting very early 2027.",
+      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+    },
+    {
+      "id": "letsencrypt-mtc-algorithms-2026",
+      "date": "2026-12-03",
+      "issuer": "Let's Encrypt (ISRG)",
+      "category": "industry",
+      "status": "active",
+      "statusLabel": "Accelerated Rollout",
+      "title": "Let's Encrypt Cryptographic Algorithm Plans & Recommendations (ML-DSA MTCs, P-384, RSA-3072)",
+      "milestone": "Early Feb 2027 ML-DSA MTCs · Default P-384 / RSA-3072",
+      "summary": "Citing the Dec 2 NSA advisory, Let's Encrypt is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA (urging ACME clients to add profiles, `ML-DSA`, and landmark relative certs), confirms its ECDSA roots/intermediates already use `P-384`, and recommends defaulting end-entity certs to `ECDSA P-384` or `RSA-3072`.",
+      "url": "https://letsencrypt.org/2026/12/03/crypto-algorithms"
+    },
     {
       "id": "nsa-pr-4662430",
       "date": "2026-12-02",
