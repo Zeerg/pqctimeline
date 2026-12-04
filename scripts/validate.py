@@ -86,6 +86,28 @@ def check_https_url(val, ctx: str, required: bool = True):
         err(f"{ctx}: url '{val}' must be a valid https:// URL with no whitespace, quotes, or Markdown/HTML brackets")
 
 
+def check_references(obj: dict, ctx: str, min_items: int = 1):
+    refs = obj.get("references")
+    if not isinstance(refs, list) or len(refs) < min_items:
+        err(f"{ctx}: 'references' must be an array with at least {min_items} verified HTTPS source(s)")
+        return
+    seen_urls: set[str] = set()
+    for ridx, ref in enumerate(refs):
+        rctx = f"{ctx}.references[{ridx}]"
+        if not isinstance(ref, dict):
+            err(f"{rctx}: reference entry must be an object with 'label' and 'url'")
+            continue
+        label = ref.get("label")
+        url = ref.get("url")
+        if not isinstance(label, str) or not label.strip():
+            err(f"{rctx}: missing non-empty 'label'")
+        check_https_url(url, rctx, required=True)
+        if isinstance(url, str):
+            if url in seen_urls:
+                err(f"{rctx}: duplicate reference url '{url}'")
+            seen_urls.add(url)
+
+
 def check_stealth_unicode(text: str, ctx: str):
     for ch in text:
         cp = ord(ch)
@@ -213,6 +235,7 @@ def validate_all():
                     t = templates.get(pid)
                     if not t or (isinstance(t, list) and len(t) == 0):
                         err(f"{ctx}: missing or empty template for profile '{pid}'")
+                check_references(cfg, ctx, min_items=1)
 
     # 4. Validate advisories.json
     advisories_doc = load_json("data/advisories.json")
@@ -267,9 +290,10 @@ def validate_all():
             if not isinstance(v, dict):
                 continue
             ctx = f"{vf} ({v.get('id', '?')})"
-            require_keys(v, ["id", "name", "group", "cryptoStack", "posture", "updated", "summary", "products"], ctx)
+            require_keys(v, ["id", "name", "group", "cryptoStack", "posture", "roadmapUrl", "updated", "summary", "products", "references"], ctx)
             check_id(v.get("id"), ctx)
-            check_https_url(v.get("roadmapUrl"), f"{ctx}.roadmapUrl", required=False)
+            check_https_url(v.get("roadmapUrl"), f"{ctx}.roadmapUrl", required=True)
+            check_references(v, ctx, min_items=1)
             if v.get("id") in seen_vids:
                 err(f"{ctx}: duplicate vendor id")
             seen_vids.add(v.get("id"))
@@ -338,6 +362,7 @@ def validate_all():
             if not isinstance(item.get("stage"), int) or item.get("stage") not in (1, 2, 3, 4):
                 err(f"{ctx}: stage must be integer 1..4")
             check_https_url(item.get("url"), ctx, required=True)
+            check_references(item, ctx, min_items=2)
     else:
         err("data/standards.json: expected JSON object")
 
@@ -348,11 +373,12 @@ def validate_all():
             ctx = f"data/algorithms.json[{idx}] ({a.get('name', '?')})"
             require_keys(
                 a,
-                ["name", "former", "standard", "category", "family", "level", "pubKey", "wire", "status", "statusLabel", "replaces", "notes"],
+                ["name", "former", "standard", "category", "family", "level", "pubKey", "wire", "status", "statusLabel", "replaces", "notes", "references"],
                 ctx,
             )
             if a.get("status") not in ("cnsa2", "recommended", "emerging", "deprecated"):
                 err(f"{ctx}: invalid status '{a.get('status')}'")
+            check_references(a, ctx, min_items=1)
     else:
         err("data/algorithms.json: expected JSON array")
 

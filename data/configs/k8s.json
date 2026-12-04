@@ -8,7 +8,16 @@
     "minVersion": "AWS LB Controller v2.11+ · Amazon EKS",
     "support": "Opt-In Policy / Helm Default",
     "supportTone": "emerald",
-    "tags": ["eks", "kubernetes", "aws", "alb", "nlb", "ingress", "helm", "ELBSecurityPolicy"],
+    "tags": [
+      "eks",
+      "kubernetes",
+      "aws",
+      "alb",
+      "nlb",
+      "ingress",
+      "helm",
+      "ELBSecurityPolicy"
+    ],
     "summary": "Pins AWS hybrid ML-KEM TLS policies (`ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`) on EKS ALB Ingress resources, NLB TLS Services, and cluster-wide via the AWS Load Balancer Controller Helm chart.",
     "note": "CRITICAL EKS GOTCHA: Without `--set defaultSSLPolicy=...` on the controller or `alb.ingress.kubernetes.io/ssl-policy` on each Ingress, AWS Load Balancer Controller defaults listeners to legacy `ELBSecurityPolicy-2016-08`.",
     "verify": {
@@ -131,7 +140,17 @@
         "                port:",
         "                  number: 8080"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "AWS Load Balancer Controller Ingress Annotations",
+        "url": "https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/ingress/annotations/"
+      },
+      {
+        "label": "AWS ALB Post-Quantum TLS Security Policies",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html"
+      }
+    ]
   },
   {
     "id": "k8s-envoy-gateway",
@@ -142,7 +161,14 @@
     "minVersion": "Envoy Gateway v1.3+ · Gateway API v1.2+",
     "support": "Recommended Ingress Replacement",
     "supportTone": "emerald",
-    "tags": ["kubernetes", "gateway api", "envoy gateway", "ClientTrafficPolicy", "X25519MLKEM768", "eks"],
+    "tags": [
+      "kubernetes",
+      "gateway api",
+      "envoy gateway",
+      "ClientTrafficPolicy",
+      "X25519MLKEM768",
+      "eks"
+    ],
     "summary": "Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) on Kubernetes Gateway API listeners using Envoy Gateway’s `ClientTrafficPolicy` CRD (the recommended successor to retired `ingress-nginx`).",
     "note": "With community `ingress-nginx` archived read-only in March 2026, Envoy Gateway + Gateway API is the primary cloud-native path for BoringSSL-backed `X25519MLKEM768`.",
     "verify": {
@@ -225,7 +251,17 @@
         "      - X25519",
         "      - P-256"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Envoy Gateway Security & TLS Docs",
+        "url": "https://gateway.envoyproxy.io/docs/tasks/security/"
+      },
+      {
+        "label": "Kubernetes Gateway API Specification",
+        "url": "https://gateway-api.sigs.k8s.io/"
+      }
+    ]
   },
   {
     "id": "k8s-ingress-nginx",
@@ -236,7 +272,15 @@
     "minVersion": "OpenSSL 3.5+ Build · Community EOL Mar 2026",
     "support": "Retired Mar 2026 — Migrate",
     "supportTone": "amber",
-    "tags": ["kubernetes", "k8s", "ingress-nginx", "nginx", "configmap", "X25519MLKEM768", "eol"],
+    "tags": [
+      "kubernetes",
+      "k8s",
+      "ingress-nginx",
+      "nginx",
+      "configmap",
+      "X25519MLKEM768",
+      "eol"
+    ],
     "summary": "Cluster-wide `ConfigMap` enabling `X25519MLKEM768` on OpenSSL 3.5+ NGINX Ingress builds — with urgent migration notice because community `ingress-nginx` was archived read-only in March 2026 (`v1.15.1`).",
     "note": "WARNING: Community `ingress-nginx` reached EOL in March 2026 and stock builds lack OpenSSL 3.5+ updates. Verify `nginx -V` before applying `ssl-ecdh-curve`, and plan migration to Gateway API (Envoy Gateway / NGINX Gateway Fabric) or EKS AWS Load Balancer Controller.",
     "verify": {
@@ -295,7 +339,17 @@
         "  ssl-ecdh-curve: \"X25519MLKEM768:X25519:prime256v1:secp384r1\"",
         "  ssl-session-tickets: \"false\""
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Kubernetes Ingress-NGINX TLS Configuration",
+        "url": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/configmap/"
+      },
+      {
+        "label": "Kubernetes Blog (Gateway API Transition)",
+        "url": "https://kubernetes.io/blog/"
+      }
+    ]
   },
   {
     "id": "k8s-istio-mesh",
@@ -306,7 +360,14 @@
     "minVersion": "Istio 1.27+ · Envoy BoringSSL PQ",
     "support": "Native meshConfig Curves",
     "supportTone": "emerald",
-    "tags": ["istio", "service mesh", "kubernetes", "mtls", "envoy", "X25519MLKEM768"],
+    "tags": [
+      "istio",
+      "service mesh",
+      "kubernetes",
+      "mtls",
+      "envoy",
+      "X25519MLKEM768"
+    ],
     "summary": "Configures hybrid ML-KEM (`X25519MLKEM768`) across Istio ingress gateways and east-west mTLS via `meshConfig.tlsDefaults.ecdhCurves`.",
     "note": "In Istio 1.27+, `meshConfig.tlsDefaults.ecdhCurves` propagates post-quantum curve preferences across sidecars, ztunnel/ambient waypoints, and ingress gateways.",
     "verify": {
@@ -362,7 +423,17 @@
         "        - X25519",
         "        - P-256"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Istio Security & PeerAuthentication Docs",
+        "url": "https://istio.io/latest/docs/concepts/security/"
+      },
+      {
+        "label": "Envoy Proxy TLS Transport Socket Docs",
+        "url": "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto"
+      }
+    ]
   },
   {
     "id": "k8s-control-plane",
@@ -373,7 +444,14 @@
     "minVersion": "Kubernetes v1.33+ (Go 1.24+)",
     "support": "Default in K8s v1.33+",
     "supportTone": "emerald",
-    "tags": ["kubernetes", "kube-apiserver", "etcd", "eks", "go 1.24", "X25519MLKEM768"],
+    "tags": [
+      "kubernetes",
+      "kube-apiserver",
+      "etcd",
+      "eks",
+      "go 1.24",
+      "X25519MLKEM768"
+    ],
     "summary": "Verifies Go 1.24+ default `X25519MLKEM768` on `kube-apiserver`, `kubelet`, and `etcd`, and enforces `--tls-min-version=VersionTLS13` to prevent classical fallback.",
     "note": "VERSION SKEW TRAP: Kubernetes 1.32 used Go 1.23 (`X25519Kyber768Draft00`), while K8s 1.33+ uses Go 1.24+ (`X25519MLKEM768`). Mixing 1.32 and 1.33+ silently falls back to classical `X25519`!",
     "verify": {
@@ -415,6 +493,16 @@
         "kubectl version -o yaml",
         "kubectl get nodes -o custom-columns=NAME:.metadata.name,KUBELET:.status.nodeInfo.kubeletVersion,OS:.status.nodeInfo.osImage"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Kubernetes API Server CLI Reference (TLS)",
+        "url": "https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/"
+      },
+      {
+        "label": "Go crypto/tls Post-Quantum Key Exchange",
+        "url": "https://pkg.go.dev/crypto/tls"
+      }
+    ]
   }
 ]

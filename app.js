@@ -244,7 +244,7 @@
 
   // ---------- Load JSON Files ----------
   async function fetchJson(path) {
-    const res = await fetch(path);
+    const res = await fetch(path, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`Failed to load ${path} (${res.status})`);
     return res.json();
   }
@@ -279,6 +279,28 @@
     return `<div class="status-bar" aria-hidden="true">${activeSegs
       .map((s) => `<span class="status-seg ${escapeHtml(s.tone)}" style="flex:${Number(s.count)}"></span>`)
       .join('')}</div>`;
+  }
+
+  function renderReferencesBlock(refs) {
+    const valid = (Array.isArray(refs) ? refs : [])
+      .map((r) => ({ label: r && r.label, url: safeHttpsUrl(r && r.url) }))
+      .filter((r) => r.label && r.url);
+    if (!valid.length) return '';
+    return `
+      <div class="ref-block">
+        <span class="ref-block-label">Primary References (${valid.length})</span>
+        <div class="ref-chip-list">
+          ${valid
+            .map(
+              (r) =>
+                `<a class="ref-chip" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+                  r.label
+                )} ↗</a>`
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
   }
 
   function getProfile(id) {
@@ -618,6 +640,8 @@
           <strong>Note:</strong> ${formatInlineCode(cfg.note)}
         </div>
 
+        ${renderReferencesBlock(cfg.references)}
+
         <div class="profile-footnote">
           <span><strong>${escapeHtml(prof.name)}:</strong> ${escapeHtml(prof.summary)}</span>
           <button type="button" class="text-link mono" id="copyGroupsBtn" title="Copy OpenSSL TLS Groups string">
@@ -847,6 +871,8 @@
           </div>
         </div>
       </div>
+
+      ${renderReferencesBlock(active.references)}
 
       <div class="peer-section" style="margin-top:16px;padding-top:14px;">
         <h2 class="peer-title">Tracked &amp; Impacted Products (${visibleProducts.length})</h2>
@@ -1096,6 +1122,8 @@
         </div>
       </div>
 
+      ${renderReferencesBlock(active.references)}
+
       <div class="peer-section">
         <h2 class="peer-title">${escapeHtml(activeStage ? activeStage.label : 'Standards')} (${peers.length})</h2>
         <div class="peer-list">
@@ -1297,6 +1325,8 @@
           }
         </div>
       </div>
+
+      ${renderReferencesBlock(active.references)}
 
       <div class="peer-section">
         <h2 class="peer-title">${escapeHtml(groupObj ? groupObj.label : 'Algorithms')} (${peers.length})</h2>

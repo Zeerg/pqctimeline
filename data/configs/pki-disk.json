@@ -8,7 +8,15 @@
     "minVersion": "Windows Server 2025 / Windows 11 24H2+",
     "support": "Native CNG / Schannel",
     "supportTone": "emerald",
-    "tags": ["windows", "schannel", "adcs", "iis", "powershell", "X25519_MLKEM768", "ml-dsa"],
+    "tags": [
+      "windows",
+      "schannel",
+      "adcs",
+      "iis",
+      "powershell",
+      "X25519_MLKEM768",
+      "ml-dsa"
+    ],
     "summary": "Prioritizes hybrid ML-KEM curves in Windows Schannel TLS 1.3 via PowerShell and audits Active Directory Certificate Services (AD CS) templates for legacy RSA/ECC keys.",
     "note": "Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`). Domain Group Policy (`SSL Curve Order`) overrides local PowerShell edits.",
     "verify": {
@@ -59,7 +67,17 @@
         "",
         "Get-TlsEccCurve"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Microsoft Quantum-Safe Security Guidance",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/"
+      },
+      {
+        "label": "Windows TLS Cipher Suites & Schannel Docs",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-cipher-suites-in-windows-11"
+      }
+    ]
   },
   {
     "id": "bitlocker",
@@ -70,7 +88,14 @@
     "minVersion": "Windows 10/11 / Server 2019+",
     "support": "AES-256-XTS Quantum-Safe",
     "supportTone": "emerald",
-    "tags": ["bitlocker", "fde", "disk encryption", "tpm", "xts-aes-256", "windows"],
+    "tags": [
+      "bitlocker",
+      "fde",
+      "disk encryption",
+      "tpm",
+      "xts-aes-256",
+      "windows"
+    ],
     "summary": "Enforces XTS-AES-256 volume encryption (Grover-resistant 128-bit post-quantum symmetric security) and audits TPM / recovery key protectors.",
     "note": "BitLocker defaults to XTS-AES-128 on many endpoints. Re-encrypting to XTS-AES-256 gives full CNSA 2.0 symmetric strength while TPM 2.0 RSA/ECC sealing awaits TPM PQ specs.",
     "verify": {
@@ -113,7 +138,17 @@
         "Get-BitLockerVolume | Where-Object { $_.EncryptionMethod -ne 'XtsAes256' } |",
         "    Select-Object MountPoint, EncryptionMethod, EncryptionPercentage, VolumeStatus"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Microsoft BitLocker Overview & Encryption",
+        "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/"
+      },
+      {
+        "label": "NIST FIPS 197 (AES-256 Standard)",
+        "url": "https://csrc.nist.gov/pubs/fips/197/final"
+      }
+    ]
   },
   {
     "id": "luks2",
@@ -124,7 +159,15 @@
     "minVersion": "cryptsetup 2.4+ · Linux Kernel 5.15+",
     "support": "AES-256-XTS Quantum-Safe",
     "supportTone": "emerald",
-    "tags": ["luks2", "cryptsetup", "fde", "linux", "aes-256-xts", "argon2id", "tpm2"],
+    "tags": [
+      "luks2",
+      "cryptsetup",
+      "fde",
+      "linux",
+      "aes-256-xts",
+      "argon2id",
+      "tpm2"
+    ],
     "summary": "Formats LUKS2 volumes with AES-256-XTS (`-s 512`) and Argon2id key derivation, and audits TPM2 / Clevis-Tang network-bound keyslots.",
     "note": "In XTS mode, `-s 512` selects two 256-bit AES keys (`AES-256-XTS`). Network-bound Tang servers using classical ECC should run over PQC TLS / WireGuard until Tang PQC lands.",
     "verify": {
@@ -174,7 +217,17 @@
         "sudo cryptsetup luksConvertKey --pbkdf argon2id /dev/sdX",
         "sudo cryptsetup luksDump /dev/sdX | grep -E 'Version:|Cipher:|PBKDF:'"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Cryptsetup & LUKS2 Official Repository",
+        "url": "https://gitlab.com/cryptsetup/cryptsetup"
+      },
+      {
+        "label": "NIST FIPS 197 (AES-256 Standard)",
+        "url": "https://csrc.nist.gov/pubs/fips/197/final"
+      }
+    ]
   },
   {
     "id": "aws-kms-mldsa",
@@ -185,7 +238,15 @@
     "minVersion": "AWS CLI v2.27+ · AWS KMS",
     "support": "GA (FIPS 140-3 L3 HSM)",
     "supportTone": "emerald",
-    "tags": ["aws", "kms", "ml-dsa", "fips 204", "signing", "hsm", "cnsa 2.0"],
+    "tags": [
+      "aws",
+      "kms",
+      "ml-dsa",
+      "fips 204",
+      "signing",
+      "hsm",
+      "cnsa 2.0"
+    ],
     "summary": "Provisions hardware-backed FIPS 204 ML-DSA-65 / ML-DSA-87 asymmetric signing keys inside AWS KMS FIPS 140-3 Level 3 HSMs and signs artifacts with ML_DSA_SHAKE_256.",
     "note": "AWS KMS supports `ML_DSA_44`, `ML_DSA_65`, and `ML_DSA_87` (CNSA 2.0 Level 5) with `--signing-algorithm ML_DSA_SHAKE_256`.",
     "verify": {
@@ -250,7 +311,17 @@
         "  --message fileb://release.sha256 --message-type RAW \\",
         "  --signing-algorithm ML_DSA_SHAKE_256 --query Signature --output text | base64 --decode > release.mldsa65.sig"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "AWS KMS Post-Quantum Digital Signatures (ML-DSA)",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html"
+      },
+      {
+        "label": "NIST FIPS 204 (ML-DSA Standard)",
+        "url": "https://csrc.nist.gov/pubs/fips/204/final"
+      }
+    ]
   },
   {
     "id": "hashicorp-vault",
@@ -261,7 +332,15 @@
     "minVersion": "Vault 1.19+ (Go 1.24+)",
     "support": "Go 1.24+ TLS / AES-256",
     "supportTone": "emerald",
-    "tags": ["vault", "hashicorp", "kms", "secrets", "transit", "aes256-gcm96", "X25519MLKEM768"],
+    "tags": [
+      "vault",
+      "hashicorp",
+      "kms",
+      "secrets",
+      "transit",
+      "aes256-gcm96",
+      "X25519MLKEM768"
+    ],
     "summary": "Enforces TLS 1.3 hybrid X25519MLKEM768 on Vault listeners via Go 1.24+ crypto/tls and configures quantum-safe AES-256-GCM96 Transit encryption keys.",
     "note": "Check `vault version` build Go toolchain is `>= go1.24`. Vault PKI engine currently issues classical RSA/ECDSA certs — use short TTLs (`<= 24h`) to maintain crypto-agility.",
     "verify": {
@@ -311,7 +390,17 @@
         "  tls_cipher_suites = \"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\"",
         "}"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "HashiCorp Vault Security & TLS Listener Docs",
+        "url": "https://developer.hashicorp.com/vault/docs/configuration/listener/tcp"
+      },
+      {
+        "label": "HashiCorp Vault Transit Secrets Engine",
+        "url": "https://developer.hashicorp.com/vault/docs/secrets/transit"
+      }
+    ]
   },
   {
     "id": "postgresql-tls",
@@ -322,7 +411,14 @@
     "minVersion": "PostgreSQL 16/17/18 · OpenSSL 3.5+",
     "support": "Native OpenSSL 3.5+",
     "supportTone": "emerald",
-    "tags": ["postgresql", "postgres", "database", "tls 1.3", "X25519MLKEM768", "scram-sha-256"],
+    "tags": [
+      "postgresql",
+      "postgres",
+      "database",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "scram-sha-256"
+    ],
     "summary": "Enforces TLS 1.3 with hybrid ML-KEM key exchange and SCRAM-SHA-256 authentication on PostgreSQL server connections linked against OpenSSL 3.5+.",
     "note": "Verify PostgreSQL links against OpenSSL 3.5+ (`ldd $(which postgres) | grep libssl`) and ensure `/etc/ssl/openssl.cnf` lists `X25519MLKEM768` in `Groups` (or set `ssl_groups` in PostgreSQL 18+).",
     "verify": {
@@ -371,7 +467,17 @@
         "ssl_ciphers = 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384'",
         "password_encryption = 'scram-sha-256'"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "PostgreSQL Secure TCP/IP Connections with SSL",
+        "url": "https://www.postgresql.org/docs/current/ssl-tcp.html"
+      },
+      {
+        "label": "OpenSSL 3.5 Post-Quantum Cryptography",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      }
+    ]
   },
   {
     "id": "hosted-db-api-audit",
@@ -382,7 +488,17 @@
     "minVersion": "OpenSSL 3.5+ Client",
     "support": "Audit HTTPS + Wire TLS",
     "supportTone": "emerald",
-    "tags": ["supabase", "planetscale", "neon", "cockroachdb", "snowflake", "upstash", "turso", "database", "api"],
+    "tags": [
+      "supabase",
+      "planetscale",
+      "neon",
+      "cockroachdb",
+      "snowflake",
+      "upstash",
+      "turso",
+      "database",
+      "api"
+    ],
     "summary": "Audits BOTH surfaces of modern hosted databases — the HTTPS Data API (`443`) and direct SQL/Redis wire endpoints (`5432`, `6543`, `3306`, `26257`, `6379`) — to catch silent classical fallback.",
     "note": "CRITICAL GOTCHA: Many hosted databases (like Supabase) negotiate `X25519MLKEM768` on their HTTPS REST/Auth API via Cloudflare, while direct wire-protocol ports (`5432`/`6543`) run a separate TLS stack. Always probe BOTH.",
     "verify": {
@@ -421,6 +537,20 @@
         "  openssl s_client -connect {{domain}}:$port -servername {{domain}} -tls1_3 -brief </dev/null 2>&1 | grep -iE 'Protocol|Ciphersuite|Temp Key|Peer signature'",
         "done"
       ]
-    }
+    },
+    "references": [
+      {
+        "label": "Supabase Security Architecture Docs",
+        "url": "https://supabase.com/docs/guides/security"
+      },
+      {
+        "label": "PlanetScale Security Documentation",
+        "url": "https://planetscale.com/docs/concepts/security"
+      },
+      {
+        "label": "CockroachDB Cloud Security Overview",
+        "url": "https://www.cockroachlabs.com/docs/cockroachcloud/security-overview"
+      }
+    ]
   }
 ]

@@ -160,6 +160,11 @@ def build_all():
             if verify:
                 full.append(f"**Verify:** `{verify.replace('{{domain}}', 'example.com')}`")
                 full.append("")
+            refs = cfg.get("references") or []
+            if refs:
+                ref_links = ", ".join(f"[{r['label']}]({r['url']})" for r in refs)
+                full.append(f"**References:** {ref_links}")
+                full.append("")
 
     full.extend(["---", "", "## 3. Vendor, OS & Impacted Product Trackers", ""])
     for v in vendors:
@@ -168,6 +173,9 @@ def build_all():
         full.append(f"- Posture: {v['posture']}")
         full.append(f"- Summary: {v['summary']}")
         full.append(f"- Vendor Docs: {v.get('roadmapUrl', '')}")
+        vrefs = v.get("references") or []
+        if vrefs:
+            full.append("- References: " + ", ".join(f"[{r['label']}]({r['url']})" for r in vrefs))
         full.append("")
         for p in v.get("products", []):
             full.append(f"- **{p['name']}** ({p['type']} · {p['surface']}) — **{p['statusLabel']}**")
@@ -185,15 +193,20 @@ def build_all():
         full.append(f"- Primary Blocker: {s['blocker']}")
         full.append(f"- Waiting On This: {s['impactedEcosystem']}")
         full.append(f"- Mitigation Today: {s['mitigationNow']}")
-        full.append(f"- Reference URL: {s['url']}")
+        srefs = s.get("references") or []
+        if srefs:
+            full.append("- References: " + ", ".join(f"[{r['label']}]({r['url']})" for r in srefs))
+        else:
+            full.append(f"- Reference URL: {s['url']}")
         full.append("")
 
     full.extend(["---", "", "## 5. NIST FIPS & CNSA 2.0 Algorithm Matrix", ""])
-    full.append("| Algorithm | Former Name | Standard | Role | Security Level | Public Key | Wire Size | Status | Replaces |")
-    full.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+    full.append("| Algorithm | Former Name | Standard | Role | Security Level | Public Key | Wire Size | Status | Replaces | References |")
+    full.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
     for a in algorithms:
+        arefs = ", ".join(f"[{r['label']}]({r['url']})" for r in (a.get("references") or []))
         full.append(
-            f"| {a['name']} | {a['former']} | {a['standard']} | {a['category']} | {a['level']} | {a['pubKey']} | {a['wire']} | {a['statusLabel']} | {a['replaces']} |"
+            f"| {a['name']} | {a['former']} | {a['standard']} | {a['category']} | {a['level']} | {a['pubKey']} | {a['wire']} | {a['statusLabel']} | {a['replaces']} | {arefs} |"
         )
     full.append("")
 
