@@ -1,0 +1,55 @@
+{
+  "id": "vmware",
+  "name": "VMware / Broadcom (VCF)",
+  "group": "cloud-tech",
+  "cryptoStack": "VMware NSX 4.2.2+ · Avi Load Balancer · VCF TLS Profiles",
+  "posture": "NSX 4.2.2+ and Avi Load Balancer ship native ML-KEM / ML-DSA PQC support; legacy vSphere 7/8 fleets & VMCA remain classical",
+  "roadmapUrl": "https://www.vmware.com/products/cloud-infrastructure/vmware-cloud-foundation",
+  "updated": "2026-12-03",
+  "summary": "Broadcom rolled out native post-quantum cryptography support (`ML-KEM`, `ML-DSA`, `SLH-DSA`) in `VMware NSX 4.2.2+` and `VMware Avi Load Balancer`, while `vSphere`/`ESXi` hypervisor management planes and `vCenter` VMCA internal certificates are migrating through VMware Cloud Foundation (`VCF`) TLS profiles.",
+  "products": [
+    {
+      "name": "VMware NSX (4.2.2+) & Avi Load Balancer",
+      "type": "SDN / Enterprise Load Balancer",
+      "surface": "TLS Key Exchange · WAF · Overlay",
+      "status": "ready",
+      "statusLabel": "PQC Profiles GA",
+      "details": [
+        "`VMware NSX 4.2.2+` and `VMware Avi Load Balancer` added native PQC support for `ML-KEM`, `ML-DSA`, and `SLH-DSA` migration workflows.",
+        "Protects north-south application ingress and private-cloud load-balanced APIs against HNDL."
+      ]
+    },
+    {
+      "name": "VMware Cloud Foundation (VCF) & vCenter Server",
+      "type": "Private Cloud Control Plane",
+      "surface": "Management TLS · VMCA PKI",
+      "status": "in-progress",
+      "statusLabel": "VCF TLS Modernization",
+      "details": [
+        "Standardized VCF TLS profiles centralize cipher and protocol enforcement across management clusters.",
+        "Internal VMware Certificate Authority (`VMCA`) X.509 certificates remain classical RSA/ECC — integrate with external `ML-DSA`-capable enterprise CAs where supported."
+      ]
+    },
+    {
+      "name": "Legacy vSphere / ESXi 7.x & Older Virtual Appliances",
+      "type": "Hypervisor Infrastructure",
+      "surface": "vMotion · ESXi Host TLS · vTPM",
+      "status": "impacted",
+      "statusLabel": "Classical Crypto Fleet",
+      "details": [
+        "Older `ESXi 7.x` hosts lack OpenSSL `3.5+` hybrid `ML-KEM` TLS and rely on classical RSA host certificates and `vTPM` 2.0 emulation.",
+        "Plan upgrades to current `VCF` / `vSphere` baselines and enforce `AES-256` VM encryption at rest."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "VMware Cloud Foundation Overview",
+      "url": "https://www.vmware.com/products/cloud-infrastructure/vmware-cloud-foundation"
+    },
+    {
+      "label": "Broadcom TechDocs (NSX, vSphere & Avi)",
+      "url": "https://techdocs.broadcom.com/"
+    }
+  ]
+}

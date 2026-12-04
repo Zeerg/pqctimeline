@@ -17,7 +17,7 @@ data/
 ├── advisories.json       # Overview summary + government, standards & industry advisories
 ├── standards.json        # Dedicated Standards tab: 4-stage pipeline (Blocked, Draft, Spec Final, Shipped)
 ├── algorithms.json       # NIST FIPS 203/204/205/206/207, CNSA 2.0 & legacy algorithm matrix
-├── vendors/              # 62 vendor, cloud, OS, database, networking & hardware trackers
+├── vendors/              # 74 vendor, cloud, OS, database, networking & hardware trackers
 │   ├── index.json        # Vendor group manifest & file list
 │   ├── amazon.json       # AWS (27 services), Blink, Ring, Echo, Eero
 │   ├── google.json       # Chrome, GCP, KMS, Android, Chromecast, Nest, Workspace
@@ -26,14 +26,14 @@ data/
 │   ├── cloudflare.json   # CDN/WAF, Tunnel, WARP, PKI
 │   ├── kubernetes.json   # Kubernetes, EKS, Ingress, cert-manager, Istio/Envoy
 │   ├── gitlab.json       # Self-hosted GitLab (gitlab.rb, gitlab-sshd, Ruby/Puma)
-│   └── ...               # Linux distros, hosted DBs, HSM/PKI, IdPs, firewalls & SaaS
+│   └── ...               # Linux/BSD distros, hosted DBs, HSM/PKI, IdPs, firewalls & SaaS
 └── configs/
     ├── web.json          # NGINX, Apache, HAProxy, Caddy, Envoy/Istio, Traefik, GitLab
-    ├── cloud.json        # AWS, Google Cloud, Microsoft Azure, Cloudflare, Hosted DB APIs
-    ├── k8s.json          # Kubernetes Ingress, EKS, cert-manager, Istio/Envoy PQC
-    ├── infra.json        # OpenSSH, Tailscale, WireGuard + Rosenpass, strongSwan, Postfix & Dovecot
-    ├── pki-disk.json     # OpenSSL PKI, HashiCorp Vault, LUKS2, BitLocker, FileVault
-    └── languages.json    # Go, Node.js, Rust, Python, Java, .NET 10, Ruby/Puma, OpenSSL 3.5+
+    ├── cloud.json        # AWS, Google Cloud, Microsoft Azure, Cloudflare
+    ├── k8s.json          # Kubernetes Ingress, EKS, Gateway API, Istio, Control Plane
+    ├── infra.json        # OpenSSH, Tailscale, WireGuard + Rosenpass, strongSwan, Postfix, FreeRADIUS
+    ├── pki-disk.json     # Windows Schannel, BitLocker, LUKS2, AWS KMS, Vault, Postgres, Redis/Valkey, Cosign ML-DSA
+    └── languages.json    # Go, Node.js, Rust, Python, Java, .NET 10, Ruby/Puma, OpenSSL 3.5+, cURL Audit
 ```
 
 ### Adding or Editing a Config Target

@@ -1,0 +1,59 @@
+{
+  "id": "sigstore-docker",
+  "name": "Docker & Sigstore (OCI Supply Chain)",
+  "group": "os-linux",
+  "cryptoStack": "Go 1.24+ crypto/tls · Sigstore Cosign · AWS KMS ML-DSA",
+  "posture": "Docker Engine / containerd on Go 1.24+ negotiate hybrid PQ-TLS; Sigstore public ML-DSA roots & Fulcio/Rekor PQC are rolling out",
+  "roadmapUrl": "https://docs.sigstore.dev/",
+  "updated": "2026-12-03",
+  "summary": "Modern `Docker Engine`, `BuildKit`, and `containerd` binaries compiled with `Go 1.24+` automatically protect registry pulls/pushes with hybrid `X25519MLKEM768` TLS 1.3; meanwhile, `Sigstore` has formalized its opt-in `FIPS 204 ML-DSA` TUF root and transparency log roadmap for quantum-resistant OCI artifact signing.",
+  "products": [
+    {
+      "name": "Docker Engine, BuildKit & containerd (Go 1.24+ Builds)",
+      "type": "Container Runtime & Registry Client",
+      "surface": "OCI Registry TLS 1.3",
+      "status": "ready",
+      "statusLabel": "Go 1.24+ PQ TLS",
+      "details": [
+        "Container daemons and CLIs built on `Go 1.24+` automatically negotiate `X25519MLKEM768` when pulling or pushing images against PQ-enabled registries (ECR, GHCR, Docker Hub/Cloudflare).",
+        "Verify Go toolchain version via `docker version` (`Go version: go1.24+`)."
+      ]
+    },
+    {
+      "name": "Sigstore (Cosign, Fulcio & Rekor)",
+      "type": "Software Supply Chain Signing",
+      "surface": "OCI Image & SBOM Signatures",
+      "status": "in-progress",
+      "statusLabel": "ML-DSA TUF Roadmap",
+      "details": [
+        "Sigstore formalized an isolated opt-in PQC architecture rooted in new `FIPS 204 ML-DSA` TUF repositories rather than mixing classical and PQ roots.",
+        "Teams needing immediate CNSA 2.0 / PQC artifact signing can sign digests/SBOMs via `AWS KMS ML-DSA` or `OpenSSL 3.5 ML-DSA` alongside Cosign today."
+      ]
+    },
+    {
+      "name": "Legacy Docker Content Trust (Notary v1)",
+      "type": "Legacy Image Signing",
+      "surface": "RSA / ECDSA Image Trust",
+      "status": "impacted",
+      "statusLabel": "Deprecated Classical",
+      "details": [
+        "Legacy Notary v1 (`DOCKER_CONTENT_TRUST`) relies strictly on classical ECDSA/RSA keys and has no PQC migration path.",
+        "Migrate container verification pipelines to Notation / Sigstore with crypto-agile KMS-backed key management."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Sigstore Official Documentation",
+      "url": "https://docs.sigstore.dev/"
+    },
+    {
+      "label": "Sigstore Engineering Blog (PQC Roadmap)",
+      "url": "https://blog.sigstore.dev/"
+    },
+    {
+      "label": "Docker Engine Security Documentation",
+      "url": "https://docs.docker.com/engine/security/"
+    }
+  ]
+}
