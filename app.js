@@ -3,7 +3,7 @@
   'use strict';
 
   const STORAGE = {
-    theme: 'pqclist_theme_v2'
+    theme: 'pqclist_theme_v3'
   };
 
   const data = {
@@ -352,128 +352,127 @@
     return 'tag-info';
   }
 
+  function daysUntil(isoDate) {
+    const now = new Date();
+    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const parts = String(isoDate).split('-').map(Number);
+    if (parts.length !== 3) return '';
+    const targetUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+    const diffDays = Math.ceil((targetUtc - todayUtc) / 86400000);
+    if (diffDays <= 0) return 'ACTIVE';
+    return `T-${diffDays}D`;
+  }
+
   function renderOverview() {
     const { summary, categories, advisories } = data.advisories;
 
     const allProducts = data.vendors.items.flatMap((v) => v.products || []);
     const vReady = allProducts.filter((p) => p.status === 'ready').length;
-    const vProg = allProducts.filter((p) => p.status === 'in-progress').length;
-    const vImp = allProducts.filter((p) => p.status === 'impacted').length;
 
     const allStandards = data.standards.standards || [];
-    const sBlocked = allStandards.filter((s) => s.status === 'blocked').length;
-    const sDraft = allStandards.filter((s) => s.status === 'in-draft').length;
-    const sSpecFinal = allStandards.filter((s) => s.status === 'spec-final').length;
     const sShipped = allStandards.filter((s) => s.status === 'shipped').length;
-    const sPending = sBlocked + sDraft + sSpecFinal;
-
-    const aCnsa = data.algorithms.filter((a) => a.status === 'cnsa2').length;
-    const aRec = data.algorithms.filter((a) => a.status === 'recommended').length;
-    const aDraft = data.algorithms.filter((a) => a.status === 'emerging').length;
-    const aDep = data.algorithms.filter((a) => a.status === 'deprecated').length;
+    const sPending = allStandards.length - sShipped;
 
     el.overviewSummary.innerHTML = `
-      <div class="target-head">
+      <div class="overview-hero">
+        <div class="overview-kicker">Cryptographic Transition Reference · Updated ${escapeHtml(summary.updated)}</div>
+        <h1 class="overview-h1">Post-Quantum Cryptography Transition Reference.</h1>
+        <p class="overview-lead">${formatInlineCode(summary.lead)}</p>
+      </div>
+
+      <div class="timeline-rail" aria-label="Upcoming PQC deadlines">
+        <button type="button" class="timeline-node" data-jump-target="algorithms">
+          <div class="timeline-top">
+            <span class="timeline-date">JAN 1, 2027</span>
+            <span class="timeline-countdown">${escapeHtml(daysUntil('2027-01-01'))}</span>
+          </div>
+          <div class="timeline-title">NSA CNSA 2.0 Gate</div>
+          <div class="timeline-sub">NSS acquisition cutoff · ML-KEM-1024 &amp; ML-DSA-87</div>
+        </button>
+
+        <button type="button" class="timeline-node" data-jump-target="standards/webpki-merkle-tree-certs">
+          <div class="timeline-top">
+            <span class="timeline-date accent">EARLY FEB 2027</span>
+            <span class="timeline-countdown">TARGET</span>
+          </div>
+          <div class="timeline-title">Let's Encrypt MTCs</div>
+          <div class="timeline-sub">ML-DSA Merkle Tree Certificates GA rollout</div>
+        </button>
+
+        <button type="button" class="timeline-node" data-jump-target="vendors/google">
+          <div class="timeline-top">
+            <span class="timeline-date">MAR 15, 2027</span>
+            <span class="timeline-countdown">${escapeHtml(daysUntil('2027-03-15'))}</span>
+          </div>
+          <div class="timeline-title">Chrome P-256 Cutoff</div>
+          <div class="timeline-sub">ECDSA P-256 CA distrust full-page interstitial</div>
+        </button>
+
+        <button type="button" class="timeline-node" data-jump-target="standards">
+          <div class="timeline-top">
+            <span class="timeline-date muted">2030 / 2035</span>
+            <span class="timeline-countdown">ACCELERATING</span>
+          </div>
+          <div class="timeline-title">NIST IR 8547 Revision</div>
+          <div class="timeline-sub">More aggressive classical deprecation incoming</div>
+        </button>
+      </div>
+
+      <div class="index-strip">
+        <button type="button" class="index-link" data-jump-view="standards"><strong>${sPending} pending</strong> / ${sShipped} shipped standards →</button>
+        <button type="button" class="index-link" data-jump-view="vendors"><strong>${vReady} / ${allProducts.length}</strong> vendor products ready →</button>
+        <button type="button" class="index-link" data-jump-view="configs"><strong>${data.configs.length}</strong> copy-paste configs →</button>
+        <button type="button" class="index-link" data-jump-view="algorithms"><strong>${data.algorithms.length}</strong> algorithms →</button>
+      </div>
+
+      <div class="overview-cols">
         <div>
-          <h1 class="target-title">${escapeHtml(summary.title)}</h1>
-          <div class="target-meta-line">Updated ${escapeHtml(summary.updated)} · ${advisories.length} public advisories · ${allStandards.length} PQC standards · ${data.vendors.items.length} vendors tracked</div>
+          <h2 class="overview-col-title">Key Takeaways</h2>
+          <ul class="product-bullets">
+            ${summary.keyTakeaways.map((t) => `<li>${formatInlineCode(t)}</li>`).join('')}
+          </ul>
         </div>
-      </div>
-
-      <div class="status-strip">
-        <button type="button" class="status-card" data-jump-view="standards">
-          <div class="status-card-top">
-            <span class="status-card-label">Standards Pipeline</span>
-            <span class="status-card-arrow">→</span>
-          </div>
-          <div class="status-card-value">${sPending} Pending · ${sShipped} Shipped</div>
-          ${renderStatusBar([
-            { tone: 'ok', count: sShipped },
-            { tone: 'info', count: sSpecFinal },
-            { tone: 'warn', count: sDraft },
-            { tone: 'bad', count: sBlocked }
-          ])}
-          <div class="status-card-meta">${sBlocked} blocked · ${sDraft} draft · ${sSpecFinal} spec final</div>
-        </button>
-
-        <button type="button" class="status-card" data-jump-view="vendors">
-          <div class="status-card-top">
-            <span class="status-card-label">Vendor &amp; OS Products</span>
-            <span class="status-card-arrow">→</span>
-          </div>
-          <div class="status-card-value">${allProducts.length} Products · ${data.vendors.items.length} Vendors</div>
-          ${renderStatusBar([
-            { tone: 'ok', count: vReady },
-            { tone: 'warn', count: vProg },
-            { tone: 'bad', count: vImp }
-          ])}
-          <div class="status-card-meta">${vReady} ready · ${vProg} in progress · ${vImp} impacted</div>
-        </button>
-
-        <button type="button" class="status-card" data-jump-view="configs">
-          <div class="status-card-top">
-            <span class="status-card-label">PQC Config Templates</span>
-            <span class="status-card-arrow">→</span>
-          </div>
-          <div class="status-card-value">${data.configs.length} Targets · ${data.meta.categories.length} Stacks</div>
-          ${renderStatusBar([
-            { tone: 'ok', count: data.configs.length }
-          ])}
-          <div class="status-card-meta">Hybrid Modern · CNSA 2.0 · Compat</div>
-        </button>
-
-        <button type="button" class="status-card" data-jump-view="algorithms">
-          <div class="status-card-top">
-            <span class="status-card-label">Algorithm Matrix</span>
-            <span class="status-card-arrow">→</span>
-          </div>
-          <div class="status-card-value">${data.algorithms.length} Primitives Tracked</div>
-          ${renderStatusBar([
-            { tone: 'purple', count: aCnsa },
-            { tone: 'ok', count: aRec },
-            { tone: 'warn', count: aDraft },
-            { tone: 'bad', count: aDep }
-          ])}
-          <div class="status-card-meta">${aCnsa} CNSA 2.0 · ${aRec} FIPS · ${aDraft} draft · ${aDep} legacy</div>
-        </button>
-      </div>
-
-      <div class="code-panel">
-        <div class="code-header">
-          <div class="code-file">
-            <span>data/advisories.json</span>
-            <span class="code-profile-tag">Executive Summary · NSA PR 4662430 &amp; Ongoing Advisories</span>
-          </div>
-          <div class="code-actions">
-            <button type="button" class="code-btn" id="copyAdvisoriesJsonBtn">Copy JSON</button>
-          </div>
-        </div>
-        <div class="overview-summary-body">
-          <p class="overview-lead">${formatInlineCode(summary.lead)}</p>
-          <div class="overview-cols">
-            <div>
-              <h2 class="overview-col-title">Key Takeaways</h2>
-              <ul class="product-bullets">
-                ${summary.keyTakeaways.map((t) => `<li>${formatInlineCode(t)}</li>`).join('')}
-              </ul>
-            </div>
-            <div>
-              <h2 class="overview-col-title">Immediate Priorities</h2>
-              <ul class="product-bullets">
-                ${summary.immediateActions.map((a) => `<li>${formatInlineCode(a)}</li>`).join('')}
-              </ul>
-            </div>
-          </div>
+        <div>
+          <h2 class="overview-col-title">Immediate Priorities</h2>
+          <ul class="product-bullets">
+            ${summary.immediateActions.map((a) => `<li>${formatInlineCode(a)}</li>`).join('')}
+          </ul>
         </div>
       </div>
     `;
 
-    el.overviewSummary.querySelectorAll('[data-jump-view]').forEach((btn) => {
-      btn.addEventListener('click', () => setView(btn.dataset.jumpView));
+    el.overviewSummary.querySelectorAll('[data-jump-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.jumpTarget || '';
+        const [view, id] = target.split('/');
+        if (view === 'standards' && id) {
+          state.standardSearch = '';
+          el.standardSearch.value = '';
+          state.standardFilter = 'all';
+          resetSegGroup(el.standardFilters, 'standardFilter', 'all');
+          state.activeStandardId = id;
+          setView('standards');
+          renderStandardsWorkbench();
+        } else if (view === 'vendors' && id) {
+          state.vendorSearch = '';
+          el.vendorSearch.value = '';
+          state.vendorStatus = 'all';
+          resetSegGroup(el.vendorProductFilter, 'vendorStatus', 'all');
+          state.activeVendorId = id;
+          setView('vendors');
+          renderVendorsWorkbench();
+        } else if (el.views[view]) {
+          setView(view);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     });
 
-    document.getElementById('copyAdvisoriesJsonBtn').addEventListener('click', (e) => {
-      copyText(JSON.stringify(data.advisories, null, 2), e.currentTarget, 'Copied advisories.json');
+    el.overviewSummary.querySelectorAll('[data-jump-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setView(btn.dataset.jumpView);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     });
 
     el.advisoryCategoryFilter.innerHTML = categories
@@ -838,15 +837,10 @@
         }
       </div>
 
-      <div class="code-panel">
-        <div class="code-header">
-          <div class="code-file">
-            <span>data/vendors/${escapeHtml(active.id)}.json</span>
-            <span class="code-profile-tag">${escapeHtml(active.cryptoStack)}</span>
-          </div>
-          <div class="code-actions">
-            <button type="button" class="code-btn" id="copyVendorJsonBtn">Copy JSON</button>
-          </div>
+      <div class="spec-section">
+        <div class="spec-section-head">
+          <span class="spec-section-label">Vendor Profile · data/vendors/${escapeHtml(active.id)}.json</span>
+          <button type="button" class="text-link mono" id="copyVendorJsonBtn">Copy JSON</button>
         </div>
         <div class="spec-rows">
           <div class="spec-row">
@@ -877,7 +871,7 @@
 
       ${renderReferencesBlock(active.references)}
 
-      <div class="peer-section" style="margin-top:16px;padding-top:14px;">
+      <div class="peer-section">
         <h2 class="peer-title">Tracked &amp; Impacted Products (${visibleProducts.length})</h2>
         ${
           visibleProducts.length
@@ -1082,20 +1076,15 @@
         <strong>Mitigation Today:</strong> ${formatInlineCode(active.mitigationNow)}
       </div>
 
-      <div class="code-panel">
-        <div class="code-header">
-          <div class="code-file">
-            <span>data/standards.json</span>
-            <span class="code-profile-tag">${escapeHtml(active.specRef)}</span>
-          </div>
-          <div class="code-actions">
-            <button type="button" class="code-btn" id="copyStandardJsonBtn">Copy JSON</button>
-          </div>
+      <div class="spec-section">
+        <div class="spec-section-head">
+          <span class="spec-section-label">Specification · ${escapeHtml(active.specRef)}</span>
+          <button type="button" class="text-link mono" id="copyStandardJsonBtn">Copy JSON</button>
         </div>
         <div class="spec-rows">
           <div class="spec-row">
             <span class="spec-key">spec_reference</span>
-            <span class="spec-val">${escapeHtml(active.specRef)}</span>
+            <span class="spec-val mono-val">${escapeHtml(active.specRef)}</span>
           </div>
           <div class="spec-row">
             <span class="spec-key">governing_body</span>
@@ -1103,7 +1092,7 @@
           </div>
           <div class="spec-row">
             <span class="spec-key">target_window</span>
-            <span class="spec-val">${escapeHtml(active.targetWindow)}</span>
+            <span class="spec-val mono-val">${escapeHtml(active.targetWindow)}</span>
           </div>
           <div class="spec-row">
             <span class="spec-key">wire_constraint</span>
@@ -1245,20 +1234,15 @@
         <span class="tag ${statusTagClass(active.status)}">${escapeHtml(active.statusLabel)}</span>
       </div>
 
-      <div class="code-panel">
-        <div class="code-header">
-          <div class="code-file">
-            <span>data/algorithms.json</span>
-            <span class="code-profile-tag">${escapeHtml(active.standard)}</span>
-          </div>
-          <div class="code-actions">
-            <button type="button" class="code-btn" id="copyAlgoJsonBtn">Copy JSON</button>
-          </div>
+      <div class="spec-section">
+        <div class="spec-section-head">
+          <span class="spec-section-label">Parameters · ${escapeHtml(active.standard)}</span>
+          <button type="button" class="text-link mono" id="copyAlgoJsonBtn">Copy JSON</button>
         </div>
         <div class="spec-rows">
           <div class="spec-row">
             <span class="spec-key">algorithm</span>
-            <span class="spec-val">${escapeHtml(active.name)}</span>
+            <span class="spec-val mono-val">${escapeHtml(active.name)}</span>
           </div>
           <div class="spec-row">
             <span class="spec-key">former_name</span>
@@ -1266,7 +1250,7 @@
           </div>
           <div class="spec-row">
             <span class="spec-key">standard</span>
-            <span class="spec-val">${escapeHtml(active.standard)}</span>
+            <span class="spec-val mono-val">${escapeHtml(active.standard)}</span>
           </div>
           <div class="spec-row">
             <span class="spec-key">math_family</span>
@@ -1278,11 +1262,11 @@
           </div>
           <div class="spec-row">
             <span class="spec-key">public_key_size</span>
-            <span class="spec-val">${escapeHtml(active.pubKey)}</span>
+            <span class="spec-val mono-val">${escapeHtml(active.pubKey)}</span>
           </div>
           <div class="spec-row">
             <span class="spec-key">wire_size</span>
-            <span class="spec-val">${escapeHtml(active.wire)}</span>
+            <span class="spec-val mono-val">${escapeHtml(active.wire)}</span>
           </div>
           <div class="spec-row">
             <span class="spec-key">replaces</span>
@@ -1347,11 +1331,16 @@
   // ---------- Theme & Hash Routing ----------
   function syncThemeLabel(theme) {
     el.themeLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0c0c0b' : '#fafafa');
   }
 
   function initTheme() {
-    const saved = localStorage.getItem(STORAGE.theme);
-    const theme = saved || 'dark';
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE.theme);
+    } catch {}
+    const theme = saved === 'dark' || saved === 'light' ? saved : 'light';
     document.documentElement.setAttribute('data-theme', theme);
     syncThemeLabel(theme);
   }
