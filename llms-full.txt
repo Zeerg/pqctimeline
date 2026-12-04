@@ -399,6 +399,46 @@ tls:
 
 **References:** [Traefik HTTPS & TLS Options Docs](https://doc.traefik.io/traefik/https/tls/), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
+#### Kong API Gateway
+- Minimum Version: Kong Gateway 3.10+ (OpenSSL 3.5+)
+- Support: Hybrid ML-KEM (Non-FIPS Builds)
+- Summary: Configures Kong Gateway (OpenResty / NGINX) for hybrid ML-KEM TLS 1.3 key exchange and documents Kong's strict FIPS-mode caveat where PQC groups are dropped unless a FIPS-validated PQC provider is present.
+- Note: Important Kong FIPS caveat: running Kong in strict FIPS mode with a classical OpenSSL FIPS provider drops post-quantum `ML-KEM` curves with a warning to maintain FIPS compliance. Verify OpenSSL version via `openresty -V`.
+
+**Hybrid Modern (Recommended):**
+```conf
+# /etc/kong/kong.conf — Hybrid Modern PQC TLS 1.3 (OpenSSL 3.5+)
+proxy_listen = 0.0.0.0:8443 ssl http2
+ssl_cipher_suite = custom
+nginx_http_ssl_protocols = TLSv1.3
+nginx_http_ssl_ecdh_curve = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+nginx_http_ssl_conf_command = Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+nginx_http_ssl_prefer_server_ciphers = off
+ssl_cert = /etc/ssl/certs/example.com-fullchain.pem
+ssl_cert_key = /etc/ssl/private/example.com-privkey.pem
+
+# Upstream proxy TLS 1.3 to backend services
+nginx_proxy_proxy_ssl_protocols = TLSv1.3
+nginx_proxy_proxy_ssl_server_name = on
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /etc/kong/kong.conf — CNSA 2.0 Strict (ML-KEM-1024)
+# Note: Requires an OpenSSL 3.5+ build with FIPS 203 provider support (check FIPS mode warning)
+proxy_listen = 0.0.0.0:8443 ssl http2
+ssl_cipher_suite = custom
+nginx_http_ssl_protocols = TLSv1.3
+nginx_http_ssl_ecdh_curve = SecP384r1MLKEM1024:X25519MLKEM768
+nginx_http_ssl_conf_command = Ciphersuites TLS_AES_256_GCM_SHA384
+ssl_cert = /etc/ssl/certs/example.com-fullchain.pem
+ssl_cert_key = /etc/ssl/private/example.com-privkey.pem
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Kong Gateway Official Documentation](https://developer.konghq.com/gateway/), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
 ### Category: Cloud & Edge
 
 #### AWS (ALB / CloudFront)
@@ -4010,6 +4050,47 @@ done
   - Enabled by default in modern Mullvad VPN apps across desktop and mobile platforms, blocking HNDL against WireGuard's classical `Curve25519` handshake.
 - **Raw WireGuard Config Exports (Router / Third-Party Clients)** (Manual Router / CLI WireGuard · Standard WireGuard Noise IK) — **Classical Unless Paired**
   - Static `.conf` WireGuard files imported into third-party routers (OpenWrt, pfSense, GL.iNet) do not run Mullvad's PQ-PSK negotiation automatically and rely on classical `Curve25519` unless paired with an external PQ-PSK exchange.
+
+### Smallstep (step-ca)
+- Crypto Stack: Go crypto/tls (ML-KEM) · step-ca · ACME · TPM 2.0
+- Posture: step-ca & step CLI negotiate hybrid X25519MLKEM768 TLS 1.3; short-lived automated certs bridge the ML-DSA & TPM 2.0 transition
+- Summary: Smallstep's open-source `step-ca` and commercial Device Identity platform run on modern Go (`X25519MLKEM768` transport TLS) and emphasize short-lived, automated X.509/SSH lifecycles to achieve crypto-agility while X.509 `ML-DSA` and hardware TPM 2.0 PQC specs mature.
+- Vendor Docs: https://smallstep.com/docs/step-ca/
+- References: [Smallstep step-ca Documentation](https://smallstep.com/docs/step-ca/), [Smallstep Security & PKI Engineering Blog](https://smallstep.com/blog/)
+
+- **step-ca & step CLI (Private PKI / ACME Server)** (Open-Source Internal CA · TLS 1.3 Transport · ACME Automation) — **PQ TLS / Crypto-Agile**
+  - Built on Go `1.24+` with hybrid `X25519MLKEM768` TLS 1.3 enabled by default on CA API and ACME endpoints.
+  - Automating short-lived (24-hour) internal certificates makes future root/leaf migration to `ML-DSA` a zero-downtime rollover.
+- **Smallstep Device Identity (TPM 2.0 / Secure Enclave Attestation)** (Hardware-Backed Device Identity · TPM 2.0 EK/AK · X.509 Leaf Signatures) — **Hardware TPM Bound**
+  - Existing enterprise TPM 2.0 hardware roots are strictly classical RSA/ECC until TCG TPM 2.0 v1.85+ PQC silicon ships.
+  - Short-lived mTLS certs combined with hybrid `ML-KEM` TLS protect active transport against HNDL today.
+
+### Kong (API & AI Gateway)
+- Crypto Stack: OpenResty / NGINX · OpenSSL 3.5+ · Kong Konnect
+- Posture: Standard Kong Gateway builds support hybrid ML-KEM & ML-DSA via OpenSSL 3.5+; strict FIPS mode drops PQC groups
+- Summary: Kong Gateway (built on OpenResty/NGINX) supports hybrid `X25519MLKEM768` TLS 1.3 key exchange and `ML-DSA` experimentation on OpenSSL `3.5+` builds, with an important compliance boundary: running in strict FIPS mode without a FIPS-validated PQC provider automatically drops PQC curves.
+- Vendor Docs: https://developer.konghq.com/gateway/
+- References: [Kong Gateway Developer Documentation](https://developer.konghq.com/gateway/), [Kong Developer Portal](https://developer.konghq.com/)
+
+- **Kong Gateway (Self-Managed / Enterprise)** (API & AI Gateway · Client-to-Proxy & Upstream TLS 1.3) — **OpenSSL 3.5+ Ready**
+  - Negotiates hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` via `nginx_http_ssl_ecdh_curve` on OpenSSL `3.5+` builds.
+  - Strict FIPS mode drops PQC configurations with a warning when backed by classical FIPS-only OpenSSL providers.
+- **Kong Konnect (Managed Control Plane & Dedicated Cloud Gateways)** (Cloud API Management · Control Plane TLS · Data Plane mTLS) — **Rolling Out**
+  - Verify data-plane gateway runtime images track OpenSSL `3.5+` and enforce TLS 1.3 on external API consumers and upstream AI model backends.
+
+### NetScaler (Citrix ADC)
+- Crypto Stack: NetScaler SSL Offload Engine · OpenSSL / Hardware Crypto
+- Posture: Frontend hybrid PQC TLS 1.3 offloading supported on modern NetScaler ADC builds; legacy MPX/VPX appliances require upgrades
+- Summary: NetScaler ADC terminates enterprise web, VDI/Gateway, and API TLS traffic across data centers and clouds. Modern builds add hybrid post-quantum TLS 1.3 key exchange on frontend virtual servers, while legacy appliances and older FIPS HSM modules require hardware/firmware lifecycle planning.
+- Vendor Docs: https://docs.netscaler.com/
+- References: [NetScaler Official Documentation](https://docs.netscaler.com/), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final)
+
+- **NetScaler ADC (VPX / MPX / BLX / CPX)** (Application Delivery Controller / Load Balancer · Frontend TLS 1.3 Hybrid KEX · SSL Offload) — **Modern Builds Ready**
+  - Supports hybrid post-quantum TLS 1.3 key exchange on frontend SSL virtual servers to shield legacy backend enterprise applications against HNDL.
+  - Audit SSL profiles across all vServers to ensure TLS 1.3 and hybrid PQC ECC/KEM groups are bound.
+- **NetScaler Gateway (ICA Proxy / VPN) & Legacy Hardware FIPS** (Remote Access / Hardware Crypto · Client Endpoints · FIPS 140-2 HSM Cards) — **Audit Appliances & Clients**
+  - Older MPX FIPS cards and legacy Citrix Workspace/VPN clients may lack hybrid `ML-KEM` support and fall back to classical TLS 1.2/1.3.
+  - Verify management interfaces (`NSIP`) and backend server-to-ADC TLS profiles separately.
 
 ---
 

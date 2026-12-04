@@ -1,0 +1,43 @@
+{
+  "id": "kong",
+  "name": "Kong (API & AI Gateway)",
+  "group": "net-sec",
+  "cryptoStack": "OpenResty / NGINX · OpenSSL 3.5+ · Kong Konnect",
+  "posture": "Standard Kong Gateway builds support hybrid ML-KEM & ML-DSA via OpenSSL 3.5+; strict FIPS mode drops PQC groups",
+  "roadmapUrl": "https://developer.konghq.com/gateway/",
+  "updated": "2026-12-04",
+  "summary": "Kong Gateway (built on OpenResty/NGINX) supports hybrid `X25519MLKEM768` TLS 1.3 key exchange and `ML-DSA` experimentation on OpenSSL `3.5+` builds, with an important compliance boundary: running in strict FIPS mode without a FIPS-validated PQC provider automatically drops PQC curves.",
+  "products": [
+    {
+      "name": "Kong Gateway (Self-Managed / Enterprise)",
+      "type": "API & AI Gateway",
+      "surface": "Client-to-Proxy & Upstream TLS 1.3",
+      "status": "ready",
+      "statusLabel": "OpenSSL 3.5+ Ready",
+      "details": [
+        "Negotiates hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` via `nginx_http_ssl_ecdh_curve` on OpenSSL `3.5+` builds.",
+        "Strict FIPS mode drops PQC configurations with a warning when backed by classical FIPS-only OpenSSL providers."
+      ]
+    },
+    {
+      "name": "Kong Konnect (Managed Control Plane & Dedicated Cloud Gateways)",
+      "type": "Cloud API Management",
+      "surface": "Control Plane TLS · Data Plane mTLS",
+      "status": "in-progress",
+      "statusLabel": "Rolling Out",
+      "details": [
+        "Verify data-plane gateway runtime images track OpenSSL `3.5+` and enforce TLS 1.3 on external API consumers and upstream AI model backends."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Kong Gateway Developer Documentation",
+      "url": "https://developer.konghq.com/gateway/"
+    },
+    {
+      "label": "Kong Developer Portal",
+      "url": "https://developer.konghq.com/"
+    }
+  ]
+}
