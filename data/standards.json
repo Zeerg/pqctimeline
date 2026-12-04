@@ -251,6 +251,43 @@
       ]
     },
     {
+      "id": "kerberos-pkinit-pqc",
+      "name": "Kerberos PKINIT Post-Quantum (ML-KEM / ML-DSA)",
+      "shortName": "Kerberos PKINIT PQC",
+      "domain": "Identity & Authentication",
+      "body": "IETF KITTEN WG",
+      "specRef": "draft-ietf-kitten-pkinit-pqc · RFC 8009 · RFC 6113",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "In Draft · IETF KITTEN WG",
+      "targetWindow": "2027-2029 (KDC & PIV Silicon)",
+      "wireImpact": "1.2-4.6 KB ML-KEM/ML-DSA PKINIT payloads (requires TCP)",
+      "replaces": "Classical DH / ECDH / RSA Key Transport & RSA/ECDSA PKINIT",
+      "blocker": "Core symmetric Kerberos (`aes256-cts-hmac-sha384-192`) is already quantum-safe, but smartcard/certificate `PKINIT` (`RFC 4556`) uses quantum-vulnerable DH/ECDH/RSA. `draft-ietf-kitten-pkinit-pqc` adds `FIPS 203 ML-KEM` (`kemInfo` / `KDCKEMInfo`) and `HKDF-SHA-512`, while end-to-end smartcard support also awaits `ML-DSA` CMS integration in KDCs (Active Directory / MIT krb5) and next-gen PIV smartcard silicon.",
+      "impactedEcosystem": "Microsoft Active Directory / AD CS, MIT Kerberos (krb5), FreeIPA, Samba AD, Heimdal, YubiKey PIV & Enterprise Smartcards",
+      "mitigationNow": "Enforce `aes256-cts-hmac-sha384-192` (`RFC 8009`), force TCP (`udp_preference_limit = 1`), and wrap both password auth and classical `PKINIT` inside symmetric `FAST` (`RFC 6113`) armored with a domain machine keytab/TGT (or tunnel KDC traffic over hybrid `X25519MLKEM768` TLS 1.3 `KKDCP` / PQ VPN). Note: ECC `SPAKE` pre-auth and anonymous PKINIT are NOT quantum-resistant on their own.",
+      "summary": "Core Kerberos tickets using `RFC 8009` (`aes256-cts-hmac-sha384-192`) are already Grover-resistant, but smartcard `PKINIT` relies on classical asymmetric key exchange and CMS signatures until IETF KITTEN finalizes `draft-ietf-kitten-pkinit-pqc` (`ML-KEM`) alongside `ML-DSA` KDC and PIV smartcard support.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-kitten-pkinit-pqc/",
+      "references": [
+        {
+          "label": "IETF KITTEN Draft: PKINIT PQC with ML-KEM",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-kitten-pkinit-pqc/"
+        },
+        {
+          "label": "IETF RFC 8009 (AES-256 HMAC-SHA-384 for Kerberos 5)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc8009"
+        },
+        {
+          "label": "IETF RFC 6113 (Kerberos FAST Armoring)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc6113"
+        },
+        {
+          "label": "IETF RFC 4556 (Kerberos PKINIT)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc4556"
+        }
+      ]
+    },
+    {
       "id": "nist-fips-206-fndsa",
       "name": "FN-DSA (NIST Draft FIPS 206 / FALCON)",
       "shortName": "FIPS 206 (FN-DSA / FALCON)",
