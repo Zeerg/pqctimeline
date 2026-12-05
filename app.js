@@ -12,7 +12,8 @@
     configs: [],
     vendors: { groups: [], items: [] },
     standards: { updated: '', stages: [], standards: [] },
-    algorithms: []
+    algorithms: [],
+    p256Cas: { cas: [] }
   };
 
   const state = {
@@ -32,7 +33,13 @@
     standardFilter: 'all',
     standardSearch: '',
     algoFilter: 'all',
-    algoSearch: ''
+    algoSearch: '',
+    activeToolId: 'tls-scanner',
+    toolDomain: '',
+    scan: null,
+    liveProbe: null,
+    probeText: '',
+    caDirSearch: ''
   };
 
   const el = {
@@ -43,7 +50,8 @@
       configs: document.getElementById('view-configs'),
       vendors: document.getElementById('view-vendors'),
       standards: document.getElementById('view-standards'),
-      algorithms: document.getElementById('view-algorithms')
+      algorithms: document.getElementById('view-algorithms'),
+      tools: document.getElementById('view-tools')
     },
     // Overview
     overviewRail: document.getElementById('overviewRail'),
@@ -83,6 +91,13 @@
     algoFilters: document.getElementById('algoFilters'),
     algoSummaryText: document.getElementById('algoSummaryText'),
     algoStage: document.getElementById('algoStage'),
+    // Tools workbench
+    toolsRailList: document.getElementById('toolsRailList'),
+    mobileToolSelect: document.getElementById('mobileToolSelect'),
+    toolDomainInput: document.getElementById('toolDomainInput'),
+    toolScanBtn: document.getElementById('toolScanBtn'),
+    toolSampleChips: document.getElementById('toolSampleChips'),
+    toolsStage: document.getElementById('toolsStage'),
     // Header actions & Global search
     globalSearchTrigger: document.getElementById('globalSearchTrigger'),
     globalSearchKbd: document.getElementById('globalSearchKbd'),
@@ -263,10 +278,11 @@
       fetchJson('data/meta.json'),
       fetchJson('data/vendors/index.json')
     ]);
-    const [advisories, standards, algorithms, configGroups, vendorItems] = await Promise.all([
+    const [advisories, standards, algorithms, p256Cas, configGroups, vendorItems] = await Promise.all([
       fetchJson('data/advisories.json'),
       fetchJson('data/standards.json'),
       fetchJson('data/algorithms.json'),
+      fetchJson('data/p256-cas.json'),
       Promise.all(meta.categories.map((cat) => fetchJson(cat.file))),
       Promise.all(vendorIndex.files.map((file) => fetchJson(file)))
     ]);
@@ -277,6 +293,8 @@
     data.vendors = { groups: vendorIndex.groups, items: vendorItems };
     data.algorithms = algorithms.map((a) => ({ ...a, slug: slugify(a.name) }));
     data.configs = configGroups.flat();
+    data.p256Cas = p256Cas;
+    p256ByHash = new Map((p256Cas.cas || []).map((c) => [String(c.hash).toLowerCase(), c]));
     if (standards.standards && standards.standards.length) {
       state.activeStandardId = standards.standards[0].id;
     }
@@ -349,6 +367,8 @@
       renderStandardsWorkbench(true);
     } else if (viewName === 'algorithms') {
       renderAlgosWorkbench(true);
+    } else if (viewName === 'tools') {
+      renderToolsWorkbench(true);
     }
   }
 
@@ -374,6 +394,7 @@
       else if (viewName === 'vendors') hash = `#vendors/${state.activeVendorId}`;
       else if (viewName === 'standards') hash = `#standards/${state.activeStandardId}`;
       else if (viewName === 'algorithms') hash = `#algorithms/${state.activeAlgoSlug}`;
+      else if (viewName === 'tools') hash = `#tools/${state.activeToolId}`;
       history.replaceState(null, '', hash);
     }
   }
@@ -1418,6 +1439,757 @@
     });
   }
 
+  // =========================================================================
+  // VIEW 5: TOOLS (TLS & P-256 CA Scanner · unkernel Live KEX Probe · 64 CA Directory)
+  // =========================================================================
+  const CT_API = 'https://api.ctlogs.dev/v1';
+  const DOH_API = 'https://cloudflare-dns.com/dns-query';
+  const CHROME_CUTOFF = '2027-03-15';
+  const ROLLOVER_CLIFF = '2026-12-15';
+  const SAMPLE_DOMAINS = ['example.com', 'google.com', 'pqctimeline.com', 'cloudflare.com', 'sectigo.com'];
+
+  const TOOL_LIST = [
+    {
+      id: 'tls-scanner',
+      label: 'TLS & P-256 CA Scanner',
+      tone: 'bad',
+      tag: 'Scan',
+      keywords: 'scanner scan tls ssl labs ssllabs test p-256 p256 chrome distrust certificate chain ct logs grade report'
+    },
+    {
+      id: 'unkernel-probe',
+      label: 'unkernel Live KEX Probe',
+      tone: 'purple',
+      tag: 'Live',
+      keywords: 'unkernel microunkernel wasm linux probe openssl s_client x25519mlkem768 hybrid kex live handshake wisp'
+    },
+    {
+      id: 'p256-ca-directory',
+      label: '64 Distrusted P-256 CAs',
+      tone: 'warn',
+      tag: '64',
+      keywords: 'p-256 p256 cas directory distrusted chrome march 15 2027 issuing ca google trust services zerossl sectigo amazon'
+    }
+  ];
+
+  let scanSeq = 0;
+  let p256ByHash = new Map();
+
+  function getTool(id) {
+    return TOOL_LIST.find((t) => t.id === id) || TOOL_LIST[0];
+  }
+
+  function normalizeHost(raw) {
+    let h = String(raw || '').trim().toLowerCase();
+    h = h
+      .replace(/^[a-z][a-z0-9+.-]*:\/\//, '')
+      .replace(/^[^@/]*@/, '')
+      .replace(/[/?#].*$/, '')
+      .replace(/:\d+$/, '')
+      .replace(/\.$/, '');
+    if (h.startsWith('*.')) h = h.slice(2);
+    const ok = /^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(h);
+    const isIp = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(h);
+    return ok && !isIp ? h : '';
+  }
+
+  function fmtDay(iso) {
+    return String(iso || '').slice(0, 10);
+  }
+
+  function classifyKey(algo) {
+    const a = String(algo || '');
+    if (/ML-DSA|SLH-DSA|FN-DSA|Dilithium/i.test(a)) return { tier: 'pq', label: a };
+    const rsa = a.match(/RSA\s*(\d+)/i);
+    if (rsa) return { tier: Number(rsa[1]) >= 3072 ? 'strong' : 'weak', label: a };
+    const ec = a.match(/P-?(\d{3})/i);
+    if (ec) return { tier: Number(ec[1]) >= 384 ? 'strong' : 'weak', label: a };
+    if (/25519/i.test(a)) return { tier: 'weak', label: a };
+    return { tier: 'unknown', label: a || 'unknown' };
+  }
+
+  function keyTierTone(tier) {
+    if (tier === 'pq' || tier === 'strong') return 'ok';
+    if (tier === 'weak') return 'warn';
+    return 'info';
+  }
+
+  function validityDays(cert) {
+    const ms = Date.parse(cert.not_after) - Date.parse(cert.not_before);
+    return Number.isFinite(ms) ? Math.round(ms / 86400000) : 0;
+  }
+
+  function agilityLabel(days) {
+    if (!days) return { text: 'Unknown', tone: 'info' };
+    if (days <= 47) return { text: `${days} days (≤ 47, SC081v3 final)`, tone: 'ok' };
+    if (days <= 100) return { text: `${days} days (≤ 100)`, tone: 'ok' };
+    if (days <= 200) return { text: `${days} days (≤ 200)`, tone: 'warn' };
+    return { text: `${days} days (> 200)`, tone: 'bad' };
+  }
+
+  async function ctJson(path) {
+    const res = await fetch(`${CT_API}${path}`, { headers: { Accept: 'application/json' } });
+    if (res.status === 429) {
+      const err = new Error('The ctlogs.dev anonymous rate limit was reached (200 requests/day per IP).');
+      err.rateLimited = true;
+      throw err;
+    }
+    if (!res.ok) throw new Error(`api.ctlogs.dev returned HTTP ${res.status}`);
+    return res.json();
+  }
+
+  const certDetailCache = new Map();
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  async function fetchCertDetail(id) {
+    const key = String(id);
+    if (!/^[a-f0-9]+$/i.test(key)) throw new Error('bad certificate id');
+    if (certDetailCache.has(key)) return certDetailCache.get(key);
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const detail = await ctJson(`/cert/${key}`);
+        certDetailCache.set(key, detail);
+        return detail;
+      } catch (err) {
+        lastErr = err;
+        if (!err.rateLimited) break;
+        await sleep(1200 * (attempt + 1));
+      }
+    }
+    throw lastErr || new Error('lookup failed');
+  }
+
+  async function lookupCaa(host) {
+    const labels = host.split('.');
+    for (let i = 0; i < labels.length - 1 && i < 4; i++) {
+      const name = labels.slice(i).join('.');
+      try {
+        const res = await fetch(`${DOH_API}?name=${encodeURIComponent(name)}&type=CAA`, {
+          headers: { Accept: 'application/dns-json' }
+        });
+        if (!res.ok) continue;
+        const json = await res.json();
+        const answers = (json.Answer || []).filter((a) => a.type === 257);
+        if (answers.length) return { name, records: answers.map((a) => String(a.data)) };
+      } catch {
+        return { name: host, records: [], error: 'DNS-over-HTTPS lookup was blocked or failed' };
+      }
+    }
+    return { name: host, records: [] };
+  }
+
+  async function scanHost(host) {
+    const [list, caa] = await Promise.all([ctJson(`/domain/${encodeURIComponent(host)}`), lookupCaa(host)]);
+    const rows = (list.rows || []).slice().sort((a, b) => Date.parse(b.not_before) - Date.parse(a.not_before));
+    const now = Date.now();
+    const activeRows = rows.filter((r) => Date.parse(r.not_after) > now);
+
+    const seen = new Set();
+    const picked = [];
+    for (const r of activeRows) {
+      const k = `${r.issuer}|${r.key_algo}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      picked.push(r);
+      if (picked.length >= 4) break;
+    }
+
+    // Sequential (and cached) to stay under the anonymous api.ctlogs.dev rate limit.
+    const details = [];
+    let rateLimited = false;
+    for (const r of picked) {
+      try {
+        details.push({ status: 'fulfilled', value: await fetchCertDetail(r.id) });
+      } catch (err) {
+        if (err && err.rateLimited) rateLimited = true;
+        details.push({ status: 'rejected', reason: err });
+      }
+    }
+    const cutoffMs = Date.parse(`${CHROME_CUTOFF}T00:00:00Z`);
+    const certs = picked.map((row, i) => {
+      const detail = details[i].status === 'fulfilled' ? details[i].value : null;
+      const ca = detail && detail.issuer_ca ? p256ByHash.get(String(detail.issuer_ca).toLowerCase()) || null : null;
+      return {
+        id: row.id,
+        row,
+        detail,
+        ca,
+        key: classifyKey(row.key_algo),
+        days: validityDays(row),
+        distrusted: !!ca,
+        pastCutoff: !!ca && Date.parse(row.not_after) >= cutoffMs,
+        chainUnverified: !detail
+      };
+    });
+
+    return {
+      host,
+      scannedAt: new Date().toISOString(),
+      certs,
+      activeCount: activeRows.length,
+      history: rows.slice(0, 15),
+      caa,
+      rateLimited
+    };
+  }
+
+  function computeGrade(scan, probe) {
+    const certs = scan.certs;
+    if (!certs.length) {
+      return {
+        grade: '?',
+        cls: 'grade-na',
+        headline: 'No active certificate found in Certificate Transparency for this exact name',
+        detail: 'Try the parent domain, or confirm the site uses a publicly trusted certificate.'
+      };
+    }
+    const distrusted = certs.filter((c) => c.distrusted);
+    if (distrusted.some((c) => c.pastCutoff)) {
+      return {
+        grade: 'F',
+        cls: 'grade-f',
+        headline: `Chrome will distrust this chain on ${CHROME_CUTOFF}`,
+        detail: 'An active certificate chains to an issuing CA with a P-256 key and is valid past the cutoff.'
+      };
+    }
+    if (distrusted.length) {
+      return {
+        grade: 'C',
+        cls: 'grade-c',
+        headline: `Chains to a P-256 CA: renewals after ${ROLLOVER_CLIFF} will break in Chrome`,
+        detail: `The current certificate expires before ${CHROME_CUTOFF}, but a 90-day renewal from the same CA would not survive the cutoff.`
+      };
+    }
+    const unverifiedCount = certs.filter((c) => c.chainUnverified).length;
+    if (unverifiedCount) {
+      return {
+        grade: '?',
+        cls: 'grade-na',
+        headline: `Could not verify ${unverifiedCount} of ${certs.length} certificate chains`,
+        detail: scan.rateLimited
+          ? 'api.ctlogs.dev rate-limited the issuer lookups (anonymous limit). No P-256 CA was found among the verified chains; retry in a minute for a full grade.'
+          : 'Issuer details could not be fetched, so the P-256 CA check is incomplete. Retry for a full grade.'
+      };
+    }
+    const tier = certs[0].key.tier;
+    const pq = !!(probe && probe.hybrid);
+    if (tier === 'pq' || tier === 'strong') {
+      return pq
+        ? { grade: 'A+', cls: 'grade-a-plus', headline: 'Non-P-256 chain, strong key, and live hybrid post-quantum key exchange verified', detail: '' }
+        : { grade: 'A', cls: 'grade-a', headline: 'No P-256 CA in the issuing chain and a strong leaf key', detail: 'Run the live KEX probe to verify hybrid ML-KEM key exchange for an A+.' };
+    }
+    return pq
+      ? { grade: 'A', cls: 'grade-a', headline: 'Non-P-256 chain with verified hybrid post-quantum key exchange', detail: 'The leaf key is still P-256 or RSA-2048 (Mozilla calls these weaker): move to P-384 or RSA-3072.' }
+      : { grade: 'B', cls: 'grade-b', headline: 'No P-256 CA in the issuing chain, but the leaf key is weaker', detail: 'Re-key to ECDSA P-384 or RSA-3072 and verify hybrid key exchange.' };
+  }
+
+  function activeProbeFor(scan) {
+    return state.liveProbe && scan && state.liveProbe.host === scan.host ? state.liveProbe : null;
+  }
+
+  function parseProbeOutput(text) {
+    const raw = String(text || '');
+    const group = (raw.match(/(?:Negotiated TLS1\.3 group|Server Temp Key|Peer Temp Key)\s*:\s*([A-Za-z0-9_-]+)/i) || [])[1] || '';
+    const protocol = (raw.match(/Protocol(?:\s+version)?\s*:\s*(TLSv[\d.]+)/i) || [])[1] || '';
+    const cipher = (raw.match(/(?:Ciphersuite|Cipher)\s*:\s*([A-Za-z0-9_-]+)/i) || [])[1] || '';
+    return { group, protocol, cipher, hybrid: /MLKEM|ML-KEM/i.test(group), found: !!(group || protocol) };
+  }
+
+  function scanToMarkdown(scan, g) {
+    const probe = activeProbeFor(scan);
+    const lines = [
+      `# PQC TLS report: ${scan.host}`,
+      '',
+      `- Grade: **${g.grade}** — ${g.headline}`,
+      `- Scanned: ${scan.scannedAt} via api.ctlogs.dev (Certificate Transparency)`,
+      `- Chrome cutoff: ${CHROME_CUTOFF} (CA keys using ECDSA P-256); 90-day cliff: ${ROLLOVER_CLIFF}`,
+      probe ? `- Live KEX: ${probe.group || 'n/a'} (${probe.protocol || 'n/a'})` : '- Live KEX: not probed',
+      '',
+      '## Active certificates'
+    ];
+    for (const c of scan.certs) {
+      lines.push(
+        `- ${c.row.issuer} · ${c.row.key_algo} · valid ${fmtDay(c.row.not_before)} to ${fmtDay(c.row.not_after)}${
+          c.distrusted ? ` · P-256 CA: ${c.ca.name} (${c.ca.org})` : ''
+        }`
+      );
+    }
+    lines.push('', 'Source: https://pqctimeline.com/#tools · Data: https://ctlogs.dev/blog/post-quantum-tls-certificates');
+    return lines.join('\n');
+  }
+
+  function scanToJson(scan, g) {
+    const probe = activeProbeFor(scan);
+    return JSON.stringify(
+      {
+        host: scan.host,
+        scannedAt: scan.scannedAt,
+        grade: g.grade,
+        headline: g.headline,
+        chromeCutoff: CHROME_CUTOFF,
+        liveProbe: probe ? { group: probe.group, protocol: probe.protocol, cipher: probe.cipher, hybrid: probe.hybrid } : null,
+        caa: scan.caa,
+        certificates: scan.certs.map((c) => ({
+          id: c.id,
+          issuer: c.row.issuer,
+          issuerDn: c.detail ? c.detail.issuer_dn : null,
+          issuerCaSha256: c.detail ? c.detail.issuer_ca : null,
+          keyAlgorithm: c.row.key_algo,
+          notBefore: c.row.not_before,
+          notAfter: c.row.not_after,
+          chainsToP256Ca: c.distrusted,
+          p256Ca: c.ca ? { name: c.ca.name, org: c.ca.org } : null
+        }))
+      },
+      null,
+      2
+    );
+  }
+
+  function toolDisclaimerHtml() {
+    return `
+      <div class="tool-disclaimer">
+        <strong>How this works.</strong>
+        The certificate check runs in your browser against the public Certificate Transparency index at
+        <a href="https://api.ctlogs.dev/" target="_blank" rel="noopener noreferrer">api.ctlogs.dev</a> and a DNS-over-HTTPS CAA lookup;
+        the site you scan is <em>not</em> contacted. A live TLS 1.3 handshake probe uses real OpenSSL inside
+        <a href="https://github.com/pithings/unkernel" target="_blank" rel="noopener noreferrer">unkernel</a>
+        (Linux compiled to WebAssembly, <a href="https://unkernel.dev/" target="_blank" rel="noopener noreferrer">unkernel.dev</a>).
+        In the browser, unkernel reaches the internet through a
+        <a href="https://github.com/MercuryWorkshop/wisp-protocol" target="_blank" rel="noopener noreferrer">Wisp</a> proxy, so the
+        target sees the proxy's IP, not yours; <code>npx unkernel</code> or a local <code>openssl s_client</code> connects from your own IP.
+        An independent, free alternative to full scanners like
+        <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener noreferrer">SSL Labs</a>, focused on post-quantum readiness. Grades here are this site's own heuristic, not SSL Labs grades.
+      </div>
+    `;
+  }
+
+  function renderScanReport(scan) {
+    const g = computeGrade(scan, activeProbeFor(scan));
+    const probe = activeProbeFor(scan);
+    const primary = scan.certs[0];
+    const anyDistrusted = scan.certs.some((c) => c.distrusted);
+    const unverified = scan.certs.some((c) => c.chainUnverified);
+
+    const p256Card = !scan.certs.length
+      ? { v: 'No data', tone: 'info', s: 'No active certificate in CT' }
+      : anyDistrusted
+        ? { v: 'FAIL', tone: 'bad', s: 'Chains to a P-256 CA' }
+        : unverified
+          ? { v: 'UNVERIFIED', tone: 'warn', s: 'Issuer details unavailable' }
+          : { v: 'PASS', tone: 'ok', s: 'No P-256 CA in issuing chain' };
+    const keyCard = primary
+      ? { v: primary.key.label, tone: keyTierTone(primary.key.tier), s: primary.key.tier === 'weak' ? 'Mozilla: weaker key' : 'Newest active certificate' }
+      : { v: 'n/a', tone: 'info', s: '' };
+    const agility = primary ? agilityLabel(primary.days) : { text: 'n/a', tone: 'info' };
+    const kexCard = probe
+      ? { v: probe.group || 'unknown', tone: probe.hybrid ? 'ok' : 'warn', s: probe.hybrid ? 'Hybrid ML-KEM negotiated' : 'Classical key exchange' }
+      : { v: 'Not probed', tone: 'info', s: 'Use the unkernel probe' };
+
+    const scoreCard = (title, c) => `
+      <div class="score-card tone-${escapeHtml(c.tone)}">
+        <span class="score-title">${escapeHtml(title)}</span>
+        <span class="score-value mono">${escapeHtml(c.v)}</span>
+        <span class="score-sub">${escapeHtml(c.s)}</span>
+      </div>`;
+
+    const certCards = scan.certs
+      .map((c) => {
+        const cls = c.distrusted ? 'cert-card-bad' : c.chainUnverified ? 'cert-card-warn' : 'cert-card-ok';
+        const dn = c.detail ? c.detail.issuer_dn : c.row.issuer;
+        const san = c.detail && Array.isArray(c.detail.san_dns) ? c.detail.san_dns.slice(0, 6).join(', ') : `${c.row.san_count} names`;
+        const sanMore = c.detail && Array.isArray(c.detail.san_dns) && c.detail.san_dns.length > 6 ? ` (+${c.detail.san_dns.length - 6} more)` : '';
+        const ops = c.detail && Array.isArray(c.detail.sightings) ? [...new Set(c.detail.sightings.map((s) => s.operator))].join(', ') : '';
+        const verdict = c.distrusted
+          ? c.pastCutoff
+            ? `Issuing CA <strong>${escapeHtml(c.ca.name)}</strong> (${escapeHtml(c.ca.org)}) has a P-256 key. This certificate is valid until ${escapeHtml(fmtDay(c.row.not_after))}, past the ${CHROME_CUTOFF} cutoff, so Chrome will show a full-page interstitial.`
+            : `Issuing CA <strong>${escapeHtml(c.ca.name)}</strong> (${escapeHtml(c.ca.org)}) has a P-256 key. This certificate expires ${escapeHtml(fmtDay(c.row.not_after))}, before the cutoff, but any 90-day renewal from this CA after ${ROLLOVER_CLIFF} will still be valid on ${CHROME_CUTOFF} and will be distrusted.`
+          : c.chainUnverified
+            ? 'Issuing CA details could not be fetched, so the chain could not be matched against the P-256 CA list.'
+            : 'Issuing CA is not in the list of 64 P-256 CAs.';
+        const caLink = c.ca ? safeHttpsUrl(c.ca.ctlogsUrl) : '';
+        return `
+          <div class="cert-card ${cls}">
+            <div class="cert-card-head">
+              <span class="cert-card-title">${escapeHtml(c.row.issuer)}</span>
+              <span class="tag ${c.distrusted ? 'tag-bad' : c.chainUnverified ? 'tag-warn' : 'tag-ok'}">${c.distrusted ? 'P-256 CA' : c.chainUnverified ? 'Unverified' : 'OK'}</span>
+            </div>
+            <p class="cert-card-verdict">${verdict}</p>
+            <div class="spec-rows">
+              <div class="spec-row"><span class="spec-key">issuer dn</span><span class="spec-val mono-val">${escapeHtml(dn)}</span></div>
+              <div class="spec-row"><span class="spec-key">leaf key</span><span class="spec-val mono-val">${escapeHtml(c.row.key_algo)}${c.detail ? ` · ${escapeHtml(c.detail.sig_algo || '')}` : ''}</span></div>
+              <div class="spec-row"><span class="spec-key">validity</span><span class="spec-val mono-val">${escapeHtml(fmtDay(c.row.not_before))} to ${escapeHtml(fmtDay(c.row.not_after))} (${c.days}d)</span></div>
+              <div class="spec-row"><span class="spec-key">names</span><span class="spec-val mono-val">${escapeHtml(san)}${escapeHtml(sanMore)}</span></div>
+              ${ops ? `<div class="spec-row"><span class="spec-key">ct logs</span><span class="spec-val mono-val">${escapeHtml(ops)}</span></div>` : ''}
+            </div>
+            <div class="cert-card-links">
+              <a class="text-link" href="https://ctlogs.dev/cert/${escapeHtml(String(c.id))}" target="_blank" rel="noopener noreferrer">Certificate on ctlogs.dev ↗</a>
+              ${caLink ? `<a class="text-link" href="${escapeHtml(caLink)}" target="_blank" rel="noopener noreferrer">Issuing CA on ctlogs.dev ↗</a>` : ''}
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    const caaHtml = scan.caa.error
+      ? `<div class="note-box">${escapeHtml(scan.caa.error)}.</div>`
+      : scan.caa.records.length
+        ? `<div class="note-box"><strong>CAA</strong> (${escapeHtml(scan.caa.name)}): ${scan.caa.records
+            .map((r) => `<code>${escapeHtml(r)}</code>`)
+            .join(' ')}</div>`
+        : `<div class="note-box"><strong>CAA:</strong> no CAA records found, so any CA may issue for this name.</div>`;
+
+    const historyRows = scan.history
+      .map(
+        (r) => `
+        <tr>
+          <td class="mono">${escapeHtml(fmtDay(r.not_before))}</td>
+          <td>${escapeHtml(r.issuer)}</td>
+          <td class="mono">${escapeHtml(r.key_algo)}</td>
+          <td class="mono">${escapeHtml(fmtDay(r.not_after))}</td>
+        </tr>`
+      )
+      .join('');
+
+    return `
+      <div class="scanner-hero">
+        <div class="grade-badge ${escapeHtml(g.cls)}" aria-label="Grade ${escapeHtml(g.grade)}">${escapeHtml(g.grade)}</div>
+        <div class="scanner-hero-main">
+          <h2 class="scanner-host mono">${escapeHtml(scan.host)}</h2>
+          <p class="scanner-headline">${escapeHtml(g.headline)}</p>
+          ${g.detail ? `<p class="scanner-detail">${escapeHtml(g.detail)}</p>` : ''}
+          <div class="scanner-actions">
+            <button type="button" class="btn btn-sm" data-tool-action="copy-md">Copy Markdown report</button>
+            <button type="button" class="btn btn-sm" data-tool-action="download-json">Download JSON</button>
+            <button type="button" class="btn btn-sm" data-tool-action="open-probe">Probe live KEX</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-grid">
+        ${scoreCard('Chrome Mar 15, 2027 P-256 CA', p256Card)}
+        ${scoreCard('Leaf key strength', keyCard)}
+        ${scoreCard('Cert agility (SC081v3)', { v: agility.text, tone: agility.tone, s: 'Newest active certificate' })}
+        ${scoreCard('Live PQ key exchange', kexCard)}
+      </div>
+
+      ${
+        unverified
+          ? `<div class="note-box note-box-bad">${
+              scan.rateLimited ? 'api.ctlogs.dev rate-limited some issuer lookups. ' : 'Some issuer lookups failed. '
+            }Unverified chains are not graded as safe. <button type="button" class="btn btn-xs" data-tool-action="rescan">Retry scan</button></div>`
+          : ''
+      }
+      <div class="spec-section-label tool-section-label">Active certificates in CT (${scan.activeCount})</div>
+      <div class="note-box">CT lists every active certificate for this name. Servers with both ECDSA and RSA certificates serve one depending on the client, so the grade is deliberately conservative and judges the worst chain.</div>
+      ${certCards || '<div class="note-box">No active certificates.</div>'}
+
+      ${caaHtml}
+
+      <div class="spec-section-label tool-section-label">Fix it</div>
+      <div class="note-box">
+        Re-key to <code>ECDSA P-384</code> or <code>RSA-3072</code> from a CA without a P-256 key:
+        <code>certbot renew --cert-name ${escapeHtml(scan.host)} --key-type ecdsa --elliptic-curve secp384r1 --new-key --force-renewal</code>,
+        <code>acme.sh --issue -d ${escapeHtml(scan.host)} --keylength ec-384</code>, or Caddy <code>key_type p384</code>.
+        Then enable hybrid <code>X25519MLKEM768</code> on the server.
+        <button type="button" class="btn btn-xs" data-tool-action="jump-config" data-config-id="acme-certbot-p384">Open Certbot P-384 config</button>
+      </div>
+
+      <div class="spec-section-label tool-section-label">Recent certificates (${scan.history.length})</div>
+      <div class="ref-table-wrap">
+        <div class="ref-table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Issued</th><th>Issuer</th><th>Key</th><th>Expires</th></tr></thead>
+            <tbody>${historyRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderScannerStage() {
+    const scan = state.scan;
+    let body = '';
+    if (!scan) {
+      body = `
+        <div class="note-box">Enter a hostname above (or pick a sample) and press <strong>Scan TLS</strong>. You get a post-quantum readiness report: does the certificate chain include one of the 64 issuing CAs with a P-256 key that Chrome stops trusting on ${CHROME_CUTOFF}?</div>`;
+    } else if (scan.status === 'loading') {
+      body = `<div class="note-box">Scanning <strong class="mono">${escapeHtml(scan.host)}</strong> via Certificate Transparency…</div>`;
+    } else if (scan.status === 'error') {
+      body = `<div class="note-box note-box-bad">${escapeHtml(scan.message)} ${
+        scan.host ? `<a class="text-link" href="https://ctlogs.dev/search?q=${encodeURIComponent(scan.host)}" target="_blank" rel="noopener noreferrer">Search ${escapeHtml(scan.host)} on ctlogs.dev ↗</a>` : ''
+      }</div>`;
+    } else {
+      body = renderScanReport(scan);
+    }
+    return `
+      <div class="target-head">
+        <div>
+          <h1 class="target-title">TLS &amp; P-256 CA Scanner</h1>
+          <div class="target-meta-line">Certificate Transparency · Chrome ${CHROME_CUTOFF} P-256 CA distrust · post-quantum readiness</div>
+          <p class="target-desc">A free, in-browser alternative to SSL Labs for the checks that matter in 2027: P-256 CA chain, leaf key strength, certificate agility, and live hybrid ML-KEM key exchange.</p>
+        </div>
+      </div>
+      ${toolDisclaimerHtml()}
+      ${body}
+    `;
+  }
+
+  function probeCommands(host) {
+    return [
+      '# 1. Native OpenSSL 3.5+ (connects from YOUR IP)',
+      `openssl s_client -connect ${host}:443 -servername ${host} -tls1_3 -groups X25519MLKEM768 -brief </dev/null`,
+      '',
+      '# 2. CNSA 2.0 Level 5 group',
+      `openssl s_client -connect ${host}:443 -servername ${host} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null`,
+      '',
+      '# 3. Embedded Linux in WebAssembly (unkernel). From a terminal this connects from YOUR IP:',
+      '#    npx unkernel',
+      `#    then inside Alpine:  apk add openssl && openssl s_client -connect ${host}:443 -servername ${host} -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+    ].join('\n');
+  }
+
+  function renderProbeStage() {
+    const host = normalizeHost(state.toolDomain) || 'example.com';
+    const res = state.liveProbe;
+    const resHtml = res
+      ? `<div class="note-box ${res.hybrid ? '' : 'note-box-bad'}"><strong>${escapeHtml(res.host)}</strong>: group <code>${escapeHtml(res.group || 'n/a')}</code>, protocol <code>${escapeHtml(res.protocol || 'n/a')}</code>${
+          res.cipher ? `, cipher <code>${escapeHtml(res.cipher)}</code>` : ''
+        }. ${res.hybrid ? 'Hybrid post-quantum key exchange verified.' : 'No hybrid ML-KEM group negotiated.'}
+          <button type="button" class="btn btn-xs" data-tool-action="open-scanner">View merged report</button></div>`
+      : '';
+    return `
+      <div class="target-head">
+        <div>
+          <h1 class="target-title">unkernel Live KEX Probe</h1>
+          <div class="target-meta-line">Real OpenSSL in WebAssembly Linux · hybrid X25519MLKEM768 / SecP384r1MLKEM1024</div>
+          <p class="target-desc">Certificate Transparency can't tell you what a server negotiates. Run a real TLS 1.3 handshake, paste the output, and it merges into the scanner grade.</p>
+        </div>
+      </div>
+      ${toolDisclaimerHtml()}
+      <div class="code-panel">
+        <div class="code-header">
+          <div class="code-file"><span>probe.sh</span><span class="code-profile-tag">${escapeHtml(host)}</span></div>
+          <div class="code-actions">
+            <button type="button" class="code-btn" data-tool-action="copy-probe">Copy</button>
+          </div>
+        </div>
+        <pre class="code-body"><code>${highlightCode(probeCommands(host))}</code></pre>
+      </div>
+      <div class="stage-meta">
+        <div class="note-box">
+          <strong>Run it in the browser:</strong>
+          <a class="text-link" href="https://unkernel.dev/" target="_blank" rel="noopener noreferrer">open unkernel.dev ↗</a>
+          (about 10 MB, boots Alpine in under a second; installing <code>openssl</code> happens on first use). In the browser the connection leaves through a Wisp proxy, so the target sees the proxy's IP.
+          Run <code>npx unkernel</code> locally, or plain <code>openssl</code>, to probe from your own network. Source:
+          <a class="text-link" href="https://github.com/pithings/unkernel" target="_blank" rel="noopener noreferrer">github.com/pithings/unkernel ↗</a>
+        </div>
+        <label class="field-label" for="probeOutputInput">Paste the openssl s_client output</label>
+        <textarea id="probeOutputInput" class="field probe-textarea mono" rows="7" spellcheck="false" placeholder="Connecting to ...&#10;Protocol version: TLSv1.3&#10;Ciphersuite: TLS_AES_256_GCM_SHA384&#10;Negotiated TLS1.3 group: X25519MLKEM768">${escapeHtml(state.probeText)}</textarea>
+        <div><button type="button" class="btn btn-sm" data-tool-action="parse-probe">Parse &amp; merge into report</button></div>
+        ${resHtml}
+      </div>
+    `;
+  }
+
+  function caDirectoryRowsHtml() {
+    const q = state.caDirSearch.trim().toLowerCase();
+    const cas = ((data.p256Cas && data.p256Cas.cas) || []).filter(
+      (c) => !q || `${c.name} ${c.org} ${c.hash}`.toLowerCase().includes(q)
+    );
+    if (!cas.length) return `<tr><td colspan="5">No CAs match.</td></tr>`;
+    return cas
+      .map((c) => {
+        const link = safeHttpsUrl(c.ctlogsUrl);
+        return `
+          <tr>
+            <td class="mono">${c.rank}</td>
+            <td>${link ? `<a class="text-link" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.name)} ↗</a>` : escapeHtml(c.name)}</td>
+            <td>${escapeHtml(c.org)}</td>
+            <td class="mono">${Number(c.nov2026Certs).toLocaleString('en-US')}</td>
+            <td class="mono"><button type="button" class="btn btn-xs" data-tool-action="copy-hash" data-hash="${escapeHtml(c.hash)}">${escapeHtml(c.hash.slice(0, 10))}…</button></td>
+          </tr>`;
+      })
+      .join('');
+  }
+
+  function renderCaDirectoryStage() {
+    const d = data.p256Cas || { cas: [] };
+    return `
+      <div class="target-head">
+        <div>
+          <h1 class="target-title">64 Distrusted P-256 CAs</h1>
+          <div class="target-meta-line">Chrome stops trusting CA keys using ECDSA P-256 on ${CHROME_CUTOFF} · source: ctlogs.dev Nov 2026 audit</div>
+          <p class="target-desc">These ${d.cas.length} issuing CAs signed ${Number(d.affectedCerts || 0).toLocaleString('en-US')} (${d.affectedSharePct || 0}%) of ${Number(d.totalNov2026Certs || 0).toLocaleString('en-US')} certificates logged in November 2026. A 90-day certificate issued by one of them after ${ROLLOVER_CLIFF} is still valid on ${CHROME_CUTOFF} and will be distrusted.</p>
+        </div>
+      </div>
+      <input id="caDirSearchInput" type="search" class="field" placeholder="Filter by CA name, organization, or SHA-256" aria-label="Filter P-256 CAs" value="${escapeHtml(state.caDirSearch)}" />
+      <div class="ref-table-wrap">
+        <div class="ref-table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>#</th><th>Issuing CA</th><th>Organization</th><th>Nov 2026 certs</th><th>SHA-256</th></tr></thead>
+            <tbody id="caDirBody">${caDirectoryRowsHtml()}</tbody>
+          </table>
+        </div>
+      </div>
+      ${renderReferencesBlock([{ label: 'ctlogs.dev: Chrome P-256 CA distrust and the 64 affected CAs', url: d.sourceUrl }])}
+    `;
+  }
+
+  function renderToolsStage() {
+    if (!el.toolsStage) return;
+    const id = state.activeToolId;
+    el.toolsStage.innerHTML =
+      id === 'unkernel-probe' ? renderProbeStage() : id === 'p256-ca-directory' ? renderCaDirectoryStage() : renderScannerStage();
+  }
+
+  function renderToolsWorkbench(rebuildRail = true) {
+    if (rebuildRail) {
+      el.toolsRailList.innerHTML = `
+        <div class="rail-group">
+          <div class="rail-group-title">Tools</div>
+          ${TOOL_LIST.map(
+            (t) => `
+            <button type="button" class="rail-item ${t.id === state.activeToolId ? 'active' : ''}" data-tool-id="${escapeHtml(t.id)}">
+              <span class="rail-item-main"><span class="rail-dot ${escapeHtml(t.tone)}" aria-hidden="true"></span><span class="rail-item-label">${escapeHtml(t.label)}</span></span>
+              <span class="rail-status ${escapeHtml(t.tone)}">${escapeHtml(t.tag)}</span>
+            </button>`
+          ).join('')}
+        </div>
+        <div class="rail-group">
+          <div class="rail-group-title">Scan a sample</div>
+          ${SAMPLE_DOMAINS.map(
+            (d) => `
+            <button type="button" class="rail-item" data-tool-sample="${escapeHtml(d)}">
+              <span class="rail-item-main"><span class="rail-dot info" aria-hidden="true"></span><span class="rail-item-label mono">${escapeHtml(d)}</span></span>
+            </button>`
+          ).join('')}
+        </div>`;
+      el.mobileToolSelect.innerHTML = TOOL_LIST.map(
+        (t) => `<option value="${escapeHtml(t.id)}" ${t.id === state.activeToolId ? 'selected' : ''}>${escapeHtml(t.label)}</option>`
+      ).join('');
+    } else {
+      syncRailActive(el.toolsRailList, el.mobileToolSelect, 'tool-id', state.activeToolId);
+    }
+    if (el.toolDomainInput.value !== state.toolDomain) el.toolDomainInput.value = state.toolDomain;
+    renderToolsStage();
+  }
+
+  function setTool(id, updateHash = true) {
+    state.activeToolId = getTool(id).id;
+    renderToolsWorkbench(false);
+    if (updateHash) history.replaceState(null, '', `#tools/${state.activeToolId}`);
+  }
+
+  async function runScanFor(raw) {
+    const host = normalizeHost(raw);
+    if (!host) {
+      showToast('Enter a valid hostname, for example example.com');
+      state.scan = { status: 'error', host: '', message: 'That does not look like a public hostname. Enter a name like example.com (IP addresses are not supported).' };
+      if (state.view !== 'tools') setView('tools');
+      setTool('tls-scanner');
+      return;
+    }
+    state.toolDomain = host;
+    const seq = ++scanSeq;
+    state.scan = { status: 'loading', host };
+    if (state.view !== 'tools') setView('tools');
+    setTool('tls-scanner');
+    try {
+      const result = await scanHost(host);
+      if (seq !== scanSeq) return;
+      state.scan = { status: 'done', ...result };
+    } catch (err) {
+      if (seq !== scanSeq) return;
+      state.scan = {
+        status: 'error',
+        host,
+        message: err && err.rateLimited ? err.message : `Could not fetch Certificate Transparency data (${(err && err.message) || 'network error'}).`
+      };
+    }
+    renderToolsWorkbench(false);
+  }
+
+  function bindTools() {
+    el.toolsRailList.addEventListener('click', (e) => {
+      const tool = e.target.closest('[data-tool-id]');
+      if (tool) {
+        setTool(tool.dataset.toolId);
+        return;
+      }
+      const sample = e.target.closest('[data-tool-sample]');
+      if (sample) runScanFor(sample.dataset.toolSample);
+    });
+
+    el.mobileToolSelect.addEventListener('change', (e) => setTool(e.target.value));
+    el.toolScanBtn.addEventListener('click', () => runScanFor(el.toolDomainInput.value));
+    el.toolDomainInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runScanFor(el.toolDomainInput.value);
+      }
+    });
+    el.toolDomainInput.addEventListener('input', (e) => {
+      const host = normalizeHost(e.target.value);
+      if (host) state.toolDomain = host;
+    });
+    el.toolSampleChips.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-tool-sample]');
+      if (chip) runScanFor(chip.dataset.toolSample);
+    });
+
+    el.toolsStage.addEventListener('input', (e) => {
+      if (e.target.id === 'caDirSearchInput') {
+        state.caDirSearch = e.target.value;
+        const body = document.getElementById('caDirBody');
+        if (body) body.innerHTML = caDirectoryRowsHtml();
+      } else if (e.target.id === 'probeOutputInput') {
+        state.probeText = e.target.value;
+      }
+    });
+
+    el.toolsStage.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tool-action]');
+      if (!btn) return;
+      const action = btn.dataset.toolAction;
+      const scan = state.scan && state.scan.status === 'done' ? state.scan : null;
+      if (action === 'copy-md' && scan) {
+        copyText(scanToMarkdown(scan, computeGrade(scan, activeProbeFor(scan))), btn, 'Copied Markdown report');
+      } else if (action === 'download-json' && scan) {
+        downloadFile(`pqc-tls-${scan.host}.json`, scanToJson(scan, computeGrade(scan, activeProbeFor(scan))), 'application/json;charset=utf-8');
+      } else if (action === 'rescan' && scan) {
+        runScanFor(scan.host);
+      } else if (action === 'open-probe') {
+        setTool('unkernel-probe');
+      } else if (action === 'open-scanner') {
+        if (state.liveProbe && (!state.scan || state.scan.host !== state.liveProbe.host)) runScanFor(state.liveProbe.host);
+        else setTool('tls-scanner');
+      } else if (action === 'copy-probe') {
+        copyText(probeCommands(normalizeHost(state.toolDomain) || 'example.com'), btn, 'Copied probe commands');
+      } else if (action === 'parse-probe') {
+        const parsed = parseProbeOutput(state.probeText);
+        if (!parsed.found) {
+          showToast('No TLS group or protocol found in that output');
+          return;
+        }
+        state.liveProbe = { host: normalizeHost(state.toolDomain) || 'example.com', ...parsed };
+        showToast(parsed.hybrid ? 'Hybrid ML-KEM verified' : 'Classical key exchange recorded');
+        renderToolsStage();
+      } else if (action === 'copy-hash') {
+        copyText(btn.dataset.hash || '', btn, 'Copied CA SHA-256');
+      } else if (action === 'jump-config') {
+        const id = btn.dataset.configId;
+        if (data.configs.some((c) => c.id === id)) {
+          state.activeTargetId = id;
+          setView('configs');
+          renderRail();
+          renderConfigStage();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    });
+  }
+
   // ---------- Theme & Hash Routing ----------
   function syncThemeLabel(theme) {
     el.themeLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
@@ -1456,6 +2228,10 @@
       const slug = hash.slice('algorithms/'.length);
       if (data.algorithms.some((a) => a.slug === slug)) state.activeAlgoSlug = slug;
       setView('algorithms', false);
+    } else if (hash.startsWith('tools/')) {
+      const id = hash.slice('tools/'.length);
+      if (TOOL_LIST.some((t) => t.id === id)) state.activeToolId = id;
+      setView('tools', false);
     } else if (el.views[hash]) {
       setView(hash, false);
     }
@@ -1645,6 +2421,8 @@
       } catch {}
     });
 
+    bindTools();
+
     // Global Site Search (Cmd/Ctrl+K or '/' or topbar trigger)
     bindGlobalSearch();
   }
@@ -1652,7 +2430,7 @@
   // =========================================================================
   // GLOBAL SITE-WIDE SEARCH (Configs, Standards, Vendors/Products, Algos, Advisories)
   // =========================================================================
-  const QUICK_SEARCH_TERMS = ['kerberos', 'pkinit', 'wi-fi', 'p-256', 'ml-dsa', 'fido2', 'aws', 'let\'s encrypt'];
+  const QUICK_SEARCH_TERMS = ['kerberos', 'pkinit', 'wi-fi', 'p-256', 'ml-dsa', 'fido2', 'aws', 'let\'s encrypt', 'scanner'];
   let searchMatches = [];
   let searchSelectedIdx = 0;
 
@@ -1682,7 +2460,8 @@
       { key: 'standards', label: 'Standards', items: [] },
       { key: 'vendors', label: 'Vendors & Products', items: [] },
       { key: 'algorithms', label: 'Algorithms', items: [] },
-      { key: 'advisories', label: 'Advisories & News', items: [] }
+      { key: 'advisories', label: 'Advisories & News', items: [] },
+      { key: 'tools', label: 'Tools', items: [] }
     ];
 
     // 1. Configs
@@ -1809,6 +2588,22 @@
       }
     }
 
+    // 6. Tools
+    for (const t of TOOL_LIST) {
+      const score = scoreMatch(q, t.label, t.keywords, '');
+      if (score) {
+        groups[5].items.push({
+          kind: 'tool',
+          id: t.id,
+          title: t.label,
+          sub: 'Tools · scan a website for P-256 CA chains and post-quantum key exchange',
+          badge: t.tag,
+          badgeClass: `tag-${t.tone}`,
+          score
+        });
+      }
+    }
+
     return groups
       .map((g) => ({
         ...g,
@@ -1876,6 +2671,11 @@
       state.activeAlgoSlug = item.slug;
       setView('algorithms');
       renderAlgosWorkbench();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (item.kind === 'tool') {
+      state.activeToolId = item.id;
+      setView('tools');
+      renderToolsWorkbench(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (item.kind === 'advisory') {
       state.advisoryCategory = 'all';
