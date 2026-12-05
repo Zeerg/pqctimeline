@@ -1,0 +1,43 @@
+{
+  "id": "twilio",
+  "name": "Twilio (Messaging, Voice & Segment)",
+  "group": "cloud-tech",
+  "cryptoStack": "AWS / CloudFront Edge · TLS 1.3 · SRTP / SIP",
+  "posture": "REST API edges benefit from AWS/CloudFront PQ-TLS; SIP/SRTP voice media & webhook signing remain classical",
+  "roadmapUrl": "https://www.twilio.com/en-us/trust-center",
+  "updated": "2026-12-04",
+  "summary": "Twilio powers global programmable SMS, voice, video, SendGrid email, and Segment APIs. HTTPS API traffic fronted by modern cloud edges benefits from hybrid `ML-KEM` TLS 1.3, whereas SIP/SRTP telephony trunks, webhook validation, and SMTP relays require targeted PQC auditing.",
+  "products": [
+    {
+      "name": "Twilio REST APIs & Segment",
+      "type": "CPaaS / Customer Data API",
+      "surface": "HTTPS TLS 1.3 · HMAC Webhooks",
+      "status": "ready",
+      "statusLabel": "Edge PQ TLS / HMAC Safe",
+      "details": [
+        "Upgrade enterprise HTTP clients (OpenSSL `3.5+`, Node `22.20+`, Go `1.24+`) to negotiate hybrid `X25519MLKEM768` where supported by Twilio edge listeners.",
+        "Twilio webhook signatures (`X-Twilio-Signature`) use symmetric `HMAC-SHA1`/`HMAC-SHA256` rather than RSA/ECDSA."
+      ]
+    },
+    {
+      "name": "Twilio Elastic SIP Trunking, Programmable Voice & SendGrid",
+      "type": "Telephony & Transactional Email",
+      "surface": "SIP TLS / SRTP · SMTP STARTTLS · DKIM",
+      "status": "in-progress",
+      "statusLabel": "Classical SIP / DKIM",
+      "details": [
+        "SIP TLS/SRTP media negotiation and SendGrid DKIM email signing rely on classical RSA/ECDSA pending telecom and DNS/DKIM PQC standards."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Twilio Trust & Security Center",
+      "url": "https://www.twilio.com/en-us/trust-center"
+    },
+    {
+      "label": "AWS Post-Quantum Cryptography Hub",
+      "url": "https://aws.amazon.com/security/post-quantum-cryptography/"
+    }
+  ]
+}

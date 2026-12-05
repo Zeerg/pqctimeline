@@ -1,0 +1,44 @@
+{
+  "id": "shopify",
+  "name": "Shopify",
+  "group": "cloud-tech",
+  "cryptoStack": "Cloudflare Edge (X25519MLKEM768) · GCP · PCI DSS",
+  "posture": "Storefront & checkout edge traffic inherits Cloudflare default-on X25519MLKEM768; payment card rails & certs track WebPKI/PCI",
+  "roadmapUrl": "https://www.shopify.com/security",
+  "updated": "2026-12-04",
+  "summary": "Shopify terminates merchant storefront and checkout HTTPS traffic across Cloudflare's global edge, giving merchants automatic hybrid `X25519MLKEM768` browser key exchange today (and Cloudflare's Q1 2027 free Merkle Tree Certificates), while downstream payment networks and custom app webhooks remain on PCI/TLS roadmaps.",
+  "products": [
+    {
+      "name": "Shopify Storefronts, Checkout & Admin Edge",
+      "type": "Commerce Platform / Edge",
+      "surface": "Cloudflare Hybrid ML-KEM TLS 1.3",
+      "status": "ready",
+      "statusLabel": "Default On (Cloudflare Edge)",
+      "details": [
+        "Merchant storefronts and checkout flows fronted by Cloudflare automatically negotiate `X25519MLKEM768` with Chrome, Firefox, Safari, and Edge.",
+        "Positioned to inherit Cloudflare Project Quantum Leap's 2027 post-quantum edge and MTC milestones."
+      ]
+    },
+    {
+      "name": "Shopify Payments & Partner App Integrations",
+      "type": "Payments & Merchant Ecosystem",
+      "surface": "PCI Card Rails · App OAuth / Origin TLS",
+      "status": "in-progress",
+      "statusLabel": "PCI / Origin Audit",
+      "details": [
+        "Merchants running headless storefronts or custom Shopify apps must independently enable `X25519MLKEM768` on their own origin servers.",
+        "Card-network tokenization and settlement rails remain classical pending PCI SSC / EMVCo PQC standards."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Shopify Security & Trust Portal",
+      "url": "https://www.shopify.com/security"
+    },
+    {
+      "label": "Cloudflare Project Quantum Leap (2027 Roadmap)",
+      "url": "https://blog.cloudflare.com/project-quantum-leap/"
+    }
+  ]
+}
