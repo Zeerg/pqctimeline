@@ -541,23 +541,27 @@
     },
     {
       "id": "openssh-pq-kex",
-      "name": "OpenSSH Hybrid PQ Key Exchange (mlkem768x25519-sha256)",
-      "shortName": "OpenSSH PQ KEX",
+      "name": "OpenSSH Hybrid PQ Key Exchange (RFC 10042 · mlkem768x25519-sha256)",
+      "shortName": "OpenSSH PQ KEX (RFC 10042)",
       "domain": "Transport & Remote Access",
-      "body": "OpenSSH / IETF SSHEXT",
-      "specRef": "mlkem768x25519-sha256 (OpenSSH 10.0+ Default)",
+      "body": "IETF SSHEXT / OpenSSH",
+      "specRef": "RFC 10042 · mlkem768x25519-sha256 (OpenSSH 10.0+ Default)",
       "status": "shipped",
       "stage": 4,
-      "statusLabel": "Shipped · OpenSSH 10 Default",
-      "targetWindow": "Shipped (Apr 2025)",
+      "statusLabel": "Shipped · RFC 10042",
+      "targetWindow": "Shipped (Apr 2025 · RFC 10042)",
       "wireImpact": "~1.2 KB hybrid key exchange per SSH session",
       "replaces": "curve25519-sha256 & sntrup761x25519-sha512",
       "blocker": "None for transport confidentiality — upgrade legacy servers running OpenSSH < 9.9 (`Ubuntu 22.04`, `RHEL 9`) to stop HNDL on SSH traffic.",
       "impactedEcosystem": "OpenSSH 10+, Ubuntu 26.04, RHEL 10, Debian 13, macOS 26, GitHub, GitLab (gitlab-sshd), AWS Transfer Family",
       "mitigationNow": "Pin `KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512` on bastions and SFTP servers (`TransferSecurityPolicy-2025-03` on AWS Transfer Family).",
-      "summary": "Default hybrid post-quantum SSH key exchange combining `X25519` and `FIPS 203 ML-KEM-768`, neutralizing Store-Now-Decrypt-Later threats across administrative SSH and SFTP connections today.",
-      "url": "https://www.openssh.com/pq.html",
+      "summary": "Standardized in IETF `RFC 10042` and enabled by default in OpenSSH `10.0+`, hybrid `mlkem768x25519-sha256` combines `X25519` with `FIPS 203 ML-KEM-768` to neutralize Harvest-Now-Decrypt-Later across SSH and SFTP connections today.",
+      "url": "https://datatracker.ietf.org/doc/html/rfc10042",
       "references": [
+        {
+          "label": "IETF RFC 10042 (Hybrid ML-KEM Key Exchange for SSH)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc10042"
+        },
         {
           "label": "OpenSSH Post-Quantum Cryptography Guidance",
           "url": "https://www.openssh.com/pq.html"
@@ -565,6 +569,47 @@
         {
           "label": "OpenSSH 10.0 Release Notes",
           "url": "https://www.openssh.com/releasenotes.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-lamps-x509-mldsa-mlkem",
+      "name": "X.509 PKI & CMS ML-DSA / ML-KEM & Composites (RFC 9881 / 9935 / 10073)",
+      "shortName": "X.509 & CMS PQC (RFC 9881 / 10073)",
+      "domain": "Private PKI & Enterprise Auth",
+      "body": "IETF LAMPS WG",
+      "specRef": "RFC 9881 · RFC 9935 · RFC 9936 · RFC 10073 · RFC 10082",
+      "status": "shipped",
+      "stage": 4,
+      "statusLabel": "Shipped · IETF RFCs",
+      "targetWindow": "Shipped (2025-Nov 2026)",
+      "wireImpact": "Standardized pure & 18 composite ML-DSA X.509/CMS OIDs",
+      "replaces": "Classical RSA / ECDSA X.509 & CMS Algorithm Identifiers",
+      "blocker": "None at standards layer for private PKI — shipped in OpenSSL 3.5+, AWS Private CA, AD CS (KB5087539), and Bouncy Castle 1.87+; public WebPKI uses MTCs for browser chain size.",
+      "impactedEcosystem": "AWS Private CA, Microsoft AD CS, Keyfactor EJBCA, DigiCert ONE, OpenSSL 3.5+, Bouncy Castle 1.87+, Enterprise mTLS & Code Signing",
+      "mitigationNow": "Adopt finalized OIDs from `RFC 9881` (`ML-DSA`), `RFC 9935`/`9936` (`ML-KEM`), and `RFC 10073`/`10082` (Composite `ML-DSA`) in private CAs and internal mTLS/code-signing pipelines — retire pre-standard draft OIDs.",
+      "summary": "Core IETF LAMPS RFC suite defining pure `ML-DSA` (`RFC 9881`), `ML-KEM` (`RFC 9935`/`9936`), and Nov 2026 composite `ML-DSA` (`RFC 10073` X.509 / `RFC 10082` CMS — 18 hybrid combinations pairing ML-DSA with RSA, ECDSA, and Ed25519/Ed448).",
+      "url": "https://datatracker.ietf.org/doc/html/rfc10073",
+      "references": [
+        {
+          "label": "IETF RFC 9881 (X.509 Algorithm Identifiers for ML-DSA)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9881"
+        },
+        {
+          "label": "IETF RFC 9935 (X.509 Algorithm Identifiers for ML-KEM)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9935"
+        },
+        {
+          "label": "IETF RFC 9936 (Use of ML-KEM in CMS)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9936"
+        },
+        {
+          "label": "IETF RFC 10073 (Composite ML-DSA for X.509 PKI)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc10073"
+        },
+        {
+          "label": "IETF RFC 10082 (Composite ML-DSA for CMS)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc10082"
         }
       ]
     },
