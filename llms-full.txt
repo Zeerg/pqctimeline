@@ -2724,7 +2724,7 @@ EOF
 
 **Verify:** `gpg --version && gpg --list-keys --keyid-format LONG`
 
-**References:** [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Official Project](https://gnupg.org/), [Sequoia PGP (Modern Rust OpenPGP Implementation)](https://sequoia-pgp.org/)
+**References:** [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Official Project](https://gnupg.org/documentation/), [Sequoia PGP (Modern Rust OpenPGP Implementation)](https://book.sequoia-pgp.org/)
 
 #### ClickHouse (OpenSSL 3.5+ Hybrid TLS 1.3)
 - Minimum Version: ClickHouse 25.x+ (OpenSSL 3.5+ / BoringSSL)
@@ -3365,7 +3365,7 @@ WOLFSSL_CTX* init_cnsa2_ctx(void) {
 
 **Verify:** `wolfssl-config --cflags && ./wolfssl-pqc-client example.com 443`
 
-**References:** [wolfSSL Official Portal (Post-Quantum Embedded TLS)](https://www.wolfssl.com/), [wolfSSL Manual: Chapter 10 (wolfCrypt Reference)](https://www.wolfssl.com/documentation/manuals/wolfssl/chapter10.html)
+**References:** [wolfSSL Official Portal (Post-Quantum Embedded TLS)](https://www.wolfssl.com/documentation/manuals/wolfssl/), [wolfSSL Manual: Chapter 10 (wolfCrypt Reference)](https://www.wolfssl.com/documentation/manuals/wolfssl/chapter10.html)
 
 #### Bouncy Castle 1.87+ (Java JCA / BCJSSE)
 - Minimum Version: Bouncy Castle 1.85 - 1.87+ (JDK 17 / 21 / 25)
@@ -3414,7 +3414,7 @@ sigKpg.initialize(MLDSAParameterSpec.ml_dsa_87, new SecureRandom());
 
 **Verify:** `java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample`
 
-**References:** [Bouncy Castle Official Project Portal](https://www.bouncycastle.org/), [Bouncy Castle Java Source Repository (bc-java)](https://github.com/bcgit/bc-java), [IETF RFC 9629 (KEM Algorithms in CMS)](https://datatracker.ietf.org/doc/html/rfc9629)
+**References:** [Bouncy Castle Official Project Portal](https://www.bouncycastle.org/documentation/specification_interoperability/), [Bouncy Castle Java Source Repository (bc-java)](https://github.com/bcgit/bc-java), [IETF RFC 9629 (KEM Algorithms in CMS)](https://datatracker.ietf.org/doc/html/rfc9629)
 
 #### PHP 8.4 / 8.5 (OpenSSL 3.5+ Hybrid TLS)
 - Minimum Version: PHP 8.4+ / 8.5+ linked to OpenSSL 3.5+
@@ -3642,7 +3642,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: Industry leader across Chrome, Cloud KMS (ML-KEM/X-Wing/ML-DSA/SLH-DSA), and Cloud Load Balancing with a published 2029 GCP roadmap
 - Summary: Google leads on browser and cloud PQC via BoringSSL (`X25519MLKEM768`) and Cloud KMS GA (`ML-KEM-768/1024`, `X-Wing`, `ML-DSA`, `SLH-DSA`). On Dec 3, 2026, Chrome announced it will stop trusting `ECDSA P-256` CA keys on March 15, 2027 while accelerating Merkle Tree Certificates (MTCs) for very early 2027 — while embedded consumer devices (Chromecast, Nest) face longer hardware lifecycles.
 - Vendor Docs: https://cloud.google.com/security/products/security-key-management
-- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Google Cloud KMS & PQC Roadmap](https://cloud.google.com/security/products/security-key-management), [Google Security Blog](https://security.googleblog.com/)
+- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Google Cloud KMS & PQC Roadmap](https://cloud.google.com/security/products/security-key-management), [Google Security Blog: Post-Quantum Cryptography](https://security.googleblog.com/search/label/Post-Quantum%20Cryptography)
 
 - **Google Chrome** (Browser · TLS Key Exchange · WebPKI · MTCs) — **Default PQ · Mar 2027 P-256 Cutoff**
   - `X25519MLKEM768` enabled by default since Chrome 131; Chrome urges all site operators to adopt hybrid `ML-KEM` and migrate server leaf keys off `ECDSA P-256`.
@@ -3863,7 +3863,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: Active PQC proxy, cipher translation, and IKEv2 PQC support in modern PAN-OS
 - Summary: Palo Alto NGFWs sit directly in the path of corporate TLS traffic—making ClientHello fragmentation handling and SSL decryption compatibility an immediate operational priority.
 - Vendor Docs: https://www.paloaltonetworks.com/network-security
-- References: [Palo Alto Networks Post-Quantum Cryptography](https://www.paloaltonetworks.com/network-security), [Palo Alto PAN-OS Documentation](https://docs.paloaltonetworks.com/)
+- References: [Palo Alto Networks Post-Quantum Cryptography](https://www.paloaltonetworks.com/network-security), [Palo Alto PAN-OS Documentation](https://docs.paloaltonetworks.com/pan-os)
 
 - **PAN-OS / Strata NGFW** (Firewall / SSL Inspection · TLS Decryption · IKEv2 · Proxy) — **Supported in Current PAN-OS**
   - Modern PAN-OS supports quantum-safe IKEv2 and inline PQC cipher translation.
@@ -4043,8 +4043,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: Go crypto/tls (1.24+) · Vault Transit & PKI Engines
 - Posture: Vault TLS 1.3 inherits Go X25519MLKEM768; PKI/Transit PQC signing engines rolling out
 - Summary: HashiCorp Vault, Consul, and Boundary are written in Go—gaining native X25519MLKEM768 TLS 1.3 transport on Go 1.24+ builds while Vault’s PKI and Transit secrets engines transition toward native ML-DSA and ML-KEM.
-- Vendor Docs: https://www.hashicorp.com/en/products/vault
-- References: [HashiCorp Vault Product & Security Overview](https://www.hashicorp.com/en/products/vault), [HashiCorp Vault Documentation](https://developer.hashicorp.com/vault/docs)
+- Vendor Docs: https://developer.hashicorp.com/vault/docs
+- References: [HashiCorp Vault Documentation](https://developer.hashicorp.com/vault/docs), [Vault Transit Secrets Engine](https://developer.hashicorp.com/vault/docs/secrets/transit)
 
 - **HashiCorp Vault (TLS Listener & Transit)** (Secrets Manager / Encryption-as-a-Service · TLS 1.3 · AES-256-GCM96 · Transit Signing) — **TLS & AES-256 Ready · PQC Keys Tracking**
   - Vault binaries built with Go `1.24+` negotiate `X25519MLKEM768` on TLS 1.3 listeners automatically.
@@ -4257,7 +4257,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: ZIA supports full TLS decryption & inspection of X25519MLKEM768 traffic without dropping 1.4 KB ClientHellos
 - Summary: Zscaler’s Zero Trust Exchange sits inline for corporate outbound and private-app TLS—making native X25519MLKEM768 inspection critical so security teams do not have to downgrade browser PQC.
 - Vendor Docs: https://www.zscaler.com/blogs?type=security-research
-- References: [Zscaler Post-Quantum Cryptography Research](https://www.zscaler.com/blogs?type=security-research), [Zscaler Help Portal](https://help.zscaler.com/)
+- References: [Zscaler Post-Quantum Cryptography Research](https://www.zscaler.com/blogs?type=security-research), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
 
 - **Zscaler Internet Access (ZIA) SSL Inspection** (Cloud SWG / TLS Inspection Proxy · X25519MLKEM768 Decryption & Inspection) — **Prod Ready**
   - Supports full TLS 1.3 decryption and deep inspection on `X25519MLKEM768` traffic.
@@ -4539,7 +4539,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: Hardware-accelerated NIST PQC on IBM z17/Crypto Express 8S HSMs + enterprise CBOM discovery via IBM Quantum Safe
 - Summary: IBM ships hardware-accelerated NIST PQC (`ML-KEM`, `ML-DSA`) inside Crypto Express 8S and IBM 4770 HSMs across IBM z17, LinuxONE 5, and Power11 systems, paired with IBM Quantum Safe / Guardium Cryptography Manager for enterprise CBOM discovery and remediation.
 - Vendor Docs: https://www.ibm.com/quantum/quantum-safe
-- References: [IBM Quantum Safe Initiative](https://www.ibm.com/quantum/quantum-safe), [IBM z17 Mainframe Overview](https://www.ibm.com/products/z17), [IBM Z & Cloud Security Documentation](https://www.ibm.com/docs/en)
+- References: [IBM Quantum Safe Initiative](https://www.ibm.com/quantum/quantum-safe), [IBM z17 Mainframe Overview](https://www.ibm.com/products/z17), [IBM Quantum Blog](https://www.ibm.com/quantum/blog)
 
 - **IBM z17, LinuxONE 5 & Power11 (Crypto Express 8S / 4770 HSM)** (Mainframe & Hardware HSM · Hardware ML-KEM · ML-DSA · Dual-Signed Firmware) — **Hardware PQC GA**
   - Built-in hardware-accelerated NIST `ML-KEM` and `ML-DSA` via Crypto Express 8S and IBM 4770 PCIe HSMs across `IBM z17`, `LinuxONE 5`, and `Power11`.
@@ -4602,7 +4602,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: Strict TLS 1.2/1.3 enforcement & Grover-safe HMAC-SHA256 webhooks; verify PQ-TLS on api.stripe.com
 - Summary: Stripe secures payment APIs (`api.stripe.com`) and Stripe.js checkout flows over hardened TLS with Grover-resistant `HMAC-SHA256` webhook signatures (`Stripe-Signature`), while payment card networks track PCI SSC PQC guidance.
 - Vendor Docs: https://docs.stripe.com/security
-- References: [Stripe Security Documentation](https://docs.stripe.com/security), [PCI Security Standards Council](https://www.pcisecuritystandards.org/)
+- References: [Stripe Security Documentation](https://docs.stripe.com/security), [PCI SSC Document Library](https://www.pcisecuritystandards.org/document_library/)
 
 - **Stripe Payment APIs & Stripe.js** (Payments API · HTTPS TLS 1.3 Key Exchange) — **Audit Edge PQ-TLS**
   - Enforces modern TLS across `api.stripe.com` and `js.stripe.com`; upgrade backend SDK runtimes (OpenSSL `3.5+`, Go `1.24+`, Node `22.20+`) to negotiate hybrid PQ as Stripe rolls out `X25519MLKEM768`.
@@ -4793,8 +4793,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: OpenSSL 3.5+ · OpenSSH 10+ · SUSE Crypto Policies
 - Posture: SLES 16 and openSUSE Tumbleweed ship native OpenSSL 3.5+ and OpenSSH 10+ hybrid PQC; SLES 15 SP6/SP7 remain classical
 - Summary: SUSE Linux Enterprise Server `16` and `openSUSE Tumbleweed` integrate native `OpenSSL 3.5+` and `OpenSSH 10+` out of the box with default hybrid `X25519MLKEM768` TLS 1.3 and `mlkem768x25519-sha256` SSH key exchange — eliminating legacy third-party `oqs-provider` workarounds.
-- Vendor Docs: https://documentation.suse.com/
-- References: [SUSE Official Documentation](https://documentation.suse.com/), [SUSE Engineering & Security Blog](https://www.suse.com/blog/), [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+- Vendor Docs: https://documentation.suse.com/sles/16.1/
+- References: [SUSE Linux Enterprise Server Documentation](https://documentation.suse.com/sles/16.1/), [SUSE Engineering & Security Blog](https://www.suse.com/blog/), [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
 - **SUSE Linux Enterprise Server (SLES) 16** (Enterprise Linux OS · OpenSSL 3.5+ · OpenSSH 10+ · System TLS) — **Native OpenSSL 3.5+**
   - Ships `OpenSSL 3.5+` natively with `FIPS 203 ML-KEM`, `FIPS 204 ML-DSA`, and `FIPS 205 SLH-DSA` built in.
@@ -4810,7 +4810,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: FreeBSD 15 / ports and OPNsense integrate OpenSSL 3.5+, OpenSSH 10+, and strongSwan 6 RFC 9370 ML-KEM IPsec
 - Summary: Modern `FreeBSD` (15 / updated ports) and `OPNsense` firewalls bring native `OpenSSL 3.5+`, `OpenSSH 10+`, and `strongSwan 6.0+` (`RFC 9370` hybrid `ML-KEM` IPsec IKEv2) to open-source routers and servers, while base WireGuard tunnels still require Rosenpass or Tailscale `v1.106.3+`.
 - Vendor Docs: https://www.freebsd.org/security/
-- References: [FreeBSD Security Information](https://www.freebsd.org/security/), [OPNsense VPN & IPsec Documentation](https://docs.opnsense.org/manual/vpnet.html), [OPNsense Official Project](https://opnsense.org/)
+- References: [FreeBSD Security Information](https://www.freebsd.org/security/), [OPNsense VPN & IPsec Documentation](https://docs.opnsense.org/manual/vpnet.html), [OPNsense Security Documentation](https://docs.opnsense.org/security.html)
 
 - **FreeBSD 15 & Modern Ports (OpenSSL 3.5+ / OpenSSH 10+)** (Unix Server OS · System TLS · SSH KEX · PF) — **OpenSSL 3.5 / SSH 10**
   - Modern FreeBSD branches and ports provide native `OpenSSL 3.5+` (`X25519MLKEM768`) and `OpenSSH 10+` (`mlkem768x25519-sha256`).
@@ -4974,8 +4974,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: u.trust General Purpose HSM · Atalla AT1000 · Q-safe Firmware
 - Posture: Q-safe firmware brings ML-KEM, ML-DSA & LMS/XMSS to general-purpose & Atalla Payment HSMs; payment card rails still classical
 - Summary: Utimaco integrates NIST `ML-KEM`, `ML-DSA`, and stateful hash-based signatures (`LMS`/`XMSS`) into its u.trust general-purpose HSMs and Atalla AT1000 payment HSMs, pairing FIPS 140-3 hardware roots with crypto-discovery partners.
-- Vendor Docs: https://utimaco.com/
-- References: [Utimaco Official HSM & Post-Quantum Security Portal](https://utimaco.com/), [NIST SP 800-208 (LMS & XMSS HSM Firmware Signing)](https://csrc.nist.gov/pubs/sp/800/208/final)
+- Vendor Docs: https://utimaco.com/news/press-releases
+- References: [Utimaco Press Releases (PQC HSM)](https://utimaco.com/news/press-releases), [NIST SP 800-208 (LMS & XMSS HSM Firmware Signing)](https://csrc.nist.gov/pubs/sp/800/208/final), [Utimaco GitHub Organization](https://github.com/Utimaco)
 
 - **Utimaco u.trust General Purpose HSM (Q-safe)** (Enterprise General-Purpose HSM · ML-KEM · ML-DSA · LMS / XMSS) — **Q-safe PQC Ready**
   - Supports NIST FIPS 203 (`ML-KEM`), FIPS 204 (`ML-DSA`), and SP 800-208 (`LMS`/`XMSS`) via PKCS#11 and simulator/firmware extensions for private CAs and firmware signing.
@@ -4988,8 +4988,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: Excrypt Series HSM · CryptoHub · FIPS 140-3
 - Posture: Excrypt HSMs & CryptoHub support NIST ML-KEM and ML-DSA for PKI, key management & payment remote key injection
 - Summary: Futurex delivers NIST-standardized `ML-KEM` (FIPS 203) and `ML-DSA` (FIPS 204) inside its Excrypt FIPS 140-3 HSMs and CryptoHub enterprise key-management platform, including quantum-ready remote key injection for financial and payment environments.
-- Vendor Docs: https://www.futurex.com/
-- References: [Futurex Enterprise HSM & CryptoHub Portal](https://www.futurex.com/), [NIST FIPS 204 (ML-DSA Standard)](https://csrc.nist.gov/pubs/fips/204/final)
+- Vendor Docs: https://www.futurex.com/products/hardware-security-modules
+- References: [Futurex Hardware Security Modules](https://www.futurex.com/products/hardware-security-modules), [NIST FIPS 204 (ML-DSA Standard)](https://csrc.nist.gov/pubs/fips/204/final)
 
 - **Futurex Excrypt HSMs & CryptoHub** (Enterprise HSM & Cryptographic Platform · ML-KEM · ML-DSA · PKCS#11 · KMIP) — **ML-KEM & ML-DSA GA**
   - Supports NIST FIPS 203 (`ML-KEM`) and FIPS 204 (`ML-DSA`) inside Excrypt hardware modules and CryptoHub cloud/hybrid deployments.
@@ -5003,7 +5003,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: Primus HSMs & CloudHSM natively support NIST ML-KEM, ML-DSA, SLH-DSA & LMS/XMSS with hybrid PQC testing sandboxes
 - Summary: Swiss HSM manufacturer Securosys supports native NIST post-quantum algorithms (`ML-KEM`, `ML-DSA`, `SLH-DSA`) alongside stateful hash-based signing (`LMS`/`XMSS`) on Primus on-premises HSMs and CloudHSM, plus dedicated PQC sandboxes for European banking and enterprise migrations.
 - Vendor Docs: https://www.securosys.com/en/hsm/post-quantum-cryptography
-- References: [Securosys Post-Quantum Cryptography HSM Portal](https://www.securosys.com/en/hsm/post-quantum-cryptography), [Securosys Primus HSM Overview](https://www.securosys.com/)
+- References: [Securosys Post-Quantum Cryptography HSM Portal](https://www.securosys.com/en/hsm/post-quantum-cryptography), [NIST FIPS 204 (ML-DSA Standard)](https://csrc.nist.gov/pubs/fips/204/final)
 
 - **Securosys Primus HSM & CloudHSM** (Enterprise & Sovereign Cloud HSM · ML-KEM · ML-DSA · SLH-DSA · LMS/XMSS) — **Native PQC GA**
   - Natively executes NIST FIPS 203 (`ML-KEM`), FIPS 204 (`ML-DSA`), FIPS 205 (`SLH-DSA`), and SP 800-208 (`LMS`/`XMSS`) inside tamper-resistant Primus HSMs.
@@ -5015,8 +5015,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: wolfCrypt FIPS 140-3 · wolfSSL TLS 1.3 · wolfTPM (TCG v1.85)
 - Posture: Production-ready embedded ML-KEM, ML-DSA, SLH-DSA & LMS/XMSS with TCG TPM 2.0 v1.85 support on MCUs & edge silicon
 - Summary: wolfSSL brings CNSA 2.0 and NIST FIPS 203/204/205 (`ML-KEM`, `ML-DSA`, `SLH-DSA`) plus `LMS`/`XMSS` to constrained embedded, automotive, aerospace, and edge Linux platforms (STM32 Cortex-M33, Versal Gen 2, NVIDIA Jetson), alongside `wolfTPM` support for TCG TPM 2.0 v1.85.
-- Vendor Docs: https://www.wolfssl.com/
-- References: [wolfSSL Official Documentation & Post-Quantum Support](https://www.wolfssl.com/), [wolfSSL Manual: Chapter 10 (wolfCrypt Usage Reference)](https://www.wolfssl.com/documentation/manuals/wolfssl/chapter10.html)
+- Vendor Docs: https://www.wolfssl.com/documentation/manuals/wolfssl/
+- References: [wolfSSL Manual (Post-Quantum & wolfCrypt)](https://www.wolfssl.com/documentation/manuals/wolfssl/), [wolfSSL Manual: Chapter 10 (wolfCrypt Usage Reference)](https://www.wolfssl.com/documentation/manuals/wolfssl/chapter10.html), [wolfSSL: Post-Quantum Cryptography in curl](https://www.wolfssl.com/post-quantum-cryptography-in-curl/)
 
 - **wolfSSL TLS 1.3 & wolfCrypt** (Embedded Crypto & TLS Library · Hybrid ML-KEM TLS 1.3 · ML-DSA · SLH-DSA) — **Production GA**
   - Ships hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` TLS 1.3 key exchange alongside `ML-DSA`, `SLH-DSA`, and `LMS`/`XMSS` firmware verification.
@@ -5028,8 +5028,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: Bouncy Castle v1.85-1.87+ · BCJSSE · JCA/JCE · BC-FIPS
 - Posture: Comprehensive FIPS 203/204/205, RFC 9629 CMS/S-MIME, X-Wing HPKE, and default BCJSSE hybrid ML-KEM TLS 1.3
 - Summary: Bouncy Castle `v1.85–1.87+` provides one of the broadest production post-quantum suites for Java and .NET, implementing finalized `ML-KEM`, `ML-DSA`, and `SLH-DSA` names (replacing legacy Kyber/Dilithium identifiers), `RFC 9629` CMS/S-MIME, `X-Wing` HPKE, composite X.509 certificates, and hybrid `ML-KEM` TLS in BCJSSE.
-- Vendor Docs: https://www.bouncycastle.org/
-- References: [Bouncy Castle Official Project Portal](https://www.bouncycastle.org/), [Bouncy Castle Java Source Repository (bc-java)](https://github.com/bcgit/bc-java), [IETF RFC 9629 (KEM Algorithms in CMS)](https://datatracker.ietf.org/doc/html/rfc9629)
+- Vendor Docs: https://www.bouncycastle.org/documentation/specification_interoperability/
+- References: [Bouncy Castle Specification & Interoperability Docs](https://www.bouncycastle.org/documentation/specification_interoperability/), [Bouncy Castle Java Source Repository (bc-java)](https://github.com/bcgit/bc-java), [IETF RFC 9629 (KEM Algorithms in CMS)](https://datatracker.ietf.org/doc/html/rfc9629), [Bouncy Castle Java Downloads](https://www.bouncycastle.org/download/bouncy-castle-java/)
 
 - **Bouncy Castle Provider & BCJSSE (v1.87+ Java / C#)** (Enterprise Crypto Library · JCA/JCE · BCJSSE TLS 1.3 · CMS RFC 9629 · X.509) — **v1.87+ Full PQC GA**
   - Exposes finalized NIST `ML-KEM`, `ML-DSA`, and `SLH-DSA` via standard JCA/JCE APIs, plus `RFC 9629` KEM CMS/S-MIME, `X-Wing` HPKE, and composite X.509 certificate support.
@@ -5041,8 +5041,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: NewEdge SASE Proxy · TLS 1.3 Inspection · X25519MLKEM768
 - Posture: Next Gen SWG supports hybrid X25519MLKEM768 across client-to-proxy and proxy-to-server TLS 1.3; Private Access & certs migrating
 - Summary: Netskope rolled out hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`) in its Next Generation Secure Web Gateway (NG-SWG) across both client-to-proxy and proxy-to-server legs, ensuring inline TLS inspection does not downgrade browser PQC handshakes back to classical ECDHE.
-- Vendor Docs: https://www.netskope.com/
-- References: [Netskope SASE & Security Platform](https://www.netskope.com/), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
+- Vendor Docs: https://docs.netskope.com/en
+- References: [Netskope Documentation](https://docs.netskope.com/en), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
 
 - **Netskope Next Gen Secure Web Gateway (NG-SWG)** (Cloud SWG / TLS Inspection Proxy · Client-to-Proxy & Proxy-to-Origin TLS 1.3) — **Hybrid PQC Available**
   - Supports hybrid `X25519MLKEM768` TLS 1.3 negotiation on both client-to-proxy and proxy-to-server connections.
@@ -5068,8 +5068,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: SonicOS · DPI-SSL · IKEv2 / SSL VPN
 - Posture: Perimeter DPI-SSL & VPN appliances require auditing for ~1.6 KB hybrid ClientHello compatibility and RFC 9370 IPsec roadmap
 - Summary: SonicWall firewalls and Secure Mobile Access (SMA) VPN appliances sit directly in the path of browser hybrid `X25519MLKEM768` TLS traffic and enterprise IPsec tunnels. Audit DPI-SSL firmware compatibility and monitor SonicOS updates for native `ML-KEM` TLS and RFC 9370 IKEv2 support.
-- Vendor Docs: https://www.sonicwall.com/
-- References: [SonicWall Official Security Portal](https://www.sonicwall.com/), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
+- Vendor Docs: https://www.sonicwall.com/support/technical-documentation
+- References: [SonicWall Technical Documentation](https://www.sonicwall.com/support/technical-documentation), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
 
 - **SonicWall TZ / NSa / NSsp Firewalls (SonicOS DPI-SSL)** (Next-Gen Firewall / DPI · DPI-SSL TLS 1.3 · Perimeter Inspection) — **Audit DPI-SSL / Tracking**
   - Verify SonicOS firmware builds handle ~1.6 KB hybrid `X25519MLKEM768` TLS 1.3 `ClientHello` packets cleanly without breaking or stripping PQC key shares.
@@ -5188,7 +5188,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: IETF RFC 9980 finalized OpenPGP PQC (ML-KEM / ML-DSA); client/ecosystem rollout & interop still progressing
 - Summary: The IETF published `RFC 9980` (*Post-Quantum Cryptography in OpenPGP*) defining hybrid `ML-KEM` encryption and `ML-DSA`/`SLH-DSA` signatures. GnuPG `2.5+` and Sequoia PGP are tracking/implementing PQC key types, while millions of existing PGP email keys, Linux package signing rings, and encrypted backups remain classical RSA/ECC.
 - Vendor Docs: https://datatracker.ietf.org/doc/html/rfc9980
-- References: [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Official Website](https://gnupg.org/), [Sequoia PGP (Rust OpenPGP)](https://sequoia-pgp.org/)
+- References: [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Documentation](https://gnupg.org/documentation/), [Sequoia PGP Book (Rust OpenPGP)](https://book.sequoia-pgp.org/)
 
 - **GnuPG (gpg 2.4 / 2.5+) & Sequoia PGP** (OpenPGP CLI & Libraries · RFC 9980 Hybrid ML-KEM · ML-DSA · Package Signing) — **RFC 9980 Final · Interop Rolling Out**
   - IETF `RFC 9980` specifies standardized post-quantum hybrid encryption (`ML-KEM-768+X25519` / `ML-KEM-1024+X448`) and signatures for OpenPGP.
@@ -5213,8 +5213,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: Tenable One · Nessus TLS/SSH Crypto Auditing
 - Posture: Nessus & Tenable One audit TLS 1.3/SSH cipher suites & legacy certificates for CBOM discovery; SaaS platform & scanner agents tracking PQC
 - Summary: Tenable's Nessus scanners and Tenable One Exposure Management help enterprises inventory quantum-vulnerable RSA/ECDSA certificates, TLS 1.2/1.3 groups, and legacy SSH key exchanges across fleets — an essential foundation for EU end-2026 and US NSM-10 CBOM mandates.
-- Vendor Docs: https://www.tenable.com/
-- References: [Tenable Exposure Management & Security Portal](https://www.tenable.com/), [NIST SP 1800-38 (PQC Discovery & CBOM Practice Guide)](https://www.nccoe.nist.gov/crypto-agility-considerations-migrating-post-quantum-cryptographic-algorithms)
+- Vendor Docs: https://www.tenable.com/products/tenable-one
+- References: [Tenable One Exposure Management Platform](https://www.tenable.com/products/tenable-one), [NIST SP 1800-38 (PQC Discovery & CBOM Practice Guide)](https://www.nccoe.nist.gov/crypto-agility-considerations-migrating-post-quantum-cryptographic-algorithms), [Tenable Documentation](https://docs.tenable.com/)
 
 - **Tenable Nessus & Tenable One (Cryptographic Discovery)** (Vulnerability & Crypto Posture Scanner · TLS / SSH / X.509 CBOM Auditing) — **Discovery Ready**
   - Identifies classical TLS 1.2/1.3 endpoints, `ECDSA P-256` certificate chains ahead of Chrome's March 15, 2027 cutoff, and outdated OpenSSH / OpenSSL builds across hybrid infrastructure.
@@ -5226,8 +5226,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: PowerEdge iDRAC · PowerStore / PowerMax / PowerProtect · OpenSSL
 - Posture: AES-256 D@RE safe; CBOM & FIPS 203/204 hybrid roadmap underway for iDRAC, storage arrays & firmware
 - Summary: Dell Technologies encrypts storage-at-rest (`PowerStore`, `PowerMax`, `PowerProtect`) with Grover-resistant `AES-256-XTS`, while out-of-band `iDRAC` management TLS, KMIP key wrapping, and signed server/storage firmware require staged FIPS 203/204/SP 800-208 upgrades.
-- Vendor Docs: https://www.dell.com/support/security/en-us
-- References: [Dell Security Advisories & Trust Center](https://www.dell.com/support/security/en-us), [Dell Technologies Info Hub](https://www.dell.com/en-us/infohub), [Dell Official GitHub Organization](https://github.com/dell)
+- Vendor Docs: https://www.dell.com/en-us/infohub
+- References: [Dell Technologies Info Hub](https://www.dell.com/en-us/infohub), [Dell Official GitHub Organization](https://github.com/dell), [NIST PQC Standardization Project](https://csrc.nist.gov/projects/post-quantum-cryptography)
 
 - **PowerStore, PowerMax & PowerProtect (D@RE / Cyber Recovery)** (Enterprise Storage & Backup Arrays · AES-256-XTS Data-at-Rest · KMIP / Replication TLS) — **AES-256 Safe · TLS/KMIP Migrating**
   - Data-at-rest encryption (`D@RE`) using `AES-256-XTS` is already resistant to Grover's algorithm; primary HNDL exposure is inter-array replication and external `KMIP` key-manager TLS links.
@@ -5574,7 +5574,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Primary Blocker: Card-present EMV chips and POS terminals have tight smartcard memory and contactless latency budgets; TR-34 key block exchange and card network PQC profiles are not yet finalized.
 - Waiting On This: AWS Payment Cryptography, Stripe, Card Acquirers, Payment HSMs (Thales payShield), EMV Smartcards, POS Terminals
 - Mitigation Today: Enable hybrid `ML-KEM` PQ-TLS on all payment API endpoints (AWS Payment Cryptography, Stripe, issuer APIs) today and enforce `AES-256` / `TR-31` symmetric key blocks where supported.
-- References: [PCI Security Standards Council](https://www.pcisecuritystandards.org/), [EMVCo Specifications & Technical Resources](https://www.emvco.com/specifications/)
+- References: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/), [EMVCo Specifications & Technical Resources](https://www.emvco.com/specifications/)
 
 ### FIDO2 / WebAuthn / CTAP2 Post-Quantum Auth — In Draft · Needs W3C / CTAP2 (Stage 2/4)
 - Governing Body: W3C / FIDO Alliance / IETF COSE (Identity & Authentication)
