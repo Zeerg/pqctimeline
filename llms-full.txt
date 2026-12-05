@@ -2831,11 +2831,11 @@ public class PqcCryptoDemo {
 
 **References:** [OpenJDK JEP 496 (Quantum-Resistant ML-KEM)](https://openjdk.org/jeps/496), [OpenJDK JEP 497 (Quantum-Resistant ML-DSA)](https://openjdk.org/jeps/497)
 
-#### OpenSSL 3.5+ (System Policy)
-- Minimum Version: OpenSSL 3.5.0 LTS+
+#### OpenSSL 3.5 LTS / 4.0+ (System Policy)
+- Minimum Version: OpenSSL 3.5.0 LTS+ / 4.0+
 - Support: System-Wide Policy
-- Summary: Host-wide OpenSSL 3.5+ default PQC groups (affecting curl, Python, Ruby, PHP, Postfix) plus ML-DSA / SLH-DSA keygen CLI.
-- Note: Prefixing a group with `*` sends its key_share proactively in the TLS 1.3 ClientHello, avoiding a HelloRetryRequest round-trip.
+- Summary: Host-wide OpenSSL 3.5 LTS / 4.0+ default PQC groups (affecting curl, Python, Ruby, PHP, Postfix) plus ML-DSA / SLH-DSA keygen CLI and DTLS 1.3 PQC expansion.
+- Note: Prefixing a group with `*` sends its key_share proactively in the TLS 1.3 ClientHello, avoiding a HelloRetryRequest round-trip. OpenSSL `4.0+` (2026) expanded PQC coverage to additional hybrid groups and DTLS 1.3.
 
 **Hybrid Modern (Recommended):**
 ```ini
@@ -2880,7 +2880,7 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 
 **Verify:** `openssl version && openssl list -kem-algorithms | grep -i ml-kem`
 
-**References:** [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/), [OpenSSL Manual Pages (EVP_PKEY-ML-KEM)](https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/)
+**References:** [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/), [OpenSSL Releases (3.5 LTS / 4.0+ PQC)](https://github.com/openssl/openssl/releases), [OpenSSL Manual Pages (EVP_PKEY-ML-KEM)](https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/)
 
 #### Ruby / Rails & Puma
 - Minimum Version: Ruby 3.3 / 3.4+ · OpenSSL 3.5+
@@ -3477,7 +3477,7 @@ curl_exec($ch);
 ### Cisco
 - Crypto Stack: CiscoSSL · IKEv2 RFC 9370 / PPK
 - Posture: IKEv2 PPK & ML-KEM rolling out on IOS XE/FTD; broad legacy hardware exposure
-- Summary: Enterprise routers and firewalls face the CNSA 2.0 2026 prefer / 2030 exclusive networking gates. Hardware accelerators on older ISR/ASA/Meraki models cannot run full ML-KEM at line rate.
+- Summary: Enterprise routers and firewalls face the CNSA 2.0 2026 prefer / 2030 exclusive networking gates. Cisco is also co-authoring IEEE 802.11 PQC Wi-Fi proposals (with Qualcomm, Microsoft, and Intel) and reiterated in Dec 2026 that enterprises must not pause hybrid PQC migrations.
 - Vendor Docs: https://www.cisco.com/c/en/us/about/trust-center/post-quantum-cryptography.html
 - References: [Cisco Trust Center: Post-Quantum Cryptography](https://www.cisco.com/c/en/us/about/trust-center/post-quantum-cryptography.html), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
 
@@ -3485,7 +3485,7 @@ curl_exec($ch);
   - Supports RFC 8784 Post-Quantum Pre-Shared Keys (PPK) today.
   - Native RFC 9370 `ML-KEM` and `LMS`/`XMSS` firmware signing rolling out across modern Catalyst / 8000 series.
 - **Cisco Secure Firewall (FTD / ASA)** (NGFW / VPN · IPsec · TLS Decryption) — **In Progress**
-  - Audit TLS decryption rules for 1.4 KB hybrid `X25519MLKEM768` ClientHello packets.
+  - Audit TLS decryption rules for ~1.6 KB hybrid `X25519MLKEM768` ClientHello packets so firewalls do not drop or downgrade browser PQC handshakes.
   - Legacy ASA hardware lacks CNSA 2.0 headroom.
 - **Cisco Meraki (MX / MS / MR)** (Cloud-Managed Networking · AutoVPN · Cloud Control Plane) — **Impacted / Tracking**
   - AutoVPN site-to-site IPsec tunnels rely on classical key exchange.
@@ -3861,7 +3861,7 @@ curl_exec($ch);
 - **NGINX Plus & F5 Distributed Cloud WAAP** (Edge Proxy / WAAP · OpenSSL 3.5+ TLS 1.3) — **Prod Ready**
   - NGINX Plus linked against OpenSSL `3.5+` natively negotiates `X25519MLKEM768` and `SecP384r1MLKEM1024`.
 - **Legacy BIG-IP TMOS (15.x / 16.x) & VIPRION Hardware** (Legacy Load Balancer · Classical TLS Only · Hardware EoL) — **Upgrade Needed**
-  - Older TMOS branches lack FIPS 203 `X25519MLKEM768` support and may struggle with oversized 1.4 KB ClientHello inspection.
+  - Older TMOS branches lack FIPS 203 `X25519MLKEM768` support and may struggle with oversized ~1.6 KB hybrid ClientHello inspection.
 
 ### Fastly
 - Crypto Stack: Fastly Edge TLS · Compute · Next-Gen WAF
@@ -4845,6 +4845,19 @@ curl_exec($ch);
   - Encrypt local/S3 disks with `AES-256-GCM` for Grover-resistant at-rest security.
 - **ClickHouse Cloud** (Managed Cloud Analytics · Cloud Edge TLS · BYOK AES-256 · PrivateLink) — **AES-256 / Audit Edge TLS**
   - Protects cloud object storage with `AES-256` (including customer-managed KMS keys); probe service ingress endpoints with `openssl s_client -groups X25519MLKEM768` and route sensitive ingestion over PrivateLink.
+
+### Tenable (Exposure Management & CBOM)
+- Crypto Stack: Tenable One · Nessus TLS/SSH Crypto Auditing
+- Posture: Nessus & Tenable One audit TLS 1.3/SSH cipher suites & legacy certificates for CBOM discovery; SaaS platform & scanner agents tracking PQC
+- Summary: Tenable's Nessus scanners and Tenable One Exposure Management help enterprises inventory quantum-vulnerable RSA/ECDSA certificates, TLS 1.2/1.3 groups, and legacy SSH key exchanges across fleets — an essential foundation for EU end-2026 and US NSM-10 CBOM mandates.
+- Vendor Docs: https://www.tenable.com/
+- References: [Tenable Exposure Management & Security Portal](https://www.tenable.com/), [NIST SP 1800-38 (PQC Discovery & CBOM Practice Guide)](https://www.nccoe.nist.gov/crypto-agility-considerations-migrating-post-quantum-cryptographic-algorithms)
+
+- **Tenable Nessus & Tenable One (Cryptographic Discovery)** (Vulnerability & Crypto Posture Scanner · TLS / SSH / X.509 CBOM Auditing) — **Discovery Ready**
+  - Identifies classical TLS 1.2/1.3 endpoints, `ECDSA P-256` certificate chains ahead of Chrome's March 15, 2027 cutoff, and outdated OpenSSH / OpenSSL builds across hybrid infrastructure.
+  - In Dec 2026 guidance, Tenable reinforced continuing hybrid `ML-KEM` deployments without pausing over theoretical lattice math papers.
+- **Tenable Cloud SaaS & Nessus Agent Transport** (SaaS Control Plane & Endpoint Agents · Agent-to-Cloud TLS · API Auth) — **Tracking Agent PQ TLS**
+  - Audit Nessus Agent linked OpenSSL builds and Tenable Cloud ingress endpoints for hybrid `X25519MLKEM768` transport protection.
 
 ---
 
