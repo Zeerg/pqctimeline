@@ -3,37 +3,38 @@
   "name": "Akamai",
   "group": "net-sec",
   "cryptoStack": "Akamai Enhanced TLS · Global Edge Network",
-  "posture": "X25519MLKEM768 GA across Akamai Enhanced TLS global edge",
-  "roadmapUrl": "https://www.akamai.com/blog/security/post-quantum-cryptography",
-  "updated": "2026-12-03",
-  "summary": "Akamai reached General Availability for standardized X25519MLKEM768 hybrid TLS 1.3 across its global Enhanced TLS edge network, protecting browser-to-edge connections against HNDL.",
+  "posture": "End-to-end X25519MLKEM768 GA across Akamai Enhanced TLS (client-to-edge & edge-to-origin)",
+  "roadmapUrl": "https://techdocs.akamai.com/home",
+  "updated": "2026-12-04",
+  "summary": "Akamai reached General Availability for end-to-end standardized `X25519MLKEM768` hybrid TLS 1.3 across its global Enhanced TLS edge network — protecting both client-to-edge and edge-to-origin connections against HNDL.",
   "products": [
     {
-      "name": "Akamai Enhanced TLS / Edge CDN",
+      "name": "Akamai Enhanced TLS / Edge CDN (Client-to-Edge & Edge-to-Origin)",
       "type": "Global CDN / Edge Proxy",
-      "surface": "Client-to-Edge TLS 1.3 (X25519MLKEM768)",
+      "surface": "End-to-End TLS 1.3 (X25519MLKEM768)",
       "status": "ready",
-      "statusLabel": "GA / Default Rolling Out",
+      "statusLabel": "End-to-End GA",
       "details": [
-        "Standardized `X25519MLKEM768` hybrid key exchange is GA across Enhanced TLS edge delivery.",
-        "Gracefully falls back to classical `X25519`/`P-256` for legacy clients with zero disruption."
+        "Standardized `X25519MLKEM768` hybrid key exchange is GA across Enhanced TLS for both browser-to-edge and edge-to-origin connections.",
+        "Gracefully falls back to classical `X25519`/`P-256` for legacy clients and un-upgraded origins with zero disruption."
       ]
     },
     {
-      "name": "Akamai Edge-to-Origin & Guardicore Segmentation",
-      "type": "Origin Transport & Microsegmentation",
+      "name": "Akamai Guardicore Segmentation & Origin Hardening",
+      "type": "Microsegmentation & Origin TLS",
       "surface": "Origin TLS · East-West Control Plane",
       "status": "in-progress",
-      "statusLabel": "Harden Origin TLS",
+      "statusLabel": "Upgrade Origins to OpenSSL 3.5+",
       "details": [
-        "Verify origin servers (NGINX/HAProxy/ALB) are upgraded to OpenSSL `3.5+` or AWS PQ policies to protect edge-to-origin traffic."
+        "Ensure backend origins (NGINX/HAProxy/ALB) run OpenSSL `3.5+` or AWS PQ policies so Akamai edge-to-origin handshakes actually negotiate `X25519MLKEM768`.",
+        "Audit internal Guardicore segmentation agents and certificate chains ahead of Chrome's March 15, 2027 P-256 CA cutoff."
       ]
     }
   ],
   "references": [
     {
-      "label": "Akamai Post-Quantum Cryptography Security Blog",
-      "url": "https://www.akamai.com/blog/security/post-quantum-cryptography"
+      "label": "Akamai TechDocs Documentation Portal",
+      "url": "https://techdocs.akamai.com/home"
     },
     {
       "label": "IETF RFC 10024 (TLS 1.3 Hybrid KEX)",

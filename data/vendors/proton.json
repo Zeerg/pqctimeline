@@ -3,20 +3,20 @@
   "name": "Proton",
   "group": "cloud-tech",
   "cryptoStack": "OpenPGP PQC (ML-KEM / ML-DSA) · Proton VPN",
-  "posture": "Proton Mail launched native post-quantum email keys; Proton VPN & Drive rolling out PQC transport",
-  "roadmapUrl": "https://proton.me/blog/post-quantum-encryption",
-  "updated": "2026-12-03",
-  "summary": "Proton launched native post-quantum OpenPGP keys for Proton Mail and re-architected Proton VPN’s tunneling stack for post-quantum key exchange.",
+  "posture": "Post-quantum OpenPGP (RFC 9980) rolled out to all Proton Mail accounts; Proton VPN PQC tunnel upgrades active",
+  "roadmapUrl": "https://proton.me/learn/encryption/glossary/post-quantum-cryptography",
+  "updated": "2026-12-04",
+  "summary": "Proton rolled out native post-quantum OpenPGP (`ML-KEM` / `ML-DSA`, aligned with `RFC 9980`) to all Proton Mail accounts including free tiers, alongside post-quantum key exchange upgrades in Proton VPN.",
   "products": [
     {
-      "name": "Proton Mail (Post-Quantum OpenPGP)",
+      "name": "Proton Mail (Post-Quantum OpenPGP v6 / RFC 9980)",
       "type": "Encrypted Email",
       "surface": "E2EE Key Encapsulation & Signing",
       "status": "ready",
-      "statusLabel": "Launched / Opt-In Keys",
+      "statusLabel": "GA · All Accounts",
       "details": [
-        "Supports generating native post-quantum keys for end-to-end encrypted Proton-to-Proton mail.",
-        "External SMTP/PGP recipients still require classical OpenPGP or TLS fallback until `draft-ietf-openpgp-pqc` achieves broad client adoption."
+        "Available across all Proton Mail plans (including free accounts) for end-to-end encrypted Proton-to-Proton mail using standardized OpenPGP v6 / `RFC 9980` PQC keys.",
+        "External SMTP/PGP recipients still require classical OpenPGP or hybrid TLS 1.3 `STARTTLS` until external clients adopt `RFC 9980`."
       ]
     },
     {
@@ -26,7 +26,7 @@
       "status": "in-progress",
       "statusLabel": "Rolling Out",
       "details": [
-        "Re-architected tunneling stack to support post-quantum key exchange against Harvest-Now-Decrypt-Later interception."
+        "Rolling out post-quantum hybrid key exchange across Proton VPN protocols to block Harvest-Now-Decrypt-Later interception of VPN traffic."
       ]
     },
     {
@@ -36,14 +36,18 @@
       "status": "in-progress",
       "statusLabel": "AES-256 Safe · Key Wrap Migrating",
       "details": [
-        "File and vault payloads use quantum-resistant symmetric encryption, transitioning asymmetric OpenPGP key wrapping to PQC keys."
+        "File and vault payloads use Grover-resistant symmetric encryption while asymmetric OpenPGP key wrapping transitions to `RFC 9980` PQC keys."
       ]
     }
   ],
   "references": [
     {
-      "label": "Proton Post-Quantum Encryption Architecture",
-      "url": "https://proton.me/blog/post-quantum-encryption"
+      "label": "Proton Post-Quantum Cryptography Guide",
+      "url": "https://proton.me/learn/encryption/glossary/post-quantum-cryptography"
+    },
+    {
+      "label": "Proton Mail Security Architecture",
+      "url": "https://proton.me/mail/security"
     },
     {
       "label": "IETF RFC 9980 (Post-Quantum OpenPGP)",
