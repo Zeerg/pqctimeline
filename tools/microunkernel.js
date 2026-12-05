@@ -10,7 +10,6 @@
 // Loaded lazily from app.js (dynamic import) so the rest of the site never pays for it.
 
 const UNKERNEL_VERSION = '0.3.0-261202-b033dc7';
-const UNKERNEL_URL = `https://cdn.jsdelivr.net/npm/unkernel@${UNKERNEL_VERSION}/dist/web.mjs`;
 
 export const DEFAULT_WISP = 'wss://wisp.mercurywork.shop/';
 export const WISP_STORAGE_KEY = 'pqclist_wisp_url_v1';
@@ -272,7 +271,7 @@ export function setWispUrl(input) {
 }
 
 // ---------------------------------------------------------------------------
-// VM lifecycle (browser only)
+// VM lifecycle (browser only): the VM lives in tools/vm-worker.js; this is its RPC client
 // ---------------------------------------------------------------------------
 const listeners = new Set();
 const state = {
@@ -284,12 +283,13 @@ const state = {
   wisp: '',
   error: ''
 };
-let ukPromise = null;
-let opensslPromise = null;
-let vm = null;
+let worker = null;
+let vmReady = false;
 let vmWisp = '';
 let booting = null;
 let queue = Promise.resolve();
+let nextId = 1;
+const pending = new Map();
 
 function setState(patch) {
   Object.assign(state, patch);
@@ -310,107 +310,95 @@ export function onState(fn) {
   return () => listeners.delete(fn);
 }
 
-function loadUnkernel() {
-  if (!ukPromise) {
-    ukPromise = import(/* @vite-ignore */ UNKERNEL_URL).catch((err) => {
-      ukPromise = null;
-      throw new Error(`Could not load unkernel from jsDelivr (${err && err.message ? err.message : err})`);
-    });
-  }
-  return ukPromise;
+function failPending(message) {
+  for (const { reject } of pending.values()) reject(new Error(message));
+  pending.clear();
 }
 
-function loadOpenssl() {
-  if (!opensslPromise) {
-    opensslPromise = (async () => {
-      const res = await fetch(new URL('./openssl-3.5.10-aarch64.gz', import.meta.url).href);
-      if (!res.ok) throw new Error(`openssl binary download failed (HTTP ${res.status})`);
-      if (typeof DecompressionStream !== 'function') throw new Error('This browser has no DecompressionStream');
-      const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
-      return new Uint8Array(await new Response(stream).arrayBuffer());
-    })().catch((err) => {
-      opensslPromise = null;
-      throw err;
-    });
-  }
-  return opensslPromise;
+function ensureWorker() {
+  if (worker) return worker;
+  const w = new Worker(new URL('./vm-worker.js', import.meta.url), { type: 'module' });
+  w.onmessage = (e) => {
+    const m = e.data || {};
+    if (m.type === 'state') {
+      if (w === worker) setState(m.patch);
+    } else if (m.type === 'result') {
+      const p = pending.get(m.id);
+      if (!p) return;
+      pending.delete(m.id);
+      if (m.ok) p.resolve(m.result);
+      else p.reject(new Error(m.error || 'VM worker error'));
+    }
+  };
+  const crash = (e) => {
+    if (w !== worker) return;
+    const msg = `The VM worker crashed${e && e.message ? `: ${e.message}` : ''}`;
+    worker = null;
+    vmReady = false;
+    vmWisp = '';
+    failPending(msg);
+    setState({ status: 'error', message: '', error: msg });
+  };
+  w.onerror = crash;
+  w.onmessageerror = crash;
+  worker = w;
+  return w;
+}
+
+function rpc(msg) {
+  const w = ensureWorker();
+  return new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, { resolve, reject });
+    w.postMessage({ ...msg, id });
+  });
 }
 
 export async function stop() {
-  const old = vm;
-  vm = null;
+  const w = worker;
+  worker = null;
+  vmReady = false;
   vmWisp = '';
+  booting = null;
+  failPending('The VM was stopped');
   setState({ status: 'idle', message: '', error: '' });
-  if (old) {
+  if (w) {
     try {
-      await old.stop();
+      w.postMessage({ type: 'stop', id: 0 });
     } catch {}
+    w.terminate();
   }
 }
 
 export function boot({ force = false } = {}) {
   const wisp = getWispUrl();
-  if (vm && !force && vmWisp === wisp) return Promise.resolve(vm);
+  if (vmReady && !force && vmWisp === wisp) return Promise.resolve(true);
   if (booting) return booting;
-  booting = (async () => {
-    const t0 = performance.now();
+  const p = (async () => {
     try {
-      if (vm) await stop();
-      setState({ status: 'booting', message: 'Loading unkernel…', error: '', wisp });
-      const uk = await loadUnkernel();
-      const support = await uk.checkSupport();
-      if (!support.ok) {
-        throw new Error(
-          `This browser cannot run unkernel: ${(support.problems || []).join('; ') || 'WebAssembly JSPI is missing'}. Use Chrome or Edge 137+, Firefox 153+, or Safari 27+.`
-        );
-      }
-      setState({ message: 'Downloading OpenSSL 3.5 (330 KB)…' });
-      const opensslBin = await loadOpenssl();
-      const toolsFs = new uk.MemoryFs();
-      toolsFs.writeFile('/openssl', opensslBin, { mode: 0o755 });
-      toolsFs.writeFile('/scan.sh', new TextEncoder().encode(SCAN_SH), { mode: 0o755 });
-      setState({ message: 'Booting Linux (Alpine 3.24, 4 MB image)…' });
-      const kernel = await uk.createKernel({
-        worker: true,
-        shared: false,
-        memoryMiB: 128,
-        distro: new URL('./alpine.erofs', import.meta.url).href,
-        net: { kind: 'net', backend: { kind: 'wisp', servers: [wisp] } },
-        mounts: { '/opt/pqc': { fs: toolsFs, readOnly: true } },
-        onProgress: (p) => setState({ message: `Booting Linux (${(p && p.stage) || 'loading'})…` })
+      if (vmReady || force) await stop();
+      setState({ status: 'booting', message: 'Starting the VM worker…', error: '', wisp });
+      await rpc({
+        type: 'boot',
+        wisp,
+        distroUrl: new URL('./alpine.erofs', import.meta.url).href,
+        opensslUrl: new URL('./openssl-3.5.10-aarch64.gz', import.meta.url).href,
+        scanSh: SCAN_SH
       });
-      setState({ message: 'Warming OpenSSL and the CA bundle…' });
-      const [ver, uname] = await Promise.all([
-        kernel.exec('/opt/pqc/openssl', ['version']),
-        kernel.exec('uname', ['-sr'])
-      ]);
-      // Page the libraries and CA bundle in (the image may be read lazily over HTTP) before the first handshake.
-      await kernel.exec(
-        '/bin/sh',
-        ['-c', 'cat /usr/lib/libcrypto.so.3 /usr/lib/libssl.so.3 /etc/ssl/certs/ca-certificates.crt >/dev/null 2>&1; /opt/pqc/openssl list -kem-algorithms >/dev/null 2>&1; true'],
-        { timeout: 60000 }
-      );
-      vm = kernel;
+      vmReady = true;
       vmWisp = wisp;
-      setState({
-        status: 'ready',
-        message: '',
-        bootMs: Math.round(performance.now() - t0),
-        openssl: String(ver.stdout || '').trim(),
-        kernel: String(uname.stdout || '').trim(),
-        wisp
-      });
-      return kernel;
+      return true;
     } catch (err) {
-      vm = null;
+      vmReady = false;
       vmWisp = '';
       setState({ status: 'error', message: '', error: (err && err.message) || String(err) });
       throw err;
     } finally {
-      booting = null;
+      if (booting === p) booting = null;
     }
   })();
-  return booting;
+  booting = p;
+  return p;
 }
 
 function enqueue(task) {
@@ -426,14 +414,21 @@ function validHostPort(host, port) {
   return String(p);
 }
 
+function settle() {
+  setState({ status: vmReady ? 'ready' : state.status === 'error' ? 'error' : 'idle', message: '' });
+}
+
 export function scanHost(host, port = 443) {
   const p = validHostPort(host, port);
   return enqueue(async () => {
-    const kernel = await boot();
+    await boot();
     setState({ status: 'scanning', message: `Handshaking with ${host}:${p} from inside the VM…` });
     const t0 = performance.now();
     try {
-      const run = async () => parseScan((await kernel.exec('/bin/sh', ['/opt/pqc/scan.sh', host, p], { timeout: 180000 })).stdout || '');
+      const run = async () => {
+        const r = await rpc({ type: 'exec', file: '/bin/sh', args: ['/opt/pqc/scan.sh', host, p], opts: { timeout: 180000 } });
+        return parseScan(r.stdout || '');
+      };
       let parsed = await run();
       if (!parsed.primary.connected && parsed.certs.length === 0) {
         setState({ message: `Retrying handshake with ${host}:${p}…` });
@@ -446,7 +441,7 @@ export function scanHost(host, port = 443) {
       parsed.engine = { ...getState() };
       return parsed;
     } finally {
-      setState({ status: vm ? 'ready' : 'idle', message: '' });
+      settle();
     }
   });
 }
@@ -454,16 +449,17 @@ export function scanHost(host, port = 443) {
 export function runShell(cmd) {
   const command = String(cmd || '').slice(0, 600);
   return enqueue(async () => {
-    const kernel = await boot();
+    await boot();
     setState({ status: 'scanning', message: 'Running command in the VM…' });
     try {
-      const res = await kernel.exec('/bin/sh', ['-c', command], {
-        timeout: 90000,
-        env: { PATH: '/opt/pqc:/run/kw/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin' }
+      return await rpc({
+        type: 'exec',
+        file: '/bin/sh',
+        args: ['-c', command],
+        opts: { timeout: 90000, env: { PATH: '/opt/pqc:/run/kw/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin' } }
       });
-      return { stdout: String(res.stdout || ''), stderr: String(res.stderr || ''), exitCode: res.exitCode };
     } finally {
-      setState({ status: vm ? 'ready' : 'idle', message: '' });
+      settle();
     }
   });
 }
