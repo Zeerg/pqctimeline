@@ -1,0 +1,53 @@
+name: Weekly Dead Link Check
+
+on:
+  schedule:
+    - cron: '0 13 * * 1' # Mondays 13:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: link-check
+  cancel-in-progress: true
+
+jobs:
+  check-links:
+    name: Check Primary References
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Run link checker
+        run: |
+          python3 scripts/check-links.py --json /tmp/link-report.json --markdown /tmp/link-report.md
+          cat /tmp/link-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update dead-links issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BROKEN=$(python3 -c "import json; print(json.load(open('/tmp/link-report.json'))['broken'])")
+          EXISTING=$(gh issue list --label "dead-links" --state open --json number --jq '.[0].number // ""')
+
+          if [ "$BROKEN" -gt 0 ]; then
+            gh label create "dead-links" --description "Automated weekly broken-reference report" --color "d73a4a" 2>/dev/null || true
+            TITLE="Weekly dead-link report: ${BROKEN} broken reference(s)"
+            if [ -n "$EXISTING" ]; then
+              gh issue edit "$EXISTING" --title "$TITLE" --body-file /tmp/link-report.md
+              echo "Updated issue #$EXISTING"
+            else
+              gh issue create --title "$TITLE" --label "dead-links" --body-file /tmp/link-report.md
+            fi
+          elif [ -n "$EXISTING" ]; then
+            gh issue close "$EXISTING" --comment "All primary references passed the latest scheduled link check."
+            echo "Closed issue #$EXISTING"
+          fi
