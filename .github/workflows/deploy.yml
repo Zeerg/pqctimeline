@@ -38,13 +38,14 @@ jobs:
       - name: Validate JS, JSON schemas & security checks before deploy
         run: |
           node --check app.js
+          node --check --input-type=module < tools/microunkernel.js
           python3 scripts/validate.py
 
       - name: Stage public static site assets only
         run: |
           rm -rf _site
           mkdir -p _site
-          cp -r index.html styles.css app.js CNAME favicon.svg og-image.png site.webmanifest robots.txt sitemap.xml llms.txt llms-full.txt data _site/
+          cp -r index.html styles.css app.js CNAME favicon.svg og-image.png site.webmanifest robots.txt sitemap.xml llms.txt llms-full.txt data tools _site/
 
       - name: Setup Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5

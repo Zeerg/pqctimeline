@@ -56,7 +56,9 @@ jobs:
           node-version: '22'
 
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check --input-type=module < tools/microunkernel.js
 
       - name: Validate JSON schemas, URLs & LLM/XSS security (PR validator)
         run: python3 scripts/validate.py

@@ -37,8 +37,8 @@
     activeToolId: 'tls-scanner',
     toolDomain: '',
     scan: null,
-    liveProbe: null,
-    probeText: '',
+    shellCmd: '',
+    shellOut: null,
     caDirSearch: ''
   };
 
@@ -1440,28 +1440,30 @@
   }
 
   // =========================================================================
-  // VIEW 5: TOOLS (TLS & P-256 CA Scanner · unkernel Live KEX Probe · 64 CA Directory)
+  // VIEW 5: TOOLS (microunkernel TLS & PQC Scanner · microunkernel Shell · 64 CA Directory)
+  // Live probes run real OpenSSL 3.5 inside unkernel (Linux compiled to WebAssembly),
+  // loaded lazily from tools/microunkernel.js only when the Tools tab is used.
   // =========================================================================
-  const CT_API = 'https://api.ctlogs.dev/v1';
   const DOH_API = 'https://cloudflare-dns.com/dns-query';
   const CHROME_CUTOFF = '2027-03-15';
   const ROLLOVER_CLIFF = '2026-12-15';
   const SAMPLE_DOMAINS = ['example.com', 'google.com', 'pqctimeline.com', 'cloudflare.com', 'sectigo.com'];
+  const DEFAULT_WISP_LABEL = 'wss://wisp.mercurywork.shop/';
 
   const TOOL_LIST = [
     {
       id: 'tls-scanner',
-      label: 'TLS & P-256 CA Scanner',
-      tone: 'bad',
-      tag: 'Scan',
-      keywords: 'scanner scan tls ssl labs ssllabs test p-256 p256 chrome distrust certificate chain ct logs grade report'
+      label: 'TLS & PQC Scanner',
+      tone: 'ok',
+      tag: 'Live',
+      keywords: 'scanner scan tls ssl labs ssllabs test p-256 p256 chrome distrust certificate chain grade report unkernel microunkernel openssl x25519mlkem768 hybrid ml-kem live handshake wisp'
     },
     {
-      id: 'unkernel-probe',
-      label: 'unkernel Live KEX Probe',
+      id: 'unkernel-shell',
+      label: 'microunkernel Shell',
       tone: 'purple',
-      tag: 'Live',
-      keywords: 'unkernel microunkernel wasm linux probe openssl s_client x25519mlkem768 hybrid kex live handshake wisp'
+      tag: 'WASM',
+      keywords: 'unkernel microunkernel wasm linux shell busybox alpine openssl s_client terminal wisp'
     },
     {
       id: 'p256-ca-directory',
@@ -1471,12 +1473,22 @@
       keywords: 'p-256 p256 cas directory distrusted chrome march 15 2027 issuing ca google trust services zerossl sectigo amazon'
     }
   ];
+  const TOOL_ALIASES = { 'unkernel-probe': 'unkernel-shell' };
 
   let scanSeq = 0;
   let p256ByHash = new Map();
+  let p256ByName = null;
+  let muPromise = null;
+  let muMod = null;
+  let vmView = { status: 'idle', message: '', bootMs: 0, kernel: '', openssl: '', wisp: '', error: '' };
+
+  function resolveToolId(id) {
+    return TOOL_ALIASES[id] || id;
+  }
 
   function getTool(id) {
-    return TOOL_LIST.find((t) => t.id === id) || TOOL_LIST[0];
+    const rid = resolveToolId(id);
+    return TOOL_LIST.find((t) => t.id === rid) || TOOL_LIST[0];
   }
 
   function normalizeHost(raw) {
@@ -1497,14 +1509,35 @@
     return String(iso || '').slice(0, 10);
   }
 
+  function loadMu() {
+    if (!muPromise) {
+      muPromise = import('./tools/microunkernel.js')
+        .then((mod) => {
+          muMod = mod;
+          vmView = mod.getState();
+          mod.onState((s) => {
+            vmView = s;
+            updateVmBar();
+          });
+          updateVmBar();
+          return mod;
+        })
+        .catch((err) => {
+          muPromise = null;
+          throw err;
+        });
+    }
+    return muPromise;
+  }
+
   function classifyKey(algo) {
     const a = String(algo || '');
     if (/ML-DSA|SLH-DSA|FN-DSA|Dilithium/i.test(a)) return { tier: 'pq', label: a };
-    const rsa = a.match(/RSA\s*(\d+)/i);
+    const rsa = a.match(/RSA[\s-]*(\d+)/i);
     if (rsa) return { tier: Number(rsa[1]) >= 3072 ? 'strong' : 'weak', label: a };
     const ec = a.match(/P-?(\d{3})/i);
     if (ec) return { tier: Number(ec[1]) >= 384 ? 'strong' : 'weak', label: a };
-    if (/25519/i.test(a)) return { tier: 'weak', label: a };
+    if (/25519|Ed448/i.test(a)) return { tier: 'weak', label: a };
     return { tier: 'unknown', label: a || 'unknown' };
   }
 
@@ -1512,11 +1545,6 @@
     if (tier === 'pq' || tier === 'strong') return 'ok';
     if (tier === 'weak') return 'warn';
     return 'info';
-  }
-
-  function validityDays(cert) {
-    const ms = Date.parse(cert.not_after) - Date.parse(cert.not_before);
-    return Number.isFinite(ms) ? Math.round(ms / 86400000) : 0;
   }
 
   function agilityLabel(days) {
@@ -1527,192 +1555,167 @@
     return { text: `${days} days (> 200)`, tone: 'bad' };
   }
 
-  async function ctJson(path) {
-    const res = await fetch(`${CT_API}${path}`, { headers: { Accept: 'application/json' } });
-    if (res.status === 429) {
-      const err = new Error('The ctlogs.dev anonymous rate limit was reached (200 requests/day per IP).');
-      err.rateLimited = true;
-      throw err;
+  // ---------- DNS over HTTPS (A / AAAA / CAA) ----------
+  async function dohAnswers(name, type, code) {
+    try {
+      const res = await fetch(`${DOH_API}?name=${encodeURIComponent(name)}&type=${type}`, {
+        headers: { Accept: 'application/dns-json' }
+      });
+      if (!res.ok) return { records: [], failed: true };
+      const json = await res.json();
+      return { records: (json.Answer || []).filter((a) => a.type === code).map((a) => String(a.data)), failed: false };
+    } catch {
+      return { records: [], failed: true };
     }
-    if (!res.ok) throw new Error(`api.ctlogs.dev returned HTTP ${res.status}`);
-    return res.json();
-  }
-
-  const certDetailCache = new Map();
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-  async function fetchCertDetail(id) {
-    const key = String(id);
-    if (!/^[a-f0-9]+$/i.test(key)) throw new Error('bad certificate id');
-    if (certDetailCache.has(key)) return certDetailCache.get(key);
-    let lastErr = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const detail = await ctJson(`/cert/${key}`);
-        certDetailCache.set(key, detail);
-        return detail;
-      } catch (err) {
-        lastErr = err;
-        if (!err.rateLimited) break;
-        await sleep(1200 * (attempt + 1));
-      }
-    }
-    throw lastErr || new Error('lookup failed');
   }
 
   async function lookupCaa(host) {
     const labels = host.split('.');
     for (let i = 0; i < labels.length - 1 && i < 4; i++) {
       const name = labels.slice(i).join('.');
-      try {
-        const res = await fetch(`${DOH_API}?name=${encodeURIComponent(name)}&type=CAA`, {
-          headers: { Accept: 'application/dns-json' }
-        });
-        if (!res.ok) continue;
-        const json = await res.json();
-        const answers = (json.Answer || []).filter((a) => a.type === 257);
-        if (answers.length) return { name, records: answers.map((a) => String(a.data)) };
-      } catch {
-        return { name: host, records: [], error: 'DNS-over-HTTPS lookup was blocked or failed' };
-      }
+      const r = await dohAnswers(name, 'CAA', 257);
+      if (r.failed) return { name: host, records: [], error: 'DNS-over-HTTPS lookup was blocked or failed' };
+      if (r.records.length) return { name, records: r.records };
     }
     return { name: host, records: [] };
   }
 
-  async function scanHost(host) {
-    const [list, caa] = await Promise.all([ctJson(`/domain/${encodeURIComponent(host)}`), lookupCaa(host)]);
-    const rows = (list.rows || []).slice().sort((a, b) => Date.parse(b.not_before) - Date.parse(a.not_before));
-    const now = Date.now();
-    const activeRows = rows.filter((r) => Date.parse(r.not_after) > now);
+  async function lookupDns(host) {
+    const [a, aaaa, caa] = await Promise.all([dohAnswers(host, 'A', 1), dohAnswers(host, 'AAAA', 28), lookupCaa(host)]);
+    return { a: a.records, aaaa: aaaa.records, caa, failed: a.failed && aaaa.failed };
+  }
 
-    const seen = new Set();
-    const picked = [];
-    for (const r of activeRows) {
-      const k = `${r.issuer}|${r.key_algo}`;
-      if (seen.has(k)) continue;
-      seen.add(k);
-      picked.push(r);
-      if (picked.length >= 4) break;
-    }
-
-    // Sequential (and cached) to stay under the anonymous api.ctlogs.dev rate limit.
-    const details = [];
-    let rateLimited = false;
-    for (const r of picked) {
-      try {
-        details.push({ status: 'fulfilled', value: await fetchCertDetail(r.id) });
-      } catch (err) {
-        if (err && err.rateLimited) rateLimited = true;
-        details.push({ status: 'rejected', reason: err });
+  // ---------- P-256 CA directory matching ----------
+  function matchDirectory(cert) {
+    if (!p256ByName) {
+      p256ByName = new Map();
+      for (const ca of (data.p256Cas && data.p256Cas.cas) || []) {
+        const k = String(ca.name).toLowerCase();
+        if (!p256ByName.has(k)) p256ByName.set(k, []);
+        p256ByName.get(k).push(ca);
       }
     }
-    const cutoffMs = Date.parse(`${CHROME_CUTOFF}T00:00:00Z`);
-    const certs = picked.map((row, i) => {
-      const detail = details[i].status === 'fulfilled' ? details[i].value : null;
-      const ca = detail && detail.issuer_ca ? p256ByHash.get(String(detail.issuer_ca).toLowerCase()) || null : null;
-      return {
-        id: row.id,
-        row,
-        detail,
-        ca,
-        key: classifyKey(row.key_algo),
-        days: validityDays(row),
-        distrusted: !!ca,
-        pastCutoff: !!ca && Date.parse(row.not_after) >= cutoffMs,
-        chainUnverified: !detail
-      };
-    });
+    const byHash = p256ByHash.get(String(cert.sha256).toLowerCase());
+    if (byHash) return { ca: byHash, via: 'fingerprint' };
+    const list = p256ByName.get(String(cert.cn).toLowerCase());
+    if (!list || !list.length) return null;
+    const org = String(cert.org).toLowerCase();
+    const best = list.find((c) => org && (String(c.org).toLowerCase().includes(org) || org.includes(String(c.org).toLowerCase()))) || (list.length === 1 ? list[0] : null);
+    return best ? { ca: best, via: 'name' } : null;
+  }
 
+  function enrichScan(result) {
+    const cutoffMs = Date.parse(`${CHROME_CUTOFF}T00:00:00Z`);
+    result.certs = result.certs.map((c) => {
+      const match = c.depth >= 1 ? matchDirectory(c) : null;
+      return { ...c, directory: match, key: classifyKey(c.keyAlgo), pastCutoff: !!c.notAfter && Date.parse(c.notAfter) >= cutoffMs };
+    });
+    return result;
+  }
+
+  // ---------- Grading (this site's own heuristic) ----------
+  function summarize(scan) {
+    const p = scan.primary;
+    const probes = scan.probes;
+    const leaf = scan.certs[0] || null;
+    const inters = scan.certs.filter((c) => c.depth >= 1);
+    const p256Cas = inters.filter((c) => c.isP256Ca);
+    const hybridGroups = [];
+    if (probes.x25519mlkem768.supported) hybridGroups.push('X25519MLKEM768');
+    if (probes.secp384r1mlkem1024.supported) hybridGroups.push('SecP384r1MLKEM1024');
+    if (probes.secp256r1mlkem768.supported) hybridGroups.push('SecP256r1MLKEM768');
+    const hybrid = hybridGroups.length > 0 || p.hybrid;
     return {
-      host,
-      scannedAt: new Date().toISOString(),
-      certs,
-      activeCount: activeRows.length,
-      history: rows.slice(0, 15),
-      caa,
-      rateLimited
+      leaf,
+      inters,
+      p256Cas,
+      hybrid,
+      hybridGroups,
+      tls13: probes.tls13.supported || p.protocol === 'TLSv1.3',
+      tls12: probes.tls12.supported,
+      tls11: probes.tls11.supported,
+      hsts: p.hsts,
+      verifyOk: p.verifyCode === 0,
+      leafPastCutoff: !!(leaf && leaf.pastCutoff)
     };
   }
 
-  function computeGrade(scan, probe) {
-    const certs = scan.certs;
-    if (!certs.length) {
+  function buildFindings(scan, s) {
+    const p = scan.primary;
+    const f = [];
+    if (p.verifyCode !== null && p.verifyCode !== 0) {
+      f.push({ tone: 'bad', sev: 'F', title: 'Certificate chain did not verify', detail: `OpenSSL against the Mozilla CA bundle: ${p.verifyMessage || `code ${p.verifyCode}`}.` });
+    }
+    if (s.tls11) {
+      f.push({ tone: 'bad', sev: 'F', title: 'TLS 1.1 is still accepted', detail: 'TLS 1.0 and 1.1 are deprecated (RFC 8996). Require TLS 1.2 or newer.' });
+    }
+    if (s.p256Cas.length) {
+      const names = s.p256Cas.map((c) => c.cn || c.subject).join(', ');
+      f.push(
+        s.leafPastCutoff
+          ? { tone: 'bad', sev: 'F', title: `Chrome will distrust this chain on ${CHROME_CUTOFF}`, detail: `The presented chain includes an issuing CA with an ECDSA P-256 key (${names}) and the leaf is valid past the cutoff.` }
+          : { tone: 'warn', sev: 'C', title: 'Chains to a P-256 issuing CA', detail: `${names} uses an ECDSA P-256 key. This leaf expires before ${CHROME_CUTOFF}, but any 90-day renewal after ${ROLLOVER_CLIFF} from the same CA will be distrusted by Chrome.` }
+      );
+    } else if (s.inters.length) {
+      f.push({ tone: 'ok', title: 'No P-256 CA in the presented chain', detail: 'None of the intermediates sent by the server use an ECDSA P-256 key.' });
+    }
+    if (!s.tls13) f.push({ tone: 'warn', sev: 'C', title: 'TLS 1.3 not negotiated', detail: 'Hybrid post-quantum key exchange requires TLS 1.3.' });
+    if (s.tls13 && !s.hybrid) f.push({ tone: 'warn', sev: 'B', title: 'No hybrid ML-KEM key exchange', detail: 'The server negotiated a classical group only. Offer X25519MLKEM768 (and SecP384r1MLKEM1024 for CNSA 2.0).' });
+    if (s.hybrid) f.push({ tone: 'ok', title: `Hybrid post-quantum key exchange: ${s.hybridGroups.join(', ') || p.group}`, detail: 'A real ML-KEM hybrid handshake completed from inside the VM.' });
+    if (s.leaf && s.leaf.key.tier === 'weak') f.push({ tone: 'warn', sev: 'A', title: `Leaf key is ${s.leaf.keyAlgo}`, detail: 'Mozilla considers P-256 and RSA-2048 the weaker tier. ECDSA P-384 or RSA-3072 is preferred.' });
+    if (!s.hsts) f.push({ tone: 'warn', sev: 'A', title: 'No Strict-Transport-Security header', detail: 'Add HSTS so browsers never downgrade to HTTP.' });
+    else f.push({ tone: 'ok', title: 'HSTS enabled', detail: `max-age=${s.hsts.maxAge}${s.hsts.includeSubDomains ? '; includeSubDomains' : ''}${s.hsts.preload ? '; preload' : ''}` });
+    return f;
+  }
+
+  function computeGrade(scan) {
+    const p = scan.primary;
+    if (!p.connected) {
       return {
         grade: '?',
         cls: 'grade-na',
-        headline: 'No active certificate found in Certificate Transparency for this exact name',
-        detail: 'Try the parent domain, or confirm the site uses a publicly trusted certificate.'
+        headline: 'Could not complete a TLS handshake',
+        detail: p.error || 'The server did not answer on port 443 through the Wisp proxy.'
       };
     }
-    const distrusted = certs.filter((c) => c.distrusted);
-    if (distrusted.some((c) => c.pastCutoff)) {
-      return {
-        grade: 'F',
-        cls: 'grade-f',
-        headline: `Chrome will distrust this chain on ${CHROME_CUTOFF}`,
-        detail: 'An active certificate chains to an issuing CA with a P-256 key and is valid past the cutoff.'
-      };
+    const s = summarize(scan);
+    const findings = buildFindings(scan, s);
+    const worst = ['F', 'C', 'B', 'A'].find((sev) => findings.some((f) => f.sev === sev));
+    const lead = (sev) => findings.find((f) => f.sev === sev);
+    if (worst === 'F') return { grade: 'F', cls: 'grade-f', headline: lead('F').title, detail: lead('F').detail };
+    if (worst === 'C') return { grade: 'C', cls: 'grade-c', headline: lead('C').title, detail: lead('C').detail };
+    if (worst === 'B') return { grade: 'B', cls: 'grade-b', headline: lead('B').title, detail: lead('B').detail };
+    const strongLeaf = s.leaf && (s.leaf.key.tier === 'strong' || s.leaf.key.tier === 'pq');
+    if (strongLeaf && s.hsts) {
+      return { grade: 'A+', cls: 'grade-a-plus', headline: 'Clean chain, strong leaf key, live hybrid ML-KEM and HSTS', detail: '' };
     }
-    if (distrusted.length) {
-      return {
-        grade: 'C',
-        cls: 'grade-c',
-        headline: `Chains to a P-256 CA: renewals after ${ROLLOVER_CLIFF} will break in Chrome`,
-        detail: `The current certificate expires before ${CHROME_CUTOFF}, but a 90-day renewal from the same CA would not survive the cutoff.`
-      };
-    }
-    const unverifiedCount = certs.filter((c) => c.chainUnverified).length;
-    if (unverifiedCount) {
-      return {
-        grade: '?',
-        cls: 'grade-na',
-        headline: `Could not verify ${unverifiedCount} of ${certs.length} certificate chains`,
-        detail: scan.rateLimited
-          ? 'api.ctlogs.dev rate-limited the issuer lookups (anonymous limit). No P-256 CA was found among the verified chains; retry in a minute for a full grade.'
-          : 'Issuer details could not be fetched, so the P-256 CA check is incomplete. Retry for a full grade.'
-      };
-    }
-    const tier = certs[0].key.tier;
-    const pq = !!(probe && probe.hybrid);
-    if (tier === 'pq' || tier === 'strong') {
-      return pq
-        ? { grade: 'A+', cls: 'grade-a-plus', headline: 'Non-P-256 chain, strong key, and live hybrid post-quantum key exchange verified', detail: '' }
-        : { grade: 'A', cls: 'grade-a', headline: 'No P-256 CA in the issuing chain and a strong leaf key', detail: 'Run the live KEX probe to verify hybrid ML-KEM key exchange for an A+.' };
-    }
-    return pq
-      ? { grade: 'A', cls: 'grade-a', headline: 'Non-P-256 chain with verified hybrid post-quantum key exchange', detail: 'The leaf key is still P-256 or RSA-2048 (Mozilla calls these weaker): move to P-384 or RSA-3072.' }
-      : { grade: 'B', cls: 'grade-b', headline: 'No P-256 CA in the issuing chain, but the leaf key is weaker', detail: 'Re-key to ECDSA P-384 or RSA-3072 and verify hybrid key exchange.' };
+    return {
+      grade: 'A',
+      cls: 'grade-a',
+      headline: 'No P-256 CA in the chain and live hybrid ML-KEM verified',
+      detail: worst === 'A' ? lead('A').detail : ''
+    };
   }
 
-  function activeProbeFor(scan) {
-    return state.liveProbe && scan && state.liveProbe.host === scan.host ? state.liveProbe : null;
-  }
-
-  function parseProbeOutput(text) {
-    const raw = String(text || '');
-    const group = (raw.match(/(?:Negotiated TLS1\.3 group|Server Temp Key|Peer Temp Key)\s*:\s*([A-Za-z0-9_-]+)/i) || [])[1] || '';
-    const protocol = (raw.match(/Protocol(?:\s+version)?\s*:\s*(TLSv[\d.]+)/i) || [])[1] || '';
-    const cipher = (raw.match(/(?:Ciphersuite|Cipher)\s*:\s*([A-Za-z0-9_-]+)/i) || [])[1] || '';
-    return { group, protocol, cipher, hybrid: /MLKEM|ML-KEM/i.test(group), found: !!(group || protocol) };
-  }
-
+  // ---------- Exports ----------
   function scanToMarkdown(scan, g) {
-    const probe = activeProbeFor(scan);
+    const s = summarize(scan);
     const lines = [
       `# PQC TLS report: ${scan.host}`,
       '',
       `- Grade: **${g.grade}** — ${g.headline}`,
-      `- Scanned: ${scan.scannedAt} via api.ctlogs.dev (Certificate Transparency)`,
+      `- Scanned: ${scan.scannedAt} by microunkernel (${scan.engine.openssl || 'OpenSSL 3.5'} in unkernel Linux/WebAssembly) through Wisp ${scan.engine.wisp || ''}`,
+      `- Protocol: ${scan.primary.protocol || 'n/a'} · cipher ${scan.primary.cipher || 'n/a'} · group ${scan.primary.group || 'n/a'}`,
+      `- Hybrid ML-KEM groups accepted: ${s.hybridGroups.join(', ') || 'none'}`,
+      `- TLS 1.3 / 1.2 / 1.1: ${s.tls13 ? 'yes' : 'no'} / ${s.tls12 ? 'yes' : 'no'} / ${s.tls11 ? 'yes (deprecated)' : 'no'}`,
+      `- HSTS: ${s.hsts ? s.hsts.raw : 'not set'}`,
       `- Chrome cutoff: ${CHROME_CUTOFF} (CA keys using ECDSA P-256); 90-day cliff: ${ROLLOVER_CLIFF}`,
-      probe ? `- Live KEX: ${probe.group || 'n/a'} (${probe.protocol || 'n/a'})` : '- Live KEX: not probed',
       '',
-      '## Active certificates'
+      '## Certificate chain (as sent by the server)'
     ];
     for (const c of scan.certs) {
       lines.push(
-        `- ${c.row.issuer} · ${c.row.key_algo} · valid ${fmtDay(c.row.not_before)} to ${fmtDay(c.row.not_after)}${
-          c.distrusted ? ` · P-256 CA: ${c.ca.name} (${c.ca.org})` : ''
-        }`
+        `- depth ${c.depth}: ${c.cn || c.subject} · ${c.keyAlgo} · ${c.sigAlgo} · valid ${fmtDay(c.notBefore)} to ${fmtDay(c.notAfter)} · sha256 ${c.sha256}${c.isP256Ca ? ' · **P-256 CA**' : ''}`
       );
     }
     lines.push('', 'Source: https://pqctimeline.com/#tools · Data: https://ctlogs.dev/blog/post-quantum-tls-certificates');
@@ -1720,26 +1723,32 @@
   }
 
   function scanToJson(scan, g) {
-    const probe = activeProbeFor(scan);
+    const s = summarize(scan);
     return JSON.stringify(
       {
         host: scan.host,
         scannedAt: scan.scannedAt,
         grade: g.grade,
         headline: g.headline,
+        engine: { unkernel: scan.engine.kernel, openssl: scan.engine.openssl, wisp: scan.engine.wisp },
         chromeCutoff: CHROME_CUTOFF,
-        liveProbe: probe ? { group: probe.group, protocol: probe.protocol, cipher: probe.cipher, hybrid: probe.hybrid } : null,
-        caa: scan.caa,
+        negotiated: { protocol: scan.primary.protocol, cipher: scan.primary.cipher, group: scan.primary.group },
+        hybridGroups: s.hybridGroups,
+        protocols: { tls13: s.tls13, tls12: s.tls12, tls11: s.tls11 },
+        hsts: s.hsts,
+        dns: scan.dns,
         certificates: scan.certs.map((c) => ({
-          id: c.id,
-          issuer: c.row.issuer,
-          issuerDn: c.detail ? c.detail.issuer_dn : null,
-          issuerCaSha256: c.detail ? c.detail.issuer_ca : null,
-          keyAlgorithm: c.row.key_algo,
-          notBefore: c.row.not_before,
-          notAfter: c.row.not_after,
-          chainsToP256Ca: c.distrusted,
-          p256Ca: c.ca ? { name: c.ca.name, org: c.ca.org } : null
+          depth: c.depth,
+          subject: c.subject,
+          issuer: c.issuer,
+          keyAlgorithm: c.keyAlgo,
+          signatureAlgorithm: c.sigAlgo,
+          notBefore: c.notBefore,
+          notAfter: c.notAfter,
+          sha256: c.sha256,
+          isCa: c.isCa,
+          p256IssuingCa: c.isP256Ca,
+          directoryMatch: c.directory ? { name: c.directory.ca.name, via: c.directory.via } : null
         }))
       },
       null,
@@ -1747,46 +1756,204 @@
     );
   }
 
+  // ---------- Disclaimer & VM status bar ----------
   function toolDisclaimerHtml() {
     return `
       <div class="tool-disclaimer">
         <strong>How this works.</strong>
-        The certificate check runs in your browser against the public Certificate Transparency index at
-        <a href="https://api.ctlogs.dev/" target="_blank" rel="noopener noreferrer">api.ctlogs.dev</a> and a DNS-over-HTTPS CAA lookup;
-        the site you scan is <em>not</em> contacted. A live TLS 1.3 handshake probe uses real OpenSSL inside
+        This tab boots <strong>microunkernel</strong>: a real Linux kernel compiled to WebAssembly by
         <a href="https://github.com/pithings/unkernel" target="_blank" rel="noopener noreferrer">unkernel</a>
-        (Linux compiled to WebAssembly, <a href="https://unkernel.dev/" target="_blank" rel="noopener noreferrer">unkernel.dev</a>).
-        In the browser, unkernel reaches the internet through a
-        <a href="https://github.com/MercuryWorkshop/wisp-protocol" target="_blank" rel="noopener noreferrer">Wisp</a> proxy, so the
-        target sees the proxy's IP, not yours; <code>npx unkernel</code> or a local <code>openssl s_client</code> connects from your own IP.
-        An independent, free alternative to full scanners like
-        <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener noreferrer">SSL Labs</a>, focused on post-quantum readiness. Grades here are this site's own heuristic, not SSL Labs grades.
+        (<a href="https://unkernel.dev/" target="_blank" rel="noopener noreferrer">unkernel.dev</a>) running BusyBox on
+        <a href="https://alpinelinux.org/" target="_blank" rel="noopener noreferrer">Alpine Linux</a> with
+        <a href="https://www.openssl.org/" target="_blank" rel="noopener noreferrer">OpenSSL</a> 3.5, entirely in your browser
+        (needs WebAssembly JSPI: Chrome or Edge 137+, Firefox 153+, Safari 27+). Every handshake below is a real
+        <code>openssl s_client</code> run inside that VM.
+        <br /><strong>Whose IP does the site see?</strong> Browsers cannot open raw TCP sockets, so the VM reaches the internet through a
+        <a href="https://github.com/MercuryWorkshop/wisp-protocol" target="_blank" rel="noopener noreferrer">Wisp</a> proxy
+        (default <code>${escapeHtml(DEFAULT_WISP_LABEL)}</code>, Mercury Workshop's public demo server: rate limited, no uptime promise).
+        TLS stays end to end between the VM's OpenSSL and the scanned server, but the proxy sees the destination host and the server sees
+        <em>the proxy's IP, not yours</em>. Point it at your own proxy (<code>ws://localhost</code> works) or run
+        <code>npx unkernel</code> to scan from your own network. Nothing you scan is sent to pqctimeline.com.
+        An independent, free, post-quantum focused alternative to
+        <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener noreferrer">SSL Labs</a>; grades here are this site's own
+        heuristic, not SSL Labs grades.
       </div>
     `;
   }
 
+  function vmStateText(v) {
+    if (v.status === 'booting') return v.message || 'Booting…';
+    if (v.status === 'scanning') return v.message || 'Working…';
+    if (v.status === 'ready') return `Ready · booted in ${(v.bootMs / 1000).toFixed(1)} s`;
+    if (v.status === 'error') return `Error: ${v.error}`;
+    return 'Idle · boots on first scan';
+  }
+
+  function vmMetaText(v) {
+    const parts = [];
+    if (v.kernel) parts.push(v.kernel);
+    if (v.openssl) parts.push(v.openssl.replace(/\s*\(Library:.*$/, ''));
+    return parts.join(' · ');
+  }
+
+  function currentWisp() {
+    return muMod ? muMod.getWispUrl() : DEFAULT_WISP_LABEL;
+  }
+
+  function vmBarHtml() {
+    return `
+      <div class="vm-status-bar">
+        <div class="vm-status-main">
+          <span id="vmDot" class="vm-dot vm-${escapeHtml(vmView.status)}" aria-hidden="true"></span>
+          <span class="vm-engine mono">microunkernel · Linux (WASM) · Alpine 3.24 · OpenSSL 3.5</span>
+          <span id="vmStateText" class="vm-state">${escapeHtml(vmStateText(vmView))}</span>
+          <span id="vmMeta" class="vm-meta mono">${escapeHtml(vmMetaText(vmView))}</span>
+        </div>
+        <details class="wisp-settings">
+          <summary>Network: Wisp proxy</summary>
+          <div class="wisp-body">
+            <label class="field-label" for="wispUrlInput">Wisp endpoint (wss://, or ws://localhost)</label>
+            <input id="wispUrlInput" type="text" class="field mono" spellcheck="false" autocomplete="off" value="${escapeHtml(currentWisp())}" />
+            <div class="scanner-actions">
+              <button type="button" class="btn btn-xs" data-tool-action="wisp-save">Save &amp; reboot VM</button>
+              <button type="button" class="btn btn-xs" data-tool-action="wisp-reset">Use default</button>
+              <button type="button" class="btn btn-xs" data-tool-action="vm-reboot">Reboot VM</button>
+            </div>
+            <p class="wisp-note">The scanned site sees this proxy's IP. The first scan downloads about 4 MB (Alpine image) plus the unkernel kernel (about 5 MB compressed) from jsDelivr; later scans reuse the warm VM.</p>
+          </div>
+        </details>
+      </div>
+    `;
+  }
+
+  function updateVmBar() {
+    const dot = document.getElementById('vmDot');
+    if (dot) dot.className = `vm-dot vm-${vmView.status}`;
+    const st = document.getElementById('vmStateText');
+    if (st) st.textContent = vmStateText(vmView);
+    const meta = document.getElementById('vmMeta');
+    if (meta) meta.textContent = vmMetaText(vmView);
+    const prog = document.getElementById('scanProgress');
+    if (prog) prog.textContent = vmView.message || 'Working…';
+    const wi = document.getElementById('wispUrlInput');
+    if (wi && muMod && document.activeElement !== wi && !wi.dataset.dirty) wi.value = muMod.getWispUrl();
+  }
+
+  // ---------- Scanner report ----------
+  function tagForTone(tone) {
+    return `tag-${tone === 'ok' ? 'ok' : tone === 'bad' ? 'bad' : tone === 'warn' ? 'warn' : 'info'}`;
+  }
+
+  function matrixRow(label, probe, hint, opts = {}) {
+    let tone = 'info';
+    let text = 'Not supported';
+    let detail = probe.note || '';
+    if (probe.supported) {
+      tone = opts.badWhenSupported ? 'bad' : 'ok';
+      text = opts.badWhenSupported ? 'Accepted (deprecated)' : 'Supported';
+      detail = [probe.protocol, probe.cipher, probe.group].filter(Boolean).join(' · ');
+    } else if (probe.clientCannotTest) {
+      text = 'Not testable';
+      detail = 'The VM client refused to offer this protocol.';
+    } else if (!opts.badWhenSupported && opts.warnWhenMissing) {
+      tone = 'warn';
+    } else if (opts.badWhenSupported) {
+      tone = 'ok';
+      text = 'Rejected';
+    }
+    return `
+      <tr>
+        <td class="mono">${escapeHtml(label)}</td>
+        <td><span class="tag ${tagForTone(tone)}">${escapeHtml(text)}</span></td>
+        <td>${escapeHtml(hint)}</td>
+        <td class="mono">${escapeHtml(detail)}</td>
+      </tr>`;
+  }
+
+  function certCardHtml(c) {
+    const isLeaf = c.depth === 0;
+    const role = isLeaf ? 'Leaf' : c.isCa ? 'CA' : 'Certificate';
+    const cls = c.isP256Ca ? 'cert-card-bad' : 'cert-card-ok';
+    const dir = c.directory;
+    const link = dir ? safeHttpsUrl(dir.ca.ctlogsUrl) : '';
+    let verdict = '';
+    if (c.isP256Ca) {
+      verdict = dir
+        ? `This CA key is ECDSA P-256 and is listed as <strong>#${escapeHtml(dir.ca.rank)} ${escapeHtml(dir.ca.name)}</strong> (${escapeHtml(dir.ca.org)}) in the ctlogs.dev list of 64 P-256 CAs (matched by ${dir.via === 'fingerprint' ? 'certificate SHA-256' : 'name'}). Chrome stops trusting it on ${CHROME_CUTOFF}.`
+        : `This CA key is ECDSA P-256 (read live from the certificate). It is not in the 64-CA list, but the same Chrome rule applies from ${CHROME_CUTOFF}.`;
+    } else if (!isLeaf && c.isCa) {
+      verdict = `CA key is ${escapeHtml(c.keyAlgo)}: not affected by the P-256 distrust.`;
+    }
+    const sans = c.sans.slice(0, 8).join(', ') + (c.sans.length > 8 ? ` (+${c.sans.length - 8} more)` : '');
+    return `
+      <div class="cert-card ${cls}">
+        <div class="cert-card-head">
+          <span class="cert-card-title">${escapeHtml(c.cn || c.subject)}</span>
+          <span class="tag ${c.isP256Ca ? 'tag-bad' : 'tag-ok'}">${escapeHtml(`Depth ${c.depth} · ${role}${c.isP256Ca ? ' · P-256 CA' : ''}`)}</span>
+        </div>
+        ${verdict ? `<p class="cert-card-verdict">${verdict}</p>` : ''}
+        <div class="spec-rows">
+          <div class="spec-row"><span class="spec-key">public key</span><span class="spec-val mono-val">${escapeHtml(c.keyAlgo)}${c.keyBits ? ` (${c.keyBits} bit)` : ''}</span></div>
+          <div class="spec-row"><span class="spec-key">signature</span><span class="spec-val mono-val">${escapeHtml(c.sigAlgo)}</span></div>
+          <div class="spec-row"><span class="spec-key">subject</span><span class="spec-val mono-val">${escapeHtml(c.subject)}</span></div>
+          <div class="spec-row"><span class="spec-key">issuer</span><span class="spec-val mono-val">${escapeHtml(c.issuer)}</span></div>
+          <div class="spec-row"><span class="spec-key">validity</span><span class="spec-val mono-val">${escapeHtml(fmtDay(c.notBefore))} to ${escapeHtml(fmtDay(c.notAfter))} (${c.validityDays}d)</span></div>
+          <div class="spec-row"><span class="spec-key">sha-256</span><span class="spec-val mono-val">${escapeHtml(c.sha256)}</span></div>
+          ${isLeaf && c.sans.length ? `<div class="spec-row"><span class="spec-key">names</span><span class="spec-val mono-val">${escapeHtml(sans)}</span></div>` : ''}
+        </div>
+        ${link ? `<div class="cert-card-links"><a class="text-link" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">Issuing CA on ctlogs.dev ↗</a></div>` : ''}
+      </div>`;
+  }
+
+  function remediationHtml(scan, s) {
+    const host = escapeHtml(scan.host);
+    const items = [];
+    if (s.p256Cas.length) {
+      items.push(
+        `The issuing CA key is not yours to change. Request certificates from a CA or ACME profile whose chain avoids the <button type="button" class="btn btn-xs" data-tool-action="open-directory">64 P-256 CAs</button>, and re-key the leaf to P-384: <code>certbot renew --cert-name ${host} --key-type ecdsa --elliptic-curve secp384r1 --new-key --force-renewal</code> or <code>acme.sh --issue -d ${host} --keylength ec-384</code>. <button type="button" class="btn btn-xs" data-tool-action="jump-config" data-config-id="acme-certbot-p384">Open Certbot P-384 config</button>`
+      );
+    }
+    if (!s.hybrid) items.push('Enable hybrid <code>X25519MLKEM768</code> (and <code>SecP384r1MLKEM1024</code> for CNSA 2.0) on TLS 1.3. OpenSSL 3.5+, BoringSSL, Go 1.24+ and recent NGINX/Caddy builds support it.');
+    if (s.tls11) items.push('Set the minimum protocol to TLS 1.2 (TLS 1.3 preferred) at the load balancer, CDN or origin.');
+    if (!s.hsts) items.push(`Send <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code> from ${host}.`);
+    if (!items.length) items.push('Nothing to fix from this scan. Re-scan after certificate renewals and before the Chrome cutoff.');
+    return `<div class="note-box"><ul class="product-bullets">${items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`;
+  }
+
   function renderScanReport(scan) {
-    const g = computeGrade(scan, activeProbeFor(scan));
-    const probe = activeProbeFor(scan);
-    const primary = scan.certs[0];
-    const anyDistrusted = scan.certs.some((c) => c.distrusted);
-    const unverified = scan.certs.some((c) => c.chainUnverified);
+    const g = computeGrade(scan);
+    const p = scan.primary;
+    if (!p.connected) {
+      return `
+        <div class="scanner-hero">
+          <div class="grade-badge ${escapeHtml(g.cls)}" aria-label="No grade">${escapeHtml(g.grade)}</div>
+          <div class="scanner-hero-main">
+            <h2 class="scanner-host mono">${escapeHtml(scan.host)}</h2>
+            <p class="scanner-headline">${escapeHtml(g.headline)}</p>
+            <p class="scanner-detail">${escapeHtml(g.detail)}</p>
+            <div class="scanner-actions"><button type="button" class="btn btn-sm" data-tool-action="rescan">Retry scan</button></div>
+          </div>
+        </div>
+        <details class="raw-transcript" open><summary>Raw microunkernel output</summary><pre class="code-body"><code>${escapeHtml(scan.raw.trim())}</code></pre></details>`;
+    }
+    const s = summarize(scan);
+    const findings = buildFindings(scan, s);
+    const leaf = s.leaf;
+    const agility = leaf ? agilityLabel(leaf.validityDays) : { text: 'n/a', tone: 'info' };
 
-    const p256Card = !scan.certs.length
-      ? { v: 'No data', tone: 'info', s: 'No active certificate in CT' }
-      : anyDistrusted
-        ? { v: 'FAIL', tone: 'bad', s: 'Chains to a P-256 CA' }
-        : unverified
-          ? { v: 'UNVERIFIED', tone: 'warn', s: 'Issuer details unavailable' }
-          : { v: 'PASS', tone: 'ok', s: 'No P-256 CA in issuing chain' };
-    const keyCard = primary
-      ? { v: primary.key.label, tone: keyTierTone(primary.key.tier), s: primary.key.tier === 'weak' ? 'Mozilla: weaker key' : 'Newest active certificate' }
-      : { v: 'n/a', tone: 'info', s: '' };
-    const agility = primary ? agilityLabel(primary.days) : { text: 'n/a', tone: 'info' };
-    const kexCard = probe
-      ? { v: probe.group || 'unknown', tone: probe.hybrid ? 'ok' : 'warn', s: probe.hybrid ? 'Hybrid ML-KEM negotiated' : 'Classical key exchange' }
-      : { v: 'Not probed', tone: 'info', s: 'Use the unkernel probe' };
-
+    const p256Card = s.p256Cas.length
+      ? { v: 'FAIL', tone: 'bad', s: `${s.p256Cas.map((c) => c.cn).join(', ')} (ECDSA P-256)` }
+      : s.inters.length
+        ? { v: 'PASS', tone: 'ok', s: 'No P-256 CA in the sent chain' }
+        : { v: 'No CA sent', tone: 'info', s: 'Server sent only the leaf' };
+    const kexCard = s.hybrid
+      ? { v: s.hybridGroups[0] || p.group, tone: 'ok', s: 'Hybrid ML-KEM negotiated live' }
+      : { v: p.group || 'classical', tone: 'warn', s: 'No hybrid ML-KEM group' };
+    const protoCard = {
+      v: `${p.protocol || 'n/a'}${s.hsts ? ' · HSTS' : ''}`,
+      tone: s.tls11 ? 'bad' : s.tls13 ? 'ok' : 'warn',
+      s: p.cipher || ''
+    };
     const scoreCard = (title, c) => `
       <div class="score-card tone-${escapeHtml(c.tone)}">
         <span class="score-title">${escapeHtml(title)}</span>
@@ -1794,61 +1961,12 @@
         <span class="score-sub">${escapeHtml(c.s)}</span>
       </div>`;
 
-    const certCards = scan.certs
-      .map((c) => {
-        const cls = c.distrusted ? 'cert-card-bad' : c.chainUnverified ? 'cert-card-warn' : 'cert-card-ok';
-        const dn = c.detail ? c.detail.issuer_dn : c.row.issuer;
-        const san = c.detail && Array.isArray(c.detail.san_dns) ? c.detail.san_dns.slice(0, 6).join(', ') : `${c.row.san_count} names`;
-        const sanMore = c.detail && Array.isArray(c.detail.san_dns) && c.detail.san_dns.length > 6 ? ` (+${c.detail.san_dns.length - 6} more)` : '';
-        const ops = c.detail && Array.isArray(c.detail.sightings) ? [...new Set(c.detail.sightings.map((s) => s.operator))].join(', ') : '';
-        const verdict = c.distrusted
-          ? c.pastCutoff
-            ? `Issuing CA <strong>${escapeHtml(c.ca.name)}</strong> (${escapeHtml(c.ca.org)}) has a P-256 key. This certificate is valid until ${escapeHtml(fmtDay(c.row.not_after))}, past the ${CHROME_CUTOFF} cutoff, so Chrome will show a full-page interstitial.`
-            : `Issuing CA <strong>${escapeHtml(c.ca.name)}</strong> (${escapeHtml(c.ca.org)}) has a P-256 key. This certificate expires ${escapeHtml(fmtDay(c.row.not_after))}, before the cutoff, but any 90-day renewal from this CA after ${ROLLOVER_CLIFF} will still be valid on ${CHROME_CUTOFF} and will be distrusted.`
-          : c.chainUnverified
-            ? 'Issuing CA details could not be fetched, so the chain could not be matched against the P-256 CA list.'
-            : 'Issuing CA is not in the list of 64 P-256 CAs.';
-        const caLink = c.ca ? safeHttpsUrl(c.ca.ctlogsUrl) : '';
-        return `
-          <div class="cert-card ${cls}">
-            <div class="cert-card-head">
-              <span class="cert-card-title">${escapeHtml(c.row.issuer)}</span>
-              <span class="tag ${c.distrusted ? 'tag-bad' : c.chainUnverified ? 'tag-warn' : 'tag-ok'}">${c.distrusted ? 'P-256 CA' : c.chainUnverified ? 'Unverified' : 'OK'}</span>
-            </div>
-            <p class="cert-card-verdict">${verdict}</p>
-            <div class="spec-rows">
-              <div class="spec-row"><span class="spec-key">issuer dn</span><span class="spec-val mono-val">${escapeHtml(dn)}</span></div>
-              <div class="spec-row"><span class="spec-key">leaf key</span><span class="spec-val mono-val">${escapeHtml(c.row.key_algo)}${c.detail ? ` · ${escapeHtml(c.detail.sig_algo || '')}` : ''}</span></div>
-              <div class="spec-row"><span class="spec-key">validity</span><span class="spec-val mono-val">${escapeHtml(fmtDay(c.row.not_before))} to ${escapeHtml(fmtDay(c.row.not_after))} (${c.days}d)</span></div>
-              <div class="spec-row"><span class="spec-key">names</span><span class="spec-val mono-val">${escapeHtml(san)}${escapeHtml(sanMore)}</span></div>
-              ${ops ? `<div class="spec-row"><span class="spec-key">ct logs</span><span class="spec-val mono-val">${escapeHtml(ops)}</span></div>` : ''}
-            </div>
-            <div class="cert-card-links">
-              <a class="text-link" href="https://ctlogs.dev/cert/${escapeHtml(String(c.id))}" target="_blank" rel="noopener noreferrer">Certificate on ctlogs.dev ↗</a>
-              ${caLink ? `<a class="text-link" href="${escapeHtml(caLink)}" target="_blank" rel="noopener noreferrer">Issuing CA on ctlogs.dev ↗</a>` : ''}
-            </div>
-          </div>`;
-      })
-      .join('');
-
-    const caaHtml = scan.caa.error
-      ? `<div class="note-box">${escapeHtml(scan.caa.error)}.</div>`
-      : scan.caa.records.length
-        ? `<div class="note-box"><strong>CAA</strong> (${escapeHtml(scan.caa.name)}): ${scan.caa.records
-            .map((r) => `<code>${escapeHtml(r)}</code>`)
-            .join(' ')}</div>`
-        : `<div class="note-box"><strong>CAA:</strong> no CAA records found, so any CA may issue for this name.</div>`;
-
-    const historyRows = scan.history
-      .map(
-        (r) => `
-        <tr>
-          <td class="mono">${escapeHtml(fmtDay(r.not_before))}</td>
-          <td>${escapeHtml(r.issuer)}</td>
-          <td class="mono">${escapeHtml(r.key_algo)}</td>
-          <td class="mono">${escapeHtml(fmtDay(r.not_after))}</td>
-        </tr>`
-      )
+    const dns = scan.dns || { a: [], aaaa: [], caa: { records: [] } };
+    const caa = dns.caa || { records: [] };
+    const hdr = p.headers || {};
+    const hdrRows = ['server', 'strict-transport-security', 'alt-svc', 'via', 'content-type']
+      .filter((k) => hdr[k])
+      .map((k) => `<div class="spec-row"><span class="spec-key">${escapeHtml(k)}</span><span class="spec-val mono-val">${escapeHtml(hdr[k])}</span></div>`)
       .join('');
 
     return `
@@ -1861,49 +1979,70 @@
           <div class="scanner-actions">
             <button type="button" class="btn btn-sm" data-tool-action="copy-md">Copy Markdown report</button>
             <button type="button" class="btn btn-sm" data-tool-action="download-json">Download JSON</button>
-            <button type="button" class="btn btn-sm" data-tool-action="open-probe">Probe live KEX</button>
+            <button type="button" class="btn btn-sm" data-tool-action="rescan">Re-scan</button>
+            <button type="button" class="btn btn-sm" data-tool-action="open-shell">Open in Shell</button>
           </div>
         </div>
       </div>
 
       <div class="score-grid">
-        ${scoreCard('Chrome Mar 15, 2027 P-256 CA', p256Card)}
-        ${scoreCard('Leaf key strength', keyCard)}
-        ${scoreCard('Cert agility (SC081v3)', { v: agility.text, tone: agility.tone, s: 'Newest active certificate' })}
         ${scoreCard('Live PQ key exchange', kexCard)}
+        ${scoreCard('Chrome Mar 15, 2027 P-256 CA', p256Card)}
+        ${scoreCard('Leaf key & agility', { v: leaf ? `${leaf.keyAlgo} · ${leaf.validityDays}d` : 'n/a', tone: leaf ? keyTierTone(leaf.key.tier) : 'info', s: agility.text })}
+        ${scoreCard('Protocol, cipher & HSTS', protoCard)}
       </div>
 
-      ${
-        unverified
-          ? `<div class="note-box note-box-bad">${
-              scan.rateLimited ? 'api.ctlogs.dev rate-limited some issuer lookups. ' : 'Some issuer lookups failed. '
-            }Unverified chains are not graded as safe. <button type="button" class="btn btn-xs" data-tool-action="rescan">Retry scan</button></div>`
-          : ''
-      }
-      <div class="spec-section-label tool-section-label">Active certificates in CT (${scan.activeCount})</div>
-      <div class="note-box">CT lists every active certificate for this name. Servers with both ECDSA and RSA certificates serve one depending on the client, so the grade is deliberately conservative and judges the worst chain.</div>
-      ${certCards || '<div class="note-box">No active certificates.</div>'}
-
-      ${caaHtml}
-
-      <div class="spec-section-label tool-section-label">Fix it</div>
-      <div class="note-box">
-        Re-key to <code>ECDSA P-384</code> or <code>RSA-3072</code> from a CA without a P-256 key:
-        <code>certbot renew --cert-name ${escapeHtml(scan.host)} --key-type ecdsa --elliptic-curve secp384r1 --new-key --force-renewal</code>,
-        <code>acme.sh --issue -d ${escapeHtml(scan.host)} --keylength ec-384</code>, or Caddy <code>key_type p384</code>.
-        Then enable hybrid <code>X25519MLKEM768</code> on the server.
-        <button type="button" class="btn btn-xs" data-tool-action="jump-config" data-config-id="acme-certbot-p384">Open Certbot P-384 config</button>
+      <div class="spec-section-label tool-section-label">Findings</div>
+      <div class="finding-list">
+        ${findings
+          .map(
+            (f) => `
+          <div class="finding finding-${escapeHtml(f.tone)}">
+            <span class="tag ${tagForTone(f.tone)}">${f.tone === 'ok' ? 'OK' : f.tone === 'bad' ? 'FAIL' : 'WARN'}</span>
+            <div><strong>${escapeHtml(f.title)}</strong><div class="finding-detail">${escapeHtml(f.detail)}</div></div>
+          </div>`
+          )
+          .join('')}
       </div>
 
-      <div class="spec-section-label tool-section-label">Recent certificates (${scan.history.length})</div>
+      <div class="spec-section-label tool-section-label">Key exchange &amp; protocol matrix (live handshakes)</div>
       <div class="ref-table-wrap">
         <div class="ref-table-scroll">
           <table class="ref-table">
-            <thead><tr><th>Issued</th><th>Issuer</th><th>Key</th><th>Expires</th></tr></thead>
-            <tbody>${historyRows}</tbody>
+            <thead><tr><th>Probe</th><th>Result</th><th>Meaning</th><th>Negotiated</th></tr></thead>
+            <tbody>
+              ${matrixRow('X25519MLKEM768', scan.probes.x25519mlkem768, 'IETF hybrid, default in Chrome, Firefox, Safari, Cloudflare', { warnWhenMissing: true })}
+              ${matrixRow('SecP384r1MLKEM1024', scan.probes.secp384r1mlkem1024, 'CNSA 2.0 Level 5 hybrid (optional for most sites)')}
+              ${matrixRow('SecP256r1MLKEM768', scan.probes.secp256r1mlkem768, 'NIST P-256 hybrid (optional)')}
+              ${matrixRow('TLS 1.3', scan.probes.tls13, 'Required for any ML-KEM hybrid', { warnWhenMissing: true })}
+              ${matrixRow('TLS 1.2', scan.probes.tls12, 'Classical fallback only')}
+              ${matrixRow('TLS 1.1', scan.probes.tls11, 'Deprecated, RFC 8996', { badWhenSupported: true })}
+            </tbody>
           </table>
         </div>
       </div>
+
+      <div class="spec-section-label tool-section-label">Certificate chain as sent on the wire (${scan.certs.length})</div>
+      <div class="note-box">Parsed live inside the VM with <code>openssl x509</code>. Key type and curve are read from each certificate, then matched against the ctlogs.dev list of 64 P-256 CAs by SHA-256 or name.</div>
+      ${scan.certs.map(certCardHtml).join('') || '<div class="note-box">The server sent no certificates.</div>'}
+
+      <div class="spec-section-label tool-section-label">HTTP &amp; DNS</div>
+      <div class="spec-rows">
+        <div class="spec-row"><span class="spec-key">http status</span><span class="spec-val mono-val">${escapeHtml(p.httpStatus || 'n/a')} (HEAD /)</span></div>
+        ${hdrRows}
+        <div class="spec-row"><span class="spec-key">A / AAAA</span><span class="spec-val mono-val">${escapeHtml([...dns.a, ...dns.aaaa].slice(0, 8).join(', ') || (dns.failed ? 'lookup failed' : 'none'))}</span></div>
+        <div class="spec-row"><span class="spec-key">CAA</span><span class="spec-val mono-val">${escapeHtml(caa.error || (caa.records.length ? `${caa.name}: ${caa.records.join(' ')}` : 'none: any CA may issue'))}</span></div>
+      </div>
+
+      <div class="spec-section-label tool-section-label">Fix it</div>
+      ${remediationHtml(scan, s)}
+
+      <details class="raw-transcript">
+        <summary>Raw microunkernel output (${(scan.raw.length / 1024).toFixed(1)} KB)</summary>
+        <div class="scanner-actions"><button type="button" class="btn btn-xs" data-tool-action="copy-raw">Copy transcript</button></div>
+        <pre class="code-body"><code>${escapeHtml(scan.raw.trim())}</code></pre>
+      </details>
+      <p class="scan-footnote mono">Scanned ${escapeHtml(scan.scannedAt)} in ${(scan.durationMs / 1000).toFixed(1)} s · ${escapeHtml(vmMetaText(scan.engine))} · Wisp ${escapeHtml(scan.engine.wisp || '')}</p>
     `;
   }
 
@@ -1911,13 +2050,12 @@
     const scan = state.scan;
     let body = '';
     if (!scan) {
-      body = `
-        <div class="note-box">Enter a hostname above (or pick a sample) and press <strong>Scan TLS</strong>. You get a post-quantum readiness report: does the certificate chain include one of the 64 issuing CAs with a P-256 key that Chrome stops trusting on ${CHROME_CUTOFF}?</div>`;
+      body = `<div class="note-box">Enter a hostname above (or pick a sample) and press <strong>Scan TLS</strong>. The first scan boots the VM (a few seconds after the download); later scans reuse it. You get a post-quantum readiness report from real handshakes: hybrid ML-KEM groups, TLS versions, the certificate chain the server actually sends, and whether it includes one of the 64 issuing CAs with a P-256 key that Chrome stops trusting on ${CHROME_CUTOFF}.</div>`;
     } else if (scan.status === 'loading') {
-      body = `<div class="note-box">Scanning <strong class="mono">${escapeHtml(scan.host)}</strong> via Certificate Transparency…</div>`;
+      body = `<div class="note-box">Scanning <strong class="mono">${escapeHtml(scan.host)}</strong>… <span id="scanProgress">${escapeHtml(vmView.message || 'Starting…')}</span></div>`;
     } else if (scan.status === 'error') {
       body = `<div class="note-box note-box-bad">${escapeHtml(scan.message)} ${
-        scan.host ? `<a class="text-link" href="https://ctlogs.dev/search?q=${encodeURIComponent(scan.host)}" target="_blank" rel="noopener noreferrer">Search ${escapeHtml(scan.host)} on ctlogs.dev ↗</a>` : ''
+        scan.host ? '<button type="button" class="btn btn-xs" data-tool-action="rescan-host">Retry</button>' : ''
       }</div>`;
     } else {
       body = renderScanReport(scan);
@@ -1925,73 +2063,63 @@
     return `
       <div class="target-head">
         <div>
-          <h1 class="target-title">TLS &amp; P-256 CA Scanner</h1>
-          <div class="target-meta-line">Certificate Transparency · Chrome ${CHROME_CUTOFF} P-256 CA distrust · post-quantum readiness</div>
-          <p class="target-desc">A free, in-browser alternative to SSL Labs for the checks that matter in 2027: P-256 CA chain, leaf key strength, certificate agility, and live hybrid ML-KEM key exchange.</p>
+          <h1 class="target-title">TLS &amp; PQC Scanner</h1>
+          <div class="target-meta-line">Real OpenSSL in Linux/WebAssembly · hybrid ML-KEM · P-256 CA distrust · Chrome ${CHROME_CUTOFF}</div>
+          <p class="target-desc">A free, in-browser alternative to SSL Labs for the checks that matter in 2027: live hybrid key exchange, TLS versions, the certificate chain the server really sends, and the Chrome P-256 CA cutoff.</p>
         </div>
       </div>
       ${toolDisclaimerHtml()}
+      ${vmBarHtml()}
       ${body}
     `;
   }
 
-  function probeCommands(host) {
+  // ---------- Shell ----------
+  function shellPresets() {
+    const host = normalizeHost(state.toolDomain) || 'example.com';
     return [
-      '# 1. Native OpenSSL 3.5+ (connects from YOUR IP)',
-      `openssl s_client -connect ${host}:443 -servername ${host} -tls1_3 -groups X25519MLKEM768 -brief </dev/null`,
-      '',
-      '# 2. CNSA 2.0 Level 5 group',
-      `openssl s_client -connect ${host}:443 -servername ${host} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null`,
-      '',
-      '# 3. Embedded Linux in WebAssembly (unkernel). From a terminal this connects from YOUR IP:',
-      '#    npx unkernel',
-      `#    then inside Alpine:  apk add openssl && openssl s_client -connect ${host}:443 -servername ${host} -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
-    ].join('\n');
+      { label: 'openssl version', cmd: 'openssl version -a' },
+      { label: 'ML-KEM algorithms', cmd: 'openssl list -kem-algorithms' },
+      { label: 'TLS groups', cmd: 'openssl list -tls-groups 2>/dev/null || openssl ecparam -list_curves | head -n 20' },
+      { label: 'uname', cmd: 'uname -a; cat /etc/os-release | head -n 3' },
+      { label: `Handshake ${host}`, cmd: `printf 'Q\\n' | timeout 12 openssl s_client -connect ${host}:443 -servername ${host} -tls1_3 -groups X25519MLKEM768 -brief 2>&1` }
+    ];
   }
 
-  function renderProbeStage() {
-    const host = normalizeHost(state.toolDomain) || 'example.com';
-    const res = state.liveProbe;
-    const resHtml = res
-      ? `<div class="note-box ${res.hybrid ? '' : 'note-box-bad'}"><strong>${escapeHtml(res.host)}</strong>: group <code>${escapeHtml(res.group || 'n/a')}</code>, protocol <code>${escapeHtml(res.protocol || 'n/a')}</code>${
-          res.cipher ? `, cipher <code>${escapeHtml(res.cipher)}</code>` : ''
-        }. ${res.hybrid ? 'Hybrid post-quantum key exchange verified.' : 'No hybrid ML-KEM group negotiated.'}
-          <button type="button" class="btn btn-xs" data-tool-action="open-scanner">View merged report</button></div>`
-      : '';
+  function renderShellStage() {
+    const out = state.shellOut;
+    const outHtml = !out
+      ? '<div class="note-box">Type a command or use a preset. <code>openssl</code> 3.5 is on the PATH; the guest has BusyBox and Alpine userland, and outbound TCP goes through the Wisp proxy. Changes are discarded when the VM reboots.</div>'
+      : out.status === 'running'
+        ? `<div class="note-box">Running <code>${escapeHtml(out.cmd)}</code>… <span id="scanProgress">${escapeHtml(vmView.message || '')}</span></div>`
+        : `<pre class="shell-output code-body"><code><span class="syn-comment">$ ${escapeHtml(out.cmd)}</span>\n${escapeHtml(out.text || '(no output)')}${out.code !== null && out.code !== 0 ? `\n<span class="syn-comment">[exit ${escapeHtml(out.code)}]</span>` : ''}</code></pre>`;
     return `
       <div class="target-head">
         <div>
-          <h1 class="target-title">unkernel Live KEX Probe</h1>
-          <div class="target-meta-line">Real OpenSSL in WebAssembly Linux · hybrid X25519MLKEM768 / SecP384r1MLKEM1024</div>
-          <p class="target-desc">Certificate Transparency can't tell you what a server negotiates. Run a real TLS 1.3 handshake, paste the output, and it merges into the scanner grade.</p>
+          <h1 class="target-title">microunkernel Shell</h1>
+          <div class="target-meta-line">BusyBox · Alpine 3.24 · OpenSSL 3.5 · Linux in WebAssembly</div>
+          <p class="target-desc">Run commands inside the same embedded VM the scanner uses. Handy for custom <code>openssl s_client</code> probes against internal or unusual endpoints (point the Wisp proxy at a local one to reach your own network).</p>
         </div>
       </div>
       ${toolDisclaimerHtml()}
-      <div class="code-panel">
-        <div class="code-header">
-          <div class="code-file"><span>probe.sh</span><span class="code-profile-tag">${escapeHtml(host)}</span></div>
-          <div class="code-actions">
-            <button type="button" class="code-btn" data-tool-action="copy-probe">Copy</button>
-          </div>
+      ${vmBarHtml()}
+      <div class="shell-panel">
+        <div class="shell-presets">
+          ${shellPresets()
+            .map((pr) => `<button type="button" class="sample-chip mono" data-shell-preset="${escapeHtml(pr.cmd)}">${escapeHtml(pr.label)}</button>`)
+            .join('')}
         </div>
-        <pre class="code-body"><code>${highlightCode(probeCommands(host))}</code></pre>
-      </div>
-      <div class="stage-meta">
-        <div class="note-box">
-          <strong>Run it in the browser:</strong>
-          <a class="text-link" href="https://unkernel.dev/" target="_blank" rel="noopener noreferrer">open unkernel.dev ↗</a>
-          (about 10 MB, boots Alpine in under a second; installing <code>openssl</code> happens on first use). In the browser the connection leaves through a Wisp proxy, so the target sees the proxy's IP.
-          Run <code>npx unkernel</code> locally, or plain <code>openssl</code>, to probe from your own network. Source:
-          <a class="text-link" href="https://github.com/pithings/unkernel" target="_blank" rel="noopener noreferrer">github.com/pithings/unkernel ↗</a>
+        <div class="shell-input-row">
+          <span class="shell-prompt mono">$</span>
+          <input id="shellCmdInput" type="text" class="field mono" maxlength="600" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="openssl version" value="${escapeHtml(state.shellCmd)}" />
+          <button type="button" class="btn btn-sm" data-tool-action="shell-run">Run</button>
         </div>
-        <label class="field-label" for="probeOutputInput">Paste the openssl s_client output</label>
-        <textarea id="probeOutputInput" class="field probe-textarea mono" rows="7" spellcheck="false" placeholder="Connecting to ...&#10;Protocol version: TLSv1.3&#10;Ciphersuite: TLS_AES_256_GCM_SHA384&#10;Negotiated TLS1.3 group: X25519MLKEM768">${escapeHtml(state.probeText)}</textarea>
-        <div><button type="button" class="btn btn-sm" data-tool-action="parse-probe">Parse &amp; merge into report</button></div>
-        ${resHtml}
+        ${outHtml}
       </div>
     `;
   }
 
+  // ---------- 64 CA directory ----------
   function caDirectoryRowsHtml() {
     const q = state.caDirSearch.trim().toLowerCase();
     const cas = ((data.p256Cas && data.p256Cas.cas) || []).filter(
@@ -2020,7 +2148,7 @@
         <div>
           <h1 class="target-title">64 Distrusted P-256 CAs</h1>
           <div class="target-meta-line">Chrome stops trusting CA keys using ECDSA P-256 on ${CHROME_CUTOFF} · source: ctlogs.dev Nov 2026 audit</div>
-          <p class="target-desc">These ${d.cas.length} issuing CAs signed ${Number(d.affectedCerts || 0).toLocaleString('en-US')} (${d.affectedSharePct || 0}%) of ${Number(d.totalNov2026Certs || 0).toLocaleString('en-US')} certificates logged in November 2026. A 90-day certificate issued by one of them after ${ROLLOVER_CLIFF} is still valid on ${CHROME_CUTOFF} and will be distrusted.</p>
+          <p class="target-desc">These ${d.cas.length} issuing CAs signed ${Number(d.affectedCerts || 0).toLocaleString('en-US')} (${d.affectedSharePct || 0}%) of ${Number(d.totalNov2026Certs || 0).toLocaleString('en-US')} certificates logged in November 2026. A 90-day certificate issued by one of them after ${ROLLOVER_CLIFF} is still valid on ${CHROME_CUTOFF} and will be distrusted. The SHA-256 is the CA certificate's fingerprint, so the scanner matches it against the chain a server actually sends.</p>
         </div>
       </div>
       <input id="caDirSearchInput" type="search" class="field" placeholder="Filter by CA name, organization, or SHA-256" aria-label="Filter P-256 CAs" value="${escapeHtml(state.caDirSearch)}" />
@@ -2040,7 +2168,8 @@
     if (!el.toolsStage) return;
     const id = state.activeToolId;
     el.toolsStage.innerHTML =
-      id === 'unkernel-probe' ? renderProbeStage() : id === 'p256-ca-directory' ? renderCaDirectoryStage() : renderScannerStage();
+      id === 'unkernel-shell' ? renderShellStage() : id === 'p256-ca-directory' ? renderCaDirectoryStage() : renderScannerStage();
+    if (id !== 'p256-ca-directory') loadMu().catch(() => {});
   }
 
   function renderToolsWorkbench(rebuildRail = true) {
@@ -2096,18 +2225,40 @@
     if (state.view !== 'tools') setView('tools');
     setTool('tls-scanner');
     try {
-      const result = await scanHost(host);
+      const mod = await loadMu();
+      const [result, dns] = await Promise.all([mod.scanHost(host, 443), lookupDns(host)]);
       if (seq !== scanSeq) return;
-      state.scan = { status: 'done', ...result };
+      enrichScan(result);
+      state.scan = { status: 'done', ...result, dns, scannedAt: new Date().toISOString() };
     } catch (err) {
       if (seq !== scanSeq) return;
       state.scan = {
         status: 'error',
         host,
-        message: err && err.rateLimited ? err.message : `Could not fetch Certificate Transparency data (${(err && err.message) || 'network error'}).`
+        message: `Scan failed: ${(err && err.message) || 'unknown error'}`
       };
     }
-    renderToolsWorkbench(false);
+    if (state.activeToolId === 'tls-scanner') renderToolsStage();
+  }
+
+  async function runShellCommand(cmd) {
+    const command = String(cmd || '').trim();
+    if (!command) {
+      showToast('Enter a command first');
+      return;
+    }
+    state.shellCmd = command;
+    state.shellOut = { status: 'running', cmd: command };
+    renderToolsStage();
+    try {
+      const mod = await loadMu();
+      const res = await mod.runShell(command);
+      const text = `${res.stdout}${res.stderr ? (res.stdout && !res.stdout.endsWith('\n') ? '\n' : '') + res.stderr : ''}`.slice(0, 60000);
+      state.shellOut = { status: 'done', cmd: command, text, code: res.exitCode };
+    } catch (err) {
+      state.shellOut = { status: 'done', cmd: command, text: `VM error: ${(err && err.message) || err}`, code: null };
+    }
+    if (state.activeToolId === 'unkernel-shell') renderToolsStage();
   }
 
   function bindTools() {
@@ -2143,38 +2294,68 @@
         state.caDirSearch = e.target.value;
         const body = document.getElementById('caDirBody');
         if (body) body.innerHTML = caDirectoryRowsHtml();
-      } else if (e.target.id === 'probeOutputInput') {
-        state.probeText = e.target.value;
+      } else if (e.target.id === 'shellCmdInput') {
+        state.shellCmd = e.target.value;
+      } else if (e.target.id === 'wispUrlInput') {
+        e.target.dataset.dirty = '1';
+      }
+    });
+
+    el.toolsStage.addEventListener('keydown', (e) => {
+      if (e.target.id === 'shellCmdInput' && e.key === 'Enter') {
+        e.preventDefault();
+        runShellCommand(e.target.value);
       }
     });
 
     el.toolsStage.addEventListener('click', (e) => {
+      const preset = e.target.closest('[data-shell-preset]');
+      if (preset) {
+        runShellCommand(preset.dataset.shellPreset);
+        return;
+      }
       const btn = e.target.closest('[data-tool-action]');
       if (!btn) return;
       const action = btn.dataset.toolAction;
       const scan = state.scan && state.scan.status === 'done' ? state.scan : null;
       if (action === 'copy-md' && scan) {
-        copyText(scanToMarkdown(scan, computeGrade(scan, activeProbeFor(scan))), btn, 'Copied Markdown report');
+        copyText(scanToMarkdown(scan, computeGrade(scan)), btn, 'Copied Markdown report');
       } else if (action === 'download-json' && scan) {
-        downloadFile(`pqc-tls-${scan.host}.json`, scanToJson(scan, computeGrade(scan, activeProbeFor(scan))), 'application/json;charset=utf-8');
+        downloadFile(`pqc-tls-${scan.host}.json`, scanToJson(scan, computeGrade(scan)), 'application/json;charset=utf-8');
+      } else if (action === 'copy-raw' && scan) {
+        copyText(scan.raw, btn, 'Copied transcript');
       } else if (action === 'rescan' && scan) {
         runScanFor(scan.host);
-      } else if (action === 'open-probe') {
-        setTool('unkernel-probe');
-      } else if (action === 'open-scanner') {
-        if (state.liveProbe && (!state.scan || state.scan.host !== state.liveProbe.host)) runScanFor(state.liveProbe.host);
-        else setTool('tls-scanner');
-      } else if (action === 'copy-probe') {
-        copyText(probeCommands(normalizeHost(state.toolDomain) || 'example.com'), btn, 'Copied probe commands');
-      } else if (action === 'parse-probe') {
-        const parsed = parseProbeOutput(state.probeText);
-        if (!parsed.found) {
-          showToast('No TLS group or protocol found in that output');
-          return;
-        }
-        state.liveProbe = { host: normalizeHost(state.toolDomain) || 'example.com', ...parsed };
-        showToast(parsed.hybrid ? 'Hybrid ML-KEM verified' : 'Classical key exchange recorded');
-        renderToolsStage();
+      } else if (action === 'rescan-host' && state.scan && state.scan.host) {
+        runScanFor(state.scan.host);
+      } else if (action === 'open-shell') {
+        setTool('unkernel-shell');
+      } else if (action === 'open-directory') {
+        setTool('p256-ca-directory');
+      } else if (action === 'shell-run') {
+        const input = document.getElementById('shellCmdInput');
+        runShellCommand(input ? input.value : state.shellCmd);
+      } else if (action === 'wisp-save' || action === 'wisp-reset' || action === 'vm-reboot') {
+        loadMu()
+          .then(async (mod) => {
+            if (action === 'wisp-reset') mod.setWispUrl(mod.DEFAULT_WISP);
+            if (action === 'wisp-save') {
+              const input = document.getElementById('wispUrlInput');
+              const saved = mod.setWispUrl(input ? input.value : '');
+              if (!saved) {
+                showToast('Use a wss:// URL (or ws://localhost)');
+                return;
+              }
+            }
+            const input = document.getElementById('wispUrlInput');
+            if (input) {
+              delete input.dataset.dirty;
+              input.value = mod.getWispUrl();
+            }
+            await mod.stop();
+            showToast('VM stopped. It reboots on the next scan or command.');
+          })
+          .catch(() => showToast('Could not load the microunkernel module'));
       } else if (action === 'copy-hash') {
         copyText(btn.dataset.hash || '', btn, 'Copied CA SHA-256');
       } else if (action === 'jump-config') {
@@ -2230,7 +2411,7 @@
       setView('algorithms', false);
     } else if (hash.startsWith('tools/')) {
       const id = hash.slice('tools/'.length);
-      if (TOOL_LIST.some((t) => t.id === id)) state.activeToolId = id;
+      if (TOOL_LIST.some((t) => t.id === resolveToolId(id))) state.activeToolId = resolveToolId(id);
       setView('tools', false);
     } else if (el.views[hash]) {
       setView(hash, false);
