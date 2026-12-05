@@ -1,0 +1,42 @@
+{
+  "id": "pagerduty",
+  "name": "PagerDuty",
+  "group": "cloud-tech",
+  "cryptoStack": "PagerDuty SaaS (Events API, Webhooks, SAML/OIDC SSO) · Cloud Edge TLS",
+  "posture": "SaaS edge and webhook ingress inherit cloud TLS upgrades; confirm integration endpoints and SSO certificates",
+  "roadmapUrl": "https://www.pagerduty.com/security/",
+  "summary": "PagerDuty is an incident-response SaaS reached over HTTPS APIs, Events API, outbound webhooks, and enterprise SSO. Post-quantum protection for those channels follows the platform's edge TLS rollout, while your webhook receivers and SAML/OIDC integrations remain your own responsibility.",
+  "products": [
+    {
+      "name": "PagerDuty Platform (Events API, REST API, Web UI)",
+      "type": "Incident Response SaaS",
+      "surface": "HTTPS TLS 1.3 · API Tokens",
+      "status": "in-progress",
+      "statusLabel": "Edge Dependent",
+      "details": [
+        "Confirm hybrid `X25519MLKEM768` negotiation from your monitoring agents and proxies and rotate API tokens regularly."
+      ]
+    },
+    {
+      "name": "Webhooks & SAML/OIDC SSO Integrations",
+      "type": "Customer-Side Endpoints",
+      "surface": "Webhook Receivers · IdP Federation",
+      "status": "impacted",
+      "statusLabel": "Harden Your Endpoints",
+      "details": [
+        "Terminate webhook receivers behind an OpenSSL `3.5+` proxy and keep SSO sessions short while IdPs await `RFC 9964` (`ML-DSA`) token support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "PagerDuty Security",
+      "url": "https://www.pagerduty.com/security/"
+    },
+    {
+      "label": "PagerDuty Developer Documentation",
+      "url": "https://docs.pagerduty.com/developer"
+    }
+  ],
+  "updated": "2026-12-05"
+}

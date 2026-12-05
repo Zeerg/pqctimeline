@@ -1,0 +1,47 @@
+{
+  "id": "ssl-com",
+  "name": "SSL.com",
+  "group": "hw-pki",
+  "cryptoStack": "Public WebPKI CA · eSigner Cloud Signing · S/MIME & Code Signing",
+  "posture": "Public TLS certificates remain classical (ECDSA/RSA); avoid P-256 CA chains before Chrome's Mar 15, 2027 cutoff",
+  "roadmapUrl": "https://www.ssl.com/new-knowledgebase/",
+  "summary": "SSL.com issues public WebPKI, S/MIME, and code-signing certificates and operates the `eSigner` cloud signing service. Public TLS issuance stays classical until browsers adopt Merkle Tree Certificates or ML-DSA chains, so the immediate task is moving off `ECDSA P-256` CA keys ahead of Chrome's March 15, 2027 distrust date.",
+  "products": [
+    {
+      "name": "Public TLS Certificates (DV/OV/EV)",
+      "type": "Public WebPKI CA",
+      "surface": "ECDSA / RSA Server Certificates",
+      "status": "in-progress",
+      "statusLabel": "Classical · Use P-384 / RSA-3072",
+      "details": [
+        "Request `ECDSA P-384` or `RSA-3072` end-entity keys and verify the issuing chain does not rely on `P-256` CA keys before Chrome's March 15, 2027 cutoff.",
+        "Automate renewal via ACME to prepare for 47-day certificate lifetimes."
+      ]
+    },
+    {
+      "name": "eSigner Cloud Code & Document Signing",
+      "type": "Cloud Signing Service",
+      "surface": "RSA / ECDSA Signatures",
+      "status": "in-progress",
+      "statusLabel": "ML-DSA Readiness Tracked",
+      "details": [
+        "Long-lived code-signing roots need a migration path to `ML-DSA` (`RFC 9881`) or `LMS`/`XMSS`; ask the provider for a dated roadmap and dual-signing options."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "SSL.com Knowledgebase",
+      "url": "https://www.ssl.com/new-knowledgebase/"
+    },
+    {
+      "label": "SSL.com FAQs",
+      "url": "https://www.ssl.com/faqs/"
+    },
+    {
+      "label": "SSL.com Open Source (GitHub)",
+      "url": "https://github.com/SSLcom"
+    }
+  ],
+  "updated": "2026-12-05"
+}
