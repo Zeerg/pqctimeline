@@ -1182,49 +1182,8 @@
         <strong>Mitigation Today:</strong> ${formatInlineCode(active.mitigationNow)}
       </div>
 
-      <div class="spec-section">
-        <div class="spec-section-head">
-          <span class="spec-section-label">Specification · ${escapeHtml(active.specRef)}</span>
-          <button type="button" class="text-link mono" id="copyStandardJsonBtn">Copy JSON</button>
-        </div>
-        <div class="spec-rows">
-          <div class="spec-row">
-            <span class="spec-key">spec_reference</span>
-            <span class="spec-val mono-val">${escapeHtml(active.specRef)}</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">governing_body</span>
-            <span class="spec-val">${escapeHtml(active.body)}</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">target_window</span>
-            <span class="spec-val mono-val">${escapeHtml(active.targetWindow)}</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">wire_constraint</span>
-            <span class="spec-val">${escapeHtml(active.wireImpact)}</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">primary_blocker</span>
-            <span class="spec-val">${formatInlineCode(active.blocker)}</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">waiting_on_this</span>
-            <span class="spec-val">${escapeHtml(active.impactedEcosystem)}</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">replaces</span>
-            <span class="spec-val">${escapeHtml(active.replaces)}</span>
-          </div>
-        </div>
-      </div>
-
       ${renderReferencesBlock(active.references)}
     `;
-
-    document.getElementById('copyStandardJsonBtn').addEventListener('click', (e) => {
-      copyText(JSON.stringify(active, null, 2), e.currentTarget, `Copied ${active.shortName || active.name} JSON`);
-    });
   }
 
   // =========================================================================
@@ -1330,9 +1289,6 @@
       return;
     }
 
-    const groupObj = ALGO_GROUPS.find((g) => g.match(active));
-    const peers = groupObj ? filtered.filter(groupObj.match) : filtered;
-
     el.algoStage.innerHTML = `
       <div class="target-head">
         <div>
@@ -1395,47 +1351,11 @@
       </div>
 
       ${renderReferencesBlock(active.references)}
-
-      <div class="peer-section">
-        <h2 class="peer-title">${escapeHtml(groupObj ? groupObj.label : 'Algorithms')} (${peers.length})</h2>
-        <div class="peer-list">
-          ${peers
-            .map(
-              (a) => `
-              <button type="button" class="peer-row ${a.slug === active.slug ? 'active' : ''}" data-peer-algo="${escapeHtml(a.slug)}">
-                <span class="peer-left">
-                  <span class="mono">${escapeHtml(a.name)}</span>
-                  <span class="peer-sub">${escapeHtml(a.standard)} · ${escapeHtml(a.pubKey)} / ${escapeHtml(a.wire)}</span>
-                </span>
-                <span class="tag ${statusTagClass(a.status)}">${escapeHtml(a.statusLabel)}</span>
-              </button>
-            `
-            )
-            .join('')}
-        </div>
-      </div>
-
-      <div class="crosslink-banner">
-        <span>Tracking protocol &amp; hardware standards that need to ship (FIDO2/WebAuthn, Wi-Fi WPA3, WebPKI MTC, DNSSEC, TPM 2.0, UEFI)?</span>
-        <button type="button" class="btn btn-sm" id="jumpToStandardsBtn">Open Standards Tab →</button>
-      </div>
     `;
 
     document.getElementById('copyAlgoJsonBtn').addEventListener('click', (e) => {
       const { slug, ...cleanObj } = active;
       copyText(JSON.stringify(cleanObj, null, 2), e.currentTarget, `Copied ${active.name} JSON`);
-    });
-
-    document.getElementById('jumpToStandardsBtn').addEventListener('click', () => {
-      setView('standards');
-    });
-
-    el.algoStage.querySelectorAll('[data-peer-algo]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.activeAlgoSlug = btn.dataset.peerAlgo;
-        renderAlgosWorkbench(false);
-        history.replaceState(null, '', `#algorithms/${state.activeAlgoSlug}`);
-      });
     });
   }
 
