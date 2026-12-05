@@ -2426,7 +2426,7 @@ openssl s_client -connect example.com:443 -servername example.com -tls1_3 -group
 
 **Verify:** `openssl version && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [Supabase Security Architecture Docs](https://supabase.com/docs/guides/security), [PlanetScale Security Documentation](https://planetscale.com/docs/concepts/security), [CockroachDB Cloud Security Overview](https://www.cockroachlabs.com/docs/cockroachcloud/security-overview)
+**References:** [Supabase Security Architecture Docs](https://supabase.com/docs/guides/security), [PlanetScale Security Documentation](https://planetscale.com/docs/security), [CockroachDB Cloud Security Overview](https://www.cockroachlabs.com/docs/cockroachcloud/security-overview)
 
 #### Redis & Valkey (TLS 1.3 Hybrid)
 - Minimum Version: Redis 8+ / Valkey 8+ · OpenSSL 3.5+
@@ -3769,8 +3769,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: OpenSSL 3.5+ · OpenSSH 10.x (26.04 LTS)
 - Posture: Ubuntu 26.04 LTS ships default-on hybrid PQC; 24.04/22.04 LTS lack native OpenSSL ML-KEM
 - Summary: Ubuntu 26.04 LTS brings native OpenSSL 3.5 LTS (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10.x (mlkem768x25519-sha256) out of the box. Older LTS releases remain on OpenSSL 3.0 without native ML-KEM.
-- Vendor Docs: https://ubuntu.com/blog/tag/post-quantum
-- References: [Ubuntu Post-Quantum Cryptography Updates](https://ubuntu.com/blog/tag/post-quantum), [Ubuntu Security & OpenSSL Notices](https://ubuntu.com/security)
+- Vendor Docs: https://ubuntu.com/security/notices
+- References: [Ubuntu Security & OpenSSL Notices](https://ubuntu.com/security/notices), [Ubuntu Release Notes (Questing Quokka, OpenSSL 3.5 baseline)](https://discourse.ubuntu.com/t/questing-quokka-release-notes/59220), [Ubuntu Release Cycle & LTS Support Windows](https://ubuntu.com/about/release-cycle), [Ubuntu Security Portal](https://ubuntu.com/security)
 
 - **Ubuntu 26.04 LTS** (Linux OS / Container Base · OpenSSL 3.5 TLS · OpenSSH 10 · ML-DSA) — **Default On**
   - Negotiates `X25519MLKEM768` for TLS 1.3 and `mlkem768x25519-sha256` for SSH automatically.
@@ -3949,7 +3949,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: CC-certified ML-KEM silicon & PQ-secured TPM firmware updates; legacy TPM 2.0 chips require refresh
 - Summary: Infineon leads silicon PQC readiness with Common Criteria-certified ML-KEM controllers, OPTIGA TPM SLB 9672 PQ-secured firmware updates (including NVIDIA Jetson Thor), and LMS support on industrial MCUs.
 - Vendor Docs: https://www.infineon.com/cms/en/product/security-smart-card-solutions/
-- References: [Infineon Security & Smart Card Solutions (OPTIGA)](https://www.infineon.com/cms/en/product/security-smart-card-solutions/), [TCG TPM 2.0 Library Specification](https://trustedcomputinggroup.org/resource/tpm-library-specification/)
+- References: [Infineon Security & Smart Card Solutions (OPTIGA)](https://www.infineon.com/cms/en/product/security-smart-card-solutions/), [TCG TPM 2.0 Library Specification](https://www.trustedcomputinggroup.org/resources/documents/tpm-library-specification)
 
 - **OPTIGA TPM SLB 9672 / 9673** (Discrete TPM 2.0 Chip · PQ Firmware Update · Hardware Root of Trust) — **PQ Firmware · TPM 2.0 Spec**
   - Features post-quantum-secured firmware update mechanisms (including integration in NVIDIA Jetson Thor edge robotics).
@@ -3981,16 +3981,16 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 ### NXP Semiconductors
 - Crypto Stack: EdgeLock Secure Elements · SmartMX3 · i.MX HAB
 - Posture: 2026–2030 PQC transition roadmap for EdgeLock/EUCC secure elements; deployed IoT & automotive chips lag
-- Summary: NXP powers smart cards, ePassports, automotive ECUs, and industrial IoT secure elements. Its 2026–2030 roadmap targets EUCC-certified PQC silicon while deployed hardware faces long field replacement timelines.
-- Vendor Docs: https://www.nxp.com/applications/technologies/security/post-quantum-cryptography:POST-QUANTUM-CRYPTOGRAPHY
-- References: [NXP Post-Quantum Cryptography Solutions](https://www.nxp.com/applications/technologies/security/post-quantum-cryptography:POST-QUANTUM-CRYPTOGRAPHY), [NIST FIPS 203/204 Standards](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- Summary: NXP powers smart cards, ePassports, automotive ECUs, and industrial IoT secure elements. NXP is integrating PQC into S32N/S32K5 automotive, i.MX 94/95 industrial, select MCX microcontroller, and next-generation secure element silicon with side-channel masking, while deployed hardware faces long field replacement timelines.
+- Vendor Docs: https://github.com/nxp-mcuxpresso
+- References: [NXP MCUXpresso Open Source Software (GitHub)](https://github.com/nxp-mcuxpresso), [NIST PQC Standardization Project (FIPS 203/204/205)](https://csrc.nist.gov/projects/post-quantum-cryptography)
 
 - **EdgeLock Secure Elements (SE05x) & SmartMX3** (Smart Card / IoT Secure Element · PIV · ePassport · Matter / IoT Attestation) — **2026–2030 Roadmap**
-  - Next-generation EUCC-certified controllers target side-channel-resistant `ML-KEM`, `ML-DSA`, and hash-based firmware verification.
+  - Next-generation secure elements and EUCC-certified controllers target side-channel-resistant `ML-KEM`, `ML-DSA`, and hash-based firmware verification with dedicated PQC hardware support.
   - Deployed `SE050`/`SE051` chips in field IoT devices remain classical RSA/ECC.
 - **i.MX Automotive & Industrial Secure Boot (HAB / ELE)** (Embedded SoC Root of Trust · ROM Bootloader · OTA Firmware Signing) — **Long Hardware Lifecycle**
-  - Vehicles and industrial gateways stay deployed 10–15+ years with ROM-fused classical signature verification.
-  - Prioritize `LMS`/`XMSS` or `ML-DSA` bootloader support on all new 2026–2027 hardware designs.
+  - NXP reports PQC support across automotive `S32N` / `S32K5`, industrial `i.MX 94` / `i.MX 95`, and select `MCX` microcontroller families, with high-order masking countermeasures against side-channel attacks on `ML-KEM` implementations.
+  - Vehicles and industrial gateways stay deployed 10-15+ years with ROM-fused classical signature verification; prioritize `LMS`/`XMSS` or `ML-DSA` bootloader support on all new 2026-2027 hardware designs.
 
 ### Yubico
 - Crypto Stack: YubiKey Secure Element · PIV · FIDO2 / CTAP2
@@ -4060,7 +4060,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: EJBCA issues ML-DSA, SLH-DSA, LMS/XMSS & composite/hybrid certificates today
 - Summary: Keyfactor’s EJBCA and SignServer are among the most mature open-source/enterprise PKI engines for issuing pure NIST PQC and composite/hybrid X.509 certificates and firmware signatures.
 - Vendor Docs: https://www.keyfactor.com/post-quantum-cryptography/
-- References: [Keyfactor Post-Quantum Cryptography Hub](https://www.keyfactor.com/post-quantum-cryptography/), [EJBCA Enterprise PKI Documentation](https://docs.keyfactor.com/ejbca/latest/)
+- References: [Keyfactor Post-Quantum Cryptography Hub](https://www.keyfactor.com/post-quantum-cryptography/), [EJBCA Enterprise PKI Documentation](https://docs.keyfactor.com/ejbca/latest)
 
 - **EJBCA Enterprise & Community** (Enterprise & Open-Source CA · ML-DSA · SLH-DSA · Composite / Hybrid X.509) — **Prod Ready**
   - Natively issues pure `ML-DSA`, `SLH-DSA`, and composite/hybrid (`RSA/ECDSA + ML-DSA`) certificates.
@@ -4108,8 +4108,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: AES-256-GCM · 128-bit Secret Key · SRP · RSA-2048 Sharing
 - Posture: Personal vault encryption (AES-256-GCM + Secret Key) is symmetric-strong; shared vaults & passkeys use classical RSA/ECC
 - Summary: 1Password’s dual-key AES-256-GCM vault encryption resists Grover’s algorithm, while asymmetric vault-sharing keys (RSA-2048) and FIDO2 passkeys track post-quantum migration.
-- Vendor Docs: https://1password.com/security/
-- References: [1Password Security Design & White Paper](https://1password.com/security/), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html)
+- Vendor Docs: https://1password.com/security
+- References: [1Password Security Design & White Paper](https://1password.com/security), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html)
 
 - **1Password Personal & Enterprise Vaults** (Password & Secrets Manager · AES-256-GCM · Team Vault RSA-2048 Key Wrap) — **AES-256 Strong · RSA Sharing Legacy**
   - Symmetric vault encryption (`AES-256-GCM` + 128-bit Secret Key + PBKDF2-HMAC-SHA256) is already quantum-resistant.
@@ -4433,8 +4433,8 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Crypto Stack: Go / Vitess Edge · TLS 1.3 Hybrid ML-KEM
 - Posture: All public PlanetScale endpoints support hybrid post-quantum TLS 1.3 key exchange
 - Summary: PlanetScale leads hosted relational databases on transport PQC: all public PlanetScale endpoints negotiate hybrid post-quantum key exchange (`X25519MLKEM768`) over TLS 1.3 across both the `@planetscale/database` HTTPS serverless driver and direct Vitess/MySQL/Postgres connections.
-- Vendor Docs: https://planetscale.com/docs/concepts/security
-- References: [PlanetScale Security Documentation](https://planetscale.com/docs/concepts/security), [Go crypto/tls Post-Quantum KEX](https://pkg.go.dev/crypto/tls)
+- Vendor Docs: https://planetscale.com/docs/security
+- References: [PlanetScale Security Documentation](https://planetscale.com/docs/security), [Go crypto/tls Post-Quantum KEX](https://pkg.go.dev/crypto/tls)
 
 - **PlanetScale Serverless HTTP Driver & Data API** (HTTPS Database API · TLS 1.3 Key Exchange) — **PQ TLS Default On**
   - All public PlanetScale HTTPS endpoints support hybrid post-quantum key exchange (`X25519MLKEM768`) over TLS 1.3 by default.
@@ -4616,7 +4616,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Posture: Hybrid X25519MLKEM768 enabled by default on all incoming edge TLS connections
 - Summary: Vercel enables hybrid post-quantum `X25519MLKEM768` by default for incoming HTTPS traffic across the Vercel Edge Network, protecting web apps and APIs against HNDL with zero customer configuration.
 - Vendor Docs: https://vercel.com/security
-- References: [Vercel Security Overview](https://vercel.com/security), [Vercel Edge Network TLS Docs](https://vercel.com/docs/security/encryption)
+- References: [Vercel Security Overview](https://vercel.com/security), [Vercel Edge Network TLS Docs](https://vercel.com/docs/cdn-security/encryption)
 
 - **Vercel Edge Network & Custom Domains** (Edge CDN / Hosting · Inbound TLS 1.3 Key Exchange) — **Default On**
   - Negotiates `X25519MLKEM768` automatically for incoming TLS 1.3 connections from modern browsers and clients.
@@ -5637,7 +5637,7 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - Primary Blocker: TCG published TPM 2.0 Rev 1.85 adding `ML-DSA` attestation, `ML-KEM` endorsement, and sequenced signing commands, but commercial discrete TPMs, firmware TPMs, and OS disk-sealing stacks must still ship v185 silicon.
 - Waiting On This: Infineon OPTIGA TPM, Intel PTT, AMD fTPM, Microsoft Pluton, Windows BitLocker, Linux LUKS2 / systemd-cryptenroll
 - Mitigation Today: Enforce `AES-256-XTS` disk encryption (Grover-safe symmetric keys) in BitLocker, FileVault, and LUKS2 today, and require TPM 2.0 v185 PQC readiness in upcoming hardware procurement.
-- References: [TCG Trusted Platform Module Work Group](https://trustedcomputinggroup.org/work-groups/trusted-platform-module/), [TCG TPM 2.0 Library Specification](https://trustedcomputinggroup.org/resource/tpm-library-specification/)
+- References: [TCG Trusted Platform Module Work Group](https://www.trustedcomputinggroup.org/work-groups/tpm), [TCG TPM 2.0 Library Specification](https://www.trustedcomputinggroup.org/resources/documents/tpm-library-specification)
 
 ### JOSE / COSE / OIDC / SAML 2.0 Enterprise SSO PQC — Spec Final · IdP Rollout Pending (Stage 3/4)
 - Governing Body: IETF COSE & JOSE / OASIS (Identity & Authentication)
