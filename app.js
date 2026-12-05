@@ -688,7 +688,7 @@
         <div>
           <h1 class="target-title">${escapeHtml(cfg.name)}</h1>
           <div class="target-meta-line">${escapeHtml(cfg.minVersion)} · ${escapeHtml(cfg.support)}</div>
-          <p class="target-desc">${escapeHtml(cfg.summary)}</p>
+          <p class="target-desc">${formatInlineCode(cfg.summary)}</p>
         </div>
       </div>
 
@@ -1319,7 +1319,7 @@
           <div class="target-meta-line">${escapeHtml(active.standard)} · ${escapeHtml(active.category)} · ${escapeHtml(
             active.family
           )}</div>
-          <p class="target-desc">${escapeHtml(active.notes)}</p>
+          <p class="target-desc">${formatInlineCode(active.notes)}</p>
         </div>
         <span class="tag ${statusTagClass(active.status)}">${escapeHtml(active.statusLabel)}</span>
       </div>
