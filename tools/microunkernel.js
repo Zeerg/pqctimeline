@@ -34,7 +34,7 @@ T=$(mktemp -d /tmp/pqc.XXXXXX) || exit 1
 trap 'rm -rf "$T"' EXIT
 
 echo "===SECTION:PRIMARY==="
-printf 'HEAD / HTTP/1.1\r\nHost: %s\r\nUser-Agent: pqctimeline-microunkernel/1.0\r\nAccept: */*\r\nConnection: close\r\n\r\n' "$HOST" | timeout 14 $O s_client -connect "$HOST:$PORT" -servername "$HOST" -groups X25519MLKEM768:SecP384r1MLKEM1024:SecP256r1MLKEM768:X25519:P-256:P-384 -showcerts -ign_eof -CAfile $CA > "$T/primary.out" 2>&1
+printf 'HEAD / HTTP/1.1\r\nHost: %s\r\nUser-Agent: pqctimeline-microunkernel/1.0\r\nAccept: */*\r\nConnection: close\r\n\r\n' "$HOST" | timeout 25 $O s_client -connect "$HOST:$PORT" -servername "$HOST" -groups X25519MLKEM768:SecP384r1MLKEM1024:SecP256r1MLKEM768:X25519:P-256:P-384 -showcerts -ign_eof -CAfile $CA > "$T/primary.out" 2>&1
 cat "$T/primary.out"
 
 echo "===SECTION:CERTS==="
@@ -54,12 +54,12 @@ probe() {
   echo "===SECTION:$name==="
   printf 'Q\n' | timeout "$secs" $O s_client -connect "$HOST:$PORT" -servername "$HOST" "$@" -brief 2>&1
 }
-probe X25519MLKEM768 8 -tls1_3 -groups X25519MLKEM768
-probe SECP384R1MLKEM1024 8 -tls1_3 -groups SecP384r1MLKEM1024
-probe SECP256R1MLKEM768 8 -tls1_3 -groups SecP256r1MLKEM768
-probe TLS13 8 -tls1_3 -CAfile $CA
-probe TLS12 8 -tls1_2 -CAfile $CA
-probe TLS11 6 -tls1_1 -cipher 'ALL:@SECLEVEL=0'
+probe X25519MLKEM768 12 -tls1_3 -groups X25519MLKEM768
+probe SECP384R1MLKEM1024 12 -tls1_3 -groups SecP384r1MLKEM1024
+probe SECP256R1MLKEM768 12 -tls1_3 -groups SecP256r1MLKEM768
+probe TLS13 12 -tls1_3 -CAfile $CA
+probe TLS12 12 -tls1_2 -CAfile $CA
+probe TLS11 8 -tls1_1 -cipher 'ALL:@SECLEVEL=0'
 echo "===SECTION:END==="
 `;
 
@@ -379,10 +379,17 @@ export function boot({ force = false } = {}) {
         mounts: { '/opt/pqc': { fs: toolsFs, readOnly: true } },
         onProgress: (p) => setState({ message: `Booting Linux (${(p && p.stage) || 'loading'})…` })
       });
+      setState({ message: 'Warming OpenSSL and the CA bundle…' });
       const [ver, uname] = await Promise.all([
         kernel.exec('/opt/pqc/openssl', ['version']),
         kernel.exec('uname', ['-sr'])
       ]);
+      // Page the libraries and CA bundle in (the image may be read lazily over HTTP) before the first handshake.
+      await kernel.exec(
+        '/bin/sh',
+        ['-c', 'cat /usr/lib/libcrypto.so.3 /usr/lib/libssl.so.3 /etc/ssl/certs/ca-certificates.crt >/dev/null 2>&1; /opt/pqc/openssl list -kem-algorithms >/dev/null 2>&1; true'],
+        { timeout: 60000 }
+      );
       vm = kernel;
       vmWisp = wisp;
       setState({
@@ -426,8 +433,13 @@ export function scanHost(host, port = 443) {
     setState({ status: 'scanning', message: `Handshaking with ${host}:${p} from inside the VM…` });
     const t0 = performance.now();
     try {
-      const res = await kernel.exec('/bin/sh', ['/opt/pqc/scan.sh', host, p], { timeout: 150000 });
-      const parsed = parseScan(res.stdout || '');
+      const run = async () => parseScan((await kernel.exec('/bin/sh', ['/opt/pqc/scan.sh', host, p], { timeout: 180000 })).stdout || '');
+      let parsed = await run();
+      if (!parsed.primary.connected && parsed.certs.length === 0) {
+        setState({ message: `Retrying handshake with ${host}:${p}…` });
+        await new Promise((r) => setTimeout(r, 600));
+        parsed = await run();
+      }
       parsed.host = host;
       parsed.port = Number(p);
       parsed.durationMs = Math.round(performance.now() - t0);
