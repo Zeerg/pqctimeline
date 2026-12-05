@@ -43,14 +43,43 @@ function loadUnkernel() {
   return ukPromise;
 }
 
-function loadBytes(url, gunzip) {
+const CACHE_NAME = 'pqctimeline-unkernel-v1';
+
+async function fetchWithCache(url, fallbackUrl) {
+  const urls = fallbackUrl && fallbackUrl !== url ? [url, fallbackUrl] : [url];
+  let cache = null;
+  try {
+    if (typeof caches !== 'undefined') cache = await caches.open(CACHE_NAME);
+  } catch {}
+  if (cache) {
+    for (const u of urls) {
+      try {
+        const hit = await cache.match(u);
+        if (hit && hit.ok) return hit;
+      } catch {}
+    }
+  }
+  let lastErr = null;
+  for (const u of urls) {
+    try {
+      const res = await fetch(u);
+      if (!res.ok) throw new Error(`${u}: HTTP ${res.status}`);
+      if (cache) cache.put(u, res.clone()).catch(() => {});
+      return res;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error(`${url}: fetch failed`);
+}
+
+function loadBytes(url, gunzip, fallbackUrl) {
   const key = `${gunzip ? 'gz:' : ''}${url}`;
   if (!bytesCache.has(key)) {
     bytesCache.set(
       key,
       (async () => {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+        const res = await fetchWithCache(url, fallbackUrl);
         if (gunzip) {
           if (typeof DecompressionStream !== 'function') throw new Error('This browser has no DecompressionStream');
           return new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
@@ -65,7 +94,7 @@ function loadBytes(url, gunzip) {
   return bytesCache.get(key);
 }
 
-async function doBoot({ wisp, distroUrl, opensslUrl, scanSh }) {
+async function doBoot({ wisp, distroUrl, distroFallbackUrl, opensslUrl, opensslFallbackUrl, scanSh }) {
   const t0 = performance.now();
   if (kernel) {
     try {
@@ -82,7 +111,10 @@ async function doBoot({ wisp, distroUrl, opensslUrl, scanSh }) {
     );
   }
   postState({ message: 'Downloading Alpine image (4 MB) and OpenSSL 3.5…' });
-  const [alpine, opensslBin] = await Promise.all([loadBytes(distroUrl, false), loadBytes(opensslUrl, true)]);
+  const [alpine, opensslBin] = await Promise.all([
+    loadBytes(distroUrl, false, distroFallbackUrl),
+    loadBytes(opensslUrl, true, opensslFallbackUrl)
+  ]);
   const toolsFs = new uk.MemoryFs();
   toolsFs.writeFile('/openssl', opensslBin, { mode: 0o755 });
   toolsFs.writeFile('/scan.sh', new TextEncoder().encode(scanSh), { mode: 0o755 });
