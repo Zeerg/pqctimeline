@@ -1,0 +1,48 @@
+{
+  "id": "cilium-linkerd",
+  "name": "Cilium & Linkerd (Cloud-Native Networking)",
+  "group": "net-sec",
+  "cryptoStack": "Cilium (Linux IPsec AES-256-GCM / WireGuard / Go 1.24+ Hubble) · Linkerd (Rustls / aws-lc-rs)",
+  "posture": "Cilium IPsec symmetric keys & Hubble Go 1.24+ TLS ready; Linkerd proxy inherits aws-lc-rs/rustls hybrid X25519MLKEM768",
+  "roadmapUrl": "https://docs.cilium.io/en/stable/security/network/encryption/",
+  "updated": "2026-12-04",
+  "summary": "Cloud-native Kubernetes networking splits along kernel vs userspace crypto: Cilium transparent IPsec (`AES-256-GCM` rotating PSKs) is symmetric/Grover-safe today while kernel WireGuard lacks native `ML-KEM`, whereas Linkerd2-proxy built on `rustls` + `aws-lc-rs` inherits `X25519MLKEM768` hybrid mTLS.",
+  "products": [
+    {
+      "name": "Cilium CNI Transparent Encryption (IPsec & WireGuard) + Hubble",
+      "type": "eBPF Kubernetes CNI",
+      "surface": "Node-to-Node IPsec (AES-256-GCM) · WireGuard · Hubble gRPC TLS",
+      "status": "in-progress",
+      "statusLabel": "IPsec AES-256 Safe · WG Classical",
+      "details": [
+        "Cilium transparent **IPsec** mode uses Kubernetes-rotated `AES-256-GCM` symmetric keys (`cilium-ipsec-keys`), avoiding classical DH key exchange on the wire — making it stronger against HNDL today than standard Linux kernel WireGuard (Curve25519 only).",
+        "Cilium control plane, Hubble Relay, and CoreDNS builds compiled with Go `1.24+` automatically negotiate `X25519MLKEM768` over TLS 1.3."
+      ]
+    },
+    {
+      "name": "Linkerd Service Mesh (linkerd2-proxy / Rustls)",
+      "type": "Kubernetes Service Mesh",
+      "surface": "Automatic Pod-to-Pod mTLS · SPIFFE Identity",
+      "status": "in-progress",
+      "statusLabel": "Rustls aws-lc-rs KEX · Classical Leaf Certs",
+      "details": [
+        "Linkerd's Rust data-plane proxy uses `rustls` + `aws-lc-rs` for automatic TLS 1.3 mTLS, positioning east-west pod traffic for `X25519MLKEM768` hybrid key exchange as releases ship `rustls 0.23+` defaults.",
+        "SPIFFE leaf certificates (`24h` TTL) remain `ECDSA` today — short lifetimes limit classical signature exposure while awaiting `ML-DSA` SPIFFE/X.509 support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Cilium Transparent Encryption Documentation (IPsec / WireGuard)",
+      "url": "https://docs.cilium.io/en/stable/security/network/encryption/"
+    },
+    {
+      "label": "Linkerd Automatic mTLS Architecture Docs",
+      "url": "https://linkerd.io/2-edge/features/automatic-mtls/"
+    },
+    {
+      "label": "Linkerd2 Official GitHub Repository",
+      "url": "https://github.com/linkerd/linkerd2"
+    }
+  ]
+}
