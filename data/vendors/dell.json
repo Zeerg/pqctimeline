@@ -1,0 +1,48 @@
+{
+  "id": "dell",
+  "name": "Dell Technologies",
+  "group": "hw-pki",
+  "cryptoStack": "PowerEdge iDRAC · PowerStore / PowerMax / PowerProtect · OpenSSL",
+  "posture": "AES-256 D@RE safe; CBOM & FIPS 203/204 hybrid roadmap underway for iDRAC, storage arrays & firmware",
+  "roadmapUrl": "https://www.dell.com/support/security/en-us",
+  "updated": "2026-12-04",
+  "summary": "Dell Technologies encrypts storage-at-rest (`PowerStore`, `PowerMax`, `PowerProtect`) with Grover-resistant `AES-256-XTS`, while out-of-band `iDRAC` management TLS, KMIP key wrapping, and signed server/storage firmware require staged FIPS 203/204/SP 800-208 upgrades.",
+  "products": [
+    {
+      "name": "PowerStore, PowerMax & PowerProtect (D@RE / Cyber Recovery)",
+      "type": "Enterprise Storage & Backup Arrays",
+      "surface": "AES-256-XTS Data-at-Rest · KMIP / Replication TLS",
+      "status": "in-progress",
+      "statusLabel": "AES-256 Safe · TLS/KMIP Migrating",
+      "details": [
+        "Data-at-rest encryption (`D@RE`) using `AES-256-XTS` is already resistant to Grover's algorithm; primary HNDL exposure is inter-array replication and external `KMIP` key-manager TLS links.",
+        "Isolate replication networks over hybrid PQ IPsec/TLS tunnels until native array TLS stacks upgrade to OpenSSL `3.5+` (`X25519MLKEM768`)."
+      ]
+    },
+    {
+      "name": "PowerEdge Servers & iDRAC Out-of-Band Management",
+      "type": "Server BMC & Firmware Root of Trust",
+      "surface": "UEFI / iDRAC Firmware Signing · Redfish TLS · SSH",
+      "status": "impacted",
+      "statusLabel": "Classical BMC TLS & Firmware",
+      "details": [
+        "iDRAC Redfish APIs, SSH consoles, and BIOS/BMC silicon roots of trust rely on classical RSA/ECDSA certificates and signatures on current generations.",
+        "Keep iDRAC strictly on air-gapped or PQ-VPN management VLANs and require CNSA 2.0 (`LMS`/`XMSS` or `ML-DSA`) firmware signing in 2027+ server RFPs."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Dell Security Advisories & Trust Center",
+      "url": "https://www.dell.com/support/security/en-us"
+    },
+    {
+      "label": "Dell Technologies Info Hub",
+      "url": "https://www.dell.com/en-us/infohub"
+    },
+    {
+      "label": "Dell Official GitHub Organization",
+      "url": "https://github.com/dell"
+    }
+  ]
+}

@@ -4862,6 +4862,61 @@ curl_exec($ch);
 - **Tenable Cloud SaaS & Nessus Agent Transport** (SaaS Control Plane & Endpoint Agents · Agent-to-Cloud TLS · API Auth) — **Tracking Agent PQ TLS**
   - Audit Nessus Agent linked OpenSSL builds and Tenable Cloud ingress endpoints for hybrid `X25519MLKEM768` transport protection.
 
+### Dell Technologies
+- Crypto Stack: PowerEdge iDRAC · PowerStore / PowerMax / PowerProtect · OpenSSL
+- Posture: AES-256 D@RE safe; CBOM & FIPS 203/204 hybrid roadmap underway for iDRAC, storage arrays & firmware
+- Summary: Dell Technologies encrypts storage-at-rest (`PowerStore`, `PowerMax`, `PowerProtect`) with Grover-resistant `AES-256-XTS`, while out-of-band `iDRAC` management TLS, KMIP key wrapping, and signed server/storage firmware require staged FIPS 203/204/SP 800-208 upgrades.
+- Vendor Docs: https://www.dell.com/support/security/en-us
+- References: [Dell Security Advisories & Trust Center](https://www.dell.com/support/security/en-us), [Dell Technologies Info Hub](https://www.dell.com/en-us/infohub), [Dell Official GitHub Organization](https://github.com/dell)
+
+- **PowerStore, PowerMax & PowerProtect (D@RE / Cyber Recovery)** (Enterprise Storage & Backup Arrays · AES-256-XTS Data-at-Rest · KMIP / Replication TLS) — **AES-256 Safe · TLS/KMIP Migrating**
+  - Data-at-rest encryption (`D@RE`) using `AES-256-XTS` is already resistant to Grover's algorithm; primary HNDL exposure is inter-array replication and external `KMIP` key-manager TLS links.
+  - Isolate replication networks over hybrid PQ IPsec/TLS tunnels until native array TLS stacks upgrade to OpenSSL `3.5+` (`X25519MLKEM768`).
+- **PowerEdge Servers & iDRAC Out-of-Band Management** (Server BMC & Firmware Root of Trust · UEFI / iDRAC Firmware Signing · Redfish TLS · SSH) — **Classical BMC TLS & Firmware**
+  - iDRAC Redfish APIs, SSH consoles, and BIOS/BMC silicon roots of trust rely on classical RSA/ECDSA certificates and signatures on current generations.
+  - Keep iDRAC strictly on air-gapped or PQ-VPN management VLANs and require CNSA 2.0 (`LMS`/`XMSS` or `ML-DSA`) firmware signing in 2027+ server RFPs.
+
+### NetApp
+- Crypto Stack: NetApp ONTAP (NVE / NAE / SnapMirror TLS / KMIP)
+- Posture: ONTAP AES-256-XTS volume encryption safe; SnapMirror replication TLS & KMIP migration tracked
+- Summary: NetApp ONTAP protects stored volumes with Grover-resistant `AES-256-XTS` (`NVE`/`NAE`), while cluster peering (`SnapMirror` TLS 1.3), `KMIP` key-manager handshakes, and ONTAP management SSH/REST APIs rely on classical key exchange until ONTAP adopts OpenSSL `3.5+` hybrid `ML-KEM`.
+- Vendor Docs: https://docs.netapp.com/us-en/ontap/index.html
+- References: [NetApp ONTAP Documentation](https://docs.netapp.com/us-en/ontap/index.html), [NetApp ONTAP CLI Reference](https://docs.netapp.com/us-en/ontap-cli/), [NetApp Official GitHub](https://github.com/NetApp)
+
+- **NetApp ONTAP Storage Encryption (NVE / NAE)** (Enterprise Storage Data-at-Rest · AES-256-XTS Volume & Aggregate Encryption) — **AES-256-XTS Safe**
+  - NetApp Volume Encryption (`NVE`) and Aggregate Encryption (`NAE`) use `AES-256-XTS`, maintaining 128-bit post-quantum symmetric security against Grover's algorithm.
+  - Ensure external `KMIP` key servers (Thales, HashiCorp Vault, Entrust) are connected over isolated or PQ-tunneled management networks.
+- **ONTAP SnapMirror Replication, Cluster Peering & REST/SSH** (In-Flight Storage Replication & Admin · TLS 1.3 · SSH · KMIP Key Exchange) — **Classical TLS / Track OpenSSL 3.5+**
+  - Cross-site `SnapMirror` replication streams over WAN carry high-value backups vulnerable to HNDL if classical TLS 1.3 key exchange is intercepted.
+  - Wrap WAN `SnapMirror` links in site-to-site IPsec (`RFC 9370` PPK/PQ) or hardware MACsec/WAN encryptors until ONTAP ships native `X25519MLKEM768`.
+
+### HPE (ProLiant / iLO / GreenLake)
+- Crypto Stack: HPE Silicon Root of Trust (iLO 6/7) · GreenLake / Alletra Storage
+- Posture: Silicon Root of Trust & CNSA-aligned iLO hardening; PQC firmware/TLS roadmap across ProLiant & Alletra
+- Summary: Hewlett Packard Enterprise anchors ProLiant server security in its hardware Silicon Root of Trust (`iLO`) and encrypts Alletra/GreenLake storage at rest with `AES-256`; next-generation `iLO` and storage firmware are transitioning toward CNSA 2.0 hash/lattice signing and hybrid TLS 1.3.
+- Vendor Docs: https://support.hpe.com/hpesc/public/home
+- References: [HPE Support Center & Security Bulletins](https://support.hpe.com/hpesc/public/home), [HPE Developer Community & Redfish/iLO Docs](https://developer.hpe.com/), [Hewlett Packard Enterprise GitHub](https://github.com/HewlettPackard)
+
+- **HPE ProLiant & iLO Silicon Root of Trust** (Server BMC & Hardware Root of Trust · Firmware Verification · Redfish TLS · FIPS 140-3) — **CNSA Firmware & TLS Roadmap**
+  - HPE `iLO` supports CNSA/Suite B high-assurance profiles (`ECDSA P-384` / `AES-256-GCM`) today while transitioning firmware signing and Redfish TLS toward post-quantum `LMS`/`ML-DSA` and `ML-KEM`.
+  - Enable CNSA / High-Security mode on `iLO` immediately and restrict BMC interfaces to dedicated management VLANs behind PQ VPN/bastions.
+- **HPE Alletra / GreenLake Block & File Storage** (Enterprise Storage & Private Cloud · AES-256 Data-at-Rest · Cloud Management TLS) — **AES-256 Safe · Mgmt TLS Tracked**
+  - Storage volumes use Grover-resistant `AES-256` data-at-rest encryption; audit GreenLake cloud telemetry and inter-array replication links for hybrid TLS 1.3 upgrades.
+  - Note: HPE Aruba Networking campus/branch gear is tracked separately under HPE Aruba Networking.
+
+### Synology (DSM)
+- Crypto Stack: Synology DSM 7 (Older OpenSSL / OpenSSH) · AES-256 Shared Folder Encryption
+- Posture: DSM 7 AES-256 volume encryption safe, but bundled OpenSSH/OpenSSL lag behind PQC — triggers OpenSSH 10+ warnings
+- Summary: Synology DSM 7 protects stored volumes and Hyper Backup archives with Grover-resistant `AES-256`, but DSM's bundled OpenSSH and NGINX/OpenSSL daemons lack native `mlkem768x25519-sha256` and `X25519MLKEM768` — actively triggering non-post-quantum warnings from OpenSSH `10+` clients.
+- Vendor Docs: https://kb.synology.com/en-us/DSM/help/DSM/AdminCenter/connection_security_security
+- References: [Synology DSM Security & TLS Configuration Guide](https://kb.synology.com/en-us/DSM/help/DSM/AdminCenter/connection_security_security), [Synology DSM Terminal & SSH Configuration](https://kb.synology.com/en-us/DSM/help/DSM/AdminCenter/system_terminal)
+
+- **Synology DSM 7 SSH, Web UI & Reverse Proxy** (NAS Management & Built-In Reverse Proxy · OpenSSH KEX · NGINX TLS 1.3) — **No Native PQC · SSH Warnings**
+  - Connecting to DSM 7 SSH from modern OpenSSH `10+` clients emits `WARNING: connection is not using a post-quantum key exchange algorithm` because DSM bundles an older OpenSSH build.
+  - Do NOT expose DSM Web UI or SSH directly to the internet — front DSM behind a Tailscale `v1.106+` (`hybrid-pq`) mesh, Cloudflare Tunnel, or external OpenSSL `3.5+` reverse proxy.
+- **DSM Volume / Shared Folder Encryption & Hyper Backup** (NAS Data-at-Rest & Offsite Backup · AES-256-XTS / AES-256-CBC Symmetric Encryption) — **AES-256 Safe at Rest**
+  - Full-volume encryption (`AES-256-XTS`) and client-side encrypted Hyper Backup archives (`AES-256`) are Grover-resistant when backed by strong passphrases or offline recovery keys.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
