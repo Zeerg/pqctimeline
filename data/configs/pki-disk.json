@@ -775,7 +775,7 @@
       "ml-dsa"
     ],
     "summary": "Audits public TLS certificate chains for ECDSA P-256 CA keys ahead of Chrome's March 15, 2027 distrust cutoff, switches Certbot/ACME to ECDSA P-384 or RSA-3072, and prepares clients for Q1 2027 ML-DSA Merkle Tree Certificates.",
-    "note": "Chrome stops trusting CA keys using `ECDSA P-256` on March 15, 2027. Let's Encrypt ECDSA roots/intermediates already use `P-384` and target early Feb 2027 GA for `ML-DSA` MTCs (Cloudflare Q1 2027); ensure ACME clients support `profiles`, `ML-DSA`, and landmark relative certificates.",
+    "note": "Chrome stops trusting CA keys using `ECDSA P-256` on March 15, 2027. Let's Encrypt ECDSA roots/intermediates already use `P-384` and target early Feb 2027 GA for `ML-DSA` MTCs (Cloudflare Q1 2027); ensure ACME clients support `profiles`, `ML-DSA`, and landmark relative certificates. Certificate Transparency data (ctlogs.dev) shows 64 `P-256` CAs signed 27.5% of Nov 2026 certificates, including `GTS WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4`, `Sectigo DV E36`, and `Amazon ECDSA 256`; a 90-day cert issued by one after Dec 15, 2026 is still valid on March 15, 2027 and will be distrusted. If the certificate reuses its key, add `--new-key`.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID|Signature Algorithm'",
       "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERT/{i++} i>0{print}'",
@@ -802,7 +802,12 @@
         "  --force-renewal",
         "",
         "# 3. Persist P-384 default in /etc/letsencrypt/cli.ini for all future renewals",
-        "grep -q '^elliptic-curve' /etc/letsencrypt/cli.ini 2>/dev/null || printf '\\nkey-type = ecdsa\\nelliptic-curve = secp384r1\\n' | sudo tee -a /etc/letsencrypt/cli.ini"
+        "grep -q '^elliptic-curve' /etc/letsencrypt/cli.ini 2>/dev/null || printf '\\nkey-type = ecdsa\\nelliptic-curve = secp384r1\\n' | sudo tee -a /etc/letsencrypt/cli.ini",
+        "",
+        "# 4. Existing cert on a P-256 key? Re-key once; later renewals keep P-384 (--new-key is needed if reuse-key is set):",
+        "# sudo certbot renew --cert-name {{domain}} --key-type ecdsa --elliptic-curve secp384r1 --new-key --force-renewal",
+        "# acme.sh equivalent:  acme.sh --issue -d {{domain}} --keylength ec-384",
+        "# Caddy global option:  key_type p384"
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
@@ -843,6 +848,10 @@
       {
         "label": "EFF Certbot Official Documentation",
         "url": "https://certbot.eff.org/"
+      },
+      {
+        "label": "ctlogs.dev: Chrome P-256 CA Distrust & Affected 64 CAs Audit",
+        "url": "https://ctlogs.dev/blog/post-quantum-tls-certificates"
       }
     ]
   },
