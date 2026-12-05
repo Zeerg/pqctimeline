@@ -16,6 +16,7 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-12-03 · Let's Encrypt (ISRG)** — [Let's Encrypt Cryptographic Algorithm Plans & Recommendations (ML-DSA MTCs, P-384, RSA-3072)](https://letsencrypt.org/2026/12/03/crypto-algorithms) (Accelerated Rollout; Early Feb 2027 ML-DSA MTCs · Default P-384 / RSA-3072): Citing the Dec 2 NSA advisory, Let's Encrypt is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA (urging ACME clients to add profiles, `ML-DSA`, and landmark relative certs), confirms its ECDSA roots/intermediates already use `P-384`, and recommends defaulting end-entity certs to `ECDSA P-384` or `RSA-3072`.
 - **2026-12-03 · Cloudflare** — [Project Quantum Leap: Cloudflare Pulls Full Post-Quantum Timeline Forward from 2029 to 2027](https://blog.cloudflare.com/project-quantum-leap/) (Accelerated 2027; Q1 2027 free MTCs · Q2 2027 PQ JWT/TLS/SSH · 2027 full): Cloudflare pulled its full-network post-quantum migration target forward by two years (2029 → 2027), noting ~73% of human browser connections are already PQ-encrypted, with free post-quantum Merkle Tree Certificates (MTCs) starting Q1 2027 and PQ JWTs, TLS, and SSH rolling out in Q2 2027.
 - **2026-12-03 · Mozilla** — [Accelerating Mozilla's Post-Quantum Cryptography Transition in Firefox](https://blog.mozilla.org/security/) (Accelerated Rollout; 52% Firefox TLS handshakes PQ · P-384 fallback over P-256): Following the Dec 2 NSA advisory, Mozilla accelerated Firefox's post-quantum roadmap, reporting 52% of Firefox-initiated TLS handshakes already use hybrid PQC and evaluating stronger classical baselines (`P-384` / `RSA-4096`) where hybrid `X25519MLKEM768` is unavailable on servers.
+- **2026-12-04 · ctlogs.dev (CT Telemetry)** — [ctlogs.dev WebPKI Audit: 64 P-256 CAs Signed 27.5% of Nov 2026 Certs (0% Post-Quantum)](https://ctlogs.dev/blog/post-quantum-tls-certificates) (CT Audit · 27.5% P-256 CAs; 629.3M certs · 90.1% P-256/RSA-2048 · Dec 15, 2026 90-day cliff): Analysis of all 629,300,970 TLS certificates logged to Certificate Transparency in Nov 2026 shows 90.1% use weaker keys (`50.8%` `ECDSA P-256`, `39.4%` `RSA-2048`), `0` use post-quantum keys, and 64 `P-256` issuing CAs (led by `Google Trust Services WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4` via `SSL.com`, `Sectigo DV E36`, and `Amazon ECDSA 256` intermediates) signed 27.5% (173.2M) of certs, meaning any 90-day cert issued by a `P-256` CA after Dec 15, 2026 will hit Chrome's March 15, 2027 distrust interstitial.
 - **2026-12-03 · IBM Quantum Safe** — [IBM z17, LinuxONE 5 & Power11 Ship Built-In Hardware ML-KEM / ML-DSA & Affirm Lattice Confidence](https://www.ibm.com/quantum/quantum-safe) (Hardware GA; Hardware PQC GA on z17 / Power11 / 4770 HSM · CBOM automation): IBM confirmed built-in hardware-accelerated NIST `ML-KEM` and `ML-DSA` across `IBM z17`, `LinuxONE 5`, `Power11`, and Crypto Express 8S/4770 HSMs while reinforcing cryptographer consensus that Dec 2026 lattice math papers pose no practical threat to standardized FIPS 203/204 parameters.
 - **2026-12-03 · Proton** — [Proton Expands Post-Quantum OpenPGP (RFC 9980) to All Proton Mail Accounts & Rolls Out Proton VPN PQC](https://proton.me/learn/encryption/glossary/post-quantum-cryptography) (Production Rollout; All Proton Mail tiers PQC-capable · OpenPGP v6 / RFC 9980): Proton expanded post-quantum `ML-KEM`/`ML-DSA` key support across all Proton Mail tiers (including free accounts) aligned with `RFC 9980` OpenPGP v6, alongside post-quantum key exchange upgrades in Proton VPN.
 - **2026-12-02 · Industry Coalition (9 Firms)** — [Joint Statement on Transition to Post-Quantum Cryptography (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) (Joint Statement; Unified industry backing for accelerated NIST PQC migration): Nine major technology and AI companies jointly endorsed U.S. government guidance urging immediate migration to NIST PQC standards (`ML-KEM`, `ML-DSA`), following Anthropic's theoretical lattice math disclosures (assessed by independent cryptographers as posing no practical threat to standardized parameters).
@@ -2663,7 +2664,7 @@ aws kms sign \
 - Minimum Version: Certbot 2.11+ / acme.sh 3.0+
 - Support: P-384 Today · MTCs Q1 2027
 - Summary: Audits public TLS certificate chains for ECDSA P-256 CA keys ahead of Chrome's March 15, 2027 distrust cutoff, switches Certbot/ACME to ECDSA P-384 or RSA-3072, and prepares clients for Q1 2027 ML-DSA Merkle Tree Certificates.
-- Note: Chrome stops trusting CA keys using `ECDSA P-256` on March 15, 2027. Let's Encrypt ECDSA roots/intermediates already use `P-384` and target early Feb 2027 GA for `ML-DSA` MTCs (Cloudflare Q1 2027); ensure ACME clients support `profiles`, `ML-DSA`, and landmark relative certificates.
+- Note: Chrome stops trusting CA keys using `ECDSA P-256` on March 15, 2027. Let's Encrypt ECDSA roots/intermediates already use `P-384` and target early Feb 2027 GA for `ML-DSA` MTCs (Cloudflare Q1 2027); ensure ACME clients support `profiles`, `ML-DSA`, and landmark relative certificates. Certificate Transparency data (ctlogs.dev) shows 64 `P-256` CAs signed 27.5% of Nov 2026 certificates, including `GTS WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4`, `Sectigo DV E36`, and `Amazon ECDSA 256`; a 90-day cert issued by one after Dec 15, 2026 is still valid on March 15, 2027 and will be distrusted. If the certificate reuses its key, add `--new-key`.
 
 **Hybrid Modern (Recommended):**
 ```bash
@@ -2687,6 +2688,11 @@ sudo certbot certonly --webroot -w /var/www/html \
 
 # 3. Persist P-384 default in /etc/letsencrypt/cli.ini for all future renewals
 grep -q '^elliptic-curve' /etc/letsencrypt/cli.ini 2>/dev/null || printf '\nkey-type = ecdsa\nelliptic-curve = secp384r1\n' | sudo tee -a /etc/letsencrypt/cli.ini
+
+# 4. Existing cert on a P-256 key? Re-key once; later renewals keep P-384 (--new-key is needed if reuse-key is set):
+# sudo certbot renew --cert-name example.com --key-type ecdsa --elliptic-curve secp384r1 --new-key --force-renewal
+# acme.sh equivalent:  acme.sh --issue -d example.com --keylength ec-384
+# Caddy global option:  key_type p384
 ```
 
 **CNSA 2.0 Strict:**
@@ -2707,7 +2713,7 @@ certbot --version
 
 **Verify:** `openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID|Signature Algorithm'`
 
-**References:** [Let's Encrypt: ML-DSA MTCs, P-384 & RSA-3072 Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Google Chrome: Keeping HTTPS Connections Safe (Mar 15, 2027 P-256 Cutoff)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [EFF Certbot Official Documentation](https://certbot.eff.org/)
+**References:** [Let's Encrypt: ML-DSA MTCs, P-384 & RSA-3072 Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Google Chrome: Keeping HTTPS Connections Safe (Mar 15, 2027 P-256 Cutoff)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [EFF Certbot Official Documentation](https://certbot.eff.org/), [ctlogs.dev: Chrome P-256 CA Distrust & Affected 64 CAs Audit](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
 #### age v1.3+ & SOPS (MLKEM768-X25519)
 - Minimum Version: age 1.3.0+ / SOPS 3.10+
@@ -3911,12 +3917,13 @@ _ = ct
 - Posture: Industry leader across Chrome, Cloud KMS (ML-KEM/X-Wing/ML-DSA/SLH-DSA), and Cloud Load Balancing with a published 2029 GCP roadmap
 - Summary: Google leads on browser and cloud PQC via BoringSSL (`X25519MLKEM768`) and Cloud KMS GA (`ML-KEM-768/1024`, `X-Wing`, `ML-DSA`, `SLH-DSA`). On Dec 3, 2026, Chrome announced it will stop trusting `ECDSA P-256` CA keys on March 15, 2027 while accelerating Merkle Tree Certificates (MTCs) for very early 2027 — while embedded consumer devices (Chromecast, Nest) face longer hardware lifecycles.
 - Vendor Docs: https://cloud.google.com/security/products/security-key-management
-- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Google Cloud KMS & PQC Roadmap](https://cloud.google.com/security/products/security-key-management), [Google Security Blog: Post-Quantum Cryptography](https://security.googleblog.com/search/label/Post-Quantum%20Cryptography)
+- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Google Cloud KMS & PQC Roadmap](https://cloud.google.com/security/products/security-key-management), [Google Security Blog: Post-Quantum Cryptography](https://security.googleblog.com/search/label/Post-Quantum%20Cryptography), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
 - **Google Chrome** (Browser · TLS Key Exchange · WebPKI · MTCs) — **Default PQ · Mar 2027 P-256 Cutoff**
   - `X25519MLKEM768` enabled by default since Chrome 131; Chrome urges all site operators to adopt hybrid `ML-KEM` and migrate server leaf keys off `ECDSA P-256`.
   - **March 15, 2027 deadline:** Chrome will stop trusting CA keys using `ECDSA P-256` (`secp256r1`) and display a full-page interstitial on sites chaining to a P-256 CA (replace with CNSA 1.0-compliant CA chains such as `P-384`).
   - Merkle Tree Certificates (MTCs) for post-quantum WebPKI authentication are in active CA interop testing, targeting availability in very early 2027.
+  - Certificate Transparency data shows 64 `P-256` CAs signed 27.5% of Nov 2026 certificates; **Google Trust Services `WE1`** alone signed 128.4M and, per ctlogs.dev, Google Trust Services said on Dec 3 it will temporarily stop ECDSA issuance until new `P-384`+ intermediates are deployed. A 90-day cert signed by a `P-256` CA after Dec 15, 2026 will hit the March 15, 2027 interstitial.
 - **Google Cloud Load Balancing & APIs** (Cloud Edge / GFE · TLS 1.3 Key Exchange) — **Default On**
   - All `*.googleapis.com` endpoints, Global/Regional External ALBs, Internal ALBs, and External Proxy NLBs support `X25519MLKEM768` on TLS 1.3.
   - Attach a `RESTRICTED` TLS 1.3 SSL policy; custom policy enforcement phases through late 2027.
@@ -4964,7 +4971,7 @@ _ = ct
 - Posture: Private PQC ML-DSA issuance & QSPM discovery available in SCM; public WebPKI & S/MIME roots await CA/B Forum approval
 - Summary: Sectigo offers **Sectigo PQC Labs** and **Private PQC** inside Sectigo Certificate Manager (`SCM`) for testing and issuing private `ML-DSA` X.509 certificates alongside automated ACME lifecycle management ahead of 47-day WebPKI cert validity (`Ballot SC081v3`).
 - Vendor Docs: https://www.sectigo.com/quantum-labs
-- References: [Sectigo Quantum Labs](https://www.sectigo.com/quantum-labs), [Sectigo Certificate Manager (CLM)](https://www.sectigo.com/certificate-manager), [CA/Browser Forum Ballot SC081v3](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)
+- References: [Sectigo Quantum Labs](https://www.sectigo.com/quantum-labs), [Sectigo Certificate Manager (CLM)](https://www.sectigo.com/certificate-manager), [CA/Browser Forum Ballot SC081v3](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
 - **Sectigo PQC Labs & Private PQC (SCM)** (Enterprise CLM & Private CA · ML-DSA Certs · QSPM Discovery) — **Private ML-DSA GA**
   - Issues private post-quantum `ML-DSA` certificates via Sectigo Certificate Manager (`SCM`) and PQC Labs sandboxes.
@@ -4972,6 +4979,7 @@ _ = ct
 - **Sectigo Public TLS (WebPKI) & ACME Automation** (Public Certificate Authority · WebPKI X.509 · 47-Day Validity) — **Classical WebPKI / ACME Ready**
   - Public browser-trusted certificates remain classical RSA/ECDSA until CA/Browser Forum approves PQC / Merkle Tree Certificate roots.
   - Automate ACME renewal now to handle the mandatory reduction to 47-day validity (`SC081v3`) and rapid PQC cutover.
+  - `Sectigo Public Server Authentication CA DV E36` (7.3M Nov 2026 certificates) and `OV E36` are among the 64 `P-256` issuing CAs affected by Chrome's March 15, 2027 distrust; move to a CA chain without a `P-256` key before certificates issued after Dec 15, 2026 (90-day validity) can outlive the cutoff.
 - **Sectigo Code Signing & S/MIME Certificates** (Code Signing & Email PKI · Authenticode · CMS / S/MIME) — **Ecosystem Dependent**
   - Public EV/OV code signing and S/MIME certs remain classical until OS code-signing verifiers and Outlook/Apple Mail adopt `ML-DSA` / `RFC 10073`.
 
@@ -5955,11 +5963,12 @@ _ = ct
 - Posture: Public TLS certificates remain classical (ECDSA/RSA); avoid P-256 CA chains before Chrome's Mar 15, 2027 cutoff
 - Summary: SSL.com issues public WebPKI, S/MIME, and code-signing certificates and operates the `eSigner` cloud signing service. Public TLS issuance stays classical until browsers adopt Merkle Tree Certificates or ML-DSA chains, so the immediate task is moving off `ECDSA P-256` CA keys ahead of Chrome's March 15, 2027 distrust date.
 - Vendor Docs: https://www.ssl.com/new-knowledgebase/
-- References: [SSL.com Knowledgebase](https://www.ssl.com/new-knowledgebase/), [SSL.com FAQs](https://www.ssl.com/faqs/), [SSL.com Open Source (GitHub)](https://github.com/SSLcom)
+- References: [SSL.com Knowledgebase](https://www.ssl.com/new-knowledgebase/), [SSL.com FAQs](https://www.ssl.com/faqs/), [SSL.com Open Source (GitHub)](https://github.com/SSLcom), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
 - **Public TLS Certificates (DV/OV/EV)** (Public WebPKI CA · ECDSA / RSA Server Certificates) — **Classical · Use P-384 / RSA-3072**
   - Request `ECDSA P-384` or `RSA-3072` end-entity keys and verify the issuing chain does not rely on `P-256` CA keys before Chrome's March 15, 2027 cutoff.
   - Automate renewal via ACME to prepare for 47-day certificate lifetimes.
+  - The `Cloudflare TLS Issuing ECC CA 4` (12.9M) and `CA 3` (1.8M) intermediates operated under SSL.com signed 14.7M Nov 2026 certificates and are among the 64 `P-256` issuing CAs affected by Chrome's March 15, 2027 distrust.
 - **eSigner Cloud Code & Document Signing** (Cloud Signing Service · RSA / ECDSA Signatures) — **ML-DSA Readiness Tracked**
   - Long-lived code-signing roots need a migration path to `ML-DSA` (`RFC 9881`) or `LMS`/`XMSS`; ask the provider for a dated roadmap and dual-signing options.
 
@@ -6041,10 +6050,10 @@ _ = ct
 - Governing Body: IETF PLANTS / Chrome / Let's Encrypt (Public PKI & Browsers)
 - Spec Reference: draft-ietf-plants-merkle-tree-certs (ML-DSA)
 - Target Window: Q1 2027 (Let's Encrypt Early Feb · Cloudflare Q1 · Chrome)
-- Primary Blocker: Chrome and CAs have active MTC interop testing underway, and Let's Encrypt is targeting early February 2027 GA for `ML-DSA` MTCs — remaining work centers on ACME client support (profiles, `ML-DSA`, landmark relative certificates) and multi-browser/root-program coordination.
+- Primary Blocker: Chrome and CAs have active MTC interop testing underway, and Let's Encrypt is targeting early February 2027 GA for `ML-DSA` MTCs; remaining work centers on ACME client support (profiles, `ML-DSA`, landmark relative certificates) and multi-browser/root-program coordination. Certificate Transparency data shows the baseline: of 629.3M certificates logged in Nov 2026, `0` have a post-quantum key (Chrome's CT log policy accepts only RSA and ECDSA, and from Dec 15, 2026 those logs must reject anything else), and 64 `P-256` issuing CAs signed 27.5% (173.2M). Apple's Sept 21, 2026 Merkle Tree Certificate policy for server authentication requires `ML-DSA` and `ECDSA` cosignatures and at most 7 days of validity, with applications from late summer 2027.
 - Waiting On This: Let's Encrypt, Cloudflare, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari, ACME Clients
-- Mitigation Today: Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, verify your TLS chains use non-P-256 CAs (e.g., Let's Encrypt `P-384` chains), configure ACME clients to default to `ECDSA P-384` or `RSA-3072`, and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of Q1 2027 MTCs.
-- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Let's Encrypt: ML-DSA MTCs & Algorithm Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Cloudflare Project Quantum Leap (Q1 2027 Free MTCs)](https://blog.cloudflare.com/project-quantum-leap/), [IETF PLANTS Draft (Merkle Tree Certificates)](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [CA/Browser Forum Ballot SC081v3 (47-Day Certs)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)
+- Mitigation Today: Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, check your certificate's Issuer: a 90-day cert signed by a `P-256` CA after **Dec 15, 2026** is still valid on March 15, 2027 and will hit Chrome's full-page interstitial. Top affected intermediates: `Google Trust Services WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4`, `Sectigo Public Server Authentication CA DV E36`, and `Amazon ECDSA 256` intermediates. Re-key to `ECDSA P-384` or `RSA-3072` (`certbot --key-type ecdsa --elliptic-curve secp384r1`, add `--new-key` if the key is reused; `acme.sh --keylength ec-384`; Caddy `key_type p384`) and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of Q1 2027 MTCs.
+- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Let's Encrypt: ML-DSA MTCs & Algorithm Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Cloudflare Project Quantum Leap (Q1 2027 Free MTCs)](https://blog.cloudflare.com/project-quantum-leap/), [IETF PLANTS Draft (Merkle Tree Certificates)](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [CA/Browser Forum Ballot SC081v3 (47-Day Certs)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry (629M Certs)](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
 ### OpenSSH PQ Host & User Auth Keys — In Draft · Auth Spec Pending (Stage 2/4)
 - Governing Body: IETF SSHEXT / OpenSSH (Transport & Remote Access)
@@ -6125,7 +6134,7 @@ _ = ct
 - Primary Blocker: None at standards layer — audit legacy Deep Packet Inspection (DPI) firewalls and corporate proxies that drop larger ~1.6 KB `ClientHello` packets.
 - Waiting On This: Chrome, Firefox, Safari, Edge, NGINX, Apache, HAProxy, Envoy, Caddy, Cloudflare, AWS, GCP, Azure
 - Mitigation Today: Enable `X25519MLKEM768` (or `SecP384r1MLKEM1024` for CNSA 2.0) on every public and internal TLS 1.3 listener now — >70% of browser HTTPS traffic already negotiates it.
-- References: [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024), [IETF TLS Working Group](https://datatracker.ietf.org/wg/tls/about/)
+- References: [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024), [IETF TLS Working Group](https://datatracker.ietf.org/wg/tls/about/), [ctlogs.dev: Post-Quantum TLS Certificates & Key Exchange Status](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
 ### IKEv2 Multiple Key Exchanges for IPsec (RFC 9370) — Shipped · VPN Production (Stage 4/4)
 - Governing Body: IETF IPSECME WG (Transport & Remote Access)

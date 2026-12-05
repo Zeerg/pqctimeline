@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "stages": [
     {
       "id": "blocked",
@@ -197,9 +197,9 @@
       "targetWindow": "Q1 2027 (Let's Encrypt Early Feb · Cloudflare Q1 · Chrome)",
       "wireImpact": "Compact Merkle inclusion proofs (avoids 10-15 KB X.509 chains)",
       "replaces": "Classical RSA / ECDSA Public TLS Certificates",
-      "blocker": "Chrome and CAs have active MTC interop testing underway, and Let's Encrypt is targeting early February 2027 GA for `ML-DSA` MTCs — remaining work centers on ACME client support (profiles, `ML-DSA`, landmark relative certificates) and multi-browser/root-program coordination.",
+      "blocker": "Chrome and CAs have active MTC interop testing underway, and Let's Encrypt is targeting early February 2027 GA for `ML-DSA` MTCs; remaining work centers on ACME client support (profiles, `ML-DSA`, landmark relative certificates) and multi-browser/root-program coordination. Certificate Transparency data shows the baseline: of 629.3M certificates logged in Nov 2026, `0` have a post-quantum key (Chrome's CT log policy accepts only RSA and ECDSA, and from Dec 15, 2026 those logs must reject anything else), and 64 `P-256` issuing CAs signed 27.5% (173.2M). Apple's Sept 21, 2026 Merkle Tree Certificate policy for server authentication requires `ML-DSA` and `ECDSA` cosignatures and at most 7 days of validity, with applications from late summer 2027.",
       "impactedEcosystem": "Let's Encrypt, Cloudflare, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari, ACME Clients",
-      "mitigationNow": "Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, verify your TLS chains use non-P-256 CAs (e.g., Let's Encrypt `P-384` chains), configure ACME clients to default to `ECDSA P-384` or `RSA-3072`, and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of Q1 2027 MTCs.",
+      "mitigationNow": "Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, check your certificate's Issuer: a 90-day cert signed by a `P-256` CA after **Dec 15, 2026** is still valid on March 15, 2027 and will hit Chrome's full-page interstitial. Top affected intermediates: `Google Trust Services WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4`, `Sectigo Public Server Authentication CA DV E36`, and `Amazon ECDSA 256` intermediates. Re-key to `ECDSA P-384` or `RSA-3072` (`certbot --key-type ecdsa --elliptic-curve secp384r1`, add `--new-key` if the key is reused; `acme.sh --keylength ec-384`; Caddy `key_type p384`) and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of Q1 2027 MTCs.",
       "summary": "Following the Dec 2, 2026 NSA advisory, Chrome confirmed very early 2027 MTC availability with active CA interop testing (plus a March 15, 2027 `ECDSA P-256` CA distrust deadline), Let's Encrypt accelerated `ML-DSA` MTCs toward early February 2027 GA, and Cloudflare announced free PQ MTC issuance in Q1 2027 under Project Quantum Leap.",
       "url": "https://datatracker.ietf.org/wg/plants/about/",
       "references": [
@@ -222,6 +222,10 @@
         {
           "label": "CA/Browser Forum Ballot SC081v3 (47-Day Certs)",
           "url": "https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/"
+        },
+        {
+          "label": "ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry (629M Certs)",
+          "url": "https://ctlogs.dev/blog/post-quantum-tls-certificates"
         }
       ]
     },
@@ -497,7 +501,7 @@
       "blocker": "None at standards layer — audit legacy Deep Packet Inspection (DPI) firewalls and corporate proxies that drop larger ~1.6 KB `ClientHello` packets.",
       "impactedEcosystem": "Chrome, Firefox, Safari, Edge, NGINX, Apache, HAProxy, Envoy, Caddy, Cloudflare, AWS, GCP, Azure",
       "mitigationNow": "Enable `X25519MLKEM768` (or `SecP384r1MLKEM1024` for CNSA 2.0) on every public and internal TLS 1.3 listener now — >70% of browser HTTPS traffic already negotiates it.",
-      "summary": "Formalized IETF Proposed Standard for hybrid post-quantum/traditional TLS 1.3 key agreement, obsoleting pre-standard Kyber drafts and stopping Harvest-Now-Decrypt-Later interception on web and API traffic today.",
+      "summary": "Formalized IETF Proposed Standard for hybrid post-quantum/traditional TLS 1.3 key agreement, obsoleting pre-standard Kyber drafts and stopping Harvest-Now-Decrypt-Later interception on web and API traffic today. Key exchange has largely moved (about 52% of Firefox handshakes and about 70% of browser traffic to Cloudflare), while public TLS certificates have not: 0% of Nov 2026 certificates carry a post-quantum key and 90.1% use `P-256` or `RSA-2048`.",
       "url": "https://datatracker.ietf.org/doc/html/rfc10024",
       "references": [
         {
@@ -507,6 +511,10 @@
         {
           "label": "IETF TLS Working Group",
           "url": "https://datatracker.ietf.org/wg/tls/about/"
+        },
+        {
+          "label": "ctlogs.dev: Post-Quantum TLS Certificates & Key Exchange Status",
+          "url": "https://ctlogs.dev/blog/post-quantum-tls-certificates"
         }
       ]
     },
