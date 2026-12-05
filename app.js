@@ -3242,54 +3242,6 @@
         openGlobalSearch();
       }
     });
-
-    if (el.shellModal) {
-      el.shellModal.addEventListener('click', (e) => {
-        if (e.target.closest('[data-close-shell]')) {
-          closeShellModal();
-          return;
-        }
-        const preset = e.target.closest('[data-shell-preset]');
-        if (preset) {
-          runShellCommand(preset.dataset.shellPreset);
-        }
-      });
-      el.shellModalRun.addEventListener('click', () => runShellCommand(el.shellModalInput.value));
-      el.shellModalClear.addEventListener('click', () => {
-        state.shellHistory = [];
-        renderShellModal();
-        el.shellModalInput.focus();
-      });
-      el.shellModalReboot.addEventListener('click', () => {
-        loadMu()
-          .then(async (mod) => {
-            await mod.stop();
-            showToast('VM stopped. It reboots on the next command.');
-            renderShellModal();
-          })
-          .catch(() => showToast('Could not load unkernel'));
-      });
-      el.shellModalInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          runShellCommand(el.shellModalInput.value);
-        } else if (e.key === 'ArrowUp' && state.shellCmdLog.length) {
-          e.preventDefault();
-          state.shellCmdIdx = state.shellCmdIdx < 0 ? state.shellCmdLog.length - 1 : Math.max(0, state.shellCmdIdx - 1);
-          el.shellModalInput.value = state.shellCmdLog[state.shellCmdIdx] || '';
-        } else if (e.key === 'ArrowDown' && state.shellCmdLog.length) {
-          e.preventDefault();
-          if (state.shellCmdIdx < 0) return;
-          state.shellCmdIdx++;
-          if (state.shellCmdIdx >= state.shellCmdLog.length) {
-            state.shellCmdIdx = -1;
-            el.shellModalInput.value = '';
-          } else {
-            el.shellModalInput.value = state.shellCmdLog[state.shellCmdIdx] || '';
-          }
-        }
-      });
-    }
   }
 
   async function init() {
