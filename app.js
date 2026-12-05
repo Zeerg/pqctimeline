@@ -37,6 +37,9 @@
     activeToolId: 'tls-scanner',
     toolDomain: '',
     scan: null,
+    toolShellOpen: false,
+    toolProxyOpen: false,
+    toolInfoOpen: false,
     shellCmd: '',
     shellOut: null,
     caDirSearch: ''
@@ -94,9 +97,6 @@
     // Tools workbench
     toolsRailList: document.getElementById('toolsRailList'),
     mobileToolSelect: document.getElementById('mobileToolSelect'),
-    toolDomainInput: document.getElementById('toolDomainInput'),
-    toolScanBtn: document.getElementById('toolScanBtn'),
-    toolSampleChips: document.getElementById('toolSampleChips'),
     toolsStage: document.getElementById('toolsStage'),
     // Header actions & Global search
     globalSearchTrigger: document.getElementById('globalSearchTrigger'),
@@ -1440,14 +1440,14 @@
   }
 
   // =========================================================================
-  // VIEW 5: TOOLS (microunkernel TLS & PQC Scanner · microunkernel Shell · 64 CA Directory)
+  // VIEW 5: TOOLS (unkernel TLS & PQC Scanner · 64 P-256 CAs)
   // Live probes run real OpenSSL 3.5 inside unkernel (Linux compiled to WebAssembly),
   // loaded lazily from tools/microunkernel.js only when the Tools tab is used.
   // =========================================================================
   const DOH_API = 'https://cloudflare-dns.com/dns-query';
   const CHROME_CUTOFF = '2027-03-15';
   const ROLLOVER_CLIFF = '2026-12-15';
-  const SAMPLE_DOMAINS = ['example.com', 'google.com', 'pqctimeline.com', 'cloudflare.com', 'sectigo.com'];
+  const SAMPLE_DOMAINS = ['example.com', 'google.com', 'pqctimeline.com', 'cloudflare.com'];
   const DEFAULT_WISP_LABEL = 'wss://wisp.mercurywork.shop/';
 
   const TOOL_LIST = [
@@ -1455,25 +1455,18 @@
       id: 'tls-scanner',
       label: 'TLS & PQC Scanner',
       tone: 'ok',
-      tag: 'Live',
-      keywords: 'scanner scan tls ssl labs ssllabs test p-256 p256 chrome distrust certificate chain grade report unkernel microunkernel openssl x25519mlkem768 hybrid ml-kem live handshake wisp'
-    },
-    {
-      id: 'unkernel-shell',
-      label: 'microunkernel Shell',
-      tone: 'purple',
-      tag: 'WASM',
-      keywords: 'unkernel microunkernel wasm linux shell busybox alpine openssl s_client terminal wisp'
+      tag: 'unkernel',
+      keywords: 'scanner scan tls ssl labs ssllabs test p-256 p256 chrome distrust certificate chain grade report unkernel wasm linux shell busybox alpine openssl s_client x25519mlkem768 hybrid ml-kem live handshake wisp'
     },
     {
       id: 'p256-ca-directory',
-      label: '64 Distrusted P-256 CAs',
+      label: '64 P-256 CAs',
       tone: 'warn',
       tag: '64',
       keywords: 'p-256 p256 cas directory distrusted chrome march 15 2027 issuing ca google trust services zerossl sectigo amazon'
     }
   ];
-  const TOOL_ALIASES = { 'unkernel-probe': 'unkernel-shell' };
+  const TOOL_ALIASES = { 'unkernel-probe': 'tls-scanner', 'unkernel-shell': 'tls-scanner' };
 
   let scanSeq = 0;
   let p256ByHash = new Map();
@@ -1704,7 +1697,7 @@
       `# PQC TLS report: ${scan.host}`,
       '',
       `- Grade: **${g.grade}** — ${g.headline}`,
-      `- Scanned: ${scan.scannedAt} by microunkernel (${scan.engine.openssl || 'OpenSSL 3.5'} in unkernel Linux/WebAssembly) through Wisp ${scan.engine.wisp || ''}`,
+      `- Scanned: ${scan.scannedAt} by unkernel (${scan.engine.openssl || 'OpenSSL 3.5'} in Linux/WebAssembly) through Wisp ${scan.engine.wisp || ''}`,
       `- Protocol: ${scan.primary.protocol || 'n/a'} · cipher ${scan.primary.cipher || 'n/a'} · group ${scan.primary.group || 'n/a'}`,
       `- Hybrid ML-KEM groups accepted: ${s.hybridGroups.join(', ') || 'none'}`,
       `- TLS 1.3 / 1.2 / 1.1: ${s.tls13 ? 'yes' : 'no'} / ${s.tls12 ? 'yes' : 'no'} / ${s.tls11 ? 'yes (deprecated)' : 'no'}`,
@@ -1756,37 +1749,14 @@
     );
   }
 
-  // ---------- Disclaimer & VM status bar ----------
-  function toolDisclaimerHtml() {
-    return `
-      <div class="tool-disclaimer">
-        <strong>How this works.</strong>
-        This tab boots <strong>microunkernel</strong>: a real Linux kernel compiled to WebAssembly by
-        <a href="https://github.com/pithings/unkernel" target="_blank" rel="noopener noreferrer">unkernel</a>
-        (<a href="https://unkernel.dev/" target="_blank" rel="noopener noreferrer">unkernel.dev</a>) running BusyBox on
-        <a href="https://alpinelinux.org/" target="_blank" rel="noopener noreferrer">Alpine Linux</a> with
-        <a href="https://www.openssl.org/" target="_blank" rel="noopener noreferrer">OpenSSL</a> 3.5, entirely in your browser
-        (needs WebAssembly JSPI: Chrome or Edge 137+, Firefox 153+, Safari 27+). Every handshake below is a real
-        <code>openssl s_client</code> run inside that VM.
-        <br /><strong>Whose IP does the site see?</strong> Browsers cannot open raw TCP sockets, so the VM reaches the internet through a
-        <a href="https://github.com/MercuryWorkshop/wisp-protocol" target="_blank" rel="noopener noreferrer">Wisp</a> proxy
-        (default <code>${escapeHtml(DEFAULT_WISP_LABEL)}</code>, Mercury Workshop's public demo server: rate limited, no uptime promise).
-        TLS stays end to end between the VM's OpenSSL and the scanned server, but the proxy sees the destination host and the server sees
-        <em>the proxy's IP, not yours</em>. Point it at your own proxy (<code>ws://localhost</code> works) or run
-        <code>npx unkernel</code> to scan from your own network. Nothing you scan is sent to pqctimeline.com.
-        An independent, free, post-quantum focused alternative to
-        <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener noreferrer">SSL Labs</a>; grades here are this site's own
-        heuristic, not SSL Labs grades.
-      </div>
-    `;
-  }
-
+  // ---------- Compact unkernel strip, drawers & footer note ----------
   function vmStateText(v) {
-    if (v.status === 'booting') return v.message || 'Booting…';
-    if (v.status === 'scanning') return v.message || 'Working…';
-    if (v.status === 'ready') return `Ready · booted in ${(v.bootMs / 1000).toFixed(1)} s`;
-    if (v.status === 'error') return `Error: ${v.error}`;
-    return 'Idle · boots on first scan';
+    const ver = v.openssl ? ` · ${v.openssl.replace(/\s*\(Library:.*$/, '')}` : ' · OpenSSL 3.5';
+    if (v.status === 'booting') return `unkernel · ${v.message || 'Booting…'}`;
+    if (v.status === 'scanning') return `unkernel · ${v.message || 'Working…'}`;
+    if (v.status === 'ready') return `unkernel ready (${(v.bootMs / 1000).toFixed(1)} s)${ver}`;
+    if (v.status === 'error') return `unkernel error: ${v.error}`;
+    return 'unkernel · OpenSSL 3.5 in WebAssembly · boots on first scan';
   }
 
   function vmMetaText(v) {
@@ -1800,29 +1770,105 @@
     return muMod ? muMod.getWispUrl() : DEFAULT_WISP_LABEL;
   }
 
-  function vmBarHtml() {
+  function vmStripHtml() {
     return `
-      <div class="vm-status-bar">
-        <div class="vm-status-main">
+      <div class="vm-strip">
+        <div class="vm-strip-main">
           <span id="vmDot" class="vm-dot vm-${escapeHtml(vmView.status)}" aria-hidden="true"></span>
-          <span class="vm-engine mono">microunkernel · Linux (WASM) · Alpine 3.24 · OpenSSL 3.5</span>
-          <span id="vmStateText" class="vm-state">${escapeHtml(vmStateText(vmView))}</span>
-          <span id="vmMeta" class="vm-meta mono">${escapeHtml(vmMetaText(vmView))}</span>
+          <span id="vmStateText" class="vm-state mono">${escapeHtml(vmStateText(vmView))}</span>
         </div>
-        <details class="wisp-settings">
-          <summary>Network: Wisp proxy</summary>
-          <div class="wisp-body">
-            <label class="field-label" for="wispUrlInput">Wisp endpoint (wss://, or ws://localhost)</label>
-            <input id="wispUrlInput" type="text" class="field mono" spellcheck="false" autocomplete="off" value="${escapeHtml(currentWisp())}" />
-            <div class="scanner-actions">
-              <button type="button" class="btn btn-xs" data-tool-action="wisp-save">Save &amp; reboot VM</button>
-              <button type="button" class="btn btn-xs" data-tool-action="wisp-reset">Use default</button>
-              <button type="button" class="btn btn-xs" data-tool-action="vm-reboot">Reboot VM</button>
-            </div>
-            <p class="wisp-note">The scanned site sees this proxy's IP. The first scan downloads about 4 MB (Alpine image) plus the unkernel kernel (about 5 MB compressed) from jsDelivr; later scans reuse the warm VM.</p>
-          </div>
-        </details>
+        <div class="vm-strip-actions">
+          <button type="button" class="vm-toggle mono ${state.toolShellOpen ? 'active' : ''}" data-tool-action="toggle-shell" aria-expanded="${state.toolShellOpen}">Shell</button>
+          <button type="button" class="vm-toggle mono ${state.toolProxyOpen ? 'active' : ''}" data-tool-action="toggle-proxy" aria-expanded="${state.toolProxyOpen}">Proxy</button>
+          <button type="button" class="vm-toggle mono ${state.toolInfoOpen ? 'active' : ''}" data-tool-action="toggle-info" aria-expanded="${state.toolInfoOpen}">How it works</button>
+        </div>
       </div>
+    `;
+  }
+
+  function proxyDrawerHtml() {
+    if (!state.toolProxyOpen) return '';
+    return `
+      <div class="vm-drawer">
+        <div class="vm-drawer-head">
+          <span class="vm-drawer-title mono">Wisp Proxy</span>
+          <button type="button" class="btn btn-xs" data-tool-action="toggle-proxy">Close</button>
+        </div>
+        <label class="field-label" for="wispUrlInput">Wisp endpoint (wss://, or ws://localhost)</label>
+        <input id="wispUrlInput" type="text" class="field mono" spellcheck="false" autocomplete="off" value="${escapeHtml(currentWisp())}" />
+        <div class="scanner-actions">
+          <button type="button" class="btn btn-xs" data-tool-action="wisp-save">Save &amp; reboot</button>
+          <button type="button" class="btn btn-xs" data-tool-action="wisp-reset">Reset default</button>
+          <button type="button" class="btn btn-xs" data-tool-action="vm-reboot">Reboot VM</button>
+        </div>
+        <p class="wisp-note">Browsers cannot open raw TCP sockets, so outbound TLS tunnels through this Wisp proxy and the scanned site sees the proxy's IP. Point to <code>ws://localhost</code> to scan from your own network.</p>
+      </div>
+    `;
+  }
+
+  function infoDrawerHtml() {
+    if (!state.toolInfoOpen) return '';
+    return `
+      <div class="vm-drawer">
+        <div class="vm-drawer-head">
+          <span class="vm-drawer-title mono">How it works</span>
+          <button type="button" class="btn btn-xs" data-tool-action="toggle-info">Close</button>
+        </div>
+        <p class="wisp-note">
+          Boots <a href="https://github.com/pithings/unkernel" target="_blank" rel="noopener noreferrer">unkernel</a>
+          (<a href="https://unkernel.dev/" target="_blank" rel="noopener noreferrer">unkernel.dev</a>) — real Linux compiled to WebAssembly running BusyBox on
+          <a href="https://alpinelinux.org/" target="_blank" rel="noopener noreferrer">Alpine Linux</a> with
+          <a href="https://www.openssl.org/" target="_blank" rel="noopener noreferrer">OpenSSL</a> 3.5 directly in your browser
+          (requires WebAssembly JSPI: Chrome or Edge 137+, Firefox 153+, Safari 27+).
+          The first scan downloads the 4 MB Alpine image and kernel WASM (~5 MB compressed from jsDelivr); later scans reuse the warm VM.
+        </p>
+        <p class="wisp-note">
+          <strong>Networking &amp; privacy:</strong> Outbound TCP tunnels through a
+          <a href="https://github.com/MercuryWorkshop/wisp-protocol" target="_blank" rel="noopener noreferrer">Wisp</a> proxy
+          (default <code>${escapeHtml(DEFAULT_WISP_LABEL)}</code>, Mercury Workshop's public demo server). TLS stays end to end between OpenSSL in your browser and the target server; the server sees the proxy's IP, not yours. Run a local Wisp proxy or <code>npx unkernel</code> to probe from your own IP. Nothing you scan is sent to pqctimeline.com.
+        </p>
+      </div>
+    `;
+  }
+
+  function shellDrawerHtml() {
+    if (!state.toolShellOpen) return '';
+    const out = state.shellOut;
+    const outHtml = !out
+      ? '<p class="wisp-note">Type a command or pick a preset. <code>openssl</code> 3.5 is on <code>PATH</code> inside Alpine 3.24; outbound TCP uses the Wisp proxy.</p>'
+      : out.status === 'running'
+        ? `<div class="note-box">Running <code>${escapeHtml(out.cmd)}</code>… <span id="scanProgress">${escapeHtml(vmView.message || '')}</span></div>`
+        : `<pre class="shell-output code-body"><code><span class="syn-comment">$ ${escapeHtml(out.cmd)}</span>\n${escapeHtml(out.text || '(no output)')}${out.code !== null && out.code !== 0 ? `\n<span class="syn-comment">[exit ${escapeHtml(out.code)}]</span>` : ''}</code></pre>`;
+    return `
+      <div id="unkernelShellDrawer" class="vm-drawer">
+        <div class="vm-drawer-head">
+          <span class="vm-drawer-title mono">unkernel Shell (Alpine 3.24 · OpenSSL 3.5)</span>
+          <button type="button" class="btn btn-xs" data-tool-action="toggle-shell">Close</button>
+        </div>
+        <div class="shell-panel">
+          <div class="shell-presets">
+            ${shellPresets()
+              .map((pr) => `<button type="button" class="sample-chip mono" data-shell-preset="${escapeHtml(pr.cmd)}">${escapeHtml(pr.label)}</button>`)
+              .join('')}
+          </div>
+          <div class="shell-input-row">
+            <span class="shell-prompt mono">$</span>
+            <input id="shellCmdInput" type="text" class="field mono" maxlength="600" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="openssl version" value="${escapeHtml(state.shellCmd)}" />
+            <button type="button" class="btn btn-sm" data-tool-action="shell-run">Run</button>
+          </div>
+          ${outHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function toolFooterNoteHtml() {
+    return `
+      <p class="tool-footer-note">
+        Runs real OpenSSL 3.5 inside <a href="https://github.com/pithings/unkernel" target="_blank" rel="noopener noreferrer">unkernel</a> (Linux in WebAssembly) in your browser.
+        Outbound TCP uses a <a href="https://github.com/MercuryWorkshop/wisp-protocol" target="_blank" rel="noopener noreferrer">Wisp</a> proxy (default <code>${escapeHtml(DEFAULT_WISP_LABEL)}</code>), so scanned sites see the proxy's IP, not yours — use a local Wisp proxy or <code>npx unkernel</code> to scan from your own IP.
+        Independent PQC-focused alternative to <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener noreferrer">SSL Labs</a>; grades are this site's own heuristic.
+      </p>
     `;
   }
 
@@ -1831,8 +1877,6 @@
     if (dot) dot.className = `vm-dot vm-${vmView.status}`;
     const st = document.getElementById('vmStateText');
     if (st) st.textContent = vmStateText(vmView);
-    const meta = document.getElementById('vmMeta');
-    if (meta) meta.textContent = vmMetaText(vmView);
     const prog = document.getElementById('scanProgress');
     if (prog) prog.textContent = vmView.message || 'Working…';
     const wi = document.getElementById('wispUrlInput');
@@ -1934,7 +1978,7 @@
             <div class="scanner-actions"><button type="button" class="btn btn-sm" data-tool-action="rescan">Retry scan</button></div>
           </div>
         </div>
-        <details class="raw-transcript" open><summary>Raw microunkernel output</summary><pre class="code-body"><code>${escapeHtml(scan.raw.trim())}</code></pre></details>`;
+        <details class="raw-transcript" open><summary>Raw unkernel output</summary><pre class="code-body"><code>${escapeHtml(scan.raw.trim())}</code></pre></details>`;
     }
     const s = summarize(scan);
     const findings = buildFindings(scan, s);
@@ -2038,7 +2082,7 @@
       ${remediationHtml(scan, s)}
 
       <details class="raw-transcript">
-        <summary>Raw microunkernel output (${(scan.raw.length / 1024).toFixed(1)} KB)</summary>
+        <summary>Raw unkernel output (${(scan.raw.length / 1024).toFixed(1)} KB)</summary>
         <div class="scanner-actions"><button type="button" class="btn btn-xs" data-tool-action="copy-raw">Copy transcript</button></div>
         <pre class="code-body"><code>${escapeHtml(scan.raw.trim())}</code></pre>
       </details>
@@ -2048,10 +2092,25 @@
 
   function renderScannerStage() {
     const scan = state.scan;
+    const isScanning = scan && scan.status === 'loading';
     let body = '';
     if (!scan) {
-      body = `<div class="note-box">Enter a hostname above (or pick a sample) and press <strong>Scan TLS</strong>. The first scan boots the VM (a few seconds after the download); later scans reuse it. You get a post-quantum readiness report from real handshakes: hybrid ML-KEM groups, TLS versions, the certificate chain the server actually sends, and whether it includes one of the 64 issuing CAs with a P-256 key that Chrome stops trusting on ${CHROME_CUTOFF}.</div>`;
-    } else if (scan.status === 'loading') {
+      body = `
+        <div class="scan-checks-grid">
+          <div class="scan-check-card">
+            <div class="scan-check-title">Post-quantum KEX</div>
+            <p class="scan-check-desc">Live <code>X25519MLKEM768</code>, <code>SecP384r1MLKEM1024</code> &amp; <code>SecP256r1MLKEM768</code> TLS 1.3 probes.</p>
+          </div>
+          <div class="scan-check-card">
+            <div class="scan-check-title">Chrome P-256 CA cutoff</div>
+            <p class="scan-check-desc">Inspects every certificate sent on the wire against all 64 P-256 CAs distrusted <code>${CHROME_CUTOFF}</code>.</p>
+          </div>
+          <div class="scan-check-card">
+            <div class="scan-check-title">Protocols &amp; headers</div>
+            <p class="scan-check-desc">TLS 1.3 / 1.2 / 1.1 matrix, leaf key strength, SC081v3 agility, HSTS &amp; DNS CAA records.</p>
+          </div>
+        </div>`;
+    } else if (isScanning) {
       body = `<div class="note-box">Scanning <strong class="mono">${escapeHtml(scan.host)}</strong>… <span id="scanProgress">${escapeHtml(vmView.message || 'Starting…')}</span></div>`;
     } else if (scan.status === 'error') {
       body = `<div class="note-box note-box-bad">${escapeHtml(scan.message)} ${
@@ -2061,20 +2120,44 @@
       body = renderScanReport(scan);
     }
     return `
-      <div class="target-head">
+      <div class="target-head scan-head">
         <div>
           <h1 class="target-title">TLS &amp; PQC Scanner</h1>
-          <div class="target-meta-line">Real OpenSSL in Linux/WebAssembly · hybrid ML-KEM · P-256 CA distrust · Chrome ${CHROME_CUTOFF}</div>
-          <p class="target-desc">A free, in-browser alternative to SSL Labs for the checks that matter in 2027: live hybrid key exchange, TLS versions, the certificate chain the server really sends, and the Chrome P-256 CA cutoff.</p>
+          <p class="target-desc">Check any domain for hybrid post-quantum key exchange (<code>X25519MLKEM768</code>), TLS versions, and Chrome's March 15, 2027 P-256 CA distrust.</p>
         </div>
       </div>
-      ${toolDisclaimerHtml()}
-      ${vmBarHtml()}
+      <div class="scan-hero-form">
+        <div class="scan-input-row">
+          <input
+            id="toolDomainInput"
+            type="text"
+            class="field mono scan-domain-input"
+            placeholder="Enter a domain, e.g. example.com"
+            aria-label="Domain to scan"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            value="${escapeHtml(state.toolDomain)}"
+          />
+          <button id="toolScanBtn" type="button" class="btn btn-primary" data-tool-action="scan-submit" ${isScanning ? 'disabled' : ''}>${isScanning ? 'Scanning…' : 'Scan domain'}</button>
+        </div>
+        <div class="scan-samples-row">
+          <span class="scan-samples-label">Try:</span>
+          ${SAMPLE_DOMAINS.map(
+            (d) => `<button type="button" class="sample-chip mono" data-tool-sample="${escapeHtml(d)}">${escapeHtml(d)}</button>`
+          ).join('')}
+        </div>
+      </div>
+      ${vmStripHtml()}
+      ${proxyDrawerHtml()}
+      ${infoDrawerHtml()}
+      ${shellDrawerHtml()}
       ${body}
+      ${toolFooterNoteHtml()}
     `;
   }
 
-  // ---------- Shell ----------
+  // ---------- Shell presets ----------
   function shellPresets() {
     const host = normalizeHost(state.toolDomain) || 'example.com';
     return [
@@ -2084,39 +2167,6 @@
       { label: 'uname', cmd: 'uname -a; cat /etc/os-release | head -n 3' },
       { label: `Handshake ${host}`, cmd: `printf 'Q\\n' | timeout 12 openssl s_client -connect ${host}:443 -servername ${host} -tls1_3 -groups X25519MLKEM768 -brief 2>&1` }
     ];
-  }
-
-  function renderShellStage() {
-    const out = state.shellOut;
-    const outHtml = !out
-      ? '<div class="note-box">Type a command or use a preset. <code>openssl</code> 3.5 is on the PATH; the guest has BusyBox and Alpine userland, and outbound TCP goes through the Wisp proxy. Changes are discarded when the VM reboots.</div>'
-      : out.status === 'running'
-        ? `<div class="note-box">Running <code>${escapeHtml(out.cmd)}</code>… <span id="scanProgress">${escapeHtml(vmView.message || '')}</span></div>`
-        : `<pre class="shell-output code-body"><code><span class="syn-comment">$ ${escapeHtml(out.cmd)}</span>\n${escapeHtml(out.text || '(no output)')}${out.code !== null && out.code !== 0 ? `\n<span class="syn-comment">[exit ${escapeHtml(out.code)}]</span>` : ''}</code></pre>`;
-    return `
-      <div class="target-head">
-        <div>
-          <h1 class="target-title">microunkernel Shell</h1>
-          <div class="target-meta-line">BusyBox · Alpine 3.24 · OpenSSL 3.5 · Linux in WebAssembly</div>
-          <p class="target-desc">Run commands inside the same embedded VM the scanner uses. Handy for custom <code>openssl s_client</code> probes against internal or unusual endpoints (point the Wisp proxy at a local one to reach your own network).</p>
-        </div>
-      </div>
-      ${toolDisclaimerHtml()}
-      ${vmBarHtml()}
-      <div class="shell-panel">
-        <div class="shell-presets">
-          ${shellPresets()
-            .map((pr) => `<button type="button" class="sample-chip mono" data-shell-preset="${escapeHtml(pr.cmd)}">${escapeHtml(pr.label)}</button>`)
-            .join('')}
-        </div>
-        <div class="shell-input-row">
-          <span class="shell-prompt mono">$</span>
-          <input id="shellCmdInput" type="text" class="field mono" maxlength="600" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="openssl version" value="${escapeHtml(state.shellCmd)}" />
-          <button type="button" class="btn btn-sm" data-tool-action="shell-run">Run</button>
-        </div>
-        ${outHtml}
-      </div>
-    `;
   }
 
   // ---------- 64 CA directory ----------
@@ -2167,8 +2217,7 @@
   function renderToolsStage() {
     if (!el.toolsStage) return;
     const id = state.activeToolId;
-    el.toolsStage.innerHTML =
-      id === 'unkernel-shell' ? renderShellStage() : id === 'p256-ca-directory' ? renderCaDirectoryStage() : renderScannerStage();
+    el.toolsStage.innerHTML = id === 'p256-ca-directory' ? renderCaDirectoryStage() : renderScannerStage();
     if (id !== 'p256-ca-directory') loadMu().catch(() => {});
   }
 
@@ -2184,15 +2233,6 @@
               <span class="rail-status ${escapeHtml(t.tone)}">${escapeHtml(t.tag)}</span>
             </button>`
           ).join('')}
-        </div>
-        <div class="rail-group">
-          <div class="rail-group-title">Scan a sample</div>
-          ${SAMPLE_DOMAINS.map(
-            (d) => `
-            <button type="button" class="rail-item" data-tool-sample="${escapeHtml(d)}">
-              <span class="rail-item-main"><span class="rail-dot info" aria-hidden="true"></span><span class="rail-item-label mono">${escapeHtml(d)}</span></span>
-            </button>`
-          ).join('')}
         </div>`;
       el.mobileToolSelect.innerHTML = TOOL_LIST.map(
         (t) => `<option value="${escapeHtml(t.id)}" ${t.id === state.activeToolId ? 'selected' : ''}>${escapeHtml(t.label)}</option>`
@@ -2200,7 +2240,6 @@
     } else {
       syncRailActive(el.toolsRailList, el.mobileToolSelect, 'tool-id', state.activeToolId);
     }
-    if (el.toolDomainInput.value !== state.toolDomain) el.toolDomainInput.value = state.toolDomain;
     renderToolsStage();
   }
 
@@ -2258,42 +2297,24 @@
     } catch (err) {
       state.shellOut = { status: 'done', cmd: command, text: `VM error: ${(err && err.message) || err}`, code: null };
     }
-    if (state.activeToolId === 'unkernel-shell') renderToolsStage();
+    if (state.activeToolId === 'tls-scanner') renderToolsStage();
   }
 
   function bindTools() {
     el.toolsRailList.addEventListener('click', (e) => {
       const tool = e.target.closest('[data-tool-id]');
-      if (tool) {
-        setTool(tool.dataset.toolId);
-        return;
-      }
-      const sample = e.target.closest('[data-tool-sample]');
-      if (sample) runScanFor(sample.dataset.toolSample);
+      if (tool) setTool(tool.dataset.toolId);
     });
 
     el.mobileToolSelect.addEventListener('change', (e) => setTool(e.target.value));
-    el.toolScanBtn.addEventListener('click', () => runScanFor(el.toolDomainInput.value));
-    el.toolDomainInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        runScanFor(el.toolDomainInput.value);
-      }
-    });
-    el.toolDomainInput.addEventListener('input', (e) => {
-      const host = normalizeHost(e.target.value);
-      if (host) state.toolDomain = host;
-    });
-    el.toolSampleChips.addEventListener('click', (e) => {
-      const chip = e.target.closest('[data-tool-sample]');
-      if (chip) runScanFor(chip.dataset.toolSample);
-    });
 
     el.toolsStage.addEventListener('input', (e) => {
       if (e.target.id === 'caDirSearchInput') {
         state.caDirSearch = e.target.value;
         const body = document.getElementById('caDirBody');
         if (body) body.innerHTML = caDirectoryRowsHtml();
+      } else if (e.target.id === 'toolDomainInput') {
+        state.toolDomain = e.target.value;
       } else if (e.target.id === 'shellCmdInput') {
         state.shellCmd = e.target.value;
       } else if (e.target.id === 'wispUrlInput') {
@@ -2302,13 +2323,21 @@
     });
 
     el.toolsStage.addEventListener('keydown', (e) => {
-      if (e.target.id === 'shellCmdInput' && e.key === 'Enter') {
+      if (e.target.id === 'toolDomainInput' && e.key === 'Enter') {
+        e.preventDefault();
+        runScanFor(e.target.value);
+      } else if (e.target.id === 'shellCmdInput' && e.key === 'Enter') {
         e.preventDefault();
         runShellCommand(e.target.value);
       }
     });
 
     el.toolsStage.addEventListener('click', (e) => {
+      const sample = e.target.closest('[data-tool-sample]');
+      if (sample) {
+        runScanFor(sample.dataset.toolSample);
+        return;
+      }
       const preset = e.target.closest('[data-shell-preset]');
       if (preset) {
         runShellCommand(preset.dataset.shellPreset);
@@ -2318,7 +2347,19 @@
       if (!btn) return;
       const action = btn.dataset.toolAction;
       const scan = state.scan && state.scan.status === 'done' ? state.scan : null;
-      if (action === 'copy-md' && scan) {
+      if (action === 'scan-submit') {
+        const input = document.getElementById('toolDomainInput');
+        runScanFor(input ? input.value : state.toolDomain);
+      } else if (action === 'toggle-shell') {
+        state.toolShellOpen = !state.toolShellOpen;
+        renderToolsStage();
+      } else if (action === 'toggle-proxy') {
+        state.toolProxyOpen = !state.toolProxyOpen;
+        renderToolsStage();
+      } else if (action === 'toggle-info') {
+        state.toolInfoOpen = !state.toolInfoOpen;
+        renderToolsStage();
+      } else if (action === 'copy-md' && scan) {
         copyText(scanToMarkdown(scan, computeGrade(scan)), btn, 'Copied Markdown report');
       } else if (action === 'download-json' && scan) {
         downloadFile(`pqc-tls-${scan.host}.json`, scanToJson(scan, computeGrade(scan)), 'application/json;charset=utf-8');
@@ -2329,7 +2370,13 @@
       } else if (action === 'rescan-host' && state.scan && state.scan.host) {
         runScanFor(state.scan.host);
       } else if (action === 'open-shell') {
-        setTool('unkernel-shell');
+        state.toolShellOpen = true;
+        if (!state.shellCmd && scan) {
+          state.shellCmd = `printf 'Q\\n' | timeout 12 openssl s_client -connect ${scan.host}:443 -servername ${scan.host} -tls1_3 -groups X25519MLKEM768 -brief 2>&1`;
+        }
+        renderToolsStage();
+        const drawer = document.getElementById('unkernelShellDrawer');
+        if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } else if (action === 'open-directory') {
         setTool('p256-ca-directory');
       } else if (action === 'shell-run') {
@@ -2355,7 +2402,7 @@
             await mod.stop();
             showToast('VM stopped. It reboots on the next scan or command.');
           })
-          .catch(() => showToast('Could not load the microunkernel module'));
+          .catch(() => showToast('Could not load unkernel'));
       } else if (action === 'copy-hash') {
         copyText(btn.dataset.hash || '', btn, 'Copied CA SHA-256');
       } else if (action === 'jump-config') {
@@ -2411,6 +2458,7 @@
       setView('algorithms', false);
     } else if (hash.startsWith('tools/')) {
       const id = hash.slice('tools/'.length);
+      if (id === 'unkernel-shell') state.toolShellOpen = true;
       if (TOOL_LIST.some((t) => t.id === resolveToolId(id))) state.activeToolId = resolveToolId(id);
       setView('tools', false);
     } else if (el.views[hash]) {
