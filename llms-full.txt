@@ -2315,6 +2315,49 @@ ssl_key = /etc/mysql/certs/example.com-key.pem
 
 **References:** [MySQL Server Source Repository (OpenSSL 3.5+ TLS)](https://github.com/mysql/mysql-server), [MariaDB: Securing Connections for Client and Server](https://mariadb.com/docs/server/security/encryption/data-in-transit-encryption/securing-connections-for-client-and-server), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
+#### GnuPG & Sequoia OpenPGP (RFC 9980)
+- Minimum Version: GnuPG 2.5+ / Sequoia sq 1.3+ (RFC 9980)
+- Support: RFC 9980 Final · Audit Keys
+- Summary: Audits existing GPG/OpenPGP keyrings for quantum-vulnerable RSA/ECDH encryption subkeys and prepares encryption and signing workflows for IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP).
+- Note: IETF `RFC 9980` finalized hybrid `ML-KEM` + `X25519`/`X448` and `ML-DSA` for OpenPGP. Prioritize migrating long-lived **encryption subkeys** (or switching archive encryption to `age` v1.3+ `mlkem768x25519`) first to stop HNDL on stored backups and emails.
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# openpgp-pqc-audit.sh — Audit GPG Keyring & Prep for RFC 9980 Hybrid ML-KEM
+set -euo pipefail
+
+# 1. Check GnuPG / Sequoia versions & supported public-key algorithms
+gpg --version | head -n 6
+command -v sq >/dev/null && sq --version || true
+
+# 2. Inventory all encryption subkeys (E) still using classical RSA/cv25519
+gpg --list-keys --with-colons | awk -F: '$1=="pub" || $1=="sub" {print $1, "alg="$4, "bits="$3, "caps="$12, "keyid="$5}'
+
+# 3. For immediate HNDL-safe archive/file encryption today, prefer age v1.3+ (mlkem768x25519):
+# age-keygen -pq -o example-com-pq.key
+# gpg --decrypt legacy-archive.tar.gpg | age -r "$(age-keygen -y example-com-pq.key)" -o archive.tar.age
+```
+
+**CNSA 2.0 Strict:**
+```bash
+#!/usr/bin/env bash
+# openpgp-pqc-audit.sh — Harden Symmetric AES-256 / SHA-512 Preferences in ~/.gnupg/gpg.conf
+cat >> ~/.gnupg/gpg.conf <<'EOF'
+personal-cipher-preferences AES256
+personal-digest-preferences SHA512 SHA384
+s2k-cipher-algo AES256
+s2k-digest-algo SHA512
+EOF
+
+# Confirm symmetric-only passphrase archives use AES-256 (Grover-resistant):
+# gpg --symmetric --cipher-algo AES256 --output example-com-backup.tar.gpg backup.tar
+```
+
+**Verify:** `gpg --version && gpg --list-keys --keyid-format LONG`
+
+**References:** [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Official Project](https://gnupg.org/), [Sequoia PGP (Modern Rust OpenPGP Implementation)](https://sequoia-pgp.org/)
+
 ### Category: Languages & SDKs
 
 #### Go (crypto/tls & mlkem)
@@ -4575,6 +4618,19 @@ sigKpg.initialize(MLDSAParameterSpec.ml_dsa_87, new SecureRandom());
 - **Shopify Payments & Partner App Integrations** (Payments & Merchant Ecosystem · PCI Card Rails · App OAuth / Origin TLS) — **PCI / Origin Audit**
   - Merchants running headless storefronts or custom Shopify apps must independently enable `X25519MLKEM768` on their own origin servers.
   - Card-network tokenization and settlement rails remain classical pending PCI SSC / EMVCo PQC standards.
+
+### GnuPG & Sequoia PGP (OpenPGP)
+- Crypto Stack: IETF RFC 9980 · GnuPG 2.5+ · Sequoia PGP (Rust)
+- Posture: IETF RFC 9980 finalized OpenPGP PQC (ML-KEM / ML-DSA); client/ecosystem rollout & interop still progressing
+- Summary: The IETF published `RFC 9980` (*Post-Quantum Cryptography in OpenPGP*) defining hybrid `ML-KEM` encryption and `ML-DSA`/`SLH-DSA` signatures. GnuPG `2.5+` and Sequoia PGP are tracking/implementing PQC key types, while millions of existing PGP email keys, Linux package signing rings, and encrypted backups remain classical RSA/ECC.
+- Vendor Docs: https://datatracker.ietf.org/doc/html/rfc9980
+- References: [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Official Website](https://gnupg.org/), [Sequoia PGP (Rust OpenPGP)](https://sequoia-pgp.org/)
+
+- **GnuPG (gpg 2.4 / 2.5+) & Sequoia PGP** (OpenPGP CLI & Libraries · RFC 9980 Hybrid ML-KEM · ML-DSA · Package Signing) — **RFC 9980 Final · Interop Rolling Out**
+  - IETF `RFC 9980` specifies standardized post-quantum hybrid encryption (`ML-KEM-768+X25519` / `ML-KEM-1024+X448`) and signatures for OpenPGP.
+  - For immediate HNDL-proof file/backup encryption before full GPG/OpenPGP client interop matures, migrate archives to `age` v1.3+ (`mlkem768x25519`) or symmetric `AES-256`.
+- **OpenPGP Email Clients & Distro APT/RPM Keyrings** (Email & Software Distribution · RSA / Ed25519 Keys · Long-Lived Archives) — **Legacy Classical Keys**
+  - Existing RSA-2048/4096 and cv25519 PGP-encrypted email archives are exposed to HNDL; APT/RPM package signing keys remain classical until distro toolchains adopt `RFC 9980`.
 
 ---
 

@@ -1024,5 +1024,84 @@
         "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
       }
     ]
+  },
+  {
+    "id": "gnupg-openpgp-pqc",
+    "name": "GnuPG & Sequoia OpenPGP (RFC 9980)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "openpgp-pqc-audit.sh",
+    "minVersion": "GnuPG 2.5+ / Sequoia sq 1.3+ (RFC 9980)",
+    "support": "RFC 9980 Final · Audit Keys",
+    "supportTone": "amber",
+    "tags": [
+      "gnupg",
+      "gpg",
+      "openpgp",
+      "sequoia",
+      "rfc 9980",
+      "ml-kem",
+      "ml-dsa",
+      "email",
+      "signing"
+    ],
+    "summary": "Audits existing GPG/OpenPGP keyrings for quantum-vulnerable RSA/ECDH encryption subkeys and prepares encryption and signing workflows for IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP).",
+    "note": "IETF `RFC 9980` finalized hybrid `ML-KEM` + `X25519`/`X448` and `ML-DSA` for OpenPGP. Prioritize migrating long-lived **encryption subkeys** (or switching archive encryption to `age` v1.3+ `mlkem768x25519`) first to stop HNDL on stored backups and emails.",
+    "verify": {
+      "hybrid": "gpg --version && gpg --list-keys --keyid-format LONG",
+      "cnsa2": "gpg --version && gpg --list-secret-keys --with-subkey-fingerprints",
+      "compat": "gpg --version && gpg --list-keys"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# openpgp-pqc-audit.sh — Audit GPG Keyring & Prep for RFC 9980 Hybrid ML-KEM",
+        "set -euo pipefail",
+        "",
+        "# 1. Check GnuPG / Sequoia versions & supported public-key algorithms",
+        "gpg --version | head -n 6",
+        "command -v sq >/dev/null && sq --version || true",
+        "",
+        "# 2. Inventory all encryption subkeys (E) still using classical RSA/cv25519",
+        "gpg --list-keys --with-colons | awk -F: '$1==\"pub\" || $1==\"sub\" {print $1, \"alg=\"$4, \"bits=\"$3, \"caps=\"$12, \"keyid=\"$5}'",
+        "",
+        "# 3. For immediate HNDL-safe archive/file encryption today, prefer age v1.3+ (mlkem768x25519):",
+        "# age-keygen -pq -o {{domain_slug}}-pq.key",
+        "# gpg --decrypt legacy-archive.tar.gpg | age -r \"$(age-keygen -y {{domain_slug}}-pq.key)\" -o archive.tar.age"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# openpgp-pqc-audit.sh — Harden Symmetric AES-256 / SHA-512 Preferences in ~/.gnupg/gpg.conf",
+        "cat >> ~/.gnupg/gpg.conf <<'EOF'",
+        "personal-cipher-preferences AES256",
+        "personal-digest-preferences SHA512 SHA384",
+        "s2k-cipher-algo AES256",
+        "s2k-digest-algo SHA512",
+        "EOF",
+        "",
+        "# Confirm symmetric-only passphrase archives use AES-256 (Grover-resistant):",
+        "# gpg --symmetric --cipher-algo AES256 --output {{domain_slug}}-backup.tar.gpg backup.tar"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# Inventory keys & enforce strong symmetric defaults while peers adopt RFC 9980",
+        "gpg --list-secret-keys --keyid-format LONG",
+        "gpg --symmetric --cipher-algo AES256 -o {{domain_slug}}-archive.gpg archive.tar"
+      ]
+    },
+    "references": [
+      {
+        "label": "IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc9980"
+      },
+      {
+        "label": "GnuPG Official Project",
+        "url": "https://gnupg.org/"
+      },
+      {
+        "label": "Sequoia PGP (Modern Rust OpenPGP Implementation)",
+        "url": "https://sequoia-pgp.org/"
+      }
+    ]
   }
 ]
