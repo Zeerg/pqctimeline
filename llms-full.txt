@@ -1079,6 +1079,45 @@ kubectl -n kube-system exec etcd-control-plane-1 -- etcd --version
 
 **References:** [Kubernetes API Server CLI Reference (TLS)](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/), [Go crypto/tls Post-Quantum Key Exchange](https://pkg.go.dev/crypto/tls)
 
+#### Docker / containerd Daemon & Registry TLS
+- Minimum Version: Docker Engine 28+ / containerd 2.1+ (Go 1.24+)
+- Support: Default Go 1.24+ X25519MLKEM768
+- Summary: Audits Docker Engine and containerd Go toolchains (>= Go 1.24) so image pulls, remote daemon mTLS, and OCI registry traffic negotiate hybrid X25519MLKEM768 automatically.
+- Note: Docker Engine and containerd are written in Go: builds compiled with Go `1.24+` automatically negotiate `X25519MLKEM768` on TLS 1.3 registry pulls and daemon mTLS unless overridden with `GODEBUG=tlsmlkem=0`.
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# docker-containerd-pqc.sh — Verify Go 1.24+ Hybrid ML-KEM on Docker & containerd
+set -euo pipefail
+
+# 1. Verify both Docker daemon/CLI and containerd are built with Go >= 1.24
+docker version --format 'Client: {{.Client.Version}} ({{.Client.GoVersion}}) | Server: {{.Server.Version}} ({{.Server.GoVersion}})'
+containerd --version
+
+# 2. Confirm GODEBUG is not disabling tlsmlkem in systemd unit drop-ins
+systemctl show docker containerd -p Environment | grep -i tlsmlkem || echo 'OK: tlsmlkem not disabled'
+
+# 3. Probe your private OCI registry for TLS 1.3 X25519MLKEM768
+openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# /etc/docker/daemon.json — Enforce Mutual TLS on Remote Docker API
+{
+  "tls": true,
+  "tlsverify": true,
+  "tlscacert": "/etc/docker/certs/ca.pem",
+  "tlscert": "/etc/docker/certs/example.com-server-cert.pem",
+  "tlskey": "/etc/docker/certs/example.com-server-key.pem"
+}
+```
+
+**Verify:** `docker version --format '{{.Server.GoVersion}} / {{.Client.GoVersion}}' && containerd --version`
+
+**References:** [Docker Docs: Protect the Docker Daemon Socket with TLS](https://docs.docker.com/engine/security/protect-access/), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
+
 ### Category: SSH, VPN & Mail
 
 #### OpenSSH (Server & Client)
@@ -1769,6 +1808,46 @@ ssl_options.fail_if_no_peer_cert = true
 **Verify:** `openssl s_client -connect example.com:5671 -tls1_3 -groups X25519MLKEM768:X25519 -brief`
 
 **References:** [RabbitMQ Official TLS / SSL Configuration Guide](https://www.rabbitmq.com/docs/ssl), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
+#### BIND 9 (DoT / DoH & Zone XFR TLS)
+- Minimum Version: BIND 9.18 / 9.20+ (OpenSSL 3.5+)
+- Support: Hybrid PQ DoT/DoH/XFR · DNSSEC Classical
+- Summary: Enables OpenSSL 3.5+ TLS 1.3 hybrid ML-KEM on BIND 9 DNS-over-TLS (port 853), DNS-over-HTTPS, and encrypted zone transfers (XoT) while DNSSEC awaits post-quantum signing standards.
+- Note: Verify BIND 9 links OpenSSL `3.5+` (`named -V | grep -i openssl`). BIND 9 inherits OpenSSL `3.5+` default `X25519MLKEM768` for DoT/DoH/XoT; keep DNSSEC signing on `ECDSAP256SHA256`/`ECDSAP384SHA384` until IETF PQC DNSSEC finalizes.
+
+**Hybrid Modern (Recommended):**
+```conf
+// /etc/bind/named.conf.options — BIND 9 Hybrid Modern DoT / XoT (OpenSSL 3.5+)
+tls pqc-tls {
+    cert-file "/etc/ssl/certs/example.com-fullchain.pem";
+    key-file  "/etc/ssl/private/example.com-privkey.pem";
+    protocols { TLSv1.3; };
+    cipher-suites "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256";
+    prefer-server-ciphers no;
+};
+
+options {
+    listen-on port 853 tls pqc-tls { any; };
+    listen-on-v6 port 853 tls pqc-tls { any; };
+    // Pair with /etc/ssl/openssl.cnf: Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519
+};
+```
+
+**CNSA 2.0 Strict:**
+```conf
+// /etc/bind/named.conf.options — BIND 9 CNSA 2.0 Strict DoT / XoT
+// Pin Groups = SecP384r1MLKEM1024:X25519MLKEM768 in /etc/ssl/openssl.cnf
+tls pqc-cnsa2 {
+    cert-file "/etc/ssl/certs/example.com-fullchain.pem";
+    key-file  "/etc/ssl/private/example.com-privkey.pem";
+    protocols { TLSv1.3; };
+    cipher-suites "TLS_AES_256_GCM_SHA384";
+};
+```
+
+**Verify:** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [ISC BIND 9 Official Configuration Reference](https://bind9.readthedocs.io/en/latest/reference.html), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
 ### Category: PKI, KMS, Disk & DB
 
@@ -3049,6 +3128,50 @@ sigKpg.initialize(MLDSAParameterSpec.ml_dsa_87, new SecureRandom());
 **Verify:** `java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample`
 
 **References:** [Bouncy Castle Official Project Portal](https://www.bouncycastle.org/), [Bouncy Castle Java Source Repository (bc-java)](https://github.com/bcgit/bc-java), [IETF RFC 9629 (KEM Algorithms in CMS)](https://datatracker.ietf.org/doc/html/rfc9629)
+
+#### PHP 8.4 / 8.5 (OpenSSL 3.5+ Hybrid TLS)
+- Minimum Version: PHP 8.4+ / 8.5+ linked to OpenSSL 3.5+
+- Support: Via System OpenSSL 3.5+ & libcurl
+- Summary: Audits PHP's linked OpenSSL & libcurl versions and enforces TLS 1.3 with hybrid X25519MLKEM768 / SecP384r1MLKEM1024 on outbound PHP curl and SSL stream clients.
+- Note: Check `php -r 'echo OPENSSL_VERSION_TEXT;'` and `curl_version()['ssl_version']` — PHP inherits hybrid `ML-KEM` directly from OpenSSL `3.5+` and `libcurl` `8.13+`.
+
+**Hybrid Modern (Recommended):**
+```php
+<?php
+// php-pqc-tls.php — Hybrid Modern TLS 1.3 via PHP cURL + OpenSSL 3.5+
+echo 'OpenSSL: ' . OPENSSL_VERSION_TEXT . PHP_EOL;
+
+$ch = curl_init('https://example.com/');
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_SSLVERSION     => CURL_SSLVERSION_TLSv1_3,
+    CURLOPT_SSL_EC_CURVES  => 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1',
+    CURLOPT_SSL_VERIFYPEER => true,
+    CURLOPT_SSL_VERIFYHOST => 2,
+]);
+$body = curl_exec($ch);
+if ($body === false) { throw new RuntimeException(curl_error($ch)); }
+echo 'HTTP ' . curl_getinfo($ch, CURLINFO_RESPONSE_CODE) . PHP_EOL;
+```
+
+**CNSA 2.0 Strict:**
+```php
+<?php
+// php-pqc-tls.php — CNSA 2.0 Strict (ML-KEM-1024 + TLS 1.3)
+$ch = curl_init('https://example.com/');
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER    => true,
+    CURLOPT_SSLVERSION        => CURL_SSLVERSION_TLSv1_3,
+    CURLOPT_SSL_EC_CURVES     => 'SecP384r1MLKEM1024:X25519MLKEM768',
+    CURLOPT_TLS13_CIPHERS     => 'TLS_AES_256_GCM_SHA384',
+    CURLOPT_SSL_VERIFYPEER    => true,
+]);
+curl_exec($ch);
+```
+
+**Verify:** `php -r 'echo OPENSSL_VERSION_TEXT . PHP_EOL; print_r(curl_version()["ssl_version"]);'`
+
+**References:** [PHP Manual: SSL Context Options](https://www.php.net/manual/en/context.ssl.php), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
 ---
 

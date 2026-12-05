@@ -984,5 +984,84 @@
         "url": "https://datatracker.ietf.org/doc/html/rfc9629"
       }
     ]
+  },
+  {
+    "id": "php-openssl",
+    "name": "PHP 8.4 / 8.5 (OpenSSL 3.5+ Hybrid TLS)",
+    "category": "lang",
+    "lang": "php",
+    "filename": "php-pqc-tls.php",
+    "minVersion": "PHP 8.4+ / 8.5+ linked to OpenSSL 3.5+",
+    "support": "Via System OpenSSL 3.5+ & libcurl",
+    "supportTone": "emerald",
+    "tags": [
+      "php",
+      "openssl 3.5",
+      "curl",
+      "stream_context",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Audits PHP's linked OpenSSL & libcurl versions and enforces TLS 1.3 with hybrid X25519MLKEM768 / SecP384r1MLKEM1024 on outbound PHP curl and SSL stream clients.",
+    "note": "Check `php -r 'echo OPENSSL_VERSION_TEXT;'` and `curl_version()['ssl_version']` — PHP inherits hybrid `ML-KEM` directly from OpenSSL `3.5+` and `libcurl` `8.13+`.",
+    "verify": {
+      "hybrid": "php -r 'echo OPENSSL_VERSION_TEXT . PHP_EOL; print_r(curl_version()[\"ssl_version\"]);'",
+      "cnsa2": "php -r 'echo OPENSSL_VERSION_TEXT . PHP_EOL;'",
+      "compat": "php -i | grep -iE 'OpenSSL Library Version|SSL Version'"
+    },
+    "templates": {
+      "hybrid": [
+        "<?php",
+        "// php-pqc-tls.php — Hybrid Modern TLS 1.3 via PHP cURL + OpenSSL 3.5+",
+        "echo 'OpenSSL: ' . OPENSSL_VERSION_TEXT . PHP_EOL;",
+        "",
+        "$ch = curl_init('https://{{domain}}/');",
+        "curl_setopt_array($ch, [",
+        "    CURLOPT_RETURNTRANSFER => true,",
+        "    CURLOPT_SSLVERSION     => CURL_SSLVERSION_TLSv1_3,",
+        "    CURLOPT_SSL_EC_CURVES  => 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1',",
+        "    CURLOPT_SSL_VERIFYPEER => true,",
+        "    CURLOPT_SSL_VERIFYHOST => 2,",
+        "]);",
+        "$body = curl_exec($ch);",
+        "if ($body === false) { throw new RuntimeException(curl_error($ch)); }",
+        "echo 'HTTP ' . curl_getinfo($ch, CURLINFO_RESPONSE_CODE) . PHP_EOL;"
+      ],
+      "cnsa2": [
+        "<?php",
+        "// php-pqc-tls.php — CNSA 2.0 Strict (ML-KEM-1024 + TLS 1.3)",
+        "$ch = curl_init('https://{{domain}}/');",
+        "curl_setopt_array($ch, [",
+        "    CURLOPT_RETURNTRANSFER    => true,",
+        "    CURLOPT_SSLVERSION        => CURL_SSLVERSION_TLSv1_3,",
+        "    CURLOPT_SSL_EC_CURVES     => 'SecP384r1MLKEM1024:X25519MLKEM768',",
+        "    CURLOPT_TLS13_CIPHERS     => 'TLS_AES_256_GCM_SHA384',",
+        "    CURLOPT_SSL_VERIFYPEER    => true,",
+        "]);",
+        "curl_exec($ch);"
+      ],
+      "compat": [
+        "<?php",
+        "// php-pqc-tls.php — Stream Context Fallback (Inherits OpenSSL 3.5+ System Defaults)",
+        "$ctx = stream_context_create([",
+        "    'ssl' => [",
+        "        'verify_peer'      => true,",
+        "        'verify_peer_name' => true,",
+        "        'crypto_method'    => STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT,",
+        "    ],",
+        "]);",
+        "$data = file_get_contents('https://{{domain}}/', false, $ctx);"
+      ]
+    },
+    "references": [
+      {
+        "label": "PHP Manual: SSL Context Options",
+        "url": "https://www.php.net/manual/en/context.ssl.php"
+      },
+      {
+        "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      }
+    ]
   }
 ]

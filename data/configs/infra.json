@@ -1214,5 +1214,78 @@
         "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
       }
     ]
+  },
+  {
+    "id": "bind9-dot",
+    "name": "BIND 9 (DoT / DoH & Zone XFR TLS)",
+    "category": "infra",
+    "lang": "conf",
+    "filename": "named-pqc-tls.conf",
+    "minVersion": "BIND 9.18 / 9.20+ (OpenSSL 3.5+)",
+    "support": "Hybrid PQ DoT/DoH/XFR · DNSSEC Classical",
+    "supportTone": "emerald",
+    "tags": [
+      "bind9",
+      "dns",
+      "dot",
+      "doh",
+      "xot",
+      "dnssec",
+      "openssl 3.5",
+      "X25519MLKEM768"
+    ],
+    "summary": "Enables OpenSSL 3.5+ TLS 1.3 hybrid ML-KEM on BIND 9 DNS-over-TLS (port 853), DNS-over-HTTPS, and encrypted zone transfers (XoT) while DNSSEC awaits post-quantum signing standards.",
+    "note": "Verify BIND 9 links OpenSSL `3.5+` (`named -V | grep -i openssl`). BIND 9 inherits OpenSSL `3.5+` default `X25519MLKEM768` for DoT/DoH/XoT; keep DNSSEC signing on `ECDSAP256SHA256`/`ECDSAP384SHA384` until IETF PQC DNSSEC finalizes.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "named -V | grep -i openssl && dig @{{domain}} +tls example.com"
+    },
+    "templates": {
+      "hybrid": [
+        "// /etc/bind/named.conf.options — BIND 9 Hybrid Modern DoT / XoT (OpenSSL 3.5+)",
+        "tls pqc-tls {",
+        "    cert-file \"/etc/ssl/certs/{{domain}}-fullchain.pem\";",
+        "    key-file  \"/etc/ssl/private/{{domain}}-privkey.pem\";",
+        "    protocols { TLSv1.3; };",
+        "    cipher-suites \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256\";",
+        "    prefer-server-ciphers no;",
+        "};",
+        "",
+        "options {",
+        "    listen-on port 853 tls pqc-tls { any; };",
+        "    listen-on-v6 port 853 tls pqc-tls { any; };",
+        "    // Pair with /etc/ssl/openssl.cnf: Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519",
+        "};"
+      ],
+      "cnsa2": [
+        "// /etc/bind/named.conf.options — BIND 9 CNSA 2.0 Strict DoT / XoT",
+        "// Pin Groups = SecP384r1MLKEM1024:X25519MLKEM768 in /etc/ssl/openssl.cnf",
+        "tls pqc-cnsa2 {",
+        "    cert-file \"/etc/ssl/certs/{{domain}}-fullchain.pem\";",
+        "    key-file  \"/etc/ssl/private/{{domain}}-privkey.pem\";",
+        "    protocols { TLSv1.3; };",
+        "    cipher-suites \"TLS_AES_256_GCM_SHA384\";",
+        "};"
+      ],
+      "compat": [
+        "// /etc/bind/named.conf.options — Transitional DoT + Classical Fallback",
+        "tls pqc-compat {",
+        "    cert-file \"/etc/ssl/certs/{{domain}}-fullchain.pem\";",
+        "    key-file  \"/etc/ssl/private/{{domain}}-privkey.pem\";",
+        "    protocols { TLSv1.2; TLSv1.3; };",
+        "};"
+      ]
+    },
+    "references": [
+      {
+        "label": "ISC BIND 9 Official Configuration Reference",
+        "url": "https://bind9.readthedocs.io/en/latest/reference.html"
+      },
+      {
+        "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      }
+    ]
   }
 ]
