@@ -2831,6 +2831,104 @@ done
 
 **References:** [cURL Command Line Manual (--curves)](https://curl.se/docs/manpage.html), [cURL SSL Ciphers & TLS Docs](https://curl.se/docs/ssl-ciphers.html), [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
+#### wolfSSL / wolfCrypt (Embedded C PQC)
+- Minimum Version: wolfSSL 5.8+ (--enable-mlkem --enable-dilithium)
+- Support: Native Embedded ML-KEM & ML-DSA
+- Summary: Compiles and configures wolfSSL for embedded C/IoT TLS 1.3 clients and servers using hybrid X25519MLKEM768 or CNSA 2.0 SecP384r1MLKEM1024 key exchange.
+- Note: Build wolfSSL with `./configure --enable-tls13 --enable-mlkem --enable-dilithium --enable-kyber=no` to enforce finalized NIST FIPS 203/204 parameter sets and disable pre-standard drafts.
+
+**Hybrid Modern (Recommended):**
+```c
+/* wolfssl-pqc-tls.c — Hybrid Modern TLS 1.3 (X25519MLKEM768) */
+/* Build: ./configure --enable-tls13 --enable-mlkem --enable-dilithium */
+#include <wolfssl/options.h>
+#include <wolfssl/ssl.h>
+
+WOLFSSL_CTX* init_pqc_ctx(void) {
+    WOLFSSL_CTX* ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method());
+    /* Prioritize standardized FIPS 203 hybrid X25519 + ML-KEM-768 */
+    wolfSSL_CTX_UseKeyShare(ctx, WOLFSSL_X25519MLKEM768);
+    wolfSSL_CTX_set_groups(ctx, (int[]){
+        WOLFSSL_X25519MLKEM768,
+        WOLFSSL_SECP256R1MLKEM768,
+        WOLFSSL_ECC_X25519
+    }, 3);
+    wolfSSL_CTX_set_verify(ctx, WOLFSSL_VERIFY_PEER, NULL);
+    return ctx;
+}
+```
+
+**CNSA 2.0 Strict:**
+```c
+/* wolfssl-pqc-tls.c — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM) */
+#include <wolfssl/options.h>
+#include <wolfssl/ssl.h>
+
+WOLFSSL_CTX* init_cnsa2_ctx(void) {
+    WOLFSSL_CTX* ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method());
+    wolfSSL_CTX_set_cipher_list(ctx, "TLS13-AES256-GCM-SHA384");
+    wolfSSL_CTX_UseKeyShare(ctx, WOLFSSL_SECP384R1MLKEM1024);
+    wolfSSL_CTX_set_groups(ctx, (int[]){
+        WOLFSSL_SECP384R1MLKEM1024,
+        WOLFSSL_ML_KEM_1024
+    }, 2);
+    return ctx;
+}
+```
+
+**Verify:** `wolfssl-config --cflags && ./wolfssl-pqc-client example.com 443`
+
+**References:** [wolfSSL Official Portal (Post-Quantum Embedded TLS)](https://www.wolfssl.com/), [wolfSSL Manual: Chapter 10 (wolfCrypt Reference)](https://www.wolfssl.com/documentation/manuals/wolfssl/chapter10.html)
+
+#### Bouncy Castle 1.87+ (Java JCA / BCJSSE)
+- Minimum Version: Bouncy Castle 1.85 - 1.87+ (JDK 17 / 21 / 25)
+- Support: Full ML-KEM, ML-DSA & BCJSSE Hybrid
+- Summary: Enables finalized FIPS 203 ML-KEM, FIPS 204 ML-DSA, and BCJSSE hybrid TLS 1.3 on Java 17/21/25 via Bouncy Castle 1.87+ without waiting for a full JVM upgrade.
+- Note: Bouncy Castle `v1.87+` uses finalized NIST algorithm names (`ML-KEM`, `ML-DSA`, `SLH-DSA`) — remove deprecated pre-standard `Kyber`/`Dilithium` names to guarantee interop.
+
+**Hybrid Modern (Recommended):**
+```java
+// BouncyCastlePqcExample.java — Bouncy Castle 1.87+ (ML-KEM-768, ML-DSA-65 & BCJSSE)
+import java.security.*;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.bouncycastle.jcajce.spec.MLDSAParameterSpec;
+import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;
+import org.bouncycastle.jsse.provider.BouncyCastleJsseProvider;
+
+public class BouncyCastlePqcExample {
+  public static void main(String[] args) throws Exception {
+    Security.insertProviderAt(new BouncyCastleProvider(), 1);
+    Security.insertProviderAt(new BouncyCastleJsseProvider(), 2);
+
+    // 1. Finalized FIPS 203 ML-KEM-768 key pair
+    KeyPairGenerator kemKpg = KeyPairGenerator.getInstance("ML-KEM", "BC");
+    kemKpg.initialize(MLKEMParameterSpec.ml_kem_768, new SecureRandom());
+    KeyPair kemPair = kemKpg.generateKeyPair();
+
+    // 2. Finalized FIPS 204 ML-DSA-65 signing key pair
+    KeyPairGenerator sigKpg = KeyPairGenerator.getInstance("ML-DSA", "BC");
+    sigKpg.initialize(MLDSAParameterSpec.ml_dsa_65, new SecureRandom());
+    KeyPair sigPair = sigKpg.generateKeyPair();
+    System.out.println("Generated " + kemPair.getPublic().getAlgorithm() + " & " + sigPair.getPublic().getAlgorithm());
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```java
+// BouncyCastlePqcExample.java — CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)
+Security.insertProviderAt(new BouncyCastleProvider(), 1);
+KeyPairGenerator kemKpg = KeyPairGenerator.getInstance("ML-KEM", "BC");
+kemKpg.initialize(MLKEMParameterSpec.ml_kem_1024, new SecureRandom());
+
+KeyPairGenerator sigKpg = KeyPairGenerator.getInstance("ML-DSA", "BC");
+sigKpg.initialize(MLDSAParameterSpec.ml_dsa_87, new SecureRandom());
+```
+
+**Verify:** `java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample`
+
+**References:** [Bouncy Castle Official Project Portal](https://www.bouncycastle.org/), [Bouncy Castle Java Source Repository (bc-java)](https://github.com/bcgit/bc-java), [IETF RFC 9629 (KEM Algorithms in CMS)](https://datatracker.ietf.org/doc/html/rfc9629)
+
 ---
 
 ## 3. Vendor, OS & Impacted Product Trackers
@@ -4305,6 +4403,32 @@ done
   - Offers PQC sandbox environments and hybrid classical+PQC workflows tailored to EU DORA, NIS2, and BSI TR-02102-1 transitions.
 - **Securosys Smart Key Attributes (SKA) & Blockchain Custody** (Digital Asset & Approval Custody · ECDSA / EdDSA Custody Signatures) — **Chain-Dependent**
   - Digital-asset custody workflows rely on underlying blockchain signature schemes (`secp256k1`/`Ed25519`) until L1 protocols adopt PQC signatures.
+
+### wolfSSL / wolfCrypt / wolfTPM
+- Crypto Stack: wolfCrypt FIPS 140-3 · wolfSSL TLS 1.3 · wolfTPM (TCG v1.85)
+- Posture: Production-ready embedded ML-KEM, ML-DSA, SLH-DSA & LMS/XMSS with TCG TPM 2.0 v1.85 support on MCUs & edge silicon
+- Summary: wolfSSL brings CNSA 2.0 and NIST FIPS 203/204/205 (`ML-KEM`, `ML-DSA`, `SLH-DSA`) plus `LMS`/`XMSS` to constrained embedded, automotive, aerospace, and edge Linux platforms (STM32 Cortex-M33, Versal Gen 2, NVIDIA Jetson), alongside `wolfTPM` support for TCG TPM 2.0 v1.85.
+- Vendor Docs: https://www.wolfssl.com/
+- References: [wolfSSL Official Documentation & Post-Quantum Support](https://www.wolfssl.com/), [wolfSSL Manual: Chapter 10 (wolfCrypt Usage Reference)](https://www.wolfssl.com/documentation/manuals/wolfssl/chapter10.html)
+
+- **wolfSSL TLS 1.3 & wolfCrypt** (Embedded Crypto & TLS Library · Hybrid ML-KEM TLS 1.3 · ML-DSA · SLH-DSA) — **Production GA**
+  - Ships hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` TLS 1.3 key exchange alongside `ML-DSA`, `SLH-DSA`, and `LMS`/`XMSS` firmware verification.
+  - Optimized for constrained MCUs (STM32 Cortex-M33), embedded RTOS targets, and FIPS 140-3 / CNSA 2.0 workloads.
+- **wolfTPM (TCG TPM 2.0 v1.85)** (Hardware Security / TPM Stack · TPM 2.0 ML-DSA & ML-KEM Commands) — **v1.85 Spec Ready**
+  - Implements TCG TPM 2.0 Library Specification `v1.85` PQC device identity, attestation, and `ML-DSA`/`ML-KEM` command support ready for next-generation PQC TPM silicon.
+
+### Bouncy Castle (Java & .NET)
+- Crypto Stack: Bouncy Castle v1.85-1.87+ · BCJSSE · JCA/JCE · BC-FIPS
+- Posture: Comprehensive FIPS 203/204/205, RFC 9629 CMS/S-MIME, X-Wing HPKE, and default BCJSSE hybrid ML-KEM TLS 1.3
+- Summary: Bouncy Castle `v1.85–1.87+` provides one of the broadest production post-quantum suites for Java and .NET, implementing finalized `ML-KEM`, `ML-DSA`, and `SLH-DSA` names (replacing legacy Kyber/Dilithium identifiers), `RFC 9629` CMS/S-MIME, `X-Wing` HPKE, composite X.509 certificates, and hybrid `ML-KEM` TLS in BCJSSE.
+- Vendor Docs: https://www.bouncycastle.org/
+- References: [Bouncy Castle Official Project Portal](https://www.bouncycastle.org/), [Bouncy Castle Java Source Repository (bc-java)](https://github.com/bcgit/bc-java), [IETF RFC 9629 (KEM Algorithms in CMS)](https://datatracker.ietf.org/doc/html/rfc9629)
+
+- **Bouncy Castle Provider & BCJSSE (v1.87+ Java / C#)** (Enterprise Crypto Library · JCA/JCE · BCJSSE TLS 1.3 · CMS RFC 9629 · X.509) — **v1.87+ Full PQC GA**
+  - Exposes finalized NIST `ML-KEM`, `ML-DSA`, and `SLH-DSA` via standard JCA/JCE APIs, plus `RFC 9629` KEM CMS/S-MIME, `X-Wing` HPKE, and composite X.509 certificate support.
+  - BCJSSE enables hybrid `ML-KEM` TLS 1.3 key exchange groups even on older LTS JVMs (`JDK 17`/`21`) before upgrading to `JDK 24+`.
+- **Bouncy Castle FIPS (BC-FIPS)** (FIPS 140-3 Validated Module · FIPS 140-3 PQC Validation Track) — **FIPS Track Rolling Out**
+  - Regulated enterprises pinned to older `BC-FIPS` certified builds should track FIPS 140-3 PQC module releases for finalized `ML-KEM`/`ML-DSA` compliance.
 
 ---
 
