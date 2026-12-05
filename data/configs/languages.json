@@ -5,7 +5,7 @@
     "category": "lang",
     "lang": "go",
     "filename": "pqc_tls.go",
-    "minVersion": "Go 1.24 / 1.25+",
+    "minVersion": "Go 1.24 / 1.26+",
     "support": "Stdlib Native",
     "supportTone": "emerald",
     "tags": [
@@ -16,7 +16,7 @@
       "X25519MLKEM768"
     ],
     "summary": "Zero-dependency Go standard library support for hybrid TLS 1.3 (tls.X25519MLKEM768) and FIPS 203 ML-KEM.",
-    "note": "Go 1.24+ enables X25519MLKEM768 automatically when CurvePreferences is nil unless GODEBUG=tlsmlkem=0 is set.",
+    "note": "Go 1.24+ enables X25519MLKEM768 automatically when CurvePreferences is nil unless GODEBUG=tlsmlkem=0 is set. Go 1.26 adds the stdlib `crypto/hpke` package with ML-KEM and X-Wing hybrid KEMs (see the go-hpke-xwing-pqc config).",
     "verify": {
       "hybrid": "go version && go doc crypto/mlkem",
       "cnsa2": "go version && go doc crypto/mlkem.GenerateKey1024",
@@ -105,6 +105,10 @@
       {
         "label": "Go Standard Library crypto/tls Package",
         "url": "https://pkg.go.dev/crypto/tls"
+      },
+      {
+        "label": "Go 1.26 Release Notes (crypto/hpke PQC)",
+        "url": "https://go.dev/doc/go1.26"
       }
     ]
   },
@@ -483,7 +487,7 @@
     "category": "lang",
     "lang": "ini",
     "filename": "openssl-pqc.cnf",
-    "minVersion": "OpenSSL 3.5.0 LTS+ / 4.0+",
+    "minVersion": "OpenSSL 3.5 LTS / 3.6 / 4.0+",
     "support": "System-Wide Policy",
     "supportTone": "emerald",
     "tags": [
@@ -497,7 +501,7 @@
       "system"
     ],
     "summary": "Host-wide OpenSSL 3.5 LTS / 4.0+ default PQC groups (affecting curl, Python, Ruby, PHP, Postfix) plus ML-DSA / SLH-DSA keygen CLI and DTLS 1.3 PQC expansion.",
-    "note": "Prefixing a group with `*` sends its key_share proactively in the TLS 1.3 ClientHello, avoiding a HelloRetryRequest round-trip. OpenSSL `4.0+` (2026) expanded PQC coverage to additional hybrid groups and DTLS 1.3.",
+    "note": "Prefixing a group with `*` sends its key_share proactively in the TLS 1.3 ClientHello, avoiding a HelloRetryRequest round-trip. OpenSSL `4.0+` (2026) expanded PQC coverage to additional hybrid groups and DTLS 1.3. OpenSSL 3.6 continues the PQC work started in 3.5 LTS; check the release notes for your exact build.",
     "verify": {
       "hybrid": "openssl version && openssl list -kem-algorithms | grep -i ml-kem",
       "cnsa2": "openssl version && openssl list -kem-algorithms | grep -i ml-kem",
@@ -568,6 +572,10 @@
       {
         "label": "OpenSSL Manual Pages (EVP_PKEY-ML-KEM)",
         "url": "https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/"
+      },
+      {
+        "label": "OpenSSL 3.6 Release Notes",
+        "url": "https://openssl-library.org/news/openssl-3.6-notes/"
       }
     ]
   },
@@ -658,11 +666,11 @@
   },
   {
     "id": "dotnet",
-    "name": ".NET 10 / C# (MLKem & MLDsa)",
+    "name": ".NET 10 / 11 C# (MLKem & MLDsa)",
     "category": "lang",
     "lang": "csharp",
     "filename": "PqcCrypto.cs",
-    "minVersion": ".NET 10+ · Windows CNG / OpenSSL 3.5+",
+    "minVersion": ".NET 10 / .NET 11 · Windows CNG or OpenSSL 3.5+",
     "support": "Native BCL (MLKem/MLDsa/SlhDsa)",
     "supportTone": "emerald",
     "tags": [
@@ -675,8 +683,8 @@
       "slhdsa",
       "symcrypt"
     ],
-    "summary": "Uses .NET 10’s built-in `System.Security.Cryptography.MLKem`, `MLDsa`, and `SlhDsa` classes backed by Windows CNG/SymCrypt or Linux OpenSSL 3.5+ alongside Kestrel TLS 1.3.",
-    "note": "Always check `MLKem.IsSupported` / `MLDsa.IsSupported` at startup — Linux containers require OpenSSL 3.5+ (or SymCrypt-OpenSSL on Azure Linux) and Windows requires Server 2025 / Windows 11 24H2+.",
+    "summary": "Uses the built-in `System.Security.Cryptography.MLKem`, `MLDsa`, `SlhDsa`, and `CompositeMLDsa` classes backed by Windows CNG/SymCrypt or Linux OpenSSL 3.5+ alongside Kestrel TLS 1.3.",
+    "note": "Always check `MLKem.IsSupported` / `MLDsa.IsSupported` at startup — Linux containers require OpenSSL 3.5+ (or SymCrypt-OpenSSL on Azure Linux) and Windows requires Server 2025 / Windows 11 24H2+. The PQC APIs intentionally do not derive from `AsymmetricAlgorithm`, and secret-key members were renamed to `PrivateKey` (for example `ImportMLDsaPrivateKey`) from earlier previews.",
     "verify": {
       "hybrid": "dotnet --info && openssl list -tls-groups 2>/dev/null | grep -i mlkem",
       "cnsa2": "dotnet --info",
@@ -737,6 +745,18 @@
       {
         "label": ".NET System.Security.Cryptography.MLKem API",
         "url": "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.mlkem"
+      },
+      {
+        "label": ".NET 10 Libraries: What's New",
+        "url": "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries"
+      },
+      {
+        "label": ".NET System.Security.Cryptography.MLDsa API",
+        "url": "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.mldsa"
+      },
+      {
+        "label": ".NET System.Security.Cryptography.SlhDsa API",
+        "url": "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.slhdsa"
       }
     ]
   },
@@ -1199,6 +1219,89 @@
       {
         "label": "Botan Official GitHub Repository",
         "url": "https://github.com/randombit/botan"
+      }
+    ]
+  },
+  {
+    "id": "go-hpke-xwing-pqc",
+    "name": "Go 1.26 crypto/hpke (X-Wing & ML-KEM HPKE)",
+    "category": "lang",
+    "lang": "go",
+    "filename": "hpke_xwing.go",
+    "minVersion": "Go 1.26+ (Stdlib crypto/hpke)",
+    "support": "Native X-Wing & ML-KEM HPKE",
+    "supportTone": "emerald",
+    "tags": [
+      "go",
+      "hpke",
+      "x-wing",
+      "ml-kem",
+      "rfc9180",
+      "envelope-encryption",
+      "ohttp",
+      "ech"
+    ],
+    "summary": "Encrypts payloads to a post-quantum recipient key using the Go `1.26` standard library `crypto/hpke` package (`RFC 9180`) with the `X-Wing`-style hybrid `ML-KEM-768` + `X25519` KEM, `ML-KEM-1024` for CNSA 2.0, or a `ML-KEM-768` + `P-256` hybrid for compatibility.",
+    "note": "`crypto/hpke` is new in Go `1.26` and the API may still evolve: run `go doc crypto/hpke` to confirm the exact constructor names for your toolchain before copying. HPKE PQ codepoints are still being finalized in `draft-ietf-hpke-pq`, so pin both sides to the same Go version.",
+    "verify": {
+      "hybrid": "go version && go doc crypto/hpke",
+      "cnsa2": "go version && go doc crypto/hpke",
+      "compat": "go version && go doc crypto/hpke"
+    },
+    "templates": {
+      "hybrid": [
+        "// hpke_xwing.go — Go 1.26+ HPKE with hybrid ML-KEM-768 + X25519",
+        "package main",
+        "",
+        "import (",
+        "    \"crypto/hpke\"",
+        "    \"fmt\"",
+        "    \"log\"",
+        ")",
+        "",
+        "func main() {",
+        "    kem, kdf, aead := hpke.MLKEM768X25519(), hpke.HKDFSHA256(), hpke.AES256GCM()",
+        "",
+        "    // Recipient (e.g. {{domain}} key service) generates the long-term key pair",
+        "    priv, err := kem.GenerateKey()",
+        "    if err != nil { log.Fatal(err) }",
+        "",
+        "    // Sender seals to the recipient public key (post-quantum safe envelope)",
+        "    ct, err := hpke.Seal(priv.PublicKey(), kdf, aead, []byte(\"{{domain}}/v1\"), []byte(\"secret payload\"))",
+        "    if err != nil { log.Fatal(err) }",
+        "",
+        "    pt, err := hpke.Open(priv, kdf, aead, []byte(\"{{domain}}/v1\"), ct)",
+        "    if err != nil { log.Fatal(err) }",
+        "    fmt.Printf(\"decrypted: %s\\n\", pt)",
+        "}"
+      ],
+      "cnsa2": [
+        "// hpke_xwing.go — Go 1.26+ HPKE CNSA 2.0 Level 5 (ML-KEM-1024)",
+        "kem, kdf, aead := hpke.MLKEM1024(), hpke.HKDFSHA384(), hpke.AES256GCM()",
+        "priv, err := kem.GenerateKey()",
+        "if err != nil { log.Fatal(err) }",
+        "ct, err := hpke.Seal(priv.PublicKey(), kdf, aead, []byte(\"{{domain}}/cnsa2\"), []byte(\"secret payload\"))",
+        "if err != nil { log.Fatal(err) }",
+        "_ = ct"
+      ],
+      "compat": [
+        "// hpke_xwing.go — Go 1.26+ HPKE hybrid ML-KEM-768 + P-256 (FIPS-friendly classical component)",
+        "kem, kdf, aead := hpke.MLKEM768P256(), hpke.HKDFSHA256(), hpke.AES256GCM()",
+        "priv, err := kem.GenerateKey()",
+        "if err != nil { log.Fatal(err) }",
+        "ct, err := hpke.Seal(priv.PublicKey(), kdf, aead, nil, []byte(\"secret payload\"))",
+        "if err != nil { log.Fatal(err) }",
+        "_ = ct"
+      ]
+    },
+    "references": [
+      {
+        "label": "Go Standard Library crypto/hpke Package",
+        "url": "https://pkg.go.dev/crypto/hpke"
+      },
+      {
+        "label": "Go 1.26 Release Notes (crypto/hpke PQC)",
+        "url": "https://go.dev/doc/go1.26"
       }
     ]
   }
