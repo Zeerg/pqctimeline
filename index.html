@@ -91,6 +91,9 @@
           <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-view="overview">
             Overview
           </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="advisories">
+            Advisories
+          </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="configs">
             Configs
           </button>
@@ -129,9 +132,24 @@
   <div id="loadError" class="load-error" hidden></div>
 
   <!-- =====================================================================
-       VIEW 0: OVERVIEW (Unified 2-Column Shell: Deadlines Rail + Advisories)
+       VIEW 0: OVERVIEW (Operator Chronology: Next 100 Days Rail + Vertical PQC Timeline)
        ===================================================================== -->
   <section id="view-overview" class="view active">
+    <div class="workbench">
+      <aside class="rail" aria-label="Upcoming PQC deadlines and quick actions">
+        <div id="timelineRail" class="rail-list"></div>
+      </aside>
+
+      <section class="stage" aria-live="polite">
+        <div id="timelineStage" class="config-stage"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 1: ADVISORIES (Public Advisories, Key Takeaways & Filterable Feed)
+       ===================================================================== -->
+  <section id="view-advisories" class="view" hidden>
     <div class="workbench">
       <aside class="rail" aria-label="Upcoming PQC deadlines and dataset index">
         <div class="rail-search">

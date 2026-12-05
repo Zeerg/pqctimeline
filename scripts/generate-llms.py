@@ -87,6 +87,7 @@ def build_all():
 
     llms_lines.extend(["", "## Machine-Readable JSON Datasets", ""])
     llms_lines.append(f"- [Site Metadata & Profiles]({SITE_URL}/data/meta.json): Advisory links, security profiles, and config manifest.")
+    llms_lines.append(f"- [PQC Transition Timeline]({SITE_URL}/data/timeline.json): Chronological milestones from NIST FIPS 203-205 (2024) through Chrome's March 15, 2027 P-256 CA distrust, NSA CNSA 2.0 (2027/2030), and 2035 disallowance.")
     llms_lines.append(f"- [Public Advisories & References]({SITE_URL}/data/advisories.json): NSA PR 4662430 (Dec 2, 2026), ONCD/NSA/CISA joint statement, UK NCSC, CISA, NIST IR 8547 & FIPS 203/204/205.")
     llms_lines.append(f"- [PQC Standards Pipeline]({SITE_URL}/data/standards.json): 4-stage lifecycle tracker (Blocked, In Draft, Spec Final, Shipped) covering Wi-Fi WPA3/802.11, DNSSEC, UEFI Secure Boot, PCI/EMV, FIDO2/WebAuthn, WebPKI Merkle Tree Certs, OpenSSH Auth, TPM 2.0 v185, JOSE/OIDC/SAML, S/MIME/OpenPGP, FIPS 203-207 & RFC 10024/9370.")
     llms_lines.append(f"- [NIST FIPS & CNSA 2.0 Algorithms]({SITE_URL}/data/algorithms.json): ML-KEM, ML-DSA, SLH-DSA, LMS/XMSS, FN-DSA, HQC, symmetric, and deprecated classical algorithms.")
@@ -251,6 +252,7 @@ def build_all():
         (f"{SITE_URL}/llms.txt", "0.9", "daily"),
         (f"{SITE_URL}/llms-full.txt", "0.9", "daily"),
         (f"{SITE_URL}/data/meta.json", "0.7", "weekly"),
+        (f"{SITE_URL}/data/timeline.json", "0.9", "daily"),
         (f"{SITE_URL}/data/advisories.json", "0.9", "daily"),
         (f"{SITE_URL}/data/standards.json", "0.9", "daily"),
         (f"{SITE_URL}/data/algorithms.json", "0.8", "weekly"),

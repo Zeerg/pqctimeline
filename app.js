@@ -8,6 +8,7 @@
 
   const data = {
     meta: null,
+    timeline: null,
     advisories: null,
     configs: [],
     vendors: { groups: [], items: [] },
@@ -52,13 +53,17 @@
     tabBtns: document.querySelectorAll('.tab-btn'),
     views: {
       overview: document.getElementById('view-overview'),
+      advisories: document.getElementById('view-advisories'),
       configs: document.getElementById('view-configs'),
       vendors: document.getElementById('view-vendors'),
       standards: document.getElementById('view-standards'),
       algorithms: document.getElementById('view-algorithms'),
       tools: document.getElementById('view-tools')
     },
-    // Overview
+    // Overview (Timeline)
+    timelineRail: document.getElementById('timelineRail'),
+    timelineStage: document.getElementById('timelineStage'),
+    // Advisories
     overviewRail: document.getElementById('overviewRail'),
     overviewSummary: document.getElementById('overviewSummary'),
     overviewSummaryMeta: document.getElementById('overviewSummaryMeta'),
@@ -289,7 +294,8 @@
       fetchJson('data/meta.json'),
       fetchJson('data/vendors/index.json')
     ]);
-    const [advisories, standards, algorithms, p256Cas, configGroups, vendorItems] = await Promise.all([
+    const [timeline, advisories, standards, algorithms, p256Cas, configGroups, vendorItems] = await Promise.all([
+      fetchJson('data/timeline.json'),
       fetchJson('data/advisories.json'),
       fetchJson('data/standards.json'),
       fetchJson('data/algorithms.json'),
@@ -299,6 +305,7 @@
     ]);
 
     data.meta = meta;
+    data.timeline = timeline;
     data.advisories = advisories;
     data.standards = standards;
     data.vendors = { groups: vendorIndex.groups, items: vendorItems };
@@ -365,6 +372,8 @@
     if (renderedViews.has(viewName)) return;
     renderedViews.add(viewName);
     if (viewName === 'overview') {
+      renderTimelineOverview();
+    } else if (viewName === 'advisories') {
       renderOverviewStatic();
       renderAdvisoryFilterBar();
       renderAdvisoryTable();
@@ -448,6 +457,17 @@
       state.activeVendorId = id;
       setView('vendors');
       renderVendorsWorkbench(true);
+    } else if (view === 'configs' && id) {
+      state.targetSearch = '';
+      el.targetSearch.value = '';
+      if (data.configs.some((c) => c.id === id)) state.activeTargetId = id;
+      setView('configs');
+      renderRail();
+      renderConfigStage();
+    } else if (view === 'tools' && id) {
+      state.activeToolId = resolveToolId(id);
+      setView('tools');
+      renderToolsWorkbench(true);
     } else if (el.views[view]) {
       setView(view);
     }
@@ -506,6 +526,120 @@
       .join('');
   }
 
+  function renderTimelineOverview() {
+    const tl = data.timeline || { title: 'Post-Quantum Cryptography Timeline', lead: '', updated: '', milestones: [] };
+    const milestones = tl.milestones || [];
+    const advCount = ((data.advisories && data.advisories.advisories) || []).length;
+    const allProducts = data.vendors.items.flatMap((v) => v.products || []);
+    const vReady = allProducts.filter((p) => p.status === 'ready').length;
+    const allStandards = data.standards.standards || [];
+    const sShipped = allStandards.filter((s) => s.status === 'shipped').length;
+    const sPending = allStandards.length - sShipped;
+
+    const nowIso = new Date().toISOString().slice(0, 10);
+    const todayLabel = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
+    const cutoffButtonsHtml = renderCutoffButtonsHtml();
+
+    el.timelineRail.innerHTML = `
+      <div class="rail-group">
+        <div class="rail-group-title">Next 100 Days</div>
+        ${cutoffButtonsHtml}
+      </div>
+      <div class="rail-group">
+        <div class="rail-group-title">Quick Actions</div>
+        <button type="button" class="rail-item" data-jump-target="tools/tls-scanner">
+          <span class="rail-item-main"><span class="rail-dot ok" aria-hidden="true"></span><span class="rail-item-label">Scan a domain (TLS / P-256)</span></span>
+          <span class="rail-status ok">Live</span>
+        </button>
+        <button type="button" class="rail-item" data-jump-target="configs/acme-certbot-p384">
+          <span class="rail-item-main"><span class="rail-dot info" aria-hidden="true"></span><span class="rail-item-label">Certbot P-384 config</span></span>
+        </button>
+        <button type="button" class="rail-item" data-jump-target="advisories">
+          <span class="rail-item-main"><span class="rail-dot bad" aria-hidden="true"></span><span class="rail-item-label">Advisories</span></span>
+          <span class="rail-status bad">${advCount}</span>
+        </button>
+        <button type="button" class="rail-item" data-jump-target="tools/p256-ca-directory">
+          <span class="rail-item-main"><span class="rail-dot warn" aria-hidden="true"></span><span class="rail-item-label">64 distrusted P-256 CAs</span></span>
+          <span class="rail-status warn">64</span>
+        </button>
+      </div>
+      <div class="rail-group">
+        <div class="rail-group-title">Dataset Index</div>
+        <button type="button" class="rail-item" data-jump-target="vendors">
+          <span class="rail-item-main"><span class="rail-dot ok" aria-hidden="true"></span><span class="rail-item-label">Vendors</span></span>
+          <span class="rail-status ok">${vReady}/${allProducts.length}</span>
+        </button>
+        <button type="button" class="rail-item" data-jump-target="configs">
+          <span class="rail-item-main"><span class="rail-dot info" aria-hidden="true"></span><span class="rail-item-label">Configs</span></span>
+          <span class="rail-status info">${data.configs.length}</span>
+        </button>
+        <button type="button" class="rail-item" data-jump-target="standards">
+          <span class="rail-item-main"><span class="rail-dot warn" aria-hidden="true"></span><span class="rail-item-label">Standards</span></span>
+          <span class="rail-status warn">${sPending} pend · ${sShipped} ship</span>
+        </button>
+        <button type="button" class="rail-item" data-jump-target="algorithms">
+          <span class="rail-item-main"><span class="rail-dot purple" aria-hidden="true"></span><span class="rail-item-label">Algorithms</span></span>
+          <span class="rail-status purple">${data.algorithms.length}</span>
+        </button>
+      </div>
+    `;
+
+    let insertedToday = false;
+    const rows = [];
+    for (const m of milestones) {
+      if (!insertedToday && String(m.date || '') >= nowIso) {
+        insertedToday = true;
+        rows.push(`
+          <div class="timeline-today">
+            <span class="timeline-today-pill mono">TODAY · ${escapeHtml(todayLabel)}</span>
+            <span class="timeline-today-line" aria-hidden="true"></span>
+          </div>
+        `);
+      }
+      const badgeText = m.countdown ? daysUntil(m.date) : m.badge;
+      const tone = ['ok', 'warn', 'bad', 'info', 'purple'].includes(m.tone) ? m.tone : 'info';
+      const safeUrl = safeHttpsUrl(m.url);
+      rows.push(`
+        <article class="timeline-item">
+          <span class="timeline-node dot-${escapeHtml(tone)}" aria-hidden="true"></span>
+          <div class="timeline-card">
+            <div class="timeline-card-top">
+              <div class="timeline-card-meta">
+                <span class="timeline-date mono">${escapeHtml(m.dateLabel)}</span>
+                <span class="tag tag-${escapeHtml(tone)}">${escapeHtml(badgeText)}</span>
+                <span class="timeline-track mono">${escapeHtml(m.track)}</span>
+              </div>
+              <div class="timeline-card-links">
+                ${m.actionTarget && m.actionLabel ? `<button type="button" class="text-link mono timeline-action" data-jump-target="${escapeHtml(m.actionTarget)}">${escapeHtml(m.actionLabel)}</button>` : ''}
+                ${safeUrl ? `<a class="text-link mono timeline-src" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Source ↗</a>` : ''}
+              </div>
+            </div>
+            <h2 class="timeline-title">${escapeHtml(m.title)}</h2>
+            <p class="timeline-summary">${formatInlineCode(m.summary)}</p>
+          </div>
+        </article>
+      `);
+    }
+
+    el.timelineStage.innerHTML = `
+      <div class="target-head">
+        <div>
+          <h1 class="target-title">${escapeHtml(tl.title)}</h1>
+          <div class="target-meta-line">Updated ${escapeHtml(tl.updated)} · ${advCount} advisories · ${data.vendors.items.length} vendors · ${data.configs.length} configs · ${allStandards.length} standards</div>
+          <p class="target-desc">${formatInlineCode(tl.lead)}</p>
+        </div>
+      </div>
+
+      <div class="mobile-cutoffs" aria-label="Upcoming PQC deadlines">
+        ${cutoffButtonsHtml}
+      </div>
+
+      <div class="timeline-list">
+        ${rows.join('')}
+      </div>
+    `;
+  }
+
   function renderOverviewStatic() {
     const { summary, advisories } = data.advisories;
 
@@ -547,7 +681,7 @@
     el.overviewSummary.innerHTML = `
       <div class="target-head">
         <div>
-          <h1 class="target-title">Post-Quantum Cryptography Transition Reference</h1>
+          <h1 class="target-title">Post-Quantum Cryptography Advisories &amp; Mandates</h1>
           <div class="target-meta-line">Updated ${escapeHtml(summary.updated)} · ${advisories.length} advisories · ${allStandards.length} standards · ${data.vendors.items.length} vendors · ${data.configs.length} configs</div>
           <p class="target-desc">${formatInlineCode(summary.lead)}</p>
         </div>
@@ -2654,6 +2788,8 @@
       const btn = e.target.closest('[data-jump-target]');
       if (btn) handleOverviewJump(btn.dataset.jumpTarget);
     };
+    el.timelineRail.addEventListener('click', onOverviewJump);
+    el.timelineStage.addEventListener('click', onOverviewJump);
     el.overviewRail.addEventListener('click', onOverviewJump);
     el.overviewSummary.addEventListener('click', onOverviewJump);
 
@@ -3083,7 +3219,7 @@
       state.advisorySearch = '';
       el.advisorySearch.value = '';
       if (el.mobileAdvisorySearch) el.mobileAdvisorySearch.value = '';
-      setView('overview');
+      setView('advisories');
       renderAdvisoryFilterBar();
       renderAdvisoryTable();
       const row = el.advisoryTableBody.querySelector(`[data-advisory-id="${CSS.escape(item.id)}"]`);
