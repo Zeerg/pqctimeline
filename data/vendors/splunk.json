@@ -1,0 +1,43 @@
+{
+  "id": "splunk",
+  "name": "Splunk (Cisco)",
+  "group": "net-sec",
+  "cryptoStack": "Splunk Enterprise / Cloud · Universal Forwarder (Bundled OpenSSL) · SIEM Analytics",
+  "posture": "SIEM tracks TLS/SSH PQC migration telemetry across fleets; Splunk Enterprise/Forwarder bundled OpenSSL needs 3.5+ upgrade",
+  "roadmapUrl": "https://www.splunk.com/",
+  "updated": "2026-12-04",
+  "summary": "Splunk (now part of Cisco) serves a dual role in PQC transition: Splunk SIEM dashboards correlate firewall, proxy, and OpenSSH logs to measure classical-to-PQ traffic ratios, while Splunk Enterprise and Universal Forwarder (`splunktcp-ssl`) rely on bundled OpenSSL that must upgrade to `3.5+` for hybrid `ML-KEM` log transport.",
+  "products": [
+    {
+      "name": "Splunk Enterprise Security / SIEM PQC Telemetry",
+      "type": "SIEM & Security Analytics",
+      "surface": "TLS Group / SSH KEX / Certificate Migration Dashboards",
+      "status": "ready",
+      "statusLabel": "Analytics Ready",
+      "details": [
+        "Ingests Zeek/Suricata TLS `supported_groups`, OpenSSH `kex` logs, and CA certificate inventories to track `X25519MLKEM768` adoption and flag `ECDSA P-256` expirations."
+      ]
+    },
+    {
+      "name": "Splunk Enterprise, Cloud & Universal Forwarder (HEC / S2S TLS)",
+      "type": "Log Ingestion & Forwarding Transport",
+      "surface": "Bundled OpenSSL · Splunk-to-Splunk (S2S) & HEC TLS",
+      "status": "in-progress",
+      "statusLabel": "Bundled OpenSSL Upgrade Tracked",
+      "details": [
+        "Check `$SPLUNK_HOME/bin/splunk cmd openssl version` — deployments shipping bundled OpenSSL `3.0.x` cannot negotiate `X25519MLKEM768` natively.",
+        "Front public HTTP Event Collector (`HEC`) endpoints behind an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB with hybrid `ML-KEM` until native OpenSSL `3.5+` lands in Splunk."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Splunk Security & Observability Platform",
+      "url": "https://www.splunk.com/"
+    },
+    {
+      "label": "Splunk Official GitHub Organization",
+      "url": "https://github.com/splunk"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "sailpoint",
+  "name": "SailPoint",
+  "group": "hw-pki",
+  "cryptoStack": "Identity Security Cloud · IdentityIQ (Java) · Virtual Appliances · SAML/OIDC",
+  "posture": "SaaS edge inherits cloud TLS upgrades; Virtual Appliance connectors & SAML/OIDC federation remain classical",
+  "roadmapUrl": "https://www.sailpoint.com/",
+  "updated": "2026-12-04",
+  "summary": "SailPoint governs enterprise identity lifecycles across Active Directory, HR, and SaaS systems. Identity Security Cloud endpoints inherit cloud edge TLS upgrades while on-premises Virtual Appliances (`VA`), IdentityIQ JVM stacks, and SAML/OIDC tokens still use classical asymmetric cryptography.",
+  "products": [
+    {
+      "name": "SailPoint Identity Security Cloud & Virtual Appliances",
+      "type": "Identity Governance & Administration (IGA)",
+      "surface": "SaaS API TLS · VA-to-Cloud Tunnel · AD/LDAP Connectors",
+      "status": "in-progress",
+      "statusLabel": "Cloud Edge TLS · VA Connectors Tracked",
+      "details": [
+        "Enforce `LDAPS` (TLS 1.3) between SailPoint Virtual Appliances and Domain Controllers, and verify VA outbound cloud control channels upgrade to `X25519MLKEM768`.",
+        "SAML 2.0 / OIDC federation tokens remain classical RSA/ECDSA pending ecosystem `RFC 9964` (`ML-DSA`) IdP adoption — keep token lifetimes short."
+      ]
+    },
+    {
+      "name": "SailPoint IdentityIQ (Self-Hosted JVM)",
+      "type": "On-Premises Identity Governance",
+      "surface": "Tomcat / JDK TLS · Database & Connector Links",
+      "status": "impacted",
+      "statusLabel": "Upgrade Reverse Proxy & JDK 24+",
+      "details": [
+        "Self-hosted IdentityIQ runs on Java/Tomcat; terminate ingress TLS on an OpenSSL `3.5+` load balancer (`X25519MLKEM768`) until certified on `JDK 24+`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "SailPoint Identity Security Platform",
+      "url": "https://www.sailpoint.com/"
+    },
+    {
+      "label": "SailPoint Developer Documentation",
+      "url": "https://developer.sailpoint.com/"
+    },
+    {
+      "label": "SailPoint Open Source (GitHub)",
+      "url": "https://github.com/sailpoint-oss"
+    }
+  ]
+}

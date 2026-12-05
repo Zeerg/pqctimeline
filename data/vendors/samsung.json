@@ -1,0 +1,43 @@
+{
+  "id": "samsung",
+  "name": "Samsung (Knox & Galaxy)",
+  "group": "hw-pki",
+  "cryptoStack": "Samsung Knox Vault · Knox Matrix (PQC Enhanced Data Protection) · Android/BoringSSL",
+  "posture": "Galaxy S25+ ships ML-KEM post-quantum Enhanced Data Protection (EDP) for cloud backup/sync & BoringSSL hybrid TLS",
+  "roadmapUrl": "https://www.samsungknox.com/en/secured-by-knox",
+  "updated": "2026-12-04",
+  "summary": "Samsung introduced post-quantum cryptography (`ML-KEM`) in **Knox Matrix Enhanced Data Protection (`EDP`)** starting with Galaxy S25 / One UI 7 to protect end-to-end encrypted Samsung Cloud backups against HNDL, while Android/Chrome on Galaxy devices inherit `BoringSSL` `X25519MLKEM768` TLS 1.3.",
+  "products": [
+    {
+      "name": "Samsung Knox Matrix — Enhanced Data Protection (PQC EDP)",
+      "type": "Mobile E2EE Cloud Backup & Sync",
+      "surface": "ML-KEM Hybrid Key Protection · Device-to-Cloud Backup",
+      "status": "ready",
+      "statusLabel": "Shipped (Galaxy S25+ / One UI 7+)",
+      "details": [
+        "Applies NIST `ML-KEM` post-quantum cryptography to end-to-end encrypted cloud backup, restore, and cross-device sync keys inside Samsung Knox Matrix.",
+        "Protects sensitive mobile backups against Harvest-Now-Decrypt-Later attacks on Galaxy S25 and newer One UI 7+ devices."
+      ]
+    },
+    {
+      "name": "Samsung Knox Vault & Exynos Hardware Root of Trust",
+      "type": "Mobile Secure Element & Boot ROM",
+      "surface": "Hardware Keystore · Verified Boot · Attestation",
+      "status": "in-progress",
+      "statusLabel": "Classical Hardware Attestation · PQC Roadmap",
+      "details": [
+        "Samsung Chrome/WebView traffic negotiates `X25519MLKEM768` via `BoringSSL`, while hardware-backed Knox Vault attestation keys and bootloader roots remain classical until next-gen PQC secure-element silicon ships."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Samsung Knox Security Platform Architecture",
+      "url": "https://www.samsungknox.com/en/secured-by-knox"
+    },
+    {
+      "label": "NIST FIPS 203 (ML-KEM Standard)",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final"
+    }
+  ]
+}

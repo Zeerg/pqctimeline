@@ -1,0 +1,47 @@
+{
+  "id": "minio-ceph",
+  "name": "MinIO & Ceph Object Storage",
+  "group": "os-linux",
+  "cryptoStack": "MinIO (Go 1.24+ crypto/tls · AES-256-GCM SSE) · Ceph RGW (OpenSSL 3.5+ · LUKS2)",
+  "posture": "MinIO built with Go 1.24+ negotiates X25519MLKEM768 by default; Ceph RGW inherits OpenSSL 3.5+ on modern Linux",
+  "roadmapUrl": "https://docs.min.io/aistor/installation/linux/network-encryption/",
+  "updated": "2026-12-04",
+  "summary": "MinIO builds compiled with Go `1.24+` automatically negotiate hybrid `X25519MLKEM768` on S3 TLS 1.3 endpoints while encrypting objects at rest with `AES-256-GCM` SSE-KMS; Ceph RGW (Beast frontend) inherits host OpenSSL `3.5+` hybrid TLS alongside `AES-256-XTS` OSD dm-crypt encryption.",
+  "products": [
+    {
+      "name": "MinIO Object Store (S3 API & Console)",
+      "type": "S3-Compatible Object Storage",
+      "surface": "Go 1.24+ TLS 1.3 (X25519MLKEM768) · SSE-KMS AES-256-GCM",
+      "status": "ready",
+      "statusLabel": "Go 1.24+ Hybrid TLS GA",
+      "details": [
+        "MinIO releases compiled with Go `1.24+` enable `X25519MLKEM768` hybrid TLS 1.3 by default for S3 API (`9000`) and Console (`9001`) listeners.",
+        "Server-side object encryption (`SSE-KMS` / `SSE-S3` via KES/Vault) uses `AES-256-GCM` (Grover-safe); audit KES-to-KMS mTLS links for hybrid TLS 1.3."
+      ]
+    },
+    {
+      "name": "Ceph RADOS Gateway (RGW) & OSD Encryption",
+      "type": "Distributed Block / Object / File Storage",
+      "surface": "OpenSSL 3.5+ RGW TLS · Messenger v2 AES-GCM · OSD LUKS2",
+      "status": "in-progress",
+      "statusLabel": "OS OpenSSL 3.5+ Dependent",
+      "details": [
+        "Ceph OSD `dm-crypt` (`AES-256-XTS`) and Messenger v2 (`msgr2` secure mode `AES-128-GCM` — check key-exchange posture) protect cluster disks; RGW HTTPS (`ssl_port`) inherits `X25519MLKEM768` when running on OpenSSL `3.5+` hosts (RHEL 10, Ubuntu 25.10+, Debian 13)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "MinIO Network Encryption (TLS) Documentation",
+      "url": "https://docs.min.io/aistor/installation/linux/network-encryption/"
+    },
+    {
+      "label": "Ceph RADOS Gateway Frontends & TLS Docs",
+      "url": "https://docs.ceph.com/en/latest/radosgw/frontends/"
+    },
+    {
+      "label": "Ceph Security Architecture Documentation",
+      "url": "https://docs.ceph.com/en/latest/security/"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "box",
+  "name": "Box",
+  "group": "cloud-tech",
+  "cryptoStack": "Box Content Cloud (AES-256) · Box KeySafe (AWS KMS / GCP Cloud KMS) · Edge TLS 1.3",
+  "posture": "AES-256 content encryption & AWS/GCP KeySafe KMS safe; audit API edge TLS & JWT app auth",
+  "roadmapUrl": "https://developer.box.com/",
+  "updated": "2026-12-04",
+  "summary": "Box encrypts stored enterprise files with Grover-resistant `AES-256` and supports customer-managed HSM keys via `Box KeySafe` (backed by AWS KMS / Google Cloud KMS), while public API ingress TLS and OAuth/JWT (`RS256`) app authentication await full PQC edge and `ML-DSA` JWT transitions.",
+  "products": [
+    {
+      "name": "Box Content Cloud & Box KeySafe",
+      "type": "Enterprise Content Management (ECM)",
+      "surface": "AES-256 At-Rest · External KMS Key Wrapping · Edge TLS",
+      "status": "in-progress",
+      "statusLabel": "AES-256 Safe · Track Edge TLS",
+      "details": [
+        "Customer documents at rest use `AES-256`, and `Box KeySafe` delegates root key custody to AWS KMS / GCP Cloud KMS (both shipping hybrid `ML-KEM` TLS endpoints).",
+        "Audit `api.box.com` and custom SSO domains for standardized `X25519MLKEM768` TLS 1.3 negotiation."
+      ]
+    },
+    {
+      "name": "Box Platform JWT / OAuth Server Apps & Box Sign",
+      "type": "Enterprise API Auth & e-Signature",
+      "surface": "RSA-2048 JWT Assertions · PDF Digital Signatures",
+      "status": "impacted",
+      "statusLabel": "Classical JWT & e-Sign Keys",
+      "details": [
+        "Server-to-server JWT apps rely on classical RSA key pairs — enforce short token lifetimes and rotate signing keys regularly while awaiting `RFC 9964` (`ML-DSA`) JWT adoption."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Box Developer Platform & API Security",
+      "url": "https://developer.box.com/"
+    },
+    {
+      "label": "Box Official GitHub Organization",
+      "url": "https://github.com/box"
+    }
+  ]
+}

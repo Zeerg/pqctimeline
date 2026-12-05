@@ -1,0 +1,47 @@
+{
+  "id": "matrix-element",
+  "name": "Matrix & Element",
+  "group": "os-linux",
+  "cryptoStack": "vodozemac (Olm / Megolm Rust) · IETF MLS Roadmap · Homeserver TLS 1.3",
+  "posture": "Olm/Megolm E2EE is classical Curve25519/Ed25519 today; federated homeservers should enable X25519MLKEM768 TLS immediately",
+  "roadmapUrl": "https://spec.matrix.org/latest/",
+  "updated": "2026-12-04",
+  "summary": "Matrix (`vodozemac` Olm/Megolm) provides decentralized, federated end-to-end encrypted messaging used by governments and enterprises (`Element`). Current Olm/Megolm E2EE relies on classical `Curve25519`/`Ed25519` while the Matrix ecosystem tracks `IETF MLS` post-quantum ciphersuites (`draft-ietf-mls-pq-ciphersuites`); operators should immediately enable `X25519MLKEM768` on homeserver reverse proxies.",
+  "products": [
+    {
+      "name": "Matrix E2EE Protocol (Olm / Megolm / vodozemac)",
+      "type": "Federated E2EE Messaging Protocol",
+      "surface": "Device Key Exchange (Curve25519) · Cross-Signing (Ed25519)",
+      "status": "impacted",
+      "statusLabel": "Classical E2EE · MLS PQC Tracked",
+      "details": [
+        "Current Matrix room encryption (`Olm`/`Megolm` via Rust `vodozemac`) uses classical Curve25519/Ed25519 asymmetric primitives — vulnerable to HNDL if encrypted room events are harvested from federated servers.",
+        "Next-generation group encryption tracks `IETF MLS` (`RFC 9420`) and `draft-ietf-mls-pq-ciphersuites` for scalable post-quantum federated rooms."
+      ]
+    },
+    {
+      "name": "Element Clients & Self-Hosted Homeservers (Synapse / Dendrite)",
+      "type": "Federation & Client-Server Transport",
+      "surface": "Reverse-Proxy TLS 1.3 (X25519MLKEM768)",
+      "status": "ready",
+      "statusLabel": "PQ TLS via OpenSSL 3.5+ Proxy",
+      "details": [
+        "Front Synapse/Matrix homeservers (`443` and federation port `8448`) behind OpenSSL `3.5+` NGINX/HAProxy/Caddy with `X25519MLKEM768` today to protect wire traffic from passive HNDL capture."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Matrix Specification Portal",
+      "url": "https://spec.matrix.org/latest/"
+    },
+    {
+      "label": "Element Web Official GitHub Repository",
+      "url": "https://github.com/element-hq/element-web"
+    },
+    {
+      "label": "IETF Draft: Post-Quantum Ciphersuites for MLS",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/"
+    }
+  ]
+}

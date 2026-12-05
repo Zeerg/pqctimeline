@@ -573,5 +573,313 @@
         "url": "https://pkg.go.dev/crypto/tls"
       }
     ]
+  },
+  {
+    "id": "cilium-k8s-pqc",
+    "name": "Cilium CNI (IPsec AES-256-GCM + Hubble TLS 1.3)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "cilium-pqc-values.yaml",
+    "minVersion": "Cilium 1.17+ (Go 1.24+ Control Plane)",
+    "support": "AES-256-GCM IPsec + Go 1.24+ TLS",
+    "supportTone": "emerald",
+    "tags": [
+      "cilium",
+      "ebpf",
+      "cni",
+      "kubernetes",
+      "ipsec",
+      "wireguard",
+      "hubble",
+      "aes-256-gcm"
+    ],
+    "summary": "Enables Cilium transparent node-to-node IPsec with rotating 256-bit `rfc4106(gcm(aes))` symmetric keys (quantum-resistant against HNDL, unlike kernel WireGuard) plus mTLS for Hubble Relay.",
+    "note": "Create the 256-bit symmetric key secret first: `kubectl -n kube-system create secret generic cilium-ipsec-keys --from-literal=keys=\"3 rfc4106(gcm(aes)) $(dd if=/dev/urandom count=36 bs=1 2>/dev/null | xxd -p -c 64) 128\"`. Rotate keys regularly.",
+    "verify": {
+      "hybrid": "cilium status && cilium encrypt status",
+      "cnsa2": "kubectl -n kube-system exec ds/cilium -- cilium-dbg encrypt status",
+      "compat": "kubectl -n kube-system get secret cilium-ipsec-keys -o name"
+    },
+    "templates": {
+      "hybrid": [
+        "# cilium-pqc-values.yaml — Helm values for Cilium Transparent IPsec (AES-256-GCM)",
+        "# Symmetric 256-bit IPsec avoids classical Curve25519 KEX exposure on pod-to-pod traffic",
+        "encryption:",
+        "  enabled: true",
+        "  type: ipsec",
+        "  nodeEncryption: true",
+        "  ipsec:",
+        "    keyFile: /etc/ipsec/keys",
+        "    mountPath: /etc/ipsec",
+        "    secretName: cilium-ipsec-keys",
+        "",
+        "hubble:",
+        "  enabled: true",
+        "  tls:",
+        "    enabled: true",
+        "    auto:",
+        "      enabled: true",
+        "      method: cronJob",
+        "  relay:",
+        "    enabled: true",
+        "    tls:",
+        "      server:",
+        "        enabled: true"
+      ],
+      "cnsa2": [
+        "# cilium-pqc-values.yaml — CNSA 2.0 Profile (AES-256-GCM IPsec + Strict Node Encryption)",
+        "encryption:",
+        "  enabled: true",
+        "  type: ipsec",
+        "  nodeEncryption: true",
+        "  strictMode:",
+        "    enabled: true",
+        "    cidr: \"10.0.0.0/8\"",
+        "    allowRemoteNodeIdentities: true",
+        "  ipsec:",
+        "    secretName: cilium-ipsec-keys"
+      ],
+      "compat": [
+        "# cilium-pqc-values.yaml — WireGuard Fallback (Note: Kernel WireGuard is Classical Curve25519)",
+        "# Prefer IPsec AES-256-GCM above for immediate HNDL resistance until kernel PQ WireGuard ships",
+        "encryption:",
+        "  enabled: true",
+        "  type: wireguard",
+        "  nodeEncryption: true"
+      ]
+    },
+    "references": [
+      {
+        "label": "Cilium Transparent Encryption (IPsec & WireGuard)",
+        "url": "https://docs.cilium.io/en/stable/security/network/encryption/"
+      },
+      {
+        "label": "Cilium WireGuard Encryption Reference",
+        "url": "https://docs.cilium.io/en/stable/security/network/encryption-wireguard/"
+      }
+    ]
+  },
+  {
+    "id": "linkerd-mesh-pqc",
+    "name": "Linkerd Service Mesh (Rustls mTLS & Short-Lived Identity)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "linkerd-pqc-values.yaml",
+    "minVersion": "Linkerd 2.17+ (rustls / aws-lc-rs)",
+    "support": "Rustls TLS 1.3 mTLS + 24h Certs",
+    "supportTone": "amber",
+    "tags": [
+      "linkerd",
+      "service-mesh",
+      "rustls",
+      "mtls",
+      "spiffe",
+      "kubernetes",
+      "P-384"
+    ],
+    "summary": "Configures Linkerd2 control-plane Helm values with short-lived (`24h`) workload identity certificates, `P-384` trust anchors (migrating off `P-256`), and `rustls` TLS 1.3 proxy verification.",
+    "note": "Linkerd's Rust proxy (`linkerd2-proxy`) enforces TLS 1.3 mTLS automatically via `rustls`/`aws-lc-rs`. Rotate trust anchors to `ECDSA P-384` (ahead of P-256 deprecations) and keep workload leaf TTLs `<= 24h` until `ML-DSA` SPIFFE certs land.",
+    "verify": {
+      "hybrid": "linkerd check --proxy && linkerd identity-check",
+      "cnsa2": "linkerd viz tap deploy/web --namespace default | grep 'tls=true' | head -n 5",
+      "compat": "linkerd version"
+    },
+    "templates": {
+      "hybrid": [
+        "# linkerd-pqc-values.yaml — Linkerd Control Plane (Short-Lived Identity + TLS 1.3 Mesh)",
+        "identity:",
+        "  issuer:",
+        "    issuanceLifetime: 24h0m0s",
+        "    clockSkewAllowance: 20s",
+        "    scheme: kubernetes.io/tls",
+        "",
+        "proxy:",
+        "  defaultInboundPolicy: all-authenticated",
+        "  logLevel: warn,linkerd=info",
+        "",
+        "# Generate a P-384 (not P-256) root trust anchor with step-cli:",
+        "# step certificate create root.linkerd.cluster.local ca.crt ca.key --profile root-ca --kty EC --curve P-384 --no-password --insecure"
+      ],
+      "cnsa2": [
+        "# linkerd-pqc-values.yaml — High-Assurance Zero-Trust Mesh (Deny Unauthenticated + 12h Leaf TTL)",
+        "identity:",
+        "  issuer:",
+        "    issuanceLifetime: 12h0m0s",
+        "    scheme: kubernetes.io/tls",
+        "proxy:",
+        "  defaultInboundPolicy: deny"
+      ],
+      "compat": [
+        "# linkerd-pqc-values.yaml — Transitional Audit Mode (Allow Unauthenticated While Migrating)",
+        "identity:",
+        "  issuer:",
+        "    issuanceLifetime: 24h0m0s",
+        "proxy:",
+        "  defaultInboundPolicy: all-unauthenticated"
+      ]
+    },
+    "references": [
+      {
+        "label": "Linkerd Automatic mTLS Documentation",
+        "url": "https://linkerd.io/2-edge/features/automatic-mtls/"
+      },
+      {
+        "label": "Linkerd2 Official GitHub Repository",
+        "url": "https://github.com/linkerd/linkerd2"
+      }
+    ]
+  },
+  {
+    "id": "coredns-dot-k8s",
+    "name": "CoreDNS (Go 1.24+ DNS-over-TLS Hybrid PQC)",
+    "category": "k8s",
+    "lang": "bash",
+    "filename": "Corefile",
+    "minVersion": "CoreDNS 1.12.1+ (Built with Go 1.24+)",
+    "support": "Native Go 1.24+ X25519MLKEM768",
+    "supportTone": "emerald",
+    "tags": [
+      "coredns",
+      "kubernetes",
+      "dns",
+      "dot",
+      "dns-over-tls",
+      "go",
+      "X25519MLKEM768"
+    ],
+    "summary": "Configures CoreDNS (compiled with Go `1.24+`) to serve and forward DNS-over-TLS (`tls://` on port `853`) using Go's default hybrid `X25519MLKEM768` TLS 1.3 key exchange.",
+    "note": "Check `coredns -version` or `go version -m $(which coredns)` to confirm Go `1.24+`. Forwarding cluster egress DNS over `tls://1.1.1.1` or `tls://8.8.8.8` immediately wraps external DNS queries in hybrid `X25519MLKEM768`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "compat": "kubectl -n kube-system exec deploy/coredns -- /coredns -version"
+    },
+    "templates": {
+      "hybrid": [
+        "# Corefile — CoreDNS (Go 1.24+) Hybrid X25519MLKEM768 DoT Server & Upstream Forwarder",
+        "tls://.:853 {",
+        "    tls /etc/coredns/certs/{{domain}}-fullchain.pem /etc/coredns/certs/{{domain}}-privkey.pem",
+        "    forward . tls://1.1.1.1 tls://1.0.0.1 {",
+        "        tls_servername cloudflare-dns.com",
+        "        health_check 10s",
+        "    }",
+        "    cache 30",
+        "    log",
+        "    errors",
+        "}"
+      ],
+      "cnsa2": [
+        "# Corefile — Strict Encrypted DoT Forwarding + Mutual TLS Client Verification",
+        "tls://.:853 {",
+        "    tls /etc/coredns/certs/{{domain}}-fullchain.pem /etc/coredns/certs/{{domain}}-privkey.pem /etc/coredns/certs/client-ca.pem",
+        "    forward . tls://dns.{{domain}}:853 {",
+        "        tls_servername dns.{{domain}}",
+        "        health_check 10s",
+        "    }",
+        "    cache 30",
+        "    errors",
+        "}"
+      ],
+      "compat": [
+        "# Corefile — Standard K8s UDP/TCP 53 Inside Cluster + PQ DoT Egress to Upstream",
+        ".:53 {",
+        "    kubernetes cluster.local in-addr.arpa ip6.arpa {",
+        "        pods insecure",
+        "        fallthrough in-addr.arpa ip6.arpa",
+        "    }",
+        "    forward . tls://1.1.1.1 tls://8.8.8.8 {",
+        "        tls_servername cloudflare-dns.com",
+        "        health_check 10s",
+        "    }",
+        "    cache 30",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "CoreDNS TLS Plugin Reference",
+        "url": "https://coredns.io/plugins/tls/"
+      },
+      {
+        "label": "CoreDNS Official GitHub Repository",
+        "url": "https://github.com/coredns/coredns"
+      }
+    ]
+  },
+  {
+    "id": "argocd-gitops-pqc",
+    "name": "Argo CD (Go 1.24+ TLS 1.3 & Git Repo PQC)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "argocd-cmd-params-cm.yaml",
+    "minVersion": "Argo CD 3.0+ (Built with Go 1.24+)",
+    "support": "Native Go 1.24+ X25519MLKEM768",
+    "supportTone": "emerald",
+    "tags": [
+      "argocd",
+      "gitops",
+      "kubernetes",
+      "go",
+      "tls1.3",
+      "X25519MLKEM768"
+    ],
+    "summary": "Locks Argo CD `argocd-server` and `argocd-repo-server` (Go `1.24+`) to TLS `1.3` so UI, gRPC, and Git HTTPS connections negotiate hybrid `X25519MLKEM768` by default.",
+    "note": "Check `argocd version` build Go toolchain is `>= go1.24`. For Git repositories pulled over SSH (`git@github.com` / GitLab), confirm `argocd-repo-server` image ships OpenSSH `10.0+` or switch repo credentials to HTTPS (`TLS 1.3 X25519MLKEM768`).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "kubectl -n argocd get cm argocd-cmd-params-cm -o yaml | grep -i tls",
+      "compat": "argocd version --short"
+    },
+    "templates": {
+      "hybrid": [
+        "# argocd-cmd-params-cm.yaml — Argo CD (Go 1.24+ Hybrid Modern TLS 1.3)",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: argocd-cmd-params-cm",
+        "  namespace: argocd",
+        "data:",
+        "  # Go 1.24+ crypto/tls enables X25519MLKEM768 automatically for TLS 1.3",
+        "  server.tls.minversion: \"1.3\"",
+        "  reposerver.tls.minversion: \"1.3\"",
+        "  dexserver.tls.minversion: \"1.3\"",
+        "  redis.tls.minversion: \"1.3\""
+      ],
+      "cnsa2": [
+        "# argocd-cmd-params-cm.yaml — Strict TLS 1.3 + External OpenSSL 3.5+ Ingress for ML-KEM-1024",
+        "# Note: Front argocd-server with OpenSSL 3.5+ NGINX/HAProxy if SecP384r1MLKEM1024 is mandated",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: argocd-cmd-params-cm",
+        "  namespace: argocd",
+        "data:",
+        "  server.tls.minversion: \"1.3\"",
+        "  reposerver.tls.minversion: \"1.3\"",
+        "  reposerver.tls.strict: \"true\"",
+        "  redis.tls.minversion: \"1.3\""
+      ],
+      "compat": [
+        "# argocd-cmd-params-cm.yaml — Transitional (TLS 1.3 X25519MLKEM768 + TLS 1.2 Legacy Webhooks)",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: argocd-cmd-params-cm",
+        "  namespace: argocd",
+        "data:",
+        "  server.tls.minversion: \"1.2\"",
+        "  reposerver.tls.minversion: \"1.3\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Argo CD Operator Manual: TLS Configuration",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/tls/"
+      },
+      {
+        "label": "Argo CD Official GitHub Repository",
+        "url": "https://github.com/argoproj/argo-cd"
+      }
+    ]
   }
 ]
