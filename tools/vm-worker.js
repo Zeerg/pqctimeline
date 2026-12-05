@@ -55,7 +55,7 @@ async function fetchWithCache(url, fallbackUrl) {
     for (const u of urls) {
       try {
         const hit = await cache.match(u);
-        if (hit && hit.ok) return hit;
+        if (hit && hit.ok) return { res: hit, cached: true };
       } catch {}
     }
   }
@@ -65,7 +65,7 @@ async function fetchWithCache(url, fallbackUrl) {
       const res = await fetch(u);
       if (!res.ok) throw new Error(`${u}: HTTP ${res.status}`);
       if (cache) cache.put(u, res.clone()).catch(() => {});
-      return res;
+      return { res, cached: false };
     } catch (err) {
       lastErr = err;
     }
@@ -73,23 +73,57 @@ async function fetchWithCache(url, fallbackUrl) {
   throw lastErr || new Error(`${url}: fetch failed`);
 }
 
-function loadBytes(url, gunzip, fallbackUrl) {
+async function readResponseWithProgress(res, onChunk) {
+  if (!res.body || typeof res.body.getReader !== 'function') {
+    const buf = new Uint8Array(await res.arrayBuffer());
+    onChunk(buf.byteLength, buf.byteLength);
+    return buf;
+  }
+  const total = Number(res.headers.get('content-length') || 0);
+  const reader = res.body.getReader();
+  const chunks = [];
+  let loaded = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value && value.byteLength) {
+      chunks.push(value);
+      loaded += value.byteLength;
+      onChunk(loaded, total);
+    }
+  }
+  const out = new Uint8Array(loaded);
+  let off = 0;
+  for (const c of chunks) {
+    out.set(c, off);
+    off += c.byteLength;
+  }
+  onChunk(loaded, total || loaded);
+  return out;
+}
+
+async function gunzipBytes(bytes) {
+  if (typeof DecompressionStream !== 'function') throw new Error('This browser has no DecompressionStream');
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+function loadBytes(url, gunzip, fallbackUrl, onProgress) {
   const key = `${gunzip ? 'gz:' : ''}${url}`;
   if (!bytesCache.has(key)) {
     bytesCache.set(
       key,
       (async () => {
-        const res = await fetchWithCache(url, fallbackUrl);
-        if (gunzip) {
-          if (typeof DecompressionStream !== 'function') throw new Error('This browser has no DecompressionStream');
-          return new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-        }
-        return new Uint8Array(await res.arrayBuffer());
+        const { res, cached } = await fetchWithCache(url, fallbackUrl);
+        const raw = await readResponseWithProgress(res, (loaded, total) => onProgress?.(loaded, total, cached));
+        return gunzip ? gunzipBytes(raw) : raw;
       })().catch((err) => {
         bytesCache.delete(key);
         throw err;
       })
     );
+  } else {
+    onProgress?.(0, 0, true);
   }
   return bytesCache.get(key);
 }
@@ -102,7 +136,16 @@ async function doBoot({ wisp, distroUrl, distroFallbackUrl, opensslUrl, opensslF
     } catch {}
     kernel = null;
   }
-  postState({ status: 'booting', message: 'Loading unkernel…', error: '', wisp });
+  postState({
+    status: 'booting',
+    stage: 'engine',
+    message: 'Loading unkernel WebAssembly engine…',
+    dlLoaded: 0,
+    dlTotal: 0,
+    dlCached: false,
+    error: '',
+    wisp
+  });
   const uk = await loadUnkernel();
   const support = await uk.checkSupport();
   if (!support.ok) {
@@ -110,27 +153,71 @@ async function doBoot({ wisp, distroUrl, distroFallbackUrl, opensslUrl, opensslF
       `This browser cannot run unkernel: ${(support.problems || []).join('; ') || 'WebAssembly JSPI is missing'}. Use Chrome or Edge 137+, Firefox 153+, or Safari 27+.`
     );
   }
-  postState({ message: 'Downloading Alpine image (4 MB) and OpenSSL 3.5…' });
+
+  const prog = { aLoaded: 0, aTotal: 4046848, oLoaded: 0, oTotal: 330493, aCached: false, oCached: false };
+  let lastEmit = 0;
+  const emitDownload = (force = false) => {
+    const now = performance.now();
+    if (!force && now - lastEmit < 80) return;
+    lastEmit = now;
+    const loaded = prog.aLoaded + prog.oLoaded;
+    const total = prog.aTotal + prog.oTotal;
+    const allCached = prog.aCached && prog.oCached;
+    const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+    postState({
+      stage: 'assets',
+      dlLoaded: loaded,
+      dlTotal: total,
+      dlCached: allCached,
+      message: allCached
+        ? 'Loaded Alpine & OpenSSL 3.5 from browser cache…'
+        : `Downloading Alpine & OpenSSL 3.5 (${mb(loaded)} / ${mb(total)})…`
+    });
+  };
+  emitDownload(true);
   const [alpine, opensslBin] = await Promise.all([
-    loadBytes(distroUrl, false, distroFallbackUrl),
-    loadBytes(opensslUrl, true, opensslFallbackUrl)
+    loadBytes(distroUrl, false, distroFallbackUrl, (l, t, cached) => {
+      if (t) prog.aTotal = t;
+      prog.aLoaded = l || prog.aTotal;
+      prog.aCached = cached;
+      emitDownload(l >= prog.aTotal);
+    }),
+    loadBytes(opensslUrl, true, opensslFallbackUrl, (l, t, cached) => {
+      if (t) prog.oTotal = t;
+      prog.oLoaded = l || prog.oTotal;
+      prog.oCached = cached;
+      emitDownload(l >= prog.oTotal);
+    })
   ]);
+
   const toolsFs = new uk.MemoryFs();
   toolsFs.writeFile('/openssl', opensslBin, { mode: 0o755 });
   toolsFs.writeFile('/scan.sh', new TextEncoder().encode(scanSh), { mode: 0o755 });
-  postState({ message: 'Booting Linux (Alpine 3.24)…' });
+  postState({ stage: 'boot', message: 'Compiling & booting Linux kernel (Alpine 3.24)…' });
   const k = await uk.createKernel({
     worker: false,
     memoryMiB: 128,
     distro: memoryBlockDevice(alpine),
     net: uk.wispBackend(wisp),
     mounts: { '/opt/pqc': { fs: toolsFs, readOnly: true } },
-    onProgress: (p) => postState({ message: `Booting Linux (${(p && p.stage) || 'loading'})…` })
+    onProgress: (p) => {
+      const s = (p && p.stage) || 'loading';
+      const label =
+        s === 'download'
+          ? 'Downloading Linux WASM kernel…'
+          : s === 'compile'
+            ? 'Compiling WebAssembly kernel…'
+            : s === 'start'
+              ? 'Starting Alpine Linux & OpenSSL 3.5…'
+              : `Booting Linux (${s})…`;
+      postState({ stage: 'boot', message: label });
+    }
   });
   const [ver, uname] = await Promise.all([k.exec('/opt/pqc/openssl', ['version']), k.exec('uname', ['-sr'])]);
   kernel = k;
   const info = {
     status: 'ready',
+    stage: 'ready',
     message: '',
     bootMs: Math.round(performance.now() - t0),
     openssl: String(ver.stdout || '').trim(),
