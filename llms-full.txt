@@ -1249,6 +1249,48 @@ tls://.:853 {
 
 **References:** [CoreDNS TLS Plugin Reference](https://coredns.io/plugins/tls/), [CoreDNS Official GitHub Repository](https://github.com/coredns/coredns)
 
+#### Argo CD (Go 1.24+ TLS 1.3 & Git Repo PQC)
+- Minimum Version: Argo CD 3.0+ (Built with Go 1.24+)
+- Support: Native Go 1.24+ X25519MLKEM768
+- Summary: Locks Argo CD `argocd-server` and `argocd-repo-server` (Go `1.24+`) to TLS `1.3` so UI, gRPC, and Git HTTPS connections negotiate hybrid `X25519MLKEM768` by default.
+- Note: Check `argocd version` build Go toolchain is `>= go1.24`. For Git repositories pulled over SSH (`git@github.com` / GitLab), confirm `argocd-repo-server` image ships OpenSSH `10.0+` or switch repo credentials to HTTPS (`TLS 1.3 X25519MLKEM768`).
+
+**Hybrid Modern (Recommended):**
+```yaml
+# argocd-cmd-params-cm.yaml — Argo CD (Go 1.24+ Hybrid Modern TLS 1.3)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cmd-params-cm
+  namespace: argocd
+data:
+  # Go 1.24+ crypto/tls enables X25519MLKEM768 automatically for TLS 1.3
+  server.tls.minversion: "1.3"
+  reposerver.tls.minversion: "1.3"
+  dexserver.tls.minversion: "1.3"
+  redis.tls.minversion: "1.3"
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# argocd-cmd-params-cm.yaml — Strict TLS 1.3 + External OpenSSL 3.5+ Ingress for ML-KEM-1024
+# Note: Front argocd-server with OpenSSL 3.5+ NGINX/HAProxy if SecP384r1MLKEM1024 is mandated
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cmd-params-cm
+  namespace: argocd
+data:
+  server.tls.minversion: "1.3"
+  reposerver.tls.minversion: "1.3"
+  reposerver.tls.strict: "true"
+  redis.tls.minversion: "1.3"
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Argo CD Operator Manual: TLS Configuration](https://argo-cd.readthedocs.io/en/stable/operator-manual/tls/), [Argo CD Official GitHub Repository](https://github.com/argoproj/argo-cd)
+
 ### Category: SSH, VPN & Mail
 
 #### OpenSSH (Server & Client)
@@ -2022,6 +2064,40 @@ HONOR_CIPHER_ORDER=0
 **Verify:** `openssl s_client -connect example.com:8006 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Proxmox VE Certificate Management & pveproxy TLS](https://pve.proxmox.com/wiki/Certificate_Management), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
+#### Ansible Control Node (OpenSSH 10+ mlkem768x25519)
+- Minimum Version: Ansible Core 2.18+ · Control Node OpenSSH 10.0+
+- Support: Fleet SSH Hybrid ML-KEM-768
+- Summary: Enforces hybrid `mlkem768x25519-sha256` OpenSSH `10+` key exchange on Ansible control nodes (`ssh_args`) and audits managed Linux fleets for legacy hosts triggering OpenSSH `WarnWeakCrypto` alerts.
+- Note: Ansible delegates transport to the control node's native `ssh` binary. Ensure the control node runs OpenSSH `10.0+` (`ssh -V`) — Ansible's Paramiko transport does NOT support `mlkem768x25519-sha256`.
+
+**Hybrid Modern (Recommended):**
+```ini
+# ansible.cfg — Enforce OpenSSH 10+ Hybrid ML-KEM-768 Across Managed Fleets
+[defaults]
+transport = ssh
+host_key_checking = True
+
+[ssh_connection]
+pipelining = True
+ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256 -o Ciphers=aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# ansible.cfg — Strict Post-Quantum SSH KEX Only (Fails Closed Against Legacy Hosts)
+[defaults]
+transport = ssh
+host_key_checking = True
+
+[ssh_connection]
+pipelining = True
+ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768x25519-sha256 -o Ciphers=aes256-gcm@openssh.com -o WarnWeakCrypto=yes
+```
+
+**Verify:** `ssh -V && ansible all -m ping -vvv 2>&1 | grep -iE 'kex: algorithm:|mlkem768'`
+
+**References:** [Ansible Configuration Settings Reference](https://docs.ansible.com/projects/ansible/latest/reference_appendices/config.html), [Ansible Official GitHub Repository](https://github.com/ansible/ansible)
 
 ### Category: PKI, KMS, Disk & DB
 

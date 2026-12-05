@@ -805,5 +805,81 @@
         "url": "https://github.com/coredns/coredns"
       }
     ]
+  },
+  {
+    "id": "argocd-gitops-pqc",
+    "name": "Argo CD (Go 1.24+ TLS 1.3 & Git Repo PQC)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "argocd-cmd-params-cm.yaml",
+    "minVersion": "Argo CD 3.0+ (Built with Go 1.24+)",
+    "support": "Native Go 1.24+ X25519MLKEM768",
+    "supportTone": "emerald",
+    "tags": [
+      "argocd",
+      "gitops",
+      "kubernetes",
+      "go",
+      "tls1.3",
+      "X25519MLKEM768"
+    ],
+    "summary": "Locks Argo CD `argocd-server` and `argocd-repo-server` (Go `1.24+`) to TLS `1.3` so UI, gRPC, and Git HTTPS connections negotiate hybrid `X25519MLKEM768` by default.",
+    "note": "Check `argocd version` build Go toolchain is `>= go1.24`. For Git repositories pulled over SSH (`git@github.com` / GitLab), confirm `argocd-repo-server` image ships OpenSSH `10.0+` or switch repo credentials to HTTPS (`TLS 1.3 X25519MLKEM768`).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "kubectl -n argocd get cm argocd-cmd-params-cm -o yaml | grep -i tls",
+      "compat": "argocd version --short"
+    },
+    "templates": {
+      "hybrid": [
+        "# argocd-cmd-params-cm.yaml — Argo CD (Go 1.24+ Hybrid Modern TLS 1.3)",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: argocd-cmd-params-cm",
+        "  namespace: argocd",
+        "data:",
+        "  # Go 1.24+ crypto/tls enables X25519MLKEM768 automatically for TLS 1.3",
+        "  server.tls.minversion: \"1.3\"",
+        "  reposerver.tls.minversion: \"1.3\"",
+        "  dexserver.tls.minversion: \"1.3\"",
+        "  redis.tls.minversion: \"1.3\""
+      ],
+      "cnsa2": [
+        "# argocd-cmd-params-cm.yaml — Strict TLS 1.3 + External OpenSSL 3.5+ Ingress for ML-KEM-1024",
+        "# Note: Front argocd-server with OpenSSL 3.5+ NGINX/HAProxy if SecP384r1MLKEM1024 is mandated",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: argocd-cmd-params-cm",
+        "  namespace: argocd",
+        "data:",
+        "  server.tls.minversion: \"1.3\"",
+        "  reposerver.tls.minversion: \"1.3\"",
+        "  reposerver.tls.strict: \"true\"",
+        "  redis.tls.minversion: \"1.3\""
+      ],
+      "compat": [
+        "# argocd-cmd-params-cm.yaml — Transitional (TLS 1.3 X25519MLKEM768 + TLS 1.2 Legacy Webhooks)",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: argocd-cmd-params-cm",
+        "  namespace: argocd",
+        "data:",
+        "  server.tls.minversion: \"1.2\"",
+        "  reposerver.tls.minversion: \"1.3\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Argo CD Operator Manual: TLS Configuration",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/tls/"
+      },
+      {
+        "label": "Argo CD Official GitHub Repository",
+        "url": "https://github.com/argoproj/argo-cd"
+      }
+    ]
   }
 ]
