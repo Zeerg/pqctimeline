@@ -1,0 +1,43 @@
+{
+  "id": "mbedtls",
+  "name": "Mbed TLS (Trusted Firmware / TF-PSA-Crypto)",
+  "group": "os-linux",
+  "cryptoStack": "Mbed TLS 3.6 LTS / 4.x · TF-PSA-Crypto · Embedded MCU TLS",
+  "posture": "Mbed TLS 3.6 LTS is classical today; 4.x / TF-PSA-Crypto PSA Crypto driver architecture prepares embedded PQC",
+  "roadmapUrl": "https://www.trustedfirmware.org/projects/mbed-tls/",
+  "updated": "2026-12-04",
+  "summary": "Mbed TLS (Trusted Firmware project) powers millions of Arm Cortex-M IoT/RTOS devices (`Zephyr`, `FreeRTOS`, `ESP-IDF`). Mbed TLS `3.6 LTS` remains classical TLS 1.3 today while `4.x` / `TF-PSA-Crypto` decouples the PSA Crypto API so silicon vendors can plug in hardware/software `ML-KEM`, `ML-DSA`, and `LMS` drivers.",
+  "products": [
+    {
+      "name": "Mbed TLS 3.6 LTS (ESP-IDF / Zephyr / FreeRTOS)",
+      "type": "Embedded IoT TLS Library",
+      "surface": "Classical TLS 1.3 · LMS Verification (Software)",
+      "status": "impacted",
+      "statusLabel": "Classical TLS · LMS Verify Available",
+      "details": [
+        "Mbed TLS `3.6 LTS` includes `LMS` (`NIST SP 800-208`) hash-based firmware verification (`MBEDTLS_LMS_C`) for constrained bootloaders, but does NOT yet ship native `X25519MLKEM768` TLS 1.3 out of the box.",
+        "For IoT devices requiring immediate PQ TLS 1.3 today, evaluate `wolfSSL` or terminate device telemetry inside a local PQ-capable gateway/edge proxy."
+      ]
+    },
+    {
+      "name": "Mbed TLS 4.x & TF-PSA-Crypto Architecture",
+      "type": "Next-Gen Embedded Crypto Stack",
+      "surface": "PSA Crypto API · PQC Driver Pluggability",
+      "status": "in-progress",
+      "statusLabel": "PSA PQC Architecture Active",
+      "details": [
+        "Separating `TF-PSA-Crypto` enables Arm TrustZone / MCU hardware accelerators and post-quantum KEM/signature algorithms to be added without rewriting application TLS code."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Trusted Firmware Mbed TLS Project Portal",
+      "url": "https://www.trustedfirmware.org/projects/mbed-tls/"
+    },
+    {
+      "label": "Mbed TLS Official GitHub Repository",
+      "url": "https://github.com/Mbed-TLS/mbedtls"
+    }
+  ]
+}

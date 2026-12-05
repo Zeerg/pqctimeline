@@ -1069,5 +1069,137 @@
         "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
       }
     ]
+  },
+  {
+    "id": "gnutls-system-pqc",
+    "name": "GnuTLS 3.8.9+ (Priority Strings & gnutls-cli)",
+    "category": "lang",
+    "lang": "bash",
+    "filename": "gnutls-pqc.conf",
+    "minVersion": "GnuTLS 3.8.9+",
+    "support": "Native Hybrid ML-KEM Groups",
+    "supportTone": "emerald",
+    "tags": [
+      "gnutls",
+      "priority-string",
+      "gnutls-cli",
+      "linux",
+      "X25519-MLKEM768",
+      "SECP384R1-MLKEM1024"
+    ],
+    "summary": "Configures GnuTLS `3.8.9+` priority strings and `/etc/gnutls/config` overrides to negotiate hybrid `GROUP-X25519-MLKEM768` or CNSA 2.0 `GROUP-SECP384R1-MLKEM1024` across Linux services (`libvirt`, `Exim`, `OpenConnect`, `Samba`).",
+    "note": "Verify your system GnuTLS supports ML-KEM groups with `gnutls-cli --list | grep -i MLKEM`. Older GnuTLS 3.7/3.8.0-3.8.8 builds will reject `GROUP-X25519-MLKEM768`.",
+    "verify": {
+      "hybrid": "gnutls-cli --priority='NORMAL:-GROUP-ALL:+GROUP-X25519-MLKEM768:+GROUP-X25519' -p 443 {{domain}} </dev/null | grep -iE 'Description|Group'",
+      "cnsa2": "gnutls-cli --priority='NORMAL:-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-SECP384R1-MLKEM1024' -p 443 {{domain}} </dev/null | grep -iE 'Description|Group'",
+      "compat": "gnutls-cli --list | grep -iE 'MLKEM|X25519'"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/gnutls/config — GnuTLS 3.8.9+ Hybrid Modern System Priority Override",
+        "[priorities]",
+        "SYSTEM = NORMAL:-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-X25519-MLKEM768:+GROUP-SECP256R1-MLKEM768:+GROUP-X25519:+GROUP-SECP256R1",
+        "",
+        "# One-liner verification against {{domain}}:",
+        "# gnutls-cli --priority='@SYSTEM' -p 443 {{domain}} </dev/null"
+      ],
+      "cnsa2": [
+        "# /etc/gnutls/config — GnuTLS 3.8.9+ CNSA 2.0 Level-5 Priority",
+        "[priorities]",
+        "SYSTEM = NONE:+VERS-TLS1.3:+AES-256-GCM:+AEAD:+SHA384:+GROUP-SECP384R1-MLKEM1024:+SIGN-ECDSA-SECP384R1-SHA384:+SIGN-RSA-PSS-RSAE-SHA384",
+        "",
+        "# Probe {{domain}} for SecP384r1MLKEM1024:",
+        "# gnutls-cli --priority='@SYSTEM' -p 443 {{domain}} </dev/null"
+      ],
+      "compat": [
+        "# /etc/gnutls/config — Transitional (TLS 1.3 Hybrid ML-KEM + TLS 1.2 Fallback)",
+        "[priorities]",
+        "SYSTEM = NORMAL:-VERS-ALL:+VERS-TLS1.3:+VERS-TLS1.2:+GROUP-X25519-MLKEM768:+GROUP-SECP256R1-MLKEM768"
+      ]
+    },
+    "references": [
+      {
+        "label": "GnuTLS Priority Strings Reference",
+        "url": "https://www.gnutls.org/manual/html_node/Priority-Strings.html"
+      },
+      {
+        "label": "GnuTLS Source Repository (GitLab)",
+        "url": "https://gitlab.com/gnutls/gnutls"
+      }
+    ]
+  },
+  {
+    "id": "botan-cpp-pqc",
+    "name": "Botan 3 (C++20 Native ML-KEM & ML-DSA)",
+    "category": "lang",
+    "lang": "cpp",
+    "filename": "botan_pqc.cpp",
+    "minVersion": "Botan 3.6+ (C++20)",
+    "support": "Native FIPS 203 / 204 / 205",
+    "supportTone": "emerald",
+    "tags": [
+      "botan",
+      "cpp",
+      "c++20",
+      "ml-kem",
+      "ml-dsa",
+      "slh-dsa",
+      "bsi"
+    ],
+    "summary": "Generates finalized FIPS 203 `ML-KEM-768`/`1024` shared secrets and FIPS 204 `ML-DSA-65`/`87` signatures natively in C++20 using Botan `3.6+` with zero third-party crypto dependencies.",
+    "note": "Compile with `g++ -std=c++20 botan_pqc.cpp $(pkg-config --cflags --libs botan-3) -o botan_pqc`. Botan 3 also supports `SLH-DSA`, `XMSS`, `LMS`, and BSI-recommended `FrodoKEM`.",
+    "verify": {
+      "hybrid": "botan version && botan keygen --algo=ML-KEM --params=ML-KEM-768 >/dev/null && echo 'Botan ML-KEM-768 OK'",
+      "cnsa2": "botan keygen --algo=ML-DSA --params=ML-DSA-87 >/dev/null && echo 'Botan ML-DSA-87 OK'",
+      "compat": "pkg-config --modversion botan-3"
+    },
+    "templates": {
+      "hybrid": [
+        "// botan_pqc.cpp — Botan 3.6+ Native FIPS 203 ML-KEM-768 & FIPS 204 ML-DSA-65",
+        "#include <botan/auto_rng.h>",
+        "#include <botan/ml_dsa.h>",
+        "#include <botan/ml_kem.h>",
+        "#include <botan/pubkey.h>",
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "  Botan::AutoSeeded_RNG rng;",
+        "",
+        "  // 1. FIPS 203 ML-KEM-768 key encapsulation",
+        "  Botan::ML_KEM_PrivateKey kem_sk(rng, Botan::ML_KEM_Mode::ML_KEM_768);",
+        "  Botan::PK_KEM_Encryptor enc(*kem_sk.public_key(), \"KDF2(SHA-256)\");",
+        "  auto res = enc.encrypt(rng, 32);",
+        "  Botan::PK_KEM_Decryptor dec(kem_sk, rng, \"KDF2(SHA-256)\");",
+        "  auto ss = dec.decrypt(res.encapsulated_shared_key(), 32);",
+        "",
+        "  // 2. FIPS 204 ML-DSA-65 digital signature",
+        "  Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_65);",
+        "  Botan::PK_Signer signer(sig_sk, rng, \"Randomized\");",
+        "  auto sig = signer.sign_message(std::vector<uint8_t>{'P','Q','C'}, rng);",
+        "  std::cout << \"ML-KEM-768 SS bytes=\" << ss.size() << \" ML-DSA-65 sig bytes=\" << sig.size() << '\\n';",
+        "}"
+      ],
+      "cnsa2": [
+        "// botan_pqc.cpp — CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
+        "Botan::AutoSeeded_RNG rng;",
+        "Botan::ML_KEM_PrivateKey kem_sk(rng, Botan::ML_KEM_Mode::ML_KEM_1024);",
+        "Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);"
+      ],
+      "compat": [
+        "// Botan 3 CLI quick test (verify ML-KEM / ML-DSA availability in system package):",
+        "// botan keygen --algo=ML-KEM --params=ML-KEM-768 > mlkem768.pem",
+        "// botan keygen --algo=ML-DSA --params=ML-DSA-65 > mldsa65.pem"
+      ]
+    },
+    "references": [
+      {
+        "label": "Botan Handbook: Public Key & Post-Quantum API Reference",
+        "url": "https://botan.randombit.net/handbook/api_ref/pubkey.html"
+      },
+      {
+        "label": "Botan Official GitHub Repository",
+        "url": "https://github.com/randombit/botan"
+      }
+    ]
   }
 ]
