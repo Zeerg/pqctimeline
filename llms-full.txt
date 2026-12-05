@@ -5279,6 +5279,70 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
   - Linkerd's Rust data-plane proxy uses `rustls` + `aws-lc-rs` for automatic TLS 1.3 mTLS, positioning east-west pod traffic for `X25519MLKEM768` hybrid key exchange as releases ship `rustls 0.23+` defaults.
   - SPIFFE leaf certificates (`24h` TTL) remain `ECDSA` today — short lifetimes limit classical signature exposure while awaiting `ML-DSA` SPIFFE/X.509 support.
 
+### Snyk
+- Crypto Stack: Snyk Code (SAST) · Snyk Open Source (SCA / SBOM) · Snyk Container
+- Posture: Flags deprecated crypto libraries & RSA/SHA-1 patterns in source/dependencies; CycloneDX CBOM ecosystem growing
+- Summary: Snyk helps engineering teams locate vulnerable cryptographic libraries (`OpenSSL < 3.5`, legacy `Bouncy Castle`, hardcoded `RSA-1024`/`P-256` calls) across source code, open-source dependencies, and container images as a foundation for PQC migration.
+- Vendor Docs: https://snyk.io/platform/
+- References: [Snyk Developer Security Platform](https://snyk.io/platform/), [Snyk Technical Documentation](https://docs.snyk.io/)
+
+- **Snyk Open Source & Container (SBOM / Library Inventory)** (SCA & Container Security · Crypto Library Version Auditing · SBOM Export) — **Discovery Ready**
+  - Identifies outdated `OpenSSL`, `Bouncy Castle`, `Go`, `Node.js`, and `PyCA cryptography` runtimes across repositories and containers that block `X25519MLKEM768` adoption.
+  - Exports CycloneDX / SPDX SBOMs that feed enterprise PQC prioritization and CBOM pipelines.
+- **Snyk Code (SAST) & Platform TLS** (Static Analysis & SaaS API · Hardcoded Weak Crypto Detection · Cloud API TLS) — **Active Rules · SaaS Edge Tracked**
+  - Detects weak symmetric ciphers, broken hashes, and hardcoded key sizes in CI/CD pull requests before code reaches production.
+
+### JFrog (Artifactory & Xray)
+- Crypto Stack: JFrog Artifactory · JFrog Xray (Binary SCA/SBOM) · Release Bundle Signing
+- Posture: Binary & container library scanning aids CBOM; Release Bundle signing & SaaS/self-hosted TLS tracked for ML-DSA/ML-KEM
+- Summary: JFrog Artifactory and Xray anchor enterprise software supply chains: Xray inspects binary/container dependencies for outdated OpenSSL/JDK runtimes, while Artifactory Release Bundle GPG/RSA signing and self-hosted HTTPS frontends need staged migration to `ML-DSA` and hybrid `X25519MLKEM768`.
+- Vendor Docs: https://jfrog.com/trust/
+- References: [JFrog Trust & Security Center](https://jfrog.com/trust/), [JFrog Software Supply Chain Platform](https://jfrog.com/platform/)
+
+- **JFrog Xray & Curation (Binary Crypto Inventory)** (Software Supply Chain & SCA · Container / Package Crypto Library Discovery) — **Discovery Ready**
+  - Scans container images, OS packages, and JAR/wheel/Go binaries in Artifactory to locate pre-PQC `OpenSSL 3.0`, `JDK < 24`, and legacy cryptographic SDKs.
+- **JFrog Artifactory Release Bundle Signing & Transport TLS** (Artifact Registry & Code Signing · GPG / RSA Release Signatures · Registry TLS 1.3) — **Classical Signing · Front with PQ Proxy**
+  - Self-hosted Artifactory deployments should terminate ingress TLS on an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB with `X25519MLKEM768` today.
+  - Track `RFC 9980` OpenPGP PQC and `FIPS 204 ML-DSA` support for long-lived Release Bundle and OCI artifact attestations.
+
+### Wiz
+- Crypto Stack: Wiz CNAPP (Agentless Cloud TLS, Certificate & Workload Crypto Posture)
+- Posture: Agentless cloud graph inventories TLS endpoints, ECDSA P-256 certs & outdated OS/OpenSSL workloads across AWS/Azure/GCP
+- Summary: Wiz provides agentless visibility across AWS, Azure, GCP, and Kubernetes workloads — helping security teams inventory public TLS certificates (including `ECDSA P-256` CAs ahead of Chrome's March 15, 2027 cutoff), un-upgraded OpenSSL packages, and unencrypted cloud data stores.
+- Vendor Docs: https://www.wiz.io/platform
+- References: [Wiz Cloud Security Platform Overview](https://www.wiz.io/platform), [Wiz Security Public Research & Tools (GitHub)](https://github.com/wiz-sec-public)
+
+- **Wiz Cloud Security Platform (CNAPP / Attack Surface)** (Cloud Native Application Protection Platform · External TLS Inventory · Workload Package Audit · Cert Posture) — **Cloud Discovery Ready**
+  - Maps internet-exposed cloud load balancers, certificates, and VM/container OS packages (e.g., flagging `OpenSSL < 3.5` or `ECDSA P-256` certs) into prioritized remediation queues.
+  - Supports cloud-scale CBOM baselining across multi-cloud AWS/Azure/GCP/OCI estates without deploying host agents.
+- **Wiz SaaS Control Plane & Connector TLS** (Managed SaaS Telemetry · Cloud API & Scanner Transport) — **Cloud Edge Dependent**
+  - Monitor Wiz SaaS edge endpoints and Kubernetes Admission Controller webhooks for standardized `X25519MLKEM768` negotiation.
+
+### SentinelOne
+- Crypto Stack: Singularity EDR/XDR Agent · Cloud Telemetry TLS · Code-Signed Sensors
+- Posture: Endpoint inventory aids OS/runtime crypto auditing; agent-to-cloud TLS & sensor code signing PQC roadmap tracked
+- Summary: SentinelOne Singularity provides fleet-wide OS and application inventory across Windows, macOS, and Linux endpoints to track PQC-ready OS upgrades, while sensor-to-console TLS and kernel/binary agent signing remain on classical crypto pending PQC updates.
+- Vendor Docs: https://support.sentinelone.com/s/
+- References: [SentinelOne Support & Security Documentation Portal](https://support.sentinelone.com/s/), [SentinelOne Official GitHub Organization](https://github.com/Sentinel-One)
+
+- **Singularity Endpoint Inventory & Exposure Visibility** (EDR / XDR Endpoint Platform · Fleet OS / OpenSSL / OpenSSH Version Visibility) — **Fleet Audit Ready**
+  - Queries installed OS builds, OpenSSL/OpenSSH versions, and legacy crypto libraries across managed workstations and servers to drive PQC upgrade waves.
+- **Singularity Agent Telemetry TLS & Sensor Signing** (Endpoint Telemetry & Binary Trust · Agent-to-Cloud TLS · Kernel/Driver Code Signing) — **Classical TLS / Track PQC Agent**
+  - Verify management console ingress and sensor-to-cloud telemetry upgrade to hybrid `X25519MLKEM768` TLS 1.3 and monitor OS vendor transitions (Windows/macOS) for `ML-DSA` driver signing.
+
+### Splunk (Cisco)
+- Crypto Stack: Splunk Enterprise / Cloud · Universal Forwarder (Bundled OpenSSL) · SIEM Analytics
+- Posture: SIEM tracks TLS/SSH PQC migration telemetry across fleets; Splunk Enterprise/Forwarder bundled OpenSSL needs 3.5+ upgrade
+- Summary: Splunk (now part of Cisco) serves a dual role in PQC transition: Splunk SIEM dashboards correlate firewall, proxy, and OpenSSH logs to measure classical-to-PQ traffic ratios, while Splunk Enterprise and Universal Forwarder (`splunktcp-ssl`) rely on bundled OpenSSL that must upgrade to `3.5+` for hybrid `ML-KEM` log transport.
+- Vendor Docs: https://www.splunk.com/
+- References: [Splunk Security & Observability Platform](https://www.splunk.com/), [Splunk Official GitHub Organization](https://github.com/splunk)
+
+- **Splunk Enterprise Security / SIEM PQC Telemetry** (SIEM & Security Analytics · TLS Group / SSH KEX / Certificate Migration Dashboards) — **Analytics Ready**
+  - Ingests Zeek/Suricata TLS `supported_groups`, OpenSSH `kex` logs, and CA certificate inventories to track `X25519MLKEM768` adoption and flag `ECDSA P-256` expirations.
+- **Splunk Enterprise, Cloud & Universal Forwarder (HEC / S2S TLS)** (Log Ingestion & Forwarding Transport · Bundled OpenSSL · Splunk-to-Splunk (S2S) & HEC TLS) — **Bundled OpenSSL Upgrade Tracked**
+  - Check `$SPLUNK_HOME/bin/splunk cmd openssl version` — deployments shipping bundled OpenSSL `3.0.x` cannot negotiate `X25519MLKEM768` natively.
+  - Front public HTTP Event Collector (`HEC`) endpoints behind an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB with hybrid `ML-KEM` until native OpenSSL `3.5+` lands in Splunk.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
