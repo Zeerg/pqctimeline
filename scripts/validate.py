@@ -388,6 +388,36 @@ def validate_all():
     else:
         err("data/algorithms.json: expected JSON array")
 
+    # 8a. Validate p256-cas.json (Chrome P-256 CA distrust directory used by the Tools tab)
+    p256 = load_json("data/p256-cas.json")
+    if isinstance(p256, dict):
+        require_keys(p256, ["updated", "cutoffDate", "sourceUrl", "cas"], "data/p256-cas.json")
+        check_https_url(p256.get("sourceUrl"), "data/p256-cas.json.sourceUrl", required=True)
+        cas_list = p256.get("cas")
+        if not isinstance(cas_list, list) or len(cas_list) < 60:
+            err("data/p256-cas.json: 'cas' must be an array with at least 60 entries")
+        else:
+            seen_hashes: set[str] = set()
+            hash_re = re.compile(r"^[a-f0-9]{64}$")
+            for cidx, ca in enumerate(cas_list):
+                cctx = f"data/p256-cas.json.cas[{cidx}]"
+                if not isinstance(ca, dict):
+                    err(f"{cctx}: entry must be an object")
+                    continue
+                require_keys(ca, ["name", "org", "hash", "ctlogsUrl"], cctx)
+                if not isinstance(ca.get("nov2026Certs"), int) or ca.get("nov2026Certs") < 0:
+                    err(f"{cctx}: nov2026Certs must be a non-negative integer")
+                h = ca.get("hash")
+                if not isinstance(h, str) or not hash_re.match(h):
+                    err(f"{cctx}: hash must be a 64-char lowercase hex SHA-256")
+                elif h in seen_hashes:
+                    err(f"{cctx}: duplicate hash '{h}'")
+                else:
+                    seen_hashes.add(h)
+                check_https_url(ca.get("ctlogsUrl"), f"{cctx}.ctlogsUrl", required=True)
+    else:
+        err("data/p256-cas.json: expected JSON object")
+
     # 8. Validate site.webmanifest JSON
     load_json("site.webmanifest")
 
