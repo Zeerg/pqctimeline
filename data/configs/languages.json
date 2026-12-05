@@ -819,5 +819,170 @@
         "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
       }
     ]
+  },
+  {
+    "id": "wolfssl-c-pqc",
+    "name": "wolfSSL / wolfCrypt (Embedded C PQC)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "wolfssl-pqc-tls.c",
+    "minVersion": "wolfSSL 5.8+ (--enable-mlkem --enable-dilithium)",
+    "support": "Native Embedded ML-KEM & ML-DSA",
+    "supportTone": "emerald",
+    "tags": [
+      "wolfssl",
+      "wolfcrypt",
+      "wolftpm",
+      "embedded",
+      "c",
+      "iot",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "ml-dsa"
+    ],
+    "summary": "Compiles and configures wolfSSL for embedded C/IoT TLS 1.3 clients and servers using hybrid X25519MLKEM768 or CNSA 2.0 SecP384r1MLKEM1024 key exchange.",
+    "note": "Build wolfSSL with `./configure --enable-tls13 --enable-mlkem --enable-dilithium --enable-kyber=no` to enforce finalized NIST FIPS 203/204 parameter sets and disable pre-standard drafts.",
+    "verify": {
+      "hybrid": "wolfssl-config --cflags && ./wolfssl-pqc-client {{domain}} 443",
+      "cnsa2": "wolfssl-config --cflags && ./wolfssl-pqc-client {{domain}} 443",
+      "compat": "wolfssl-config --cflags"
+    },
+    "templates": {
+      "hybrid": [
+        "/* wolfssl-pqc-tls.c — Hybrid Modern TLS 1.3 (X25519MLKEM768) */",
+        "/* Build: ./configure --enable-tls13 --enable-mlkem --enable-dilithium */",
+        "#include <wolfssl/options.h>",
+        "#include <wolfssl/ssl.h>",
+        "",
+        "WOLFSSL_CTX* init_pqc_ctx(void) {",
+        "    WOLFSSL_CTX* ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method());",
+        "    /* Prioritize standardized FIPS 203 hybrid X25519 + ML-KEM-768 */",
+        "    wolfSSL_CTX_UseKeyShare(ctx, WOLFSSL_X25519MLKEM768);",
+        "    wolfSSL_CTX_set_groups(ctx, (int[]){",
+        "        WOLFSSL_X25519MLKEM768,",
+        "        WOLFSSL_SECP256R1MLKEM768,",
+        "        WOLFSSL_ECC_X25519",
+        "    }, 3);",
+        "    wolfSSL_CTX_set_verify(ctx, WOLFSSL_VERIFY_PEER, NULL);",
+        "    return ctx;",
+        "}"
+      ],
+      "cnsa2": [
+        "/* wolfssl-pqc-tls.c — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM) */",
+        "#include <wolfssl/options.h>",
+        "#include <wolfssl/ssl.h>",
+        "",
+        "WOLFSSL_CTX* init_cnsa2_ctx(void) {",
+        "    WOLFSSL_CTX* ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method());",
+        "    wolfSSL_CTX_set_cipher_list(ctx, \"TLS13-AES256-GCM-SHA384\");",
+        "    wolfSSL_CTX_UseKeyShare(ctx, WOLFSSL_SECP384R1MLKEM1024);",
+        "    wolfSSL_CTX_set_groups(ctx, (int[]){",
+        "        WOLFSSL_SECP384R1MLKEM1024,",
+        "        WOLFSSL_ML_KEM_1024",
+        "    }, 2);",
+        "    return ctx;",
+        "}"
+      ],
+      "compat": [
+        "/* wolfssl-pqc-tls.c — Transitional (TLS 1.3 Hybrid + Classical Fallback) */",
+        "WOLFSSL_CTX* ctx = wolfSSL_CTX_new(wolfTLS_client_method());",
+        "wolfSSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION);",
+        "wolfSSL_CTX_UseKeyShare(ctx, WOLFSSL_X25519MLKEM768);"
+      ]
+    },
+    "references": [
+      {
+        "label": "wolfSSL Official Portal (Post-Quantum Embedded TLS)",
+        "url": "https://www.wolfssl.com/"
+      },
+      {
+        "label": "wolfSSL Manual: Chapter 10 (wolfCrypt Reference)",
+        "url": "https://www.wolfssl.com/documentation/manuals/wolfssl/chapter10.html"
+      }
+    ]
+  },
+  {
+    "id": "bouncycastle-java-pqc",
+    "name": "Bouncy Castle 1.87+ (Java JCA / BCJSSE)",
+    "category": "lang",
+    "lang": "java",
+    "filename": "BouncyCastlePqcExample.java",
+    "minVersion": "Bouncy Castle 1.85 - 1.87+ (JDK 17 / 21 / 25)",
+    "support": "Full ML-KEM, ML-DSA & BCJSSE Hybrid",
+    "supportTone": "emerald",
+    "tags": [
+      "bouncycastle",
+      "bcjsse",
+      "java",
+      "jca",
+      "ml-kem",
+      "ml-dsa",
+      "rfc 9629",
+      "X25519MLKEM768"
+    ],
+    "summary": "Enables finalized FIPS 203 ML-KEM, FIPS 204 ML-DSA, and BCJSSE hybrid TLS 1.3 on Java 17/21/25 via Bouncy Castle 1.87+ without waiting for a full JVM upgrade.",
+    "note": "Bouncy Castle `v1.87+` uses finalized NIST algorithm names (`ML-KEM`, `ML-DSA`, `SLH-DSA`) — remove deprecated pre-standard `Kyber`/`Dilithium` names to guarantee interop.",
+    "verify": {
+      "hybrid": "java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample",
+      "cnsa2": "java -Djdk.tls.namedGroups=SecP384r1MLKEM1024 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample",
+      "compat": "java -version"
+    },
+    "templates": {
+      "hybrid": [
+        "// BouncyCastlePqcExample.java — Bouncy Castle 1.87+ (ML-KEM-768, ML-DSA-65 & BCJSSE)",
+        "import java.security.*;",
+        "import org.bouncycastle.jce.provider.BouncyCastleProvider;",
+        "import org.bouncycastle.jcajce.spec.MLDSAParameterSpec;",
+        "import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;",
+        "import org.bouncycastle.jsse.provider.BouncyCastleJsseProvider;",
+        "",
+        "public class BouncyCastlePqcExample {",
+        "  public static void main(String[] args) throws Exception {",
+        "    Security.insertProviderAt(new BouncyCastleProvider(), 1);",
+        "    Security.insertProviderAt(new BouncyCastleJsseProvider(), 2);",
+        "",
+        "    // 1. Finalized FIPS 203 ML-KEM-768 key pair",
+        "    KeyPairGenerator kemKpg = KeyPairGenerator.getInstance(\"ML-KEM\", \"BC\");",
+        "    kemKpg.initialize(MLKEMParameterSpec.ml_kem_768, new SecureRandom());",
+        "    KeyPair kemPair = kemKpg.generateKeyPair();",
+        "",
+        "    // 2. Finalized FIPS 204 ML-DSA-65 signing key pair",
+        "    KeyPairGenerator sigKpg = KeyPairGenerator.getInstance(\"ML-DSA\", \"BC\");",
+        "    sigKpg.initialize(MLDSAParameterSpec.ml_dsa_65, new SecureRandom());",
+        "    KeyPair sigPair = sigKpg.generateKeyPair();",
+        "    System.out.println(\"Generated \" + kemPair.getPublic().getAlgorithm() + \" & \" + sigPair.getPublic().getAlgorithm());",
+        "  }",
+        "}"
+      ],
+      "cnsa2": [
+        "// BouncyCastlePqcExample.java — CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
+        "Security.insertProviderAt(new BouncyCastleProvider(), 1);",
+        "KeyPairGenerator kemKpg = KeyPairGenerator.getInstance(\"ML-KEM\", \"BC\");",
+        "kemKpg.initialize(MLKEMParameterSpec.ml_kem_1024, new SecureRandom());",
+        "",
+        "KeyPairGenerator sigKpg = KeyPairGenerator.getInstance(\"ML-DSA\", \"BC\");",
+        "sigKpg.initialize(MLDSAParameterSpec.ml_dsa_87, new SecureRandom());"
+      ],
+      "compat": [
+        "// Enable BCJSSE hybrid TLS 1.3 on Java 17/21 without upgrading the JDK:",
+        "Security.insertProviderAt(new BouncyCastleProvider(), 1);",
+        "Security.insertProviderAt(new BouncyCastleJsseProvider(), 2);",
+        "System.setProperty(\"jdk.tls.namedGroups\", \"X25519MLKEM768,x25519,secp256r1\");"
+      ]
+    },
+    "references": [
+      {
+        "label": "Bouncy Castle Official Project Portal",
+        "url": "https://www.bouncycastle.org/"
+      },
+      {
+        "label": "Bouncy Castle Java Source Repository (bc-java)",
+        "url": "https://github.com/bcgit/bc-java"
+      },
+      {
+        "label": "IETF RFC 9629 (KEM Algorithms in CMS)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc9629"
+      }
+    ]
   }
 ]
