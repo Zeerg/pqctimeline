@@ -246,6 +246,7 @@ def validate_all():
             check_id(c.get("id"), "data/advisories.json.categories")
             acats.add(c.get("id"))
         seen_aids: set[str] = set()
+        seen_adv_urls: set[str] = set()
         for idx, adv in enumerate(advisories_doc.get("advisories", [])):
             ctx = f"data/advisories.json[{idx}] ({adv.get('id', '?')})"
             require_keys(
@@ -262,6 +263,11 @@ def validate_all():
             if adv.get("status") not in ("active", "ongoing", "standard"):
                 err(f"{ctx}: invalid status '{adv.get('status')}' (expected active|ongoing|standard)")
             check_https_url(adv.get("url"), ctx, required=True)
+            adv_url = adv.get("url")
+            if isinstance(adv_url, str):
+                if adv_url in seen_adv_urls:
+                    err(f"{ctx}: duplicate advisory url '{adv_url}'")
+                seen_adv_urls.add(adv_url)
     else:
         err("data/advisories.json: expected JSON object")
 
@@ -293,7 +299,7 @@ def validate_all():
             require_keys(v, ["id", "name", "group", "cryptoStack", "posture", "roadmapUrl", "updated", "summary", "products", "references"], ctx)
             check_id(v.get("id"), ctx)
             check_https_url(v.get("roadmapUrl"), f"{ctx}.roadmapUrl", required=True)
-            check_references(v, ctx, min_items=1)
+            check_references(v, ctx, min_items=2)
             if v.get("id") in seen_vids:
                 err(f"{ctx}: duplicate vendor id")
             seen_vids.add(v.get("id"))
