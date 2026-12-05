@@ -418,6 +418,31 @@ def validate_all():
     else:
         err("data/p256-cas.json: expected JSON object")
 
+    # 8b. Validate timeline.json (Overview PQC Timeline)
+    timeline = load_json("data/timeline.json")
+    if isinstance(timeline, dict):
+        require_keys(timeline, ["updated", "title", "lead", "milestones"], "data/timeline.json")
+        m_list = timeline.get("milestones")
+        if not isinstance(m_list, list) or len(m_list) == 0:
+            err("data/timeline.json: 'milestones' must be a non-empty array")
+        else:
+            seen_mids: set[str] = set()
+            for midx, m in enumerate(m_list):
+                mctx = f"data/timeline.json.milestones[{midx}]"
+                if not isinstance(m, dict):
+                    err(f"{mctx}: entry must be an object")
+                    continue
+                require_keys(m, ["id", "date", "dateLabel", "track", "tone", "badge", "title", "summary", "url"], mctx)
+                check_id(m.get("id"), mctx)
+                if m.get("id") in seen_mids:
+                    err(f"{mctx}: duplicate milestone id '{m.get('id')}'")
+                seen_mids.add(m.get("id"))
+                if m.get("tone") not in ("ok", "warn", "bad", "info", "purple"):
+                    err(f"{mctx}: invalid tone '{m.get('tone')}'")
+                check_https_url(m.get("url"), f"{mctx}.url", required=True)
+    else:
+        err("data/timeline.json: expected JSON object")
+
     # 8. Validate site.webmanifest JSON
     load_json("site.webmanifest")
 
