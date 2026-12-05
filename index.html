@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.ctlogs.dev https://cloudflare-dns.com; object-src 'none'; base-uri 'self'; form-action 'none';"
   />
   <title>pqctimeline.com — Post-Quantum Cryptography Configs, OS Trackers &amp; Vendor Impact</title>
   <link rel="canonical" href="https://pqctimeline.com/" />
@@ -102,6 +102,9 @@
           </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="algorithms">
             Algorithms
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="tools">
+            Tools
           </button>
         </nav>
       </div>
@@ -367,6 +370,51 @@
         </div>
 
         <div id="algoStage" class="config-stage"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 5: TOOLS WORKBENCH (TLS & P-256 CA Scanner, unkernel KEX Probe, 64 CA Directory)
+       ===================================================================== -->
+  <section id="view-tools" class="view" hidden>
+    <div class="workbench">
+      <aside class="rail" aria-label="Tools">
+        <div id="toolsRailList" class="rail-list"></div>
+      </aside>
+
+      <section class="stage" aria-live="polite">
+        <div class="mobile-target-bar">
+          <label class="field-label" for="mobileToolSelect">Tool</label>
+          <select id="mobileToolSelect" class="field"></select>
+        </div>
+
+        <div class="controls-bar">
+          <div class="tool-scan-form">
+            <label class="inline-field" for="toolDomainInput">
+              <span class="field-label">Host</span>
+              <input
+                id="toolDomainInput"
+                type="text"
+                class="field mono domain-field"
+                placeholder="example.com"
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="off"
+              />
+            </label>
+            <button id="toolScanBtn" type="button" class="btn btn-sm">Scan TLS</button>
+          </div>
+          <div class="controls-right">
+            <div id="toolSampleChips" class="sample-chips" aria-label="Sample hosts">
+              <button type="button" class="sample-chip mono" data-tool-sample="example.com">example.com</button>
+              <button type="button" class="sample-chip mono" data-tool-sample="google.com">google.com</button>
+              <button type="button" class="sample-chip mono" data-tool-sample="pqctimeline.com">pqctimeline.com</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="toolsStage" class="config-stage"></div>
       </section>
     </div>
   </section>
