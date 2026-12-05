@@ -1783,6 +1783,89 @@ pre code {
 .shell-prompt { color: var(--text-3); }
 .shell-output { max-height: 480px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 
+/* Interactive unkernel Dev Shell Modal */
+.shell-modal { padding: 48px 16px 24px; }
+.shell-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  z-index: 1;
+}
+.shell-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+.shell-dialog-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.shell-dialog-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.shell-dialog-meta { font-size: 11px; color: var(--text-3); }
+.shell-dialog-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.shell-modal-presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg);
+}
+.shell-modal-transcript {
+  flex: 1;
+  min-height: 260px;
+  max-height: 52vh;
+  overflow: auto;
+  padding: 14px 16px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.shell-entry { margin: 0 0 12px; }
+.shell-entry:last-child { margin-bottom: 0; }
+.shell-entry-cmd { color: #7dd3fc; font-weight: 600; }
+.shell-entry-out { margin: 3px 0 0; color: var(--code-text); }
+.shell-entry-meta { color: var(--code-muted); font-size: 11px; margin-top: 2px; }
+.shell-modal-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--code-bar);
+  border-top: 1px solid var(--code-border);
+}
+.shell-modal-prompt { color: #7dd3fc; font-weight: 700; font-size: 13px; }
+.shell-modal-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--code-text);
+  font-size: 13px;
+}
+.shell-modal-input::placeholder { color: var(--code-muted); }
+.shell-run-btn { height: 28px; padding: 0 12px; font-size: 12px; }
+
 /* Terminal-style blocks used outside .code-panel need their own dark surface */
 .shell-output,
 .raw-transcript .code-body {
@@ -1801,6 +1884,10 @@ pre code {
   .scanner-hero { flex-direction: column; }
   .scan-input-row { flex-direction: column; }
   .btn-primary { width: 100%; }
+  .shell-modal { padding: 12px 8px; }
+  .shell-dialog { max-height: 90vh; }
+  .shell-modal-input { font-size: 16px; }
+  .shell-run-btn { width: auto; }
 }
 
 @media (max-width: 480px) {
