@@ -1448,7 +1448,9 @@
   const CHROME_CUTOFF = '2027-03-15';
   const ROLLOVER_CLIFF = '2026-12-15';
   const SAMPLE_DOMAINS = ['example.com', 'google.com', 'pqctimeline.com', 'cloudflare.com'];
-  const DEFAULT_WISP_LABEL = 'wss://wisp.mercurywork.shop/';
+  const DEFAULT_WISP_LABEL = 'wss://pqctimeline-wisp.fly.dev/';
+  const DEFAULT_WISP_HEALTH = 'https://pqctimeline-wisp.fly.dev/health';
+  const SCANNER_UA = 'pqctimeline-tls-scanner/1.0 (+https://pqctimeline.com/#tools)';
 
   const TOOL_LIST = [
     {
@@ -1473,6 +1475,8 @@
   let p256ByName = null;
   let muPromise = null;
   let muMod = null;
+  let relayInfo = null;
+  let relayInfoPromise = null;
   let vmView = { status: 'idle', message: '', bootMs: 0, kernel: '', openssl: '', wisp: '', error: '' };
 
   function resolveToolId(id) {
@@ -1806,12 +1810,36 @@
     `;
   }
 
+  function loadRelayInfo() {
+    if (relayInfoPromise) return relayInfoPromise;
+    relayInfoPromise = fetch(DEFAULT_WISP_HEALTH, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j && j.ok) {
+          relayInfo = j;
+          const elIp = document.getElementById('relaySourceIp');
+          if (elIp) elIp.textContent = relaySourceLabel();
+          const elIp2 = document.getElementById('relaySourceIpInfo');
+          if (elIp2) elIp2.textContent = relaySourceLabel();
+        }
+        return relayInfo;
+      })
+      .catch(() => null);
+    return relayInfoPromise;
+  }
+
+  function relaySourceLabel() {
+    if (!relayInfo) return 'pqctimeline-wisp.fly.dev';
+    const parts = [relayInfo.egressIp, relayInfo.region].filter(Boolean);
+    return parts.length ? `pqctimeline-wisp.fly.dev (${parts.join(' · ')})` : 'pqctimeline-wisp.fly.dev';
+  }
+
   function infoDrawerHtml() {
     if (!state.toolInfoOpen) return '';
     return `
       <div class="vm-drawer">
         <div class="vm-drawer-head">
-          <span class="vm-drawer-title mono">How it works</span>
+          <span class="vm-drawer-title mono">How it works &amp; authorized use</span>
           <button type="button" class="btn btn-xs" data-tool-action="toggle-info">Close</button>
         </div>
         <p class="wisp-note">
@@ -1820,12 +1848,17 @@
           <a href="https://alpinelinux.org/" target="_blank" rel="noopener noreferrer">Alpine Linux</a> with
           <a href="https://www.openssl.org/" target="_blank" rel="noopener noreferrer">OpenSSL</a> 3.5 directly in your browser
           (requires WebAssembly JSPI: Chrome or Edge 137+, Firefox 153+, Safari 27+).
-          The first scan downloads the 4 MB Alpine image and kernel WASM (~5 MB compressed from jsDelivr); later scans reuse the warm VM.
+          Each scan runs 6 short port-443 TLS handshakes (<code>X25519MLKEM768</code>, <code>SecP384r1MLKEM1024</code>, <code>SecP256r1MLKEM768</code>, TLS 1.3/1.2/1.1) and one <code>HEAD /</code> request with <code>User-Agent: ${escapeHtml(SCANNER_UA)}</code>.
         </p>
         <p class="wisp-note">
-          <strong>Networking &amp; privacy:</strong> Outbound TCP tunnels through a
-          <a href="https://github.com/MercuryWorkshop/wisp-protocol" target="_blank" rel="noopener noreferrer">Wisp</a> proxy
-          (default <code>${escapeHtml(DEFAULT_WISP_LABEL)}</code>, Mercury Workshop's public demo server). TLS stays end to end between OpenSSL in your browser and the target server; the server sees the proxy's IP, not yours. Run a local Wisp proxy or <code>npx unkernel</code> to probe from your own IP. Nothing you scan is sent to pqctimeline.com.
+          <strong>Source IP &amp; networking:</strong> Browsers cannot open raw TCP sockets, so outbound port-443 TLS probes tunnel through our dedicated
+          <a href="https://github.com/MercuryWorkshop/wisp-protocol" target="_blank" rel="noopener noreferrer">Wisp</a> relay on Fly.io
+          (<code id="relaySourceIpInfo">${escapeHtml(relaySourceLabel())}</code>, port 443 only, private/internal IPs blocked).
+          TLS is end to end between OpenSSL in your browser and the target server; the target sees the relay's IP, not yours. Use <strong>Proxy</strong> with a local Wisp server (<code>ws://localhost</code>) or run <code>npx unkernel</code> to scan from your own IP.
+        </p>
+        <p class="wisp-note">
+          <strong>Authorized testing only:</strong> Only scan domains and hosts you own or are explicitly authorized to test.
+          This is an independent, free, post-quantum focused alternative to <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener noreferrer">SSL Labs</a>; grades are this site's own heuristic.
         </p>
       </div>
     `;
@@ -1865,8 +1898,9 @@
   function toolFooterNoteHtml() {
     return `
       <p class="tool-footer-note">
-        Runs real OpenSSL 3.5 inside <a href="https://github.com/pithings/unkernel" target="_blank" rel="noopener noreferrer">unkernel</a> (Linux in WebAssembly) in your browser.
-        Outbound TCP uses a <a href="https://github.com/MercuryWorkshop/wisp-protocol" target="_blank" rel="noopener noreferrer">Wisp</a> proxy (default <code>${escapeHtml(DEFAULT_WISP_LABEL)}</code>), so scanned sites see the proxy's IP, not yours — use a local Wisp proxy or <code>npx unkernel</code> to scan from your own IP.
+        <strong>Authorized use only:</strong> only scan domains and hosts you own or are explicitly authorized to test.
+        Runs real OpenSSL 3.5 inside <a href="https://github.com/pithings/unkernel" target="_blank" rel="noopener noreferrer">unkernel</a> (Linux in WebAssembly) in your browser and sends port-443 TLS handshakes + <code>HEAD /</code> (<code>User-Agent: ${escapeHtml(SCANNER_UA)}</code>) through our Fly.io <a href="https://github.com/MercuryWorkshop/wisp-protocol" target="_blank" rel="noopener noreferrer">Wisp</a> relay (<code id="relaySourceIp">${escapeHtml(relaySourceLabel())}</code>).
+        Scanned sites see the relay's IP, not yours — use a local Wisp proxy or <code>npx unkernel</code> to scan from your own IP.
         Independent PQC-focused alternative to <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener noreferrer">SSL Labs</a>; grades are this site's own heuristic.
       </p>
     `;
@@ -2218,7 +2252,10 @@
     if (!el.toolsStage) return;
     const id = state.activeToolId;
     el.toolsStage.innerHTML = id === 'p256-ca-directory' ? renderCaDirectoryStage() : renderScannerStage();
-    if (id !== 'p256-ca-directory') loadMu().catch(() => {});
+    if (id !== 'p256-ca-directory') {
+      loadMu().catch(() => {});
+      loadRelayInfo();
+    }
   }
 
   function renderToolsWorkbench(rebuildRail = true) {
