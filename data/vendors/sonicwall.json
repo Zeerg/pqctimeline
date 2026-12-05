@@ -1,0 +1,43 @@
+{
+  "id": "sonicwall",
+  "name": "SonicWall (NGFW & SMA VPN)",
+  "group": "net-sec",
+  "cryptoStack": "SonicOS · DPI-SSL · IKEv2 / SSL VPN",
+  "posture": "Perimeter DPI-SSL & VPN appliances require auditing for ~1.6 KB hybrid ClientHello compatibility and RFC 9370 IPsec roadmap",
+  "roadmapUrl": "https://www.sonicwall.com/",
+  "updated": "2026-12-04",
+  "summary": "SonicWall firewalls and Secure Mobile Access (SMA) VPN appliances sit directly in the path of browser hybrid `X25519MLKEM768` TLS traffic and enterprise IPsec tunnels. Audit DPI-SSL firmware compatibility and monitor SonicOS updates for native `ML-KEM` TLS and RFC 9370 IKEv2 support.",
+  "products": [
+    {
+      "name": "SonicWall TZ / NSa / NSsp Firewalls (SonicOS DPI-SSL)",
+      "type": "Next-Gen Firewall / DPI",
+      "surface": "DPI-SSL TLS 1.3 · Perimeter Inspection",
+      "status": "in-progress",
+      "statusLabel": "Audit DPI-SSL / Tracking",
+      "details": [
+        "Verify SonicOS firmware builds handle ~1.6 KB hybrid `X25519MLKEM768` TLS 1.3 `ClientHello` packets cleanly without breaking or stripping PQC key shares.",
+        "Track SonicOS roadmap updates for native hybrid PQC TLS inspection and RFC 9370 IKEv2 `ADDKE`."
+      ]
+    },
+    {
+      "name": "SonicWall Site-to-Site IPsec & SMA Remote Access VPN",
+      "type": "Enterprise VPN",
+      "surface": "IKEv2 DH Groups · SSL VPN TLS",
+      "status": "impacted",
+      "statusLabel": "Classical VPN / Audit",
+      "details": [
+        "Fielded IPsec and SMA SSL VPN gateways rely on classical DH/ECDH key exchange; enforce `AES-256-GCM`, TLS 1.3, and plan hardware/firmware upgrades for RFC 9370 `ML-KEM`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "SonicWall Official Security Portal",
+      "url": "https://www.sonicwall.com/"
+    },
+    {
+      "label": "IETF RFC 9370 (IKEv2 Multiple Key Exchanges)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9370"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "netskope",
+  "name": "Netskope (SASE & NG-SWG)",
+  "group": "net-sec",
+  "cryptoStack": "NewEdge SASE Proxy · TLS 1.3 Inspection · X25519MLKEM768",
+  "posture": "Next Gen SWG supports hybrid X25519MLKEM768 across client-to-proxy and proxy-to-server TLS 1.3; Private Access & certs migrating",
+  "roadmapUrl": "https://www.netskope.com/",
+  "updated": "2026-12-04",
+  "summary": "Netskope rolled out hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`) in its Next Generation Secure Web Gateway (NG-SWG) across both client-to-proxy and proxy-to-server legs, ensuring inline TLS inspection does not downgrade browser PQC handshakes back to classical ECDHE.",
+  "products": [
+    {
+      "name": "Netskope Next Gen Secure Web Gateway (NG-SWG)",
+      "type": "Cloud SWG / TLS Inspection Proxy",
+      "surface": "Client-to-Proxy & Proxy-to-Origin TLS 1.3",
+      "status": "ready",
+      "statusLabel": "Hybrid PQC Available",
+      "details": [
+        "Supports hybrid `X25519MLKEM768` TLS 1.3 negotiation on both client-to-proxy and proxy-to-server connections.",
+        "Prevents corporate TLS decryption proxies from silently stripping browser post-quantum protection when inspecting SaaS and web traffic."
+      ]
+    },
+    {
+      "name": "Netskope Private Access (ZTNA) & IPsec Tunnels",
+      "type": "ZTNA / SASE Tunnels",
+      "surface": "Publisher Tunnels · IKEv2 · Signing Certs",
+      "status": "in-progress",
+      "statusLabel": "Tracking",
+      "details": [
+        "Audit Netskope Client versions and IPsec/GRE branch tunnels for PQC key-exchange upgrades; tenant inspection CA signing certificates remain classical RSA/ECDSA."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Netskope SASE & Security Platform",
+      "url": "https://www.netskope.com/"
+    },
+    {
+      "label": "IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc10024"
+    }
+  ]
+}
