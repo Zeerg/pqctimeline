@@ -1,0 +1,47 @@
+{
+  "id": "gnupg-openpgp",
+  "name": "GnuPG & Sequoia PGP (OpenPGP)",
+  "group": "os-linux",
+  "cryptoStack": "IETF RFC 9980 · GnuPG 2.5+ · Sequoia PGP (Rust)",
+  "posture": "IETF RFC 9980 finalized OpenPGP PQC (ML-KEM / ML-DSA); client/ecosystem rollout & interop still progressing",
+  "roadmapUrl": "https://datatracker.ietf.org/doc/html/rfc9980",
+  "updated": "2026-12-04",
+  "summary": "The IETF published `RFC 9980` (*Post-Quantum Cryptography in OpenPGP*) defining hybrid `ML-KEM` encryption and `ML-DSA`/`SLH-DSA` signatures. GnuPG `2.5+` and Sequoia PGP are tracking/implementing PQC key types, while millions of existing PGP email keys, Linux package signing rings, and encrypted backups remain classical RSA/ECC.",
+  "products": [
+    {
+      "name": "GnuPG (gpg 2.4 / 2.5+) & Sequoia PGP",
+      "type": "OpenPGP CLI & Libraries",
+      "surface": "RFC 9980 Hybrid ML-KEM · ML-DSA · Package Signing",
+      "status": "in-progress",
+      "statusLabel": "RFC 9980 Final · Interop Rolling Out",
+      "details": [
+        "IETF `RFC 9980` specifies standardized post-quantum hybrid encryption (`ML-KEM-768+X25519` / `ML-KEM-1024+X448`) and signatures for OpenPGP.",
+        "For immediate HNDL-proof file/backup encryption before full GPG/OpenPGP client interop matures, migrate archives to `age` v1.3+ (`mlkem768x25519`) or symmetric `AES-256`."
+      ]
+    },
+    {
+      "name": "OpenPGP Email Clients & Distro APT/RPM Keyrings",
+      "type": "Email & Software Distribution",
+      "surface": "RSA / Ed25519 Keys · Long-Lived Archives",
+      "status": "impacted",
+      "statusLabel": "Legacy Classical Keys",
+      "details": [
+        "Existing RSA-2048/4096 and cv25519 PGP-encrypted email archives are exposed to HNDL; APT/RPM package signing keys remain classical until distro toolchains adopt `RFC 9980`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9980"
+    },
+    {
+      "label": "GnuPG Official Website",
+      "url": "https://gnupg.org/"
+    },
+    {
+      "label": "Sequoia PGP (Rust OpenPGP)",
+      "url": "https://sequoia-pgp.org/"
+    }
+  ]
+}

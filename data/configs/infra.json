@@ -1145,5 +1145,147 @@
         "url": "https://pkg.go.dev/crypto/tls"
       }
     ]
+  },
+  {
+    "id": "rabbitmq-tls",
+    "name": "RabbitMQ / Erlang OTP (TLS 1.3 PQC)",
+    "category": "infra",
+    "lang": "conf",
+    "filename": "rabbitmq-pqc-tls.conf",
+    "minVersion": "RabbitMQ 4.1+ / Erlang OTP 28+ (or Envoy/HAProxy PQ Proxy)",
+    "support": "TLS 1.3 + OpenSSL 3.5 Proxy",
+    "supportTone": "amber",
+    "tags": [
+      "rabbitmq",
+      "amqp",
+      "amqps",
+      "erlang",
+      "otp",
+      "messaging",
+      "X25519MLKEM768"
+    ],
+    "summary": "Enforces TLS 1.3 with strong ciphers on RabbitMQ AMQPS (5671) and management listeners, and pairs with an OpenSSL 3.5+ / HAProxy hybrid ML-KEM terminator where Erlang OTP lacks native hybrid ML-KEM groups.",
+    "note": "Erlang's native `ssl` application lags OpenSSL `3.5+` on hybrid `ML-KEM` TLS 1.3 groups. Enforce `TLSv1.3` on RabbitMQ directly AND terminate external/cross-DC AMQPS traffic behind HAProxy `3.2+` or Envoy (`X25519MLKEM768`) for immediate HNDL protection.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:5671 -tls1_3 -groups X25519MLKEM768:X25519 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:5671 -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "rabbitmq-diagnostics tls_versions && rabbitmq-diagnostics cipher_suites --format openssl"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/rabbitmq/rabbitmq.conf — Strict TLS 1.3 AMQPS + Management",
+        "listeners.tcp = none",
+        "listeners.ssl.default = 5671",
+        "ssl_options.cacertfile = /etc/rabbitmq/certs/ca_certificate.pem",
+        "ssl_options.certfile   = /etc/rabbitmq/certs/{{domain}}-cert.pem",
+        "ssl_options.keyfile    = /etc/rabbitmq/certs/{{domain}}-key.pem",
+        "ssl_options.verify     = verify_peer",
+        "ssl_options.fail_if_no_peer_cert = true",
+        "ssl_options.versions.1 = tlsv1.3",
+        "ssl_options.ciphers.1  = TLS_AES_256_GCM_SHA384",
+        "ssl_options.ciphers.2  = TLS_CHACHA20_POLY1305_SHA256",
+        "",
+        "# For immediate hybrid X25519MLKEM768 on AMQPS 5671, front RabbitMQ with HAProxy 3.2+ / Envoy (OpenSSL 3.5+)"
+      ],
+      "cnsa2": [
+        "# /etc/rabbitmq/rabbitmq.conf — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + HAProxy ML-KEM-1024 Frontend)",
+        "listeners.tcp = none",
+        "listeners.ssl.default = 127.0.0.1:5672",
+        "ssl_options.versions.1 = tlsv1.3",
+        "ssl_options.ciphers.1  = TLS_AES_256_GCM_SHA384",
+        "ssl_options.verify     = verify_peer",
+        "ssl_options.fail_if_no_peer_cert = true"
+      ],
+      "compat": [
+        "# /etc/rabbitmq/rabbitmq.conf — Transitional (TLS 1.3 + TLS 1.2 Legacy AMQP Clients)",
+        "listeners.ssl.default = 5671",
+        "ssl_options.versions.1 = tlsv1.3",
+        "ssl_options.versions.2 = tlsv1.2",
+        "ssl_options.verify     = verify_peer"
+      ]
+    },
+    "references": [
+      {
+        "label": "RabbitMQ Official TLS / SSL Configuration Guide",
+        "url": "https://www.rabbitmq.com/docs/ssl"
+      },
+      {
+        "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      }
+    ]
+  },
+  {
+    "id": "bind9-dot",
+    "name": "BIND 9 (DoT / DoH & Zone XFR TLS)",
+    "category": "infra",
+    "lang": "conf",
+    "filename": "named-pqc-tls.conf",
+    "minVersion": "BIND 9.18 / 9.20+ (OpenSSL 3.5+)",
+    "support": "Hybrid PQ DoT/DoH/XFR · DNSSEC Classical",
+    "supportTone": "emerald",
+    "tags": [
+      "bind9",
+      "dns",
+      "dot",
+      "doh",
+      "xot",
+      "dnssec",
+      "openssl 3.5",
+      "X25519MLKEM768"
+    ],
+    "summary": "Enables OpenSSL 3.5+ TLS 1.3 hybrid ML-KEM on BIND 9 DNS-over-TLS (port 853), DNS-over-HTTPS, and encrypted zone transfers (XoT) while DNSSEC awaits post-quantum signing standards.",
+    "note": "Verify BIND 9 links OpenSSL `3.5+` (`named -V | grep -i openssl`). BIND 9 inherits OpenSSL `3.5+` default `X25519MLKEM768` for DoT/DoH/XoT; keep DNSSEC signing on `ECDSAP256SHA256`/`ECDSAP384SHA384` until IETF PQC DNSSEC finalizes.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "named -V | grep -i openssl && dig @{{domain}} +tls example.com"
+    },
+    "templates": {
+      "hybrid": [
+        "// /etc/bind/named.conf.options — BIND 9 Hybrid Modern DoT / XoT (OpenSSL 3.5+)",
+        "tls pqc-tls {",
+        "    cert-file \"/etc/ssl/certs/{{domain}}-fullchain.pem\";",
+        "    key-file  \"/etc/ssl/private/{{domain}}-privkey.pem\";",
+        "    protocols { TLSv1.3; };",
+        "    cipher-suites \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256\";",
+        "    prefer-server-ciphers no;",
+        "};",
+        "",
+        "options {",
+        "    listen-on port 853 tls pqc-tls { any; };",
+        "    listen-on-v6 port 853 tls pqc-tls { any; };",
+        "    // Pair with /etc/ssl/openssl.cnf: Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519",
+        "};"
+      ],
+      "cnsa2": [
+        "// /etc/bind/named.conf.options — BIND 9 CNSA 2.0 Strict DoT / XoT",
+        "// Pin Groups = SecP384r1MLKEM1024:X25519MLKEM768 in /etc/ssl/openssl.cnf",
+        "tls pqc-cnsa2 {",
+        "    cert-file \"/etc/ssl/certs/{{domain}}-fullchain.pem\";",
+        "    key-file  \"/etc/ssl/private/{{domain}}-privkey.pem\";",
+        "    protocols { TLSv1.3; };",
+        "    cipher-suites \"TLS_AES_256_GCM_SHA384\";",
+        "};"
+      ],
+      "compat": [
+        "// /etc/bind/named.conf.options — Transitional DoT + Classical Fallback",
+        "tls pqc-compat {",
+        "    cert-file \"/etc/ssl/certs/{{domain}}-fullchain.pem\";",
+        "    key-file  \"/etc/ssl/private/{{domain}}-privkey.pem\";",
+        "    protocols { TLSv1.2; TLSv1.3; };",
+        "};"
+      ]
+    },
+    "references": [
+      {
+        "label": "ISC BIND 9 Official Configuration Reference",
+        "url": "https://bind9.readthedocs.io/en/latest/reference.html"
+      },
+      {
+        "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      }
+    ]
   }
 ]

@@ -479,23 +479,25 @@
   },
   {
     "id": "openssl",
-    "name": "OpenSSL 3.5+ (System Policy)",
+    "name": "OpenSSL 3.5 LTS / 4.0+ (System Policy)",
     "category": "lang",
     "lang": "ini",
     "filename": "openssl-pqc.cnf",
-    "minVersion": "OpenSSL 3.5.0 LTS+",
+    "minVersion": "OpenSSL 3.5.0 LTS+ / 4.0+",
     "support": "System-Wide Policy",
     "supportTone": "emerald",
     "tags": [
       "openssl",
+      "openssl 3.5",
+      "openssl 4.0",
       "openssl.cnf",
       "linux",
       "ml-dsa",
       "slh-dsa",
       "system"
     ],
-    "summary": "Host-wide OpenSSL 3.5+ default PQC groups (affecting curl, Python, Ruby, PHP, Postfix) plus ML-DSA / SLH-DSA keygen CLI.",
-    "note": "Prefixing a group with `*` sends its key_share proactively in the TLS 1.3 ClientHello, avoiding a HelloRetryRequest round-trip.",
+    "summary": "Host-wide OpenSSL 3.5 LTS / 4.0+ default PQC groups (affecting curl, Python, Ruby, PHP, Postfix) plus ML-DSA / SLH-DSA keygen CLI and DTLS 1.3 PQC expansion.",
+    "note": "Prefixing a group with `*` sends its key_share proactively in the TLS 1.3 ClientHello, avoiding a HelloRetryRequest round-trip. OpenSSL `4.0+` (2026) expanded PQC coverage to additional hybrid groups and DTLS 1.3.",
     "verify": {
       "hybrid": "openssl version && openssl list -kem-algorithms | grep -i ml-kem",
       "cnsa2": "openssl version && openssl list -kem-algorithms | grep -i ml-kem",
@@ -558,6 +560,10 @@
       {
         "label": "OpenSSL 3.5 Final Release Announcement",
         "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      },
+      {
+        "label": "OpenSSL Releases (3.5 LTS / 4.0+ PQC)",
+        "url": "https://github.com/openssl/openssl/releases"
       },
       {
         "label": "OpenSSL Manual Pages (EVP_PKEY-ML-KEM)",
@@ -816,6 +822,250 @@
       },
       {
         "label": "OpenSSL 3.5 Final Release Announcement",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      }
+    ]
+  },
+  {
+    "id": "wolfssl-c-pqc",
+    "name": "wolfSSL / wolfCrypt (Embedded C PQC)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "wolfssl-pqc-tls.c",
+    "minVersion": "wolfSSL 5.8+ (--enable-mlkem --enable-dilithium)",
+    "support": "Native Embedded ML-KEM & ML-DSA",
+    "supportTone": "emerald",
+    "tags": [
+      "wolfssl",
+      "wolfcrypt",
+      "wolftpm",
+      "embedded",
+      "c",
+      "iot",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "ml-dsa"
+    ],
+    "summary": "Compiles and configures wolfSSL for embedded C/IoT TLS 1.3 clients and servers using hybrid X25519MLKEM768 or CNSA 2.0 SecP384r1MLKEM1024 key exchange.",
+    "note": "Build wolfSSL with `./configure --enable-tls13 --enable-mlkem --enable-dilithium --enable-kyber=no` to enforce finalized NIST FIPS 203/204 parameter sets and disable pre-standard drafts.",
+    "verify": {
+      "hybrid": "wolfssl-config --cflags && ./wolfssl-pqc-client {{domain}} 443",
+      "cnsa2": "wolfssl-config --cflags && ./wolfssl-pqc-client {{domain}} 443",
+      "compat": "wolfssl-config --cflags"
+    },
+    "templates": {
+      "hybrid": [
+        "/* wolfssl-pqc-tls.c — Hybrid Modern TLS 1.3 (X25519MLKEM768) */",
+        "/* Build: ./configure --enable-tls13 --enable-mlkem --enable-dilithium */",
+        "#include <wolfssl/options.h>",
+        "#include <wolfssl/ssl.h>",
+        "",
+        "WOLFSSL_CTX* init_pqc_ctx(void) {",
+        "    WOLFSSL_CTX* ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method());",
+        "    /* Prioritize standardized FIPS 203 hybrid X25519 + ML-KEM-768 */",
+        "    wolfSSL_CTX_UseKeyShare(ctx, WOLFSSL_X25519MLKEM768);",
+        "    wolfSSL_CTX_set_groups(ctx, (int[]){",
+        "        WOLFSSL_X25519MLKEM768,",
+        "        WOLFSSL_SECP256R1MLKEM768,",
+        "        WOLFSSL_ECC_X25519",
+        "    }, 3);",
+        "    wolfSSL_CTX_set_verify(ctx, WOLFSSL_VERIFY_PEER, NULL);",
+        "    return ctx;",
+        "}"
+      ],
+      "cnsa2": [
+        "/* wolfssl-pqc-tls.c — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM) */",
+        "#include <wolfssl/options.h>",
+        "#include <wolfssl/ssl.h>",
+        "",
+        "WOLFSSL_CTX* init_cnsa2_ctx(void) {",
+        "    WOLFSSL_CTX* ctx = wolfSSL_CTX_new(wolfTLSv1_3_client_method());",
+        "    wolfSSL_CTX_set_cipher_list(ctx, \"TLS13-AES256-GCM-SHA384\");",
+        "    wolfSSL_CTX_UseKeyShare(ctx, WOLFSSL_SECP384R1MLKEM1024);",
+        "    wolfSSL_CTX_set_groups(ctx, (int[]){",
+        "        WOLFSSL_SECP384R1MLKEM1024,",
+        "        WOLFSSL_ML_KEM_1024",
+        "    }, 2);",
+        "    return ctx;",
+        "}"
+      ],
+      "compat": [
+        "/* wolfssl-pqc-tls.c — Transitional (TLS 1.3 Hybrid + Classical Fallback) */",
+        "WOLFSSL_CTX* ctx = wolfSSL_CTX_new(wolfTLS_client_method());",
+        "wolfSSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION);",
+        "wolfSSL_CTX_UseKeyShare(ctx, WOLFSSL_X25519MLKEM768);"
+      ]
+    },
+    "references": [
+      {
+        "label": "wolfSSL Official Portal (Post-Quantum Embedded TLS)",
+        "url": "https://www.wolfssl.com/"
+      },
+      {
+        "label": "wolfSSL Manual: Chapter 10 (wolfCrypt Reference)",
+        "url": "https://www.wolfssl.com/documentation/manuals/wolfssl/chapter10.html"
+      }
+    ]
+  },
+  {
+    "id": "bouncycastle-java-pqc",
+    "name": "Bouncy Castle 1.87+ (Java JCA / BCJSSE)",
+    "category": "lang",
+    "lang": "java",
+    "filename": "BouncyCastlePqcExample.java",
+    "minVersion": "Bouncy Castle 1.85 - 1.87+ (JDK 17 / 21 / 25)",
+    "support": "Full ML-KEM, ML-DSA & BCJSSE Hybrid",
+    "supportTone": "emerald",
+    "tags": [
+      "bouncycastle",
+      "bcjsse",
+      "java",
+      "jca",
+      "ml-kem",
+      "ml-dsa",
+      "rfc 9629",
+      "X25519MLKEM768"
+    ],
+    "summary": "Enables finalized FIPS 203 ML-KEM, FIPS 204 ML-DSA, and BCJSSE hybrid TLS 1.3 on Java 17/21/25 via Bouncy Castle 1.87+ without waiting for a full JVM upgrade.",
+    "note": "Bouncy Castle `v1.87+` uses finalized NIST algorithm names (`ML-KEM`, `ML-DSA`, `SLH-DSA`) — remove deprecated pre-standard `Kyber`/`Dilithium` names to guarantee interop.",
+    "verify": {
+      "hybrid": "java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample",
+      "cnsa2": "java -Djdk.tls.namedGroups=SecP384r1MLKEM1024 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample",
+      "compat": "java -version"
+    },
+    "templates": {
+      "hybrid": [
+        "// BouncyCastlePqcExample.java — Bouncy Castle 1.87+ (ML-KEM-768, ML-DSA-65 & BCJSSE)",
+        "import java.security.*;",
+        "import org.bouncycastle.jce.provider.BouncyCastleProvider;",
+        "import org.bouncycastle.jcajce.spec.MLDSAParameterSpec;",
+        "import org.bouncycastle.jcajce.spec.MLKEMParameterSpec;",
+        "import org.bouncycastle.jsse.provider.BouncyCastleJsseProvider;",
+        "",
+        "public class BouncyCastlePqcExample {",
+        "  public static void main(String[] args) throws Exception {",
+        "    Security.insertProviderAt(new BouncyCastleProvider(), 1);",
+        "    Security.insertProviderAt(new BouncyCastleJsseProvider(), 2);",
+        "",
+        "    // 1. Finalized FIPS 203 ML-KEM-768 key pair",
+        "    KeyPairGenerator kemKpg = KeyPairGenerator.getInstance(\"ML-KEM\", \"BC\");",
+        "    kemKpg.initialize(MLKEMParameterSpec.ml_kem_768, new SecureRandom());",
+        "    KeyPair kemPair = kemKpg.generateKeyPair();",
+        "",
+        "    // 2. Finalized FIPS 204 ML-DSA-65 signing key pair",
+        "    KeyPairGenerator sigKpg = KeyPairGenerator.getInstance(\"ML-DSA\", \"BC\");",
+        "    sigKpg.initialize(MLDSAParameterSpec.ml_dsa_65, new SecureRandom());",
+        "    KeyPair sigPair = sigKpg.generateKeyPair();",
+        "    System.out.println(\"Generated \" + kemPair.getPublic().getAlgorithm() + \" & \" + sigPair.getPublic().getAlgorithm());",
+        "  }",
+        "}"
+      ],
+      "cnsa2": [
+        "// BouncyCastlePqcExample.java — CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
+        "Security.insertProviderAt(new BouncyCastleProvider(), 1);",
+        "KeyPairGenerator kemKpg = KeyPairGenerator.getInstance(\"ML-KEM\", \"BC\");",
+        "kemKpg.initialize(MLKEMParameterSpec.ml_kem_1024, new SecureRandom());",
+        "",
+        "KeyPairGenerator sigKpg = KeyPairGenerator.getInstance(\"ML-DSA\", \"BC\");",
+        "sigKpg.initialize(MLDSAParameterSpec.ml_dsa_87, new SecureRandom());"
+      ],
+      "compat": [
+        "// Enable BCJSSE hybrid TLS 1.3 on Java 17/21 without upgrading the JDK:",
+        "Security.insertProviderAt(new BouncyCastleProvider(), 1);",
+        "Security.insertProviderAt(new BouncyCastleJsseProvider(), 2);",
+        "System.setProperty(\"jdk.tls.namedGroups\", \"X25519MLKEM768,x25519,secp256r1\");"
+      ]
+    },
+    "references": [
+      {
+        "label": "Bouncy Castle Official Project Portal",
+        "url": "https://www.bouncycastle.org/"
+      },
+      {
+        "label": "Bouncy Castle Java Source Repository (bc-java)",
+        "url": "https://github.com/bcgit/bc-java"
+      },
+      {
+        "label": "IETF RFC 9629 (KEM Algorithms in CMS)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc9629"
+      }
+    ]
+  },
+  {
+    "id": "php-openssl",
+    "name": "PHP 8.4 / 8.5 (OpenSSL 3.5+ Hybrid TLS)",
+    "category": "lang",
+    "lang": "php",
+    "filename": "php-pqc-tls.php",
+    "minVersion": "PHP 8.4+ / 8.5+ linked to OpenSSL 3.5+",
+    "support": "Via System OpenSSL 3.5+ & libcurl",
+    "supportTone": "emerald",
+    "tags": [
+      "php",
+      "openssl 3.5",
+      "curl",
+      "stream_context",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Audits PHP's linked OpenSSL & libcurl versions and enforces TLS 1.3 with hybrid X25519MLKEM768 / SecP384r1MLKEM1024 on outbound PHP curl and SSL stream clients.",
+    "note": "Check `php -r 'echo OPENSSL_VERSION_TEXT;'` and `curl_version()['ssl_version']` — PHP inherits hybrid `ML-KEM` directly from OpenSSL `3.5+` and `libcurl` `8.13+`.",
+    "verify": {
+      "hybrid": "php -r 'echo OPENSSL_VERSION_TEXT . PHP_EOL; print_r(curl_version()[\"ssl_version\"]);'",
+      "cnsa2": "php -r 'echo OPENSSL_VERSION_TEXT . PHP_EOL;'",
+      "compat": "php -i | grep -iE 'OpenSSL Library Version|SSL Version'"
+    },
+    "templates": {
+      "hybrid": [
+        "<?php",
+        "// php-pqc-tls.php — Hybrid Modern TLS 1.3 via PHP cURL + OpenSSL 3.5+",
+        "echo 'OpenSSL: ' . OPENSSL_VERSION_TEXT . PHP_EOL;",
+        "",
+        "$ch = curl_init('https://{{domain}}/');",
+        "curl_setopt_array($ch, [",
+        "    CURLOPT_RETURNTRANSFER => true,",
+        "    CURLOPT_SSLVERSION     => CURL_SSLVERSION_TLSv1_3,",
+        "    CURLOPT_SSL_EC_CURVES  => 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1',",
+        "    CURLOPT_SSL_VERIFYPEER => true,",
+        "    CURLOPT_SSL_VERIFYHOST => 2,",
+        "]);",
+        "$body = curl_exec($ch);",
+        "if ($body === false) { throw new RuntimeException(curl_error($ch)); }",
+        "echo 'HTTP ' . curl_getinfo($ch, CURLINFO_RESPONSE_CODE) . PHP_EOL;"
+      ],
+      "cnsa2": [
+        "<?php",
+        "// php-pqc-tls.php — CNSA 2.0 Strict (ML-KEM-1024 + TLS 1.3)",
+        "$ch = curl_init('https://{{domain}}/');",
+        "curl_setopt_array($ch, [",
+        "    CURLOPT_RETURNTRANSFER    => true,",
+        "    CURLOPT_SSLVERSION        => CURL_SSLVERSION_TLSv1_3,",
+        "    CURLOPT_SSL_EC_CURVES     => 'SecP384r1MLKEM1024:X25519MLKEM768',",
+        "    CURLOPT_TLS13_CIPHERS     => 'TLS_AES_256_GCM_SHA384',",
+        "    CURLOPT_SSL_VERIFYPEER    => true,",
+        "]);",
+        "curl_exec($ch);"
+      ],
+      "compat": [
+        "<?php",
+        "// php-pqc-tls.php — Stream Context Fallback (Inherits OpenSSL 3.5+ System Defaults)",
+        "$ctx = stream_context_create([",
+        "    'ssl' => [",
+        "        'verify_peer'      => true,",
+        "        'verify_peer_name' => true,",
+        "        'crypto_method'    => STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT,",
+        "    ],",
+        "]);",
+        "$data = file_get_contents('https://{{domain}}/', false, $ctx);"
+      ]
+    },
+    "references": [
+      {
+        "label": "PHP Manual: SSL Context Options",
+        "url": "https://www.php.net/manual/en/context.ssl.php"
+      },
+      {
+        "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
         "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
       }
     ]
