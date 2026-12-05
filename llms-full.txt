@@ -4511,6 +4511,71 @@ sigKpg.initialize(MLDSAParameterSpec.ml_dsa_87, new SecureRandom());
   - Audit existing GlobalSign TLS chains for `ECDSA P-256` intermediate/root keys before Chrome's March 15, 2027 distrust deadline and track CA/Browser Forum PQC/MTC timelines.
   - Publicly trusted S/MIME and Adobe AATL document signing await cross-client `ML-DSA` validation support.
 
+### DigitalOcean
+- Crypto Stack: Cloudflare Edge · Managed K8s (DOKS) · Linux Droplets
+- Posture: Control plane & DOKS 1.33+ inherit Go/Cloudflare PQ-TLS; Managed Load Balancers & Managed Databases require auditing
+- Summary: DigitalOcean customers can run full hybrid `X25519MLKEM768` today on Droplets (Ubuntu 26.04 / Debian 13 OpenSSL `3.5+`) and DOKS Kubernetes `1.33+` clusters, while Managed Load Balancers, App Platform edges, and Managed Databases should be probed with `openssl s_client` or fronted by Cloudflare.
+- Vendor Docs: https://www.digitalocean.com/trust
+- References: [DigitalOcean Trust & Security Center](https://www.digitalocean.com/trust), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
+
+- **DigitalOcean Droplets & DOKS (Kubernetes 1.33+)** (Cloud Compute & Managed K8s · OS OpenSSL 3.5+ · Go 1.24+ API Server) — **Customer Stack Ready**
+  - Droplets running Ubuntu `26.04` / Debian `13` / Fedora support native OpenSSL `3.5+` and OpenSSH `10+` (`X25519MLKEM768` / `mlkem768x25519-sha256`).
+  - DOKS `1.33+` control planes inherit Go `1.24+` default `X25519MLKEM768` TLS 1.3.
+- **DigitalOcean Load Balancers, Spaces & Managed Databases** (Managed PaaS & Storage · Edge TLS · Database TLS · AES-256) — **Audit Edge / AES-256**
+  - Spaces and Managed Databases encrypt storage at rest with `AES-256`; probe managed Load Balancer and DB endpoints with `openssl s_client -groups X25519MLKEM768` or terminate via Cloudflare / self-managed Envoy.
+
+### OVHcloud
+- Crypto Stack: Sovereign EU Cloud · OKMS · Bare Metal / Public Cloud
+- Posture: European sovereign cloud investing in quantum/PQC readiness for EU NIS2/DORA/ANSSI compliance; managed edge & KMS tracking
+- Summary: OVHcloud is Europe's flagship sovereign cloud provider aligned with SecNumCloud, ANSSI hybrid PQC doctrine, and EU NIS2/DORA deadlines (end-2026 inventory milestone). Bare-metal and Public Cloud hosts run OpenSSL `3.5+` PQC today while OVHcloud KMS (OKMS) and managed Load Balancers track native PQC milestones.
+- Vendor Docs: https://www.ovhcloud.com/en/security/
+- References: [OVHcloud Security & Sovereign Cloud Portal](https://www.ovhcloud.com/en/security/), [EU Coordinated Implementation Roadmap for PQC](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography)
+
+- **OVHcloud Bare Metal, Public Cloud & Managed Kubernetes** (Sovereign EU IaaS & K8s · OS OpenSSL 3.5+ · K8s 1.33+ TLS 1.3) — **Workload Ready**
+  - Supports customer-managed OpenSSL `3.5+` proxies, OpenSSH `10+`, `strongSwan` RFC 9370 IPsec, and Kubernetes `1.33+` Go `1.24+` hybrid `X25519MLKEM768`.
+- **OVHcloud KMS (OKMS) & Managed Load Balancers** (Managed KMS & Edge · HSM AES-256 · EU PQC Roadmap) — **EU Roadmap Tracking**
+  - OKMS protects keys inside EU-sovereign HSMs with `AES-256`; monitor OVHcloud roadmap updates for native FIPS 203/204 `ML-KEM`/`ML-DSA` key types and managed edge PQC TLS aligned with ANSSI/BSI.
+
+### Dropbox
+- Crypto Stack: Edge TLS 1.3 · AES-256 At-Rest · Enterprise E2EE
+- Posture: Stores file blocks with Grover-resistant AES-256; audit API/desktop sync TLS and E2EE key wrapping for PQC
+- Summary: Dropbox protects stored customer file blocks with `AES-256` encryption at rest and TLS in transit. Enterprise security teams should verify sync-client and API TLS 1.3 hybrid `ML-KEM` negotiation and track classical RSA/ECC key-wrapping migration for long-lived archives.
+- Vendor Docs: https://www.dropbox.com/features/security
+- References: [Dropbox Security Architecture Overview](https://www.dropbox.com/features/security), [NIST IR 8547 (PQC Transition Schedule)](https://csrc.nist.gov/pubs/ir/8547/final)
+
+- **Dropbox File Storage & Sync (AES-256)** (Cloud Storage & Collaboration · At-Rest AES-256 · Sync & Web TLS) — **AES-256 At Rest · Audit TLS**
+  - File blocks at rest are encrypted with `AES-256` (Grover-resistant symmetric security).
+  - Probe web/API/desktop sync endpoints for hybrid `X25519MLKEM768` TLS 1.3 and consider pre-encrypting regulated long-term archives with `age` v1.3+ (`mlkem768x25519`).
+- **Dropbox Sign & Enterprise SSO** (eSignature & Federation · PDF Digital Signatures · SAML SSO) — **Classical Signatures / SSO**
+  - Signed PDF audit seals and enterprise SAML/OIDC SSO rely on classical RSA/ECDSA certificates until document-signing and SAML PQC ecosystems ship.
+
+### Twilio (Messaging, Voice & Segment)
+- Crypto Stack: AWS / CloudFront Edge · TLS 1.3 · SRTP / SIP
+- Posture: REST API edges benefit from AWS/CloudFront PQ-TLS; SIP/SRTP voice media & webhook signing remain classical
+- Summary: Twilio powers global programmable SMS, voice, video, SendGrid email, and Segment APIs. HTTPS API traffic fronted by modern cloud edges benefits from hybrid `ML-KEM` TLS 1.3, whereas SIP/SRTP telephony trunks, webhook validation, and SMTP relays require targeted PQC auditing.
+- Vendor Docs: https://www.twilio.com/en-us/trust-center
+- References: [Twilio Trust & Security Center](https://www.twilio.com/en-us/trust-center), [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/)
+
+- **Twilio REST APIs & Segment** (CPaaS / Customer Data API · HTTPS TLS 1.3 · HMAC Webhooks) — **Edge PQ TLS / HMAC Safe**
+  - Upgrade enterprise HTTP clients (OpenSSL `3.5+`, Node `22.20+`, Go `1.24+`) to negotiate hybrid `X25519MLKEM768` where supported by Twilio edge listeners.
+  - Twilio webhook signatures (`X-Twilio-Signature`) use symmetric `HMAC-SHA1`/`HMAC-SHA256` rather than RSA/ECDSA.
+- **Twilio Elastic SIP Trunking, Programmable Voice & SendGrid** (Telephony & Transactional Email · SIP TLS / SRTP · SMTP STARTTLS · DKIM) — **Classical SIP / DKIM**
+  - SIP TLS/SRTP media negotiation and SendGrid DKIM email signing rely on classical RSA/ECDSA pending telecom and DNS/DKIM PQC standards.
+
+### Shopify
+- Crypto Stack: Cloudflare Edge (X25519MLKEM768) · GCP · PCI DSS
+- Posture: Storefront & checkout edge traffic inherits Cloudflare default-on X25519MLKEM768; payment card rails & certs track WebPKI/PCI
+- Summary: Shopify terminates merchant storefront and checkout HTTPS traffic across Cloudflare's global edge, giving merchants automatic hybrid `X25519MLKEM768` browser key exchange today (and Cloudflare's Q1 2027 free Merkle Tree Certificates), while downstream payment networks and custom app webhooks remain on PCI/TLS roadmaps.
+- Vendor Docs: https://www.shopify.com/security
+- References: [Shopify Security & Trust Portal](https://www.shopify.com/security), [Cloudflare Project Quantum Leap (2027 Roadmap)](https://blog.cloudflare.com/project-quantum-leap/)
+
+- **Shopify Storefronts, Checkout & Admin Edge** (Commerce Platform / Edge · Cloudflare Hybrid ML-KEM TLS 1.3) — **Default On (Cloudflare Edge)**
+  - Merchant storefronts and checkout flows fronted by Cloudflare automatically negotiate `X25519MLKEM768` with Chrome, Firefox, Safari, and Edge.
+  - Positioned to inherit Cloudflare Project Quantum Leap's 2027 post-quantum edge and MTC milestones.
+- **Shopify Payments & Partner App Integrations** (Payments & Merchant Ecosystem · PCI Card Rails · App OAuth / Origin TLS) — **PCI / Origin Audit**
+  - Merchants running headless storefronts or custom Shopify apps must independently enable `X25519MLKEM768` on their own origin servers.
+  - Card-network tokenization and settlement rails remain classical pending PCI SSC / EMVCo PQC standards.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)

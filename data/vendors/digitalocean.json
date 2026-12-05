@@ -1,0 +1,43 @@
+{
+  "id": "digitalocean",
+  "name": "DigitalOcean",
+  "group": "cloud-tech",
+  "cryptoStack": "Cloudflare Edge · Managed K8s (DOKS) · Linux Droplets",
+  "posture": "Control plane & DOKS 1.33+ inherit Go/Cloudflare PQ-TLS; Managed Load Balancers & Managed Databases require auditing",
+  "roadmapUrl": "https://www.digitalocean.com/trust",
+  "updated": "2026-12-04",
+  "summary": "DigitalOcean customers can run full hybrid `X25519MLKEM768` today on Droplets (Ubuntu 26.04 / Debian 13 OpenSSL `3.5+`) and DOKS Kubernetes `1.33+` clusters, while Managed Load Balancers, App Platform edges, and Managed Databases should be probed with `openssl s_client` or fronted by Cloudflare.",
+  "products": [
+    {
+      "name": "DigitalOcean Droplets & DOKS (Kubernetes 1.33+)",
+      "type": "Cloud Compute & Managed K8s",
+      "surface": "OS OpenSSL 3.5+ · Go 1.24+ API Server",
+      "status": "ready",
+      "statusLabel": "Customer Stack Ready",
+      "details": [
+        "Droplets running Ubuntu `26.04` / Debian `13` / Fedora support native OpenSSL `3.5+` and OpenSSH `10+` (`X25519MLKEM768` / `mlkem768x25519-sha256`).",
+        "DOKS `1.33+` control planes inherit Go `1.24+` default `X25519MLKEM768` TLS 1.3."
+      ]
+    },
+    {
+      "name": "DigitalOcean Load Balancers, Spaces & Managed Databases",
+      "type": "Managed PaaS & Storage",
+      "surface": "Edge TLS · Database TLS · AES-256",
+      "status": "in-progress",
+      "statusLabel": "Audit Edge / AES-256",
+      "details": [
+        "Spaces and Managed Databases encrypt storage at rest with `AES-256`; probe managed Load Balancer and DB endpoints with `openssl s_client -groups X25519MLKEM768` or terminate via Cloudflare / self-managed Envoy."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "DigitalOcean Trust & Security Center",
+      "url": "https://www.digitalocean.com/trust"
+    },
+    {
+      "label": "IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc10024"
+    }
+  ]
+}
