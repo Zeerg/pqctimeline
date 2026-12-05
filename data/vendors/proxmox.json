@@ -1,0 +1,47 @@
+{
+  "id": "proxmox",
+  "name": "Proxmox (VE & Backup Server)",
+  "group": "os-linux",
+  "cryptoStack": "Debian 13 Trixie (OpenSSL 3.5+ / OpenSSH 10.0+) · pveproxy · Corosync · PBS",
+  "posture": "Proxmox VE 9 / PBS 4 on Debian 13 inherit OpenSSL 3.5+ hybrid TLS 1.3 and OpenSSH 10+ mlkem768x25519-sha256",
+  "roadmapUrl": "https://pve.proxmox.com/wiki/Main_Page",
+  "updated": "2026-12-04",
+  "summary": "Proxmox VE 9 and Proxmox Backup Server 4 (based on Debian 13 Trixie) inherit system OpenSSL `3.5+` (`X25519MLKEM768`) for `pveproxy`/PBS HTTPS APIs and OpenSSH `10.0+` (`mlkem768x25519-sha256`) for cluster SSH migration, while Corosync ring traffic and PBS client-side AES-256-GCM backups use symmetric crypto.",
+  "products": [
+    {
+      "name": "Proxmox VE 9 (pveproxy, Cluster SSH & Corosync)",
+      "type": "Open-Source Hypervisor",
+      "surface": "Web UI/API TLS 1.3 · OpenSSH Migration · Corosync AES-256",
+      "status": "ready",
+      "statusLabel": "Debian 13 PQC Ready",
+      "details": [
+        "Upgrading Proxmox VE to Debian 13 Trixie (`PVE 9`) brings system OpenSSL `3.5+` (`X25519MLKEM768` in `pveproxy`) and OpenSSH `10.0+` (`mlkem768x25519-sha256` for live VM migration).",
+        "Corosync cluster links use symmetric `AES-256` shared keys (Grover-resistant); PVE 8 (Debian 12 / OpenSSL 3.0) lacks native PQC and should be upgraded or fronted by a PQ reverse proxy."
+      ]
+    },
+    {
+      "name": "Proxmox Backup Server (PBS 4)",
+      "type": "Enterprise Backup & Deduplication Server",
+      "surface": "Client-Side AES-256-GCM · HTTPS Backup Stream TLS 1.3",
+      "status": "ready",
+      "statusLabel": "AES-256-GCM + OpenSSL 3.5+",
+      "details": [
+        "Client-side PBS backup encryption uses `AES-256-GCM` (quantum-resistant at rest), while PBS 4 on Debian 13 negotiates hybrid `X25519MLKEM768` over port `8007` HTTPS."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Proxmox VE Official Wiki",
+      "url": "https://pve.proxmox.com/wiki/Main_Page"
+    },
+    {
+      "label": "Proxmox VE Certificate Management & TLS",
+      "url": "https://pve.proxmox.com/wiki/Certificate_Management"
+    },
+    {
+      "label": "Proxmox pve-manager Source Repository",
+      "url": "https://github.com/proxmox/pve-manager"
+    }
+  ]
+}

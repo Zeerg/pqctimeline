@@ -1851,6 +1851,49 @@ tls pqc-cnsa2 {
 
 **References:** [ISC BIND 9 Official Configuration Reference](https://bind9.readthedocs.io/en/latest/reference.html), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
+#### Proxmox VE & Backup Server (pveproxy + OpenSSH 10+)
+- Minimum Version: Proxmox VE 9 / PBS 4 (Debian 13 OpenSSL 3.5+ & OpenSSH 10+)
+- Support: ML-KEM TLS 1.3 & SSH
+- Summary: Hardens Proxmox VE (`pveproxy` on port 8006) and cluster OpenSSH migration channels on Debian 13 (OpenSSL `3.5+` / OpenSSH `10+`) to prioritize hybrid `X25519MLKEM768` TLS 1.3 and `mlkem768x25519-sha256` SSH key exchange.
+- Note: Proxmox VE 8 (Debian 12 / OpenSSL 3.0) cannot negotiate `X25519MLKEM768` natively. Upgrade to PVE 9 (Debian 13) or front `pveproxy` behind an external OpenSSL 3.5+ NGINX/HAProxy reverse proxy.
+
+**Hybrid Modern (Recommended):**
+```bash
+# /etc/default/pveproxy — Proxmox VE 9 (Debian 13 / OpenSSL 3.5+) Hybrid Modern
+CIPHERS="ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384"
+CIPHERSUITES="TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
+HONOR_CIPHER_ORDER=0
+
+# /etc/ssl/openssl.cnf ([system_default_sect] — inherited by pveproxy & PBS):
+# MinProtocol = TLSv1.3
+# Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+
+# /etc/ssh/sshd_config.d/10-pve-pqc.conf (Cluster VM migration SSH):
+# KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256
+
+# Apply: systemctl restart pveproxy ssh
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# /etc/default/pveproxy — CNSA 2.0 Profile (OpenSSL 3.5+ ML-KEM-1024)
+CIPHERSUITES="TLS_AES_256_GCM_SHA384"
+HONOR_CIPHER_ORDER=0
+
+# /etc/ssl/openssl.cnf ([system_default_sect]):
+# MinProtocol = TLSv1.3
+# Groups = SecP384r1MLKEM1024:MLKEM1024
+
+# /etc/ssh/sshd_config.d/10-pve-pqc.conf:
+# KexAlgorithms mlkem768x25519-sha256
+# Ciphers aes256-gcm@openssh.com
+# Apply: systemctl restart pveproxy ssh
+```
+
+**Verify:** `openssl s_client -connect example.com:8006 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Proxmox VE Certificate Management & pveproxy TLS](https://pve.proxmox.com/wiki/Certificate_Management), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -2516,6 +2559,42 @@ openSSL:
 **Verify:** `openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [ClickHouse Official GitHub Repository](https://github.com/ClickHouse/ClickHouse), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
+#### MinIO S3 Object Store (Go 1.24+ TLS + SSE-KMS)
+- Minimum Version: MinIO (Built with Go 1.24+)
+- Support: Native Go 1.24+ X25519MLKEM768
+- Summary: Enables TLS 1.3 hybrid `X25519MLKEM768` on MinIO S3 API (`9000`) and Console (`9001`) listeners via Go `1.24+` `crypto/tls`, paired with Grover-safe `AES-256-GCM` server-side encryption (`SSE-KMS`).
+- Note: Verify your MinIO binary was compiled with Go `1.24+` (`minio --version` or `go version -m $(which minio)`). Do NOT set `GODEBUG=tlsmlkem=0` in `/etc/default/minio`.
+
+**Hybrid Modern (Recommended):**
+```bash
+# /etc/default/minio — MinIO S3 Object Store (Go 1.24+ Hybrid Modern)
+MINIO_VOLUMES="/mnt/data{1...4}"
+MINIO_OPTS="--address :9000 --console-address :9001 --certs-dir /etc/minio/certs"
+
+# Go 1.24+ enables X25519MLKEM768 automatically for TLS 1.3; require TLS 1.3:
+MINIO_API_TLS_MIN_VERSION="1.3"
+
+# Enable default AES-256-GCM server-side encryption via KES/KMS:
+MINIO_KMS_KES_ENDPOINT="https://kes.example.com:7373"
+MINIO_KMS_KES_KEY_NAME="minio-pqc-master-key"
+MINIO_KMS_AUTO_ENCRYPTION="on"
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# /etc/default/minio — High-Assurance TLS 1.3 + External OpenSSL 3.5+ Edge for ML-KEM-1024
+# Note: Go 1.24+ ships X25519MLKEM768; terminate SecP384r1MLKEM1024 at an OpenSSL 3.5+ NGINX/HAProxy front-end if CNSA 2.0 Level-5 is mandatory
+MINIO_VOLUMES="/mnt/data{1...4}"
+MINIO_OPTS="--address 127.0.0.1:9000 --console-address 127.0.0.1:9001 --certs-dir /etc/minio/certs"
+MINIO_API_TLS_MIN_VERSION="1.3"
+MINIO_KMS_AUTO_ENCRYPTION="on"
+MINIO_KMS_KES_KEY_NAME="cnsa-aes256-master-key"
+```
+
+**Verify:** `openssl s_client -connect example.com:9000 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [MinIO Network Encryption (TLS) Documentation](https://docs.min.io/aistor/installation/linux/network-encryption/), [Go 1.24 Release Notes (crypto/mlkem & TLS X25519MLKEM768)](https://go.dev/doc/go1.24)
 
 ### Category: Languages & SDKs
 
@@ -4916,6 +4995,32 @@ curl_exec($ch);
   - Do NOT expose DSM Web UI or SSH directly to the internet — front DSM behind a Tailscale `v1.106+` (`hybrid-pq`) mesh, Cloudflare Tunnel, or external OpenSSL `3.5+` reverse proxy.
 - **DSM Volume / Shared Folder Encryption & Hyper Backup** (NAS Data-at-Rest & Offsite Backup · AES-256-XTS / AES-256-CBC Symmetric Encryption) — **AES-256 Safe at Rest**
   - Full-volume encryption (`AES-256-XTS`) and client-side encrypted Hyper Backup archives (`AES-256`) are Grover-resistant when backed by strong passphrases or offline recovery keys.
+
+### Proxmox (VE & Backup Server)
+- Crypto Stack: Debian 13 Trixie (OpenSSL 3.5+ / OpenSSH 10.0+) · pveproxy · Corosync · PBS
+- Posture: Proxmox VE 9 / PBS 4 on Debian 13 inherit OpenSSL 3.5+ hybrid TLS 1.3 and OpenSSH 10+ mlkem768x25519-sha256
+- Summary: Proxmox VE 9 and Proxmox Backup Server 4 (based on Debian 13 Trixie) inherit system OpenSSL `3.5+` (`X25519MLKEM768`) for `pveproxy`/PBS HTTPS APIs and OpenSSH `10.0+` (`mlkem768x25519-sha256`) for cluster SSH migration, while Corosync ring traffic and PBS client-side AES-256-GCM backups use symmetric crypto.
+- Vendor Docs: https://pve.proxmox.com/wiki/Main_Page
+- References: [Proxmox VE Official Wiki](https://pve.proxmox.com/wiki/Main_Page), [Proxmox VE Certificate Management & TLS](https://pve.proxmox.com/wiki/Certificate_Management), [Proxmox pve-manager Source Repository](https://github.com/proxmox/pve-manager)
+
+- **Proxmox VE 9 (pveproxy, Cluster SSH & Corosync)** (Open-Source Hypervisor · Web UI/API TLS 1.3 · OpenSSH Migration · Corosync AES-256) — **Debian 13 PQC Ready**
+  - Upgrading Proxmox VE to Debian 13 Trixie (`PVE 9`) brings system OpenSSL `3.5+` (`X25519MLKEM768` in `pveproxy`) and OpenSSH `10.0+` (`mlkem768x25519-sha256` for live VM migration).
+  - Corosync cluster links use symmetric `AES-256` shared keys (Grover-resistant); PVE 8 (Debian 12 / OpenSSL 3.0) lacks native PQC and should be upgraded or fronted by a PQ reverse proxy.
+- **Proxmox Backup Server (PBS 4)** (Enterprise Backup & Deduplication Server · Client-Side AES-256-GCM · HTTPS Backup Stream TLS 1.3) — **AES-256-GCM + OpenSSL 3.5+**
+  - Client-side PBS backup encryption uses `AES-256-GCM` (quantum-resistant at rest), while PBS 4 on Debian 13 negotiates hybrid `X25519MLKEM768` over port `8007` HTTPS.
+
+### MinIO & Ceph Object Storage
+- Crypto Stack: MinIO (Go 1.24+ crypto/tls · AES-256-GCM SSE) · Ceph RGW (OpenSSL 3.5+ · LUKS2)
+- Posture: MinIO built with Go 1.24+ negotiates X25519MLKEM768 by default; Ceph RGW inherits OpenSSL 3.5+ on modern Linux
+- Summary: MinIO builds compiled with Go `1.24+` automatically negotiate hybrid `X25519MLKEM768` on S3 TLS 1.3 endpoints while encrypting objects at rest with `AES-256-GCM` SSE-KMS; Ceph RGW (Beast frontend) inherits host OpenSSL `3.5+` hybrid TLS alongside `AES-256-XTS` OSD dm-crypt encryption.
+- Vendor Docs: https://docs.min.io/aistor/installation/linux/network-encryption/
+- References: [MinIO Network Encryption (TLS) Documentation](https://docs.min.io/aistor/installation/linux/network-encryption/), [Ceph RADOS Gateway Frontends & TLS Docs](https://docs.ceph.com/en/latest/radosgw/frontends/), [Ceph Security Architecture Documentation](https://docs.ceph.com/en/latest/security/)
+
+- **MinIO Object Store (S3 API & Console)** (S3-Compatible Object Storage · Go 1.24+ TLS 1.3 (X25519MLKEM768) · SSE-KMS AES-256-GCM) — **Go 1.24+ Hybrid TLS GA**
+  - MinIO releases compiled with Go `1.24+` enable `X25519MLKEM768` hybrid TLS 1.3 by default for S3 API (`9000`) and Console (`9001`) listeners.
+  - Server-side object encryption (`SSE-KMS` / `SSE-S3` via KES/Vault) uses `AES-256-GCM` (Grover-safe); audit KES-to-KMS mTLS links for hybrid TLS 1.3.
+- **Ceph RADOS Gateway (RGW) & OSD Encryption** (Distributed Block / Object / File Storage · OpenSSL 3.5+ RGW TLS · Messenger v2 AES-GCM · OSD LUKS2) — **OS OpenSSL 3.5+ Dependent**
+  - Ceph OSD `dm-crypt` (`AES-256-XTS`) and Messenger v2 (`msgr2` secure mode `AES-128-GCM` — check key-exchange posture) protect cluster disks; RGW HTTPS (`ssl_port`) inherits `X25519MLKEM768` when running on OpenSSL `3.5+` hosts (RHEL 10, Ubuntu 25.10+, Debian 13).
 
 ---
 
