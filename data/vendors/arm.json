@@ -1,0 +1,44 @@
+{
+  "id": "arm",
+  "name": "ARM (TrustZone / PSA / Cortex & Neoverse)",
+  "group": "hw-pki",
+  "cryptoStack": "Armv9 Crypto Extensions · TrustZone · PSA Certified · mbedTLS",
+  "posture": "Neoverse/Cortex-A run full software PQC (AWS-LC/OpenSSL/wolfCrypt); embedded Cortex-M ROM roots & PSA attestation remain classical",
+  "roadmapUrl": "https://www.arm.com/architecture/security-features",
+  "updated": "2026-12-04",
+  "summary": "ARM architectures power cloud servers (`Neoverse` / AWS Graviton), smartphones, and billions of IoT microcontrollers (`Cortex-M`). Server and mobile CPUs execute optimized NEON/SVE `ML-KEM`/`ML-DSA` assembly today, whereas immutable boot ROMs and constrained Cortex-M TrustZone roots face multi-year silicon refresh cycles.",
+  "products": [
+    {
+      "name": "ARM Neoverse & Cortex-A (Cloud & Mobile CPUs)",
+      "type": "Server & Mobile Silicon Architecture",
+      "surface": "NEON / SVE ML-KEM & ML-DSA Assembly",
+      "status": "ready",
+      "statusLabel": "Fast Software PQC",
+      "details": [
+        "Formally verified `mlkem-native`/`mldsa-native` (`AWS-LC`), OpenSSL `3.5+`, and BoringSSL ship AArch64 NEON assembly achieving sub-millisecond `ML-KEM` and `ML-DSA` operations.",
+        "Cloud Arm64 hosts (Graviton, Ampere, Azure Cobalt) support full hybrid PQ-TLS with minimal overhead."
+      ]
+    },
+    {
+      "name": "ARM Cortex-M TrustZone & PSA Certified Embedded Roots",
+      "type": "IoT / Embedded Security Architecture",
+      "surface": "Immutable Boot ROM · Firmware Verification · PSA Attestation",
+      "status": "impacted",
+      "statusLabel": "Hardware RoT / Long Tail",
+      "details": [
+        "Fielded Cortex-M MCUs rely on classical ECDSA/RSA boot ROMs and PSA Initial Attestation keys constrained by SRAM/flash budgets.",
+        "Evaluate compact `LMS`/`XMSS` (56-byte public key) or `wolfCrypt` Cortex-M33 `ML-DSA` for next-generation firmware verification."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "ARM Architecture Security Features (TrustZone & CCA)",
+      "url": "https://www.arm.com/architecture/security-features"
+    },
+    {
+      "label": "NIST SP 800-208 (LMS & XMSS Firmware Signing)",
+      "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
+    }
+  ]
+}

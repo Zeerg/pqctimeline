@@ -4470,6 +4470,47 @@ sigKpg.initialize(MLDSAParameterSpec.ml_dsa_87, new SecureRandom());
 - **SonicWall Site-to-Site IPsec & SMA Remote Access VPN** (Enterprise VPN · IKEv2 DH Groups · SSL VPN TLS) — **Classical VPN / Audit**
   - Fielded IPsec and SMA SSL VPN gateways rely on classical DH/ECDH key exchange; enforce `AES-256-GCM`, TLS 1.3, and plan hardware/firmware upgrades for RFC 9370 `ML-KEM`.
 
+### ARM (TrustZone / PSA / Cortex & Neoverse)
+- Crypto Stack: Armv9 Crypto Extensions · TrustZone · PSA Certified · mbedTLS
+- Posture: Neoverse/Cortex-A run full software PQC (AWS-LC/OpenSSL/wolfCrypt); embedded Cortex-M ROM roots & PSA attestation remain classical
+- Summary: ARM architectures power cloud servers (`Neoverse` / AWS Graviton), smartphones, and billions of IoT microcontrollers (`Cortex-M`). Server and mobile CPUs execute optimized NEON/SVE `ML-KEM`/`ML-DSA` assembly today, whereas immutable boot ROMs and constrained Cortex-M TrustZone roots face multi-year silicon refresh cycles.
+- Vendor Docs: https://www.arm.com/architecture/security-features
+- References: [ARM Architecture Security Features (TrustZone & CCA)](https://www.arm.com/architecture/security-features), [NIST SP 800-208 (LMS & XMSS Firmware Signing)](https://csrc.nist.gov/pubs/sp/800/208/final)
+
+- **ARM Neoverse & Cortex-A (Cloud & Mobile CPUs)** (Server & Mobile Silicon Architecture · NEON / SVE ML-KEM & ML-DSA Assembly) — **Fast Software PQC**
+  - Formally verified `mlkem-native`/`mldsa-native` (`AWS-LC`), OpenSSL `3.5+`, and BoringSSL ship AArch64 NEON assembly achieving sub-millisecond `ML-KEM` and `ML-DSA` operations.
+  - Cloud Arm64 hosts (Graviton, Ampere, Azure Cobalt) support full hybrid PQ-TLS with minimal overhead.
+- **ARM Cortex-M TrustZone & PSA Certified Embedded Roots** (IoT / Embedded Security Architecture · Immutable Boot ROM · Firmware Verification · PSA Attestation) — **Hardware RoT / Long Tail**
+  - Fielded Cortex-M MCUs rely on classical ECDSA/RSA boot ROMs and PSA Initial Attestation keys constrained by SRAM/flash budgets.
+  - Evaluate compact `LMS`/`XMSS` (56-byte public key) or `wolfCrypt` Cortex-M33 `ML-DSA` for next-generation firmware verification.
+
+### Qualcomm (Snapdragon & Wireless Silicon)
+- Crypto Stack: Snapdragon SPU · QTEE · IEEE 802.11 / 5G Modems
+- Posture: Co-authoring IEEE 802.11 PQC Wi-Fi proposals with Cisco, Microsoft & Intel; fielded mobile modems & Wi-Fi chipsets remain classical
+- Summary: Qualcomm supplies mobile SoCs, 5G modems, and Wi-Fi silicon globally and collaborates with Cisco, Microsoft, and Intel on post-quantum IEEE 802.11 Wi-Fi over-the-air security proposals — while fielded Snapdragon Secure Processing Units (SPUs), 5G/Wi-Fi baseband roots, and secure boot chains remain classical.
+- Vendor Docs: https://www.qualcomm.com/company/product-security
+- References: [Qualcomm Product Security Hub](https://www.qualcomm.com/company/product-security), [IEEE 802.11 Working Group (Wi-Fi Standards)](https://www.ieee802.org/11/)
+
+- **Qualcomm FastConnect Wi-Fi & 5G Baseband Silicon** (Wireless / Cellular Silicon · IEEE 802.11 WPA3 · 5G AKA / SUCI) — **Awaiting 802.11 / 3GPP PQC**
+  - Collaborating across industry (Cisco, Microsoft, Intel) on post-quantum IEEE 802.11 over-the-air key establishment proposals.
+  - Fielded Wi-Fi 6/7 and 5G chipsets execute classical WPA3-SAE/EAP-TLS and 3GPP ECIES until IEEE 802.11 and 3GPP PQC specs finalize.
+- **Snapdragon SPU / QTEE & Secure Boot** (Mobile Hardware Root of Trust · Hardware Keymaster · Bootloader Signing) — **Hardware Refresh Cycle**
+  - Android OS TLS stacks on Snapdragon devices negotiate `X25519MLKEM768` in software (`BoringSSL`/`Conscrypt`), while hardware-backed Keymaster/StrongBox and secure boot signatures await next-gen PQC silicon.
+
+### GMO GlobalSign
+- Crypto Stack: GlobalSign Atlas · ACME CLM · Public & Private PKI
+- Posture: Expanding automated CLM & crypto-agility via Atlas ahead of 47-day cert cycles and WebPKI PQC / MTC transitions
+- Summary: GMO GlobalSign operates major public WebPKI roots, IoT PKI, and the Atlas automated certificate lifecycle platform. GlobalSign emphasizes automated CLM and ACME agility as mandatory prerequisites ahead of Chrome's March 15, 2027 `ECDSA P-256` CA cutoff, 47-day cert validity, and post-quantum WebPKI roots.
+- Vendor Docs: https://www.globalsign.com/en
+- References: [GMO GlobalSign PKI & Certificate Lifecycle Portal](https://www.globalsign.com/en), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
+
+- **GlobalSign Atlas & Enterprise CLM (ACME / Private PKI)** (Certificate Lifecycle Management · Automated ACME · Crypto-Agility · Private CAs) — **CLM Agility Ready**
+  - Automates high-frequency X.509 issuance and renewal so enterprises can rotate key algorithms and short-lived certificates without manual outages.
+  - Supports hybrid and `P-384`/`RSA-3072` migration workflows ahead of WebPKI PQC root and MTC rollouts.
+- **GlobalSign Public WebPKI TLS & S/MIME Certificates** (Public Certificate Authority · Public X.509 TLS · Document & Email Signing) — **Tracking WebPKI / MTC**
+  - Audit existing GlobalSign TLS chains for `ECDSA P-256` intermediate/root keys before Chrome's March 15, 2027 distrust deadline and track CA/Browser Forum PQC/MTC timelines.
+  - Publicly trusted S/MIME and Adobe AATL document signing await cross-client `ML-DSA` validation support.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
