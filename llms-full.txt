@@ -2928,6 +2928,100 @@ MINIO_KMS_KES_KEY_NAME="cnsa-aes256-master-key"
 
 **References:** [MinIO Network Encryption (TLS) Documentation](https://docs.min.io/aistor/installation/linux/network-encryption/), [Go 1.24 Release Notes (crypto/mlkem & TLS X25519MLKEM768)](https://go.dev/doc/go1.24)
 
+#### OpenSearch (TLS 1.3 REST & Transport + JDK 24 Groups)
+- Minimum Version: OpenSearch 2.x/3.x on JDK 24+ (or OpenSSL 3.5+ proxy)
+- Support: JDK 24+ X25519MLKEM768
+- Summary: Locks OpenSearch REST and node-to-node transport to TLS `1.3` via the Security plugin and sets the JVM option so JDK `24+` prefers hybrid `X25519MLKEM768`.
+- Note: Check the JDK bundled with your OpenSearch release (`$OPENSEARCH_HOME/jdk/bin/java -version`): hybrid named groups require JDK `24+`. On older JDKs, keep TLS 1.3 here and terminate public REST traffic on an OpenSSL `3.5+` proxy.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# /etc/opensearch/opensearch.yml — TLS 1.3 for REST and transport
+plugins.security.ssl.http.enabled: true
+plugins.security.ssl.http.pemcert_filepath: certs/example.com-fullchain.pem
+plugins.security.ssl.http.pemkey_filepath: certs/example.com-privkey.pem
+plugins.security.ssl.http.enabled_protocols: ["TLSv1.3"]
+plugins.security.ssl.transport.pemcert_filepath: certs/node.pem
+plugins.security.ssl.transport.pemkey_filepath: certs/node-key.pem
+plugins.security.ssl.transport.pemtrustedcas_filepath: certs/internal-ca.pem
+plugins.security.ssl.transport.enabled_protocols: ["TLSv1.3"]
+plugins.security.ssl.transport.enforce_hostname_verification: true
+
+# /etc/opensearch/jvm.options.d/pqc.options — JDK 24+ prefers the hybrid group
+# -Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp256r1
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# /etc/opensearch/opensearch.yml — strict mutual TLS 1.3
+plugins.security.ssl.http.enabled: true
+plugins.security.ssl.http.clientauth_mode: REQUIRE
+plugins.security.ssl.http.enabled_protocols: ["TLSv1.3"]
+plugins.security.ssl.transport.enabled_protocols: ["TLSv1.3"]
+plugins.security.ssl.transport.enforce_hostname_verification: true
+# Note: JDK 24+ ships X25519MLKEM768; terminate SecP384r1MLKEM1024 on an OpenSSL 3.5+ proxy if CNSA 2.0 Level 5 is mandatory.
+```
+
+**Verify:** `openssl s_client -connect example.com:9200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [OpenSearch TLS Configuration Docs](https://docs.opensearch.org/latest/security/configuration/tls/), [OpenSearch Source Repository (GitHub)](https://github.com/opensearch-project/OpenSearch)
+
+#### Smallstep step-ca (P-384 ACME CA, Go TLS 1.3 Hybrid)
+- Minimum Version: step-ca 0.28+ built with Go 1.24+
+- Support: P-384 Short-Lived Certs
+- Summary: Configures a Smallstep `step-ca` internal ACME CA to issue short-lived (`24h`) `ECDSA P-384` certificates (avoiding `P-256` ahead of Chrome's March 15, 2027 CA cutoff) and to serve its own API over Go `1.24+` TLS `1.3` with hybrid `X25519MLKEM768`.
+- Note: Create the CA keys as `P-384` (for example `step certificate create` with `--kty EC --curve P-384`) before pointing `root`, `crt`, and `key` at them. step-ca does not issue `ML-DSA` certificates today; short lifetimes keep rotation cheap until your PKI moves to `RFC 9881` ML-DSA.
+
+**Hybrid Modern (Recommended):**
+```json
+{
+  "root": "/etc/step-ca/certs/root_ca.crt",
+  "crt": "/etc/step-ca/certs/intermediate_ca.crt",
+  "key": "/etc/step-ca/secrets/intermediate_ca_key",
+  "address": ":443",
+  "dnsNames": ["ca.example.com"],
+  "tls": { "minVersion": 1.3, "maxVersion": 1.3, "renegotiation": false },
+  "authority": {
+    "provisioners": [
+      {
+        "type": "ACME",
+        "name": "acme",
+        "claims": {
+          "minTLSCertDuration": "5m",
+          "defaultTLSCertDuration": "24h",
+          "maxTLSCertDuration": "24h"
+        }
+      }
+    ]
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```json
+{
+  "root": "/etc/step-ca/certs/root_ca.crt",
+  "crt": "/etc/step-ca/certs/intermediate_ca.crt",
+  "key": "/etc/step-ca/secrets/intermediate_ca_key",
+  "address": ":443",
+  "dnsNames": ["ca.example.com"],
+  "tls": { "minVersion": 1.3, "maxVersion": 1.3, "renegotiation": false },
+  "authority": {
+    "provisioners": [
+      {
+        "type": "ACME",
+        "name": "acme",
+        "claims": { "defaultTLSCertDuration": "12h", "maxTLSCertDuration": "12h" }
+      }
+    ]
+  }
+}
+```
+
+**Verify:** `step ca health --ca-url https://ca.example.com --root /etc/step-ca/certs/root_ca.crt`
+
+**References:** [Smallstep step-ca Documentation](https://smallstep.com/docs/step-ca/), [Smallstep step CLI Documentation](https://smallstep.com/docs/step-cli/)
+
 ### Category: Languages & SDKs
 
 #### Go (crypto/tls & mlkem)
@@ -5788,6 +5882,60 @@ _ = ct
   - Plugins and data sources that terminate their own TLS inherit their own library's PQC status.
 - **Prometheus Scrape, Remote-Write & Alertmanager** (Metrics Pipeline · web-config.yml TLS · Exporter mTLS) — **Enable TLS Everywhere**
   - Many exporters and scrape targets still run plaintext or TLS 1.2; enforce TLS 1.3 via `web-config.yml` and do not set `curve_preferences`, which would override the Go defaults that include the hybrid group.
+
+### Databricks
+- Crypto Stack: Data Intelligence Platform · Unity Catalog · Cloud KMS Customer-Managed Keys · Spark/JVM
+- Posture: Control plane rides cloud-provider TLS; customer-managed keys and JVM compute depend on cloud KMS and JDK PQC upgrades
+- Summary: Databricks runs on AWS, Azure, and GCP, so public endpoint TLS and customer-managed encryption keys inherit each cloud provider's PQC rollout, while Spark/JVM workloads, JDBC/ODBC drivers, and cluster-to-cluster traffic depend on JDK and driver TLS upgrades.
+- Vendor Docs: https://docs.databricks.com/aws/en/security
+- References: [Databricks Security and Compliance Docs](https://docs.databricks.com/aws/en/security), [Databricks Trust Center](https://www.databricks.com/trust), [Databricks Open Source (GitHub)](https://github.com/databricks)
+
+- **Databricks Control Plane & Workspace APIs** (Managed Data & AI Platform · HTTPS UI/API · SCIM/SSO · Cloud KMS CMK) — **Cloud Edge Dependent**
+  - Workspace and REST API endpoints sit behind cloud edge TLS; verify `X25519MLKEM768` negotiation from your corporate network and proxies.
+  - Use customer-managed keys in AWS KMS / Azure Key Vault / Cloud KMS, which are adding hybrid PQ TLS to their own endpoints.
+- **Spark Clusters, JDBC/ODBC Drivers & Partner Connect** (Compute & Client Connectivity · JVM TLS · Driver TLS · SSH) — **Upgrade JDK & Drivers**
+  - Cluster and driver TLS uses the runtime's JDK; plan upgrades to JDK 24+ (`jdk.tls.namedGroups=X25519MLKEM768`) or terminate through a PQ-capable proxy.
+  - Protect long-lived training data with AES-256 at rest and short-lived tokens.
+
+### OpenSearch
+- Crypto Stack: OpenSearch Security Plugin · JVM TLS (JDK 24+) · Node Transport TLS
+- Posture: REST and transport TLS ride the JVM; hybrid ML-KEM needs JDK 24+ or an OpenSSL 3.5+ proxy
+- Summary: OpenSearch secures its REST API and node-to-node transport with the Security plugin on top of the JVM's TLS stack. Hybrid `X25519MLKEM768` becomes available when the cluster runs on JDK `24+` with the right named groups, or when REST traffic is terminated by an OpenSSL `3.5+` reverse proxy.
+- Vendor Docs: https://docs.opensearch.org/latest/security/configuration/tls/
+- References: [OpenSearch TLS Configuration Docs](https://docs.opensearch.org/latest/security/configuration/tls/), [OpenSearch Source Repository (GitHub)](https://github.com/opensearch-project/OpenSearch)
+
+- **OpenSearch REST API (9200) & Dashboards** (Search & Analytics · HTTPS REST · Dashboards TLS) — **JDK 24+ or PQ Proxy**
+  - Restrict `plugins.security.ssl.http.enabled_protocols` to TLSv1.3 and set `-Djdk.tls.namedGroups` on JDK 24+ to prefer the hybrid group.
+  - Front public clusters with an OpenSSL 3.5+ NGINX/HAProxy for immediate hybrid negotiation.
+- **Node-to-Node Transport (9300)** (Cluster Transport TLS · Internal mTLS Between Nodes) — **Enforce TLS 1.3**
+  - Internal replication carries sensitive indexed data; enforce TLS 1.3 with hostname verification and short-lived node certificates.
+
+### Apache Cassandra & ScyllaDB
+- Crypto Stack: Cassandra (JVM TLS) · ScyllaDB (Seastar C++ / GnuTLS)
+- Posture: Cassandra inherits JVM TLS (JDK 24+ for hybrid); ScyllaDB's TLS depends on its bundled GnuTLS version
+- Summary: Apache Cassandra encrypts client (CQL) and internode traffic through the JVM, so hybrid `X25519MLKEM768` follows the JDK version (`24+`). ScyllaDB's Seastar-based server uses GnuTLS, whose `3.8.9+` releases add hybrid ML-KEM groups, so the ScyllaDB build's bundled library determines readiness.
+- Vendor Docs: https://cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html
+- References: [Apache Cassandra Security Documentation](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html), [ScyllaDB Security Documentation](https://docs.scylladb.com/stable/operating-scylla/security/index.html)
+
+- **Apache Cassandra (CQL & Internode TLS)** (Wide-Column Database · client_encryption_options · server_encryption_options) — **JDK 24+ Dependent**
+  - Set `require_client_auth` and TLSv1.3 protocols in `cassandra.yaml` and run JDK 24+ with `jdk.tls.namedGroups` to prefer the hybrid group.
+  - Cross-datacenter replication over the public internet should additionally use a PQ-capable VPN until JDK upgrades land.
+- **ScyllaDB (CQL, Internode & Alternator TLS)** (C++ Wide-Column Database · Seastar TLS via GnuTLS) — **Library Version Dependent**
+  - Check which GnuTLS version your ScyllaDB release bundles; versions below `3.8.9` cannot negotiate `GROUP-X25519-MLKEM768`.
+  - Configure `priority_string` in `scylla.yaml` once the bundled GnuTLS supports hybrid groups.
+
+### Neo4j
+- Crypto Stack: Neo4j Bolt (7687) & HTTPS (7473) · JVM TLS · SSL Policies
+- Posture: Bolt and HTTPS TLS ride the JVM; hybrid ML-KEM needs JDK 24+ or a PQ-capable proxy
+- Summary: Neo4j configures TLS per connector through SSL policies (Bolt, HTTPS, cluster, backup) on the JVM's TLS stack. Hybrid `X25519MLKEM768` depends on running a supported JDK `24+` with the right named groups or terminating client traffic through an OpenSSL `3.5+` load balancer.
+- Vendor Docs: https://neo4j.com/docs/operations-manual/current/security/ssl-framework/
+- References: [Neo4j Operations Manual: SSL Framework](https://neo4j.com/docs/operations-manual/current/security/ssl-framework/), [Neo4j Source Repository (GitHub)](https://github.com/neo4j/neo4j)
+
+- **Neo4j Bolt & HTTPS Connectors** (Graph Database Client Transport · SSL Policies · TLS 1.3) — **JDK 24+ or PQ Proxy**
+  - Set `dbms.ssl.policy.<scope>.tls_versions=TLSv1.3` and verify the Neo4j-supported JDK version before enabling hybrid groups.
+  - Use a PQ-capable load balancer in front of public Bolt endpoints in the meantime.
+- **Cluster & Backup Transport** (Internal Replication TLS · Raft / Catchup / Backup Policies) — **Enforce TLS 1.3**
+  - Enable the `cluster` and `backup` SSL policies with mutual TLS so replication traffic is encrypted and authenticated.
 
 ---
 
