@@ -1,0 +1,43 @@
+{
+  "id": "jfrog",
+  "name": "JFrog (Artifactory & Xray)",
+  "group": "net-sec",
+  "cryptoStack": "JFrog Artifactory · JFrog Xray (Binary SCA/SBOM) · Release Bundle Signing",
+  "posture": "Binary & container library scanning aids CBOM; Release Bundle signing & SaaS/self-hosted TLS tracked for ML-DSA/ML-KEM",
+  "roadmapUrl": "https://jfrog.com/trust/",
+  "updated": "2026-12-04",
+  "summary": "JFrog Artifactory and Xray anchor enterprise software supply chains: Xray inspects binary/container dependencies for outdated OpenSSL/JDK runtimes, while Artifactory Release Bundle GPG/RSA signing and self-hosted HTTPS frontends need staged migration to `ML-DSA` and hybrid `X25519MLKEM768`.",
+  "products": [
+    {
+      "name": "JFrog Xray & Curation (Binary Crypto Inventory)",
+      "type": "Software Supply Chain & SCA",
+      "surface": "Container / Package Crypto Library Discovery",
+      "status": "ready",
+      "statusLabel": "Discovery Ready",
+      "details": [
+        "Scans container images, OS packages, and JAR/wheel/Go binaries in Artifactory to locate pre-PQC `OpenSSL 3.0`, `JDK < 24`, and legacy cryptographic SDKs."
+      ]
+    },
+    {
+      "name": "JFrog Artifactory Release Bundle Signing & Transport TLS",
+      "type": "Artifact Registry & Code Signing",
+      "surface": "GPG / RSA Release Signatures · Registry TLS 1.3",
+      "status": "in-progress",
+      "statusLabel": "Classical Signing · Front with PQ Proxy",
+      "details": [
+        "Self-hosted Artifactory deployments should terminate ingress TLS on an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB with `X25519MLKEM768` today.",
+        "Track `RFC 9980` OpenPGP PQC and `FIPS 204 ML-DSA` support for long-lived Release Bundle and OCI artifact attestations."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "JFrog Trust & Security Center",
+      "url": "https://jfrog.com/trust/"
+    },
+    {
+      "label": "JFrog Software Supply Chain Platform",
+      "url": "https://jfrog.com/platform/"
+    }
+  ]
+}
