@@ -548,38 +548,38 @@
       <div class="rail-group">
         <div class="rail-group-title">Quick Actions</div>
         <button type="button" class="rail-item" data-jump-target="tools/tls-scanner">
-          <span class="rail-item-main"><span class="rail-dot ok" aria-hidden="true"></span><span class="rail-item-label">Scan a domain (TLS / P-256)</span></span>
-          <span class="rail-status ok">Live</span>
+          <span class="rail-item-main"><span class="rail-item-label">Scan a domain</span></span>
+          <span class="rail-status">Live</span>
         </button>
         <button type="button" class="rail-item" data-jump-target="configs/acme-certbot-p384">
-          <span class="rail-item-main"><span class="rail-dot info" aria-hidden="true"></span><span class="rail-item-label">Certbot P-384 config</span></span>
+          <span class="rail-item-main"><span class="rail-item-label">Certbot P-384 config</span></span>
         </button>
         <button type="button" class="rail-item" data-jump-target="advisories">
-          <span class="rail-item-main"><span class="rail-dot bad" aria-hidden="true"></span><span class="rail-item-label">Advisories</span></span>
-          <span class="rail-status bad">${advCount}</span>
+          <span class="rail-item-main"><span class="rail-item-label">Advisories</span></span>
+          <span class="rail-status">${advCount}</span>
         </button>
         <button type="button" class="rail-item" data-jump-target="tools/p256-ca-directory">
-          <span class="rail-item-main"><span class="rail-dot warn" aria-hidden="true"></span><span class="rail-item-label">64 distrusted P-256 CAs</span></span>
-          <span class="rail-status warn">64</span>
+          <span class="rail-item-main"><span class="rail-item-label">64 distrusted P-256 CAs</span></span>
+          <span class="rail-status">64</span>
         </button>
       </div>
       <div class="rail-group">
         <div class="rail-group-title">Dataset Index</div>
         <button type="button" class="rail-item" data-jump-target="vendors">
-          <span class="rail-item-main"><span class="rail-dot ok" aria-hidden="true"></span><span class="rail-item-label">Vendors</span></span>
-          <span class="rail-status ok">${vReady}/${allProducts.length}</span>
+          <span class="rail-item-main"><span class="rail-item-label">Vendors</span></span>
+          <span class="rail-status">${vReady}/${allProducts.length}</span>
         </button>
         <button type="button" class="rail-item" data-jump-target="configs">
-          <span class="rail-item-main"><span class="rail-dot info" aria-hidden="true"></span><span class="rail-item-label">Configs</span></span>
-          <span class="rail-status info">${data.configs.length}</span>
+          <span class="rail-item-main"><span class="rail-item-label">Configs</span></span>
+          <span class="rail-status">${data.configs.length}</span>
         </button>
         <button type="button" class="rail-item" data-jump-target="standards">
-          <span class="rail-item-main"><span class="rail-dot warn" aria-hidden="true"></span><span class="rail-item-label">Standards</span></span>
-          <span class="rail-status warn">${sPending} pend · ${sShipped} ship</span>
+          <span class="rail-item-main"><span class="rail-item-label">Standards</span></span>
+          <span class="rail-status">${sPending} pend · ${sShipped} ship</span>
         </button>
         <button type="button" class="rail-item" data-jump-target="algorithms">
-          <span class="rail-item-main"><span class="rail-dot purple" aria-hidden="true"></span><span class="rail-item-label">Algorithms</span></span>
-          <span class="rail-status purple">${data.algorithms.length}</span>
+          <span class="rail-item-main"><span class="rail-item-label">Algorithms</span></span>
+          <span class="rail-status">${data.algorithms.length}</span>
         </button>
       </div>
     `;
@@ -660,20 +660,20 @@
       <div class="rail-group">
         <div class="rail-group-title">Dataset Index</div>
         <button type="button" class="rail-item" data-jump-target="standards">
-          <span class="rail-item-main"><span class="rail-dot warn" aria-hidden="true"></span><span class="rail-item-label">Standards</span></span>
-          <span class="rail-status warn">${sPending} pend · ${sShipped} ship</span>
+          <span class="rail-item-main"><span class="rail-item-label">Standards</span></span>
+          <span class="rail-status">${sPending} pend · ${sShipped} ship</span>
         </button>
         <button type="button" class="rail-item" data-jump-target="vendors">
-          <span class="rail-item-main"><span class="rail-dot ok" aria-hidden="true"></span><span class="rail-item-label">Vendors</span></span>
-          <span class="rail-status ok">${vReady}/${allProducts.length}</span>
+          <span class="rail-item-main"><span class="rail-item-label">Vendors</span></span>
+          <span class="rail-status">${vReady}/${allProducts.length}</span>
         </button>
         <button type="button" class="rail-item" data-jump-target="configs">
-          <span class="rail-item-main"><span class="rail-dot info" aria-hidden="true"></span><span class="rail-item-label">Configs</span></span>
-          <span class="rail-status info">${data.configs.length}</span>
+          <span class="rail-item-main"><span class="rail-item-label">Configs</span></span>
+          <span class="rail-status">${data.configs.length}</span>
         </button>
         <button type="button" class="rail-item" data-jump-target="algorithms">
-          <span class="rail-item-main"><span class="rail-dot purple" aria-hidden="true"></span><span class="rail-item-label">Algorithms</span></span>
-          <span class="rail-status purple">${data.algorithms.length}</span>
+          <span class="rail-item-main"><span class="rail-item-label">Algorithms</span></span>
+          <span class="rail-status">${data.algorithms.length}</span>
         </button>
       </div>
     `;
