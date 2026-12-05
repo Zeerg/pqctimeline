@@ -1,0 +1,48 @@
+{
+  "id": "databricks",
+  "name": "Databricks",
+  "group": "cloud-tech",
+  "cryptoStack": "Data Intelligence Platform · Unity Catalog · Cloud KMS Customer-Managed Keys · Spark/JVM",
+  "posture": "Control plane rides cloud-provider TLS; customer-managed keys and JVM compute depend on cloud KMS and JDK PQC upgrades",
+  "roadmapUrl": "https://docs.databricks.com/aws/en/security",
+  "summary": "Databricks runs on AWS, Azure, and GCP, so public endpoint TLS and customer-managed encryption keys inherit each cloud provider's PQC rollout, while Spark/JVM workloads, JDBC/ODBC drivers, and cluster-to-cluster traffic depend on JDK and driver TLS upgrades.",
+  "products": [
+    {
+      "name": "Databricks Control Plane & Workspace APIs",
+      "type": "Managed Data & AI Platform",
+      "surface": "HTTPS UI/API · SCIM/SSO · Cloud KMS CMK",
+      "status": "in-progress",
+      "statusLabel": "Cloud Edge Dependent",
+      "details": [
+        "Workspace and REST API endpoints sit behind cloud edge TLS; verify `X25519MLKEM768` negotiation from your corporate network and proxies.",
+        "Use customer-managed keys in AWS KMS / Azure Key Vault / Cloud KMS, which are adding hybrid PQ TLS to their own endpoints."
+      ]
+    },
+    {
+      "name": "Spark Clusters, JDBC/ODBC Drivers & Partner Connect",
+      "type": "Compute & Client Connectivity",
+      "surface": "JVM TLS · Driver TLS · SSH",
+      "status": "impacted",
+      "statusLabel": "Upgrade JDK & Drivers",
+      "details": [
+        "Cluster and driver TLS uses the runtime's JDK; plan upgrades to JDK 24+ (`jdk.tls.namedGroups=X25519MLKEM768`) or terminate through a PQ-capable proxy.",
+        "Protect long-lived training data with AES-256 at rest and short-lived tokens."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Databricks Security and Compliance Docs",
+      "url": "https://docs.databricks.com/aws/en/security"
+    },
+    {
+      "label": "Databricks Trust Center",
+      "url": "https://www.databricks.com/trust"
+    },
+    {
+      "label": "Databricks Open Source (GitHub)",
+      "url": "https://github.com/databricks"
+    }
+  ],
+  "updated": "2026-12-05"
+}
