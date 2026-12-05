@@ -378,11 +378,17 @@ export function boot({ force = false } = {}) {
     try {
       if (vmReady || force) await stop();
       setState({ status: 'booting', message: 'Starting the VM worker…', error: '', wisp });
+      const localDistro = new URL('./alpine.erofs', import.meta.url).href;
+      const localOpenssl = new URL('./openssl-3.5.10-aarch64.gz', import.meta.url).href;
+      const useCdn = typeof location !== 'undefined' && location.hostname === 'pqctimeline.com';
+      const cdnBase = 'https://cdn.jsdelivr.net/gh/Zeerg/pqctimeline@859281b/tools';
       await rpc({
         type: 'boot',
         wisp,
-        distroUrl: new URL('./alpine.erofs', import.meta.url).href,
-        opensslUrl: new URL('./openssl-3.5.10-aarch64.gz', import.meta.url).href,
+        distroUrl: useCdn ? `${cdnBase}/alpine.erofs` : localDistro,
+        distroFallbackUrl: localDistro,
+        opensslUrl: useCdn ? `${cdnBase}/openssl-3.5.10-aarch64.gz` : localOpenssl,
+        opensslFallbackUrl: localOpenssl,
         scanSh: SCAN_SH
       });
       vmReady = true;
