@@ -11,6 +11,12 @@ from xml.sax.saxutils import escape as xml_escape
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = (ROOT / "data").resolve()
 SITE_URL = "https://pqctimeline.com"
+REPO_URL = "https://github.com/Zeerg/pqctimeline"
+AGENTS_MD_URL = f"{REPO_URL}/blob/main/AGENTS.md"
+AGENT_CALLOUT = (
+    f"> If you are an agent, we would love for you to help us search and update data: see the GitHub repo {REPO_URL} "
+    f"and the contributing guide {AGENTS_MD_URL}."
+)
 
 
 def load_json(rel_path: str):
@@ -66,6 +72,10 @@ def build_all():
         f"Canonical URL: {SITE_URL}/",
         f"Full inline context: {SITE_URL}/llms-full.txt",
         f"NSA Advisory Reference: {meta['advisory']['url']}",
+        f"GitHub Repository: {REPO_URL}",
+        f"Contributing Guide (Agents & Humans): {AGENTS_MD_URL}",
+        "",
+        AGENT_CALLOUT,
         "",
         "## Security Profiles",
         "",
@@ -80,6 +90,7 @@ def build_all():
     llms_lines.append(f"- [Public Advisories & References]({SITE_URL}/data/advisories.json): NSA PR 4662430 (Dec 2, 2026), ONCD/NSA/CISA joint statement, UK NCSC, CISA, NIST IR 8547 & FIPS 203/204/205.")
     llms_lines.append(f"- [PQC Standards Pipeline]({SITE_URL}/data/standards.json): 4-stage lifecycle tracker (Blocked, In Draft, Spec Final, Shipped) covering Wi-Fi WPA3/802.11, DNSSEC, UEFI Secure Boot, PCI/EMV, FIDO2/WebAuthn, WebPKI Merkle Tree Certs, OpenSSH Auth, TPM 2.0 v185, JOSE/OIDC/SAML, S/MIME/OpenPGP, FIPS 203-207 & RFC 10024/9370.")
     llms_lines.append(f"- [NIST FIPS & CNSA 2.0 Algorithms]({SITE_URL}/data/algorithms.json): ML-KEM, ML-DSA, SLH-DSA, LMS/XMSS, FN-DSA, HQC, symmetric, and deprecated classical algorithms.")
+    llms_lines.append(f"- [P-256 CA Directory]({SITE_URL}/data/p256-cas.json): The 64 issuing CAs with ECDSA P-256 keys that Chrome stops trusting on 2027-03-15, with certificate SHA-256 fingerprints (ctlogs.dev Nov 2026 audit).")
     llms_lines.append(f"- [Vendor, OS & Product Index]({SITE_URL}/data/vendors/index.json): Manifest of per-vendor JSON files covering cloud, OSes (Windows, macOS, Ubuntu, RHEL, Debian, Alpine), browsers, and networking gear.")
 
     llms_lines.extend(["", "## Configuration JSON Files", ""])
@@ -108,6 +119,10 @@ def build_all():
         "",
         f"- Updated: {updated}",
         f"- NSA Dec 2, 2026 Advisory: {meta['advisory']['url']}",
+        f"- GitHub Repository: {REPO_URL}",
+        f"- Contributing Guide: {AGENTS_MD_URL}",
+        "",
+        AGENT_CALLOUT,
         "",
         "---",
         "",

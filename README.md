@@ -17,7 +17,8 @@ data/
 ├── advisories.json       # Overview summary + government, standards & industry advisories
 ├── standards.json        # Dedicated Standards tab: 4-stage pipeline (Blocked, Draft, Spec Final, Shipped)
 ├── algorithms.json       # NIST FIPS 203/204/205/206/207, CNSA 2.0 & legacy algorithm matrix
-├── vendors/              # 74 vendor, cloud, OS, database, networking & hardware trackers
+├── p256-cas.json         # 64 Chrome-distrusted P-256 issuing CAs (ctlogs.dev audit) used by the Tools scanner
+├── vendors/              # 140 vendor, cloud, OS, database, networking & hardware trackers
 │   ├── index.json        # Vendor group manifest & file list
 │   ├── amazon.json       # AWS (27 services), Blink, Ring, Echo, Eero
 │   ├── google.json       # Chrome, GCP, KMS, Android, Chromecast, Nest, Workspace
@@ -27,14 +28,22 @@ data/
 │   ├── kubernetes.json   # Kubernetes, EKS, Ingress, cert-manager, Istio/Envoy
 │   ├── gitlab.json       # Self-hosted GitLab (gitlab.rb, gitlab-sshd, Ruby/Puma)
 │   └── ...               # Linux/BSD distros, hosted DBs, HSM/PKI, IdPs, firewalls & SaaS
-└── configs/
+└── configs/              # 75 copy-pasteable configs
     ├── web.json          # NGINX, Apache, HAProxy, Caddy, Envoy/Istio, Traefik, GitLab
     ├── cloud.json        # AWS, Google Cloud, Microsoft Azure, Cloudflare
     ├── k8s.json          # Kubernetes Ingress, EKS, Gateway API, Istio, Control Plane
     ├── infra.json        # OpenSSH, Tailscale, WireGuard + Rosenpass, strongSwan, Postfix, FreeRADIUS, Kerberos
     ├── pki-disk.json     # Windows Schannel, BitLocker, LUKS2, AWS KMS, Vault, Postgres, Redis/Valkey, Cosign ML-DSA
     └── languages.json    # Go, Node.js, Rust, Python, Java, .NET 10, Ruby/Puma, OpenSSL 3.5+, cURL Audit
+
+tools/                    # microunkernel: in-browser Linux (unkernel) + OpenSSL 3.5 TLS/PQC scanner
+├── microunkernel.js      # scanner module (probes, parsers, RPC client)
+├── vm-worker.js          # module worker that owns the VM
+├── alpine.erofs          # unmodified unkernel Alpine 3.24 image
+└── openssl-3.5.10-aarch64.gz
 ```
+
+Current dataset: 46 advisories, 22 standards, 12 algorithms, 140 vendors, 75 configs, 64 P-256 CAs.
 
 ### Adding or Editing a Config Target
 Open any file in `data/configs/` and add an object with `templates.hybrid`, `templates.cnsa2`, and `templates.compat` as plain arrays of lines. Supported placeholders:
@@ -59,10 +68,19 @@ Every dataset entry on `pqctimeline.com` **must** cite primary, verifiable `http
 ```
 
 - **Configs (`data/configs/*.json`):** Required `references` array (`>= 1` primary source).
-- **Vendors (`data/vendors/*.json`):** Required `roadmapUrl` and `references` array (`>= 1` primary source).
+- **Vendors (`data/vendors/*.json`):** Required `roadmapUrl` and `references` array (`>= 2` primary sources).
 - **Standards (`data/standards.json`):** Required `url` and `references` array (`>= 2` authoritative spec/WG sources).
 - **Algorithms (`data/algorithms.json`):** Required `references` array (`>= 1` NIST/IETF/NSA source).
 - **Advisories (`data/advisories.json`):** Required `url` pointing directly to the official publication.
+
+## Contributing (Humans & AI Agents)
+
+Contributions are welcome, and **AI agents are explicitly invited** to help search for and update data. Read [AGENTS.md](AGENTS.md) for the schemas, sourcing rules and PR flow. In short:
+
+1. Fork or branch from `main`.
+2. Update the JSON under `data/` with **primary `https://` references** (vendor docs, RFCs, NIST, government advisories).
+3. Run `python3 scripts/generate-llms.py`, `python3 scripts/validate.py` and the JS checks below, and commit the regenerated `llms*.txt`, `robots.txt` and `sitemap.xml`.
+4. Open a pull request against `main` and let `CI / lint-and-validate` pass.
 
 ## Validate & Regenerate `llms.txt`, `llms-full.txt` & `sitemap.xml`
 
@@ -72,6 +90,8 @@ After editing any JSON file under `data/`, regenerate the LLM index and SEO site
 python3 scripts/generate-llms.py
 python3 scripts/validate.py
 node --check app.js
+node --check --input-type=module < tools/microunkernel.js
+node --check --input-type=module < tools/vm-worker.js
 ```
 
 ## Release Flow
