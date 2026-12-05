@@ -1377,7 +1377,7 @@
                     (s) => `
                     <tr class="ref-row-clickable ${s.id === active.id ? 'ref-row-active' : ''}" data-standard-jump="${escapeHtml(s.id)}">
                       <td class="ref-issuer">${escapeHtml(s.shortName || s.name)}</td>
-                      <td class="ref-date">${escapeHtml(s.targetWindow)}</td>
+                      <td class="ref-col-sub">${escapeHtml(s.targetWindow)}</td>
                       <td>
                         <p class="ref-summary ref-clamp">${formatInlineCode(s.mitigationNow || s.summary)}</p>
                       </td>
@@ -1400,7 +1400,7 @@
         if (!tr) return;
         state.activeStandardId = tr.dataset.standardJump;
         renderStandardsWorkbench(false);
-        updateHash();
+        history.replaceState(null, '', `#standards/${state.activeStandardId}`);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
@@ -1615,7 +1615,7 @@
         if (!tr) return;
         state.activeAlgoSlug = tr.dataset.algoJump;
         renderAlgosWorkbench(false);
-        updateHash();
+        history.replaceState(null, '', `#algorithms/${state.activeAlgoSlug}`);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
