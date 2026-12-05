@@ -1365,5 +1365,71 @@
         "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
       }
     ]
+  },
+  {
+    "id": "ansible-ssh-pqc",
+    "name": "Ansible Control Node (OpenSSH 10+ mlkem768x25519)",
+    "category": "infra",
+    "lang": "ini",
+    "filename": "ansible.cfg",
+    "minVersion": "Ansible Core 2.18+ · Control Node OpenSSH 10.0+",
+    "support": "Fleet SSH Hybrid ML-KEM-768",
+    "supportTone": "emerald",
+    "tags": [
+      "ansible",
+      "automation",
+      "ssh",
+      "openssh",
+      "mlkem768x25519-sha256",
+      "fleet"
+    ],
+    "summary": "Enforces hybrid `mlkem768x25519-sha256` OpenSSH `10+` key exchange on Ansible control nodes (`ssh_args`) and audits managed Linux fleets for legacy hosts triggering OpenSSH `WarnWeakCrypto` alerts.",
+    "note": "Ansible delegates transport to the control node's native `ssh` binary. Ensure the control node runs OpenSSH `10.0+` (`ssh -V`) — Ansible's Paramiko transport does NOT support `mlkem768x25519-sha256`.",
+    "verify": {
+      "hybrid": "ssh -V && ansible all -m ping -vvv 2>&1 | grep -iE 'kex: algorithm:|mlkem768'",
+      "cnsa2": "ssh -G {{domain}} | grep -i '^kexalgorithms'",
+      "compat": "ansible-config dump --only-changed | grep -i ssh_args"
+    },
+    "templates": {
+      "hybrid": [
+        "# ansible.cfg — Enforce OpenSSH 10+ Hybrid ML-KEM-768 Across Managed Fleets",
+        "[defaults]",
+        "transport = ssh",
+        "host_key_checking = True",
+        "",
+        "[ssh_connection]",
+        "pipelining = True",
+        "ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256 -o Ciphers=aes256-gcm@openssh.com,chacha20-poly1305@openssh.com"
+      ],
+      "cnsa2": [
+        "# ansible.cfg — Strict Post-Quantum SSH KEX Only (Fails Closed Against Legacy Hosts)",
+        "[defaults]",
+        "transport = ssh",
+        "host_key_checking = True",
+        "",
+        "[ssh_connection]",
+        "pipelining = True",
+        "ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768x25519-sha256 -o Ciphers=aes256-gcm@openssh.com -o WarnWeakCrypto=yes"
+      ],
+      "compat": [
+        "# ansible.cfg — Fleet Audit Mode (Prefer Hybrid ML-KEM, Log Classical Fallbacks)",
+        "[defaults]",
+        "transport = ssh",
+        "",
+        "[ssh_connection]",
+        "pipelining = True",
+        "ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768x25519-sha256,curve25519-sha256,ecdh-sha2-nistp384 -o WarnWeakCrypto=yes"
+      ]
+    },
+    "references": [
+      {
+        "label": "Ansible Configuration Settings Reference",
+        "url": "https://docs.ansible.com/projects/ansible/latest/reference_appendices/config.html"
+      },
+      {
+        "label": "Ansible Official GitHub Repository",
+        "url": "https://github.com/ansible/ansible"
+      }
+    ]
   }
 ]
