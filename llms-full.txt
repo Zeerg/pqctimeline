@@ -4265,6 +4265,47 @@ done
   - Enterprise Key Management (EKM) integrates with customer cloud KMS (`AES-256`); Azure OpenAI inherits Azure Front Door hybrid `ML-KEM` edge TLS.
   - Enterprise SAML/OIDC federation tokens remain classical RSA/ECDSA until identity PQC standards ship.
 
+### Utimaco (u.trust & Atalla HSMs)
+- Crypto Stack: u.trust General Purpose HSM · Atalla AT1000 · Q-safe Firmware
+- Posture: Q-safe firmware brings ML-KEM, ML-DSA & LMS/XMSS to general-purpose & Atalla Payment HSMs; payment card rails still classical
+- Summary: Utimaco integrates NIST `ML-KEM`, `ML-DSA`, and stateful hash-based signatures (`LMS`/`XMSS`) into its u.trust general-purpose HSMs and Atalla AT1000 payment HSMs, pairing FIPS 140-3 hardware roots with crypto-discovery partners.
+- Vendor Docs: https://utimaco.com/
+- References: [Utimaco Official HSM & Post-Quantum Security Portal](https://utimaco.com/), [NIST SP 800-208 (LMS & XMSS HSM Firmware Signing)](https://csrc.nist.gov/pubs/sp/800/208/final)
+
+- **Utimaco u.trust General Purpose HSM (Q-safe)** (Enterprise General-Purpose HSM · ML-KEM · ML-DSA · LMS / XMSS) — **Q-safe PQC Ready**
+  - Supports NIST FIPS 203 (`ML-KEM`), FIPS 204 (`ML-DSA`), and SP 800-208 (`LMS`/`XMSS`) via PKCS#11 and simulator/firmware extensions for private CAs and firmware signing.
+  - Aligns with EU NIS2/DORA, BSI TR-02102-1, and CNSA 2.0 HSM procurement requirements.
+- **Utimaco Atalla AT1000 Payment HSM** (Payment Hardware Security Module · ML-DSA · PCI HSM · Payment Key Injection) — **HSM ML-DSA / Rails Classical**
+  - Embeds `ML-DSA` support inside the Atalla payment HSM platform for future-ready signing and key management.
+  - Card-network EMV, PIN block, and TR-31/TR-34 payment rails remain classical pending PCI SSC / EMVCo PQC specifications.
+
+### Futurex (Excrypt HSMs & CryptoHub)
+- Crypto Stack: Excrypt Series HSM · CryptoHub · FIPS 140-3
+- Posture: Excrypt HSMs & CryptoHub support NIST ML-KEM and ML-DSA for PKI, key management & payment remote key injection
+- Summary: Futurex delivers NIST-standardized `ML-KEM` (FIPS 203) and `ML-DSA` (FIPS 204) inside its Excrypt FIPS 140-3 HSMs and CryptoHub enterprise key-management platform, including quantum-ready remote key injection for financial and payment environments.
+- Vendor Docs: https://www.futurex.com/
+- References: [Futurex Enterprise HSM & CryptoHub Portal](https://www.futurex.com/), [NIST FIPS 204 (ML-DSA Standard)](https://csrc.nist.gov/pubs/fips/204/final)
+
+- **Futurex Excrypt HSMs & CryptoHub** (Enterprise HSM & Cryptographic Platform · ML-KEM · ML-DSA · PKCS#11 · KMIP) — **ML-KEM & ML-DSA GA**
+  - Supports NIST FIPS 203 (`ML-KEM`) and FIPS 204 (`ML-DSA`) inside Excrypt hardware modules and CryptoHub cloud/hybrid deployments.
+  - Enables enterprise PKI signing, code signing, and centralized crypto-agility management across regulated workloads.
+- **Futurex Payment HSMs & Hosted Remote Key Injection (RKI)** (Financial / Payment HSM · RKI · PCI-PIN · EMV) — **HSM Ready · Networks Classical**
+  - Pairs HSM-backed PQC primitives with hosted remote key injection workflows to prepare payment processors for post-quantum compliance.
+  - Legacy POS terminals and card-network EMV specs remain classical until EMVCo/PCI PQC standards finalize.
+
+### Securosys (Primus HSMs)
+- Crypto Stack: Primus HSM · CloudHSM · PKCS#11 / JCE / REST
+- Posture: Primus HSMs & CloudHSM natively support NIST ML-KEM, ML-DSA, SLH-DSA & LMS/XMSS with hybrid PQC testing sandboxes
+- Summary: Swiss HSM manufacturer Securosys supports native NIST post-quantum algorithms (`ML-KEM`, `ML-DSA`, `SLH-DSA`) alongside stateful hash-based signing (`LMS`/`XMSS`) on Primus on-premises HSMs and CloudHSM, plus dedicated PQC sandboxes for European banking and enterprise migrations.
+- Vendor Docs: https://www.securosys.com/en/hsm/post-quantum-cryptography
+- References: [Securosys Post-Quantum Cryptography HSM Portal](https://www.securosys.com/en/hsm/post-quantum-cryptography), [Securosys Primus HSM Overview](https://www.securosys.com/)
+
+- **Securosys Primus HSM & CloudHSM** (Enterprise & Sovereign Cloud HSM · ML-KEM · ML-DSA · SLH-DSA · LMS/XMSS) — **Native PQC GA**
+  - Natively executes NIST FIPS 203 (`ML-KEM`), FIPS 204 (`ML-DSA`), FIPS 205 (`SLH-DSA`), and SP 800-208 (`LMS`/`XMSS`) inside tamper-resistant Primus HSMs.
+  - Offers PQC sandbox environments and hybrid classical+PQC workflows tailored to EU DORA, NIS2, and BSI TR-02102-1 transitions.
+- **Securosys Smart Key Attributes (SKA) & Blockchain Custody** (Digital Asset & Approval Custody · ECDSA / EdDSA Custody Signatures) — **Chain-Dependent**
+  - Digital-asset custody workflows rely on underlying blockchain signature schemes (`secp256k1`/`Ed25519`) until L1 protocols adopt PQC signatures.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
