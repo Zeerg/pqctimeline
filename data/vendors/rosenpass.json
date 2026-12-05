@@ -1,0 +1,43 @@
+{
+  "id": "rosenpass",
+  "name": "Rosenpass (Post-Quantum WireGuard)",
+  "group": "net-sec",
+  "cryptoStack": "Rosenpass (Rust, formally verified) · WireGuard PSK injection",
+  "posture": "Adds a post-quantum key exchange alongside kernel WireGuard by rotating pre-shared keys; no kernel changes",
+  "roadmapUrl": "https://rosenpass.eu/",
+  "summary": "Rosenpass is an open-source, formally verified Rust daemon that performs a post-quantum key exchange (Classic McEliece and ML-KEM based) and continuously injects the resulting secrets into WireGuard's pre-shared-key slot, closing the Curve25519-only HNDL gap in kernel WireGuard without modifying WireGuard itself.",
+  "products": [
+    {
+      "name": "Rosenpass Key Exchange Daemon",
+      "type": "Post-Quantum VPN Key Exchange",
+      "surface": "WireGuard Pre-Shared Key Rotation",
+      "status": "ready",
+      "statusLabel": "Deployable Today",
+      "details": [
+        "Runs beside WireGuard, exchanges post-quantum secrets over UDP, and writes rotating PSKs that WireGuard mixes into its handshake.",
+        "Keeps WireGuard's data path unchanged; if Rosenpass stops, the tunnel falls back to the last PSK, so monitor the daemon."
+      ]
+    },
+    {
+      "name": "Kernel WireGuard Without Rosenpass",
+      "type": "Classical VPN Baseline",
+      "surface": "Curve25519 Handshake",
+      "status": "impacted",
+      "statusLabel": "Classical Key Exchange",
+      "details": [
+        "Plain WireGuard is vulnerable to harvest-now-decrypt-later on the handshake; add Rosenpass or a hybrid-PQ overlay (for example Tailscale `v1.106+`) for sensitive tunnels."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Rosenpass Project Site",
+      "url": "https://rosenpass.eu/"
+    },
+    {
+      "label": "Rosenpass Source Repository (GitHub)",
+      "url": "https://github.com/rosenpass/rosenpass"
+    }
+  ],
+  "updated": "2026-12-05"
+}

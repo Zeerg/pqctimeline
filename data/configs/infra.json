@@ -1431,5 +1431,239 @@
         "url": "https://github.com/ansible/ansible"
       }
     ]
+  },
+  {
+    "id": "rosenpass-wireguard-pqc",
+    "name": "Rosenpass + WireGuard (Post-Quantum PSK Rotation)",
+    "category": "infra",
+    "lang": "toml",
+    "filename": "rosenpass.toml",
+    "minVersion": "Rosenpass 0.2+ · WireGuard (kernel or wireguard-go)",
+    "support": "PQ PSK Injection",
+    "supportTone": "emerald",
+    "tags": [
+      "rosenpass",
+      "wireguard",
+      "vpn",
+      "post-quantum",
+      "psk",
+      "classic-mceliece",
+      "ml-kem"
+    ],
+    "summary": "Runs the formally verified `rosenpass` daemon next to WireGuard so each tunnel mixes a rotating post-quantum pre-shared key into its handshake, closing the Curve25519-only harvest-now-decrypt-later gap in plain kernel WireGuard.",
+    "note": "Confirm key and peer field names against the Rosenpass documentation for your release, since the project is still pre-1.0. Generate keys with `rosenpass gen-keys` and exchange public keys out of band. The rosenpass UDP port (here `9999`) must be reachable between peers.",
+    "verify": {
+      "hybrid": "rosenpass --version && wg show wg0 | grep -i 'preshared key'",
+      "cnsa2": "rosenpass --version && wg show wg0 | grep -i 'preshared key'",
+      "compat": "rosenpass --version"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/rosenpass/rosenpass.toml — Rosenpass PQ PSK rotation for WireGuard wg0",
+        "# 1. Generate keys:  rosenpass gen-keys --secret-key /etc/rosenpass/rp-secret-key --public-key /etc/rosenpass/rp-public-key",
+        "# 2. Exchange public keys with the peer out of band.",
+        "# 3. Start:          rosenpass exchange-config /etc/rosenpass/rosenpass.toml",
+        "public_key = \"/etc/rosenpass/rp-public-key\"",
+        "secret_key = \"/etc/rosenpass/rp-secret-key\"",
+        "listen = [\"0.0.0.0:9999\"]",
+        "verbosity = \"Quiet\"",
+        "",
+        "[[peers]]",
+        "public_key = \"/etc/rosenpass/peer-rp-public-key\"",
+        "endpoint = \"vpn.{{domain}}:9999\"",
+        "key_out = \"/run/rosenpass/peer-psk\"",
+        "",
+        "# Apply the rotating PSK to the WireGuard peer (the rp helper automates this):",
+        "# wg set wg0 peer <peer-wireguard-public-key> preshared-key /run/rosenpass/peer-psk"
+      ],
+      "cnsa2": [
+        "# /etc/rosenpass/rosenpass.toml — strict profile: dedicated management interface only",
+        "# Note: Rosenpass uses Classic McEliece + ML-KEM based exchange, not CNSA 2.0 ML-KEM-1024 parameters.",
+        "# For CNSA 2.0 national-security use, prefer IPsec with RFC 9370 hybrid ML-KEM-1024 (strongSwan).",
+        "public_key = \"/etc/rosenpass/rp-public-key\"",
+        "secret_key = \"/etc/rosenpass/rp-secret-key\"",
+        "listen = [\"10.0.0.1:9999\"]",
+        "verbosity = \"Quiet\"",
+        "",
+        "[[peers]]",
+        "public_key = \"/etc/rosenpass/peer-rp-public-key\"",
+        "endpoint = \"10.0.0.2:9999\"",
+        "key_out = \"/run/rosenpass/peer-psk\""
+      ],
+      "compat": [
+        "# /etc/rosenpass/rosenpass.toml — transitional: log more while rolling out to a fleet",
+        "public_key = \"/etc/rosenpass/rp-public-key\"",
+        "secret_key = \"/etc/rosenpass/rp-secret-key\"",
+        "listen = [\"0.0.0.0:9999\"]",
+        "verbosity = \"Verbose\"",
+        "",
+        "[[peers]]",
+        "public_key = \"/etc/rosenpass/peer-rp-public-key\"",
+        "endpoint = \"vpn.{{domain}}:9999\"",
+        "key_out = \"/run/rosenpass/peer-psk\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Rosenpass Project Site",
+        "url": "https://rosenpass.eu/"
+      },
+      {
+        "label": "Rosenpass Source Repository (GitHub)",
+        "url": "https://github.com/rosenpass/rosenpass"
+      }
+    ]
+  },
+  {
+    "id": "zeek-tshark-pqc-audit",
+    "name": "Passive PQC Detection (tshark & Zeek TLS Groups)",
+    "category": "infra",
+    "lang": "bash",
+    "filename": "pqc-passive-detect.sh",
+    "minVersion": "Wireshark/tshark 4.4+ · Zeek 6+",
+    "support": "Live Weak-Crypto Detection",
+    "supportTone": "emerald",
+    "tags": [
+      "tshark",
+      "wireshark",
+      "zeek",
+      "passive",
+      "detection",
+      "cbom",
+      "X25519MLKEM768",
+      "nsa-pp-26-4956"
+    ],
+    "summary": "Passively counts classical versus hybrid post-quantum TLS 1.3 key shares on the wire (`X25519MLKEM768` = `0x11EC` / `4588`, `SecP256r1MLKEM768` = `4587`, `SecP384r1MLKEM1024` = `4589`) with `tshark` and `Zeek`, implementing the live-detection step of NSA `PP-26-4956`.",
+    "note": "Group IDs come from the IANA TLS Supported Groups registry (RFC 10024). A hybrid key share in the ClientHello only shows client capability; check the ServerHello selected group to see what was actually negotiated. Run captures only on networks you are authorized to monitor.",
+    "verify": {
+      "hybrid": "tshark --version | head -n 1 && zeek --version",
+      "cnsa2": "tshark -r capture.pcap -Y 'tls.handshake.type == 2' -T fields -e tls.handshake.extensions_key_share_group | sort | uniq -c",
+      "compat": "tshark --version | head -n 1"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# pqc-passive-detect.sh — count negotiated TLS 1.3 groups from a capture or live interface",
+        "set -euo pipefail",
+        "SRC=\"${1:-capture.pcap}\"   # use -i eth0 -a duration:60 for a live 60s sample",
+        "",
+        "echo '== ServerHello selected key-share group (4588=X25519MLKEM768, 4587=SecP256r1MLKEM768, 4589=SecP384r1MLKEM1024, 29=X25519) =='",
+        "tshark -r \"$SRC\" -Y 'tls.handshake.type == 2' \\",
+        "  -T fields -e tls.handshake.extensions_key_share_group \\",
+        "  | sort | uniq -c | sort -rn",
+        "",
+        "echo '== Clients offering a hybrid group in ClientHello =='",
+        "tshark -r \"$SRC\" -Y 'tls.handshake.type == 1 && tls.handshake.extensions_supported_group == 4588' \\",
+        "  -T fields -e ip.src | sort | uniq -c | sort -rn | head -n 20"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# Flag any TLS 1.3 session that did NOT negotiate SecP384r1MLKEM1024 (4589) or X25519MLKEM768 (4588)",
+        "set -euo pipefail",
+        "SRC=\"${1:-capture.pcap}\"",
+        "tshark -r \"$SRC\" -Y 'tls.handshake.type == 2 && !(tls.handshake.extensions_key_share_group == 4589 || tls.handshake.extensions_key_share_group == 4588)' \\",
+        "  -T fields -e ip.src -e ip.dst -e tls.handshake.extensions_key_share_group \\",
+        "  | sort | uniq -c | sort -rn | head -n 50"
+      ],
+      "compat": [
+        "# /opt/zeek/share/zeek/site/pqc-groups.zeek — log hybrid key shares seen in ClientHello (Zeek 6+)",
+        "# Load with: @load pqc-groups  (add to local.zeek)",
+        "event ssl_extension_key_share(c: connection, is_client: bool, curves: index_vec)",
+        "    {",
+        "    if ( ! is_client )",
+        "        return;",
+        "    for ( i in curves )",
+        "        {",
+        "        # 4588 = X25519MLKEM768, 4587 = SecP256r1MLKEM768, 4589 = SecP384r1MLKEM1024",
+        "        if ( curves[i] == 4588 || curves[i] == 4587 || curves[i] == 4589 )",
+        "            print fmt(\"PQ-hybrid key share %d from %s to %s\", curves[i], c$id$orig_h, c$id$resp_h);",
+        "        }",
+        "    }"
+      ]
+    },
+    "references": [
+      {
+        "label": "Wireshark TLS Display Filter Reference",
+        "url": "https://www.wireshark.org/docs/dfref/t/tls.html"
+      },
+      {
+        "label": "Zeek SSL Base Script Reference",
+        "url": "https://docs.zeek.org/en/master/scripts/base/protocols/ssl/main.zeek.html"
+      },
+      {
+        "label": "IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc10024"
+      }
+    ]
+  },
+  {
+    "id": "grafana-prometheus-tls",
+    "name": "Grafana & Prometheus (Go TLS 1.3 Hybrid)",
+    "category": "infra",
+    "lang": "yaml",
+    "filename": "prometheus-web-config.yml",
+    "minVersion": "Prometheus / Grafana built with Go 1.24+",
+    "support": "Native Go 1.24+ X25519MLKEM768",
+    "supportTone": "emerald",
+    "tags": [
+      "grafana",
+      "prometheus",
+      "observability",
+      "go",
+      "tls1.3",
+      "web-config",
+      "X25519MLKEM768"
+    ],
+    "summary": "Locks Prometheus (`web-config.yml`) and Grafana (`grafana.ini`) to TLS `1.3` so Go `1.24+` negotiates hybrid `X25519MLKEM768` for dashboards, scrape endpoints, and remote-write.",
+    "note": "Do not set `curve_preferences` in `web-config.yml`: overriding it replaces the Go defaults that include the hybrid group. Start Prometheus with `--web.config.file=/etc/prometheus/web-config.yml`, and confirm your binaries were built with Go `1.24+` (`prometheus --version`).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:9090 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:3000 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "compat": "prometheus --version && grafana server -v"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/prometheus/web-config.yml — Prometheus (Go 1.24+ Hybrid Modern)",
+        "tls_server_config:",
+        "  cert_file: /etc/prometheus/certs/{{domain}}-fullchain.pem",
+        "  key_file: /etc/prometheus/certs/{{domain}}-privkey.pem",
+        "  min_version: TLS13",
+        "  # Do NOT set curve_preferences: Go 1.24+ already offers X25519MLKEM768 by default",
+        "",
+        "# /etc/grafana/grafana.ini — Grafana server section",
+        "# [server]",
+        "# protocol = https",
+        "# cert_file = /etc/grafana/certs/{{domain}}-fullchain.pem",
+        "# cert_key = /etc/grafana/certs/{{domain}}-privkey.pem",
+        "# min_tls_version = TLS1.3"
+      ],
+      "cnsa2": [
+        "# /etc/prometheus/web-config.yml — strict mTLS for scrape and remote-write endpoints",
+        "tls_server_config:",
+        "  cert_file: /etc/prometheus/certs/{{domain}}-fullchain.pem",
+        "  key_file: /etc/prometheus/certs/{{domain}}-privkey.pem",
+        "  client_ca_file: /etc/prometheus/certs/internal-ca.pem",
+        "  client_auth_type: RequireAndVerifyClientCert",
+        "  min_version: TLS13",
+        "# Note: Go 1.24+ ships X25519MLKEM768; terminate SecP384r1MLKEM1024 on an OpenSSL 3.5+ proxy if CNSA 2.0 Level 5 is mandatory."
+      ],
+      "compat": [
+        "# /etc/prometheus/web-config.yml — transitional (TLS 1.2 floor for legacy exporters)",
+        "tls_server_config:",
+        "  cert_file: /etc/prometheus/certs/{{domain}}-fullchain.pem",
+        "  key_file: /etc/prometheus/certs/{{domain}}-privkey.pem",
+        "  min_version: TLS12"
+      ]
+    },
+    "references": [
+      {
+        "label": "Prometheus HTTPS and TLS Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/https/"
+      },
+      {
+        "label": "Grafana Security Configuration Docs",
+        "url": "https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/"
+      }
+    ]
   }
 ]

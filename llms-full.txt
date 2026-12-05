@@ -2103,6 +2103,129 @@ ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768
 
 **References:** [Ansible Configuration Settings Reference](https://docs.ansible.com/projects/ansible/latest/reference_appendices/config.html), [Ansible Official GitHub Repository](https://github.com/ansible/ansible)
 
+#### Rosenpass + WireGuard (Post-Quantum PSK Rotation)
+- Minimum Version: Rosenpass 0.2+ · WireGuard (kernel or wireguard-go)
+- Support: PQ PSK Injection
+- Summary: Runs the formally verified `rosenpass` daemon next to WireGuard so each tunnel mixes a rotating post-quantum pre-shared key into its handshake, closing the Curve25519-only harvest-now-decrypt-later gap in plain kernel WireGuard.
+- Note: Confirm key and peer field names against the Rosenpass documentation for your release, since the project is still pre-1.0. Generate keys with `rosenpass gen-keys` and exchange public keys out of band. The rosenpass UDP port (here `9999`) must be reachable between peers.
+
+**Hybrid Modern (Recommended):**
+```toml
+# /etc/rosenpass/rosenpass.toml — Rosenpass PQ PSK rotation for WireGuard wg0
+# 1. Generate keys:  rosenpass gen-keys --secret-key /etc/rosenpass/rp-secret-key --public-key /etc/rosenpass/rp-public-key
+# 2. Exchange public keys with the peer out of band.
+# 3. Start:          rosenpass exchange-config /etc/rosenpass/rosenpass.toml
+public_key = "/etc/rosenpass/rp-public-key"
+secret_key = "/etc/rosenpass/rp-secret-key"
+listen = ["0.0.0.0:9999"]
+verbosity = "Quiet"
+
+[[peers]]
+public_key = "/etc/rosenpass/peer-rp-public-key"
+endpoint = "vpn.example.com:9999"
+key_out = "/run/rosenpass/peer-psk"
+
+# Apply the rotating PSK to the WireGuard peer (the rp helper automates this):
+# wg set wg0 peer <peer-wireguard-public-key> preshared-key /run/rosenpass/peer-psk
+```
+
+**CNSA 2.0 Strict:**
+```toml
+# /etc/rosenpass/rosenpass.toml — strict profile: dedicated management interface only
+# Note: Rosenpass uses Classic McEliece + ML-KEM based exchange, not CNSA 2.0 ML-KEM-1024 parameters.
+# For CNSA 2.0 national-security use, prefer IPsec with RFC 9370 hybrid ML-KEM-1024 (strongSwan).
+public_key = "/etc/rosenpass/rp-public-key"
+secret_key = "/etc/rosenpass/rp-secret-key"
+listen = ["10.0.0.1:9999"]
+verbosity = "Quiet"
+
+[[peers]]
+public_key = "/etc/rosenpass/peer-rp-public-key"
+endpoint = "10.0.0.2:9999"
+key_out = "/run/rosenpass/peer-psk"
+```
+
+**Verify:** `rosenpass --version && wg show wg0 | grep -i 'preshared key'`
+
+**References:** [Rosenpass Project Site](https://rosenpass.eu/), [Rosenpass Source Repository (GitHub)](https://github.com/rosenpass/rosenpass)
+
+#### Passive PQC Detection (tshark & Zeek TLS Groups)
+- Minimum Version: Wireshark/tshark 4.4+ · Zeek 6+
+- Support: Live Weak-Crypto Detection
+- Summary: Passively counts classical versus hybrid post-quantum TLS 1.3 key shares on the wire (`X25519MLKEM768` = `0x11EC` / `4588`, `SecP256r1MLKEM768` = `4587`, `SecP384r1MLKEM1024` = `4589`) with `tshark` and `Zeek`, implementing the live-detection step of NSA `PP-26-4956`.
+- Note: Group IDs come from the IANA TLS Supported Groups registry (RFC 10024). A hybrid key share in the ClientHello only shows client capability; check the ServerHello selected group to see what was actually negotiated. Run captures only on networks you are authorized to monitor.
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# pqc-passive-detect.sh — count negotiated TLS 1.3 groups from a capture or live interface
+set -euo pipefail
+SRC="${1:-capture.pcap}"   # use -i eth0 -a duration:60 for a live 60s sample
+
+echo '== ServerHello selected key-share group (4588=X25519MLKEM768, 4587=SecP256r1MLKEM768, 4589=SecP384r1MLKEM1024, 29=X25519) =='
+tshark -r "$SRC" -Y 'tls.handshake.type == 2' \
+  -T fields -e tls.handshake.extensions_key_share_group \
+  | sort | uniq -c | sort -rn
+
+echo '== Clients offering a hybrid group in ClientHello =='
+tshark -r "$SRC" -Y 'tls.handshake.type == 1 && tls.handshake.extensions_supported_group == 4588' \
+  -T fields -e ip.src | sort | uniq -c | sort -rn | head -n 20
+```
+
+**CNSA 2.0 Strict:**
+```bash
+#!/usr/bin/env bash
+# Flag any TLS 1.3 session that did NOT negotiate SecP384r1MLKEM1024 (4589) or X25519MLKEM768 (4588)
+set -euo pipefail
+SRC="${1:-capture.pcap}"
+tshark -r "$SRC" -Y 'tls.handshake.type == 2 && !(tls.handshake.extensions_key_share_group == 4589 || tls.handshake.extensions_key_share_group == 4588)' \
+  -T fields -e ip.src -e ip.dst -e tls.handshake.extensions_key_share_group \
+  | sort | uniq -c | sort -rn | head -n 50
+```
+
+**Verify:** `tshark --version | head -n 1 && zeek --version`
+
+**References:** [Wireshark TLS Display Filter Reference](https://www.wireshark.org/docs/dfref/t/tls.html), [Zeek SSL Base Script Reference](https://docs.zeek.org/en/master/scripts/base/protocols/ssl/main.zeek.html), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
+
+#### Grafana & Prometheus (Go TLS 1.3 Hybrid)
+- Minimum Version: Prometheus / Grafana built with Go 1.24+
+- Support: Native Go 1.24+ X25519MLKEM768
+- Summary: Locks Prometheus (`web-config.yml`) and Grafana (`grafana.ini`) to TLS `1.3` so Go `1.24+` negotiates hybrid `X25519MLKEM768` for dashboards, scrape endpoints, and remote-write.
+- Note: Do not set `curve_preferences` in `web-config.yml`: overriding it replaces the Go defaults that include the hybrid group. Start Prometheus with `--web.config.file=/etc/prometheus/web-config.yml`, and confirm your binaries were built with Go `1.24+` (`prometheus --version`).
+
+**Hybrid Modern (Recommended):**
+```yaml
+# /etc/prometheus/web-config.yml — Prometheus (Go 1.24+ Hybrid Modern)
+tls_server_config:
+  cert_file: /etc/prometheus/certs/example.com-fullchain.pem
+  key_file: /etc/prometheus/certs/example.com-privkey.pem
+  min_version: TLS13
+  # Do NOT set curve_preferences: Go 1.24+ already offers X25519MLKEM768 by default
+
+# /etc/grafana/grafana.ini — Grafana server section
+# [server]
+# protocol = https
+# cert_file = /etc/grafana/certs/example.com-fullchain.pem
+# cert_key = /etc/grafana/certs/example.com-privkey.pem
+# min_tls_version = TLS1.3
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# /etc/prometheus/web-config.yml — strict mTLS for scrape and remote-write endpoints
+tls_server_config:
+  cert_file: /etc/prometheus/certs/example.com-fullchain.pem
+  key_file: /etc/prometheus/certs/example.com-privkey.pem
+  client_ca_file: /etc/prometheus/certs/internal-ca.pem
+  client_auth_type: RequireAndVerifyClientCert
+  min_version: TLS13
+# Note: Go 1.24+ ships X25519MLKEM768; terminate SecP384r1MLKEM1024 on an OpenSSL 3.5+ proxy if CNSA 2.0 Level 5 is mandatory.
+```
+
+**Verify:** `openssl s_client -connect example.com:9090 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Prometheus HTTPS and TLS Configuration](https://prometheus.io/docs/prometheus/latest/configuration/https/), [Grafana Security Configuration Docs](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -5639,6 +5762,32 @@ _ = ct
   - Protect authentication today with phishing-resistant FIDO2 while PQC-capable credentials mature.
 - **NetHSM** (Open-Source Network HSM · REST API Key Custody · TLS) — **Classical Keys · TLS Edge**
   - Front the NetHSM REST API with an OpenSSL `3.5+` proxy for hybrid `X25519MLKEM768` and track upstream releases for `ML-DSA` key types.
+
+### Rosenpass (Post-Quantum WireGuard)
+- Crypto Stack: Rosenpass (Rust, formally verified) · WireGuard PSK injection
+- Posture: Adds a post-quantum key exchange alongside kernel WireGuard by rotating pre-shared keys; no kernel changes
+- Summary: Rosenpass is an open-source, formally verified Rust daemon that performs a post-quantum key exchange (Classic McEliece and ML-KEM based) and continuously injects the resulting secrets into WireGuard's pre-shared-key slot, closing the Curve25519-only HNDL gap in kernel WireGuard without modifying WireGuard itself.
+- Vendor Docs: https://rosenpass.eu/
+- References: [Rosenpass Project Site](https://rosenpass.eu/), [Rosenpass Source Repository (GitHub)](https://github.com/rosenpass/rosenpass)
+
+- **Rosenpass Key Exchange Daemon** (Post-Quantum VPN Key Exchange · WireGuard Pre-Shared Key Rotation) — **Deployable Today**
+  - Runs beside WireGuard, exchanges post-quantum secrets over UDP, and writes rotating PSKs that WireGuard mixes into its handshake.
+  - Keeps WireGuard's data path unchanged; if Rosenpass stops, the tunnel falls back to the last PSK, so monitor the daemon.
+- **Kernel WireGuard Without Rosenpass** (Classical VPN Baseline · Curve25519 Handshake) — **Classical Key Exchange**
+  - Plain WireGuard is vulnerable to harvest-now-decrypt-later on the handshake; add Rosenpass or a hybrid-PQ overlay (for example Tailscale `v1.106+`) for sensitive tunnels.
+
+### Grafana & Prometheus (Observability)
+- Crypto Stack: Grafana · Prometheus · Loki · Tempo · Mimir (Go crypto/tls)
+- Posture: Go-built observability stack negotiates X25519MLKEM768 on TLS 1.3 when built with Go 1.24+ and left on defaults
+- Summary: Grafana, Prometheus, and the Grafana LGTM components are Go services; releases built with Go `1.24+` automatically offer `X25519MLKEM768` on TLS 1.3 for dashboards, scrape endpoints, OTLP and remote-write, provided TLS is enabled and curve preferences are not overridden.
+- Vendor Docs: https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/
+- References: [Grafana Security Configuration Docs](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/), [Prometheus HTTPS and TLS Configuration](https://prometheus.io/docs/prometheus/latest/configuration/https/), [Grafana Source Repository (GitHub)](https://github.com/grafana/grafana)
+
+- **Grafana Server & Dashboards** (Visualization & Alerting · HTTPS UI/API · Data Source TLS) — **Go 1.24+ Hybrid TLS**
+  - Enable `protocol = https` with `min_tls_version = TLS1.3` and verify the build's Go toolchain is `>= go1.24`.
+  - Plugins and data sources that terminate their own TLS inherit their own library's PQC status.
+- **Prometheus Scrape, Remote-Write & Alertmanager** (Metrics Pipeline · web-config.yml TLS · Exporter mTLS) — **Enable TLS Everywhere**
+  - Many exporters and scrape targets still run plaintext or TLS 1.2; enforce TLS 1.3 via `web-config.yml` and do not set `curve_preferences`, which would override the Go defaults that include the hybrid group.
 
 ---
 
