@@ -1120,6 +1120,135 @@ openssl s_client -connect example.com:443 -servername example.com -tls1_3 -group
 
 **References:** [Docker Docs: Protect the Docker Daemon Socket with TLS](https://docs.docker.com/engine/security/protect-access/), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
+#### Cilium CNI (IPsec AES-256-GCM + Hubble TLS 1.3)
+- Minimum Version: Cilium 1.17+ (Go 1.24+ Control Plane)
+- Support: AES-256-GCM IPsec + Go 1.24+ TLS
+- Summary: Enables Cilium transparent node-to-node IPsec with rotating 256-bit `rfc4106(gcm(aes))` symmetric keys (quantum-resistant against HNDL, unlike kernel WireGuard) plus mTLS for Hubble Relay.
+- Note: Create the 256-bit symmetric key secret first: `kubectl -n kube-system create secret generic cilium-ipsec-keys --from-literal=keys="3 rfc4106(gcm(aes)) $(dd if=/dev/urandom count=36 bs=1 2>/dev/null | xxd -p -c 64) 128"`. Rotate keys regularly.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# cilium-pqc-values.yaml — Helm values for Cilium Transparent IPsec (AES-256-GCM)
+# Symmetric 256-bit IPsec avoids classical Curve25519 KEX exposure on pod-to-pod traffic
+encryption:
+  enabled: true
+  type: ipsec
+  nodeEncryption: true
+  ipsec:
+    keyFile: /etc/ipsec/keys
+    mountPath: /etc/ipsec
+    secretName: cilium-ipsec-keys
+
+hubble:
+  enabled: true
+  tls:
+    enabled: true
+    auto:
+      enabled: true
+      method: cronJob
+  relay:
+    enabled: true
+    tls:
+      server:
+        enabled: true
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# cilium-pqc-values.yaml — CNSA 2.0 Profile (AES-256-GCM IPsec + Strict Node Encryption)
+encryption:
+  enabled: true
+  type: ipsec
+  nodeEncryption: true
+  strictMode:
+    enabled: true
+    cidr: "10.0.0.0/8"
+    allowRemoteNodeIdentities: true
+  ipsec:
+    secretName: cilium-ipsec-keys
+```
+
+**Verify:** `cilium status && cilium encrypt status`
+
+**References:** [Cilium Transparent Encryption (IPsec & WireGuard)](https://docs.cilium.io/en/stable/security/network/encryption/), [Cilium WireGuard Encryption Reference](https://docs.cilium.io/en/stable/security/network/encryption-wireguard/)
+
+#### Linkerd Service Mesh (Rustls mTLS & Short-Lived Identity)
+- Minimum Version: Linkerd 2.17+ (rustls / aws-lc-rs)
+- Support: Rustls TLS 1.3 mTLS + 24h Certs
+- Summary: Configures Linkerd2 control-plane Helm values with short-lived (`24h`) workload identity certificates, `P-384` trust anchors (migrating off `P-256`), and `rustls` TLS 1.3 proxy verification.
+- Note: Linkerd's Rust proxy (`linkerd2-proxy`) enforces TLS 1.3 mTLS automatically via `rustls`/`aws-lc-rs`. Rotate trust anchors to `ECDSA P-384` (ahead of P-256 deprecations) and keep workload leaf TTLs `<= 24h` until `ML-DSA` SPIFFE certs land.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# linkerd-pqc-values.yaml — Linkerd Control Plane (Short-Lived Identity + TLS 1.3 Mesh)
+identity:
+  issuer:
+    issuanceLifetime: 24h0m0s
+    clockSkewAllowance: 20s
+    scheme: kubernetes.io/tls
+
+proxy:
+  defaultInboundPolicy: all-authenticated
+  logLevel: warn,linkerd=info
+
+# Generate a P-384 (not P-256) root trust anchor with step-cli:
+# step certificate create root.linkerd.cluster.local ca.crt ca.key --profile root-ca --kty EC --curve P-384 --no-password --insecure
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# linkerd-pqc-values.yaml — High-Assurance Zero-Trust Mesh (Deny Unauthenticated + 12h Leaf TTL)
+identity:
+  issuer:
+    issuanceLifetime: 12h0m0s
+    scheme: kubernetes.io/tls
+proxy:
+  defaultInboundPolicy: deny
+```
+
+**Verify:** `linkerd check --proxy && linkerd identity-check`
+
+**References:** [Linkerd Automatic mTLS Documentation](https://linkerd.io/2-edge/features/automatic-mtls/), [Linkerd2 Official GitHub Repository](https://github.com/linkerd/linkerd2)
+
+#### CoreDNS (Go 1.24+ DNS-over-TLS Hybrid PQC)
+- Minimum Version: CoreDNS 1.12.1+ (Built with Go 1.24+)
+- Support: Native Go 1.24+ X25519MLKEM768
+- Summary: Configures CoreDNS (compiled with Go `1.24+`) to serve and forward DNS-over-TLS (`tls://` on port `853`) using Go's default hybrid `X25519MLKEM768` TLS 1.3 key exchange.
+- Note: Check `coredns -version` or `go version -m $(which coredns)` to confirm Go `1.24+`. Forwarding cluster egress DNS over `tls://1.1.1.1` or `tls://8.8.8.8` immediately wraps external DNS queries in hybrid `X25519MLKEM768`.
+
+**Hybrid Modern (Recommended):**
+```bash
+# Corefile — CoreDNS (Go 1.24+) Hybrid X25519MLKEM768 DoT Server & Upstream Forwarder
+tls://.:853 {
+    tls /etc/coredns/certs/example.com-fullchain.pem /etc/coredns/certs/example.com-privkey.pem
+    forward . tls://1.1.1.1 tls://1.0.0.1 {
+        tls_servername cloudflare-dns.com
+        health_check 10s
+    }
+    cache 30
+    log
+    errors
+}
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# Corefile — Strict Encrypted DoT Forwarding + Mutual TLS Client Verification
+tls://.:853 {
+    tls /etc/coredns/certs/example.com-fullchain.pem /etc/coredns/certs/example.com-privkey.pem /etc/coredns/certs/client-ca.pem
+    forward . tls://dns.example.com:853 {
+        tls_servername dns.example.com
+        health_check 10s
+    }
+    cache 30
+    errors
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [CoreDNS TLS Plugin Reference](https://coredns.io/plugins/tls/), [CoreDNS Official GitHub Repository](https://github.com/coredns/coredns)
+
 ### Category: SSH, VPN & Mail
 
 #### OpenSSH (Server & Client)
@@ -5135,6 +5264,20 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
   - For IoT devices requiring immediate PQ TLS 1.3 today, evaluate `wolfSSL` or terminate device telemetry inside a local PQ-capable gateway/edge proxy.
 - **Mbed TLS 4.x & TF-PSA-Crypto Architecture** (Next-Gen Embedded Crypto Stack · PSA Crypto API · PQC Driver Pluggability) — **PSA PQC Architecture Active**
   - Separating `TF-PSA-Crypto` enables Arm TrustZone / MCU hardware accelerators and post-quantum KEM/signature algorithms to be added without rewriting application TLS code.
+
+### Cilium & Linkerd (Cloud-Native Networking)
+- Crypto Stack: Cilium (Linux IPsec AES-256-GCM / WireGuard / Go 1.24+ Hubble) · Linkerd (Rustls / aws-lc-rs)
+- Posture: Cilium IPsec symmetric keys & Hubble Go 1.24+ TLS ready; Linkerd proxy inherits aws-lc-rs/rustls hybrid X25519MLKEM768
+- Summary: Cloud-native Kubernetes networking splits along kernel vs userspace crypto: Cilium transparent IPsec (`AES-256-GCM` rotating PSKs) is symmetric/Grover-safe today while kernel WireGuard lacks native `ML-KEM`, whereas Linkerd2-proxy built on `rustls` + `aws-lc-rs` inherits `X25519MLKEM768` hybrid mTLS.
+- Vendor Docs: https://docs.cilium.io/en/stable/security/network/encryption/
+- References: [Cilium Transparent Encryption Documentation (IPsec / WireGuard)](https://docs.cilium.io/en/stable/security/network/encryption/), [Linkerd Automatic mTLS Architecture Docs](https://linkerd.io/2-edge/features/automatic-mtls/), [Linkerd2 Official GitHub Repository](https://github.com/linkerd/linkerd2)
+
+- **Cilium CNI Transparent Encryption (IPsec & WireGuard) + Hubble** (eBPF Kubernetes CNI · Node-to-Node IPsec (AES-256-GCM) · WireGuard · Hubble gRPC TLS) — **IPsec AES-256 Safe · WG Classical**
+  - Cilium transparent **IPsec** mode uses Kubernetes-rotated `AES-256-GCM` symmetric keys (`cilium-ipsec-keys`), avoiding classical DH key exchange on the wire — making it stronger against HNDL today than standard Linux kernel WireGuard (Curve25519 only).
+  - Cilium control plane, Hubble Relay, and CoreDNS builds compiled with Go `1.24+` automatically negotiate `X25519MLKEM768` over TLS 1.3.
+- **Linkerd Service Mesh (linkerd2-proxy / Rustls)** (Kubernetes Service Mesh · Automatic Pod-to-Pod mTLS · SPIFFE Identity) — **Rustls aws-lc-rs KEX · Classical Leaf Certs**
+  - Linkerd's Rust data-plane proxy uses `rustls` + `aws-lc-rs` for automatic TLS 1.3 mTLS, positioning east-west pod traffic for `X25519MLKEM768` hybrid key exchange as releases ship `rustls 0.23+` defaults.
+  - SPIFFE leaf certificates (`24h` TTL) remain `ECDSA` today — short lifetimes limit classical signature exposure while awaiting `ML-DSA` SPIFFE/X.509 support.
 
 ---
 
