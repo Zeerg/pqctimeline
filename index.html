@@ -442,6 +442,50 @@
     </div>
   </div>
 
+  <!-- Interactive unkernel Dev Shell Modal -->
+  <div id="shellModal" class="search-modal shell-modal" hidden role="dialog" aria-modal="true" aria-label="unkernel interactive shell">
+    <div class="search-backdrop" data-close-shell="true"></div>
+    <div class="shell-dialog">
+      <div class="shell-dialog-head">
+        <div class="shell-dialog-title-wrap">
+          <span id="shellModalDot" class="vm-dot vm-idle" aria-hidden="true"></span>
+          <span class="shell-dialog-title mono">unkernel shell</span>
+          <span id="shellModalStatus" class="shell-dialog-meta mono">Alpine 3.24 · BusyBox · OpenSSL 3.5</span>
+        </div>
+        <div class="shell-dialog-actions">
+          <button type="button" class="btn btn-xs" id="shellModalClear">Clear</button>
+          <button type="button" class="btn btn-xs" id="shellModalReboot">Reboot VM</button>
+          <button type="button" class="search-esc-btn" data-close-shell="true" aria-label="Close shell">ESC</button>
+        </div>
+      </div>
+      <div id="shellModalPresets" class="shell-modal-presets"></div>
+      <div id="shellModalTranscript" class="shell-modal-transcript code-body" tabindex="0"></div>
+      <div class="shell-modal-input-bar">
+        <span class="shell-modal-prompt mono">$</span>
+        <input
+          id="shellModalInput"
+          type="text"
+          class="shell-modal-input mono"
+          maxlength="600"
+          placeholder="Type any BusyBox or openssl command (e.g. uname -a, ls -la, openssl list -kem-algorithms)…"
+          aria-label="Shell command"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button type="button" class="btn btn-primary btn-xs shell-run-btn" id="shellModalRun">Run</button>
+      </div>
+      <div class="search-footer">
+        <span class="search-footer-hints">
+          <kbd class="search-kbd">↑↓</kbd> history
+          <kbd class="search-kbd">↵</kbd> run
+          <kbd class="search-kbd">esc</kbd> close
+        </span>
+        <span class="controls-meta mono">Linux/WASM · port 443 via Wisp · changes reset on reboot</span>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <noscript>

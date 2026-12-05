@@ -41,7 +41,9 @@
     toolProxyOpen: false,
     toolInfoOpen: false,
     shellCmd: '',
-    shellOut: null,
+    shellHistory: [],
+    shellCmdLog: [],
+    shellCmdIdx: -1,
     caDirSearch: ''
   };
 
@@ -98,7 +100,16 @@
     toolsRailList: document.getElementById('toolsRailList'),
     mobileToolSelect: document.getElementById('mobileToolSelect'),
     toolsStage: document.getElementById('toolsStage'),
-    // Header actions & Global search
+    // Header actions, Shell modal & Global search
+    shellModal: document.getElementById('shellModal'),
+    shellModalDot: document.getElementById('shellModalDot'),
+    shellModalStatus: document.getElementById('shellModalStatus'),
+    shellModalPresets: document.getElementById('shellModalPresets'),
+    shellModalTranscript: document.getElementById('shellModalTranscript'),
+    shellModalInput: document.getElementById('shellModalInput'),
+    shellModalRun: document.getElementById('shellModalRun'),
+    shellModalClear: document.getElementById('shellModalClear'),
+    shellModalReboot: document.getElementById('shellModalReboot'),
     globalSearchTrigger: document.getElementById('globalSearchTrigger'),
     globalSearchKbd: document.getElementById('globalSearchKbd'),
     searchModal: document.getElementById('searchModal'),
@@ -1704,7 +1715,7 @@
           <span id="vmStateText" class="vm-state mono">${escapeHtml(vmStateText(vmView))}</span>
         </div>
         <div class="vm-strip-actions">
-          <button type="button" class="vm-toggle mono ${state.toolShellOpen ? 'active' : ''}" data-tool-action="toggle-shell" aria-expanded="${state.toolShellOpen}">Shell</button>
+          <button type="button" class="vm-toggle mono" data-tool-action="open-shell">Shell</button>
           <button type="button" class="vm-toggle mono ${state.toolProxyOpen ? 'active' : ''}" data-tool-action="toggle-proxy" aria-expanded="${state.toolProxyOpen}">Proxy</button>
           <button type="button" class="vm-toggle mono ${state.toolInfoOpen ? 'active' : ''}" data-tool-action="toggle-info" aria-expanded="${state.toolInfoOpen}">How it works</button>
         </div>
@@ -1786,35 +1797,68 @@
     `;
   }
 
-  function shellDrawerHtml() {
-    if (!state.toolShellOpen) return '';
-    const out = state.shellOut;
-    const outHtml = !out
-      ? '<p class="wisp-note">Type a command or pick a preset. <code>openssl</code> 3.5 is on <code>PATH</code> inside Alpine 3.24; outbound TCP uses the Wisp proxy.</p>'
-      : out.status === 'running'
-        ? `<div class="note-box">Running <code>${escapeHtml(out.cmd)}</code>… <span id="scanProgress">${escapeHtml(vmView.message || '')}</span></div>`
-        : `<pre class="shell-output code-body"><code><span class="syn-comment">$ ${escapeHtml(out.cmd)}</span>\n${escapeHtml(out.text || '(no output)')}${out.code !== null && out.code !== 0 ? `\n<span class="syn-comment">[exit ${escapeHtml(out.code)}]</span>` : ''}</code></pre>`;
-    return `
-      <div id="unkernelShellDrawer" class="vm-drawer">
-        <div class="vm-drawer-head">
-          <span class="vm-drawer-title mono">unkernel Shell (Alpine 3.24 · OpenSSL 3.5)</span>
-          <button type="button" class="btn btn-xs" data-tool-action="toggle-shell">Close</button>
-        </div>
-        <div class="shell-panel">
-          <div class="shell-presets">
-            ${shellPresets()
-              .map((pr) => `<button type="button" class="sample-chip mono" data-shell-preset="${escapeHtml(pr.cmd)}">${escapeHtml(pr.label)}</button>`)
-              .join('')}
-          </div>
-          <div class="shell-input-row">
-            <span class="shell-prompt mono">$</span>
-            <input id="shellCmdInput" type="text" class="field mono" maxlength="600" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="openssl version" value="${escapeHtml(state.shellCmd)}" />
-            <button type="button" class="btn btn-sm" data-tool-action="shell-run">Run</button>
-          </div>
-          ${outHtml}
-        </div>
-      </div>
-    `;
+  function renderShellModal() {
+    if (!el.shellModal) return;
+    if (el.shellModalDot) el.shellModalDot.className = `vm-dot vm-${vmView.status}`;
+    if (el.shellModalStatus) el.shellModalStatus.textContent = vmStateText(vmView);
+    if (el.shellModalPresets) {
+      el.shellModalPresets.innerHTML = shellPresets()
+        .map((pr) => `<button type="button" class="sample-chip mono" data-shell-preset="${escapeHtml(pr.cmd)}">${escapeHtml(pr.label)}</button>`)
+        .join('');
+    }
+    if (el.shellModalTranscript) {
+      if (!state.shellHistory.length) {
+        el.shellModalTranscript.innerHTML = `
+          <div class="shell-entry">
+            <div class="shell-entry-meta">Welcome to unkernel (Linux in WebAssembly · Alpine 3.24 · BusyBox · OpenSSL 3.5).</div>
+            <div class="shell-entry-meta">Click a preset above or run any Linux / openssl command below. Outbound port 443 goes through ${escapeHtml(relaySourceLabel())}.</div>
+          </div>`;
+      } else {
+        el.shellModalTranscript.innerHTML = state.shellHistory
+          .map((item) => {
+            if (item.status === 'running') {
+              return `
+                <div class="shell-entry">
+                  <div class="shell-entry-cmd">$ ${escapeHtml(item.cmd)}</div>
+                  <div class="shell-entry-meta">Running… <span id="shellRunProgress">${escapeHtml(vmView.message || '')}</span></div>
+                </div>`;
+            }
+            return `
+              <div class="shell-entry">
+                <div class="shell-entry-cmd">$ ${escapeHtml(item.cmd)}</div>
+                <div class="shell-entry-out">${escapeHtml(item.text || '(no output)')}</div>
+                ${item.code !== null && item.code !== 0 ? `<div class="shell-entry-meta">[exit ${escapeHtml(item.code)}]</div>` : ''}
+              </div>`;
+          })
+          .join('');
+      }
+      el.shellModalTranscript.scrollTop = el.shellModalTranscript.scrollHeight;
+    }
+  }
+
+  function openShellModal(prefillCmd = '') {
+    if (!el.shellModal) return;
+    state.toolShellOpen = true;
+    el.shellModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (prefillCmd && !el.shellModalInput.value.trim()) {
+      el.shellModalInput.value = prefillCmd;
+      state.shellCmd = prefillCmd;
+    }
+    loadMu().catch(() => {});
+    loadRelayInfo();
+    renderShellModal();
+    requestAnimationFrame(() => {
+      el.shellModalInput.focus();
+      el.shellModalInput.setSelectionRange(el.shellModalInput.value.length, el.shellModalInput.value.length);
+    });
+  }
+
+  function closeShellModal() {
+    if (!el.shellModal || el.shellModal.hidden) return;
+    state.toolShellOpen = false;
+    el.shellModal.hidden = true;
+    document.body.style.overflow = '';
   }
 
   function toolFooterNoteHtml() {
@@ -1942,6 +1986,10 @@
     }
     const wi = document.getElementById('wispUrlInput');
     if (wi && muMod && document.activeElement !== wi && !wi.dataset.dirty) wi.value = muMod.getWispUrl();
+    if (el.shellModalDot) el.shellModalDot.className = `vm-dot vm-${vmView.status}`;
+    if (el.shellModalStatus) el.shellModalStatus.textContent = vmStateText(vmView);
+    const sp = document.getElementById('shellRunProgress');
+    if (sp) sp.textContent = vmView.message || 'Working…';
   }
 
   // ---------- Scanner report ----------
@@ -2212,7 +2260,6 @@
       ${vmStripHtml()}
       ${proxyDrawerHtml()}
       ${infoDrawerHtml()}
-      ${shellDrawerHtml()}
       ${body}
       ${toolFooterNoteHtml()}
     `;
@@ -2222,10 +2269,10 @@
   function shellPresets() {
     const host = normalizeHost(state.toolDomain) || 'example.com';
     return [
+      { label: 'uname & Alpine', cmd: 'uname -a; cat /etc/os-release | head -n 3; ls -la /opt/pqc' },
       { label: 'openssl version', cmd: 'openssl version -a' },
       { label: 'ML-KEM algorithms', cmd: 'openssl list -kem-algorithms' },
       { label: 'TLS groups', cmd: 'openssl list -tls-groups 2>/dev/null || openssl ecparam -list_curves | head -n 20' },
-      { label: 'uname', cmd: 'uname -a; cat /etc/os-release | head -n 3' },
       { label: `Handshake ${host}`, cmd: `printf 'Q\\n' | timeout 12 openssl s_client -connect ${host}:443 -servername ${host} -tls1_3 -groups X25519MLKEM768 -brief 2>&1` }
     ];
   }
@@ -2353,18 +2400,30 @@
       showToast('Enter a command first');
       return;
     }
-    state.shellCmd = command;
-    state.shellOut = { status: 'running', cmd: command };
-    renderToolsStage();
+    if (state.shellCmdLog[state.shellCmdLog.length - 1] !== command) {
+      state.shellCmdLog.push(command);
+      if (state.shellCmdLog.length > 40) state.shellCmdLog.shift();
+    }
+    state.shellCmdIdx = -1;
+    state.shellCmd = '';
+    if (el.shellModalInput) el.shellModalInput.value = '';
+    const entry = { status: 'running', cmd: command, text: '', code: null };
+    state.shellHistory.push(entry);
+    if (state.shellHistory.length > 30) state.shellHistory.shift();
+    renderShellModal();
     try {
       const mod = await loadMu();
       const res = await mod.runShell(command);
-      const text = `${res.stdout}${res.stderr ? (res.stdout && !res.stdout.endsWith('\n') ? '\n' : '') + res.stderr : ''}`.slice(0, 60000);
-      state.shellOut = { status: 'done', cmd: command, text, code: res.exitCode };
+      entry.text = `${res.stdout}${res.stderr ? (res.stdout && !res.stdout.endsWith('\n') ? '\n' : '') + res.stderr : ''}`.slice(0, 60000);
+      entry.code = res.exitCode;
+      entry.status = 'done';
     } catch (err) {
-      state.shellOut = { status: 'done', cmd: command, text: `VM error: ${(err && err.message) || err}`, code: null };
+      entry.text = `VM error: ${(err && err.message) || err}`;
+      entry.code = null;
+      entry.status = 'done';
     }
-    if (state.activeToolId === 'tls-scanner') renderToolsStage();
+    renderShellModal();
+    if (el.shellModalInput && !el.shellModal.hidden) el.shellModalInput.focus();
   }
 
   function bindTools() {
@@ -2437,13 +2496,11 @@
       } else if (action === 'rescan-host' && state.scan && state.scan.host) {
         runScanFor(state.scan.host);
       } else if (action === 'open-shell') {
-        state.toolShellOpen = true;
-        if (!state.shellCmd && scan) {
-          state.shellCmd = `printf 'Q\\n' | timeout 12 openssl s_client -connect ${scan.host}:443 -servername ${scan.host} -tls1_3 -groups X25519MLKEM768 -brief 2>&1`;
-        }
-        renderToolsStage();
-        const drawer = document.getElementById('unkernelShellDrawer');
-        if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const host = scan ? scan.host : normalizeHost(state.toolDomain);
+        const prefill = host
+          ? `printf 'Q\\n' | timeout 12 openssl s_client -connect ${host}:443 -servername ${host} -tls1_3 -groups X25519MLKEM768 -brief 2>&1`
+          : '';
+        openShellModal(prefill);
       } else if (action === 'open-directory') {
         setTool('p256-ca-directory');
       } else if (action === 'shell-run') {
@@ -2483,6 +2540,54 @@
         }
       }
     });
+
+    if (el.shellModal) {
+      el.shellModal.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close-shell]')) {
+          closeShellModal();
+          return;
+        }
+        const preset = e.target.closest('[data-shell-preset]');
+        if (preset) {
+          runShellCommand(preset.dataset.shellPreset);
+        }
+      });
+      el.shellModalRun.addEventListener('click', () => runShellCommand(el.shellModalInput.value));
+      el.shellModalClear.addEventListener('click', () => {
+        state.shellHistory = [];
+        renderShellModal();
+        el.shellModalInput.focus();
+      });
+      el.shellModalReboot.addEventListener('click', () => {
+        loadMu()
+          .then(async (mod) => {
+            await mod.stop();
+            showToast('VM stopped. It reboots on the next command.');
+            renderShellModal();
+          })
+          .catch(() => showToast('Could not load unkernel'));
+      });
+      el.shellModalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runShellCommand(el.shellModalInput.value);
+        } else if (e.key === 'ArrowUp' && state.shellCmdLog.length) {
+          e.preventDefault();
+          state.shellCmdIdx = state.shellCmdIdx < 0 ? state.shellCmdLog.length - 1 : Math.max(0, state.shellCmdIdx - 1);
+          el.shellModalInput.value = state.shellCmdLog[state.shellCmdIdx] || '';
+        } else if (e.key === 'ArrowDown' && state.shellCmdLog.length) {
+          e.preventDefault();
+          if (state.shellCmdIdx < 0) return;
+          state.shellCmdIdx++;
+          if (state.shellCmdIdx >= state.shellCmdLog.length) {
+            state.shellCmdIdx = -1;
+            el.shellModalInput.value = '';
+          } else {
+            el.shellModalInput.value = state.shellCmdLog[state.shellCmdIdx] || '';
+          }
+        }
+      });
+    }
   }
 
   // ---------- Theme & Hash Routing ----------
@@ -2525,9 +2630,9 @@
       setView('algorithms', false);
     } else if (hash.startsWith('tools/')) {
       const id = hash.slice('tools/'.length);
-      if (id === 'unkernel-shell') state.toolShellOpen = true;
       if (TOOL_LIST.some((t) => t.id === resolveToolId(id))) state.activeToolId = resolveToolId(id);
       setView('tools', false);
+      if (id === 'unkernel-shell') openShellModal();
     } else if (el.views[hash]) {
       setView(hash, false);
     }
@@ -3121,6 +3226,11 @@
         else closeGlobalSearch();
         return;
       }
+      if (e.key === 'Escape' && el.shellModal && !el.shellModal.hidden) {
+        e.preventDefault();
+        closeShellModal();
+        return;
+      }
       if (e.key === 'Escape' && !el.searchModal.hidden) {
         e.preventDefault();
         closeGlobalSearch();
@@ -3132,6 +3242,54 @@
         openGlobalSearch();
       }
     });
+
+    if (el.shellModal) {
+      el.shellModal.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close-shell]')) {
+          closeShellModal();
+          return;
+        }
+        const preset = e.target.closest('[data-shell-preset]');
+        if (preset) {
+          runShellCommand(preset.dataset.shellPreset);
+        }
+      });
+      el.shellModalRun.addEventListener('click', () => runShellCommand(el.shellModalInput.value));
+      el.shellModalClear.addEventListener('click', () => {
+        state.shellHistory = [];
+        renderShellModal();
+        el.shellModalInput.focus();
+      });
+      el.shellModalReboot.addEventListener('click', () => {
+        loadMu()
+          .then(async (mod) => {
+            await mod.stop();
+            showToast('VM stopped. It reboots on the next command.');
+            renderShellModal();
+          })
+          .catch(() => showToast('Could not load unkernel'));
+      });
+      el.shellModalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runShellCommand(el.shellModalInput.value);
+        } else if (e.key === 'ArrowUp' && state.shellCmdLog.length) {
+          e.preventDefault();
+          state.shellCmdIdx = state.shellCmdIdx < 0 ? state.shellCmdLog.length - 1 : Math.max(0, state.shellCmdIdx - 1);
+          el.shellModalInput.value = state.shellCmdLog[state.shellCmdIdx] || '';
+        } else if (e.key === 'ArrowDown' && state.shellCmdLog.length) {
+          e.preventDefault();
+          if (state.shellCmdIdx < 0) return;
+          state.shellCmdIdx++;
+          if (state.shellCmdIdx >= state.shellCmdLog.length) {
+            state.shellCmdIdx = -1;
+            el.shellModalInput.value = '';
+          } else {
+            el.shellModalInput.value = state.shellCmdLog[state.shellCmdIdx] || '';
+          }
+        }
+      });
+    }
   }
 
   async function init() {
