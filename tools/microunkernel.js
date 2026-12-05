@@ -276,7 +276,11 @@ export function setWispUrl(input) {
 const listeners = new Set();
 const state = {
   status: 'idle', // idle | booting | ready | scanning | error
+  stage: 'idle',  // idle | engine | assets | boot | scan | ready
   message: '',
+  dlLoaded: 0,
+  dlTotal: 0,
+  dlCached: false,
   bootMs: 0,
   kernel: '',
   openssl: '',
@@ -428,7 +432,7 @@ export function scanHost(host, port = 443) {
   const p = validHostPort(host, port);
   return enqueue(async () => {
     await boot();
-    setState({ status: 'scanning', message: `Handshaking with ${host}:${p} from inside the VM…` });
+    setState({ status: 'scanning', stage: 'scan', message: `Probing ${host}:${p} (ML-KEM, TLS 1.3/1.2/1.1, wire cert chain)…` });
     const t0 = performance.now();
     try {
       const run = async () => {

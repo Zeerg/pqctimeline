@@ -1604,6 +1604,74 @@ pre code {
 .scan-check-desc { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-2); }
 .scan-check-desc code { font-size: 11px; }
 
+.scan-progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 16px;
+  padding: 14px 16px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.scan-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.scan-progress-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.scan-progress-elapsed { font-size: 12px; color: var(--text-3); }
+.scan-progress-bar {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.scan-progress-fill {
+  height: 100%;
+  background: var(--text);
+  border-radius: 999px;
+  transition: width 160ms ease-out;
+}
+.scan-progress-fill.indeterminate {
+  animation: scan-bar-pulse 1.2s ease-in-out infinite;
+}
+@keyframes scan-bar-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .scan-progress-fill.indeterminate { animation: none; } }
+.scan-progress-msg { font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }
+.scan-progress-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+.scan-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-3);
+}
+.scan-step-active { color: var(--text); }
+.scan-step-done { color: var(--text-2); }
+.scan-step-icon { font-size: 11px; line-height: 1.5; flex: 0 0 auto; }
+.scan-step-done .scan-step-icon { color: var(--ok-text); }
+.scan-step-active .scan-step-icon { color: var(--warn-text); }
+.scan-step-body { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.scan-step-label { font-size: 12px; font-weight: 500; line-height: 1.3; }
+.scan-step-sub { font-size: 10.5px; color: var(--text-3); overflow-wrap: anywhere; }
+.scan-step-active .scan-step-sub { color: var(--text-2); }
+
 .tool-footer-note {
   margin: 22px 0 0;
   padding-top: 12px;
@@ -1729,6 +1797,7 @@ pre code {
 @media (max-width: 760px) {
   .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scan-checks-grid { grid-template-columns: 1fr; }
+  .scan-progress-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scanner-hero { flex-direction: column; }
   .scan-input-row { flex-direction: column; }
   .btn-primary { width: 100%; }

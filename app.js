@@ -1397,7 +1397,9 @@
   let muMod = null;
   let relayInfo = null;
   let relayInfoPromise = null;
-  let vmView = { status: 'idle', message: '', bootMs: 0, kernel: '', openssl: '', wisp: '', error: '' };
+  let vmView = { status: 'idle', stage: 'idle', message: '', dlLoaded: 0, dlTotal: 0, dlCached: false, bootMs: 0, kernel: '', openssl: '', wisp: '', error: '' };
+  let scanTimerId = null;
+  let scanStartedAt = 0;
 
   function resolveToolId(id) {
     return TOOL_ALIASES[id] || id;
@@ -1826,6 +1828,91 @@
     `;
   }
 
+  function scanProgressData(v) {
+    const order = { idle: 0, engine: 1, assets: 2, boot: 3, scan: 4, ready: 5 };
+    const cur = order[v.stage] || (v.status === 'scanning' ? 4 : v.status === 'ready' ? 5 : 1);
+    let pct = 12;
+    let indeterminate = false;
+    if (v.stage === 'engine') pct = 15;
+    else if (v.stage === 'assets') {
+      const frac = v.dlTotal > 0 ? Math.min(1, v.dlLoaded / v.dlTotal) : 0.25;
+      pct = Math.round(18 + frac * 34);
+    } else if (v.stage === 'boot') pct = 64;
+    else if (v.stage === 'scan' || v.status === 'scanning') {
+      pct = 86;
+      indeterminate = true;
+    } else if (v.status === 'ready') pct = 100;
+
+    const dlSub = v.dlCached
+      ? 'Cached'
+      : v.dlTotal > 0
+        ? `${(v.dlLoaded / 1048576).toFixed(1)} / ${(v.dlTotal / 1048576).toFixed(1)} MB`
+        : '4.3 MB';
+    const steps = [
+      { id: 1, label: 'unkernel engine', sub: cur > 1 ? 'Ready' : 'Loading…' },
+      { id: 2, label: 'Alpine & OpenSSL 3.5', sub: cur > 2 ? (v.dlCached ? 'Cached' : '4.3 MB') : cur === 2 ? dlSub : '4.3 MB' },
+      { id: 3, label: 'Boot Linux VM', sub: cur > 3 ? (v.bootMs ? `${(v.bootMs / 1000).toFixed(1)} s` : 'Ready') : cur === 3 ? 'Starting…' : 'Pending' },
+      { id: 4, label: 'Live TLS probes', sub: cur === 4 ? 'Handshaking…' : cur > 4 ? 'Done' : 'Pending' }
+    ].map((st) => ({
+      ...st,
+      state: cur > st.id ? 'done' : cur === st.id ? 'active' : 'pending'
+    }));
+    return { pct, indeterminate, steps };
+  }
+
+  function scanProgressCardHtml(host) {
+    const p = scanProgressData(vmView);
+    const elapsed = scanStartedAt ? `${((performance.now() - scanStartedAt) / 1000).toFixed(1)} s` : '0.0 s';
+    return `
+      <div id="scanProgressCard" class="scan-progress-card">
+        <div class="scan-progress-head">
+          <div class="scan-progress-title">
+            <span class="vm-dot vm-scanning" aria-hidden="true"></span>
+            <span>Scanning <strong class="mono">${escapeHtml(host)}</strong></span>
+          </div>
+          <span id="scanElapsed" class="scan-progress-elapsed mono">${escapeHtml(elapsed)}</span>
+        </div>
+        <div class="scan-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}">
+          <div id="scanProgressFill" class="scan-progress-fill ${p.indeterminate ? 'indeterminate' : ''}" style="width:${p.pct}%"></div>
+        </div>
+        <div id="scanProgress" class="scan-progress-msg mono">${escapeHtml(vmView.message || 'Starting unkernel…')}</div>
+        <div id="scanProgressSteps" class="scan-progress-steps">
+          ${p.steps
+            .map(
+              (st) => `
+            <div class="scan-step scan-step-${st.state}">
+              <span class="scan-step-icon mono" aria-hidden="true">${st.state === 'done' ? '✓' : st.state === 'active' ? '●' : '○'}</span>
+              <span class="scan-step-body">
+                <span class="scan-step-label">${escapeHtml(st.label)}</span>
+                <span class="scan-step-sub mono">${escapeHtml(st.sub)}</span>
+              </span>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>`;
+  }
+
+  function startScanTimer() {
+    stopScanTimer();
+    scanStartedAt = performance.now();
+    scanTimerId = setInterval(() => {
+      const elElapsed = document.getElementById('scanElapsed');
+      if (!elElapsed) {
+        stopScanTimer();
+        return;
+      }
+      elElapsed.textContent = `${((performance.now() - scanStartedAt) / 1000).toFixed(1)} s`;
+    }, 100);
+  }
+
+  function stopScanTimer() {
+    if (scanTimerId) {
+      clearInterval(scanTimerId);
+      scanTimerId = null;
+    }
+  }
+
   function updateVmBar() {
     const dot = document.getElementById('vmDot');
     if (dot) dot.className = `vm-dot vm-${vmView.status}`;
@@ -1833,6 +1920,26 @@
     if (st) st.textContent = vmStateText(vmView);
     const prog = document.getElementById('scanProgress');
     if (prog) prog.textContent = vmView.message || 'Working…';
+    const fill = document.getElementById('scanProgressFill');
+    const stepsEl = document.getElementById('scanProgressSteps');
+    if (fill && stepsEl) {
+      const p = scanProgressData(vmView);
+      fill.style.width = `${p.pct}%`;
+      fill.classList.toggle('indeterminate', p.indeterminate);
+      if (fill.parentElement) fill.parentElement.setAttribute('aria-valuenow', String(p.pct));
+      stepsEl.innerHTML = p.steps
+        .map(
+          (step) => `
+          <div class="scan-step scan-step-${step.state}">
+            <span class="scan-step-icon mono" aria-hidden="true">${step.state === 'done' ? '✓' : step.state === 'active' ? '●' : '○'}</span>
+            <span class="scan-step-body">
+              <span class="scan-step-label">${escapeHtml(step.label)}</span>
+              <span class="scan-step-sub mono">${escapeHtml(step.sub)}</span>
+            </span>
+          </div>`
+        )
+        .join('');
+    }
     const wi = document.getElementById('wispUrlInput');
     if (wi && muMod && document.activeElement !== wi && !wi.dataset.dirty) wi.value = muMod.getWispUrl();
   }
@@ -2065,7 +2172,7 @@
           </div>
         </div>`;
     } else if (isScanning) {
-      body = `<div class="note-box">Scanning <strong class="mono">${escapeHtml(scan.host)}</strong>… <span id="scanProgress">${escapeHtml(vmView.message || 'Starting…')}</span></div>`;
+      body = scanProgressCardHtml(scan.host);
     } else if (scan.status === 'error') {
       body = `<div class="note-box note-box-bad">${escapeHtml(scan.message)} ${
         scan.host ? '<button type="button" class="btn btn-xs" data-tool-action="rescan-host">Retry</button>' : ''
@@ -2218,16 +2325,19 @@
     state.toolDomain = host;
     const seq = ++scanSeq;
     state.scan = { status: 'loading', host };
+    startScanTimer();
     if (state.view !== 'tools') setView('tools');
     setTool('tls-scanner');
     try {
       const mod = await loadMu();
       const [result, dns] = await Promise.all([mod.scanHost(host, 443), lookupDns(host)]);
       if (seq !== scanSeq) return;
+      stopScanTimer();
       enrichScan(result);
       state.scan = { status: 'done', ...result, dns, scannedAt: new Date().toISOString() };
     } catch (err) {
       if (seq !== scanSeq) return;
+      stopScanTimer();
       state.scan = {
         status: 'error',
         host,
