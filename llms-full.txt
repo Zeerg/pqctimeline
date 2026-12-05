@@ -16,6 +16,8 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-12-03 · Let's Encrypt (ISRG)** — [Let's Encrypt Cryptographic Algorithm Plans & Recommendations (ML-DSA MTCs, P-384, RSA-3072)](https://letsencrypt.org/2026/12/03/crypto-algorithms) (Accelerated Rollout; Early Feb 2027 ML-DSA MTCs · Default P-384 / RSA-3072): Citing the Dec 2 NSA advisory, Let's Encrypt is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA (urging ACME clients to add profiles, `ML-DSA`, and landmark relative certs), confirms its ECDSA roots/intermediates already use `P-384`, and recommends defaulting end-entity certs to `ECDSA P-384` or `RSA-3072`.
 - **2026-12-03 · Cloudflare** — [Project Quantum Leap: Cloudflare Pulls Full Post-Quantum Timeline Forward from 2029 to 2027](https://blog.cloudflare.com/project-quantum-leap/) (Accelerated 2027; Q1 2027 free MTCs · Q2 2027 PQ JWT/TLS/SSH · 2027 full): Cloudflare pulled its full-network post-quantum migration target forward by two years (2029 → 2027), noting ~73% of human browser connections are already PQ-encrypted, with free post-quantum Merkle Tree Certificates (MTCs) starting Q1 2027 and PQ JWTs, TLS, and SSH rolling out in Q2 2027.
 - **2026-12-03 · Mozilla** — [Accelerating Mozilla's Post-Quantum Cryptography Transition in Firefox](https://blog.mozilla.org/security/) (Accelerated Rollout; 52% Firefox TLS handshakes PQ · P-384 fallback over P-256): Following the Dec 2 NSA advisory, Mozilla accelerated Firefox's post-quantum roadmap, reporting 52% of Firefox-initiated TLS handshakes already use hybrid PQC and evaluating stronger classical baselines (`P-384` / `RSA-4096`) where hybrid `X25519MLKEM768` is unavailable on servers.
+- **2026-12-03 · IBM Quantum Safe** — [IBM z17, LinuxONE 5 & Power11 Ship Built-In Hardware ML-KEM / ML-DSA & Affirm Lattice Confidence](https://www.ibm.com/quantum/quantum-safe) (Hardware GA; Hardware PQC GA on z17 / Power11 / 4770 HSM · CBOM automation): IBM confirmed built-in hardware-accelerated NIST `ML-KEM` and `ML-DSA` across `IBM z17`, `LinuxONE 5`, `Power11`, and Crypto Express 8S/4770 HSMs while reinforcing cryptographer consensus that Dec 2026 lattice math papers pose no practical threat to standardized FIPS 203/204 parameters.
+- **2026-12-03 · Proton** — [Proton Expands Post-Quantum OpenPGP (RFC 9980) to All Proton Mail Accounts & Rolls Out Proton VPN PQC](https://proton.me/learn/encryption/glossary/post-quantum-cryptography) (Production Rollout; All Proton Mail tiers PQC-capable · OpenPGP v6 / RFC 9980): Proton expanded post-quantum `ML-KEM`/`ML-DSA` key support across all Proton Mail tiers (including free accounts) aligned with `RFC 9980` OpenPGP v6, alongside post-quantum key exchange upgrades in Proton VPN.
 - **2026-12-02 · Industry Coalition (9 Firms)** — [Joint Statement on Transition to Post-Quantum Cryptography (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) (Joint Statement; Unified industry backing for accelerated NIST PQC migration): Nine major technology and AI companies jointly endorsed U.S. government guidance urging immediate migration to NIST PQC standards (`ML-KEM`, `ML-DSA`), following Anthropic's theoretical lattice math disclosures (assessed by independent cryptographers as posing no practical threat to standardized parameters).
 - **2026-12-02 · Tailscale** — [Tailscale v1.106 Ships Automatic Hybrid ML-KEM-768 WireGuard Handshakes (Noise IKhfs)](https://tailscale.com/changelog#2026-12-02) (Shipped v1.106+; Default-on peer PQ tunnels · Verifiable via hybrid-pq / wg-v1-ts-pqh-v1): Tailscale `v1.106.3+` automatically upgrades peer-to-peer WireGuard tunnels to hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`), with `v1.106.4+` exposing `hybrid-pq` in `tailscale status --verbose` and `wg-v1-ts-pqh-v1` in JSON status while silently falling back for un-upgraded peers.
 - **2026-12-02 · NSA** — [NSA Advises Immediate Transition to Post-Quantum Cryptography (PR 4662430)](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) (Urgent Advisory; Jan 1, 2027 NSS acquisition gate · 2030 phase-out): Urges NSS owners, critical infrastructure operators, and vendors to accelerate CNSA 2.0 adoption immediately, highlighting frontier AI disclosures, HNDL interception, TLS 1.3 modernization, and firmware roots of trust.
@@ -3823,16 +3825,17 @@ curl_exec($ch);
 
 ### Akamai
 - Crypto Stack: Akamai Enhanced TLS · Global Edge Network
-- Posture: X25519MLKEM768 GA across Akamai Enhanced TLS global edge
-- Summary: Akamai reached General Availability for standardized X25519MLKEM768 hybrid TLS 1.3 across its global Enhanced TLS edge network, protecting browser-to-edge connections against HNDL.
-- Vendor Docs: https://www.akamai.com/blog/security/post-quantum-cryptography
-- References: [Akamai Post-Quantum Cryptography Security Blog](https://www.akamai.com/blog/security/post-quantum-cryptography), [IETF RFC 10024 (TLS 1.3 Hybrid KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
+- Posture: End-to-end X25519MLKEM768 GA across Akamai Enhanced TLS (client-to-edge & edge-to-origin)
+- Summary: Akamai reached General Availability for end-to-end standardized `X25519MLKEM768` hybrid TLS 1.3 across its global Enhanced TLS edge network — protecting both client-to-edge and edge-to-origin connections against HNDL.
+- Vendor Docs: https://techdocs.akamai.com/home
+- References: [Akamai TechDocs Documentation Portal](https://techdocs.akamai.com/home), [IETF RFC 10024 (TLS 1.3 Hybrid KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
 
-- **Akamai Enhanced TLS / Edge CDN** (Global CDN / Edge Proxy · Client-to-Edge TLS 1.3 (X25519MLKEM768)) — **GA / Default Rolling Out**
-  - Standardized `X25519MLKEM768` hybrid key exchange is GA across Enhanced TLS edge delivery.
-  - Gracefully falls back to classical `X25519`/`P-256` for legacy clients with zero disruption.
-- **Akamai Edge-to-Origin & Guardicore Segmentation** (Origin Transport & Microsegmentation · Origin TLS · East-West Control Plane) — **Harden Origin TLS**
-  - Verify origin servers (NGINX/HAProxy/ALB) are upgraded to OpenSSL `3.5+` or AWS PQ policies to protect edge-to-origin traffic.
+- **Akamai Enhanced TLS / Edge CDN (Client-to-Edge & Edge-to-Origin)** (Global CDN / Edge Proxy · End-to-End TLS 1.3 (X25519MLKEM768)) — **End-to-End GA**
+  - Standardized `X25519MLKEM768` hybrid key exchange is GA across Enhanced TLS for both browser-to-edge and edge-to-origin connections.
+  - Gracefully falls back to classical `X25519`/`P-256` for legacy clients and un-upgraded origins with zero disruption.
+- **Akamai Guardicore Segmentation & Origin Hardening** (Microsegmentation & Origin TLS · Origin TLS · East-West Control Plane) — **Upgrade Origins to OpenSSL 3.5+**
+  - Ensure backend origins (NGINX/HAProxy/ALB) run OpenSSL `3.5+` or AWS PQ policies so Akamai edge-to-origin handshakes actually negotiate `X25519MLKEM768`.
+  - Audit internal Guardicore segmentation agents and certificate chains ahead of Chrome's March 15, 2027 P-256 CA cutoff.
 
 ### Arista Networks
 - Crypto Stack: Arista EOS · MACsec (AES-256-GCM) · CloudVision
@@ -3961,18 +3964,18 @@ curl_exec($ch);
 
 ### Proton
 - Crypto Stack: OpenPGP PQC (ML-KEM / ML-DSA) · Proton VPN
-- Posture: Proton Mail launched native post-quantum email keys; Proton VPN & Drive rolling out PQC transport
-- Summary: Proton launched native post-quantum OpenPGP keys for Proton Mail and re-architected Proton VPN’s tunneling stack for post-quantum key exchange.
-- Vendor Docs: https://proton.me/blog/post-quantum-encryption
-- References: [Proton Post-Quantum Encryption Architecture](https://proton.me/blog/post-quantum-encryption), [IETF RFC 9980 (Post-Quantum OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980)
+- Posture: Post-quantum OpenPGP (RFC 9980) rolled out to all Proton Mail accounts; Proton VPN PQC tunnel upgrades active
+- Summary: Proton rolled out native post-quantum OpenPGP (`ML-KEM` / `ML-DSA`, aligned with `RFC 9980`) to all Proton Mail accounts including free tiers, alongside post-quantum key exchange upgrades in Proton VPN.
+- Vendor Docs: https://proton.me/learn/encryption/glossary/post-quantum-cryptography
+- References: [Proton Post-Quantum Cryptography Guide](https://proton.me/learn/encryption/glossary/post-quantum-cryptography), [Proton Mail Security Architecture](https://proton.me/mail/security), [IETF RFC 9980 (Post-Quantum OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980)
 
-- **Proton Mail (Post-Quantum OpenPGP)** (Encrypted Email · E2EE Key Encapsulation & Signing) — **Launched / Opt-In Keys**
-  - Supports generating native post-quantum keys for end-to-end encrypted Proton-to-Proton mail.
-  - External SMTP/PGP recipients still require classical OpenPGP or TLS fallback until `draft-ietf-openpgp-pqc` achieves broad client adoption.
+- **Proton Mail (Post-Quantum OpenPGP v6 / RFC 9980)** (Encrypted Email · E2EE Key Encapsulation & Signing) — **GA · All Accounts**
+  - Available across all Proton Mail plans (including free accounts) for end-to-end encrypted Proton-to-Proton mail using standardized OpenPGP v6 / `RFC 9980` PQC keys.
+  - External SMTP/PGP recipients still require classical OpenPGP or hybrid TLS 1.3 `STARTTLS` until external clients adopt `RFC 9980`.
 - **Proton VPN** (Consumer & Business VPN · WireGuard / Tunnel Key Exchange) — **Rolling Out**
-  - Re-architected tunneling stack to support post-quantum key exchange against Harvest-Now-Decrypt-Later interception.
+  - Rolling out post-quantum hybrid key exchange across Proton VPN protocols to block Harvest-Now-Decrypt-Later interception of VPN traffic.
 - **Proton Drive & Proton Pass** (Encrypted Cloud Storage & Vaults · AES-256 Symmetric + OpenPGP Key Wrap) — **AES-256 Safe · Key Wrap Migrating**
-  - File and vault payloads use quantum-resistant symmetric encryption, transitioning asymmetric OpenPGP key wrapping to PQC keys.
+  - File and vault payloads use Grover-resistant symmetric encryption while asymmetric OpenPGP key wrapping transitions to `RFC 9980` PQC keys.
 
 ### Signal
 - Crypto Stack: PQXDH (ML-KEM-1024) · SPQR (Sparse Post-Quantum Ratchet)
@@ -4174,16 +4177,16 @@ curl_exec($ch);
 ### IBM
 - Crypto Stack: Crypto Express 8S (IBM z17 / LinuxONE 5 / Power11) · IBM Quantum Safe
 - Posture: Hardware-accelerated NIST PQC on IBM z17/Crypto Express 8S HSMs + enterprise CBOM discovery via IBM Quantum Safe
-- Summary: IBM ships hardware-accelerated NIST PQC (`ML-KEM`, `ML-DSA`) inside Crypto Express 8S and IBM 4770 HSMs across IBM z17, LinuxONE 5, and Power11 systems, paired with the unified IBM Quantum Safe / Guardium suite for enterprise CBOM discovery and remediation.
+- Summary: IBM ships hardware-accelerated NIST PQC (`ML-KEM`, `ML-DSA`) inside Crypto Express 8S and IBM 4770 HSMs across IBM z17, LinuxONE 5, and Power11 systems, paired with IBM Quantum Safe / Guardium Cryptography Manager for enterprise CBOM discovery and remediation.
 - Vendor Docs: https://www.ibm.com/quantum/quantum-safe
-- References: [IBM Quantum Safe Initiative](https://www.ibm.com/quantum/quantum-safe), [IBM Z & Cloud Security Documentation](https://www.ibm.com/docs/en)
+- References: [IBM Quantum Safe Initiative](https://www.ibm.com/quantum/quantum-safe), [IBM z17 Mainframe Overview](https://www.ibm.com/products/z17), [IBM Z & Cloud Security Documentation](https://www.ibm.com/docs/en)
 
-- **IBM z17, LinuxONE 5 & Power11 (Crypto Express 8S)** (Mainframe & Hardware HSM · Hardware ML-KEM · ML-DSA · Dual-Signed Firmware) — **Hardware PQC GA**
-  - Crypto Express 8S and IBM 4770 PCIe HSMs provide tamper-resistant, hardware-accelerated NIST `ML-KEM` and `ML-DSA` operations at mainframe scale.
-  - Protects secure boot, firmware verification, and high-throughput financial/government transactions against HNDL and forgery.
+- **IBM z17, LinuxONE 5 & Power11 (Crypto Express 8S / 4770 HSM)** (Mainframe & Hardware HSM · Hardware ML-KEM · ML-DSA · Dual-Signed Firmware) — **Hardware PQC GA**
+  - Built-in hardware-accelerated NIST `ML-KEM` and `ML-DSA` via Crypto Express 8S and IBM 4770 PCIe HSMs across `IBM z17`, `LinuxONE 5`, and `Power11`.
+  - Protects secure boot, firmware verification, z/OS AT-TLS hybrid TLS 1.3, and high-throughput financial/government transactions against HNDL and forgery.
 - **IBM Quantum Safe (Guardium Cryptography Manager)** (CBOM & Discovery Platform · Crypto Inventory · Remediation) — **Prod Ready**
-  - Discovers cryptographic assets across codebases, networks, and Red Hat OpenShift clusters to generate Cryptographic Bills of Materials (CBOMs).
-  - Prioritizes high-risk RSA/ECC endpoints and tracks remediation progress against CNSA 2.0 and NIST IR 8547.
+  - Discovers cryptographic assets across codebases, networks, and Red Hat OpenShift clusters to generate CycloneDX Cryptographic Bills of Materials (CBOMs).
+  - Prioritizes high-risk RSA/ECC endpoints and tracks remediation progress against CNSA 2.0, NIST IR 8547, and EU DORA/NIS2 deadlines.
 - **Legacy IBM z14/z15 & Older Crypto Express Modules** (Legacy Mainframe Silicon · Hardware Roots · Classical HSM) — **Hardware Refresh Needed**
   - Pre-z16/Crypto Express 8S hardware lacks native silicon-accelerated lattice PQC — plan mainframe refresh cycles ahead of 2030/2033 deadlines.
 
@@ -5033,6 +5036,33 @@ curl_exec($ch);
 - Waiting On This: Intel, AMD, Infineon, NXP, Thales Luna HSM, Keyfactor, Entrust nShield, Defense & Critical Infrastructure Firmware
 - Mitigation Today: Adopt HSM-backed `LMS`/`HSS` or `XMSS` for long-lived boot-ROM, FPGA, and embedded firmware signing pipelines ahead of the Jan 1, 2027 CNSA 2.0 acquisition gate.
 - References: [NIST SP 800-208 (LMS & XMSS Standard)](https://csrc.nist.gov/pubs/sp/800/208/final), [NSA CNSA 2.0 Algorithm Suite FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF)
+
+### HPKE Post-Quantum & X-Wing Hybrid KEM (OHTTP / ECH / COSE / JOSE) — In Draft · IETF WG Active (Stage 2/4)
+- Governing Body: IETF HPKE / CFRG / JOSE / COSE (Core Cryptography)
+- Spec Reference: draft-ietf-hpke-pq · draft-connolly-cfrg-xwing-kem · RFC 9180
+- Target Window: 2026-2027
+- Primary Blocker: IETF HPKE WG (`draft-ietf-hpke-pq`) and CFRG (`draft-connolly-cfrg-xwing-kem`) are finalizing codepoints and key-derivation combiners alongside `draft-ietf-jose-hpke-pq-pqt` and `draft-ietf-cose-hpke-pq-pqt`; early implementations exist in Apple CryptoKit, Bouncy Castle, and Cloudflare OHTTP.
+- Waiting On This: Apple CryptoKit, TLS Encrypted Client Hello (ECH), Oblivious HTTP (OHTTP), MLS, JOSE/COSE Envelope Encryption, Bouncy Castle
+- Mitigation Today: Adopt `X-Wing` (`ML-KEM-768` + `X25519`) where supported in modern libraries (`Apple CryptoKit`, `Bouncy Castle`, `Go`/`Rust` HPKE crates) for non-interactive envelope encryption and OHTTP relays, while tracking final IANA HPKE KEM IDs.
+- References: [IETF Draft: Post-Quantum KEMs for HPKE (draft-ietf-hpke-pq)](https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/), [CFRG Draft: X-Wing General-Purpose Hybrid KEM](https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/), [IETF Draft: Post-Quantum HPKE for JOSE](https://datatracker.ietf.org/doc/draft-ietf-jose-hpke-pq-pqt/), [IETF Draft: Post-Quantum HPKE for COSE](https://datatracker.ietf.org/doc/draft-ietf-cose-hpke-pq-pqt/)
+
+### MLS Post-Quantum Group Messaging Ciphersuites (RFC 9420) — In Draft · IETF MLS WG (Stage 2/4)
+- Governing Body: IETF MLS WG (Email & Messaging)
+- Spec Reference: draft-ietf-mls-pq-ciphersuites · RFC 9420
+- Target Window: 2027
+- Primary Blocker: Standardizing hybrid `ML-KEM` (`X-Wing` / `ML-KEM-768`) and `ML-DSA` cipher suites in `draft-ietf-mls-pq-ciphersuites` depends on finalized HPKE PQ KEM identifiers and bandwidth optimizations for large federated group chats (1,000+ members).
+- Waiting On This: Apple iMessage, Google Messages / RCS MLS, Cisco Webex, Matrix / Element, Wire, Wickr, Federated E2EE Collaboration
+- Mitigation Today: Keep messaging transport layers wrapped in hybrid `X25519MLKEM768` TLS 1.3 and prefer apps already shipping bilateral hybrid PQC (`Signal PQXDH/SPQR`, `Apple PQ3`) while enterprise MLS clients prepare `draft-ietf-mls-pq-ciphersuites` upgrades.
+- References: [IETF Draft: Post-Quantum Ciphersuites for MLS](https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/), [IETF Draft: Post-Quantum KEMs for HPKE](https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/)
+
+### 3GPP 5G / 6G Telecom Core & Subscriber Identity PQC (SA3) — In Draft · 3GPP Rel-19/20 (Stage 2/4)
+- Governing Body: 3GPP SA3 Security WG (Network & Transport)
+- Spec Reference: 3GPP TS 33.501 · Release 19/20 SA3 PQC Studies
+- Target Window: 2027-2030 (Core -> SIM/UE)
+- Primary Blocker: 5G Service-Based Architecture (`SBA`) and roaming `SEPP` links can adopt `X25519MLKEM768` TLS 1.3 immediately, whereas subscriber identity concealment (`SUCI` ECIES) and SIM/eSIM `5G-AKA` upgrades require 3GPP Release 19/20 profiles plus next-gen UICC/eSIM silicon.
+- Waiting On This: Ericsson, Nokia, Qualcomm 5G Modems, Samsung Networks, Mobile Network Operators (MNOs), Private 5G Cores, eSIM / UICC Vendors
+- Mitigation Today: Upgrade 5G Core `SBA` HTTP/2 meshes, `SEPP` roaming interconnects, and backhaul `IPsec`/`MACsec` links to hybrid `X25519MLKEM768` TLS 1.3 and `RFC 9370` IKEv2 PPK/PQ right now; do not wait for SIM-card SUCI changes.
+- References: [3GPP TS 33.501 (5G System Security Architecture & Procedures)](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169), [3GPP 5G System Overview & Releases](https://www.3gpp.org/technologies/5g-system-overview)
 
 ---
 
