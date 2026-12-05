@@ -5382,6 +5382,44 @@ Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 - **JumpCloud Cloud RADIUS & Cloud LDAP** (Network Auth & Directory Protocol · RADIUS / EAP-TLS · LDAPS) — **Classical EAP-TLS & LDAPS**
   - Wi-Fi `EAP-TLS` and `LDAPS` certificates rely on classical PKI today; avoid `ECDSA P-256` root/intermediate CAs and plan `P-384` / `RSA-3072` intermediates ahead of 2027 CA transitions.
 
+### Box
+- Crypto Stack: Box Content Cloud (AES-256) · Box KeySafe (AWS KMS / GCP Cloud KMS) · Edge TLS 1.3
+- Posture: AES-256 content encryption & AWS/GCP KeySafe KMS safe; audit API edge TLS & JWT app auth
+- Summary: Box encrypts stored enterprise files with Grover-resistant `AES-256` and supports customer-managed HSM keys via `Box KeySafe` (backed by AWS KMS / Google Cloud KMS), while public API ingress TLS and OAuth/JWT (`RS256`) app authentication await full PQC edge and `ML-DSA` JWT transitions.
+- Vendor Docs: https://developer.box.com/
+- References: [Box Developer Platform & API Security](https://developer.box.com/), [Box Official GitHub Organization](https://github.com/box)
+
+- **Box Content Cloud & Box KeySafe** (Enterprise Content Management (ECM) · AES-256 At-Rest · External KMS Key Wrapping · Edge TLS) — **AES-256 Safe · Track Edge TLS**
+  - Customer documents at rest use `AES-256`, and `Box KeySafe` delegates root key custody to AWS KMS / GCP Cloud KMS (both shipping hybrid `ML-KEM` TLS endpoints).
+  - Audit `api.box.com` and custom SSO domains for standardized `X25519MLKEM768` TLS 1.3 negotiation.
+- **Box Platform JWT / OAuth Server Apps & Box Sign** (Enterprise API Auth & e-Signature · RSA-2048 JWT Assertions · PDF Digital Signatures) — **Classical JWT & e-Sign Keys**
+  - Server-to-server JWT apps rely on classical RSA key pairs — enforce short token lifetimes and rotate signing keys regularly while awaiting `RFC 9964` (`ML-DSA`) JWT adoption.
+
+### Workday
+- Crypto Stack: Workday Enterprise Cloud (AES-256) · SAML 2.0 / OIDC · Integration SFTP/TLS
+- Posture: AES-256 HR/finance data-at-rest safe; audit SFTP/PGP payroll integrations & public web/API TLS for HNDL
+- Summary: Workday stores sensitive HR, payroll, and financial records using `AES-256` data-at-rest encryption; high-priority HNDL surfaces are automated banking/payroll `SFTP` + `OpenPGP` file exchanges, web/API TLS ingress, and SAML 2.0 enterprise SSO integrations.
+- Vendor Docs: https://www.workday.com/
+- References: [Workday Enterprise Cloud Platform](https://www.workday.com/), [Workday Developer Portal](https://developer.workday.com/about)
+
+- **Workday HCM & Financial Management Cloud** (Enterprise HR & Finance SaaS · Web/API TLS 1.3 · AES-256 Tenant Encryption · SAML SSO) — **AES-256 Safe · Track Edge TLS**
+  - Long-lived HR and financial records carry multi-decade confidentiality requirements — request formal vendor PQC timelines for `X25519MLKEM768` web/API TLS and SAML/OIDC certificate agility.
+- **Workday Studio / Payroll SFTP & PGP File Integrations** (B2B Payroll & Banking Transfers · SSH/SFTP Key Exchange · OpenPGP File Encryption) — **Classical SFTP & PGP**
+  - Automated payroll and benefits feeds over classical SFTP and RSA OpenPGP are prime Harvest-Now-Decrypt-Later targets — track OpenSSH `10+` (`mlkem768x25519-sha256`) SFTP endpoints and `RFC 9980` OpenPGP PQC support.
+
+### Matrix & Element
+- Crypto Stack: vodozemac (Olm / Megolm Rust) · IETF MLS Roadmap · Homeserver TLS 1.3
+- Posture: Olm/Megolm E2EE is classical Curve25519/Ed25519 today; federated homeservers should enable X25519MLKEM768 TLS immediately
+- Summary: Matrix (`vodozemac` Olm/Megolm) provides decentralized, federated end-to-end encrypted messaging used by governments and enterprises (`Element`). Current Olm/Megolm E2EE relies on classical `Curve25519`/`Ed25519` while the Matrix ecosystem tracks `IETF MLS` post-quantum ciphersuites (`draft-ietf-mls-pq-ciphersuites`); operators should immediately enable `X25519MLKEM768` on homeserver reverse proxies.
+- Vendor Docs: https://spec.matrix.org/latest/
+- References: [Matrix Specification Portal](https://spec.matrix.org/latest/), [Element Web Official GitHub Repository](https://github.com/element-hq/element-web), [IETF Draft: Post-Quantum Ciphersuites for MLS](https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/)
+
+- **Matrix E2EE Protocol (Olm / Megolm / vodozemac)** (Federated E2EE Messaging Protocol · Device Key Exchange (Curve25519) · Cross-Signing (Ed25519)) — **Classical E2EE · MLS PQC Tracked**
+  - Current Matrix room encryption (`Olm`/`Megolm` via Rust `vodozemac`) uses classical Curve25519/Ed25519 asymmetric primitives — vulnerable to HNDL if encrypted room events are harvested from federated servers.
+  - Next-generation group encryption tracks `IETF MLS` (`RFC 9420`) and `draft-ietf-mls-pq-ciphersuites` for scalable post-quantum federated rooms.
+- **Element Clients & Self-Hosted Homeservers (Synapse / Dendrite)** (Federation & Client-Server Transport · Reverse-Proxy TLS 1.3 (X25519MLKEM768)) — **PQ TLS via OpenSSL 3.5+ Proxy**
+  - Front Synapse/Matrix homeservers (`443` and federation port `8448`) behind OpenSSL `3.5+` NGINX/HAProxy/Caddy with `X25519MLKEM768` today to protect wire traffic from passive HNDL capture.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
