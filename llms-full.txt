@@ -1732,6 +1732,44 @@ peer-transport-security:
 
 **References:** [etcd Security & Transport TLS Model](https://etcd.io/docs/v3.7/op-guide/security/), [NATS Server TLS Encryption Docs](https://docs.nats.io/learn/security/encryption), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
+#### RabbitMQ / Erlang OTP (TLS 1.3 PQC)
+- Minimum Version: RabbitMQ 4.1+ / Erlang OTP 28+ (or Envoy/HAProxy PQ Proxy)
+- Support: TLS 1.3 + OpenSSL 3.5 Proxy
+- Summary: Enforces TLS 1.3 with strong ciphers on RabbitMQ AMQPS (5671) and management listeners, and pairs with an OpenSSL 3.5+ / HAProxy hybrid ML-KEM terminator where Erlang OTP lacks native hybrid ML-KEM groups.
+- Note: Erlang's native `ssl` application lags OpenSSL `3.5+` on hybrid `ML-KEM` TLS 1.3 groups. Enforce `TLSv1.3` on RabbitMQ directly AND terminate external/cross-DC AMQPS traffic behind HAProxy `3.2+` or Envoy (`X25519MLKEM768`) for immediate HNDL protection.
+
+**Hybrid Modern (Recommended):**
+```conf
+# /etc/rabbitmq/rabbitmq.conf — Strict TLS 1.3 AMQPS + Management
+listeners.tcp = none
+listeners.ssl.default = 5671
+ssl_options.cacertfile = /etc/rabbitmq/certs/ca_certificate.pem
+ssl_options.certfile   = /etc/rabbitmq/certs/example.com-cert.pem
+ssl_options.keyfile    = /etc/rabbitmq/certs/example.com-key.pem
+ssl_options.verify     = verify_peer
+ssl_options.fail_if_no_peer_cert = true
+ssl_options.versions.1 = tlsv1.3
+ssl_options.ciphers.1  = TLS_AES_256_GCM_SHA384
+ssl_options.ciphers.2  = TLS_CHACHA20_POLY1305_SHA256
+
+# For immediate hybrid X25519MLKEM768 on AMQPS 5671, front RabbitMQ with HAProxy 3.2+ / Envoy (OpenSSL 3.5+)
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /etc/rabbitmq/rabbitmq.conf — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + HAProxy ML-KEM-1024 Frontend)
+listeners.tcp = none
+listeners.ssl.default = 127.0.0.1:5672
+ssl_options.versions.1 = tlsv1.3
+ssl_options.ciphers.1  = TLS_AES_256_GCM_SHA384
+ssl_options.verify     = verify_peer
+ssl_options.fail_if_no_peer_cert = true
+```
+
+**Verify:** `openssl s_client -connect example.com:5671 -tls1_3 -groups X25519MLKEM768:X25519 -brief`
+
+**References:** [RabbitMQ Official TLS / SSL Configuration Guide](https://www.rabbitmq.com/docs/ssl), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -2357,6 +2395,46 @@ EOF
 **Verify:** `gpg --version && gpg --list-keys --keyid-format LONG`
 
 **References:** [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Official Project](https://gnupg.org/), [Sequoia PGP (Modern Rust OpenPGP Implementation)](https://sequoia-pgp.org/)
+
+#### ClickHouse (OpenSSL 3.5+ Hybrid TLS 1.3)
+- Minimum Version: ClickHouse 25.x+ (OpenSSL 3.5+ / BoringSSL)
+- Support: Hybrid ML-KEM TLS 1.3
+- Summary: Enforces TLS 1.3 with hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) on ClickHouse HTTPS (8443), native TCP/TLS (9440), and inter-server replication ports.
+- Note: ClickHouse supports YAML config drop-ins (`/etc/clickhouse-server/config.d/pqc-tls.yaml`) and embeds BoringSSL or links OpenSSL (`SELECT version(), buildId();`); verify negotiated groups on both `8443` (HTTPS) and `9440` (native client) with `openssl s_client`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# /etc/clickhouse-server/config.d/pqc-tls.yaml — Hybrid Modern TLS 1.3
+https_port: 8443
+tcp_port_secure: 9440
+interserver_https_port: 9010
+openSSL:
+  server:
+    certificateFile: /etc/clickhouse-server/certs/example.com-fullchain.pem
+    privateKeyFile: /etc/clickhouse-server/certs/example.com-privkey.pem
+    caConfig: /etc/clickhouse-server/certs/ca.pem
+    disableProtocols: sslv2,sslv3,tlsv1,tlsv1_1,tlsv1_2
+    ecdhCurve: X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+    preferServerCiphers: false
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# /etc/clickhouse-server/config.d/pqc-tls.yaml — CNSA 2.0 Strict (ML-KEM-1024)
+https_port: 8443
+tcp_port_secure: 9440
+openSSL:
+  server:
+    certificateFile: /etc/clickhouse-server/certs/example.com-fullchain.pem
+    privateKeyFile: /etc/clickhouse-server/certs/example.com-privkey.pem
+    disableProtocols: sslv2,sslv3,tlsv1,tlsv1_1,tlsv1_2
+    ecdhCurve: SecP384r1MLKEM1024:X25519MLKEM768
+    cipherList: TLS_AES_256_GCM_SHA384
+```
+
+**Verify:** `openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [ClickHouse Official GitHub Repository](https://github.com/ClickHouse/ClickHouse), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
 ### Category: Languages & SDKs
 
@@ -4631,6 +4709,19 @@ sigKpg.initialize(MLDSAParameterSpec.ml_dsa_87, new SecureRandom());
   - For immediate HNDL-proof file/backup encryption before full GPG/OpenPGP client interop matures, migrate archives to `age` v1.3+ (`mlkem768x25519`) or symmetric `AES-256`.
 - **OpenPGP Email Clients & Distro APT/RPM Keyrings** (Email & Software Distribution · RSA / Ed25519 Keys · Long-Lived Archives) — **Legacy Classical Keys**
   - Existing RSA-2048/4096 and cv25519 PGP-encrypted email archives are exposed to HNDL; APT/RPM package signing keys remain classical until distro toolchains adopt `RFC 9980`.
+
+### ClickHouse
+- Crypto Stack: BoringSSL / OpenSSL · ClickHouse Cloud (AWS / GCP / Azure)
+- Posture: Self-hosted ClickHouse supports hybrid ML-KEM TLS 1.3 on HTTPS/native ports; ClickHouse Cloud uses AES-256 + PrivateLink
+- Summary: ClickHouse powers real-time observability and analytical warehouses holding long-lived logs and telemetry. Self-managed ClickHouse builds on modern BoringSSL/OpenSSL `3.5+` negotiate hybrid `X25519MLKEM768` across ports `8443`/`9440`, while ClickHouse Cloud encrypts data at rest with `AES-256` and offers AWS/GCP/Azure PrivateLink.
+- Vendor Docs: https://github.com/ClickHouse/ClickHouse
+- References: [ClickHouse Official GitHub Repository](https://github.com/ClickHouse/ClickHouse), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
+- **ClickHouse Server (Self-Hosted Open-Source)** (OLAP / Analytical Database · HTTPS 8443 · Native TLS 9440 · Inter-Server Replication) — **Modern Builds Ready**
+  - Supports TLS 1.3 and `<ecdhCurve>X25519MLKEM768</ecdhCurve>` on HTTPS (`8443`), native secure TCP (`9440`), and inter-server replication ports when built with modern BoringSSL/OpenSSL `3.5+`.
+  - Encrypt local/S3 disks with `AES-256-GCM` for Grover-resistant at-rest security.
+- **ClickHouse Cloud** (Managed Cloud Analytics · Cloud Edge TLS · BYOK AES-256 · PrivateLink) — **AES-256 / Audit Edge TLS**
+  - Protects cloud object storage with `AES-256` (including customer-managed KMS keys); probe service ingress endpoints with `openssl s_client -groups X25519MLKEM768` and route sensitive ingestion over PrivateLink.
 
 ---
 
