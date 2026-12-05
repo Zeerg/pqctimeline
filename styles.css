@@ -1608,3 +1608,60 @@ pre code {
 }
 
 #caDirSearchInput { width: 100%; margin: 0 0 12px; }
+
+/* ---------- microunkernel VM status bar, Wisp settings, findings, shell ---------- */
+.vm-status-bar {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.vm-status-main { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; }
+.vm-engine { color: var(--text); font-size: 12px; font-weight: 600; }
+.vm-state { color: var(--text-2); min-width: 0; overflow-wrap: anywhere; }
+.vm-meta { color: var(--text-3); font-size: 11.5px; margin-left: auto; }
+.vm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: 0 0 auto; }
+.vm-dot.vm-booting, .vm-dot.vm-scanning { background: var(--warn-text); animation: vm-pulse 1s ease-in-out infinite; }
+.vm-dot.vm-ready { background: var(--ok-text); }
+.vm-dot.vm-error { background: var(--bad-text); }
+@keyframes vm-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .vm-dot.vm-booting, .vm-dot.vm-scanning { animation: none; } }
+
+.wisp-settings { margin-top: 6px; font-size: 12.5px; }
+.wisp-settings summary { cursor: pointer; color: var(--link); }
+.wisp-body { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 2px; }
+.wisp-note { margin: 0; font-size: 12px; color: var(--text-2); line-height: 1.5; }
+
+.finding-list { display: flex; flex-direction: column; margin: 0 0 8px; border-top: 1px solid var(--border); }
+.finding { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px; }
+.finding .tag { flex: 0 0 auto; min-width: 44px; text-align: center; }
+.finding-detail { margin-top: 2px; font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
+
+.raw-transcript { margin: 18px 0 8px; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; }
+.raw-transcript summary { cursor: pointer; font-size: 12.5px; color: var(--link); }
+.raw-transcript .code-body { max-height: 420px; overflow: auto; margin-top: 8px; }
+.scan-footnote { margin: 10px 0 0; font-size: 11px; color: var(--text-3); overflow-wrap: anywhere; }
+
+.shell-panel { display: flex; flex-direction: column; gap: 10px; }
+.shell-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.shell-input-row { display: flex; align-items: center; gap: 8px; }
+.shell-input-row .field { flex: 1; min-width: 0; }
+.shell-prompt { color: var(--text-3); }
+.shell-output { max-height: 480px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Terminal-style blocks used outside .code-panel need their own dark surface */
+.shell-output,
+.raw-transcript .code-body {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius);
+  color: var(--code-text);
+  padding: 12px 14px;
+}
+.shell-output .syn-comment { color: var(--code-muted); }
+.score-value, .score-sub { overflow-wrap: anywhere; word-break: break-word; }
+
+@media (max-width: 480px) {
+  .main-tabs { gap: 0; padding-right: 28px; }
+  .tab-btn { padding: 0 5px; font-size: 12px; }
+}
