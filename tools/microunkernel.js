@@ -11,7 +11,7 @@
 
 const UNKERNEL_VERSION = '0.3.0-261202-b033dc7';
 
-export const DEFAULT_WISP = 'wss://wisp.mercurywork.shop/';
+export const DEFAULT_WISP = 'wss://pqctimeline-wisp.fly.dev/';
 export const WISP_STORAGE_KEY = 'pqclist_wisp_url_v1';
 export const ENGINE = Object.freeze({
   unkernel: UNKERNEL_VERSION,
@@ -33,7 +33,7 @@ T=$(mktemp -d /tmp/pqc.XXXXXX) || exit 1
 trap 'rm -rf "$T"' EXIT
 
 echo "===SECTION:PRIMARY==="
-printf 'HEAD / HTTP/1.1\r\nHost: %s\r\nUser-Agent: pqctimeline-microunkernel/1.0\r\nAccept: */*\r\nConnection: close\r\n\r\n' "$HOST" | timeout 25 $O s_client -connect "$HOST:$PORT" -servername "$HOST" -groups X25519MLKEM768:SecP384r1MLKEM1024:SecP256r1MLKEM768:X25519:P-256:P-384 -showcerts -ign_eof -CAfile $CA > "$T/primary.out" 2>&1
+printf 'HEAD / HTTP/1.1\r\nHost: %s\r\nUser-Agent: pqctimeline-tls-scanner/1.0 (+https://pqctimeline.com/#tools)\r\nAccept: */*\r\nConnection: close\r\n\r\n' "$HOST" | timeout 25 $O s_client -connect "$HOST:$PORT" -servername "$HOST" -groups X25519MLKEM768:SecP384r1MLKEM1024:SecP256r1MLKEM768:X25519:P-256:P-384 -showcerts -ign_eof -CAfile $CA > "$T/primary.out" 2>&1
 cat "$T/primary.out"
 
 echo "===SECTION:CERTS==="
