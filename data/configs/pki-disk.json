@@ -1243,5 +1243,168 @@
         "url": "https://go.dev/doc/go1.24"
       }
     ]
+  },
+  {
+    "id": "opensearch-tls-pqc",
+    "name": "OpenSearch (TLS 1.3 REST & Transport + JDK 24 Groups)",
+    "category": "pki-disk",
+    "lang": "yaml",
+    "filename": "opensearch-pqc.yml",
+    "minVersion": "OpenSearch 2.x/3.x on JDK 24+ (or OpenSSL 3.5+ proxy)",
+    "support": "JDK 24+ X25519MLKEM768",
+    "supportTone": "amber",
+    "tags": [
+      "opensearch",
+      "elasticsearch",
+      "jvm",
+      "jdk24",
+      "tls1.3",
+      "security-plugin",
+      "X25519MLKEM768"
+    ],
+    "summary": "Locks OpenSearch REST and node-to-node transport to TLS `1.3` via the Security plugin and sets the JVM option so JDK `24+` prefers hybrid `X25519MLKEM768`.",
+    "note": "Check the JDK bundled with your OpenSearch release (`$OPENSEARCH_HOME/jdk/bin/java -version`): hybrid named groups require JDK `24+`. On older JDKs, keep TLS 1.3 here and terminate public REST traffic on an OpenSSL `3.5+` proxy.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:9200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:9200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "compat": "$OPENSEARCH_HOME/jdk/bin/java -version"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/opensearch/opensearch.yml — TLS 1.3 for REST and transport",
+        "plugins.security.ssl.http.enabled: true",
+        "plugins.security.ssl.http.pemcert_filepath: certs/{{domain}}-fullchain.pem",
+        "plugins.security.ssl.http.pemkey_filepath: certs/{{domain}}-privkey.pem",
+        "plugins.security.ssl.http.enabled_protocols: [\"TLSv1.3\"]",
+        "plugins.security.ssl.transport.pemcert_filepath: certs/node.pem",
+        "plugins.security.ssl.transport.pemkey_filepath: certs/node-key.pem",
+        "plugins.security.ssl.transport.pemtrustedcas_filepath: certs/internal-ca.pem",
+        "plugins.security.ssl.transport.enabled_protocols: [\"TLSv1.3\"]",
+        "plugins.security.ssl.transport.enforce_hostname_verification: true",
+        "",
+        "# /etc/opensearch/jvm.options.d/pqc.options — JDK 24+ prefers the hybrid group",
+        "# -Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp256r1"
+      ],
+      "cnsa2": [
+        "# /etc/opensearch/opensearch.yml — strict mutual TLS 1.3",
+        "plugins.security.ssl.http.enabled: true",
+        "plugins.security.ssl.http.clientauth_mode: REQUIRE",
+        "plugins.security.ssl.http.enabled_protocols: [\"TLSv1.3\"]",
+        "plugins.security.ssl.transport.enabled_protocols: [\"TLSv1.3\"]",
+        "plugins.security.ssl.transport.enforce_hostname_verification: true",
+        "# Note: JDK 24+ ships X25519MLKEM768; terminate SecP384r1MLKEM1024 on an OpenSSL 3.5+ proxy if CNSA 2.0 Level 5 is mandatory."
+      ],
+      "compat": [
+        "# /etc/opensearch/opensearch.yml — transitional (TLS 1.3 preferred, TLS 1.2 allowed)",
+        "plugins.security.ssl.http.enabled: true",
+        "plugins.security.ssl.http.enabled_protocols: [\"TLSv1.3\", \"TLSv1.2\"]",
+        "plugins.security.ssl.transport.enabled_protocols: [\"TLSv1.3\", \"TLSv1.2\"]"
+      ]
+    },
+    "references": [
+      {
+        "label": "OpenSearch TLS Configuration Docs",
+        "url": "https://docs.opensearch.org/latest/security/configuration/tls/"
+      },
+      {
+        "label": "OpenSearch Source Repository (GitHub)",
+        "url": "https://github.com/opensearch-project/OpenSearch"
+      }
+    ]
+  },
+  {
+    "id": "step-ca-p384-pqc",
+    "name": "Smallstep step-ca (P-384 ACME CA, Go TLS 1.3 Hybrid)",
+    "category": "pki-disk",
+    "lang": "json",
+    "filename": "step-ca-ca.json",
+    "minVersion": "step-ca 0.28+ built with Go 1.24+",
+    "support": "P-384 Short-Lived Certs",
+    "supportTone": "emerald",
+    "tags": [
+      "smallstep",
+      "step-ca",
+      "acme",
+      "internal-ca",
+      "p-384",
+      "short-lived",
+      "X25519MLKEM768"
+    ],
+    "summary": "Configures a Smallstep `step-ca` internal ACME CA to issue short-lived (`24h`) `ECDSA P-384` certificates (avoiding `P-256` ahead of Chrome's March 15, 2027 CA cutoff) and to serve its own API over Go `1.24+` TLS `1.3` with hybrid `X25519MLKEM768`.",
+    "note": "Create the CA keys as `P-384` (for example `step certificate create` with `--kty EC --curve P-384`) before pointing `root`, `crt`, and `key` at them. step-ca does not issue `ML-DSA` certificates today; short lifetimes keep rotation cheap until your PKI moves to `RFC 9881` ML-DSA.",
+    "verify": {
+      "hybrid": "step ca health --ca-url https://ca.{{domain}} --root /etc/step-ca/certs/root_ca.crt",
+      "cnsa2": "openssl s_client -connect ca.{{domain}}:443 -servername ca.{{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "compat": "step-ca version"
+    },
+    "templates": {
+      "hybrid": [
+        "{",
+        "  \"root\": \"/etc/step-ca/certs/root_ca.crt\",",
+        "  \"crt\": \"/etc/step-ca/certs/intermediate_ca.crt\",",
+        "  \"key\": \"/etc/step-ca/secrets/intermediate_ca_key\",",
+        "  \"address\": \":443\",",
+        "  \"dnsNames\": [\"ca.{{domain}}\"],",
+        "  \"tls\": { \"minVersion\": 1.3, \"maxVersion\": 1.3, \"renegotiation\": false },",
+        "  \"authority\": {",
+        "    \"provisioners\": [",
+        "      {",
+        "        \"type\": \"ACME\",",
+        "        \"name\": \"acme\",",
+        "        \"claims\": {",
+        "          \"minTLSCertDuration\": \"5m\",",
+        "          \"defaultTLSCertDuration\": \"24h\",",
+        "          \"maxTLSCertDuration\": \"24h\"",
+        "        }",
+        "      }",
+        "    ]",
+        "  }",
+        "}"
+      ],
+      "cnsa2": [
+        "{",
+        "  \"root\": \"/etc/step-ca/certs/root_ca.crt\",",
+        "  \"crt\": \"/etc/step-ca/certs/intermediate_ca.crt\",",
+        "  \"key\": \"/etc/step-ca/secrets/intermediate_ca_key\",",
+        "  \"address\": \":443\",",
+        "  \"dnsNames\": [\"ca.{{domain}}\"],",
+        "  \"tls\": { \"minVersion\": 1.3, \"maxVersion\": 1.3, \"renegotiation\": false },",
+        "  \"authority\": {",
+        "    \"provisioners\": [",
+        "      {",
+        "        \"type\": \"ACME\",",
+        "        \"name\": \"acme\",",
+        "        \"claims\": { \"defaultTLSCertDuration\": \"12h\", \"maxTLSCertDuration\": \"12h\" }",
+        "      }",
+        "    ]",
+        "  }",
+        "}"
+      ],
+      "compat": [
+        "{",
+        "  \"root\": \"/etc/step-ca/certs/root_ca.crt\",",
+        "  \"crt\": \"/etc/step-ca/certs/intermediate_ca.crt\",",
+        "  \"key\": \"/etc/step-ca/secrets/intermediate_ca_key\",",
+        "  \"address\": \":443\",",
+        "  \"dnsNames\": [\"ca.{{domain}}\"],",
+        "  \"tls\": { \"minVersion\": 1.2, \"maxVersion\": 1.3, \"renegotiation\": false },",
+        "  \"authority\": {",
+        "    \"provisioners\": [",
+        "      { \"type\": \"ACME\", \"name\": \"acme\", \"claims\": { \"defaultTLSCertDuration\": \"72h\", \"maxTLSCertDuration\": \"72h\" } }",
+        "    ]",
+        "  }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Smallstep step-ca Documentation",
+        "url": "https://smallstep.com/docs/step-ca/"
+      },
+      {
+        "label": "Smallstep step CLI Documentation",
+        "url": "https://smallstep.com/docs/step-cli/"
+      }
+    ]
   }
 ]

@@ -1,0 +1,43 @@
+{
+  "id": "neo4j",
+  "name": "Neo4j",
+  "group": "os-linux",
+  "cryptoStack": "Neo4j Bolt (7687) & HTTPS (7473) · JVM TLS · SSL Policies",
+  "posture": "Bolt and HTTPS TLS ride the JVM; hybrid ML-KEM needs JDK 24+ or a PQ-capable proxy",
+  "roadmapUrl": "https://neo4j.com/docs/operations-manual/current/security/ssl-framework/",
+  "summary": "Neo4j configures TLS per connector through SSL policies (Bolt, HTTPS, cluster, backup) on the JVM's TLS stack. Hybrid `X25519MLKEM768` depends on running a supported JDK `24+` with the right named groups or terminating client traffic through an OpenSSL `3.5+` load balancer.",
+  "products": [
+    {
+      "name": "Neo4j Bolt & HTTPS Connectors",
+      "type": "Graph Database Client Transport",
+      "surface": "SSL Policies · TLS 1.3",
+      "status": "in-progress",
+      "statusLabel": "JDK 24+ or PQ Proxy",
+      "details": [
+        "Set `dbms.ssl.policy.<scope>.tls_versions=TLSv1.3` and verify the Neo4j-supported JDK version before enabling hybrid groups.",
+        "Use a PQ-capable load balancer in front of public Bolt endpoints in the meantime."
+      ]
+    },
+    {
+      "name": "Cluster & Backup Transport",
+      "type": "Internal Replication TLS",
+      "surface": "Raft / Catchup / Backup Policies",
+      "status": "in-progress",
+      "statusLabel": "Enforce TLS 1.3",
+      "details": [
+        "Enable the `cluster` and `backup` SSL policies with mutual TLS so replication traffic is encrypted and authenticated."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Neo4j Operations Manual: SSL Framework",
+      "url": "https://neo4j.com/docs/operations-manual/current/security/ssl-framework/"
+    },
+    {
+      "label": "Neo4j Source Repository (GitHub)",
+      "url": "https://github.com/neo4j/neo4j"
+    }
+  ],
+  "updated": "2026-12-05"
+}

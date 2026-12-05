@@ -1,0 +1,43 @@
+{
+  "id": "a10",
+  "name": "A10 Networks (Thunder ADC)",
+  "group": "net-sec",
+  "cryptoStack": "Thunder ADC / CFW · SSL Insight (TLS Inspection) · ACOS",
+  "posture": "TLS 1.3 offload and SSL Insight appliances must handle ~1.6 KB hybrid ClientHellos and support PQ groups before enforcement",
+  "roadmapUrl": "https://www.a10networks.com/products/thunder-adc/",
+  "summary": "A10 Thunder ADC and CFW appliances terminate and inspect TLS at the network edge. Their ACOS release determines whether hybrid `X25519MLKEM768` is negotiated or silently downgraded, and SSL Insight (TLS inspection) must correctly handle large hybrid ClientHellos or it can break or strip post-quantum protection.",
+  "products": [
+    {
+      "name": "Thunder ADC (SSL Offload & Load Balancing)",
+      "type": "Application Delivery Controller",
+      "surface": "TLS 1.3 Termination · Client-Side TLS",
+      "status": "in-progress",
+      "statusLabel": "Verify ACOS PQ Support",
+      "details": [
+        "Confirm the ACOS version supports hybrid groups; if not, place an OpenSSL `3.5+` proxy in front or terminate PQ on upstream CDN.",
+        "Test with `openssl s_client -groups X25519MLKEM768` from outside the network."
+      ]
+    },
+    {
+      "name": "SSL Insight / Thunder CFW (TLS Inspection)",
+      "type": "Decrypting Firewall / DPI",
+      "surface": "ClientHello Handling · Re-encryption",
+      "status": "impacted",
+      "statusLabel": "Middlebox Risk",
+      "details": [
+        "Inspection devices that cannot parse hybrid key shares may drop connections or force classical fallback; validate before enabling PQ at scale and track vendor firmware notes."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "A10 Networks Thunder ADC Product Page",
+      "url": "https://www.a10networks.com/products/thunder-adc/"
+    },
+    {
+      "label": "A10 Networks Open Source (GitHub)",
+      "url": "https://github.com/a10networks"
+    }
+  ],
+  "updated": "2026-12-05"
+}

@@ -1,0 +1,44 @@
+{
+  "id": "cassandra-scylla",
+  "name": "Apache Cassandra & ScyllaDB",
+  "group": "os-linux",
+  "cryptoStack": "Cassandra (JVM TLS) · ScyllaDB (Seastar C++ / GnuTLS)",
+  "posture": "Cassandra inherits JVM TLS (JDK 24+ for hybrid); ScyllaDB's TLS depends on its bundled GnuTLS version",
+  "roadmapUrl": "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html",
+  "summary": "Apache Cassandra encrypts client (CQL) and internode traffic through the JVM, so hybrid `X25519MLKEM768` follows the JDK version (`24+`). ScyllaDB's Seastar-based server uses GnuTLS, whose `3.8.9+` releases add hybrid ML-KEM groups, so the ScyllaDB build's bundled library determines readiness.",
+  "products": [
+    {
+      "name": "Apache Cassandra (CQL & Internode TLS)",
+      "type": "Wide-Column Database",
+      "surface": "client_encryption_options · server_encryption_options",
+      "status": "in-progress",
+      "statusLabel": "JDK 24+ Dependent",
+      "details": [
+        "Set `require_client_auth` and TLSv1.3 protocols in `cassandra.yaml` and run JDK 24+ with `jdk.tls.namedGroups` to prefer the hybrid group.",
+        "Cross-datacenter replication over the public internet should additionally use a PQ-capable VPN until JDK upgrades land."
+      ]
+    },
+    {
+      "name": "ScyllaDB (CQL, Internode & Alternator TLS)",
+      "type": "C++ Wide-Column Database",
+      "surface": "Seastar TLS via GnuTLS",
+      "status": "in-progress",
+      "statusLabel": "Library Version Dependent",
+      "details": [
+        "Check which GnuTLS version your ScyllaDB release bundles; versions below `3.8.9` cannot negotiate `GROUP-X25519-MLKEM768`.",
+        "Configure `priority_string` in `scylla.yaml` once the bundled GnuTLS supports hybrid groups."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Apache Cassandra Security Documentation",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html"
+    },
+    {
+      "label": "ScyllaDB Security Documentation",
+      "url": "https://docs.scylladb.com/stable/operating-scylla/security/index.html"
+    }
+  ],
+  "updated": "2026-12-05"
+}

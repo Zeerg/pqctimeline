@@ -1,0 +1,43 @@
+{
+  "id": "notion",
+  "name": "Notion",
+  "group": "cloud-tech",
+  "cryptoStack": "Notion Workspace (AWS / Cloudflare Edge TLS) · AES-256 At Rest · SAML SSO",
+  "posture": "Data at rest uses AES-256; edge TLS follows cloud and CDN PQ rollouts; SAML SSO remains classical",
+  "roadmapUrl": "https://www.notion.com/security",
+  "summary": "Notion stores workspace content with `AES-256` encryption at rest and serves users through cloud and CDN edge TLS, so browser-to-edge protection tracks Cloudflare and AWS hybrid `X25519MLKEM768` rollouts. Enterprise SAML SSO and API integration tokens remain classical.",
+  "products": [
+    {
+      "name": "Notion Workspace & Web/Desktop Clients",
+      "type": "Collaboration SaaS",
+      "surface": "HTTPS Edge TLS 1.3 · AES-256 At Rest",
+      "status": "in-progress",
+      "statusLabel": "Edge Dependent",
+      "details": [
+        "Modern Chrome, Firefox, and Safari clients already offer hybrid key exchange; verify your corporate proxies do not strip it.",
+        "Long-lived documents are HNDL-sensitive; review data-residency and retention policies alongside the vendor's PQC timeline."
+      ]
+    },
+    {
+      "name": "Notion API & Enterprise SAML SSO / SCIM",
+      "type": "Integrations & Identity",
+      "surface": "API Tokens · SAML Assertions",
+      "status": "impacted",
+      "statusLabel": "Classical Federation",
+      "details": [
+        "SAML assertions and integration tokens use classical signatures; keep sessions short and track IdP `ML-DSA` support (`RFC 9964`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Notion Security",
+      "url": "https://www.notion.com/security"
+    },
+    {
+      "label": "Notion Developer Documentation",
+      "url": "https://developers.notion.com/guides/notion-api/quick-start"
+    }
+  ],
+  "updated": "2026-12-05"
+}
