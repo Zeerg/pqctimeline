@@ -1,0 +1,43 @@
+{
+  "id": "nitrokey",
+  "name": "Nitrokey (Nitrokey 3 & NetHSM)",
+  "group": "hw-pki",
+  "cryptoStack": "Nitrokey 3 (FIDO2 · OpenPGP · PIV) · NetHSM Open-Source HSM",
+  "posture": "Open-source tokens and NetHSM are classical today; PQC depends on firmware and OpenPGP (RFC 9980) / ML-DSA support",
+  "roadmapUrl": "https://docs.nitrokey.com/",
+  "summary": "Nitrokey builds open-source security keys (`Nitrokey 3` with FIDO2, OpenPGP, PIV) and the open-source `NetHSM` network HSM. Current key types are classical (Ed25519, ECDSA, RSA); PQC arrives through firmware updates, post-quantum OpenPGP (`RFC 9980`), and future `ML-DSA` signing support.",
+  "products": [
+    {
+      "name": "Nitrokey 3 (FIDO2, OpenPGP, PIV)",
+      "type": "Hardware Security Key",
+      "surface": "FIDO2 / OpenPGP Card / PIV",
+      "status": "in-progress",
+      "statusLabel": "Classical · Track Firmware",
+      "details": [
+        "FIDO2/WebAuthn and OpenPGP card keys use classical Ed25519/ECDSA/RSA; use short-lived credentials and track firmware releases for post-quantum OpenPGP (`RFC 9980`) support.",
+        "Protect authentication today with phishing-resistant FIDO2 while PQC-capable credentials mature."
+      ]
+    },
+    {
+      "name": "NetHSM",
+      "type": "Open-Source Network HSM",
+      "surface": "REST API Key Custody · TLS",
+      "status": "in-progress",
+      "statusLabel": "Classical Keys · TLS Edge",
+      "details": [
+        "Front the NetHSM REST API with an OpenSSL `3.5+` proxy for hybrid `X25519MLKEM768` and track upstream releases for `ML-DSA` key types."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Nitrokey Documentation",
+      "url": "https://docs.nitrokey.com/"
+    },
+    {
+      "label": "Nitrokey Open Source (GitHub)",
+      "url": "https://github.com/Nitrokey"
+    }
+  ],
+  "updated": "2026-12-05"
+}

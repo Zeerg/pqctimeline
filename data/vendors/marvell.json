@@ -1,0 +1,43 @@
+{
+  "id": "marvell",
+  "name": "Marvell (LiquidSecurity HSM)",
+  "group": "hw-pki",
+  "cryptoStack": "LiquidSecurity PCIe HSM Adapters · Cloud HSM Fleets",
+  "posture": "High-density cloud HSM silicon; PQC (ML-KEM / ML-DSA) offload and firmware roadmap tracked, legacy cards need refresh",
+  "roadmapUrl": "https://github.com/MarvellEmbeddedProcessors",
+  "summary": "Marvell LiquidSecurity HSM adapters provide high-density, multi-tenant PCIe hardware key custody for hyperscale cloud KMS and HSM services. Quantum-safe protection depends on firmware and silicon support for `ML-KEM` and `ML-DSA` offload and on retiring older cards that only accelerate classical RSA/ECC.",
+  "products": [
+    {
+      "name": "LiquidSecurity HSM Adapters",
+      "type": "Cloud-Scale PCIe HSM",
+      "surface": "Key Custody · RSA/ECC Offload · Partitioned Multi-Tenancy",
+      "status": "in-progress",
+      "statusLabel": "PQC Firmware Roadmap",
+      "details": [
+        "Used by cloud providers as the hardware root behind managed HSM and KMS services; confirm your provider's FIPS 204 `ML-DSA` and FIPS 203 `ML-KEM` support status before migrating signing roots.",
+        "Prefer `LMS`/`XMSS` (NIST SP 800-208) firmware signing for long-lived HSM firmware until lattice signing is validated."
+      ]
+    },
+    {
+      "name": "Legacy Classical HSM Cards",
+      "type": "Hardware Refresh",
+      "surface": "RSA / ECDSA Accelerators",
+      "status": "impacted",
+      "statusLabel": "Refresh Planning",
+      "details": [
+        "Older adapter generations only accelerate classical public-key operations; schedule refresh ahead of the 2030/2033 CNSA 2.0 exclusivity dates."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Marvell Embedded Processors Open Source (GitHub)",
+      "url": "https://github.com/MarvellEmbeddedProcessors"
+    },
+    {
+      "label": "NIST FIPS 204 (ML-DSA Standard)",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final"
+    }
+  ],
+  "updated": "2026-12-05"
+}
