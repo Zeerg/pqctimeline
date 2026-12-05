@@ -682,8 +682,7 @@
       <div class="target-head">
         <div>
           <h1 class="target-title">Post-Quantum Cryptography Advisories &amp; Mandates</h1>
-          <div class="target-meta-line">Updated ${escapeHtml(summary.updated)} · ${advisories.length} advisories · ${allStandards.length} standards · ${data.vendors.items.length} vendors · ${data.configs.length} configs</div>
-          <p class="target-desc">${formatInlineCode(summary.lead)}</p>
+          <div class="target-meta-line">Updated ${escapeHtml(summary.updated)} · ${advisories.length} verified primary publications</div>
         </div>
       </div>
 
@@ -691,20 +690,26 @@
         ${cutoffButtonsHtml}
       </div>
 
-      <div class="overview-cols">
-        <div>
-          <h2 class="overview-col-title">Key Takeaways</h2>
-          <ul class="product-bullets">
-            ${summary.keyTakeaways.map((t) => `<li>${formatInlineCode(t)}</li>`).join('')}
-          </ul>
+      <details class="briefing-disclosure">
+        <summary>Executive Briefing, Key Takeaways &amp; Immediate Priorities (${escapeHtml(summary.updated)})</summary>
+        <div class="briefing-disclosure-body">
+          <p class="briefing-lead">${formatInlineCode(summary.lead)}</p>
+          <div class="overview-cols">
+            <div>
+              <h2 class="overview-col-title">Key Takeaways</h2>
+              <ul class="product-bullets">
+                ${summary.keyTakeaways.map((t) => `<li>${formatInlineCode(t)}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <h2 class="overview-col-title">Immediate Priorities</h2>
+              <ul class="product-bullets">
+                ${summary.immediateActions.map((a) => `<li>${formatInlineCode(a)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
         </div>
-        <div>
-          <h2 class="overview-col-title">Immediate Priorities</h2>
-          <ul class="product-bullets">
-            ${summary.immediateActions.map((a) => `<li>${formatInlineCode(a)}</li>`).join('')}
-          </ul>
-        </div>
-      </div>
+      </details>
     `;
   }
 
@@ -753,20 +758,20 @@
                 )} ↗</a>`
               : `<span class="ref-title">${escapeHtml(a.title)}</span>`;
             return `
-            <tr data-advisory-id="${escapeHtml(a.id)}">
+            <tr class="ref-row-clickable" data-advisory-id="${escapeHtml(a.id)}" title="Click row to expand full summary">
               <td class="ref-date">${escapeHtml(a.date)}</td>
               <td class="ref-issuer">${escapeHtml(a.issuer)}</td>
               <td>
                 ${titleHtml}
-                <p class="ref-summary">${formatInlineCode(a.summary)}</p>
+                <p class="ref-summary ref-clamp">${formatInlineCode(a.summary)}</p>
+                ${a.milestone ? `<div class="ref-milestone">${escapeHtml(a.milestone)}</div>` : ''}
               </td>
-              <td class="ref-milestone">${escapeHtml(a.milestone)}</td>
               <td><span class="tag ${advisoryTagClass(a.status)}">${escapeHtml(a.statusLabel)}</span></td>
             </tr>
           `;
           })
           .join('')
-      : `<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:20px;">No advisories match "${escapeHtml(
+      : `<tr><td colspan="4" style="text-align:center;color:var(--text-3);padding:20px;">No advisories match "${escapeHtml(
           state.advisorySearch
         )}"</td></tr>`;
   }
@@ -1122,30 +1127,54 @@
         <h2 class="peer-title">Tracked &amp; Impacted Products (${visibleProducts.length})</h2>
         ${
           visibleProducts.length
-            ? `<div class="product-list">
-                ${visibleProducts
-                  .map(
-                    (p) => `
-                    <div class="product-item" data-product-slug="${escapeHtml(slugify(p.name))}">
-                      <div class="product-top">
-                        <span class="product-name">${escapeHtml(p.name)}</span>
-                        <span class="tag ${vendorProductTagClass(p.status)}">${escapeHtml(p.statusLabel)}</span>
-                      </div>
-                      <div class="product-meta">${escapeHtml(p.type)} · ${escapeHtml(p.surface)}</div>
-                      <ul class="product-bullets">
-                        ${toBulletList(p.details)
-                          .map((line) => `<li>${formatInlineCode(line)}</li>`)
-                          .join('')}
-                      </ul>
-                    </div>
-                  `
-                  )
-                  .join('')}
+            ? `<div class="ref-table-wrap">
+                <div class="ref-table-scroll">
+                  <table class="ref-table">
+                    <thead>
+                      <tr>
+                        <th>Product</th>
+                        <th>Surface</th>
+                        <th>Details</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="vendorProductsBody">
+                      ${[...visibleProducts]
+                        .sort((a, b) => {
+                          const rank = { impacted: 0, 'in-progress': 1, ready: 2 };
+                          return (rank[a.status] ?? 9) - (rank[b.status] ?? 9);
+                        })
+                        .map((p) => {
+                          const detailsText = toBulletList(p.details).join(' · ');
+                          return `
+                          <tr class="ref-row-clickable" data-product-slug="${escapeHtml(slugify(p.name))}" title="Click row to expand full details">
+                            <td class="ref-issuer">${escapeHtml(p.name)}</td>
+                            <td class="ref-col-sub">${escapeHtml(p.surface || p.type)}</td>
+                            <td>
+                              <p class="ref-summary ref-clamp">${formatInlineCode(detailsText)}</p>
+                            </td>
+                            <td><span class="tag ${vendorProductTagClass(p.status)}">${escapeHtml(p.statusLabel)}</span></td>
+                          </tr>
+                        `;
+                        })
+                        .join('')}
+                    </tbody>
+                  </table>
+                </div>
               </div>`
             : `<div class="note-box">No products match the selected status filter for ${escapeHtml(active.name)}.</div>`
         }
       </div>
     `;
+
+    const vpBody = document.getElementById('vendorProductsBody');
+    if (vpBody) {
+      vpBody.addEventListener('click', (e) => {
+        if (e.target.closest('a, button')) return;
+        const tr = e.target.closest('tr.ref-row-clickable');
+        if (tr) tr.classList.toggle('is-expanded');
+      });
+    }
 
     document.getElementById('copyVendorJsonBtn').addEventListener('click', (e) => {
       copyText(JSON.stringify(active, null, 2), e.currentTarget, `Copied ${active.name} JSON`);
@@ -1328,7 +1357,53 @@
       </div>
 
       ${renderReferencesBlock(active.references)}
+
+      <div class="peer-section">
+        <h2 class="peer-title">All Standards (${filtered.length})</h2>
+        <div class="ref-table-wrap">
+          <div class="ref-table-scroll">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Standard</th>
+                  <th>Window</th>
+                  <th>What To Do Now</th>
+                  <th>Stage</th>
+                </tr>
+              </thead>
+              <tbody id="standardsAllTableBody">
+                ${filtered
+                  .map(
+                    (s) => `
+                    <tr class="ref-row-clickable ${s.id === active.id ? 'ref-row-active' : ''}" data-standard-jump="${escapeHtml(s.id)}">
+                      <td class="ref-issuer">${escapeHtml(s.shortName || s.name)}</td>
+                      <td class="ref-date">${escapeHtml(s.targetWindow)}</td>
+                      <td>
+                        <p class="ref-summary ref-clamp">${formatInlineCode(s.mitigationNow || s.summary)}</p>
+                      </td>
+                      <td><span class="tag ${standardTagClass(s.status)}">${escapeHtml(s.statusLabel)}</span></td>
+                    </tr>
+                  `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     `;
+
+    const stdAllBody = document.getElementById('standardsAllTableBody');
+    if (stdAllBody) {
+      stdAllBody.addEventListener('click', (e) => {
+        const tr = e.target.closest('tr[data-standard-jump]');
+        if (!tr) return;
+        state.activeStandardId = tr.dataset.standardJump;
+        renderStandardsWorkbench(false);
+        updateHash();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
   }
 
   // =========================================================================
@@ -1496,7 +1571,54 @@
       </div>
 
       ${renderReferencesBlock(active.references)}
+
+      <div class="peer-section">
+        <h2 class="peer-title">All Algorithms (${filtered.length})</h2>
+        <div class="ref-table-wrap">
+          <div class="ref-table-scroll">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Standard</th>
+                  <th>Replaces &amp; Use</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="algosAllTableBody">
+                ${filtered
+                  .map(
+                    (a) => `
+                    <tr class="ref-row-clickable ${a.slug === active.slug ? 'ref-row-active' : ''}" data-algo-jump="${escapeHtml(a.slug)}">
+                      <td class="ref-issuer">${escapeHtml(a.name)}</td>
+                      <td class="ref-date">${escapeHtml(a.standard.replace('NIST ', ''))}</td>
+                      <td>
+                        <p class="ref-summary ref-clamp">${formatInlineCode(a.notes)}</p>
+                        <div class="ref-milestone">Replaces: ${escapeHtml(a.replaces)} · ${escapeHtml(a.pubKey)} / ${escapeHtml(a.wire)}</div>
+                      </td>
+                      <td><span class="tag ${statusTagClass(a.status)}">${escapeHtml(a.statusLabel)}</span></td>
+                    </tr>
+                  `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     `;
+
+    const algAllBody = document.getElementById('algosAllTableBody');
+    if (algAllBody) {
+      algAllBody.addEventListener('click', (e) => {
+        const tr = e.target.closest('tr[data-algo-jump]');
+        if (!tr) return;
+        state.activeAlgoSlug = tr.dataset.algoJump;
+        renderAlgosWorkbench(false);
+        updateHash();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
 
     document.getElementById('copyAlgoJsonBtn').addEventListener('click', (e) => {
       const { slug, ...cleanObj } = active;
@@ -2800,6 +2922,14 @@
       renderAdvisoryFilterBar();
       renderAdvisoryTable();
     });
+
+    if (el.advisoryTableBody) {
+      el.advisoryTableBody.addEventListener('click', (e) => {
+        if (e.target.closest('a, button')) return;
+        const tr = e.target.closest('tr.ref-row-clickable');
+        if (tr) tr.classList.toggle('is-expanded');
+      });
+    }
 
     const onAdvisorySearch = (val) => {
       state.advisorySearch = val;
