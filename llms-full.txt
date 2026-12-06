@@ -4614,14 +4614,14 @@ _ = ct
 
 ### PostgreSQL
 - Crypto Stack: System OpenSSL (3.5+) · SCRAM-SHA-256 · pgcrypto
-- Posture: Native X25519MLKEM768 TLS 1.3 when linked against OpenSSL 3.5+ (Ubuntu 26.04 / Debian 13 / RHEL 10)
-- Summary: PostgreSQL delegates TLS directly to system OpenSSL—giving database connections automatic hybrid X25519MLKEM768 protection as soon as servers and libpq clients run on OpenSSL 3.5+.
-- Vendor Docs: https://www.postgresql.org/docs/current/ssl-tcp.html
-- References: [PostgreSQL Secure TCP/IP Connections with SSL](https://www.postgresql.org/docs/current/ssl-tcp.html), [OpenSSL 3.5 Post-Quantum Support](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+- Posture: PostgreSQL 18+ on OpenSSL 3.5+ supports X25519MLKEM768 via explicit ssl_groups config (not enabled by default)
+- Summary: PostgreSQL 18 renamed `ssl_ecdh_curve` to `ssl_groups` with a classical default (`X25519:prime256v1`); admins running on OpenSSL `3.5+` must explicitly set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'` to negotiate hybrid post-quantum TLS 1.3.
+- Vendor Docs: https://www.postgresql.org/docs/current/runtime-config-connection.html
+- References: [PostgreSQL Docs: Connections and Authentication (ssl_groups)](https://www.postgresql.org/docs/current/runtime-config-connection.html), [PostgreSQL Secure TCP/IP Connections with SSL](https://www.postgresql.org/docs/current/ssl-tcp.html)
 
-- **PostgreSQL Server & libpq TLS (`ssl_min_protocol_version`)** (Relational Database · Client-to-DB & Replication TLS 1.3) — **Native on OpenSSL 3.5+**
-  - Set `ssl_min_protocol_version = 'TLSv1.3'` in `postgresql.conf` on OpenSSL `3.5+` hosts to negotiate `X25519MLKEM768` automatically.
-  - Avoid hardcoding classical-only `ssl_ecdh_curve` values that disable OpenSSL 3.5 hybrid ML-KEM groups.
+- **PostgreSQL 18+ Server & libpq TLS (ssl_groups)** (Relational Database · Client-to-DB & Replication TLS 1.3) — **PG 18+ + OpenSSL 3.5+ (Opt-In)**
+  - PostgreSQL `18` renamed `ssl_ecdh_curve` to `ssl_groups` with default `'X25519:prime256v1'` — `X25519MLKEM768` is NOT automatic by default.
+  - Explicitly set `ssl_min_protocol_version = 'TLSv1.3'` and `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'` in `postgresql.conf` on OpenSSL `3.5+` hosts (omit `X25519` in FIPS mode).
 - **PostgreSQL Auth (`scram-sha-256`) & At-Rest Encryption** (Auth & Storage · SCRAM-SHA-256 · OS Full Disk Encryption) — **Symmetric / Hash Strong**
   - `scram-sha-256` password auth and OS-level `LUKS2` / cloud `AES-256` volume encryption resist Grover’s algorithm.
   - Harden streaming replication connections with `sslmode=verify-full` and TLS 1.3.
@@ -4706,15 +4706,15 @@ _ = ct
   - Monitor OpenPGP PQC, OpenSSH PQ host/user keys, and Sigstore/Cosign `ML-DSA` support for long-lived release signing.
 
 ### CockroachDB (Cockroach Labs)
-- Crypto Stack: Go crypto/tls · X25519MLKEM768 · SecP384r1MLKEM1024
-- Posture: Default-on hybrid ML-KEM TLS 1.3 across CockroachDB Cloud (including CNSA 2.0 Level 5 curve support)
-- Summary: CockroachDB Cloud enables hybrid post-quantum TLS 1.3 key exchange by default across client and inter-node connections, supporting `X25519MLKEM768`, `SecP256r1MLKEM768`, and CNSA 2.0 Level 5 `SecP384r1MLKEM1024`.
-- Vendor Docs: https://www.cockroachlabs.com/docs/cockroachcloud/security-overview
-- References: [CockroachDB Cloud Security Overview](https://www.cockroachlabs.com/docs/cockroachcloud/security-overview), [Go crypto/tls Post-Quantum KEX](https://pkg.go.dev/crypto/tls)
+- Crypto Stack: Go 1.24+ crypto/tls · X25519MLKEM768 (CockroachDB 26.4+)
+- Posture: Default-on hybrid X25519MLKEM768 TLS 1.3 in CockroachDB 26.4+ across client-to-node and node-to-node traffic
+- Summary: CockroachDB `26.4+` (built on Go `1.24+`) enables hybrid post-quantum `X25519MLKEM768` TLS 1.3 key exchange by default across client-to-node and node-to-node connections with automatic classical fallback.
+- Vendor Docs: https://www.cockroachlabs.com/blog/cockroachdb-26-4/
+- References: [CockroachDB 26.4 Release Blog (Default Hybrid ML-KEM TLS 1.3)](https://www.cockroachlabs.com/blog/cockroachdb-26-4/), [CockroachDB Cloud Security Overview](https://www.cockroachlabs.com/docs/cockroachcloud/security-overview)
 
-- **CockroachDB Cloud (SQL & Inter-Node TLS)** (Distributed Cloud SQL · TLS 1.3 Hybrid ML-KEM) — **Default On**
-  - Negotiates `X25519MLKEM768` (preferred), `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` by default over TLS 1.3.
-  - Protects both client SQL traffic and internal node-to-node replication against Harvest-Now-Decrypt-Later.
+- **CockroachDB 26.4+ & Cloud (SQL & Inter-Node TLS)** (Distributed SQL · TLS 1.3 Hybrid ML-KEM (X25519MLKEM768)) — **Default On (26.4+)**
+  - Negotiates hybrid `X25519MLKEM768` by default over TLS 1.3 with automatic fallback to classical key exchange for older clients.
+  - Protects both client-to-node SQL traffic and internal node-to-node replication against Harvest-Now-Decrypt-Later.
 - **CockroachDB CMEK & Cluster Certificates** (At-Rest Encryption & PKI · AES-256 CMEK · X.509 mTLS) — **AES-256 / Classical Certs**
   - Customer-Managed Encryption Keys (CMEK) via AWS KMS / GCP KMS / Azure Key Vault use `AES-256` at rest (quantum-resistant).
   - Node and client X.509 authentication certificates remain classical RSA/ECDSA pending `ML-DSA` Go/X.509 ecosystem adoption.
@@ -4752,7 +4752,7 @@ _ = ct
 - Posture: HTTPS-only SQL/REST API on Envoy TLS 1.3 + AES-256 Tri-Secret Secure; key-pair auth remains RSA
 - Summary: Snowflake exposes all SQL, REST, Snowpark, and client driver traffic over HTTPS via Envoy TLS 1.3 proxies and protects data at rest with Tri-Secret Secure (`AES-256` + customer KMS), while programmatic key-pair authentication remains classical RSA.
 - Vendor Docs: https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end
-- References: [Snowflake End-to-End Encryption Docs](https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end), [Snowflake Trust Center & Security](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
+- References: [Snowflake End-to-End Encryption Docs](https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end), [Snowflake: TLS Cipher Suite Requirements for Snowflake Clients](https://community.snowflake.com/s/article/TLS-Cipher-Suite-Requirements-for-Snowflake-Clients)
 
 - **Snowflake SQL API, REST API & Client Drivers** (Cloud Data Warehouse API · HTTPS TLS 1.3 (Envoy)) — **Audit Edge PQ-TLS**
   - All client drivers (JDBC, ODBC, Python, Go, SQL REST API) communicate exclusively over HTTPS via Snowflake’s Envoy TLS 1.3 proxies.
@@ -5049,13 +5049,13 @@ _ = ct
 
 ### Redis & Valkey
 - Crypto Stack: System OpenSSL (3.5+ Hybrid ML-KEM) · TLS 1.3
-- Posture: Redis 8+ and Valkey 8+ inherit native X25519MLKEM768 automatically when linked against OpenSSL 3.5+; older client SDKs lag
+- Posture: OpenSSL 3.5+ linkage enables passive X25519MLKEM768, but native tls-groups config & official PQC docs are still tracked (Redis #15625 / Valkey #2433)
 - Summary: Both `Redis` and open-source `Valkey` delegate TLS 1.3 directly to OpenSSL — deploying servers and clients on `OpenSSL 3.5+` (Ubuntu 26.04, RHEL 10, Debian 13, Alpine 3.22+) immediately enables hybrid `X25519MLKEM768` across client connections and cluster replication.
-- Vendor Docs: https://redis.io/docs/latest/operate/oss_and_stack/management/security/encryption/
-- References: [Redis TLS Encryption Documentation](https://redis.io/docs/latest/operate/oss_and_stack/management/security/encryption/), [Valkey TLS Encryption Documentation](https://valkey.io/topics/encryption/), [OpenSSL 3.5 Post-Quantum Support](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+- Vendor Docs: https://github.com/redis/redis/issues/15625
+- References: [Redis Issue #15625: Document and Test Post-Quantum TLS with OpenSSL 3.5+](https://github.com/redis/redis/issues/15625), [Valkey Discussion #2433: Support for Post-Quantum Cryptography](https://github.com/orgs/valkey-io/discussions/2433), [Redis TLS Encryption Documentation](https://redis.io/docs/latest/operate/oss_and_stack/management/security/encryption/), [Valkey TLS Encryption Documentation](https://valkey.io/topics/encryption/)
 
-- **Redis 8+ & Valkey 8+ (Self-Hosted on OpenSSL 3.5+)** (In-Memory Cache / Data Store · Client & Replication TLS 1.3) — **OpenSSL 3.5+ Native**
-  - Linking Redis or Valkey against `OpenSSL 3.5+` with `tls-protocols "TLSv1.3"` negotiates `X25519MLKEM768` by default.
+- **Redis 8+ & Valkey 8+ (Self-Hosted on OpenSSL 3.5+)** (In-Memory Cache / Data Store · Client & Replication TLS 1.3) — **OpenSSL 3.5+ Implicit · No tls-groups**
+  - Linking Redis or Valkey against `OpenSSL 3.5+` with `tls-protocols "TLSv1.3"` can negotiate `X25519MLKEM768` passively, but neither project yet ships a native `tls-groups` config directive or official PQC CI/docs (`redis#15625`, `valkey#2433`).
   - Enable `tls-cluster yes` and `tls-replication yes` so east-west shard replication is also protected against HNDL.
 - **Redis Cloud / Managed Valkey Services** (Managed Cloud Cache · Managed TLS Endpoints) — **Provider TLS Rollout**
   - Managed endpoints inherit underlying cloud proxy/OpenSSL upgrades; verify live negotiated groups with `openssl s_client -groups X25519MLKEM768`.
@@ -5148,14 +5148,14 @@ _ = ct
 
 ### Confluent / Apache Kafka
 - Crypto Stack: JDK 24+ JSSE · OpenSSL 3.5+ (librdkafka) · AES-256
-- Posture: Self-hosted Kafka on JDK 24+ supports hybrid ML-KEM TLS 1.3; Confluent Cloud tracks crypto-agile TLS 1.3 & ML-KEM/ML-DSA roadmap
+- Posture: Confluent Cloud published PQC roadmap (ML-KEM/ML-DSA evaluation + AES-256 BYOK); self-managed Kafka depends on Java 25 LTS / OpenSSL 3.5+
 - Summary: High-throughput Apache Kafka event streams frequently carry multi-year sensitive telemetry exposed to Harvest-Now-Decrypt-Later. Self-managed Kafka brokers and JVM clients gain hybrid `X25519MLKEM768` on `JDK 24+`, while Confluent Cloud enforces TLS 1.3 + `AES-256` at rest and evaluates FIPS `ML-KEM`/`ML-DSA` transport upgrades.
-- Vendor Docs: https://www.confluent.io/trust-and-security/
-- References: [Confluent Trust & Security Hub](https://www.confluent.io/trust-and-security/), [Apache Kafka Security & SSL Documentation](https://kafka.apache.org/documentation/#security_ssl), [OpenJDK JEP 496 (Java ML-KEM)](https://openjdk.org/jeps/496)
+- Vendor Docs: https://www.confluent.io/blog/confluent-cloud-post-quantum-cryptography-roadmap/
+- References: [Confluent Blog: Post-Quantum Cryptography in Confluent Cloud](https://www.confluent.io/blog/confluent-cloud-post-quantum-cryptography-roadmap/), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
-- **Self-Managed Apache Kafka / Confluent Platform (JDK 24+)** (Event Streaming Platform · Broker & Inter-Broker TLS 1.3 · librdkafka) — **JDK 24+ Ready**
-  - Brokers and JVM clients on `JDK 24+` / `25 LTS` negotiate hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` via JSSE TLS 1.3.
-  - Upgrade C/C++/Python/Go clients (`librdkafka` linked against OpenSSL `3.5+`, `franz-go` on Go `1.24+`) to avoid classical fallback on producers/consumers.
+- **Self-Managed Apache Kafka / Confluent Platform (Java 25 LTS)** (Event Streaming Platform · Broker & Inter-Broker TLS 1.3 · librdkafka) — **JVM / librdkafka Dependent**
+  - Neither Apache Kafka nor Confluent Platform yet documents native broker PQC TLS settings; hybrid TLS depends on underlying Java `25 LTS` (`JEP 527` backports) or an OpenSSL `3.5+` ingress proxy.
+  - Upgrade C/C++/Python/Go clients (`librdkafka` on OpenSSL `3.5+`, `franz-go` on Go `1.24+`) to avoid classical fallback on producers/consumers.
 - **Confluent Cloud (Managed Kafka & Schema Registry)** (Managed Cloud Streaming · TLS 1.3 · BYOK AES-256 · PrivateLink) — **AES-256 / PQC Roadmap**
   - Enforces TLS 1.3 in transit and `AES-256` encryption at rest (with customer-managed AWS KMS / Azure Key Vault / GCP KMS keys).
   - Evaluating NIST FIPS 203 (`ML-KEM`) hybrid key exchange and FIPS 204 (`ML-DSA`) signatures for managed cluster endpoints; isolate sensitive streams over PrivateLink/Private Service Connect.
@@ -5504,14 +5504,14 @@ _ = ct
   - Existing RSA-2048/4096 and cv25519 PGP-encrypted email archives are exposed to HNDL; APT/RPM package signing keys remain classical until distro toolchains adopt `RFC 9980`.
 
 ### ClickHouse
-- Crypto Stack: BoringSSL / OpenSSL · ClickHouse Cloud (AWS / GCP / Azure)
-- Posture: Self-hosted ClickHouse supports hybrid ML-KEM TLS 1.3 on HTTPS/native ports; ClickHouse Cloud uses AES-256 + PrivateLink
-- Summary: ClickHouse powers real-time observability and analytical warehouses holding long-lived logs and telemetry. Self-managed ClickHouse builds on modern BoringSSL/OpenSSL `3.5+` negotiate hybrid `X25519MLKEM768` across ports `8443`/`9440`, while ClickHouse Cloud encrypts data at rest with `AES-256` and offers AWS/GCP/Azure PrivateLink.
-- Vendor Docs: https://github.com/ClickHouse/ClickHouse
-- References: [ClickHouse Official GitHub Repository](https://github.com/ClickHouse/ClickHouse), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+- Crypto Stack: OpenSSL (TLS 1.3) · ClickHouse Cloud (AWS / GCP / Azure)
+- Posture: Self-hosted ClickHouse supports X25519MLKEM768 when linked with OpenSSL 3.5+; ClickHouse Cloud uses AES-256 + PrivateLink
+- Summary: ClickHouse powers real-time observability and analytical warehouses holding long-lived logs and telemetry. Self-managed ClickHouse running on OpenSSL `3.5+` negotiates hybrid `X25519MLKEM768` over TLS 1.3 on ports `8443`/`9440`, while ClickHouse Cloud encrypts data at rest with `AES-256` and offers AWS/GCP/Azure PrivateLink.
+- Vendor Docs: https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/perfect-forward-secrecy
+- References: [ClickHouse Docs: Perfect Forward Secrecy & Post-Quantum TLS (X25519MLKEM768)](https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/perfect-forward-secrecy), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
-- **ClickHouse Server (Self-Hosted Open-Source)** (OLAP / Analytical Database · HTTPS 8443 · Native TLS 9440 · Inter-Server Replication) — **Modern Builds Ready**
-  - Supports TLS 1.3 and `<ecdhCurve>X25519MLKEM768</ecdhCurve>` on HTTPS (`8443`), native secure TCP (`9440`), and inter-server replication ports when built with modern BoringSSL/OpenSSL `3.5+`.
+- **ClickHouse Server (Self-Hosted Open-Source)** (OLAP / Analytical Database · HTTPS 8443 · Native TLS 9440 · Inter-Server Replication) — **OpenSSL 3.5+ Host Dependent**
+  - Negotiates hybrid `X25519MLKEM768` over TLS 1.3 on HTTPS (`8443`) and native secure TCP (`9440`) when running on OpenSSL `3.5+`; verify with `openssl s_client -connect host:9440 -brief </dev/null`.
   - Encrypt local/S3 disks with `AES-256-GCM` for Grover-resistant at-rest security.
 - **ClickHouse Cloud** (Managed Cloud Analytics · Cloud Edge TLS · BYOK AES-256 · PrivateLink) — **AES-256 / Audit Edge TLS**
   - Protects cloud object storage with `AES-256` (including customer-managed KMS keys); probe service ingress endpoints with `openssl s_client -groups X25519MLKEM768` and route sensitive ingestion over PrivateLink.
@@ -5926,8 +5926,8 @@ _ = ct
 - Crypto Stack: Data Intelligence Platform · Unity Catalog · Cloud KMS Customer-Managed Keys · Spark/JVM
 - Posture: Control plane rides cloud-provider TLS; customer-managed keys and JVM compute depend on cloud KMS and JDK PQC upgrades
 - Summary: Databricks runs on AWS, Azure, and GCP, so public endpoint TLS and customer-managed encryption keys inherit each cloud provider's PQC rollout, while Spark/JVM workloads, JDBC/ODBC drivers, and cluster-to-cluster traffic depend on JDK and driver TLS upgrades.
-- Vendor Docs: https://docs.databricks.com/aws/en/security
-- References: [Databricks Security and Compliance Docs](https://docs.databricks.com/aws/en/security), [Databricks Trust Center](https://www.databricks.com/trust), [Databricks Open Source (GitHub)](https://github.com/databricks)
+- Vendor Docs: https://docs.databricks.com/aws/en/security/keys/
+- References: [Databricks Docs: Data Security & Encryption Keys](https://docs.databricks.com/aws/en/security/keys/), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
 - **Databricks Control Plane & Workspace APIs** (Managed Data & AI Platform · HTTPS UI/API · SCIM/SSO · Cloud KMS CMK) — **Cloud Edge Dependent**
   - Workspace and REST API endpoints sit behind cloud edge TLS; verify `X25519MLKEM768` negotiation from your corporate network and proxies.
