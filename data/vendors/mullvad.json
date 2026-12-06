@@ -3,41 +3,45 @@
   "name": "Mullvad VPN",
   "group": "net-sec",
   "cryptoStack": "WireGuard · DAITA · ML-KEM-1024 + Classic McEliece PQ-PSK",
-  "posture": "Industry pioneer: quantum-resistant WireGuard PQ-PSK tunnels enabled by default across desktop and mobile apps",
-  "roadmapUrl": "https://mullvad.net/en/help/wireguard-and-mullvad-vpn",
-  "updated": "2026-12-04",
-  "summary": "Mullvad was one of the earliest VPN providers to ship production quantum-resistant WireGuard tunnels, using an ephemeral post-quantum key exchange (`ML-KEM-1024` + Classic McEliece) to derive a fresh WireGuard pre-shared key (PSK) on every connection by default.",
+  "posture": "Industry pioneer: quantum-resistant WireGuard PQ-PSK (Classic McEliece + ML-KEM-1024) enabled by default on desktop and opt-in on iOS/Android",
+  "roadmapUrl": "https://mullvad.net/en/help/quantum-resistant-tunnels-with-wireguard",
+  "updated": "2026-12-06",
+  "summary": "Mullvad was one of the earliest VPN providers to ship production quantum-resistant WireGuard tunnels, using an ephemeral hybrid post-quantum key exchange (`Classic McEliece 460896 Round3` + `ML-KEM-1024`, `cme-mlkem`) to derive a fresh WireGuard pre-shared key on every session — default-on for desktop apps and opt-in on iOS/Android.",
   "products": [
     {
       "name": "Mullvad VPN Apps (Windows, macOS, Linux, iOS, Android)",
       "type": "Consumer & Privacy VPN",
       "surface": "WireGuard PQ-PSK Tunnel",
       "status": "ready",
-      "statusLabel": "Default On",
+      "statusLabel": "Default On (Desktop) · Opt-In (Mobile)",
       "details": [
-        "Negotiates a fresh post-quantum WireGuard pre-shared key (`ML-KEM-1024` + Classic McEliece) inside an ephemeral tunnel before establishing the main WireGuard session.",
-        "Enabled by default in modern Mullvad VPN apps across desktop and mobile platforms, blocking HNDL against WireGuard's classical `Curve25519` handshake."
+        "Negotiates a fresh post-quantum WireGuard pre-shared key (`Classic McEliece 460896 Round3 + ML-KEM-1024`) inside an ephemeral tunnel before establishing the main WireGuard session.",
+        "Enabled by default on Desktop (Windows, macOS, Linux) and available as an opt-in setting on iOS and Android apps."
       ]
     },
     {
       "name": "Raw WireGuard Config Exports (Router / Third-Party Clients)",
       "type": "Manual Router / CLI WireGuard",
-      "surface": "Standard WireGuard Noise IK",
+      "surface": "Standard WireGuard Noise IK · wgephemeralpeer",
       "status": "impacted",
       "statusLabel": "Classical Unless Paired",
       "details": [
-        "Static `.conf` WireGuard files imported into third-party routers (OpenWrt, pfSense, GL.iNet) do not run Mullvad's PQ-PSK negotiation automatically and rely on classical `Curve25519` unless paired with an external PQ-PSK exchange."
+        "Static `.conf` WireGuard files imported into third-party routers (OpenWrt, pfSense, GL.iNet) rely on classical `Curve25519` unless paired with Mullvad's open-source `wgephemeralpeer` / `mullvad-upgrade-tunnel` CLI (`-kem cme-mlkem`)."
       ]
     }
   ],
   "references": [
     {
-      "label": "Mullvad Help: WireGuard & Quantum-Resistant Tunnels",
-      "url": "https://mullvad.net/en/help/wireguard-and-mullvad-vpn"
+      "label": "Mullvad Help: Quantum-Resistant Tunnels with WireGuard",
+      "url": "https://mullvad.net/en/help/quantum-resistant-tunnels-with-wireguard"
     },
     {
-      "label": "Mullvad Security & Engineering Blog",
-      "url": "https://mullvad.net/en/blog"
+      "label": "Mullvad Blog: Quantum-Resistant Tunnels Now Default on Desktop",
+      "url": "https://mullvad.net/en/blog/quantum-resistant-tunnels-are-now-the-default-on-desktop"
+    },
+    {
+      "label": "Mullvad GitHub: wgephemeralpeer (PQ-PSK CLI)",
+      "url": "https://github.com/mullvad/wgephemeralpeer"
     }
   ]
 }

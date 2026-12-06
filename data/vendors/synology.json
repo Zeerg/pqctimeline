@@ -5,7 +5,7 @@
   "cryptoStack": "Synology DSM 7 (Older OpenSSL / OpenSSH) · AES-256 Shared Folder Encryption",
   "posture": "DSM 7 AES-256 volume encryption safe, but bundled OpenSSH/OpenSSL lag behind PQC — triggers OpenSSH 10+ warnings",
   "roadmapUrl": "https://kb.synology.com/en-us/DSM/help/DSM/AdminCenter/connection_security_security",
-  "updated": "2026-12-04",
+  "updated": "2026-12-06",
   "summary": "Synology DSM 7 protects stored volumes and Hyper Backup archives with Grover-resistant `AES-256`, but DSM's bundled OpenSSH and NGINX/OpenSSL daemons lack native `mlkem768x25519-sha256` and `X25519MLKEM768` — actively triggering non-post-quantum warnings from OpenSSH `10+` clients.",
   "products": [
     {
@@ -15,18 +15,19 @@
       "status": "impacted",
       "statusLabel": "No Native PQC · SSH Warnings",
       "details": [
-        "Connecting to DSM 7 SSH from modern OpenSSH `10+` clients emits `WARNING: connection is not using a post-quantum key exchange algorithm` because DSM bundles an older OpenSSH build.",
+        "Connecting to DSM 7 (`7.2.2` / `7.3`) SSH from OpenSSH `10.1+` clients emits `WarnWeakCrypto` warnings because DSM still bundles legacy `OpenSSH_8.2p1` without `mlkem768x25519-sha256`.",
         "Do NOT expose DSM Web UI or SSH directly to the internet — front DSM behind a Tailscale `v1.106+` (`hybrid-pq`) mesh, Cloudflare Tunnel, or external OpenSSL `3.5+` reverse proxy."
       ]
     },
     {
       "name": "DSM Volume / Shared Folder Encryption & Hyper Backup",
       "type": "NAS Data-at-Rest & Offsite Backup",
-      "surface": "AES-256-XTS / AES-256-CBC Symmetric Encryption",
+      "surface": "AES-256-XTS Volume · Hyper Backup AES-256 + Curve25519/RSA-2048 Wrap",
       "status": "ready",
-      "statusLabel": "AES-256 Safe at Rest",
+      "statusLabel": "AES-256 Volume · Hyper Backup Key-Wrap Caveat",
       "details": [
-        "Full-volume encryption (`AES-256-XTS`) and client-side encrypted Hyper Backup archives (`AES-256`) are Grover-resistant when backed by strong passphrases or offline recovery keys."
+        "Full-volume encryption (`AES-256-XTS`) is Grover-resistant at rest.",
+        "**Hyper Backup caveat:** While backup payloads use `AES-256`, Synology KB documents that per-version keys are wrapped with classical `Curve25519` or `RSA-2048`."
       ]
     }
   ],
@@ -38,6 +39,10 @@
     {
       "label": "Synology DSM Terminal & SSH Configuration",
       "url": "https://kb.synology.com/en-us/DSM/help/DSM/AdminCenter/system_terminal"
+    },
+    {
+      "label": "Synology KB: Hyper Backup Data & Encryption Settings (DSM 7)",
+      "url": "https://kb.synology.com/en-global/DSM/help/HyperBackup/data_backup_settings?version=7"
     }
   ]
 }

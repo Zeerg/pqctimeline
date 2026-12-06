@@ -1,0 +1,58 @@
+{
+  "id": "cohesity",
+  "name": "Cohesity (Data Cloud & NetBackup)",
+  "group": "net-sec",
+  "cryptoStack": "NetBackup 11.0+ (OQS Provider · x25519_kyber768) · DataProtect 7.5+ · AES-256",
+  "posture": "NetBackup 11.0+/11.1 ships hybrid PQC TLS 1.3 (vnetd, DTE, KMIP, MSDP) via OQS provider; AES-256 at rest; PQC mutually exclusive with FIPS mode",
+  "roadmapUrl": "https://docs.cohesity.com/docs/netbackup/11.1/21733320-170163306-0/v168536127-170163306",
+  "updated": "2026-12-06",
+  "summary": "Cohesity **NetBackup 11.0+** (extended in 11.1) and **Cohesity DataProtect 7.5+** introduce hybrid Post-Quantum Cryptography (PQC) for `TLS 1.3` communications via the Open Quantum Safe (`OQS`) provider (default group `x25519_kyber768`), covering `vnetd` proxies, Data In-Transit Encryption (`DTE`), `KMIP`, `libnbcurl`, and `MSDP` on RHEL and Windows. Backup storage uses Grover-resistant `AES-256`, while strict FIPS mode remains mutually exclusive with PQC mode.",
+  "products": [
+    {
+      "name": "NetBackup 11.0+ & Cohesity DataProtect 7.5+ — Hybrid PQC TLS 1.3",
+      "type": "Backup Transport & KMIP",
+      "surface": "TLS 1.3 Hybrid KEM (OQS · x25519_kyber768)",
+      "status": "ready",
+      "statusLabel": "NetBackup 11.0+ (Non-FIPS)",
+      "details": [
+        "**NetBackup 11.0+ / 11.1** enables hybrid PQC `TLS 1.3` via the Open Quantum Safe (`OQS`) provider (default `x25519_kyber768`) across `vnetd` proxies, Data In-Transit Encryption (`DTE`), `KMIP` traffic, `libnbcurl`/cloud plugins, and `MSDP` (excluding cloud dedup) on RHEL and Windows.",
+        "**Cohesity DataProtect 7.5+** likewise introduces hybrid classical + post-quantum `TLS` for data-in-transit protection."
+      ]
+    },
+    {
+      "name": "Cohesity Data Cloud & NetBackup Storage Encryption at Rest",
+      "type": "Backup Storage",
+      "surface": "AES-256 Encrypted Backup Storage",
+      "status": "ready",
+      "statusLabel": "AES-256 Safe at Rest",
+      "details": [
+        "Protects backup archives, WORM/immutable snapshots, and deduplicated pools at rest with Grover-resistant `AES-256` symmetric encryption."
+      ]
+    },
+    {
+      "name": "FIPS-Mode PQC & Post-Quantum Certificates",
+      "type": "Compliance & Signing",
+      "surface": "FIPS 140-3 PQC · ML-DSA Certificates",
+      "status": "in-progress",
+      "statusLabel": "Mutually Exclusive with FIPS Mode",
+      "details": [
+        "NetBackup explicitly does **not** support PQC mode while FIPS mode is enabled (including WORM storage servers and deduplication shells); hosts older than 11.0 fall back to classical TLS.",
+        "FIPS-validated PQC modules and `ML-DSA` certificate signing remain pending."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Cohesity NetBackup 11.1 Post-Quantum Cryptography Documentation",
+      "url": "https://docs.cohesity.com/docs/netbackup/11.1/21733320-170163306-0/v168536127-170163306"
+    },
+    {
+      "label": "Cohesity NetBackup 11.1.0.2 PQC Configuration & FIPS Limitations",
+      "url": "https://docs.cohesity.com/docs/netbackup/11.1.0.2/21733320-172136947-0/v168536127-172136947"
+    },
+    {
+      "label": "Cohesity NetBackup 11.0 OQS Provider TLS 1.3 Reference",
+      "url": "https://docs.cohesity.com/docs/netbackup/11.0/103228346-168289021-0/v168660144-168289021"
+    }
+  ]
+}

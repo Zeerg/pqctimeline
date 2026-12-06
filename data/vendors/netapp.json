@@ -3,10 +3,10 @@
   "name": "NetApp",
   "group": "hw-pki",
   "cryptoStack": "NetApp ONTAP (NVE / NAE / SnapMirror TLS / KMIP)",
-  "posture": "ONTAP AES-256-XTS volume encryption safe; SnapMirror replication TLS & KMIP migration tracked",
-  "roadmapUrl": "https://docs.netapp.com/us-en/ontap/index.html",
-  "updated": "2026-12-04",
-  "summary": "NetApp ONTAP protects stored volumes with Grover-resistant `AES-256-XTS` (`NVE`/`NAE`), while cluster peering (`SnapMirror` TLS 1.3), `KMIP` key-manager handshakes, and ONTAP management SSH/REST APIs rely on classical key exchange until ONTAP adopts OpenSSL `3.5+` hybrid `ML-KEM`.",
+  "posture": "ONTAP 9.18.1 ships OpenSSL PQC SSL/TLS (when SSL FIPS mode is disabled); AES-256-XTS at rest; FIPS-mode PQC & SSH tracked",
+  "roadmapUrl": "https://docs.netapp.com/us-en/ontap/release-notes/whats-new-9181.html",
+  "updated": "2026-12-06",
+  "summary": "NetApp ONTAP protects stored volumes with Grover-resistant `AES-256-XTS` (`NVE`/`NAE`). Starting in **ONTAP 9.18.1**, NetApp introduced OpenSSL Post-Quantum Cryptography (PQC) algorithms for bidirectional SSL/TLS connections (management, SnapMirror/cluster peering, FPolicy, KMIP) when SSL FIPS mode is disabled.",
   "products": [
     {
       "name": "NetApp ONTAP Storage Encryption (NVE / NAE)",
@@ -20,29 +20,25 @@
       ]
     },
     {
-      "name": "ONTAP SnapMirror Replication, Cluster Peering & REST/SSH",
+      "name": "ONTAP 9.18.1+ PQC SSL/TLS (SnapMirror, Cluster Peering, KMIP & REST)",
       "type": "In-Flight Storage Replication & Admin",
-      "surface": "TLS 1.3 · SSH · KMIP Key Exchange",
-      "status": "in-progress",
-      "statusLabel": "Classical TLS / Track OpenSSL 3.5+",
+      "surface": "OpenSSL PQC TLS 1.3 (Non-FIPS Mode)",
+      "status": "ready",
+      "statusLabel": "ONTAP 9.18.1+ (Non-FIPS)",
       "details": [
-        "Cross-site `SnapMirror` replication streams over WAN carry high-value backups vulnerable to HNDL if classical TLS 1.3 key exchange is intercepted.",
-        "Wrap WAN `SnapMirror` links in site-to-site IPsec (`RFC 9370` PPK/PQ) or hardware MACsec/WAN encryptors until ONTAP ships native `X25519MLKEM768`."
+        "**ONTAP 9.18.1** adds OpenSSL PQC algorithms for bidirectional SSL/TLS connections (management, SnapMirror/cluster peering, FPolicy, KMIP) when peers support PQC.",
+        "**Important caveat:** ONTAP 9.18.1 PQC SSL/TLS requires **SSL FIPS mode to be disabled**; FIPS-mode PQC TLS, SSH KEX, and `ML-DSA` certificates remain in progress."
       ]
     }
   ],
   "references": [
     {
-      "label": "NetApp ONTAP Documentation",
-      "url": "https://docs.netapp.com/us-en/ontap/index.html"
+      "label": "NetApp ONTAP 9.18.1 Release Notes (OpenSSL PQC for SSL/TLS)",
+      "url": "https://docs.netapp.com/us-en/ontap/release-notes/whats-new-9181.html"
     },
     {
-      "label": "NetApp ONTAP CLI Reference",
-      "url": "https://docs.netapp.com/us-en/ontap-cli/"
-    },
-    {
-      "label": "NetApp Official GitHub",
-      "url": "https://github.com/NetApp"
+      "label": "NetApp Community: Preparing Federal Data for the Post-Quantum Era",
+      "url": "https://community.netapp.com/community/discussion/468384/preparing-federal-data-for-the-post-quantum-era"
     }
   ]
 }

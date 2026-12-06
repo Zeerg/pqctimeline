@@ -3,20 +3,19 @@
   "name": "Turso (libSQL)",
   "group": "cloud-tech",
   "cryptoStack": "Rust (sqld / rustls) · AEGIS-256 / AES-GCM",
-  "posture": "HTTPS/WSS API on Rust TLS stack + quantum-safe AEGIS-256/AES-GCM page encryption; JWT auth remains EdDSA",
+  "posture": "Quantum-safe AEGIS-256 / AES-256-GCM page encryption shipped; HTTPS/WSS TLS 1.3 & EdDSA JWT auth remain classical with no PQC roadmap",
   "roadmapUrl": "https://docs.turso.tech/cloud/encryption",
-  "updated": "2026-12-03",
+  "updated": "2026-12-06",
   "summary": "Turso’s edge SQLite / `libSQL` architecture uses Rust networking (`rustls`) for HTTP/WebSocket database APIs and ships native per-page `AEGIS-256` / `AES-GCM` encryption at rest, while database auth tokens use classical `EdDSA` JWTs.",
   "products": [
     {
       "name": "Turso / libSQL HTTP & WebSocket APIs",
       "type": "Edge SQL Data API",
       "surface": "TLS 1.3 Key Exchange",
-      "status": "in-progress",
-      "statusLabel": "Verify Edge PQ-TLS",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.3 Only",
       "details": [
-        "`libsql://` and HTTPS endpoints run over TLS 1.3 using Rust / edge proxy stacks (`rustls` / `aws-lc-rs`).",
-        "Probe your regional database hostname with `openssl s_client -tls1_3 -groups X25519MLKEM768` to verify hybrid PQC negotiation."
+        "`libsql://` and HTTPS endpoints run over classical TLS 1.3 (`rustls`); no primary Turso or `tursodatabase` announcement documents hybrid `ML-KEM` TLS support."
       ]
     },
     {
@@ -47,8 +46,12 @@
       "url": "https://docs.turso.tech/cloud/encryption"
     },
     {
-      "label": "Rustls Post-Quantum TLS Docs",
-      "url": "https://docs.rs/rustls/latest/rustls/"
+      "label": "Turso Blog: Cloud Native Page-Level Encryption (BYOK)",
+      "url": "https://turso.tech/blog/turso-cloud-native-encryption"
+    },
+    {
+      "label": "Turso SDK Authorization & JWT Tokens Docs",
+      "url": "https://docs.turso.tech/sdk/authorization"
     }
   ]
 }

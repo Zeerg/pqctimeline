@@ -1,0 +1,48 @@
+{
+  "id": "nutanix",
+  "name": "Nutanix",
+  "group": "cloud-tech",
+  "cryptoStack": "Nutanix AOS · AHV · Prism · Flow · FIPS 140-2/140-3 Modules · AES-256 DARE · KMIP",
+  "posture": "Software AES-256 and SED Data-at-Rest Encryption (Native KMS or KMIP 1.0+); classical FIPS-hardened TLS 1.2/1.3 and SSH across AOS/AHV/Prism with no native PQC yet",
+  "roadmapUrl": "https://www.nutanix.com/products/security/encryption",
+  "updated": "2026-12-06",
+  "summary": "Nutanix AOS, AHV, and Prism protect stored cluster, VM, and Volume Group data at rest with Grover-resistant `AES-256` software encryption and/or TCG/FIPS Self-Encrypting Drives (SEDs) integrated with Native KMS or external `KMIP 1.0+` servers. Management planes (`Prism Element`/`Prism Central`), `CVM`/host `SSH`, `Flow`, and `KMIP` channels enforce classical FIPS 140-2/140-3 `TLS 1.2`/`1.3` and SSH ciphers, with no native `ML-KEM` or `ML-DSA` support shipped yet.",
+  "products": [
+    {
+      "name": "Nutanix AOS — Data-at-Rest Encryption (DARE)",
+      "type": "HCI Storage Data-at-Rest",
+      "surface": "AES-256 Software Encryption & SEDs · Native KMS / KMIP 1.0+",
+      "status": "ready",
+      "statusLabel": "AES-256 Safe at Rest",
+      "details": [
+        "Supports software-only `AES-256` encryption (cluster, VM, or Volume Group granularity via Prism Central storage policies), TCG/FIPS SEDs, or dual encryption.",
+        "Integrates with Nutanix Native Key Manager or external enterprise `KMIP 1.0+` key managers."
+      ]
+    },
+    {
+      "name": "AOS / AHV / Prism / Flow — Transport & Remote Access",
+      "type": "HCI Control Plane & Network",
+      "surface": "FIPS TLS 1.2 / 1.3 · OpenSSH · KMIP (Classical)",
+      "status": "impacted",
+      "statusLabel": "Classical TLS / SSH / KMIP",
+      "details": [
+        "Prism web/API consoles, `CVM` and `AHV` `SSH`, `Nutanix Flow`, and `KMIP` connections use classical FIPS 140-2/140-3 validated OpenSSL/OpenSSH modules.",
+        "No native `X25519MLKEM768` or `mlkem768x25519-sha256` support documented in AOS/AHV/Prism yet; protect management and KMIP links via external PQ-capable network tunnels."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Nutanix Data-at-Rest Encryption (AES-256 & FIPS)",
+      "url": "https://www.nutanix.com/products/security/encryption"
+    },
+    {
+      "label": "Nutanix Security Guide v7.6: External KMS & KMIP Overview",
+      "url": "https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:mul-external-kms-overview-pc-c.html"
+    },
+    {
+      "label": "Nutanix Trust: Compliance & FIPS Certifications",
+      "url": "https://www.nutanix.com/trust/compliance-and-certifications"
+    }
+  ]
+}
