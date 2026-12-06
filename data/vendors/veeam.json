@@ -1,0 +1,53 @@
+{
+  "id": "veeam",
+  "name": "Veeam",
+  "group": "net-sec",
+  "cryptoStack": "Veeam Data Platform 13.1+ · Hybrid ECC + ML-KEM Data Movers · AES-256",
+  "posture": "Hybrid NIST FIPS 203 (ML-KEM) key exchange for Veeam Data Mover network traffic; AES-256 data-at-rest; PQC auto-disabled in strict FIPS mode",
+  "roadmapUrl": "https://helpcenter.veeam.com/wn/vdp/13.1/security.html",
+  "updated": "2026-12-06",
+  "summary": "Veeam Data Platform 13.1+ and Veeam Backup & Replication implement hybrid classical + NIST FIPS 203 (ML-KEM) key exchange for Veeam Data Mover network handshakes against Harvest-Now-Decrypt-Later attacks, while backup archives use Grover-resistant AES-256 encryption. Enabling strict FIPS mode automatically disables PQC pending formal FIPS validation.",
+  "references": [
+    {
+      "label": "Veeam Data Platform 13.1 What's New: Security & PQC",
+      "url": "https://helpcenter.veeam.com/wn/vdp/13.1/security.html"
+    },
+    {
+      "label": "Veeam Backup & Replication: Supported Cipher Suites and Protocols",
+      "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cipher_suites_protocols.html"
+    }
+  ],
+  "products": [
+    {
+      "name": "Veeam Backup & Replication — Data Mover Transport",
+      "type": "Backup Transport",
+      "surface": "Hybrid ECC + ML-KEM (FIPS 203)",
+      "status": "ready",
+      "statusLabel": "Prod Ready (v13.1+)",
+      "details": [
+        "Protects network handshakes between Veeam Data Movers using hybrid classical + NIST ML-KEM (FIPS 203).",
+        "Automatically disabled when strict FIPS-compliant mode is enabled pending formal FIPS module validation."
+      ]
+    },
+    {
+      "name": "Veeam Backup Encryption at Rest",
+      "type": "Backup Storage",
+      "surface": "AES-256 Encrypted Archives",
+      "status": "ready",
+      "statusLabel": "Quantum-Safe Symmetric",
+      "details": [
+        "Encrypts long-term backup archives using Grover-resistant AES-256 symmetric encryption."
+      ]
+    },
+    {
+      "name": "Strict FIPS-Validated PQC & PQ Component Signing",
+      "type": "Compliance & Signing",
+      "surface": "FIPS 140-3 PQC · ML-DSA / SLH-DSA",
+      "status": "in-progress",
+      "statusLabel": "Pending FIPS Validation",
+      "details": [
+        "Strict FIPS mode disables PQC key exchange until FIPS-validated PQC modules and ML-DSA/SLH-DSA signing land."
+      ]
+    }
+  ]
+}
