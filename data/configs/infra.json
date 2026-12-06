@@ -2757,5 +2757,83 @@
         "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
       }
     ]
+  },
+  {
+    "id": "elastic-beats-pqc",
+    "name": "Elastic Beats / Filebeat (ssl.curve_types)",
+    "category": "infra",
+    "lang": "yaml",
+    "filename": "filebeat-pqc.yml",
+    "minVersion": "Elastic Beats 9.x (Go 1.24+ crypto/tls)",
+    "support": "Native X25519MLKEM768 · SecP384r1MLKEM1024",
+    "supportTone": "emerald",
+    "tags": [
+      "elastic",
+      "filebeat",
+      "beats",
+      "logstash",
+      "siem",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "SecP256r1MLKEM768"
+    ],
+    "summary": "Configures Elastic Filebeat / Beats output TLS 1.3 with explicit hybrid post-quantum `ssl.curve_types` (`X25519MLKEM768`, `SecP384r1MLKEM1024`, `SecP256r1MLKEM768`).",
+    "note": "Elastic Beats natively supports `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` under `ssl.curve_types`. Leave `ssl.cipher_suites` unset for TLS 1.3 (Go `crypto/tls` auto-selects safe TLS 1.3 suites and only applies `ssl.cipher_suites` to TLS 1.2).",
+    "verify": {
+      "hybrid": "filebeat test config -c filebeat-pqc.yml && openssl s_client -connect {{domain}}:9200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "filebeat test config -c filebeat-pqc.yml && openssl s_client -connect {{domain}}:9200 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
+      "compat": "filebeat test config -c filebeat-pqc.yml && openssl s_client -connect {{domain}}:9200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "# filebeat.yml — Hybrid Modern (TLS 1.3 + X25519MLKEM768 / SecP384r1MLKEM1024)",
+        "output.elasticsearch:",
+        "  hosts: [\"https://{{domain}}:9200\"]",
+        "  ssl.enabled: true",
+        "  ssl.verification_mode: \"full\"",
+        "  ssl.certificate_authorities: [\"/etc/filebeat/certs/ca.pem\"]",
+        "  ssl.supported_protocols: [\"TLSv1.3\"]",
+        "  ssl.curve_types:",
+        "    - \"X25519MLKEM768\"",
+        "    - \"SecP384r1MLKEM1024\"",
+        "    - \"X25519\""
+      ],
+      "cnsa2": [
+        "# filebeat.yml — CNSA 2.0 Level 5 Aligned (TLS 1.3 + SecP384r1MLKEM1024)",
+        "output.elasticsearch:",
+        "  hosts: [\"https://{{domain}}:9200\"]",
+        "  ssl.enabled: true",
+        "  ssl.verification_mode: \"strict\"",
+        "  ssl.certificate_authorities: [\"/etc/filebeat/certs/ca.pem\"]",
+        "  ssl.supported_protocols: [\"TLSv1.3\"]",
+        "  ssl.curve_types:",
+        "    - \"SecP384r1MLKEM1024\"",
+        "    - \"P-384\""
+      ],
+      "compat": [
+        "# filebeat.yml — Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
+        "output.elasticsearch:",
+        "  hosts: [\"https://{{domain}}:9200\"]",
+        "  ssl.enabled: true",
+        "  ssl.verification_mode: \"full\"",
+        "  ssl.certificate_authorities: [\"/etc/filebeat/certs/ca.pem\"]",
+        "  ssl.supported_protocols: [\"TLSv1.2\", \"TLSv1.3\"]",
+        "  ssl.curve_types:",
+        "    - \"X25519MLKEM768\"",
+        "    - \"SecP256r1MLKEM768\"",
+        "    - \"X25519\"",
+        "    - \"P-256\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Elastic Docs: Filebeat SSL Configuration (ssl.curve_types PQC Groups)",
+        "url": "https://www.elastic.co/docs/reference/beats/filebeat/configuration-ssl"
+      },
+      {
+        "label": "elastic/beats Issue #52798: SSL Curves and Ciphers Documentation",
+        "url": "https://github.com/elastic/beats/issues/52798"
+      }
+    ]
   }
 ]
