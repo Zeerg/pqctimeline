@@ -1513,5 +1513,319 @@
         "url": "https://www.debian.org/releases/stable/release-notes/whats-new.html"
       }
     ]
+  },
+  {
+    "id": "openssl-mldsa-signing",
+    "name": "OpenSSL 3.5+ (ML-DSA & SLH-DSA Signing / X.509 / CMS)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "openssl-pqc-signing.sh",
+    "minVersion": "OpenSSL 3.5.0+",
+    "support": "Native FIPS 204 & FIPS 205",
+    "supportTone": "emerald",
+    "tags": [
+      "openssl",
+      "openssl 3.5",
+      "ml-dsa",
+      "ml-dsa-65",
+      "ml-dsa-87",
+      "slh-dsa",
+      "fips 204",
+      "fips 205",
+      "x509",
+      "cms",
+      "signing"
+    ],
+    "summary": "Generates native FIPS 204 `ML-DSA-65` / `ML-DSA-87` and FIPS 205 `SLH-DSA-SHA2-256f` keys, issues self-signed X.509 certificates, and signs/verifies raw artifacts and CMS envelopes with OpenSSL `3.5+`.",
+    "note": "Pure `ML-DSA` and `SLH-DSA` hash the message internally per FIPS 204 / FIPS 205 — pass `-rawin` to `openssl pkeyutl -sign` / `-verify` (optional `-pkeyopt context-string:<value>` up to 255 bytes). For `openssl cms -sign`, omit `-md` so OpenSSL selects the `RFC 9882` / `RFC 9814` scheme-suggested digest automatically.",
+    "verify": {
+      "hybrid": "openssl version && openssl pkeyutl -verify -pubin -inkey {{domain_slug}}-mldsa65.pub -rawin -in artifact.bin -sigfile artifact.bin.mldsa65.sig",
+      "cnsa2": "openssl pkeyutl -verify -pubin -inkey {{domain_slug}}-mldsa87.pub -rawin -in firmware.bin -sigfile firmware.bin.mldsa87.sig",
+      "compat": "openssl list -signature-algorithms | grep -iE 'ML-DSA|SLH-DSA'"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# openssl-pqc-signing.sh — OpenSSL 3.5+ FIPS 204 ML-DSA-65 (NIST Level 3)",
+        "set -euo pipefail",
+        "",
+        "# 1. Generate ML-DSA-65 key pair and self-signed X.509 certificate",
+        "openssl genpkey -algorithm ML-DSA-65 -out {{domain_slug}}-mldsa65.key",
+        "openssl pkey -in {{domain_slug}}-mldsa65.key -pubout -out {{domain_slug}}-mldsa65.pub",
+        "openssl req -new -x509 -key {{domain_slug}}-mldsa65.key \\",
+        "  -out {{domain_slug}}-mldsa65.crt -days 365 -subj \"/CN={{domain}}\"",
+        "",
+        "# 2. Sign & verify a raw artifact with ML-DSA-65 (-rawin required for pure ML-DSA)",
+        "openssl pkeyutl -sign -inkey {{domain_slug}}-mldsa65.key -rawin \\",
+        "  -in artifact.bin -out artifact.bin.mldsa65.sig",
+        "openssl pkeyutl -verify -pubin -inkey {{domain_slug}}-mldsa65.pub -rawin \\",
+        "  -in artifact.bin -sigfile artifact.bin.mldsa65.sig",
+        "",
+        "# 3. Sign & verify a CMS envelope (RFC 9882; omit -md to use scheme-suggested digest)",
+        "openssl cms -sign -nodetach -outform DER -in artifact.bin -out artifact.p7s \\",
+        "  -signer {{domain_slug}}-mldsa65.crt -inkey {{domain_slug}}-mldsa65.key",
+        "openssl cms -verify -in artifact.p7s -inform DER -CAfile {{domain_slug}}-mldsa65.crt -out artifact.verified"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# openssl-pqc-signing.sh — CNSA 2.0 Level 5 (ML-DSA-87) + FIPS 205 Hash-Based (SLH-DSA-SHA2-256f)",
+        "set -euo pipefail",
+        "",
+        "# 1. ML-DSA-87 (CNSA 2.0 Level 5) keygen, X.509 cert, and raw firmware signing",
+        "openssl genpkey -algorithm ML-DSA-87 -out {{domain_slug}}-mldsa87.key",
+        "openssl pkey -in {{domain_slug}}-mldsa87.key -pubout -out {{domain_slug}}-mldsa87.pub",
+        "openssl req -new -x509 -key {{domain_slug}}-mldsa87.key \\",
+        "  -out {{domain_slug}}-mldsa87.crt -days 365 -subj \"/CN={{domain}} CNSA 2.0 Signer\"",
+        "openssl pkeyutl -sign -inkey {{domain_slug}}-mldsa87.key -rawin \\",
+        "  -in firmware.bin -out firmware.bin.mldsa87.sig",
+        "openssl pkeyutl -verify -pubin -inkey {{domain_slug}}-mldsa87.pub -rawin \\",
+        "  -in firmware.bin -sigfile firmware.bin.mldsa87.sig",
+        "",
+        "# 2. Stateless hash-based SLH-DSA-SHA2-256f (FIPS 205) for long-lived root/recovery signing",
+        "openssl genpkey -algorithm SLH-DSA-SHA2-256f -out {{domain_slug}}-slhdsa256f.key",
+        "openssl pkey -in {{domain_slug}}-slhdsa256f.key -pubout -out {{domain_slug}}-slhdsa256f.pub",
+        "openssl pkeyutl -sign -inkey {{domain_slug}}-slhdsa256f.key -rawin \\",
+        "  -in firmware.bin -out firmware.bin.slhdsa256f.sig",
+        "openssl pkeyutl -verify -pubin -inkey {{domain_slug}}-slhdsa256f.pub -rawin \\",
+        "  -in firmware.bin -sigfile firmware.bin.slhdsa256f.sig"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# openssl-pqc-signing.sh — Transitional Dual-Sign (ECDSA P-384 + ML-DSA-65 with Context)",
+        "set -euo pipefail",
+        "",
+        "# Classical ECDSA P-384 signature for legacy verifiers",
+        "openssl dgst -sha384 -sign {{domain_slug}}-p384.key -out artifact.bin.ecdsa.sig artifact.bin",
+        "",
+        "# Companion FIPS 204 ML-DSA-65 signature with domain-separated context string",
+        "openssl pkeyutl -sign -inkey {{domain_slug}}-mldsa65.key -rawin \\",
+        "  -pkeyopt context-string:{{domain_slug}}-release \\",
+        "  -in artifact.bin -out artifact.bin.mldsa65.sig"
+      ]
+    },
+    "references": [
+      {
+        "label": "OpenSSL 3.5 Manual: openssl-pkeyutl(1)",
+        "url": "https://docs.openssl.org/3.5/man1/openssl-pkeyutl/"
+      },
+      {
+        "label": "OpenSSL 3.5 Manual: openssl-cms(1)",
+        "url": "https://docs.openssl.org/3.5/man1/openssl-cms/"
+      },
+      {
+        "label": "OpenSSL 3.5 Manual: EVP_PKEY-ML-DSA(7)",
+        "url": "https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-DSA/"
+      },
+      {
+        "label": "OpenSSL 3.5 Manual: EVP_SIGNATURE-SLH-DSA(7)",
+        "url": "https://docs.openssl.org/3.5/man7/EVP_SIGNATURE-SLH-DSA/"
+      }
+    ]
+  },
+  {
+    "id": "ejbca-signserver-mldsa",
+    "name": "Keyfactor EJBCA 9.3+ & SignServer 7.3+ (ML-DSA / SLH-DSA)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "ejbca-signserver-pqc.sh",
+    "minVersion": "EJBCA 9.3+ · SignServer 7.3+",
+    "support": "Prod Ready (Pure, Chimera & Composite)",
+    "supportTone": "emerald",
+    "tags": [
+      "keyfactor",
+      "ejbca",
+      "signserver",
+      "pki",
+      "ca",
+      "ml-dsa",
+      "ml-dsa-65",
+      "ml-dsa-87",
+      "slh-dsa",
+      "chimera",
+      "composite",
+      "code-signing"
+    ],
+    "summary": "Generates pure `ML-DSA-65`/`87`, Chimera hybrid, and composite CSRs with EJBCA CLI (`ejbca.sh gencsr`) and provisions `ML-DSA` / `SLH-DSA` keys and signer properties in SignServer `7.3+`.",
+    "note": "EJBCA `9.3+` and SignServer `7.3+` support `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`, and `SLH-DSA` (`SLH-DSA-SHA2-*` / `SLH-DSA-SHAKE-*`) across software keystores, P11NG PKCS #11 crypto tokens, and REST HSMs. Replace `<TOKEN_ID>` and `<WORKER_ID>` with your SignServer crypto token and signer IDs.",
+    "verify": {
+      "hybrid": "bin/signserver getstatus brief all",
+      "cnsa2": "bin/signserver getstatus complete <WORKER_ID>",
+      "compat": "bin/ejbca.sh gencsr --help"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# ejbca-signserver-pqc.sh — EJBCA 9.3+ & SignServer 7.3+ (ML-DSA-65)",
+        "set -euo pipefail",
+        "",
+        "# 1. EJBCA Client CLI: Generate a pure FIPS 204 ML-DSA-65 CSR",
+        "bin/ejbca.sh gencsr \\",
+        "  --subjectdn \"CN={{domain}},O=Example,C=US\" \\",
+        "  --keyalg ML-DSA-65 \\",
+        "  --keyspec ML-DSA-65 \\",
+        "  --sigalg ML-DSA-65",
+        "",
+        "# 2. SignServer CLI: Generate an ML-DSA-65 key in Crypto Token <TOKEN_ID>",
+        "bin/signserver generatekey <TOKEN_ID> -alias {{domain_slug}}-mldsa65 -keyalg ML-DSA-65",
+        "",
+        "# 3. Configure SignServer Plain/CMS Signer worker properties (worker <WORKER_ID>)",
+        "bin/signserver setproperty <WORKER_ID> KEYALG ML-DSA-65",
+        "bin/signserver setproperty <WORKER_ID> SIGNATUREALGORITHM ML-DSA-65",
+        "bin/signserver reload <WORKER_ID>"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# ejbca-signserver-pqc.sh — CNSA 2.0 Level 5 (ML-DSA-87) & SLH-DSA-SHA2-256F",
+        "set -euo pipefail",
+        "",
+        "# 1. EJBCA Client CLI: Generate a Level 5 ML-DSA-87 CSR",
+        "bin/ejbca.sh gencsr \\",
+        "  --subjectdn \"CN={{domain}},O=Example,C=US\" \\",
+        "  --keyalg ML-DSA-87 \\",
+        "  --keyspec ML-DSA-87 \\",
+        "  --sigalg ML-DSA-87",
+        "",
+        "# 2. SignServer CLI: Generate ML-DSA-87 or stateless hash-based SLH-DSA-SHA2-256F key",
+        "bin/signserver generatekey <TOKEN_ID> -alias {{domain_slug}}-mldsa87 -keyalg ML-DSA-87",
+        "bin/signserver setproperty <WORKER_ID> KEYALG ML-DSA-87",
+        "bin/signserver setproperty <WORKER_ID> SIGNATUREALGORITHM ML-DSA-87",
+        "",
+        "# Optional: Stateless hash-based SLH-DSA self-signed crypto token configuration",
+        "# bin/signserver generatekey <TOKEN_ID> -alias {{domain_slug}}-slhdsa -keyalg SLH-DSA-SHA2-256F",
+        "# bin/signserver setproperty <WORKER_ID> SELFSIGNED_SIGNATUREALGORITHM SLH-DSA-SHA2-256F",
+        "bin/signserver reload <WORKER_ID>"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# ejbca-signserver-pqc.sh — Transitional Chimera (Dual-Algorithm) & Composite CSRs",
+        "set -euo pipefail",
+        "",
+        "# 1. EJBCA Chimera CSR (ITU-T X.509 alt key/sig: ECDSA P-384 primary + ML-DSA-65 alt)",
+        "bin/ejbca.sh gencsr \\",
+        "  --subjectdn \"CN={{domain}},O=Example,C=US\" \\",
+        "  --keyalg EC --keyspec P-384 --sigalg SHA384WithECDSA \\",
+        "  --altkeyalg ML-DSA-65 --altkeyspec ML-DSA-65 --altsigalg ML-DSA-65",
+        "",
+        "# 2. EJBCA Composite Key CSR (ML-DSA-87 + RSA-4096-PSS-SHA512)",
+        "bin/ejbca.sh gencsr \\",
+        "  --subjectdn \"CN={{domain}},O=Example,C=US\" \\",
+        "  --keyalg MLDSA87-RSA4096-PSS-SHA512 \\",
+        "  --sigalg MLDSA87-RSA4096-PSS-SHA512"
+      ]
+    },
+    "references": [
+      {
+        "label": "Keyfactor: Inside EJBCA 9.3 & SignServer 7.3 PQC Support",
+        "url": "https://www.keyfactor.com/blog/another-step-into-the-pqc-future-inside-ejbca-9-3-and-signserver-7-3/"
+      },
+      {
+        "label": "SignServer: Quantum-Ready Code Signing (ML-DSA / SLH-DSA / LMS)",
+        "url": "https://www.signserver.org/use-cases/quantum-ready-code-signing/"
+      },
+      {
+        "label": "NIST FIPS 204 (ML-DSA Final Standard)",
+        "url": "https://csrc.nist.gov/pubs/fips/204/final"
+      }
+    ]
+  },
+  {
+    "id": "pkcs11-pqc-hsm",
+    "name": "OASIS PKCS #11 v3.2 & OpenSC pkcs11-tool (HSM PQC)",
+    "category": "pki-disk",
+    "lang": "c",
+    "filename": "pkcs11-v32-pqc-hsm.c",
+    "minVersion": "OASIS PKCS #11 v3.2 · OpenSC 0.27.0+",
+    "support": "Standardized (PKCS #11 v3.2)",
+    "supportTone": "emerald",
+    "tags": [
+      "pkcs11",
+      "pkcs11-tool",
+      "opensc",
+      "oasis",
+      "hsm",
+      "ml-kem",
+      "ml-dsa",
+      "slh-dsa",
+      "CKM_ML_DSA",
+      "CKM_ML_KEM",
+      "cnsa 2.0"
+    ],
+    "summary": "Defines exact OASIS PKCS #11 `v3.2` mechanism constants and key-template attributes (`CKM_ML_DSA_KEY_PAIR_GEN`, `CKM_ML_DSA`, `CKM_ML_KEM_KEY_PAIR_GEN`, `CKM_ML_KEM`, `CKA_PARAMETER_SET`) for HSM PQC keygen, signing, and encapsulation, paired with OpenSC `0.27.0+` `pkcs11-tool` capability audits.",
+    "note": "OASIS PKCS #11 `v3.2` standardized `CKM_ML_KEM_KEY_PAIR_GEN` / `CKM_ML_KEM` (with `C_EncapsulateKey` / `C_DecapsulateKey`), `CKM_ML_DSA_KEY_PAIR_GEN` / `CKM_ML_DSA`, and `CKM_SLH_DSA_KEY_PAIR_GEN` / `CKM_SLH_DSA`. OpenSC `0.27.0+` added PKCS #11 v3.2 headers and PQC support (`--encapsulate`, `--decapsulate`, `--pqc-context`, `--pqc-hedge`) to `pkcs11-tool`.",
+    "verify": {
+      "hybrid": "pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -M | grep -iE 'ML_DSA|ML_KEM|ML-DSA|ML-KEM'",
+      "cnsa2": "pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -M | grep -iE 'ML_DSA|ML_KEM|SLH_DSA|ML-DSA|ML-KEM|SLH-DSA'",
+      "compat": "pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -I && pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so --list-objects"
+    },
+    "templates": {
+      "hybrid": [
+        "/* pkcs11-v32-pqc-hsm.c — OASIS PKCS #11 v3.2 ML-DSA-65 & ML-KEM-768 HSM Templates */",
+        "/* Requires: PKCS #11 v3.2 headers (pkcs11t.h) & v3.2-capable HSM firmware */",
+        "",
+        "/* 1. ML-DSA-65 (FIPS 204 Level 3) Key Pair Generation via C_GenerateKeyPair */",
+        "CK_MECHANISM mldsa_keygen_mech = { CKM_ML_DSA_KEY_PAIR_GEN, NULL_PTR, 0 };",
+        "CK_ML_DSA_PARAMETER_SET_TYPE mldsa65_param = CKP_ML_DSA_65;",
+        "CK_BBOOL ck_true = CK_TRUE;",
+        "CK_ATTRIBUTE mldsa_pub_tmpl[] = {",
+        "  { CKA_PARAMETER_SET, &mldsa65_param, sizeof(mldsa65_param) },",
+        "  { CKA_VERIFY,        &ck_true,       sizeof(ck_true) },",
+        "  { CKA_TOKEN,         &ck_true,       sizeof(ck_true) }",
+        "};",
+        "CK_ATTRIBUTE mldsa_priv_tmpl[] = {",
+        "  { CKA_SIGN,          &ck_true,       sizeof(ck_true) },",
+        "  { CKA_SENSITIVE,     &ck_true,       sizeof(ck_true) },",
+        "  { CKA_TOKEN,         &ck_true,       sizeof(ck_true) }",
+        "};",
+        "CK_MECHANISM mldsa_sign_mech = { CKM_ML_DSA, NULL_PTR, 0 };",
+        "",
+        "/* 2. ML-KEM-768 (FIPS 203 Level 3) Key Pair Generation & Encapsulation */",
+        "CK_MECHANISM mlkem_keygen_mech = { CKM_ML_KEM_KEY_PAIR_GEN, NULL_PTR, 0 };",
+        "CK_ML_KEM_PARAMETER_SET_TYPE mlkem768_param = CKP_ML_KEM_768;",
+        "CK_ATTRIBUTE mlkem_pub_tmpl[] = {",
+        "  { CKA_PARAMETER_SET, &mlkem768_param, sizeof(mlkem768_param) },",
+        "  { CKA_ENCAPSULATE,   &ck_true,        sizeof(ck_true) }",
+        "};",
+        "CK_ATTRIBUTE mlkem_priv_tmpl[] = {",
+        "  { CKA_DECAPSULATE,   &ck_true,        sizeof(ck_true) },",
+        "  { CKA_SENSITIVE,     &ck_true,        sizeof(ck_true) }",
+        "};",
+        "CK_MECHANISM mlkem_mech = { CKM_ML_KEM, NULL_PTR, 0 };"
+      ],
+      "cnsa2": [
+        "/* pkcs11-v32-pqc-hsm.c — CNSA 2.0 Level 5 (ML-DSA-87 & ML-KEM-1024) */",
+        "CK_MECHANISM mldsa_keygen_mech = { CKM_ML_DSA_KEY_PAIR_GEN, NULL_PTR, 0 };",
+        "CK_ML_DSA_PARAMETER_SET_TYPE mldsa87_param = CKP_ML_DSA_87;",
+        "CK_MECHANISM mldsa_sign_mech   = { CKM_ML_DSA, NULL_PTR, 0 };",
+        "",
+        "CK_MECHANISM mlkem_keygen_mech = { CKM_ML_KEM_KEY_PAIR_GEN, NULL_PTR, 0 };",
+        "CK_ML_KEM_PARAMETER_SET_TYPE mlkem1024_param = CKP_ML_KEM_1024;",
+        "CK_MECHANISM mlkem_mech        = { CKM_ML_KEM, NULL_PTR, 0 };",
+        "",
+        "/* Enforce CKA_SENSITIVE = CK_TRUE and CKA_EXTRACTABLE = CK_FALSE on all HSM private keys */",
+        "/* Verify HSM module advertises v3.2 mechanisms via OpenSC 0.27.0+: */",
+        "/* pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -M | grep -iE 'ML_DSA|ML_KEM|SLH_DSA' */"
+      ],
+      "compat": [
+        "/* Audit HSM PKCS #11 v3.2 PQC mechanism readiness using OpenSC 0.27.0+ pkcs11-tool */",
+        "/* pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -I */",
+        "/* pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -M | grep -iE 'ML_DSA|ML_KEM|SLH_DSA' */",
+        "/* pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so --list-objects */",
+        "/* Check CK_INFO.cryptokiVersion >= { 3, 2 } before invoking CKM_ML_DSA / CKM_ML_KEM. */"
+      ]
+    },
+    "references": [
+      {
+        "label": "OASIS PKCS #11 Specification Version 3.2 (ML-DSA, ML-KEM, SLH-DSA)",
+        "url": "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html"
+      },
+      {
+        "label": "OASIS PKCS #11 v3.2 Official C Header Files",
+        "url": "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/include/pkcs11-v3.2/"
+      },
+      {
+        "label": "OpenSC pkcs11-tool Source (v0.27.0+ PKCS #11 v3.2 PQC Support)",
+        "url": "https://github.com/OpenSC/OpenSC/blob/master/src/tools/pkcs11-tool.c"
+      }
+    ]
   }
 ]
