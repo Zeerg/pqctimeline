@@ -4462,8 +4462,8 @@ _ = ct
 - Crypto Stack: OpenSSL / WireGuard / Linux
 - Posture: Classical WireGuard/IPsec and embedded Protect camera firmware; no public PQC roadmap
 - Summary: Widely deployed across SMB and prosumer sites; UniFi gateways, WireGuard/Teleport VPNs, and Protect cameras currently rely on classical cryptography with no published CNSA 2.0 timeline.
-- Vendor Docs: https://trust.ui.com/
-- References: [Ubiquiti Security Advisories & Trust Center](https://trust.ui.com/), [Ubiquiti Releases & Firmware Changelog](https://community.ui.com/releases)
+- Vendor Docs: https://community.ui.com/questions/UniFi-OS-Security-Architecture-Modernization-strongSwan-6-1-Post-Quantum-IPsec-IKEv2-ML-KEM-1024-ML/48d3c573-76e7-4107-bcd5-6cd90c15c9b0
+- References: [Ubiquiti Community: UniFi OS Post-Quantum IPsec / IKEv2 Modernization Request](https://community.ui.com/questions/UniFi-OS-Security-Architecture-Modernization-strongSwan-6-1-Post-Quantum-IPsec-IKEv2-ML-KEM-1024-ML/48d3c573-76e7-4107-bcd5-6cd90c15c9b0), [Ubiquiti Community: UniFi OS Releases Archive](https://community.ui.com/releases/UniFi-OS-Dream-Machines-3-0-20/1e3e2424-3ed9-411b-b872-a27bb30eb345?page=28)
 
 - **UniFi Gateways (UDM / UXG / EFG)** (Router / Firewall · WireGuard · Site Magic · IPsec) — **Impacted / Classical**
   - Site Magic and Teleport use classical `X25519` WireGuard without Rosenpass/PQ-PSK rotation.
@@ -4478,8 +4478,8 @@ _ = ct
 - Crypto Stack: AMD PSP · fTPM · Pluton · SEV-SNP
 - Posture: Modern EPYC/Ryzen CPUs run software ML-KEM efficiently; hardware PSP/SEV-SNP/fTPM roots remain classical
 - Summary: AMD server and client platforms handle software PQC handshakes smoothly via AVX-512, while hardware-anchored roots of trust (AMD Platform Security Processor, fTPM, SEV-SNP attestation) remain tied to classical RSA/ECC silicon.
-- Vendor Docs: https://www.amd.com/en/resources/product-security.html
-- References: [AMD Product Security Hub](https://www.amd.com/en/resources/product-security.html), [NIST SP 800-208 (Firmware LMS/XMSS)](https://csrc.nist.gov/pubs/sp/800/208/final)
+- Vendor Docs: https://www.amd.com/en/developer/sev.html
+- References: [AMD Developer: Secure Encrypted Virtualization (SEV) & Security](https://www.amd.com/en/developer/sev.html), [AMD: Securing Data with Confidential Compute (SEV)](https://www.amd.com/en/corporate/events/advancing-ai/sessions-catalog/securing-your-data-with-confidential-compute.html)
 
 - **AMD EPYC & Ryzen CPUs (AVX-512)** (Server & Client Processors · OpenSSL / BoringSSL ML-KEM & ML-DSA) — **Fast Software PQC**
   - Zen 4/5 AVX-512 instructions deliver sub-millisecond `X25519MLKEM768` and `ML-DSA` operations in OpenSSL 3.5+ and Go 1.24+.
@@ -4494,13 +4494,13 @@ _ = ct
 - Crypto Stack: OPTIGA TPM · TEGRION Security Controllers · PSOC
 - Posture: CC-certified ML-KEM silicon & PQ-secured TPM firmware updates; legacy TPM 2.0 chips require refresh
 - Summary: Infineon leads silicon PQC readiness with Common Criteria-certified ML-KEM controllers, OPTIGA TPM SLB 9672 PQ-secured firmware updates (including NVIDIA Jetson Thor), and LMS support on industrial MCUs.
-- Vendor Docs: https://www.infineon.com/cms/en/product/security-smart-card-solutions/
-- References: [Infineon Security & Smart Card Solutions (OPTIGA)](https://www.infineon.com/cms/en/product/security-smart-card-solutions/), [TCG TPM 2.0 Library Specification](https://www.trustedcomputinggroup.org/resources/documents/tpm-library-specification)
+- Vendor Docs: https://www.infineon.com/technology/post-quantum-cryptography
+- References: [Infineon Technology: Post-Quantum Cryptography](https://www.infineon.com/technology/post-quantum-cryptography), [Infineon & BSI Press Release: TEGRION ML-KEM Common Criteria Certification](https://www.infineon.com/press-release/2025/infcss202501-043), [Common Criteria Portal: Infineon TEGRION ML-KEM Certification Report (PDF)](https://www.commoncriteriaportal.org/nfs/ccpfiles/files/epfiles/1249b_pdf.pdf)
 
 - **OPTIGA TPM SLB 9672 / 9673** (Discrete TPM 2.0 Chip · PQ Firmware Update · Hardware Root of Trust) — **PQ Firmware · TPM 2.0 Spec**
   - Features post-quantum-secured firmware update mechanisms (including integration in NVIDIA Jetson Thor edge robotics).
   - Core TCG TPM 2.0 runtime commands still rely on classical `RSA-2048`/`ECC P-256` until next-gen TCG TPM PQC silicon ships.
-- **TEGRION / Security Smart Card Controllers** (Smart Card / eSIM / PIV Silicon · ML-KEM · ML-DSA Hardware Acceleration) — **CC Certified ML-KEM**
+- **TEGRION / Security Smart Card Controllers** (Smart Card / eSIM / PIV Silicon · BSI Common Criteria EAL6 ML-KEM Hardware Acceleration) — **CC Certified ML-KEM**
   - Achieved Common Criteria (CC) security certification for `ML-KEM` on security controller silicon.
   - Targets next-generation PIV/CAC smart cards, ePassports, and hardware wallets.
 - **PSOC Control C3 Industrial MCUs** (Embedded Microcontroller · LMS Firmware Signing · Crypto-Agility) — **LMS Supported**
@@ -4516,8 +4516,7 @@ _ = ct
 - References: [Intel Post-Quantum Cryptography Security Practices](https://www.intel.com/content/www/us/en/security/security-practices/post-quantum-cryptography.html), [NIST SP 800-208 (Firmware LMS/XMSS)](https://csrc.nist.gov/pubs/sp/800/208/final)
 
 - **Intel Xeon / AVX-512 & IPP Cryptography** (CPU Acceleration & Crypto Libraries · ML-KEM · ML-DSA · LMS / XMSS) — **Optimized / Prod Ready**
-  - Hardware SIMD/AVX-512 optimizations minimize CPU latency overhead for `ML-KEM` and `ML-DSA` in OpenSSL 3.5+, BoringSSL, and IPP Crypto.
-  - Enables high-throughput hybrid TLS termination without dedicated crypto cards.
+  - Intel Cryptography Primitives Library (formerly IPP Cryptography) and Intel Multi-Buffer Crypto for IPsec accelerate ML-KEM, ML-DSA, LMS, and XMSS via AVX2/AVX-512/AVX10 on Xeon CPUs.
 - **Intel PTT (Firmware TPM) & Boot Guard** (Platform Root of Trust / Firmware · UEFI Boot Verification · fTPM Attestation) — **Silicon Lifecycle Bound**
   - Deployed Boot Guard fuses and PTT fTPM keys rely on classical `RSA-2048`/`RSA-3072` roots.
   - CNSA 2.0 firmware signing (`LMS`/`XMSS`) requires newer platform silicon and OEM BIOS support.
@@ -4528,8 +4527,8 @@ _ = ct
 - Crypto Stack: EdgeLock Secure Elements · SmartMX3 · i.MX HAB
 - Posture: 2026–2030 PQC transition roadmap for EdgeLock/EUCC secure elements; deployed IoT & automotive chips lag
 - Summary: NXP powers smart cards, ePassports, automotive ECUs, and industrial IoT secure elements. NXP is integrating PQC into S32N/S32K5 automotive, i.MX 94/95 industrial, select MCX microcontroller, and next-generation secure element silicon with side-channel masking, while deployed hardware faces long field replacement timelines.
-- Vendor Docs: https://github.com/nxp-mcuxpresso
-- References: [NXP MCUXpresso Open Source Software (GitHub)](https://github.com/nxp-mcuxpresso), [NIST PQC Standardization Project (FIPS 203/204/205)](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- Vendor Docs: https://mcuxpresso.nxp.com/mcuxsdk/26.06.00/html/examples/secure-subsystem_examples/ele_pqc/readme.html
+- References: [NXP MCUXpresso SDK: EdgeLock Secure Enclave PQC (ele_pqc ML-KEM / ML-DSA)](https://mcuxpresso.nxp.com/mcuxsdk/26.06.00/html/examples/secure-subsystem_examples/ele_pqc/readme.html), [NIST PQC Standardization Project (FIPS 203/204/205)](https://csrc.nist.gov/projects/post-quantum-cryptography)
 
 - **EdgeLock Secure Elements (SE05x) & SmartMX3** (Smart Card / IoT Secure Element · PIV · ePassport · Matter / IoT Attestation) — **2026–2030 Roadmap**
   - Next-generation secure elements and EUCC-certified controllers target side-channel-resistant `ML-KEM`, `ML-DSA`, and hash-based firmware verification with dedicated PQC hardware support.
@@ -4737,8 +4736,8 @@ _ = ct
 - Crypto Stack: Akamai Enhanced TLS · Global Edge Network
 - Posture: End-to-end X25519MLKEM768 GA across Akamai Enhanced TLS (client-to-edge & edge-to-origin)
 - Summary: Akamai reached General Availability for end-to-end standardized `X25519MLKEM768` hybrid TLS 1.3 across its global Enhanced TLS edge network — protecting both client-to-edge and edge-to-origin connections against HNDL.
-- Vendor Docs: https://techdocs.akamai.com/home
-- References: [Akamai TechDocs Documentation Portal](https://techdocs.akamai.com/home), [IETF RFC 10024 (TLS 1.3 Hybrid KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
+- Vendor Docs: https://techdocs.akamai.com/property-mgr/docs/pqc-client-to-edge
+- References: [Akamai TechDocs: Post-Quantum Cryptography (PQC) Client to Edge](https://techdocs.akamai.com/property-mgr/docs/pqc-client-to-edge), [Akamai TechDocs: Post-Quantum Cryptography (PQC) to Origin](https://techdocs.akamai.com/property-mgr/docs/pqc-origin)
 
 - **Akamai Enhanced TLS / Edge CDN (Client-to-Edge & Edge-to-Origin)** (Global CDN / Edge Proxy · End-to-End TLS 1.3 (X25519MLKEM768)) — **End-to-End GA**
   - Standardized `X25519MLKEM768` hybrid key exchange is GA across Enhanced TLS for both browser-to-edge and edge-to-origin connections.
@@ -5278,8 +5277,8 @@ _ = ct
 - Crypto Stack: VMware NSX 4.2.2+ · Avi Load Balancer · VCF TLS Profiles
 - Posture: NSX 4.2.2+ and Avi Load Balancer ship native ML-KEM / ML-DSA PQC support; legacy vSphere 7/8 fleets & VMCA remain classical
 - Summary: Broadcom rolled out native post-quantum cryptography support (`ML-KEM`, `ML-DSA`, `SLH-DSA`) in `VMware NSX 4.2.2+` and `VMware Avi Load Balancer`, while `vSphere`/`ESXi` hypervisor management planes and `vCenter` VMCA internal certificates are migrating through VMware Cloud Foundation (`VCF`) TLS profiles.
-- Vendor Docs: https://www.vmware.com/products/cloud-infrastructure/vmware-cloud-foundation
-- References: [VMware Cloud Foundation Overview](https://www.vmware.com/products/cloud-infrastructure/vmware-cloud-foundation), [Broadcom TechDocs (NSX, vSphere & Avi)](https://techdocs.broadcom.com/)
+- Vendor Docs: https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/security/ssl-tls-profile/ssl-profile-templates/post-quantum-cryptography.html
+- References: [Broadcom TechDocs: VMware Avi Load Balancer Post-Quantum Cryptography](https://techdocs.broadcom.com/us/en/vmware-security-load-balancing/avi-load-balancer/avi-load-balancer/32-1/vmware-avi-load-balancer-configuration-guide/security/ssl-tls-profile/ssl-profile-templates/post-quantum-cryptography.html), [VMware Blog: Delivering App Resiliency and Security for VCF (Avi PQC)](https://blogs.vmware.com/load-balancing/2025/11/12/delivering-app-resiliency-and-security-for-vcf/)
 
 - **VMware NSX (4.2.2+) & Avi Load Balancer** (SDN / Enterprise Load Balancer · TLS Key Exchange · WAF · Overlay) — **PQC Profiles GA**
   - `VMware NSX 4.2.2+` and `VMware Avi Load Balancer` added native PQC support for `ML-KEM`, `ML-DSA`, and `SLH-DSA` migration workflows.
@@ -5481,7 +5480,7 @@ _ = ct
 - Posture: cuPQC SDK ships GPU-accelerated ML-KEM & ML-DSA; GPU firmware roots of trust & Confidential Computing attestation remain classical
 - Summary: NVIDIA provides high-throughput GPU acceleration for NIST post-quantum primitives (`ML-KEM-512/768/1024`, `ML-DSA`) via the `cuPQC` SDK on H100/Blackwell GPUs, while hardware firmware signing, Confidential Computing attestation, and BlueField DPU offload pipelines track multi-year hardware PQC transitions.
 - Vendor Docs: https://developer.nvidia.com/cupqc
-- References: [NVIDIA cuPQC Developer Hub](https://developer.nvidia.com/cupqc), [NVIDIA CUDA cuPQC Official Documentation](https://docs.nvidia.com/cuda/cupqc/)
+- References: [NVIDIA cuPQC Developer Hub](https://developer.nvidia.com/cupqc), [NVIDIA CUDA cuPQC Official Documentation](https://docs.nvidia.com/cuda/cupqc/), [NVIDIA cuPQC-PK: Public-Key Post-Quantum Cryptography Docs](https://docs.nvidia.com/cuda/cupqc/overview/feature_cupqc_pk.html)
 
 - **NVIDIA cuPQC SDK (CUDA Post-Quantum Cryptography)** (GPU Crypto Acceleration SDK · ML-KEM (512/768/1024) · ML-DSA) — **GA SDK**
   - Delivers GPU-accelerated FIPS 203 (`ML-KEM`) and FIPS 204 (`ML-DSA`) batch operations capable of millions of encapsulations/signatures per second on H100-class GPUs.
@@ -5632,8 +5631,8 @@ _ = ct
 - Crypto Stack: Armv9 Crypto Extensions · TrustZone · PSA Certified · mbedTLS
 - Posture: Neoverse/Cortex-A run full software PQC (AWS-LC/OpenSSL/wolfCrypt); embedded Cortex-M ROM roots & PSA attestation remain classical
 - Summary: ARM architectures power cloud servers (`Neoverse` / AWS Graviton), smartphones, and billions of IoT microcontrollers (`Cortex-M`). Server and mobile CPUs execute optimized NEON/SVE `ML-KEM`/`ML-DSA` assembly today, whereas immutable boot ROMs and constrained Cortex-M TrustZone roots face multi-year silicon refresh cycles.
-- Vendor Docs: https://www.arm.com/architecture/security-features
-- References: [ARM Architecture Security Features (TrustZone & CCA)](https://www.arm.com/architecture/security-features), [NIST SP 800-208 (LMS & XMSS Firmware Signing)](https://csrc.nist.gov/pubs/sp/800/208/final)
+- Vendor Docs: https://learn.arm.com/learning-paths/embedded-and-microcontrollers/pqc_pqm4/
+- References: [Arm Learning Paths: Implement Post-Quantum Cryptography on Arm Cortex-M4 (pqm4)](https://learn.arm.com/learning-paths/embedded-and-microcontrollers/pqc_pqm4/), [PQCA: First Stable Release of mlkem-native v1 (Formally Verified AArch64 NEON)](https://pqca.org/blog/2025/first-stable-release-of-mlkem-native-v1-under-pq-code-package-project/)
 
 - **ARM Neoverse & Cortex-A (Cloud & Mobile CPUs)** (Server & Mobile Silicon Architecture · NEON / SVE ML-KEM & ML-DSA Assembly) — **Fast Software PQC**
   - Formally verified `mlkem-native`/`mldsa-native` (`AWS-LC`), OpenSSL `3.5+`, and BoringSSL ship AArch64 NEON assembly achieving sub-millisecond `ML-KEM` and `ML-DSA` operations.
@@ -5646,8 +5645,8 @@ _ = ct
 - Crypto Stack: Snapdragon SPU · QTEE · IEEE 802.11 / 5G Modems
 - Posture: Co-authoring IEEE 802.11 PQC Wi-Fi proposals with Cisco, Microsoft & Intel; fielded mobile modems & Wi-Fi chipsets remain classical
 - Summary: Qualcomm supplies mobile SoCs, 5G modems, and Wi-Fi silicon globally and collaborates with Cisco, Microsoft, and Intel on post-quantum IEEE 802.11 Wi-Fi over-the-air security proposals — while fielded Snapdragon Secure Processing Units (SPUs), 5G/Wi-Fi baseband roots, and secure boot chains remain classical.
-- Vendor Docs: https://www.qualcomm.com/company/product-security
-- References: [Qualcomm Product Security Hub](https://www.qualcomm.com/company/product-security), [IEEE 802.11 Working Group (Wi-Fi Standards)](https://www.ieee802.org/11/)
+- Vendor Docs: https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/6g-foundry-securing-future-mobile-connectivity-pdf-r3.pdf
+- References: [Qualcomm 6G Foundry Whitepaper: Securing Future Mobile Connectivity (PQC PDF)](https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/6g-foundry-securing-future-mobile-connectivity-pdf-r3.pdf), [Qualcomm OnQ: FALCON Post-Quantum Cryptography Standard](https://www.qualcomm.com/news/onq/2022/07/falcon--how-this-new-u-s--adopted--qualcomm-backed-cryptography-)
 
 - **Qualcomm FastConnect Wi-Fi & 5G Baseband Silicon** (Wireless / Cellular Silicon · IEEE 802.11 WPA3 · 5G AKA / SUCI) — **Awaiting 802.11 / 3GPP PQC**
   - Collaborating across industry (Cisco, Microsoft, Intel) on post-quantum IEEE 802.11 over-the-air key establishment proposals.
@@ -5830,14 +5829,13 @@ _ = ct
 
 ### Proxmox (VE & Backup Server)
 - Crypto Stack: Debian 13 Trixie (OpenSSL 3.5+ / OpenSSH 10.0+) · pveproxy · Corosync · PBS
-- Posture: Proxmox VE 9 / PBS 4 on Debian 13 inherit OpenSSL 3.5+ hybrid TLS 1.3 and OpenSSH 10+ mlkem768x25519-sha256
+- Posture: Proxmox VE 9 & PBS 4 rebase on Debian 13 (OpenSSL 3.5 / OpenSSH 10); AES-256-GCM client-side backups ready, but Proxmox has not published explicit PQC TLS docs for pveproxy
 - Summary: Proxmox VE 9 and Proxmox Backup Server 4 (based on Debian 13 Trixie) inherit system OpenSSL `3.5+` (`X25519MLKEM768`) for `pveproxy`/PBS HTTPS APIs and OpenSSH `10.0+` (`mlkem768x25519-sha256`) for cluster SSH migration, while Corosync ring traffic and PBS client-side AES-256-GCM backups use symmetric crypto.
-- Vendor Docs: https://pve.proxmox.com/wiki/Main_Page
-- References: [Proxmox VE Official Wiki](https://pve.proxmox.com/wiki/Main_Page), [Proxmox VE Certificate Management & TLS](https://pve.proxmox.com/wiki/Certificate_Management), [Proxmox pve-manager Source Repository](https://github.com/proxmox/pve-manager)
+- Vendor Docs: https://www.proxmox.com/en/services/training-courses/videos/proxmox-virtual-environment/whats-new-in-proxmox-ve-9-0
+- References: [Proxmox: What Is New in Proxmox VE 9.0 (Debian 13 Base)](https://www.proxmox.com/en/services/training-courses/videos/proxmox-virtual-environment/whats-new-in-proxmox-ve-9-0), [Proxmox Support Forum: Proxmox Backup Server 4.0 Released](https://forum.proxmox.com/threads/proxmox-backup-server-4-0-released.169306/), [Proxmox VE Wiki: Certificate Management](https://pve.proxmox.com/wiki/Certificate_Management)
 
-- **Proxmox VE 9 (pveproxy, Cluster SSH & Corosync)** (Open-Source Hypervisor · Web UI/API TLS 1.3 · OpenSSH Migration · Corosync AES-256) — **Debian 13 PQC Ready**
-  - Upgrading Proxmox VE to Debian 13 Trixie (`PVE 9`) brings system OpenSSL `3.5+` (`X25519MLKEM768` in `pveproxy`) and OpenSSH `10.0+` (`mlkem768x25519-sha256` for live VM migration).
-  - Corosync cluster links use symmetric `AES-256` shared keys (Grover-resistant); PVE 8 (Debian 12 / OpenSSL 3.0) lacks native PQC and should be upgraded or fronted by a PQ reverse proxy.
+- **Proxmox VE 9 (pveproxy, Cluster SSH & Corosync)** (Open-Source Hypervisor · Web UI/API TLS 1.3 · OpenSSH Migration · Corosync AES-256) — **Debian 13 Base · Verify pveproxy**
+  - Proxmox VE 9 rebases on Debian 13 Trixie (OpenSSL 3.5 / OpenSSH 10), but Proxmox has not published primary documentation confirming default X25519MLKEM768 on pveproxy.
 - **Proxmox Backup Server (PBS 4)** (Enterprise Backup & Deduplication Server · Client-Side AES-256-GCM · HTTPS Backup Stream TLS 1.3) — **AES-256-GCM + OpenSSL 3.5+**
   - Client-side PBS backup encryption uses `AES-256-GCM` (quantum-resistant at rest), while PBS 4 on Debian 13 negotiates hybrid `X25519MLKEM768` over port `8007` HTTPS.
 
@@ -6075,10 +6073,10 @@ _ = ct
 
 ### Samsung (Knox & Galaxy)
 - Crypto Stack: Samsung Knox Vault · Knox Matrix (PQC Enhanced Data Protection) · Android/BoringSSL
-- Posture: Galaxy S25+ ships ML-KEM post-quantum Enhanced Data Protection (EDP) for cloud backup/sync & BoringSSL hybrid TLS
+- Posture: Shipped ML-KEM (FIPS 203) in Galaxy S25+ Knox Matrix EDP and announced S3SSE2A hardware PQC secure element chip
 - Summary: Samsung introduced post-quantum cryptography (`ML-KEM`) in **Knox Matrix Enhanced Data Protection (`EDP`)** starting with Galaxy S25 / One UI 7 to protect end-to-end encrypted Samsung Cloud backups against HNDL, while Android/Chrome on Galaxy devices inherit `BoringSSL` `X25519MLKEM768` TLS 1.3.
-- Vendor Docs: https://www.samsungknox.com/en/secured-by-knox
-- References: [Samsung Knox Security Platform Architecture](https://www.samsungknox.com/en/secured-by-knox), [NIST FIPS 203 (ML-KEM Standard)](https://csrc.nist.gov/pubs/fips/203/final)
+- Vendor Docs: https://news.samsung.com/global/the-first-step-to-a-quantum-safe-future-with-samsung-knox
+- References: [Samsung Newsroom: First Step to a Quantum-Safe Future with Samsung Knox (ML-KEM)](https://news.samsung.com/global/the-first-step-to-a-quantum-safe-future-with-samsung-knox), [Samsung Semiconductor: S3SSE2A Hardware PQC Secure Element](https://semiconductor.samsung.com/security-solution/mobile-iot-se/part-number/s3sse2a-2/)
 
 - **Samsung Knox Matrix — Enhanced Data Protection (PQC EDP)** (Mobile E2EE Cloud Backup & Sync · ML-KEM Hybrid Key Protection · Device-to-Cloud Backup) — **Shipped (Galaxy S25+ / One UI 7+)**
   - Applies NIST `ML-KEM` post-quantum cryptography to end-to-end encrypted cloud backup, restore, and cross-device sync keys inside Samsung Knox Matrix.
@@ -6220,14 +6218,13 @@ _ = ct
 
 ### A10 Networks (Thunder ADC)
 - Crypto Stack: Thunder ADC / CFW · SSL Insight (TLS Inspection) · ACOS
-- Posture: TLS 1.3 offload and SSL Insight appliances must handle ~1.6 KB hybrid ClientHellos and support PQ groups before enforcement
-- Summary: A10 Thunder ADC and CFW appliances terminate and inspect TLS at the network edge. Their ACOS release determines whether hybrid `X25519MLKEM768` is negotiated or silently downgraded, and SSL Insight (TLS inspection) must correctly handle large hybrid ClientHellos or it can break or strip post-quantum protection.
-- Vendor Docs: https://www.a10networks.com/products/thunder-adc/
-- References: [A10 Networks Thunder ADC Product Page](https://www.a10networks.com/products/thunder-adc/), [A10 Networks Open Source (GitHub)](https://github.com/a10networks)
+- Posture: ACOS 7.0.3 / 7.0.4 ship software-based hybrid ML-KEM in the SSL/TLS data plane; hardware-accelerated PQC planned for 2027
+- Summary: A10 Networks introduced software-based hybrid ML-KEM post-quantum key exchange in the Thunder ADC SSL/TLS data plane starting with ACOS 7.0.3 and 7.0.4, with hardware-accelerated PQC planned for 2027.
+- Vendor Docs: https://www.a10networks.com/blog/post-quantum-cryptography-comes-to-a10-ssl-tls-data-plane/
+- References: [A10 Networks Blog: Post-Quantum Cryptography Comes to A10 SSL/TLS Data Plane](https://www.a10networks.com/blog/post-quantum-cryptography-comes-to-a10-ssl-tls-data-plane/), [A10 Networks Press Release: Post-Quantum Readiness for Mission-Critical Applications](https://www.a10networks.com/news/press-releases/a10-networks-supports-post-quantum-readiness-for-mission-critical-applications/)
 
-- **Thunder ADC (SSL Offload & Load Balancing)** (Application Delivery Controller · TLS 1.3 Termination · Client-Side TLS) — **Verify ACOS PQ Support**
-  - Confirm the ACOS version supports hybrid groups; if not, place an OpenSSL `3.5+` proxy in front or terminate PQ on upstream CDN.
-  - Test with `openssl s_client -groups X25519MLKEM768` from outside the network.
+- **Thunder ADC (SSL Offload & Load Balancing)** (Application Delivery Controller · TLS 1.3 Termination · Client-Side TLS) — **Software Hybrid ML-KEM (ACOS 7.0.3+)**
+  - ACOS 7.0.3 and 7.0.4 ship software-based hybrid ML-KEM in the SSL/TLS data plane; hardware-accelerated PQC is planned for 2027.
 - **SSL Insight / Thunder CFW (TLS Inspection)** (Decrypting Firewall / DPI · ClientHello Handling · Re-encryption) — **Middlebox Risk**
   - Inspection devices that cannot parse hybrid key shares may drop connections or force classical fallback; validate before enabling PQ at scale and track vendor firmware notes.
 
