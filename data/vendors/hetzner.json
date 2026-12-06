@@ -1,0 +1,57 @@
+{
+  "id": "hetzner",
+  "name": "Hetzner",
+  "group": "cloud-tech",
+  "cryptoStack": "Managed NGINX/Apache TLS · Cloud Load Balancers · Storage Box SSH/SFTP",
+  "posture": "Web Hosting & Managed Servers ship X25519MLKEM768; Cloud Load Balancers modernizing TLS stack for PQ KEX; Storage Box SSH remains classical",
+  "roadmapUrl": "https://docs.hetzner.cloud/changelog",
+  "updated": "2026-12-06",
+  "summary": "Hetzner shipped hybrid `X25519MLKEM768` TLS key exchange on Web Hosting and Managed Servers, while Hetzner Cloud Load Balancers are undergoing TLS stack modernization (including SHA-1 removal and brownouts) to enable post-quantum key exchange. Storage Box SSH/SFTP access remains classical-only.",
+  "products": [
+    {
+      "name": "Web Hosting & Managed Servers",
+      "type": "Managed Hosting",
+      "surface": "Inbound TLS 1.3 (NGINX/Apache)",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Shipped",
+      "details": [
+        "Hetzner software update logs confirm TLS connections on Web Hosting and Managed Servers support hybrid `X25519MLKEM768` post-quantum key exchange."
+      ]
+    },
+    {
+      "name": "Hetzner Cloud Load Balancers",
+      "type": "Cloud Load Balancer",
+      "surface": "HTTPS TLS Termination · TCP Passthrough",
+      "status": "in-progress",
+      "statusLabel": "TLS Stack Modernization",
+      "details": [
+        "Hetzner Cloud announced TLS stack modernization and transition brownouts specifically to pave the way for post-quantum-secure key exchange, and removed legacy `RSA+SHA1`/`ECDSA+SHA1` signature algorithms.",
+        "Managed HTTPS services do not yet document `X25519MLKEM768` GA; use Layer 4 TCP passthrough (`protocol = \"tcp\"`) to terminate PQ TLS on backend instances."
+      ]
+    },
+    {
+      "name": "Hetzner Storage Boxes",
+      "type": "Managed Storage",
+      "surface": "SFTP/SCP (Port 22) · SSH (Port 23)",
+      "status": "impacted",
+      "statusLabel": "Classical SSH/SFTP",
+      "details": [
+        "Supports SFTP/SCP on port 22 (RFC4716 keys) and extended SSH on port 23 (OpenSSH keys for Borg/rsync/restic) with no documented PQ SSH key exchange (`mlkem768x25519-sha256`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Hetzner Docs: Managed Server Software Updates (X25519MLKEM768)",
+      "url": "https://docs.hetzner.com/managed/general/softwareupdates/"
+    },
+    {
+      "label": "Hetzner Cloud Changelog: Load Balancer TLS Modernization for PQC",
+      "url": "https://docs.hetzner.cloud/changelog"
+    },
+    {
+      "label": "Hetzner Docs: Storage Box SSH and SFTP Access",
+      "url": "https://docs.hetzner.com/storage/storage-box/getting-started/creating-a-storage-box/"
+    }
+  ]
+}
