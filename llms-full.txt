@@ -1114,6 +1114,78 @@ curl -sS "https://api.scaleway.com/key-manager/v1alpha1/regions/${REGION}/keys" 
 
 **References:** [Scaleway Key Manager Cryptographic Details (ML-KEM & ML-DSA)](https://www.scaleway.com/en/docs/key-manager/reference-content/cryptographic-details-key-manager/), [Scaleway Key Manager How-To: Create a Key](https://www.scaleway.com/en/docs/key-manager/how-to/create-km-key/)
 
+#### Oracle OCI API Gateway & Flexible LB
+- Minimum Version: OCI Terraform Provider · OCI API Gateway
+- Support: Native API Gateway ML-KEM · LB TLS 1.3
+- Summary: Provisions Oracle Cloud Infrastructure (`OCI`) API Gateway (native hybrid `X25519MLKEM768`, `SecP384r1MLKEM1024`, `SecP256r1MLKEM768`) and enforces `TLSv1.3` on OCI Flexible Load Balancer via Terraform.
+- Note: OCI API Gateway negotiates TLS 1.3 and hybrid `ML-KEM` key exchange groups (`X25519MLKEM768`, `SecP384r1MLKEM1024`, `SecP256r1MLKEM768`) automatically in the OCI service plane (`oci_apigateway_gateway` does not expose `protocols` or `groups` attributes). On OCI Flexible Load Balancer, omitting `protocols` defaults to `TLSv1.2`, and `TLSv1.3` must be paired with a TLS 1.3-compatible `cipher_suite_name` (never `oci-default-ssl-cipher-suite-v1`).
+
+**Hybrid Modern (Recommended):**
+```hcl
+# oci-pqc-tls.tf — OCI API Gateway (Native Hybrid ML-KEM) + Flexible LB TLS 1.3
+resource "oci_apigateway_gateway" "example-com_apigw" {
+  compartment_id = var.compartment_ocid
+  endpoint_type  = "PUBLIC"
+  subnet_id      = var.public_subnet_ocid
+  display_name   = "example-com-pqc-apigw"
+  certificate_id = var.oci_certificate_ocid
+}
+
+# OCI Flexible Load Balancer (enforce TLS 1.3 + recommended TLS 1.3 suite)
+resource "oci_load_balancer_listener" "example-com_https" {
+  load_balancer_id         = var.load_balancer_ocid
+  name                     = "https-443"
+  default_backend_set_name = var.backend_set_name
+  port                     = 443
+  protocol                 = "HTTP"
+
+  ssl_configuration {
+    certificate_ids         = [var.oci_certificate_ocid]
+    protocols               = ["TLSv1.3"]
+    cipher_suite_name       = "oci-tls-13-recommended-ssl-cipher-suite-v1"
+    server_order_preference = "ENABLED"
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```hcl
+# oci-pqc-tls.tf — CNSA 2.0 Aligned (OCI API Gateway SecP384r1MLKEM1024 + AES-256-GCM LB)
+# Note: OCI API Gateway supports SecP384r1MLKEM1024 automatically on TLS 1.3.
+resource "oci_apigateway_gateway" "example-com_apigw" {
+  compartment_id = var.compartment_ocid
+  endpoint_type  = "PUBLIC"
+  subnet_id      = var.public_subnet_ocid
+  display_name   = "example-com-cnsa2-apigw"
+  certificate_id = var.oci_certificate_ocid
+}
+
+resource "oci_load_balancer_ssl_cipher_suite" "example-com_cnsa2_suite" {
+  load_balancer_id = var.load_balancer_ocid
+  name             = "example-com_cnsa2_tls13_suite"
+  ciphers          = ["TLS_AES_256_GCM_SHA384"]
+}
+
+resource "oci_load_balancer_listener" "example-com_https" {
+  load_balancer_id         = var.load_balancer_ocid
+  name                     = "https-443"
+  default_backend_set_name = var.backend_set_name
+  port                     = 443
+  protocol                 = "HTTP"
+
+  ssl_configuration {
+    certificate_ids         = [var.oci_certificate_ocid]
+    protocols               = ["TLSv1.3"]
+    cipher_suite_name       = oci_load_balancer_ssl_cipher_suite.example-com_cnsa2_suite.name
+    server_order_preference = "ENABLED"
+  }
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [OCI API Gateway Docs: Supported TLS Versions, Cipher Suites & PQC Groups](https://docs.oracle.com/en-us/iaas/Content/APIGateway/Tasks/apigatewaysupportedtlsversionsciphers.htm), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 Key Exchange)](https://datatracker.ietf.org/doc/html/rfc10024)
+
 ### Category: Kubernetes & EKS
 
 #### EKS AWS Load Balancer Controller (ALB & NLB)
@@ -3389,6 +3461,45 @@ jobs:
 
 **References:** [GitHub Actions: Running Jobs in a Container](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container), [Alpine Linux 3.22 OpenSSL 3.5 Package Index](https://pkgs.alpinelinux.org/packages?branch=v3.22&q=openssl), [OpenSSL 3.5 Final Release (ML-KEM / TLS 1.3 Hybrid Groups)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
+#### Elastic Beats / Filebeat (ssl.curve_types)
+- Minimum Version: Elastic Beats 9.x (Go 1.24+ crypto/tls)
+- Support: Native X25519MLKEM768 · SecP384r1MLKEM1024
+- Summary: Configures Elastic Filebeat / Beats output TLS 1.3 with explicit hybrid post-quantum `ssl.curve_types` (`X25519MLKEM768`, `SecP384r1MLKEM1024`, `SecP256r1MLKEM768`).
+- Note: Elastic Beats natively supports `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` under `ssl.curve_types`. Leave `ssl.cipher_suites` unset for TLS 1.3 (Go `crypto/tls` auto-selects safe TLS 1.3 suites and only applies `ssl.cipher_suites` to TLS 1.2).
+
+**Hybrid Modern (Recommended):**
+```yaml
+# filebeat.yml — Hybrid Modern (TLS 1.3 + X25519MLKEM768 / SecP384r1MLKEM1024)
+output.elasticsearch:
+  hosts: ["https://example.com:9200"]
+  ssl.enabled: true
+  ssl.verification_mode: "full"
+  ssl.certificate_authorities: ["/etc/filebeat/certs/ca.pem"]
+  ssl.supported_protocols: ["TLSv1.3"]
+  ssl.curve_types:
+    - "X25519MLKEM768"
+    - "SecP384r1MLKEM1024"
+    - "X25519"
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# filebeat.yml — CNSA 2.0 Level 5 Aligned (TLS 1.3 + SecP384r1MLKEM1024)
+output.elasticsearch:
+  hosts: ["https://example.com:9200"]
+  ssl.enabled: true
+  ssl.verification_mode: "strict"
+  ssl.certificate_authorities: ["/etc/filebeat/certs/ca.pem"]
+  ssl.supported_protocols: ["TLSv1.3"]
+  ssl.curve_types:
+    - "SecP384r1MLKEM1024"
+    - "P-384"
+```
+
+**Verify:** `filebeat test config -c filebeat-pqc.yml && openssl s_client -connect example.com:9200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Elastic Docs: Filebeat SSL Configuration (ssl.curve_types PQC Groups)](https://www.elastic.co/docs/reference/beats/filebeat/configuration-ssl), [elastic/beats Issue #52798: SSL Curves and Ciphers Documentation](https://github.com/elastic/beats/issues/52798)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -4553,6 +4664,58 @@ exec cockroach start \
 **Verify:** `openssl s_client -connect example.com:26257 -starttls postgres -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [CockroachDB Docs: Transport Layer Security & Post-Quantum Cryptography](https://docs.cockroachlabs.com/docs/stable/security-reference/transport-layer-security), [CockroachDB Docs: cockroach start (--certs-dir & --tls-cipher-suites)](https://docs.cockroachlabs.com/docs/stable/cockroach-start)
+
+#### Snowflake JDBC 5.x (tls_prefer_post_quantum)
+- Minimum Version: Snowflake JDBC Driver 5.x (Universal Core)
+- Support: Opt-In X25519MLKEM768
+- Summary: Enables hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`) in Snowflake JDBC Driver `5.x` using `tls_prefer_post_quantum=true`.
+- Note: Snowflake JDBC Driver `5.x` defaults `tls_prefer_post_quantum` to `false` so the initial `ClientHello` fits in a single TCP packet (`X25519MLKEM768` is still advertised in `supported_groups` and requires a `HelloRetryRequest` if preferred by the server). Set `tls_prefer_post_quantum=true` to offer `X25519MLKEM768` first in the initial handshake.
+
+**Hybrid Modern (Recommended):**
+```java
+// SnowflakePqcJdbc.java — Snowflake JDBC 5.x Hybrid PQ TLS (X25519MLKEM768 First)
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.util.Properties;
+
+public class SnowflakePqcJdbc {
+  public static Connection connect(String user, String oauthToken) throws Exception {
+    String url = "jdbc:snowflake://example-com.snowflakecomputing.com/";
+    Properties props = new Properties();
+    props.put("user", user);
+    props.put("authenticator", "oauth");
+    props.put("token", oauthToken);
+    props.put("tls_prefer_post_quantum", "true"); // Offers X25519MLKEM768 in initial ClientHello
+    return DriverManager.getConnection(url, props);
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```java
+// SnowflakePqcJdbc.java — High-Assurance / PrivateLink + Hybrid PQ TLS + Tri-Secret Secure
+// Note: Pair tls_prefer_post_quantum=true with PrivateLink and AWS/Azure/GCP KMS AES-256 Tri-Secret Secure.
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.util.Properties;
+
+public class SnowflakePqcJdbc {
+  public static Connection connectPrivateLink(String user, String oauthToken) throws Exception {
+    String url = "jdbc:snowflake://example-com.privatelink.snowflakecomputing.com/";
+    Properties props = new Properties();
+    props.put("user", user);
+    props.put("authenticator", "oauth");
+    props.put("token", oauthToken);
+    props.put("tls_prefer_post_quantum", "true");
+    props.put("ocspFailOpen", "false");
+    return DriverManager.getConnection(url, props);
+  }
+}
+```
+
+**Verify:** `openssl s_client -connect {{domain_slug}}.snowflakecomputing.com:443 -servername {{domain_slug}}.snowflakecomputing.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Snowflake Docs: JDBC Driver 5.x Connection Parameters (tls_prefer_post_quantum)](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-parameters), [Snowflake Docs: Migrating to JDBC Driver 5.x](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-migrate-5x)
 
 ### Category: Languages & SDKs
 
@@ -5884,16 +6047,16 @@ func runCNSA2PQC() throws {
 - Posture: Private PQC/hybrid CAs & CBOM discovery via Quantum Central; public WebPKI awaits CA/B Forum
 - Summary: DigiCert provides PQC discovery, SBOM/CBOM ingestion, and private hybrid/PQC test CAs through DigiCert ONE Quantum Central, while public TLS leaf certs track CA/Browser Forum standards.
 - Vendor Docs: https://www.digicert.com/post-quantum-cryptography
-- References: [DigiCert Post-Quantum Cryptography Hub](https://www.digicert.com/post-quantum-cryptography), [DigiCert Software Trust Manager: Post-Quantum Cryptography Docs](https://docs.digicert.com/en/software-trust-manager/get-started/overview/post-quantum-cryptography.html), [DigiCert MTC Playground (GitHub)](https://github.com/digicert/ca-extension-mtc-playground), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
+- References: [DigiCert Post-Quantum Cryptography Hub](https://www.digicert.com/post-quantum-cryptography), [DigiCert Private CA Docs: Use Post-Quantum Cryptography (ML-DSA / SLH-DSA)](https://docs.digicert.com/en/digicert-private-ca/use-post-quantum-cryptography.html), [DigiCert Software Trust Manager: Post-Quantum Cryptography Docs](https://docs.digicert.com/en/software-trust-manager/get-started/overview/post-quantum-cryptography.html), [DigiCert MTC Playground (GitHub)](https://github.com/digicert/ca-extension-mtc-playground), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
 
 - **DigiCert ONE (Quantum Central & Trust Lifecycle Manager)** (Enterprise CLM / CBOM / Private PKI · Crypto Discovery · Hybrid / ML-DSA Private CAs) — **Prod Ready (Private PKI)**
   - Quantum Central centralizes CBOM discovery, SBOM ingestion, and PQC migration tracking.
-  - Supports issuing private `ML-DSA` and hybrid test certificates for lab and internal validation.
+  - Supports issuing private `ML-DSA-44`/`65`/`87`, `SLH-DSA-128`/`192`/`256`, and hybrid X.509 certificates for internal PKI and lab validation.
 - **DigiCert Public TLS Certificates** (Public WebPKI CA · Public X.509 TLS · 47-Day Automation) — **Pending CA/B Forum WebPKI**
   - Publicly trusted browsers do not yet accept standalone `ML-DSA` X.509 leaf certs in general WebPKI; Merkle Tree Certificates (MTCs) are accelerating toward Q1 2027.
   - Audit DigiCert intermediate chains for `ECDSA P-256` CA keys ahead of Chrome's March 15, 2027 distrust cutoff and automate ACME renewal ahead of 47-day max validity deadlines (2029).
 - **DigiCert Software Trust Manager** (Code & Firmware Signing · LMS / XMSS · ML-DSA Code Signing) — **PQC Signing Rolling Out**
-  - Supports hardware-backed signing pipelines with native private `ML-DSA` and `SLH-DSA` keypair generation and CI/CD signing alongside CNSA 2.0 `LMS`/`XMSS` preparation.
+  - Supports hardware-backed signing pipelines with native private-trust `ML-DSA-44`/`65`/`87` and `SLH-DSA-128`/`192`/`256` keypair generation and CI/CD signing alongside CNSA 2.0 `LMS`/`XMSS` preparation.
 
 ### Entrust
 - Crypto Stack: nShield Security World · PKI Hub
@@ -5911,17 +6074,17 @@ func runCNSA2PQC() throws {
 
 ### HashiCorp (IBM)
 - Crypto Stack: Go crypto/tls (1.24+) · Vault Transit & PKI Engines
-- Posture: Vault TLS 1.3 inherits Go X25519MLKEM768; PKI/Transit PQC signing engines rolling out
-- Summary: HashiCorp Vault, Consul, and Boundary are written in Go—gaining native X25519MLKEM768 TLS 1.3 transport on Go 1.24+ builds while Vault’s PKI and Transit secrets engines transition toward native ML-DSA and ML-KEM.
-- Vendor Docs: https://developer.hashicorp.com/vault/docs
-- References: [HashiCorp Vault Documentation](https://developer.hashicorp.com/vault/docs), [Vault Transit Secrets Engine](https://developer.hashicorp.com/vault/docs/secrets/transit)
+- Posture: Vault Enterprise 2.2+ ships native ML-DSA & SLH-DSA in Transit/PKI and X25519MLKEM768 TLS listeners (ACME ML-DSA excluded)
+- Summary: HashiCorp Vault Enterprise (`2.2+`) ships native `ML-DSA` (`44`/`65`/`87`), `SLH-DSA`, and hybrid signatures in Transit (with crypto-agile key rotation), `ML-DSA` X.509 CAs in PKI (excluding ACME), and explicit `X25519MLKEM768` TLS 1.3 TCP listeners alongside Go `1.24+` Consul and Boundary.
+- Vendor Docs: https://developer.hashicorp.com/vault/docs/updates/release-notes
+- References: [HashiCorp Vault Release Notes (Vault 2.2+ PQC Transit & PKI)](https://developer.hashicorp.com/vault/docs/updates/release-notes), [Vault Transit Secrets Engine API (ml-dsa, slh-dsa, hybrid)](https://developer.hashicorp.com/vault/api-docs/secret/transit), [Vault TCP Listener Configuration (X25519MLKEM768 TLS 1.3)](https://developer.hashicorp.com/vault/docs/configuration/listener/tcp)
 
-- **HashiCorp Vault (TLS Listener & Transit)** (Secrets Manager / Encryption-as-a-Service · TLS 1.3 · AES-256-GCM96 · Transit Signing) — **TLS & AES-256 Ready · PQC Keys Tracking**
-  - Vault binaries built with Go `1.24+` negotiate `X25519MLKEM768` on TLS 1.3 listeners automatically.
-  - Transit `aes256-gcm96` symmetric encryption is already quantum-resistant; asymmetric signing keys (`rsa-*`, `ecdsa-*`, `ed25519`) await native `ML-DSA` support.
-- **Vault PKI Secrets Engine** (Internal CA / Short-Lived Certs · Internal X.509 Issuance) — **Classical Leaf Certs · Short TTL**
-  - Short-lived internal leaf certificates reduce exposure, but CA roots and leaf signing remain classical RSA/ECDSA today.
-  - Enforce automated rotation now so swapping to `ML-DSA` root/intermediate CAs is turnkey.
+- **HashiCorp Vault (TLS Listener & Transit)** (Secrets Manager / Encryption-as-a-Service · TLS 1.3 (X25519MLKEM768) · Transit ML-DSA / SLH-DSA) — **Vault 2.2+ Enterprise GA**
+  - Vault TCP listeners explicitly support hybrid `X25519MLKEM768` on TLS 1.3 (`Go 1.24+`), and Transit `aes256-gcm96` symmetric encryption is quantum-resistant.
+  - Vault Enterprise (`2.2+`) Transit ships native `ml-dsa` (`ml-dsa-44`, `ml-dsa-65`, `ml-dsa-87`), `slh-dsa`, and `hybrid` signature algorithms with crypto-agile key rotation from classical (`ecdsa-p256`) to `ml-dsa` under the same logical key path.
+- **Vault PKI Secrets Engine** (Internal CA / Short-Lived Certs · Internal ML-DSA X.509 Issuance) — **Vault 2.2+ Enterprise (No ACME)**
+  - Vault `2.2+` Enterprise PKI supports `ML-DSA` (`ml-dsa-44`/`65`/`87`) X.509 CA creation and certificate issuance.
+  - Caveat: Vault's ACME server does not yet support `ML-DSA`-backed CAs; use native Vault PKI APIs or keep short-lived automated rotation for ACME workflows.
 - **Consul Connect & Boundary** (Service Mesh & Privileged Access · mTLS (Envoy/Go) · SSH/Session Proxying) — **mTLS Ready on Modern Builds**
   - Envoy sidecars and Go `1.24+` binaries support hybrid `X25519MLKEM768` on TLS 1.3 mTLS hops.
 
@@ -5930,13 +6093,13 @@ func runCNSA2PQC() throws {
 - Posture: EJBCA issues ML-DSA, SLH-DSA, LMS/XMSS & composite/hybrid certificates today
 - Summary: Keyfactor’s EJBCA and SignServer are among the most mature open-source/enterprise PKI engines for issuing pure NIST PQC and composite/hybrid X.509 certificates and firmware signatures.
 - Vendor Docs: https://www.keyfactor.com/post-quantum-cryptography/
-- References: [Keyfactor Post-Quantum Cryptography Hub](https://www.keyfactor.com/post-quantum-cryptography/), [Keyfactor: Inside EJBCA 9.3 & SignServer 7.3 PQC Support](https://www.keyfactor.com/blog/another-step-into-the-pqc-future-inside-ejbca-9-3-and-signserver-7-3/), [SignServer: Quantum-Ready Code Signing (ML-DSA / SLH-DSA / LMS)](https://www.signserver.org/use-cases/quantum-ready-code-signing/)
+- References: [Keyfactor Post-Quantum Cryptography Hub](https://www.keyfactor.com/post-quantum-cryptography/), [Keyfactor: Inside EJBCA 9.3 & SignServer 7.3 PQC Support](https://www.keyfactor.com/blog/another-step-into-the-pqc-future-inside-ejbca-9-3-and-signserver-7-3/), [Keyfactor Docs: EJBCA Post-Quantum Cryptography Keys & Signatures](https://docs.keyfactor.com/ejbca/latest/post-quantum-cryptography-keys-and-signatures), [EJBCA: Stateless PQC Digital Signatures (ML-DSA, External-mu & SLH-DSA)](https://www.ejbca.org/resources/keymaster-stateless-pqc-digital-signatures-insights-into-ml-dsa-slh-dsa/), [SignServer: Quantum-Ready Code Signing (ML-DSA / SLH-DSA / LMS)](https://www.signserver.org/use-cases/quantum-ready-code-signing/)
 
 - **EJBCA Enterprise & Community** (Enterprise & Open-Source CA · ML-DSA · SLH-DSA · Composite / Hybrid X.509) — **Prod Ready**
-  - Natively issues pure `ML-DSA`, `SLH-DSA`, and composite/hybrid (`RSA/ECDSA + ML-DSA`) certificates.
-  - Integrates with PQC-enabled HSMs (Thales Luna, Entrust nShield) for hardware-backed CA roots.
+  - `EJBCA 9.3+` natively issues pure `ML-DSA`, `SLH-DSA`, `ML-KEM`, Chimera, and composite/hybrid (`RSA/ECDSA + ML-DSA`) X.509 certificates.
+  - Supports **OASIS PKCS #11 v3.2** HSM integrations (Thales, AWS CloudHSM, Fortanix DSM) and **External-mu `ML-DSA` (`RFC 9881`)** for constrained HSMs.
 - **SignServer** (Code, Firmware & Document Signing · LMS · XMSS · ML-DSA · SLH-DSA) — **Prod Ready**
-  - Supports stateful hash-based `LMS`/`XMSS` and stateless `ML-DSA`/`SLH-DSA` signing for CNSA 2.0 software and firmware pipelines.
+  - `SignServer 7.3+` supports stateful hash-based `LMS`/`XMSS` and stateless `ML-DSA`/`SLH-DSA` signing for CNSA 2.0 software and firmware pipelines.
 - **Keyfactor Command (CLM)** (Certificate Lifecycle & CBOM Discovery · Automated Discovery & Rotation) — **Prod Ready**
   - Discovers classical RSA/ECC certificates across networks and orchestrates crypto-agile rotation at scale.
 
@@ -5959,17 +6122,17 @@ func runCNSA2PQC() throws {
 
 ### Thales
 - Crypto Stack: Luna HSM Firmware 7.9+ / Luna 8 · CipherTrust
-- Posture: Native FIPS 203/204 & LMS/XMSS on Luna HSM 7.9+/8; legacy Luna 6/7.x hardware requires firmware or hardware upgrade
+- Posture: Luna 7/T-Series achieves FIPS 140-3 Level 3 (#5450) with ML-KEM/ML-DSA/LMS; CipherTrust 2.24.0 adds X25519MLKEM768 KMIP/NAE-XML
 - Summary: Thales Luna Network and PCIe HSMs (firmware 7.9.0+ / Luna 8) ship native NIST ML-KEM, ML-DSA, and stateful hash-based signatures for root CAs, code signing, and enterprise key management.
 - Vendor Docs: https://www.thalesdocs.com/gphsm/luna/7/docs/pci/Content/CRN/Luna/firmware/7-9-0.htm
-- References: [Thales Luna HSM Firmware 7.9.0 Release Notes (ML-KEM / ML-DSA / LMS)](https://www.thalesdocs.com/gphsm/luna/7/docs/pci/Content/CRN/Luna/firmware/7-9-0.htm), [Thales CipherTrust Docs: Post-Quantum TLS Key Exchange](https://docs-cybersec.thalesgroup.com/bundle/latest-cdsp-dpg/page/admin/dpg-tasks/dpg-pqc-exchange/index.html), [NIST FIPS 204 (ML-DSA Standard)](https://csrc.nist.gov/pubs/fips/204/final)
+- References: [Thales Luna HSM Firmware 7.9.0 Release Notes (ML-KEM / ML-DSA / LMS)](https://www.thalesdocs.com/gphsm/luna/7/docs/pci/Content/CRN/Luna/firmware/7-9-0.htm), [Thales CipherTrust Docs: Post-Quantum TLS Key Exchange](https://docs-cybersec.thalesgroup.com/bundle/latest-cdsp-dpg/page/admin/dpg-tasks/dpg-pqc-exchange/index.html), [Thales Support KB0028416: Luna HSM FIPS 140-3 Level 3 Validation](https://supportportal.thalesgroup.com/csm?id=kb_article_view&sysparm_article=KB0028416), [Thales TCT: CipherTrust Manager 2.24.0 Release (KMIP & NAE-XML PQC TLS)](https://www.thalestct.com/ciphertrust-manager-2-24-0-release-announcement/), [NIST FIPS 204 (ML-DSA Standard)](https://csrc.nist.gov/pubs/fips/204/final)
 
 - **Thales Luna HSM (Firmware 7.9+ / Luna 8)** (Enterprise HSM · ML-KEM · ML-DSA · LMS / XMSS) — **Prod Ready**
-  - Native hardware support for `ML-KEM`, `ML-DSA`, and `LMS`/`XMSS` root keys and code-signing workflows.
-  - Confirm FIPS 140-3 validation boundary before enabling PQC in regulated environments.
-- **CipherTrust Manager & Data Security Platform** (Enterprise KMS / TDE · KMIP · AES-256 Key Management · Discovery) — **Symmetric Ready · PQC KMIP Rolling Out**
-  - CipherTrust Manager `v2.20+` ships hybrid `X25519MLKEM768` TLS 1.3 for client/agent communications alongside Grover-resistant `AES-256` data-at-rest encryption.
-  - Audit KMIP transport TLS and asymmetric key wrapping configurations for hybrid `ML-KEM`.
+  - Native hardware support for `ML-KEM` (`CKM_ML_KEM`), `ML-DSA` (`CKM_ML_DSA`), and `LMS`/`HSS` root keys and code-signing workflows (requires Luna HSM Client `10.9.0+`).
+  - Luna 7 family (Luna K7 / T7) achieved **NIST CMVP FIPS 140-3 Level 3 Certificate `#5450`**, with Thales TCT Luna T-Series validating `ML-KEM`, `ML-DSA`, and `LMS`/`HSS` inside the FIPS 140-3 Level 3 boundary.
+- **CipherTrust Manager & Data Security Platform** (Enterprise KMS / TDE · KMIP · AES-256 Key Management · Discovery) — **X25519MLKEM768 KMIP (v2.24+)**
+  - CipherTrust Manager `v2.20+` introduced hybrid `X25519MLKEM768` TLS 1.3 for client/agent channels (`CRDP`/`DPG`/`CTE`), and **`v2.24.0`** expanded `X25519MLKEM768` TLS 1.3 to **KMIP and NAE-XML** server connections alongside Grover-resistant `AES-256` data-at-rest encryption.
+  - Enable the FIPS 140-3 Security Profile where required and audit KMIP client TLS stacks for `X25519MLKEM768` interoperability.
 - **SafeNet eToken / IDPrime Smart Cards** (PKI Smart Cards & USB Tokens · PIV · Classical RSA/ECC Smart Card) — **Hardware Refresh Needed**
   - Deployed classical PKI smart cards face EEPROM and APDU size limits for 2–4.6 KB `ML-DSA` keys and signatures.
   - Plan token replacement on next-generation PQC smart card silicon.
@@ -6045,7 +6208,7 @@ func runCNSA2PQC() throws {
 
 ### Okta & Auth0
 - Crypto Stack: OIDC / OAuth 2.0 / SAML 2.0 · WebAuthn / FastPass
-- Posture: Modern edge TLS; OIDC JWT & SAML token signing remain classical RS256/ES256 awaiting IETF JOSE PQC
+- Posture: Modern edge TLS; OIDC JWT & SAML token signing remain classical RS256/ES256 awaiting IdP implementation of RFC 9964 (published May 2026)
 - Summary: Okta and Auth0 secure billions of enterprise and consumer logins. Short-lived access tokens are low HNDL risk today, but token signing (RS256/ES256) and federation trust must transition to ML-DSA before CRQCs can forge assertions.
 - Vendor Docs: https://www.okta.com/blog/product-innovation/quantum-computing-identity-security-risks/
 - References: [Okta: Guide to Post-Quantum Cryptography & Identity Security](https://www.okta.com/blog/product-innovation/quantum-computing-identity-security-risks/), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964)
@@ -6141,16 +6304,16 @@ func runCNSA2PQC() throws {
 
 ### GitHub
 - Crypto Stack: Edge TLS 1.3 · Custom SSH (git@github.com) · GPG / SSH Commit Signing
-- Posture: GitHub.com HTTPS (X25519MLKEM768) and Git-over-SSH (mlkem768x25519-sha256, Oct 14, 2026) are PQC-ready; commit signing remains classical
-- Summary: GitHub.com HTTPS negotiates hybrid `X25519MLKEM768` and Git-over-SSH (`git@github.com`) enabled hybrid `mlkem768x25519-sha256` starting October 14, 2026 (scheduled for GHES 3.24), while long-lived GPG/SSH commit signatures remain classical.
+- Posture: Git-over-SSH (mlkem768x25519-sha256) shipped Oct 14, 2026; HTTPS hybrid TLS lacks an explicit GitHub doc, and commit signing remains classical
+- Summary: GitHub enabled hybrid `mlkem768x25519-sha256` on Git-over-SSH (`git@github.com`) starting October 14, 2026 (scheduled for GHES 3.24) while deprecating `ssh-rsa` (SHA-1) and enforcing `>= 3072`-bit new RSA keys; public HTTPS hybrid TLS is not yet formally documented in a GitHub primary release note, and GPG/SSH commit signatures remain classical.
 - Vendor Docs: https://blog.github.com/changelog/2026-09-22-security-improvements-for-ssh/
 - References: [GitHub Changelog: Security Improvements for SSH (mlkem768x25519-sha256, Sep 2026)](https://blog.github.com/changelog/2026-09-22-security-improvements-for-ssh/), [GitHub Docs: SSH Key Fingerprints & Security](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
 
-- **GitHub.com Web, API & Git-over-HTTPS** (Developer Platform / Git · HTTPS TLS 1.3 (X25519MLKEM768)) — **TLS Hybrid Ready**
-  - Modern browsers and OpenSSL `3.5+` `git` clients negotiate hybrid `X25519MLKEM768` over HTTPS.
-  - Prefer Git-over-HTTPS on OpenSSL `3.5+` clients when moving highly sensitive private repositories.
+- **GitHub.com Web, API & Git-over-HTTPS** (Developer Platform / Git · HTTPS TLS 1.3) — **Undocumented PQ HTTPS**
+  - No primary GitHub changelog or documentation explicitly commits to hybrid `X25519MLKEM768` on `github.com` HTTPS endpoints yet.
+  - Use Git-over-SSH (`mlkem768x25519-sha256`) on OpenSSH `10.0+` where verified post-quantum transport is required.
 - **Git-over-SSH (git@github.com)** (Git Transport · SSH Key Exchange (mlkem768x25519-sha256)) — **Live Oct 14, 2026 (GHES 3.24 Planned)**
-  - GitHub enabled hybrid `mlkem768x25519-sha256` SSH KEX starting October 14, 2026 on `github.com` and GHEC Data Residency (excluding US FIPS region), with GitHub Enterprise Server `3.24` planned.
+  - GitHub enabled hybrid `mlkem768x25519-sha256` SSH KEX starting October 14, 2026 on `github.com` and GHEC Data Residency (excluding US FIPS region), removed `ssh-rsa` (SHA-1) and `diffie-hellman-group-exchange-sha256`, and requires newly uploaded RSA keys to be `>= 3072` bits (GHES `3.24` planned).
   - Verify negotiated KEX via `ssh -vvT git@github.com 2>&1 | grep 'kex: algorithm:'` on OpenSSH `10.0+`.
 - **Git Commit & Release Signing (GPG / SSH / Sigstore)** (Software Supply Chain · Long-Lived Commit Signatures) — **Classical Signatures Today**
   - GPG (`RSA`/`Ed25519`) and SSH commit signatures remain classical; track OpenPGP PQC (`RFC 9980`) and Sigstore `ML-DSA` support for long-lived release provenance.
@@ -6324,11 +6487,11 @@ func runCNSA2PQC() throws {
 - Posture: HTTPS-only SQL/REST API on Envoy TLS 1.3 + AES-256 Tri-Secret Secure; key-pair auth remains RSA
 - Summary: Snowflake exposes all SQL, REST, Snowpark, and client driver traffic over HTTPS via Envoy TLS 1.3 proxies and protects data at rest with Tri-Secret Secure (`AES-256` + customer KMS), while programmatic key-pair authentication remains classical RSA.
 - Vendor Docs: https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end
-- References: [Snowflake End-to-End Encryption Docs](https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end), [Snowflake: TLS Cipher Suite Requirements for Snowflake Clients](https://community.snowflake.com/s/article/TLS-Cipher-Suite-Requirements-for-Snowflake-Clients)
+- References: [Snowflake End-to-End Encryption Docs](https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end), [Snowflake JDBC Driver 5.x Parameters (tls_prefer_post_quantum)](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-parameters), [Snowflake JDBC 5.x Migration Guide](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-migrate-5x), [Snowflake: TLS Cipher Suite Requirements for Snowflake Clients](https://community.snowflake.com/s/article/TLS-Cipher-Suite-Requirements-for-Snowflake-Clients)
 
 - **Snowflake SQL API, REST API & Client Drivers** (Cloud Data Warehouse API · HTTPS TLS 1.3 (Envoy)) — **Audit Edge PQ-TLS**
-  - All client drivers (JDBC, ODBC, Python, Go, SQL REST API) communicate exclusively over HTTPS via Snowflake’s Envoy TLS 1.3 proxies.
-  - Verify whether your regional Snowflake account endpoint negotiates `X25519MLKEM768` (`openssl s_client -connect <acct>.snowflakecomputing.com:443 -tls1_3 -groups X25519MLKEM768 -brief`) and pair with AWS/Azure/GCP PrivateLink.
+  - All client drivers (JDBC, ODBC, Python, Go, SQL REST API) communicate exclusively over HTTPS via Snowflake’s Envoy TLS 1.3 proxies; **Snowflake JDBC Driver `5.x`** supports opt-in hybrid `X25519MLKEM768` via `tls_prefer_post_quantum=true` (defaults to `false` to keep initial ClientHello in a single TCP packet).
+  - Verify whether your regional Snowflake account endpoint negotiates `X25519MLKEM768` (`openssl s_client -connect <acct>.snowflakecomputing.com:443 -servername <acct>.snowflakecomputing.com -tls1_3 -groups X25519MLKEM768 -brief`) and pair with AWS/Azure/GCP PrivateLink.
 - **Tri-Secret Secure (At-Rest Encryption)** (Enterprise Key Hierarchy · AES-256 + Cloud CMK) — **AES-256 Quantum-Safe**
   - Combines Snowflake-managed keys with a customer-managed key (CMK) in AWS KMS, Azure Key Vault, or Google Cloud KMS using `AES-256`.
   - Protects stored tables, stages, and backups against Grover’s algorithm with full cryptographic revocation control.
@@ -6439,19 +6602,19 @@ func runCNSA2PQC() throws {
   - Pin recent Node.js (`v22.20+`/`v24.9+`) or modern Deno runtimes so outbound API fetches to databases and third-party APIs negotiate `X25519MLKEM768`.
 
 ### Oracle / OCI
-- Crypto Stack: OCI Vault HSM · OpenJDK 24+ · Oracle Linux OpenSSL 3.5+
-- Posture: Java 24+ & Oracle Linux 10 carry native PQC; OCI native ML-KEM/ML-DSA Vault & LB services evolving
+- Crypto Stack: OCI Vault HSM · OpenJDK 24/27 (JEP 527) · MySQL (OpenSSL 3.5+) · Oracle Linux
+- Posture: JDK 27 (JEP 527), MySQL (OpenSSL 3.5+), and OCI API Gateway support hybrid ML-KEM TLS 1.3; OCI Vault & Database PQC evolving
 - Summary: Oracle signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated NIST PQC migration. Upstream Java (`JDK 24+` `JEP 496/497`), Oracle Linux (OpenSSL `3.5+`), and MySQL builds on OpenSSL `3.5+` provide production `ML-KEM`/`ML-DSA` support, while OCI Vault, Load Balancer, and Oracle Database rely on `AES-256` at rest and evolving PQC transport.
 - Vendor Docs: https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/post-quantum-cryptography-reference.html
-- References: [Oracle Database Docs: Post-Quantum Cryptography Reference](https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/post-quantum-cryptography-reference.html), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527), [OpenJDK JEP 496 (Java ML-KEM)](https://openjdk.org/jeps/496), [Dec 2, 2026 Joint Statement on PQC Transition (Oracle Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
+- References: [Oracle Database Docs: Post-Quantum Cryptography Reference](https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/post-quantum-cryptography-reference.html), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527), [OpenJDK JEP 496 (Java ML-KEM)](https://openjdk.org/jeps/496), [MySQL Reference Manual: Post-Quantum Cryptography TLS 1.3 Support](https://dev.mysql.com/doc/refman/26.7/en/post-quantum-crytpography-ssl.html), [OCI API Gateway Docs: Supported TLS Versions & PQC Key Exchange Groups](https://docs.oracle.com/en-us/iaas/Content/APIGateway/Tasks/apigatewaysupportedtlsversionsciphers.htm)
 
-- **Oracle Java (JDK 24 / 25 LTS / JEP 527)** (Language Runtime · JCA ML-KEM (JEP 496) · ML-DSA (JEP 497) · TLS 1.3 (JEP 527)) — **GA in JDK 24+ / JEP 527**
-  - JDK `24+` ships native JCA `ML-KEM` (`JEP 496`) and `ML-DSA` (`JEP 497`); `JEP 527` adds hybrid TLS 1.3 key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) with Oracle JDK LTS backports.
-- **Oracle Cloud Infrastructure (OCI Vault, Load Balancer & Networking)** (Cloud Platform · TLS 1.3 · KMS AES-256 · Partner PQC) — **AES-256 / Partner PQC**
-  - OCI Vault encrypts cloud storage and keys with FIPS 140-2/3 Level 3 HSM-backed `AES-256`; OCI supports partner quantum-safe overlays (e.g., Arqit) for defense/hybrid workloads.
-  - Verify OCI Flexible Load Balancer TLS 1.3 cipher policies and terminate `X25519MLKEM768` via OpenSSL `3.5+` proxies where required.
+- **Oracle Java (JDK 24 / 25 LTS / JDK 27 JEP 527)** (Language Runtime · JCA ML-KEM (JEP 496) · ML-DSA (JEP 497) · TLS 1.3 (JEP 527)) — **GA in JDK 27 (Sep 2026)**
+  - JDK `24+` ships native JCA `ML-KEM` (`JEP 496`) and `ML-DSA` (`JEP 497`) APIs; **JDK 27** (shipped Sep 2026) delivers **JEP 527** enabling hybrid TLS 1.3 `X25519MLKEM768` by default alongside `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` (with backports to JDK 25 LTS).
+- **Oracle Cloud Infrastructure (OCI API Gateway, Vault & LB)** (Cloud Platform · API Gateway PQ TLS · KMS AES-256 · LB TLS 1.3) — **API GW PQ TLS · Vault AES-256**
+  - **OCI API Gateway** explicitly supports hybrid TLS 1.3 key exchange groups `X25519MLKEM768`, `SecP384r1MLKEM1024`, and `SecP256r1MLKEM768`.
+  - OCI Vault encrypts storage/keys with FIPS 140-2/3 Level 3 HSM-backed `AES-256`; verify OCI Flexible Load Balancer TLS 1.3 cipher policies for hybrid `ML-KEM`.
 - **MySQL (OpenSSL 3.5+ Builds)** (Relational Database · TLS 1.3 Hybrid KEX · Client & Replication) — **OpenSSL 3.5+ Ready**
-  - MySQL builds linked against OpenSSL `3.5+` support hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` across TLS 1.3 client, administrative, X Plugin, and replication channels.
+  - MySQL builds linked against OpenSSL `3.5+` prefer hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` across client, admin, async replication, Group Replication, and X Plugin TLS 1.3 channels (supporting `force_pqc`, `use_pqc_sign`, and `tls_kex` controls).
   - Enforce `require_secure_transport=ON` and `tls_version=TLSv1.3` across production instances and audit older connector libraries.
 - **Oracle Database (19c+ / Autonomous & On-Prem)** (Enterprise Database · TDE AES-256 · Oracle Net ML-KEM / ML-DSA / SLH-DSA) — **TDE Safe · Next-Gen PQC Provider**
   - Transparent Data Encryption (`TDE`) uses `AES-256` (Grover-resistant at rest).
@@ -6538,7 +6701,7 @@ func runCNSA2PQC() throws {
 - References: [CrowdStrike: Preparing for Post-Quantum Cryptography (CBOM & Falcon for IT)](https://www.crowdstrike.com/en-us/blog/preparing-for-post-quantum-cryptography/), [CrowdStrike Falcon for IT Platform](https://www.crowdstrike.com/en-us/platform/falcon-for-it/)
 
 - **Falcon for IT & Cryptographic Discovery** (Endpoint CBOM & Visibility · Crypto Inventory · Compliance) — **CBOM Discovery**
-  - Queries endpoint fleets to inventory OpenSSL versions, local TLS certificates, and legacy cipher suites for CBOM reporting.
+  - Ships automated CBOM creation and a **PQC Readiness Dashboard** across Windows, macOS, and Linux — inventorying certificate stores, keychains, filesystems, algorithms, key sizes, and TLS cipher suites/key exchange methods.
   - Pairs with CrowdStrike Marketplace PQC discovery tools (e.g., Keyfactor AgileSec) to prioritize high-risk endpoints.
 - **Falcon Cloud Platform & Sensor Telemetry TLS** (EDR / Cloud Control Plane · API TLS · Telemetry Transport) — **Cloud Edge Transitioning**
   - Falcon Console and cloud API ingress benefit from modern TLS 1.3 edge modernization.
@@ -6633,20 +6796,20 @@ func runCNSA2PQC() throws {
   - Upgrade application base images to Node `22.20+`/`24.7+`, Go `1.24+`, or Python on OpenSSL `3.5+`.
 
 ### Elastic (Elasticsearch & Kibana)
-- Crypto Stack: JVM JSSE (JDK 24+ JEP 496/497) · Node.js (Kibana)
-- Posture: Kibana benefits from Node.js OpenSSL 3.5+ PQ-TLS; Elasticsearch transport & HTTP TLS track JDK 24+ JSSE PQC rollout
-- Summary: Elasticsearch relies on bundled JVM JSSE (`JDK 24+` adds `JEP 496 ML-KEM` and `JEP 497 ML-DSA`), while Kibana runs on Node.js (`OpenSSL 3.5+` in Node `22.20+`/`24.7+`). Front external Elastic endpoints with a PQ-TLS reverse proxy (`NGINX`/`Envoy`/`ALB`) while cluster transport migrates.
+- Crypto Stack: JVM JSSE (JDK 24 JCA / JDK 27 JEP 527 TLS) · Node.js (Kibana) · Go (Beats)
+- Posture: Elastic Beats ships X25519MLKEM768/SecP256r1MLKEM768/SecP384r1MLKEM1024; Elasticsearch TLS awaits JDK 27 (JEP 527) beyond bundled Java 24
+- Summary: Elastic Beats (`Go 1.24+`) natively supports `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`; Elasticsearch 9.0 bundles Java 24 (`JEP 496`/`497` JCA APIs only — JSSE TLS 1.3 hybrid key exchange requires `JDK 27 JEP 527` or a JDK 25 LTS backport), while Kibana tracks Node.js OpenSSL `3.5+`.
 - Vendor Docs: https://www.elastic.co/docs/reference/beats/filebeat/configuration-ssl
 - References: [Elastic Beats SSL Configuration Docs (X25519MLKEM768 / SecP384r1MLKEM1024)](https://www.elastic.co/docs/reference/beats/filebeat/configuration-ssl), [Elasticsearch Basic Security & TLS Setup](https://www.elastic.co/docs/deploy-manage/security/set-up-basic-security), [elastic/beats Issue #52798: SSL Curves and Ciphers Documentation](https://github.com/elastic/beats/issues/52798)
 
 - **Kibana Web UI & API** (Observability / Search UI · Node.js HTTPS TLS 1.3) — **Node OpenSSL 3.5 Path**
   - Kibana inherits Node.js TLS capabilities — versions bundling Node `22.20+`/`24.7+` (OpenSSL `3.5+`) gain native `X25519MLKEM768`.
   - Front public or internal Kibana endpoints behind an OpenSSL `3.5+` / ALB PQ-TLS proxy today.
-- **Elasticsearch HTTP & Inter-Node Transport TLS** (Search & Analytics Cluster · JVM JSSE TLS · Internal X.509) — **JDK 24+ JSSE Path**
-  - Bundled JDK updates (`JDK 24+` with `JEP 496`/`497`) unlock native `ML-KEM` and `ML-DSA` primitives in the JVM.
+- **Elasticsearch HTTP & Inter-Node Transport TLS** (Search & Analytics Cluster · JVM JSSE TLS · Internal X.509) — **Awaits JDK 27 (JEP 527) TLS**
+  - Elasticsearch `9.0` bundles Java `24`, which adds JCA `ML-KEM`/`ML-DSA` APIs (`JEP 496`/`497`) only — native JSSE TLS 1.3 hybrid key exchange (`X25519MLKEM768`) requires **JDK 27 (`JEP 527`)** (or a JDK 25 LTS backport).
   - Internal cluster certificates generated by `elasticsearch-certutil` remain classical RSA/ECDSA pending JSSE `ML-DSA` X.509 support.
 - **Elastic Beats / Agent Fleet Telemetry** (Endpoint Log & Metric Shippers · Go crypto/tls Ingestion) — **Go 1.24+ PQ TLS**
-  - Elastic Agent and Beats binaries compiled with `Go 1.24+` automatically offer `X25519MLKEM768` when shipping logs to PQ-TLS ingestion proxies.
+  - Elastic Agent and Beats explicitly support hybrid TLS 1.3 curves `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` when shipping logs to PQ-TLS ingestion endpoints.
 
 ### ServiceNow
 - Crypto Stack: SaaS Edge TLS · Cryptographic Asset Compliance · Java MID Server
@@ -6656,13 +6819,13 @@ func runCNSA2PQC() throws {
 - References: [ServiceNow Docs: Cryptographic Asset Compliance (CAC)](https://www.servicenow.com/docs/r/it-operations-management/itom-visibility/CAC-landing-page.html), [NIST SP 1800-38 (Migration & CBOM Discovery)](https://www.nccoe.nist.gov/crypto-agility-considerations-migrating-post-quantum-cryptographic-algorithms)
 
 - **ServiceNow Cryptographic Asset Compliance & CMDB** (Enterprise GRC / CBOM · Crypto Inventory · Certificate Discovery) — **CBOM / Compliance GA**
-  - Maps discovered TLS certificates, algorithms, and cryptographic dependencies directly to CMDB Configuration Items (`CIs`).
-  - Supports automated certificate renewal workflows and compliance tracking against NSA CNSA 2.0 and NIST IR 8547 deadlines.
+  - Maps discovered TLS certificates, cloud KMS keys (AWS KMS, Azure Key Vault), and cryptographic libraries directly to CMDB Configuration Items (`CIs`) with quantum-readiness scoring aligned to NIST `FIPS 203`/`204`/`205`.
+  - Supports automated certificate renewal workflows, CyberArk/Venafi/Keyfactor integrations, and compliance tracking against NSA CNSA 2.0 and NIST IR 8547 deadlines.
 - **ServiceNow SaaS Instances & REST APIs** (Enterprise ITSM SaaS · Edge HTTPS TLS · SAML / OIDC) — **Edge TLS / Classical SSO**
   - HTTPS ingress is modernizing toward hybrid `ML-KEM` TLS 1.3; verify live instance negotiation via `openssl s_client -groups X25519MLKEM768`.
   - Enterprise SSO relies on classical RSA/ECDSA SAML 2.0 and OIDC assertions until IdP partners ship `ML-DSA`.
 - **ServiceNow MID Server (On-Premises Connector)** (Hybrid Cloud Agent · Java Outbound TLS · Local Creds) — **JVM Runtime Dependent**
-  - On-premises Java MID Servers depend on the bundled JRE version for hybrid `ML-KEM` outbound TLS negotiation to ServiceNow instances.
+  - On-premises Java MID Servers depend on the bundled JRE version (**JDK 27 / JEP 527** for native JSSE hybrid `ML-KEM`) for outbound TLS negotiation to ServiceNow instances.
 
 ### SUSE (SLES 16 & openSUSE)
 - Crypto Stack: OpenSSL 3.5+ · OpenSSH 10+ · SUSE Crypto Policies
@@ -7287,13 +7450,13 @@ func runCNSA2PQC() throws {
 - Posture: Splunk Enterprise 10.4 ships native TLS 1.3 ML-KEM support (hybrid & pure PQC groups); SIEM tracks PQC telemetry across fleets
 - Summary: Splunk (Cisco) ships native TLS 1.3 `ML-KEM` (FIPS 203) support starting in **Splunk Enterprise 10.4** (classical, hybrid PQC, and pure PQC key exchange groups in a phased component rollout), while Splunk SIEM dashboards correlate firewall, proxy, and OpenSSH logs for PQC migration visibility.
 - Vendor Docs: https://help.splunk.com/en/splunk-enterprise/administer/manage-users-and-security/10.6/secure-splunk-platform-communications-with-transport-layer-security-certificates/post-quantum-cryptography-support-in-splunk-enterprise-10.4
-- References: [Splunk Docs: Post-Quantum Cryptography Support in Splunk Enterprise 10.4](https://help.splunk.com/en/splunk-enterprise/administer/manage-users-and-security/10.6/secure-splunk-platform-communications-with-transport-layer-security-certificates/post-quantum-cryptography-support-in-splunk-enterprise-10.4), [NIST FIPS 203 (ML-KEM Standard)](https://csrc.nist.gov/pubs/fips/203/final)
+- References: [Splunk Docs: Post-Quantum Cryptography Support in Splunk Enterprise 10.4](https://help.splunk.com/en/splunk-enterprise/administer/manage-users-and-security/10.6/secure-splunk-platform-communications-with-transport-layer-security-certificates/post-quantum-cryptography-support-in-splunk-enterprise-10.4), [Splunkbase: QuantumGenie Post-Quantum CBOM Add-On](https://splunkbase.splunk.com/app/9474), [NIST FIPS 203 (ML-KEM Standard)](https://csrc.nist.gov/pubs/fips/203/final)
 
 - **Splunk Enterprise 10.4+ (Native TLS 1.3 ML-KEM)** (SIEM & Log Platform Transport · TLS 1.3 ML-KEM (Hybrid & Pure PQC Groups)) — **Shipped in 10.4 (Phased)**
   - Splunk Enterprise `10.4` adds initial native TLS 1.3 `ML-KEM` (FIPS 203) key exchange support across classical, hybrid PQC, and pure PQC group categories.
   - Older Splunk `< 10.4` and Universal Forwarder fleets on OpenSSL `3.0.x` should upgrade or terminate HEC behind an OpenSSL `3.5+` proxy.
-- **Splunk Enterprise Security / SIEM PQC Telemetry** (SIEM & Security Analytics · TLS Group / SSH KEX / Certificate Migration Dashboards) — **Analytics Ready**
-  - Ingests Zeek/Suricata TLS `supported_groups`, OpenSSH `kex` logs, and CA certificate inventories to track `X25519MLKEM768` adoption and flag `ECDSA P-256` expirations.
+- **Splunk Enterprise Security / SIEM PQC Telemetry** (SIEM & Security Analytics · TLS Group / SSH KEX / Certificate Migration Dashboards) — **Via Add-Ons / Custom Ingestion**
+  - No native built-in Splunk ES PQC dashboard ships by default; PQC/CBOM tracking relies on Splunkbase add-ons (e.g., QuantumGenie) or custom ingestion of Zeek/Suricata TLS `supported_groups`, OpenSSH `kex` logs, and CA certificate inventories.
 
 ### SailPoint
 - Crypto Stack: Identity Security Cloud · IdentityIQ (Java) · Virtual Appliances · SAML/OIDC
@@ -7412,13 +7575,13 @@ func runCNSA2PQC() throws {
 
 ### SAP (S/4HANA & CommonCryptoLib)
 - Crypto Stack: SAP CommonCryptoLib 8.6 · SNC · SAP BTP
-- Posture: CommonCryptoLib 8.6 adds FIPS 140-3 validation and native ML-KEM / ML-DSA for quantum-safe SNC; older kernels remain classical
-- Summary: SAP's cryptographic library (`CommonCryptoLib` 8.6) introduces native `ML-KEM` and `ML-DSA` (developed with IBM using open-source `liboqs`) plus FIPS 140-3 validation, enabling quantum-safe Secure Network Communications (`SNC`) for S/4HANA and ABAP while older kernels, RFC/SNC partners, and BTP edge TLS still depend on classical key exchange.
-- Vendor Docs: https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5093
-- References: [NIST CMVP Certificate #5093 (SAP CommonCryptoLib FIPS 140-3)](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5093), [NIST FIPS 203 (ML-KEM Standard)](https://csrc.nist.gov/pubs/fips/203/final)
+- Posture: CommonCryptoLib 8.6/8.6.2 adds native ML-KEM/ML-DSA and X25519MLKEM768 TLS 1.3 (Crypto Kernel FIPS 140-3 #5093); older kernels remain classical
+- Summary: SAP's cryptographic library (`CommonCryptoLib` 8.6 / 8.6.2) introduces native `ML-KEM`, `ML-DSA`, and hybrid TLS 1.3 (`X25519MLKEM768` in `8.6.2`, developed with IBM using `liboqs`) for quantum-safe S/4HANA and Secure Network Communications (`SNC`), while the CommonCryptoLib Crypto Kernel holds FIPS 140-3 Certificate `#5093` and older kernels/BTP edges continue migrating.
+- Vendor Docs: https://community.sap.com/t5/technology-blog-posts-by-sap/quantum-safe-by-default-how-sap-s-4hana-closes-the-door-on-harvest-now/ba-p/14498058
+- References: [SAP Community: Quantum-Safe by Default in SAP S/4HANA (CommonCryptoLib 8.6.2)](https://community.sap.com/t5/technology-blog-posts-by-sap/quantum-safe-by-default-how-sap-s-4hana-closes-the-door-on-harvest-now/ba-p/14498058), [SAP Quantum Threat & CommonCryptoLib PQC Overview (PDF)](https://assets.dm.ux.sap.com/csm26/pdfs/quantumthreat.pdf), [NIST CMVP Certificate #5093 (SAP CommonCryptoLib FIPS 140-3)](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5093)
 
 - **SAP CommonCryptoLib 8.6 / 8.6.2 (S/4HANA, ABAP, SNC)** (ERP Cryptographic Kernel · SNC · TLS 1.3 (X25519MLKEM768) · Digital Signatures) — **Shipped (FIPS 140-3 #5093)**
-  - CommonCryptoLib `8.6`/`8.6.2` ships FIPS 203 `ML-KEM` (`X25519MLKEM768`, `MLKEM768`, `MLKEM1024`) and FIPS 204 `ML-DSA` with FIPS 140-3 validation (NIST CMVP Certificate `#5093`).
+  - CommonCryptoLib `8.6`/`8.6.2` ships FIPS 203 `ML-KEM` (`X25519MLKEM768` starting in `8.6.2`, `MLKEM768`, `MLKEM1024`) and FIPS 204 `ML-DSA` via `liboqs`; the SAP CommonCryptoLib Crypto Kernel holds NIST CMVP FIPS 140-3 Level 1 Certificate `#5093` (confirm FIPS boundary before enabling PQC in regulated deployments).
   - Both ends of an SNC/RFC link must run a PQC-capable library and kernel; SAP Cryptography CoE targets company-wide PQC readiness by 2029.
 - **SAP BTP & Cloud Edge TLS** (SAP Cloud Platform · Public Endpoint TLS 1.3 · Identity Federation) — **Edge Dependent**
   - Audit public SAP BTP and Cloud Identity endpoints for hybrid `X25519MLKEM768` negotiation, and terminate on-premises Fiori/ICM traffic behind an OpenSSL `3.5+` reverse proxy until native PQC TLS is available.
@@ -7499,7 +7662,7 @@ func runCNSA2PQC() throws {
   - Workspace and REST API endpoints sit behind cloud edge TLS; verify `X25519MLKEM768` negotiation from your corporate network and proxies.
   - Use customer-managed keys in AWS KMS / Azure Key Vault / Cloud KMS, which are adding hybrid PQ TLS to their own endpoints.
 - **Spark Clusters, JDBC/ODBC Drivers & Partner Connect** (Compute & Client Connectivity · JVM TLS · Driver TLS · SSH) — **Upgrade JDK & Drivers**
-  - Cluster and driver TLS uses the runtime's JDK; plan upgrades to JDK 24+ (`jdk.tls.namedGroups=X25519MLKEM768`) or terminate through a PQ-capable proxy.
+  - Cluster and driver TLS uses the runtime's JDK; plan upgrades to **JDK 27+ (`JEP 527`)** (or JDK 25 LTS with JEP 527 backport) for native TLS 1.3 `X25519MLKEM768`, or terminate through a PQ-capable proxy.
   - Protect long-lived training data with AES-256 at rest and short-lived tokens.
 
 ### OpenSearch
@@ -8181,9 +8344,12 @@ func runCNSA2PQC() throws {
 | ML-KEM-1024 | CRYSTALS-Kyber-1024 | FIPS 203 | Key Encapsulation | Level 5 (AES-256 eq.) | 1,568 B | 1,568 B ct | CNSA 2.0 Required | RSA-KEM, ECDH P-384, DH | [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final), [NIST SP 800-227 (Recommendations for KEMs)](https://csrc.nist.gov/pubs/sp/800/227/final), [NSA CNSA 2.0 Algorithm Suite FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF) |
 | SecP384r1MLKEM1024 | P384MLKEM1024 | RFC 10024 / FIPS 203 | Hybrid TLS KEX | Level 5 + 192-bit ECC | 1,665 B | 1,665 B ct | CNSA 2.0 Hybrid | ECDHE P-384, RSA-KEM | [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final) |
 | X25519MLKEM768 | X25519Kyber768 | RFC 10024 / FIPS 203 | Hybrid TLS & SSH KEX | Level 3 + 128-bit ECC | 1,216 B | 1,120 B ct | Internet Default | X25519-only, ECDHE P-256 | [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final) |
+| SecP256r1MLKEM768 | P256MLKEM768 | RFC 10024 / FIPS 203 | Hybrid TLS KEX | Level 3 + 128-bit ECC | 1,249 B | 1,153 B ct | FIPS-Friendly Hybrid | ECDHE P-256 | [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final) |
 | ML-KEM-768 | CRYSTALS-Kyber-768 | FIPS 203 | Key Encapsulation | Level 3 (AES-192 eq.) | 1,184 B | 1,088 B ct | Standardized | RSA-2048/3072, ECDH P-256 | [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final), [NIST SP 800-227 (Recommendations for KEMs)](https://csrc.nist.gov/pubs/sp/800/227/final), [NIST IR 8547 (Transition to PQC Standards)](https://csrc.nist.gov/pubs/ir/8547/final) |
 | ML-DSA-87 | CRYSTALS-Dilithium5 | FIPS 204 | Digital Signature | Level 5 (AES-256 eq.) | 2,592 B | 4,627 B sig | CNSA 2.0 Required | RSA-PSS 3072+, ECDSA P-384 | [NIST FIPS 204 (ML-DSA Final Standard)](https://csrc.nist.gov/pubs/fips/204/final), [IETF RFC 9881 (X.509 Algorithm Identifiers for ML-DSA)](https://datatracker.ietf.org/doc/html/rfc9881), [NSA CNSA 2.0 Algorithm Suite FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF) |
 | ML-DSA-65 | CRYSTALS-Dilithium3 | FIPS 204 | Digital Signature | Level 3 (AES-192 eq.) | 1,952 B | 3,309 B sig | Standardized | RSA-2048, ECDSA P-256, Ed25519 | [NIST FIPS 204 (ML-DSA Final Standard)](https://csrc.nist.gov/pubs/fips/204/final), [IETF RFC 9881 (X.509 Algorithm Identifiers for ML-DSA)](https://datatracker.ietf.org/doc/html/rfc9881), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964) |
+| ML-DSA-44 | CRYSTALS-Dilithium2 | FIPS 204 | Digital Signature | Level 2 (SHA-256 eq.) | 1,312 B | 2,420 B sig | Compact ML-DSA | Size-sensitive RSA-2048, ECDSA P-256, Ed25519 | [NIST FIPS 204 (ML-DSA Final Standard)](https://csrc.nist.gov/pubs/fips/204/final), [IETF RFC 9881 (X.509 Algorithm Identifiers for ML-DSA)](https://datatracker.ietf.org/doc/html/rfc9881) |
+| Composite ML-DSA (RFC 10073 / 10082) | Hybrid ML-DSA + ECDSA/RSA/EdDSA | RFC 10073 / RFC 10082 | Hybrid Signature | Level 3 / 5 + Classical | 2.0-3.1 KB | 3.4-5.1 KB sig | Standardized Hybrid PKI | Ad-hoc dual-certificate chains in private PKI & CMS | [IETF RFC 10073 (Composite ML-DSA for X.509 PKI)](https://datatracker.ietf.org/doc/html/rfc10073), [IETF RFC 10082 (Composite ML-DSA for CMS)](https://datatracker.ietf.org/doc/html/rfc10082) |
 | LMS / XMSS | Stateful Hash-Based | NIST SP 800-208 | Firmware Signature | Level 3 / 5 (SHA-256 / SHAKE256) | 48-68 B | 1.2-9 KB sig | CNSA 2.0 Firmware | RSA / ECDSA firmware signing | [NIST SP 800-208 (Stateful Hash-Based Signatures)](https://csrc.nist.gov/pubs/sp/800/208/final), [NSA CNSA 2.0 Algorithm Suite FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF) |
 | SLH-DSA (SHA2/SHAKE) | SPHINCS+ | FIPS 205 | Stateless Signature | Level 1 / 3 / 5 | 32-64 B | 7.9-49.9 KB sig | Conservative Backup | Long-lived Root CAs, offline signing | [NIST FIPS 205 (SLH-DSA Final Standard)](https://csrc.nist.gov/pubs/fips/205/final), [IETF RFC 9909 (X.509 Algorithm Identifiers for SLH-DSA)](https://datatracker.ietf.org/doc/html/rfc9909) |
 | FN-DSA (FIPS 206 / FALCON) | FALCON-512 / FALCON-1024 | NIST Draft FIPS 206 | Compact Lattice Signature | Level 1 / 5 | 897-1,793 B | 666-1,280 B sig | Draft FIPS 206 | Size-constrained ECDSA / Ed25519 | [NIST PQC Standardization Project (Draft FIPS 206)](https://csrc.nist.gov/projects/post-quantum-cryptography), [FALCON Specification & Team Site](https://falcon-sign.info/) |

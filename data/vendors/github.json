@@ -3,20 +3,20 @@
   "name": "GitHub",
   "group": "cloud-tech",
   "cryptoStack": "Edge TLS 1.3 · Custom SSH (git@github.com) · GPG / SSH Commit Signing",
-  "posture": "GitHub.com HTTPS (X25519MLKEM768) and Git-over-SSH (mlkem768x25519-sha256, Oct 14, 2026) are PQC-ready; commit signing remains classical",
+  "posture": "Git-over-SSH (mlkem768x25519-sha256) shipped Oct 14, 2026; HTTPS hybrid TLS lacks an explicit GitHub doc, and commit signing remains classical",
   "roadmapUrl": "https://blog.github.com/changelog/2026-09-22-security-improvements-for-ssh/",
-  "updated": "2026-12-05",
-  "summary": "GitHub.com HTTPS negotiates hybrid `X25519MLKEM768` and Git-over-SSH (`git@github.com`) enabled hybrid `mlkem768x25519-sha256` starting October 14, 2026 (scheduled for GHES 3.24), while long-lived GPG/SSH commit signatures remain classical.",
+  "updated": "2026-12-06",
+  "summary": "GitHub enabled hybrid `mlkem768x25519-sha256` on Git-over-SSH (`git@github.com`) starting October 14, 2026 (scheduled for GHES 3.24) while deprecating `ssh-rsa` (SHA-1) and enforcing `>= 3072`-bit new RSA keys; public HTTPS hybrid TLS is not yet formally documented in a GitHub primary release note, and GPG/SSH commit signatures remain classical.",
   "products": [
     {
       "name": "GitHub.com Web, API & Git-over-HTTPS",
       "type": "Developer Platform / Git",
-      "surface": "HTTPS TLS 1.3 (X25519MLKEM768)",
-      "status": "ready",
-      "statusLabel": "TLS Hybrid Ready",
+      "surface": "HTTPS TLS 1.3",
+      "status": "in-progress",
+      "statusLabel": "Undocumented PQ HTTPS",
       "details": [
-        "Modern browsers and OpenSSL `3.5+` `git` clients negotiate hybrid `X25519MLKEM768` over HTTPS.",
-        "Prefer Git-over-HTTPS on OpenSSL `3.5+` clients when moving highly sensitive private repositories."
+        "No primary GitHub changelog or documentation explicitly commits to hybrid `X25519MLKEM768` on `github.com` HTTPS endpoints yet.",
+        "Use Git-over-SSH (`mlkem768x25519-sha256`) on OpenSSH `10.0+` where verified post-quantum transport is required."
       ]
     },
     {
@@ -26,7 +26,7 @@
       "status": "ready",
       "statusLabel": "Live Oct 14, 2026 (GHES 3.24 Planned)",
       "details": [
-        "GitHub enabled hybrid `mlkem768x25519-sha256` SSH KEX starting October 14, 2026 on `github.com` and GHEC Data Residency (excluding US FIPS region), with GitHub Enterprise Server `3.24` planned.",
+        "GitHub enabled hybrid `mlkem768x25519-sha256` SSH KEX starting October 14, 2026 on `github.com` and GHEC Data Residency (excluding US FIPS region), removed `ssh-rsa` (SHA-1) and `diffie-hellman-group-exchange-sha256`, and requires newly uploaded RSA keys to be `>= 3072` bits (GHES `3.24` planned).",
         "Verify negotiated KEX via `ssh -vvT git@github.com 2>&1 | grep 'kex: algorithm:'` on OpenSSH `10.0+`."
       ]
     },

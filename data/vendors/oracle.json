@@ -2,31 +2,31 @@
   "id": "oracle",
   "name": "Oracle / OCI",
   "group": "cloud-tech",
-  "cryptoStack": "OCI Vault HSM · OpenJDK 24+ · Oracle Linux OpenSSL 3.5+",
-  "posture": "Java 24+ & Oracle Linux 10 carry native PQC; OCI native ML-KEM/ML-DSA Vault & LB services evolving",
+  "cryptoStack": "OCI Vault HSM · OpenJDK 24/27 (JEP 527) · MySQL (OpenSSL 3.5+) · Oracle Linux",
+  "posture": "JDK 27 (JEP 527), MySQL (OpenSSL 3.5+), and OCI API Gateway support hybrid ML-KEM TLS 1.3; OCI Vault & Database PQC evolving",
   "roadmapUrl": "https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/post-quantum-cryptography-reference.html",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "summary": "Oracle signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated NIST PQC migration. Upstream Java (`JDK 24+` `JEP 496/497`), Oracle Linux (OpenSSL `3.5+`), and MySQL builds on OpenSSL `3.5+` provide production `ML-KEM`/`ML-DSA` support, while OCI Vault, Load Balancer, and Oracle Database rely on `AES-256` at rest and evolving PQC transport.",
   "products": [
     {
-      "name": "Oracle Java (JDK 24 / 25 LTS / JEP 527)",
+      "name": "Oracle Java (JDK 24 / 25 LTS / JDK 27 JEP 527)",
       "type": "Language Runtime",
       "surface": "JCA ML-KEM (JEP 496) · ML-DSA (JEP 497) · TLS 1.3 (JEP 527)",
       "status": "ready",
-      "statusLabel": "GA in JDK 24+ / JEP 527",
+      "statusLabel": "GA in JDK 27 (Sep 2026)",
       "details": [
-        "JDK `24+` ships native JCA `ML-KEM` (`JEP 496`) and `ML-DSA` (`JEP 497`); `JEP 527` adds hybrid TLS 1.3 key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) with Oracle JDK LTS backports."
+        "JDK `24+` ships native JCA `ML-KEM` (`JEP 496`) and `ML-DSA` (`JEP 497`) APIs; **JDK 27** (shipped Sep 2026) delivers **JEP 527** enabling hybrid TLS 1.3 `X25519MLKEM768` by default alongside `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` (with backports to JDK 25 LTS)."
       ]
     },
     {
-      "name": "Oracle Cloud Infrastructure (OCI Vault, Load Balancer & Networking)",
+      "name": "Oracle Cloud Infrastructure (OCI API Gateway, Vault & LB)",
       "type": "Cloud Platform",
-      "surface": "TLS 1.3 · KMS AES-256 · Partner PQC",
+      "surface": "API Gateway PQ TLS · KMS AES-256 · LB TLS 1.3",
       "status": "in-progress",
-      "statusLabel": "AES-256 / Partner PQC",
+      "statusLabel": "API GW PQ TLS · Vault AES-256",
       "details": [
-        "OCI Vault encrypts cloud storage and keys with FIPS 140-2/3 Level 3 HSM-backed `AES-256`; OCI supports partner quantum-safe overlays (e.g., Arqit) for defense/hybrid workloads.",
-        "Verify OCI Flexible Load Balancer TLS 1.3 cipher policies and terminate `X25519MLKEM768` via OpenSSL `3.5+` proxies where required."
+        "**OCI API Gateway** explicitly supports hybrid TLS 1.3 key exchange groups `X25519MLKEM768`, `SecP384r1MLKEM1024`, and `SecP256r1MLKEM768`.",
+        "OCI Vault encrypts storage/keys with FIPS 140-2/3 Level 3 HSM-backed `AES-256`; verify OCI Flexible Load Balancer TLS 1.3 cipher policies for hybrid `ML-KEM`."
       ]
     },
     {
@@ -36,7 +36,7 @@
       "status": "ready",
       "statusLabel": "OpenSSL 3.5+ Ready",
       "details": [
-        "MySQL builds linked against OpenSSL `3.5+` support hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` across TLS 1.3 client, administrative, X Plugin, and replication channels.",
+        "MySQL builds linked against OpenSSL `3.5+` prefer hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` across client, admin, async replication, Group Replication, and X Plugin TLS 1.3 channels (supporting `force_pqc`, `use_pqc_sign`, and `tls_kex` controls).",
         "Enforce `require_secure_transport=ON` and `tls_version=TLSv1.3` across production instances and audit older connector libraries."
       ]
     },
@@ -66,8 +66,12 @@
       "url": "https://openjdk.org/jeps/496"
     },
     {
-      "label": "Dec 2, 2026 Joint Statement on PQC Transition (Oracle Signer)",
-      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+      "label": "MySQL Reference Manual: Post-Quantum Cryptography TLS 1.3 Support",
+      "url": "https://dev.mysql.com/doc/refman/26.7/en/post-quantum-crytpography-ssl.html"
+    },
+    {
+      "label": "OCI API Gateway Docs: Supported TLS Versions & PQC Key Exchange Groups",
+      "url": "https://docs.oracle.com/en-us/iaas/Content/APIGateway/Tasks/apigatewaysupportedtlsversionsciphers.htm"
     }
   ]
 }
