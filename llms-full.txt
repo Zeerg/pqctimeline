@@ -34,7 +34,7 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-12-03 · Google Chrome** — [Keeping HTTPS Connections Safe in Chrome (ECDSA P-256 CA Distrust & Early 2027 MTCs)](https://blog.google/security/keeping-https-connections-safe-in-chrome/) (Urgent Deadline; Mar 15, 2027 P-256 CA distrust · Early 2027 MTCs): Chrome will stop trusting CA keys using `ECDSA P-256` (`secp256r1`) on March 15, 2027 (showing a full-page interstitial on impacted sites), urges migrating server keys off P-256 and enabling `X25519MLKEM768`, and confirms CA interop testing for Merkle Tree Certificates (MTCs) targeting very early 2027.
 - **2026-12-03 · Let's Encrypt (ISRG)** — [Let's Encrypt Cryptographic Algorithm Plans & Recommendations (ML-DSA MTCs, P-384, RSA-3072)](https://letsencrypt.org/2026/12/03/crypto-algorithms) (Accelerated Rollout; Early Feb 2027 ML-DSA MTCs · Default P-384 / RSA-3072): Citing the Dec 2 NSA advisory, Let's Encrypt is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA (urging ACME clients to add profiles, `ML-DSA`, and landmark relative certs), confirms its ECDSA roots/intermediates already use `P-384`, and recommends defaulting end-entity certs to `ECDSA P-384` or `RSA-3072`.
 - **2026-12-03 · Cloudflare** — [Project Quantum Leap: Cloudflare Pulls Full Post-Quantum Timeline Forward from 2029 to 2027](https://blog.cloudflare.com/project-quantum-leap/) (Accelerated 2027; Q1 2027 free MTCs · Q2 2027 PQ JWT/TLS/SSH · 2027 full): Cloudflare pulled its full-network post-quantum migration target forward by two years (2029 → 2027), noting ~73% of human browser connections are already PQ-encrypted, with free post-quantum Merkle Tree Certificates (MTCs) starting Q1 2027 and PQ JWTs, TLS, and SSH rolling out in Q2 2027.
-- **2026-12-03 · Mozilla** — [Accelerating Mozilla's Post-Quantum Cryptography Transition in Firefox](https://blog.mozilla.org/security/) (Accelerated Rollout; 52% Firefox TLS handshakes PQ · P-384 fallback over P-256): Following the Dec 2 NSA advisory, Mozilla accelerated Firefox's post-quantum roadmap, reporting 52% of Firefox-initiated TLS handshakes already use hybrid PQC and evaluating stronger classical baselines (`P-384` / `RSA-4096`) where hybrid `X25519MLKEM768` is unavailable on servers.
+- **2026-12-03 · Mozilla** — [Accelerating Mozilla's Post-Quantum Cryptography Transition in Firefox](https://blog.mozilla.org/en/mozilla/post-quantum-transition/) (Accelerated Rollout; 52% Firefox TLS handshakes PQ · P-384 fallback over P-256): Following the Dec 2 NSA advisory, Mozilla accelerated Firefox's post-quantum roadmap, reporting 52% of Firefox-initiated TLS handshakes already use hybrid PQC and evaluating stronger classical baselines (`P-384` / `RSA-4096`) where hybrid `X25519MLKEM768` is unavailable on servers.
 - **2026-12-04 · ctlogs.dev (CT Telemetry)** — [ctlogs.dev WebPKI Audit: 64 P-256 CAs Signed 27.5% of Nov 2026 Certs (0% Post-Quantum)](https://ctlogs.dev/blog/post-quantum-tls-certificates) (CT Audit · 27.5% P-256 CAs; 629.3M certs · 90.1% P-256/RSA-2048 · Dec 15, 2026 90-day cliff): Analysis of all 629,300,970 TLS certificates logged to Certificate Transparency in Nov 2026 shows 90.1% use weaker keys (`50.8%` `ECDSA P-256`, `39.4%` `RSA-2048`), `0` use post-quantum keys, and 64 `P-256` issuing CAs (led by `Google Trust Services WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4` via `SSL.com`, `Sectigo DV E36`, and `Amazon ECDSA 256` intermediates) signed 27.5% (173.2M) of certs, meaning any 90-day cert issued by a `P-256` CA after Dec 15, 2026 will hit Chrome's March 15, 2027 distrust interstitial.
 - **2026-12-03 · IBM Quantum Safe** — [IBM z17, LinuxONE 5 & Power11 Ship Built-In Hardware ML-KEM / ML-DSA & Affirm Lattice Confidence](https://www.ibm.com/quantum/quantum-safe) (Hardware GA; Hardware PQC GA on z17 / Power11 / 4770 HSM · CBOM automation): IBM confirmed built-in hardware-accelerated NIST `ML-KEM` and `ML-DSA` across `IBM z17`, `LinuxONE 5`, `Power11`, and Crypto Express 8S/4770 HSMs while reinforcing cryptographer consensus that Dec 2026 lattice math papers pose no practical threat to standardized FIPS 203/204 parameters.
 - **2026-12-03 · Proton** — [Proton Expands Post-Quantum OpenPGP (RFC 9980) to All Proton Mail Accounts & Rolls Out Proton VPN PQC](https://proton.me/learn/encryption/glossary/post-quantum-cryptography) (Production Rollout; All Proton Mail tiers PQC-capable · OpenPGP v6 / RFC 9980): Proton expanded post-quantum `ML-KEM`/`ML-DSA` key support across all Proton Mail tiers (including free accounts) aligned with `RFC 9980` OpenPGP v6, alongside post-quantum key exchange upgrades in Proton VPN.
@@ -3119,7 +3119,7 @@ EOF
 
 **Verify:** `gpg --version && gpg --list-keys --keyid-format LONG`
 
-**References:** [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Official Project](https://gnupg.org/documentation/), [Sequoia PGP (Modern Rust OpenPGP Implementation)](https://book.sequoia-pgp.org/)
+**References:** [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Manual: GPG Esoteric Options (--allow-9980)](https://www.gnupg.org/documentation/manuals/gnupg/GPG-Esoteric-Options.html), [Sequoia PGP: Post-Quantum Cryptography (RFC 9980)](https://sequoia-pgp.org/blog/2025/11/15/202511-post-quantum-cryptography/)
 
 #### ClickHouse (OpenSSL 3.5+ Hybrid TLS 1.3)
 - Minimum Version: ClickHouse 25.x+ (OpenSSL 3.5+ / BoringSSL)
@@ -4425,7 +4425,7 @@ _ = ct
 - Posture: ML-KEM hybrid IKEv2 in FortiOS 7.6+; verify SSL inspection for 1.4 KB ClientHello
 - Summary: FortiGate firewalls introduced hybrid ML-KEM IKEv2 support in recent FortiOS releases, while legacy branches and campus hardware require upgrade planning.
 - Vendor Docs: https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography
-- References: [Fortinet Blog: From Awareness to Action on Post-Quantum Cryptography (Jul 2026)](https://www.fortinet.com/blog/industry-trends/from-awareness-to-action-helping-organizations-prepare-for-post-quantum-cryptography), [Fortinet Post-Quantum Cryptography Resources](https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography), [Fortinet Document Library (FortiOS)](https://docs.fortinet.com/)
+- References: [Fortinet Blog: From Awareness to Action on Post-Quantum Cryptography (Jul 2026)](https://www.fortinet.com/blog/industry-trends/from-awareness-to-action-helping-organizations-prepare-for-post-quantum-cryptography), [Fortinet Post-Quantum Cryptography Resources](https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography)
 
 - **FortiGate / FortiOS (7.6+)** (NGFW / IPsec VPN · IKEv2 ML-KEM · SSL Inspection) — **IKEv2 PQ in 7.6+**
   - Supports hybrid `ML-KEM` key exchanges in IKEv2 (RFC 9370).
@@ -4440,7 +4440,7 @@ _ = ct
 - Posture: Hybrid ML-KEM-768 WireGuard handshakes default on since v1.106.3 (Dec 2, 2026); stale peers silently fall back
 - Summary: Tailscale v1.106.3 (released Dec 2, 2026) added automatic hybrid ML-KEM-768 post-quantum key exchange (Noise IKhfs) to peer-to-peer WireGuard handshakes across all platforms. Any un-upgraded peer or appliance silently downgrades that link to classical Noise IK.
 - Vendor Docs: https://tailscale.com/changelog#2026-12-02
-- References: [Tailscale v1.106.3 Changelog (ML-KEM-768)](https://tailscale.com/changelog#2026-12-02), [Tailscale Security Architecture](https://tailscale.com/security)
+- References: [Tailscale v1.106.3 Changelog (ML-KEM-768)](https://tailscale.com/changelog#2026-12-02), [Tailscale Blog: Post-Quantum Key Exchange in Tailscale v1.106](https://tailscale.com/blog/pqc-key-exchange)
 
 - **Tailscale Mesh VPN (v1.106.3+)** (Mesh VPN / WireGuard · Peer-to-Peer Handshake (Noise IKhfs)) — **Default On (v1.106.3+)**
   - Automatically negotiates hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`) between any two peers running `v1.106.3+` across Linux, macOS, Windows, iOS, and Android.
@@ -4654,7 +4654,7 @@ _ = ct
 - Posture: ML-DSA post-quantum passkeys (Oct 2026) and hybrid PQ web TLS (Mar 2026) shipped; AES-256-GCM vaults symmetric-strong; shared vault RSA-2048 wrapping migrating
 - Summary: 1Password shipped hybrid post-quantum TLS for its web app in March 2026 and became the first enterprise password manager to launch NIST `ML-DSA` (RFC 9964) post-quantum passkeys in October 2026; personal AES-256-GCM vaults resist Grover's algorithm while asymmetric team vault sharing (`RSA-2048`) tracks `ML-KEM` migration.
 - Vendor Docs: https://1password.com/blog/post-quantum-passkeys
-- References: [1Password: Launching Post-Quantum Safe Passkeys (Oct 2026)](https://1password.com/blog/post-quantum-passkeys), [1Password: A First Step Toward Post-Quantum Security (Mar 2026)](https://1password.com/blog/post-quantum-cryptography), [1Password Security Design & White Paper](https://1password.com/security)
+- References: [1Password: Launching Post-Quantum Safe Passkeys (Oct 2026)](https://1password.com/blog/post-quantum-passkeys), [1Password: A First Step Toward Post-Quantum Security (Mar 2026)](https://1password.com/blog/post-quantum-cryptography)
 
 - **1Password Passkeys (ML-DSA / RFC 9964)** (Passwordless Authentication · FIDO2 / WebAuthn · ML-DSA) — **ML-DSA Live (Oct 2026)**
   - Shipped NIST `ML-DSA` (FIPS 204 / COSE RFC 9964) passkey support in October 2026, making 1Password the first enterprise password manager to support quantum-safe passkeys.
@@ -4765,7 +4765,7 @@ _ = ct
 - Posture: BIG-IP 17.5+ supports X25519MLKEM768 hybrid TLS 1.3; older TMOS 15.x/16.x fleets require upgrade
 - Summary: F5 BIG-IP 17.5+ transitioned from draft X25519Kyber768 to standardized FIPS 203 X25519MLKEM768 for enterprise application delivery, alongside NGINX Plus OpenSSL 3.5+ support.
 - Vendor Docs: https://www.f5.com/company/blog/the-nsa-post-quantum-advisory-what-cisos-should-do-now
-- References: [F5: The NSA's Post-Quantum Advisory — What CISOs Should Do Now (Dec 2026)](https://www.f5.com/company/blog/the-nsa-post-quantum-advisory-what-cisos-should-do-now), [MyF5 Knowledge Center (BIG-IP TLS)](https://my.f5.com/)
+- References: [F5: The NSA's Post-Quantum Advisory — What CISOs Should Do Now (Dec 2026)](https://www.f5.com/company/blog/the-nsa-post-quantum-advisory-what-cisos-should-do-now), [F5 Support KB K000149577: Enable Post-Quantum Cryptography in BIG-IP TMOS](https://my.f5.com/manage/s/article/K000149577)
 
 - **BIG-IP LTM / TMOS (17.5+)** (Enterprise Load Balancer / ADC · Client & Server TLS 1.3 (X25519MLKEM768)) — **Prod Ready (TMOS 17.5+)**
   - Supports standardized FIPS 203 `X25519MLKEM768` hybrid key exchange in Client SSL / Server SSL profiles.
@@ -5376,8 +5376,8 @@ _ = ct
 - Crypto Stack: Go 1.24+ crypto/tls · Sigstore Cosign · AWS KMS ML-DSA
 - Posture: Docker Engine / containerd on Go 1.24+ negotiate hybrid PQ-TLS; Sigstore public ML-DSA roots & Fulcio/Rekor PQC are rolling out
 - Summary: Modern `Docker Engine`, `BuildKit`, and `containerd` binaries compiled with `Go 1.24+` automatically protect registry pulls/pushes with hybrid `X25519MLKEM768` TLS 1.3; meanwhile, `Sigstore` has formalized its opt-in `FIPS 204 ML-DSA` TUF root and transparency log roadmap for quantum-resistant OCI artifact signing.
-- Vendor Docs: https://docs.sigstore.dev/
-- References: [Sigstore Official Documentation](https://docs.sigstore.dev/), [Sigstore Engineering Blog (PQC Roadmap)](https://blog.sigstore.dev/), [Docker Engine Security Documentation](https://docs.docker.com/engine/security/)
+- Vendor Docs: https://docs.sigstore.dev/cosign/signing/signing_with_containers/
+- References: [Sigstore Cosign: Signing Containers Documentation](https://docs.sigstore.dev/cosign/signing/signing_with_containers/), [Docker Docs: Protect the Docker Daemon Socket with TLS](https://docs.docker.com/engine/security/protect-access/)
 
 - **Docker Engine, BuildKit & containerd (Go 1.24+ Builds)** (Container Runtime & Registry Client · OCI Registry TLS 1.3) — **Go 1.24+ PQ TLS**
   - Container daemons and CLIs built on `Go 1.24+` automatically negotiate `X25519MLKEM768` when pulling or pushing images against PQ-enabled registries (ECR, GHCR, Docker Hub/Cloudflare).
@@ -5935,8 +5935,8 @@ _ = ct
 - Crypto Stack: Wiz CNAPP (Agentless Cloud TLS, Certificate & Workload Crypto Posture)
 - Posture: Agentless cloud graph inventories TLS endpoints, ECDSA P-256 certs & outdated OS/OpenSSL workloads across AWS/Azure/GCP
 - Summary: Wiz provides agentless visibility across AWS, Azure, GCP, and Kubernetes workloads — helping security teams inventory public TLS certificates (including `ECDSA P-256` CAs ahead of Chrome's March 15, 2027 cutoff), un-upgraded OpenSSL packages, and unencrypted cloud data stores.
-- Vendor Docs: https://www.wiz.io/platform
-- References: [Wiz Post-Quantum Cryptography Tester](https://www.wiz.io/pqc-tester), [Wiz Cloud Security Platform Overview](https://www.wiz.io/platform), [Wiz Security Public Research & Tools (GitHub)](https://github.com/wiz-sec-public)
+- Vendor Docs: https://www.wiz.io/pqc-tester
+- References: [Wiz Post-Quantum Cryptography Tester](https://www.wiz.io/pqc-tester), [Wiz Cloud Security Platform Overview](https://www.wiz.io/platform)
 
 - **Wiz Cloud Security Platform (CNAPP / Attack Surface)** (Cloud Native Application Protection Platform · External TLS Inventory · Workload Package Audit · Cert Posture) — **Cloud Discovery Ready**
   - Maps internet-exposed cloud load balancers, certificates, and VM/container OS packages (e.g., flagging `OpenSSL < 3.5` or `ECDSA P-256` certs) into prioritized remediation queues.
@@ -6140,8 +6140,8 @@ _ = ct
 - Crypto Stack: Rosenpass (Rust, formally verified) · WireGuard PSK injection
 - Posture: Adds a post-quantum key exchange alongside kernel WireGuard by rotating pre-shared keys; no kernel changes
 - Summary: Rosenpass is an open-source, formally verified Rust daemon that performs a post-quantum key exchange (Classic McEliece and ML-KEM based) and continuously injects the resulting secrets into WireGuard's pre-shared-key slot, closing the Curve25519-only HNDL gap in kernel WireGuard without modifying WireGuard itself.
-- Vendor Docs: https://rosenpass.eu/
-- References: [Rosenpass Project Site](https://rosenpass.eu/), [Rosenpass Source Repository (GitHub)](https://github.com/rosenpass/rosenpass)
+- Vendor Docs: https://rosenpass.eu/docs/rosenpass-tool/manuals/rp/
+- References: [Rosenpass High-Level CLI (rp) Documentation](https://rosenpass.eu/docs/rosenpass-tool/manuals/rp/), [Rosenpass CLI & Config Reference Manual](https://rosenpass.eu/docs/rosenpass-tool/manuals/rp_manual/)
 
 - **Rosenpass Key Exchange Daemon** (Post-Quantum VPN Key Exchange · WireGuard Pre-Shared Key Rotation) — **Deployable Today**
   - Runs beside WireGuard, exchanges post-quantum secrets over UDP, and writes rotating PSKs that WireGuard mixes into its handshake.
@@ -6181,7 +6181,7 @@ _ = ct
 - Posture: REST and transport TLS ride the JVM; hybrid ML-KEM needs JDK 24+ or an OpenSSL 3.5+ proxy
 - Summary: OpenSearch secures its REST API and node-to-node transport with the Security plugin on top of the JVM's TLS stack. Hybrid `X25519MLKEM768` becomes available when the cluster runs on JDK `24+` with the right named groups, or when REST traffic is terminated by an OpenSSL `3.5+` reverse proxy.
 - Vendor Docs: https://docs.opensearch.org/latest/security/configuration/tls/
-- References: [OpenSearch TLS Configuration Docs](https://docs.opensearch.org/latest/security/configuration/tls/), [OpenSearch Source Repository (GitHub)](https://github.com/opensearch-project/OpenSearch)
+- References: [OpenSearch TLS Configuration Docs](https://docs.opensearch.org/latest/security/configuration/tls/), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
 - **OpenSearch REST API (9200) & Dashboards** (Search & Analytics · HTTPS REST · Dashboards TLS) — **JDK 24+ or PQ Proxy**
   - Restrict `plugins.security.ssl.http.enabled_protocols` to TLSv1.3 and set `-Djdk.tls.namedGroups` on JDK 24+ to prefer the hybrid group.
