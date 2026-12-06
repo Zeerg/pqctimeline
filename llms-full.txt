@@ -6102,14 +6102,23 @@ _ = ct
 - Mitigation Today: Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, check your certificate's Issuer: a 90-day cert signed by a `P-256` CA after **Dec 15, 2026** is still valid on March 15, 2027 and will hit Chrome's full-page interstitial. Top affected intermediates: `Google Trust Services WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4`, `Sectigo Public Server Authentication CA DV E36`, and `Amazon ECDSA 256` intermediates. Re-key to `ECDSA P-384` or `RSA-3072` (`certbot --key-type ecdsa --elliptic-curve secp384r1`, add `--new-key` if the key is reused; `acme.sh --keylength ec-384`; Caddy `key_type p384`) and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of Q1 2027 MTCs.
 - References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Let's Encrypt: ML-DSA MTCs & Algorithm Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Cloudflare Project Quantum Leap (Q1 2027 Free MTCs)](https://blog.cloudflare.com/project-quantum-leap/), [IETF PLANTS Draft (Merkle Tree Certificates)](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [CA/Browser Forum Ballot SC081v3 (47-Day Certs)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry (629M Certs)](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
-### OpenSSH PQ Host & User Auth Keys — In Draft · Auth Spec Pending (Stage 2/4)
-- Governing Body: IETF SSHEXT / OpenSSH (Transport & Remote Access)
-- Spec Reference: IETF SSHEXT / OpenSSH Pending (ssh-mldsa)
+### TLS 1.3 Pure ML-KEM & ML-DSA Authentication — In Draft · Pure KEM Approved (Stage 2/4)
+- Governing Body: IETF TLS WG (Transport & Remote Access)
+- Spec Reference: draft-ietf-tls-mlkem (IESG Approved) · draft-ietf-tls-mldsa (Stream Hold)
+- Target Window: 2027 (Pure ML-KEM RFC · ML-DSA Appeal)
+- Primary Blocker: `draft-ietf-tls-mlkem-11` (pure `ML-KEM-512`/`768`/`1024` NamedGroups for CNSA 2.0 and post-hybrid profiles) is IESG-approved awaiting RFC assignment; `draft-ietf-tls-mldsa-06` completed IESG evaluation but was placed on Stream Hold on Nov 24, 2026 pending an IAB appeal.
+- Waiting On This: OpenSSL 3.5+, BoringSSL, AWS-LC, NSS, NSS/CNSA 2.0 Federal Systems, Private mTLS Service Meshes
+- Mitigation Today: Deploy standardized hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` (`RFC 10024`) in production today; use pure `ML-KEM-1024` only in closed CNSA 2.0 environments where both peers explicitly support it.
+- References: [IETF Draft: Pure ML-KEM Key Agreement for TLS 1.3 (draft-ietf-tls-mlkem)](https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/), [IETF Draft: Use of ML-DSA in TLS 1.3 (draft-ietf-tls-mldsa)](https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/)
+
+### OpenSSH PQ Host & User Auth Keys — In Draft · SSHM Drafts Active (Stage 2/4)
+- Governing Body: IETF SSHM / OpenSSH (Transport & Remote Access)
+- Spec Reference: draft-ietf-sshm-composite-sigs · draft-sfluhrer-ssh-mldsa
 - Target Window: 2027
-- Primary Blocker: OpenSSH 10+ solved session confidentiality with `mlkem768x25519-sha256` KEX, but standardized post-quantum SSH host keys, user authentication keys, and SSH CA certificates have not yet landed upstream.
+- Primary Blocker: OpenSSH 10+ solved session confidentiality with `mlkem768x25519-sha256` KEX (`RFC 10042`), while post-quantum SSH host/user authentication keys are actively progressing in IETF SSHM (`draft-ietf-sshm-composite-sigs`, `draft-sfluhrer-ssh-mldsa`) and have not yet landed upstream in OpenSSH.
 - Waiting On This: OpenSSH, GitHub, GitLab (gitlab-sshd), Bitbucket, Linux Bastions, 1Password SSH Agent, HashiCorp Vault SSH CA
 - Mitigation Today: Upgrade all SSH servers and clients to `OpenSSH 10.0+` immediately so every session negotiates `mlkem768x25519-sha256` KEX, and audit weak peers via `WarnWeakCrypto`.
-- References: [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html), [IETF SSHEXT Working Group](https://datatracker.ietf.org/wg/sshm/about/)
+- References: [IETF SSHM Draft: Post-Quantum Composite Signatures in SSH](https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/), [IETF Draft: SSH Support of ML-DSA (draft-sfluhrer-ssh-mldsa)](https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html)
 
 ### Kerberos PKINIT Post-Quantum (ML-KEM / ML-DSA) — In Draft · IETF KITTEN WG (Stage 2/4)
 - Governing Body: IETF KITTEN WG (Identity & Authentication)
@@ -6154,7 +6163,7 @@ _ = ct
 - Primary Blocker: `RFC 9964` standardized `ML-DSA` encoding for COSE/JOSE, but major Identity Providers, Relying Party SDKs, reverse-proxy HTTP header limits (8 KB cookies/headers), and SAML 2.0 XML-DSig remain classical.
 - Waiting On This: Okta, Auth0, Microsoft Entra ID, AWS Cognito, Keycloak, Supabase Auth, Firebase Auth, Salesforce
 - Mitigation Today: Keep OIDC/JWT access tokens short-lived (5-15 minutes), wrap all IdP endpoints in hybrid `ML-KEM` TLS 1.3, and verify reverse-proxy header buffer sizes can tolerate larger `ML-DSA` JWTs once IdPs enable them.
-- References: [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964), [IETF JOSE Working Group](https://datatracker.ietf.org/wg/jose/about/), [IETF COSE Working Group](https://datatracker.ietf.org/wg/cose/about/)
+- References: [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964), [IETF Draft: Post-Quantum KEMs for COSE (draft-ietf-cose-pqc-kem)](https://datatracker.ietf.org/doc/draft-ietf-cose-pqc-kem/), [IETF Draft: SLH-DSA for JOSE & COSE (draft-ietf-cose-sphincs-plus)](https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/)
 
 ### S/MIME & OpenPGP PQC Email Interop — Spec Final · Clients Pending (Stage 3/4)
 - Governing Body: IETF LAMPS / OpenPGP WG (Email & Messaging)
@@ -6163,7 +6172,7 @@ _ = ct
 - Primary Blocker: IETF published `RFC 9980` (OpenPGP PQC) and LAMPS composite CMS RFCs (`10073`/`10082`) in 2026, but mainstream enterprise email clients still lack interoperable production PQC S/MIME and OpenPGP support.
 - Waiting On This: Gmail, Microsoft 365 / Outlook, Apple Mail, Mozilla Thunderbird, GnuPG, External Proton Mail Interop
 - Mitigation Today: Upgrade mail servers (`Postfix`, `Dovecot`, Exchange Online) to negotiate hybrid `X25519MLKEM768` over `SMTP STARTTLS` (`MTA-STS` / `DANE`) to protect email transit against HNDL today.
-- References: [IETF RFC 9980 (Post-Quantum OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [IETF RFC 10073 (Composite ML-DSA for X.509)](https://datatracker.ietf.org/doc/html/rfc10073), [IETF RFC 10082 (Composite ML-DSA for CMS)](https://datatracker.ietf.org/doc/html/rfc10082)
+- References: [IETF RFC 9980 (Post-Quantum OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [IETF RFC 9882 (ML-DSA in CMS / S/MIME)](https://datatracker.ietf.org/doc/html/rfc9882), [IETF RFC 9936 (ML-KEM in CMS / S/MIME)](https://datatracker.ietf.org/doc/html/rfc9936), [IETF RFC 10073 (Composite ML-DSA for X.509)](https://datatracker.ietf.org/doc/html/rfc10073), [IETF RFC 10082 (Composite ML-DSA for CMS)](https://datatracker.ietf.org/doc/html/rfc10082)
 
 ### NIST FIPS 203, 204 & 205 (ML-KEM, ML-DSA, SLH-DSA) — Shipped · Production GA (Stage 4/4)
 - Governing Body: NIST (Core Cryptography)
@@ -6181,19 +6190,19 @@ _ = ct
 - Primary Blocker: None at standards layer — audit legacy Deep Packet Inspection (DPI) firewalls and corporate proxies that drop larger ~1.6 KB `ClientHello` packets.
 - Waiting On This: Chrome, Firefox, Safari, Edge, NGINX, Apache, HAProxy, Envoy, Caddy, Cloudflare, AWS, GCP, Azure
 - Mitigation Today: Enable `X25519MLKEM768` (or `SecP384r1MLKEM1024` for CNSA 2.0) on every public and internal TLS 1.3 listener now — >70% of browser HTTPS traffic already negotiates it.
-- References: [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024), [IETF TLS Working Group](https://datatracker.ietf.org/wg/tls/about/), [ctlogs.dev: Post-Quantum TLS Certificates & Key Exchange Status](https://ctlogs.dev/blog/post-quantum-tls-certificates)
+- References: [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024), [IETF Draft: Pure ML-KEM Key Agreement for TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/), [ctlogs.dev: Post-Quantum TLS Certificates & Key Exchange Status](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
 ### IKEv2 Multiple Key Exchanges for IPsec (RFC 9370) — Shipped · VPN Production (Stage 4/4)
 - Governing Body: IETF IPSECME WG (Transport & Remote Access)
-- Spec Reference: RFC 9370 (ADDKE ML-KEM-768 / 1024)
+- Spec Reference: RFC 9370 · draft-ietf-ipsecme-ikev2-mlkem (IESG Approved Jul 2026)
 - Target Window: Shipped (2023-2026)
 - Primary Blocker: None at standards layer — existing site-to-site VPN tunnels require explicit reconfiguration on both peers.
 - Waiting On This: AWS Site-to-Site VPN, strongSwan, Palo Alto PAN-OS, Fortinet FortiGate, Cisco IOS XE / FTD, Juniper SRX
 - Mitigation Today: Configure `IKEv2` `ADDKE` (`ke1_mlkem768` / `ke1_mlkem1024` or AWS Methods `36`/`37`) on site-to-site IPsec tunnels and test UDP fragmentation with `IKEv2` fragmentation enabled.
-- References: [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370), [IETF IPSECME Working Group](https://datatracker.ietf.org/wg/ipsecme/about/)
+- References: [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370), [IETF Draft: Post-Quantum Key Exchange with ML-KEM in IKEv2 (IESG Approved)](https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/)
 
 ### OpenSSH Hybrid PQ Key Exchange (RFC 10042 · mlkem768x25519-sha256) — Shipped · RFC 10042 (Stage 4/4)
-- Governing Body: IETF SSHEXT / OpenSSH (Transport & Remote Access)
+- Governing Body: IETF SSHM / OpenSSH (Transport & Remote Access)
 - Spec Reference: RFC 10042 · mlkem768x25519-sha256 (OpenSSH 10.0+ Default)
 - Target Window: Shipped (Apr 2025 · RFC 10042)
 - Primary Blocker: None for transport confidentiality — upgrade legacy servers running OpenSSH < 9.9 (`Ubuntu 22.04`, `RHEL 9`) to stop HNDL on SSH traffic.
@@ -6203,12 +6212,12 @@ _ = ct
 
 ### X.509 PKI & CMS ML-DSA / ML-KEM & Composites (RFC 9881 / 9935 / 10073) — Shipped · IETF RFCs (Stage 4/4)
 - Governing Body: IETF LAMPS WG (Private PKI & Enterprise Auth)
-- Spec Reference: RFC 9881 · RFC 9935 · RFC 9936 · RFC 10073 · RFC 10082
+- Spec Reference: RFC 9881/9882 · RFC 9909/9814 · RFC 9935/9936 · RFC 10073/10082
 - Target Window: Shipped (2025-Nov 2026)
 - Primary Blocker: None at standards layer for private PKI — shipped in OpenSSL 3.5+, AWS Private CA, AD CS (KB5087539), and Bouncy Castle 1.87+; public WebPKI uses MTCs for browser chain size.
 - Waiting On This: AWS Private CA, Microsoft AD CS, Keyfactor EJBCA, DigiCert ONE, OpenSSL 3.5+, Bouncy Castle 1.87+, Enterprise mTLS & Code Signing
-- Mitigation Today: Adopt finalized OIDs from `RFC 9881` (`ML-DSA`), `RFC 9935`/`9936` (`ML-KEM`), and `RFC 10073`/`10082` (Composite `ML-DSA`) in private CAs and internal mTLS/code-signing pipelines — retire pre-standard draft OIDs.
-- References: [IETF RFC 9881 (X.509 Algorithm Identifiers for ML-DSA)](https://datatracker.ietf.org/doc/html/rfc9881), [IETF RFC 9935 (X.509 Algorithm Identifiers for ML-KEM)](https://datatracker.ietf.org/doc/html/rfc9935), [IETF RFC 9936 (Use of ML-KEM in CMS)](https://datatracker.ietf.org/doc/html/rfc9936), [IETF RFC 10073 (Composite ML-DSA for X.509 PKI)](https://datatracker.ietf.org/doc/html/rfc10073), [IETF RFC 10082 (Composite ML-DSA for CMS)](https://datatracker.ietf.org/doc/html/rfc10082)
+- Mitigation Today: Adopt finalized OIDs from `RFC 9881`/`9882` (`ML-DSA`), `RFC 9909`/`9814` (`SLH-DSA`), `RFC 9935`/`9936` (`ML-KEM`), and `RFC 10073`/`10082` (Composite `ML-DSA`) in private CAs and internal mTLS/code-signing pipelines — retire pre-standard draft OIDs.
+- References: [IETF RFC 9881 (X.509 Algorithm Identifiers for ML-DSA)](https://datatracker.ietf.org/doc/html/rfc9881), [IETF RFC 9882 (Use of ML-DSA in CMS)](https://datatracker.ietf.org/doc/html/rfc9882), [IETF RFC 9909 (X.509 Algorithm Identifiers for SLH-DSA)](https://datatracker.ietf.org/doc/html/rfc9909), [IETF RFC 9814 (Use of SLH-DSA in CMS)](https://datatracker.ietf.org/doc/html/rfc9814), [IETF RFC 9935 (X.509 Algorithm Identifiers for ML-KEM)](https://datatracker.ietf.org/doc/html/rfc9935), [IETF RFC 9936 (Use of ML-KEM in CMS)](https://datatracker.ietf.org/doc/html/rfc9936), [IETF RFC 10073 (Composite ML-DSA for X.509 PKI)](https://datatracker.ietf.org/doc/html/rfc10073), [IETF RFC 10082 (Composite ML-DSA for CMS)](https://datatracker.ietf.org/doc/html/rfc10082), [IETF Draft: Composite ML-KEM for X.509 PKI](https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/)
 
 ### Stateful Hash-Based Firmware Signing (NIST SP 800-208) — Shipped · CNSA 2.0 Firmware (Stage 4/4)
 - Governing Body: NIST / NSA CNSA 2.0 (Hardware & Firmware)
