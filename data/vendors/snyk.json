@@ -2,42 +2,42 @@
   "id": "snyk",
   "name": "Snyk",
   "group": "net-sec",
-  "cryptoStack": "Snyk Code (SAST) · Snyk Open Source (SCA / SBOM) · Snyk Container",
-  "posture": "Flags deprecated crypto libraries & RSA/SHA-1 patterns in source/dependencies; CycloneDX CBOM ecosystem growing",
-  "roadmapUrl": "https://snyk.io/platform/",
-  "updated": "2026-12-04",
-  "summary": "Snyk helps engineering teams locate vulnerable cryptographic libraries (`OpenSSL < 3.5`, legacy `Bouncy Castle`, hardcoded `RSA-1024`/`P-256` calls) across source code, open-source dependencies, and container images as a foundation for PQC migration.",
+  "cryptoStack": "Snyk Code (SAST) · Snyk API & Web (DAST) · Snyk Open Source (SBOM/CBOM)",
+  "posture": "Snyk API & Web flags missing X25519MLKEM768 TLS, Snyk Code flags quantum-vulnerable crypto, and Snyk Labs ships CBOM tooling",
+  "roadmapUrl": "https://updates.snyk.io/snyk-api-and-web-now-flags-targets-that-dont-use-post-quantum-tls-key-exchange/",
+  "updated": "2026-12-05",
+  "summary": "Snyk ships external PQC TLS detection in Snyk API & Web (flagging endpoints missing hybrid `X25519MLKEM768`), quantum-vulnerable crypto SAST rules in Snyk Code, and CBOM inventory guidance/tooling following the Dec 2026 NSA advisory.",
   "products": [
     {
-      "name": "Snyk Open Source & Container (SBOM / Library Inventory)",
-      "type": "SCA & Container Security",
-      "surface": "Crypto Library Version Auditing · SBOM Export",
+      "name": "Snyk API & Web (Post-Quantum TLS Check)",
+      "type": "DAST / External TLS Scanner",
+      "surface": "X25519MLKEM768 Handshake Verification",
       "status": "ready",
-      "statusLabel": "Discovery Ready",
+      "statusLabel": "Shipped (Dec 2026)",
       "details": [
-        "Identifies outdated `OpenSSL`, `Bouncy Castle`, `Go`, `Node.js`, and `PyCA cryptography` runtimes across repositories and containers that block `X25519MLKEM768` adoption.",
-        "Exports CycloneDX / SPDX SBOMs that feed enterprise PQC prioritization and CBOM pipelines."
+        "Simulates modern browser handshakes and flags web/API endpoints that fail to negotiate hybrid `X25519MLKEM768` or fall back to TLS 1.2."
       ]
     },
     {
-      "name": "Snyk Code (SAST) & Platform TLS",
-      "type": "Static Analysis & SaaS API",
-      "surface": "Hardcoded Weak Crypto Detection · Cloud API TLS",
-      "status": "in-progress",
-      "statusLabel": "Active Rules · SaaS Edge Tracked",
+      "name": "Snyk Code, Open Source & CBOM Tooling",
+      "type": "SAST / SCA / CBOM Inventory",
+      "surface": "Quantum-Vulnerable Crypto Rules · SBOM / CBOM",
+      "status": "ready",
+      "statusLabel": "Discovery & Rules Ready",
       "details": [
-        "Detects weak symmetric ciphers, broken hashes, and hardcoded key sizes in CI/CD pull requests before code reaches production."
+        "Flags quantum-vulnerable RSA/DH/ECC patterns in source code and identifies outdated `OpenSSL < 3.5`, `Bouncy Castle`, `Go`, and `PyCA` dependencies across repos and containers.",
+        "Exports CycloneDX/SPDX SBOMs and pairs with Snyk's CBOM workflow for NSA advisory inventory."
       ]
     }
   ],
   "references": [
     {
-      "label": "Snyk Developer Security Platform",
-      "url": "https://snyk.io/platform/"
+      "label": "Snyk: API & Web Now Flags Targets Without Post-Quantum TLS Key Exchange",
+      "url": "https://updates.snyk.io/snyk-api-and-web-now-flags-targets-that-dont-use-post-quantum-tls-key-exchange/"
     },
     {
-      "label": "Snyk Technical Documentation",
-      "url": "https://docs.snyk.io/"
+      "label": "Snyk Blog: NSA Post-Quantum Advisory — Start Your CBOM Today (Dec 2026)",
+      "url": "https://snyk.io/blog/nsa-post-quantum-cryptography-inventory-cbom/"
     }
   ]
 }
