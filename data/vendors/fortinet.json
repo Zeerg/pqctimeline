@@ -3,20 +3,20 @@
   "name": "Fortinet",
   "group": "net-sec",
   "cryptoStack": "FortiOS Crypto / SPU",
-  "posture": "ML-KEM hybrid IKEv2 in FortiOS 7.6+; verify SSL inspection for 1.4 KB ClientHello",
-  "roadmapUrl": "https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography",
+  "posture": "FortiOS 7.6.1+ ships RFC 9370 ML-KEM IKEv2 and 7.6.5+ adds proxy/agentless VPN PQC (FIPS-CC caveat applies)",
+  "roadmapUrl": "https://docs.fortinet.com/document/fortigate/7.6.0/new-features/229631/enhancing-security-with-post-quantum-cryptography-for-ipsec-key-exchange-7-6-1",
   "updated": "2026-12-06",
   "summary": "FortiGate firewalls introduced hybrid ML-KEM IKEv2 support in recent FortiOS releases, while legacy branches and campus hardware require upgrade planning.",
   "products": [
     {
-      "name": "FortiGate / FortiOS (7.6+)",
+      "name": "FortiGate / FortiOS (7.6.1+)",
       "type": "NGFW / IPsec VPN",
-      "surface": "IKEv2 ML-KEM · SSL Inspection",
-      "status": "in-progress",
-      "statusLabel": "IKEv2 PQ in 7.6+",
+      "surface": "IKEv2 ML-KEM · Proxy SSL Inspection",
+      "status": "ready",
+      "statusLabel": "IKEv2 & Proxy PQC (7.6.1+)",
       "details": [
-        "Supports hybrid `ML-KEM` key exchanges in IKEv2 (RFC 9370).",
-        "Test deep SSL inspection against Chrome/Firefox `X25519MLKEM768` handshakes."
+        "FortiOS `7.6.1+` ships RFC 9370 IKEv2 `addke1` (`ml-kem-512`, `ml-kem-768`, `ml-kem-1024`), and FortiOS `7.6.5+` extends hybrid `ML-KEM` to proxy-mode SSL/agentless VPN.",
+        "Caveat: FortiOS FIPS-CC mode currently restricts non-validated PQC key-exchange groups; test deep SSL inspection against ~1.6 KB `X25519MLKEM768` ClientHellos."
       ]
     },
     {
@@ -46,8 +46,12 @@
       "url": "https://www.fortinet.com/blog/industry-trends/from-awareness-to-action-helping-organizations-prepare-for-post-quantum-cryptography"
     },
     {
-      "label": "Fortinet Post-Quantum Cryptography Resources",
-      "url": "https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography"
+      "label": "Fortinet Docs: Post-Quantum Cryptography for IPsec IKEv2 (FortiOS 7.6.1)",
+      "url": "https://docs.fortinet.com/document/fortigate/7.6.0/new-features/229631/enhancing-security-with-post-quantum-cryptography-for-ipsec-key-exchange-7-6-1"
+    },
+    {
+      "label": "Fortinet Docs: Post-Quantum Cryptography for Agentless VPN (FortiOS 7.6.5)",
+      "url": "https://docs.fortinet.com/document/fortigate/7.6.0/new-features/43632/post-quantum-cryptography-for-agentless-vpn-7-6-5"
     }
   ]
 }

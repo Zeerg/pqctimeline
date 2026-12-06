@@ -5,7 +5,7 @@
   "cryptoStack": "AWS-LC (FIPS 140-3) · s2n-tls · s2n-quic",
   "posture": "Industry leader across AWS cloud edge, KMS/Private CA/CloudHSM, S3, and VPN; consumer IoT/camera lines largely unannounced",
   "roadmapUrl": "https://aws.amazon.com/security/post-quantum-cryptography/",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "summary": "AWS anchors its entire cloud PQC rollout in formally verified `AWS-LC` (`mlkem-native`/`mldsa-native`) and `s2n-tls`, shipping production `ML-KEM` and `ML-DSA` across KMS, Private CA, CloudHSM `hsm2m.medium`, S3, CloudFront, ALB/NLB, API Gateway, Site-to-Site VPN, Transfer Family, Aurora PostgreSQL 18+, and IAM Roles Anywhere — while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV, Eero) represents long-lived embedded firmware & TLS exposure.",
   "products": [
     {
@@ -16,7 +16,7 @@
       "statusLabel": "Default On",
       "details": [
         "Hybrid `ML-KEM` (`X25519MLKEM768`) enabled by default across viewer TLS 1.3 security policies.",
-        "Use `TLS1.3_2025` to enforce strict TLS 1.3-only connections at the edge.",
+        "Use `TLSv1.3_2025` to enforce strict TLS 1.3-only connections with hybrid `X25519MLKEM768` at the edge.",
         "Harden CloudFront-to-origin TLS separately (e.g., ALB PQ policy or OpenSSL `3.5+` origin)."
       ]
     },
@@ -197,7 +197,7 @@
       "status": "ready",
       "statusLabel": "ML-KEM IKEv2 GA",
       "details": [
-        "AWS Site-to-Site VPN supports RFC 9370 IKEv2 additional key exchanges (`CreateVpnConnection` / `ModifyVpnTunnelOptions`) for Method `35` (`ML-KEM-512`), Method `36` (`ML-KEM-768`), and Method `37` (`ML-KEM-1024`).",
+        "AWS Site-to-Site VPN supports RFC 9370 IKEv2 additional key exchanges (`Phase1AdditionalKeyExchanges` / `Phase2AdditionalKeyExchanges` via `CreateVpnConnection` / `ModifyVpnTunnelOptions`) for IANA Method `35` (`ML-KEM-512`), Method `36` (`ML-KEM-768`), and Method `37` (`ML-KEM-1024`).",
         "Starting March 1, 2027, new Site-to-Site VPN connections default to AWS’s modernized cryptographic baseline; existing tunnels require explicit reconfiguration.",
         "AWS Direct Connect supports `MACsec` (`AES-256-GCM-XPN`, Grover-safe) and can layer Site-to-Site VPN (`ML-KEM`) or PQ-TLS over VIFs."
       ]
@@ -331,6 +331,14 @@
     {
       "label": "AWS KMS Post-Quantum Cryptography Docs",
       "url": "https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html"
+    },
+    {
+      "label": "AWS What's New: Amazon CloudFront TLSv1.3_2025 Post-Quantum Policy",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2025/09/amazon-cloudfront-TLS-policy-post-quantum-support/"
+    },
+    {
+      "label": "AWS Site-to-Site VPN User Guide (RFC 9370 ML-KEM Tunnel Options)",
+      "url": "https://docs.aws.amazon.com/pdfs/vpn/latest/s2svpn/s2s-vpn-user-guide.pdf"
     },
     {
       "label": "Dec 2, 2026 Joint Statement on PQC Transition (Amazon Signer)",

@@ -5,7 +5,7 @@
   "cryptoStack": "OpenSSL 3.5 · crypto-policies · OpenSSH 10",
   "posture": "RHEL 10.1+, OpenShift 4.22+, and Fedora 42+ enable hybrid ML-KEM by default across system crypto-policies and ingress",
   "roadmapUrl": "https://www.redhat.com/en/topics/security/post-quantum-cryptography",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "summary": "Red Hat manages PQC centrally through system-wide crypto-policies across TLS, SSH, and IPsec in RHEL 10.1+ and Fedora, and ships default hybrid `ML-KEM` (`X25519MLKEM768`) in OpenShift 4.22+. RHEL 9 and clones (Rocky/Alma 9) remain on OpenSSL 3.0–3.2.",
   "products": [
     {
@@ -15,7 +15,7 @@
       "status": "ready",
       "statusLabel": "Default On",
       "details": [
-        "System-wide `DEFAULT` crypto-policy prefers hybrid ML-KEM across TLS, SSH, and strongSwan (`update-crypto-policies --show`).",
+        "System-wide `DEFAULT` crypto-policy prefers hybrid `ML-KEM` across TLS, SSH, and strongSwan (`update-crypto-policies --show`); RHEL `10.1+` also enables NIST-curve hybrids (`SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) under `FIPS` mode.",
         "MIT Kerberos / FreeIPA supports quantum-safe symmetric `RFC 8009` (`aes256-cts-hmac-sha384-192`) + `FAST` armoring today, while Red Hat engineers co-author IETF `draft-ietf-kitten-pkinit-pqc` for `ML-KEM` smartcard PKINIT."
       ]
     },
@@ -55,8 +55,12 @@
       "url": "https://www.redhat.com/en/topics/security/post-quantum-cryptography"
     },
     {
-      "label": "RHEL System-Wide Cryptographic Policies Docs",
-      "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10"
+      "label": "Red Hat Customer Portal: Post-Quantum Cryptography in RHEL",
+      "url": "https://access.redhat.com/security/pqc/rhel"
+    },
+    {
+      "label": "Red Hat Knowledgebase #7119430: RHEL 10 Post-Quantum Cryptography & FIPS",
+      "url": "https://access.redhat.com/kb/7119430"
     }
   ]
 }
