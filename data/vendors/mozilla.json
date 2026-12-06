@@ -5,7 +5,7 @@
   "cryptoStack": "NSS (Network Security Services)",
   "posture": "52% of Firefox TLS handshakes already PQ-protected; Dec 2026 acceleration preferring P-384 fallback over P-256",
   "roadmapUrl": "https://blog.mozilla.org/en/mozilla/post-quantum-transition/",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "summary": "Mozilla’s NSS stack powers Firefox, Thunderbird, and enterprise Linux crypto utilities. Hybrid `X25519MLKEM768` protects 52% of Firefox TLS handshakes, and in December 2026 Mozilla accelerated its PQC roadmap while favoring `P-384` fallback where servers lack hybrid PQC.",
   "products": [
     {
@@ -17,7 +17,7 @@
       "details": [
         "Ships standardized FIPS 203 `X25519MLKEM768` enabled by default (~52% of Firefox-initiated TLS handshakes already PQ-protected as of Dec 2026).",
         "Accelerating PQC transition following the Dec 2 NSA advisory, favoring `P-384` fallback over `P-256` where servers lack hybrid PQC, landing PQ TLS auth for private PKIs, and endorsing Merkle Tree Certificates (MTCs) for WebPKI.",
-        "Verify enterprise policies do not disable `security.tls.enable_kyber` / ML-KEM."
+        "Verify enterprise policy `PostQuantumKeyAgreementEnabled` (default `true`, governing TLS, HTTP/3, and WebRTC) is not set to `false`."
       ]
     },
     {
@@ -27,7 +27,7 @@
       "status": "in-progress",
       "statusLabel": "In Progress",
       "details": [
-        "Transport TLS benefits from NSS `ML-KEM`.",
+        "Transport TLS benefits from NSS `ML-KEM`, and NSS has landed foundational `ML-DSA` keys, PKCS #11 mechanisms, and `moz::pkix` verification (testing in Firefox Nightly for PQ TLS auth).",
         "S/MIME and OpenPGP end-to-end email encryption/signing remain classical until PQC email standards ship."
       ]
     }
@@ -42,8 +42,8 @@
       "url": "https://wiki.mozilla.org/Security/Server_Side_TLS"
     },
     {
-      "label": "Mozilla NSS (Network Security Services) Docs",
-      "url": "https://firefox-source-docs.mozilla.org/security/nss/index.html"
+      "label": "Firefox Enterprise Policy: PostQuantumKeyAgreementEnabled",
+      "url": "https://firefox-admin-docs.mozilla.org/reference/policies/postquantumkeyagreementenabled/"
     }
   ]
 }

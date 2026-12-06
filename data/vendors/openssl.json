@@ -1,0 +1,67 @@
+{
+  "id": "openssl",
+  "name": "OpenSSL",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.5 LTS (FIPS 140-3 #5586) · OpenSSL 4.0/4.1",
+  "posture": "OpenSSL 3.5 LTS (supported to Apr 2030) and FIPS Provider 3.5.9 (#5586, Nov 2026) deliver NIST-validated ML-KEM, ML-DSA, and SLH-DSA; 3.6 reached EOL Nov 2026",
+  "roadmapUrl": "https://openssl-corporation.org/blog/fips-provider-3-5-9-validated-post-quantum-included.html",
+  "updated": "2026-12-06",
+  "summary": "OpenSSL is the foundational TLS and PKI library across Linux, BSD, and enterprise appliances. OpenSSL `3.5 LTS` introduced native FIPS 203/204/205 and default hybrid `X25519MLKEM768`, **OpenSSL FIPS Provider `3.5.9`** received **NIST FIPS 140-3 Certificate `#5586`** on November 13, 2026 (including `ML-KEM`, `ML-DSA`, and `SLH-DSA` inside the FIPS boundary), and OpenSSL `4.0`/`4.1` add ECH, `ML-DSA-MU`, AVX-512 NTT optimizations, and DTLS 1.3 — while `3.6` reached EOL on November 1, 2026.",
+  "products": [
+    {
+      "name": "OpenSSL 3.5 LTS & FIPS Provider 3.5.9 (Cert #5586)",
+      "type": "Core Crypto Library (LTS / FIPS)",
+      "surface": "TLS 1.3 ML-KEM · ML-DSA · SLH-DSA · FIPS 140-3",
+      "status": "ready",
+      "statusLabel": "FIPS 140-3 #5586 GA",
+      "details": [
+        "OpenSSL `3.5 LTS` (released Apr 8, 2025; supported through Apr 2030) ships native FIPS 203 (`ML-KEM`), FIPS 204 (`ML-DSA`), FIPS 205 (`SLH-DSA`), and default hybrid `X25519MLKEM768` in TLS 1.3.",
+        "On November 13, 2026, **OpenSSL FIPS Provider `3.5.9`** achieved **NIST FIPS 140-3 Certificate `#5586`** (Security Level 1, sunset Nov 12, 2031) with `ML-KEM`, `ML-DSA`, and `SLH-DSA` validated inside the FIPS module."
+      ]
+    },
+    {
+      "name": "OpenSSL 4.0 / 4.1 Series",
+      "type": "Core Crypto Library (Current)",
+      "surface": "AVX-512 PQC · ML-DSA-MU · ECH · DTLS 1.3",
+      "status": "ready",
+      "statusLabel": "Prod Ready (4.1)",
+      "details": [
+        "OpenSSL `4.0` (Apr 14, 2026) added Encrypted Client Hello (RFC 9849), `ML-DSA-MU` external-mu signing, and `curveSM2MLKEM768`.",
+        "OpenSSL `4.1` (Oct 23, 2026) added `x86_64`/`ppc64le` `ML-KEM`/`ML-DSA` NTT assembly optimizations, AVX-512 SHAKE x4 acceleration, and full DTLS 1.3 support."
+      ]
+    },
+    {
+      "name": "OpenSSL 3.0–3.4 & 3.6 (Legacy / EOL)",
+      "type": "Legacy Crypto Library",
+      "surface": "Classical TLS · EOL Branches",
+      "status": "impacted",
+      "statusLabel": "Upgrade to 3.5 LTS / 4.1",
+      "details": [
+        "OpenSSL `3.0`–`3.4` lack native FIPS 203/204/205 algorithms and rely on legacy third-party `oqs-provider` workarounds.",
+        "OpenSSL `3.6` (non-LTS) reached **End of Life on November 1, 2026** — migrate workloads to `3.5 LTS` (or `4.1` for latest performance and DTLS 1.3)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "OpenSSL Corporation: FIPS Provider 3.5.9 Validated (Cert #5586) — Post-Quantum Included (Nov 2026)",
+      "url": "https://openssl-corporation.org/blog/fips-provider-3-5-9-validated-post-quantum-included.html"
+    },
+    {
+      "label": "OpenSSL 3.5 LTS Final Release Announcement",
+      "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+    },
+    {
+      "label": "OpenSSL 4.0 Final Release Announcement (Apr 2026)",
+      "url": "https://openssl-library.org/post/2026-04-14-openssl-40-final-release/"
+    },
+    {
+      "label": "OpenSSL 4.1 Final Release Announcement (Oct 2026)",
+      "url": "https://openssl-library.org/post/2026-10-23-openssl-41-final-release/"
+    },
+    {
+      "label": "OpenSSL 3.4 & 3.6 End-of-Life Notice (Nov 1, 2026)",
+      "url": "https://openssl-library.org/post/2026-11-01-eol34-36/"
+    }
+  ]
+}
