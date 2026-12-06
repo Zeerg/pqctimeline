@@ -21,7 +21,7 @@
       "Microsoft Software Key Storage Provider"
     ],
     "summary": "Prioritizes hybrid ML-KEM curves in Windows Schannel TLS 1.3 via PowerShell and audits Active Directory Certificate Services (AD CS) for parallel ML-DSA CNG hierarchy readiness.",
-    "note": "Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`); Domain GPO (`SSL Curve Order`) overrides local PowerShell. You cannot in-place migrate an AD CS CA to `ML-DSA` — stand up a parallel hierarchy on Windows Server 2025 with the 2026-05 security update (`KB5087539`) and a CNG provider like `ML-DSA:87 Microsoft Software Key Storage Provider` (legacy CSPs unsupported). Full protection only counts if every certificate in the chain uses `ML-DSA`.",
+    "note": "Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`); Domain GPO (`ECC Curve Order` under `SSL Configuration Settings`) overrides local PowerShell. You cannot in-place migrate an AD CS CA to `ML-DSA` — stand up a parallel hierarchy on Windows Server 2025 with the 2026-05 security update (`KB5087539`) and a CNG provider like `ML-DSA:87 Microsoft Software Key Storage Provider` (legacy CSPs unsupported). Full protection only counts if every certificate in the chain uses `ML-DSA`.",
     "verify": {
       "hybrid": "Get-TlsEccCurve",
       "cnsa2": "Get-TlsEccCurve",
@@ -59,7 +59,9 @@
         "New-Item -Path \"$tls12\\Server\" -Force | Out-Null",
         "New-Item -Path \"$tls12\\Client\" -Force | Out-Null",
         "Set-ItemProperty -Path \"$tls12\\Server\" -Name \"Enabled\" -Value 0 -Type DWord",
+        "Set-ItemProperty -Path \"$tls12\\Server\" -Name \"DisabledByDefault\" -Value 1 -Type DWord",
         "Set-ItemProperty -Path \"$tls12\\Client\" -Name \"Enabled\" -Value 0 -Type DWord",
+        "Set-ItemProperty -Path \"$tls12\\Client\" -Name \"DisabledByDefault\" -Value 1 -Type DWord",
         "",
         "# Verify curve priority, KB5087539, and CNG KSP for parallel ML-DSA:87 hierarchy",
         "Get-TlsEccCurve",
@@ -183,8 +185,8 @@
     "summary": "Formats LUKS2 volumes with AES-256-XTS (`-s 512`) and Argon2id key derivation, and audits TPM2 / Clevis-Tang network-bound keyslots.",
     "note": "In XTS mode, `-s 512` selects two 256-bit AES keys (`AES-256-XTS`). Network-bound Tang servers using classical ECC should run over PQC TLS / WireGuard until Tang PQC lands.",
     "verify": {
-      "hybrid": "sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|Cipher|Key size|PBKDF|Tokens'",
-      "cnsa2": "sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|Cipher|Key size|PBKDF|Tokens'",
+      "hybrid": "sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|Cipher|Key:|PBKDF|Tokens'",
+      "cnsa2": "sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|Cipher|Key:|PBKDF|Tokens'",
       "compat": "sudo cryptsetup luksDump /dev/nvme0n1p3 | head -n 40"
     },
     "templates": {
@@ -232,8 +234,8 @@
     },
     "references": [
       {
-        "label": "Cryptsetup & LUKS2 Official Repository",
-        "url": "https://gitlab.com/cryptsetup/cryptsetup"
+        "label": "cryptsetup-luksConvertKey(8) Manual Page",
+        "url": "https://man7.org/linux/man-pages/man8/cryptsetup-luksConvertKey.8.html"
       },
       {
         "label": "NIST FIPS 197 (AES-256 Standard)",
@@ -275,6 +277,7 @@
         "  --key-usage SIGN_VERIFY \\",
         "  --description \"PQC FIPS 204 ML-DSA-65 signing key for {{domain}}\" \\",
         "  --query 'KeyMetadata.KeyId' --output text)",
+        "aws kms create-alias --alias-name alias/{{domain_slug}}-mldsa87 --target-key-id \"$KEY_ID\"",
         "",
         "aws kms create-alias --alias-name alias/pqc-signing-mldsa65 --target-key-id \"$KEY_ID\"",
         "",
@@ -294,6 +297,7 @@
         "  --key-usage SIGN_VERIFY \\",
         "  --description \"CNSA 2.0 ML-DSA-87 root/code signing key for {{domain}}\" \\",
         "  --query 'KeyMetadata.KeyId' --output text)",
+        "aws kms create-alias --alias-name alias/{{domain_slug}}-mldsa87 --target-key-id \"$KEY_ID\"",
         "",
         "aws kms create-alias --alias-name alias/pqc-signing-mldsa87 --target-key-id \"$KEY_ID\"",
         "",
@@ -420,7 +424,7 @@
     "category": "pki-disk",
     "lang": "ini",
     "filename": "postgresql-pqc.conf",
-    "minVersion": "PostgreSQL 16/17/18 · OpenSSL 3.5+",
+    "minVersion": "PostgreSQL 18+ · OpenSSL 3.5+",
     "support": "Native OpenSSL 3.5+",
     "supportTone": "emerald",
     "tags": [
@@ -431,8 +435,8 @@
       "X25519MLKEM768",
       "scram-sha-256"
     ],
-    "summary": "Enforces TLS 1.3 with hybrid ML-KEM key exchange and SCRAM-SHA-256 authentication on PostgreSQL server connections linked against OpenSSL 3.5+.",
-    "note": "Verify PostgreSQL links against OpenSSL 3.5+ (`ldd $(which postgres) | grep libssl`) and ensure `/etc/ssl/openssl.cnf` lists `X25519MLKEM768` in `Groups` (or set `ssl_groups` in PostgreSQL 18+).",
+    "summary": "Enforces TLS 1.3 with hybrid ML-KEM key exchange and SCRAM-SHA-256 authentication on PostgreSQL 18+ linked against OpenSSL 3.5+.",
+    "note": "IMPORTANT: PostgreSQL 18 defaults `ssl_groups` to `'X25519:prime256v1'` (does NOT enable ML-KEM automatically — you MUST set `ssl_groups` explicitly). PostgreSQL 16/17 only support single-curve `ssl_ecdh_curve` and fail startup on `ssl_groups`. Verify OpenSSL 3.5+ via `ldd $(which postgres) | grep libssl`.",
     "verify": {
       "hybrid": "openssl s_client -starttls postgres -connect {{domain}}:5432 -tls1_3 -groups X25519MLKEM768 -brief",
       "cnsa2": "openssl s_client -starttls postgres -connect {{domain}}:5432 -tls1_3 -groups SecP384r1MLKEM1024 -brief",
@@ -441,13 +445,13 @@
     "templates": {
       "hybrid": [
         "# /etc/postgresql/18/main/conf.d/99-pqc.conf — Hybrid Modern",
-        "# Requires PostgreSQL linked against OpenSSL 3.5+",
+        "# Requires PostgreSQL 18+ linked against OpenSSL 3.5+",
         "ssl = on",
         "ssl_cert_file = '/etc/ssl/certs/{{domain}}-fullchain.pem'",
         "ssl_key_file  = '/etc/ssl/private/{{domain}}-privkey.pem'",
         "ssl_min_protocol_version = 'TLSv1.3'",
         "",
-        "# PostgreSQL 18+ supports ssl_groups directly (PG 16/17 inherits OpenSSL 3.5 default Groups):",
+        "# PG 18 defaults ssl_groups to 'X25519:prime256v1' — MUST set explicitly for ML-KEM:",
         "ssl_groups = 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1'",
         "",
         "# Eliminate legacy MD5 password hashes",
@@ -683,7 +687,7 @@
     "verify": {
       "hybrid": "openssl pkeyutl -verify -pubin -inkey mldsa65.pub -rawin -in image.digest -sigfile image.digest.mldsa65.sig",
       "cnsa2": "aws kms verify --key-id alias/{{domain_slug}}-mldsa87 --signing-algorithm ML_DSA_SHAKE_256 --message fileb://image.digest --signature fileb://image.digest.mldsa87.sig",
-      "compat": "cosign verify ghcr.io/{{domain_slug}}/app:latest && openssl pkeyutl -verify -pubin -inkey mldsa65.pub -rawin -in image.digest -sigfile image.digest.mldsa65.sig"
+      "compat": "cosign verify --certificate-identity-regexp '.*' --certificate-issuer https://token.actions.githubusercontent.com ghcr.io/{{domain_slug}}/app:latest && openssl pkeyutl -verify -pubin -inkey mldsa65.pub -rawin -in image.digest -sigfile image.digest.mldsa65.sig"
     },
     "templates": {
       "hybrid": [
@@ -716,6 +720,7 @@
         "  --key-usage SIGN_VERIFY \\",
         "  --description \"CNSA 2.0 OCI signing key for {{domain}}\" \\",
         "  --query 'KeyMetadata.KeyId' --output text)",
+        "aws kms create-alias --alias-name alias/{{domain_slug}}-mldsa87 --target-key-id \"$KEY_ID\"",
         "",
         "# 2. Sign container digest directly inside KMS HSM",
         "aws kms sign \\",
@@ -741,8 +746,8 @@
     },
     "references": [
       {
-        "label": "Sigstore Official Documentation",
-        "url": "https://docs.sigstore.dev/"
+        "label": "Sigstore Cosign: Signing Containers Documentation",
+        "url": "https://docs.sigstore.dev/cosign/signing/signing_with_containers/"
       },
       {
         "label": "AWS KMS Post-Quantum ML-DSA Docs",
@@ -846,8 +851,8 @@
         "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
       },
       {
-        "label": "EFF Certbot Official Documentation",
-        "url": "https://certbot.eff.org/"
+        "label": "EFF Certbot CLI Reference Documentation",
+        "url": "https://eff-certbot.readthedocs.io/en/stable/man/certbot.html"
       },
       {
         "label": "ctlogs.dev: Chrome P-256 CA Distrust & Affected 64 CAs Audit",
@@ -861,7 +866,7 @@
     "category": "pki-disk",
     "lang": "bash",
     "filename": "age-sops-pqc.sh",
-    "minVersion": "age 1.3.0+ / SOPS 3.10+",
+    "minVersion": "age 1.3.0+ / SOPS 3.12+ (or main)",
     "support": "Native Hybrid ML-KEM-768",
     "supportTone": "emerald",
     "tags": [
@@ -875,7 +880,7 @@
       "filippo"
     ],
     "summary": "Generates native hybrid ML-KEM-768 + X25519 recipients with age v1.3+ (age1pq1...) for quantum-resistant backups and GitOps secrets encryption, verifiable via age-inspect.",
-    "note": "`age` v1.3.0+ uses `mlkem768x25519` hybrid key encapsulation (`age1pq1...` recipients) so archived backups and GitOps secrets resist Harvest-Now-Decrypt-Later even if X25519 is broken. Verify legacy ciphertexts with `age-inspect` and re-encrypt classical `X25519` files.",
+    "note": "`age` v1.3.0+ uses `mlkem768x25519` hybrid key encapsulation (`age1pq1...` recipients); SOPS `<= 3.11.0` rejects `age1pq1...` / `AGE-SECRET-KEY-PQ-1...` keys (requires SOPS `3.12+` / PR #2033). Verify legacy ciphertexts with `age-inspect` and re-encrypt classical `X25519` files.",
     "verify": {
       "hybrid": "age --version && age-inspect backup-{{domain_slug}}.tar.age",
       "cnsa2": "age --version && age-inspect backup-{{domain_slug}}.tar.age",
@@ -933,12 +938,12 @@
     },
     "references": [
       {
-        "label": "age Official Repository (v1.3+ Post-Quantum MLKEM768-X25519)",
-        "url": "https://github.com/FiloSottile/age"
+        "label": "age Releases (v1.3.0+ Post-Quantum MLKEM768-X25519)",
+        "url": "https://github.com/FiloSottile/age/releases"
       },
       {
-        "label": "SOPS (Secrets OPerationS) Official Repository",
-        "url": "https://github.com/getsops/sops"
+        "label": "SOPS Issue #2039: Support for AGE-SECRET-KEY-PQ-1 Identities",
+        "url": "https://github.com/getsops/sops/issues/2039"
       },
       {
         "label": "NIST FIPS 203 (ML-KEM Final Standard)",
@@ -1163,7 +1168,7 @@
         "    privateKeyFile: /etc/clickhouse-server/certs/{{domain}}-privkey.pem",
         "    disableProtocols: sslv2,sslv3,tlsv1,tlsv1_1,tlsv1_2",
         "    ecdhCurve: SecP384r1MLKEM1024:X25519MLKEM768",
-        "    cipherList: TLS_AES_256_GCM_SHA384"
+        "    cipherSuites: TLS_AES_256_GCM_SHA384"
       ],
       "compat": [
         "# /etc/clickhouse-server/config.d/pqc-tls.yaml — Transitional (TLS 1.3 Hybrid + TLS 1.2)",
@@ -1177,8 +1182,8 @@
     },
     "references": [
       {
-        "label": "ClickHouse Official GitHub Repository",
-        "url": "https://github.com/ClickHouse/ClickHouse"
+        "label": "ClickHouse Server Settings Reference (openSSL)",
+        "url": "https://clickhouse.com/docs/reference/settings/server-settings/settings/other"
       },
       {
         "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
@@ -1255,27 +1260,28 @@
   },
   {
     "id": "opensearch-tls-pqc",
-    "name": "OpenSearch (TLS 1.3 REST & Transport + JDK 24 Groups)",
+    "name": "OpenSearch (TLS 1.3 REST & Transport + JDK 27 JEP 527)",
     "category": "pki-disk",
     "lang": "yaml",
     "filename": "opensearch-pqc.yml",
-    "minVersion": "OpenSearch 2.x/3.x on JDK 24+ (or OpenSSL 3.5+ proxy)",
-    "support": "JDK 24+ X25519MLKEM768",
+    "minVersion": "OpenSearch 2.x/3.x on JDK 27+ (JEP 527) or OpenSSL 3.5+ Proxy",
+    "support": "JDK 27+ (JEP 527) Hybrid ML-KEM",
     "supportTone": "amber",
     "tags": [
       "opensearch",
       "elasticsearch",
       "jvm",
-      "jdk24",
+      "jdk27",
+      "jep527",
       "tls1.3",
       "security-plugin",
       "X25519MLKEM768"
     ],
-    "summary": "Locks OpenSearch REST and node-to-node transport to TLS `1.3` via the Security plugin and sets the JVM option so JDK `24+` prefers hybrid `X25519MLKEM768`.",
-    "note": "Check the JDK bundled with your OpenSearch release (`$OPENSEARCH_HOME/jdk/bin/java -version`): hybrid named groups require JDK `24+`. On older JDKs, keep TLS 1.3 here and terminate public REST traffic on an OpenSSL `3.5+` proxy.",
+    "summary": "Locks OpenSearch REST and node-to-node transport to TLS `1.3` via the Security plugin and configures JDK `27+` (`JEP 527`) hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` groups.",
+    "note": "Check the bundled JDK (`$OPENSEARCH_HOME/jdk/bin/java -version`): SunJSSE TLS 1.3 hybrid ML-KEM requires **JDK 27+ (JEP 527)** (or a backported LTS update; JDK 24 JEP 496 is JCA-only). On older JDKs, terminate public REST traffic on an OpenSSL `3.5+` proxy.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:9200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:9200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:9200 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
       "compat": "$OPENSEARCH_HOME/jdk/bin/java -version"
     },
     "templates": {
@@ -1291,8 +1297,8 @@
         "plugins.security.ssl.transport.enabled_protocols: [\"TLSv1.3\"]",
         "plugins.security.ssl.transport.enforce_hostname_verification: true",
         "",
-        "# /etc/opensearch/jvm.options.d/pqc.options — JDK 24+ prefers the hybrid group",
-        "# -Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp256r1"
+        "# /etc/opensearch/jvm.options.d/pqc.options — JDK 27+ (JEP 527) hybrid ML-KEM",
+        "# -Djdk.tls.namedGroups=X25519MLKEM768,SecP256r1MLKEM768,x25519,secp256r1"
       ],
       "cnsa2": [
         "# /etc/opensearch/opensearch.yml — strict mutual TLS 1.3",
@@ -1301,7 +1307,7 @@
         "plugins.security.ssl.http.enabled_protocols: [\"TLSv1.3\"]",
         "plugins.security.ssl.transport.enabled_protocols: [\"TLSv1.3\"]",
         "plugins.security.ssl.transport.enforce_hostname_verification: true",
-        "# Note: JDK 24+ ships X25519MLKEM768; terminate SecP384r1MLKEM1024 on an OpenSSL 3.5+ proxy if CNSA 2.0 Level 5 is mandatory."
+        "# In jvm.options.d/pqc.options on JDK 27+ (JEP 527): -Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768"
       ],
       "compat": [
         "# /etc/opensearch/opensearch.yml — transitional (TLS 1.3 preferred, TLS 1.2 allowed)",
@@ -1316,8 +1322,8 @@
         "url": "https://docs.opensearch.org/latest/security/configuration/tls/"
       },
       {
-        "label": "OpenSearch Source Repository (GitHub)",
-        "url": "https://github.com/opensearch-project/OpenSearch"
+        "label": "OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3",
+        "url": "https://openjdk.org/jeps/527"
       }
     ]
   },
@@ -1407,8 +1413,8 @@
     },
     "references": [
       {
-        "label": "Smallstep step-ca Documentation",
-        "url": "https://smallstep.com/docs/step-ca/"
+        "label": "Smallstep step-ca Configuration Guide",
+        "url": "https://smallstep.com/docs/step-ca/configuration/"
       },
       {
         "label": "Smallstep step CLI Documentation",
