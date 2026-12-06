@@ -5408,11 +5408,11 @@ func runCNSA2PQC() throws {
 - Posture: Industry leader across AWS cloud edge, KMS/Private CA/CloudHSM, S3, and VPN; consumer IoT/camera lines largely unannounced
 - Summary: AWS anchors its entire cloud PQC rollout in formally verified `AWS-LC` (`mlkem-native`/`mldsa-native`) and `s2n-tls`, shipping production `ML-KEM` and `ML-DSA` across KMS, Private CA, CloudHSM `hsm2m.medium`, S3, CloudFront, ALB/NLB, API Gateway, Site-to-Site VPN, Transfer Family, Aurora PostgreSQL 18+, and IAM Roles Anywhere — while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV, Eero) represents long-lived embedded firmware & TLS exposure.
 - Vendor Docs: https://aws.amazon.com/security/post-quantum-cryptography/
-- References: [AWS Security Blog: Accelerating the Adoption of Post-Quantum Cryptography (Dec 2026)](https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/), [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks), [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [Dec 2, 2026 Joint Statement on PQC Transition (Amazon Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
+- References: [AWS Security Blog: Accelerating the Adoption of Post-Quantum Cryptography (Dec 2026)](https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/), [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks), [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [AWS What's New: Amazon CloudFront TLSv1.3_2025 Post-Quantum Policy](https://aws.amazon.com/about-aws/whats-new/2025/09/amazon-cloudfront-TLS-policy-post-quantum-support/), [AWS Site-to-Site VPN User Guide (RFC 9370 ML-KEM Tunnel Options)](https://docs.aws.amazon.com/pdfs/vpn/latest/s2svpn/s2s-vpn-user-guide.pdf), [Dec 2, 2026 Joint Statement on PQC Transition (Amazon Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
 
 - **Amazon CloudFront** (CDN / Edge · TLS Key Exchange) — **Default On**
   - Hybrid `ML-KEM` (`X25519MLKEM768`) enabled by default across viewer TLS 1.3 security policies.
-  - Use `TLS1.3_2025` to enforce strict TLS 1.3-only connections at the edge.
+  - Use `TLSv1.3_2025` to enforce strict TLS 1.3-only connections with hybrid `X25519MLKEM768` at the edge.
   - Harden CloudFront-to-origin TLS separately (e.g., ALB PQ policy or OpenSSL `3.5+` origin).
 - **AWS ALB & NLB** (Cloud Load Balancer · TLS Key Exchange) — **Opt-In Policy**
   - Pin `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` (or `ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09`) supporting `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`.
@@ -5465,7 +5465,7 @@ func runCNSA2PQC() throws {
   - Public HTTPS service APIs are transitioning under AWS’s global hybrid `ML-KEM` TLS rollout; requires updated client SDKs/OpenSSL `3.5+` to negotiate.
   - Encryption at rest via SSE-KMS (`AES-256`) is quantum-safe; MSK Kafka broker mTLS relies on cluster TLS/ACM PCA configuration.
 - **AWS Site-to-Site VPN & Direct Connect** (Hybrid Cloud Networking · IKEv2 RFC 9370 · MACsec) — **ML-KEM IKEv2 GA**
-  - AWS Site-to-Site VPN supports RFC 9370 IKEv2 additional key exchanges (`CreateVpnConnection` / `ModifyVpnTunnelOptions`) for Method `35` (`ML-KEM-512`), Method `36` (`ML-KEM-768`), and Method `37` (`ML-KEM-1024`).
+  - AWS Site-to-Site VPN supports RFC 9370 IKEv2 additional key exchanges (`Phase1AdditionalKeyExchanges` / `Phase2AdditionalKeyExchanges` via `CreateVpnConnection` / `ModifyVpnTunnelOptions`) for IANA Method `35` (`ML-KEM-512`), Method `36` (`ML-KEM-768`), and Method `37` (`ML-KEM-1024`).
   - Starting March 1, 2027, new Site-to-Site VPN connections default to AWS’s modernized cryptographic baseline; existing tunnels require explicit reconfiguration.
   - AWS Direct Connect supports `MACsec` (`AES-256-GCM-XPN`, Grover-safe) and can layer Site-to-Site VPN (`ML-KEM`) or PQ-TLS over VIFs.
 - **AWS Transfer Family (SFTP)** (Managed File Transfer · SSH Key Exchange) — **ML-KEM SFTP GA**
@@ -5551,10 +5551,10 @@ func runCNSA2PQC() throws {
 - Posture: Unified SymCrypt rollout across Windows 11, Server 2025/AD CS, .NET 10 & Azure Front Door; Key Vault, VPN & Entra ID migrating
 - Summary: Microsoft anchored Windows, Azure Linux, and `.NET 10` on SymCrypt with FIPS 203/204/205 support GA in 2026 (including AD CS `ML-DSA` and Schannel hybrid TLS); Azure Key Vault/Managed HSM, VPN Gateway, Entra ID tokens, and UEFI hardware roots remain key migration phases.
 - Vendor Docs: https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/
-- References: [Microsoft Edge Blog: Post-Quantum Certificate Changes Coming to Microsoft Edge (Dec 2026)](https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/), [Microsoft Learn: Post-Quantum Cryptography Readiness (SAF)](https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness), [Microsoft Quantum-Safe Security Program](https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/), [Microsoft SymCrypt Open-Source Crypto Library](https://github.com/microsoft/SymCrypt)
+- References: [Microsoft Edge Blog: Post-Quantum Certificate Changes Coming to Microsoft Edge (Dec 2026)](https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/), [Microsoft Learn: Post-Quantum Cryptography Readiness (SAF)](https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness), [Microsoft Quantum-Safe Security Program](https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/), [Microsoft Learn: Azure Front Door TLS Key Exchange Policies](https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy), [Microsoft SymCrypt Open-Source Crypto Library](https://github.com/microsoft/SymCrypt)
 
 - **Azure Front Door** (Cloud CDN / Edge · TLS 1.3 Key Exchange) — **Default On**
-  - TLS 1.3 Standard policy negotiates `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`.
+  - Supports selectable TLS Key Exchange Policies (`API 2026-07-01`: `serverTlsGroupPolicy` `Standard`, `Enhanced`, or `Custom`) negotiating `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` via `serverTlsGroups`.
   - Harden edge-to-origin TLS separately on your backend services.
 - **Windows 11 (24H2 / 25H2+)** (Desktop OS · SymCrypt · CNG · Schannel TLS) — **GA · Opt-In Policy**
   - SymCrypt powers native `ML-KEM`, `ML-DSA`, and `SLH-DSA` via Windows CNG.
@@ -5653,10 +5653,10 @@ func runCNSA2PQC() throws {
 - Posture: RHEL 10.1+, OpenShift 4.22+, and Fedora 42+ enable hybrid ML-KEM by default across system crypto-policies and ingress
 - Summary: Red Hat manages PQC centrally through system-wide crypto-policies across TLS, SSH, and IPsec in RHEL 10.1+ and Fedora, and ships default hybrid `ML-KEM` (`X25519MLKEM768`) in OpenShift 4.22+. RHEL 9 and clones (Rocky/Alma 9) remain on OpenSSL 3.0–3.2.
 - Vendor Docs: https://www.redhat.com/en/topics/security/post-quantum-cryptography
-- References: [Red Hat: Why Red Hat's Post-Quantum Strategy Is Already in Production (May 2026)](https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production), [Red Hat: 2026 Update — Road to Quantum-Safe Cryptography in OpenShift](https://www.redhat.com/en/blog/road-to-quantum-safe-cryptography-red-hat-openshift), [Red Hat Post-Quantum Cryptography Overview](https://www.redhat.com/en/topics/security/post-quantum-cryptography), [RHEL System-Wide Cryptographic Policies Docs](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10)
+- References: [Red Hat: Why Red Hat's Post-Quantum Strategy Is Already in Production (May 2026)](https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production), [Red Hat: 2026 Update — Road to Quantum-Safe Cryptography in OpenShift](https://www.redhat.com/en/blog/road-to-quantum-safe-cryptography-red-hat-openshift), [Red Hat Post-Quantum Cryptography Overview](https://www.redhat.com/en/topics/security/post-quantum-cryptography), [Red Hat Customer Portal: Post-Quantum Cryptography in RHEL](https://access.redhat.com/security/pqc/rhel), [Red Hat Knowledgebase #7119430: RHEL 10 Post-Quantum Cryptography & FIPS](https://access.redhat.com/kb/7119430)
 
 - **RHEL 10.1+, Fedora 42+ & FreeIPA / MIT Kerberos** (Enterprise Linux OS & IdM · crypto-policies · OpenSSL 3.5 · OpenSSH · Kerberos) — **Default On**
-  - System-wide `DEFAULT` crypto-policy prefers hybrid ML-KEM across TLS, SSH, and strongSwan (`update-crypto-policies --show`).
+  - System-wide `DEFAULT` crypto-policy prefers hybrid `ML-KEM` across TLS, SSH, and strongSwan (`update-crypto-policies --show`); RHEL `10.1+` also enables NIST-curve hybrids (`SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) under `FIPS` mode.
   - MIT Kerberos / FreeIPA supports quantum-safe symmetric `RFC 8009` (`aes256-cts-hmac-sha384-192`) + `FAST` armoring today, while Red Hat engineers co-author IETF `draft-ietf-kitten-pkinit-pqc` for `ML-KEM` smartcard PKINIT.
 - **Red Hat OpenShift 4.22+** (Enterprise Kubernetes Platform · Cluster Ingress · Go / OpenSSL 3.5 · Container Base Images) — **Default On (4.22+)**
   - OpenShift `4.22` ships with `ML-KEM` enabled by default, automatically negotiating hybrid `X25519MLKEM768` over TLS 1.3 via aligned Go, RHEL, and container base images.
@@ -5712,11 +5712,11 @@ func runCNSA2PQC() throws {
 - Posture: IKEv2 PPK & ML-KEM rolling out on IOS XE/FTD; broad legacy hardware exposure
 - Summary: Enterprise routers and firewalls face the CNSA 2.0 2026 prefer / 2030 exclusive networking gates. Cisco is also co-authoring IEEE 802.11 PQC Wi-Fi proposals (with Qualcomm, Microsoft, and Intel) and reiterated in Dec 2026 that enterprises must not pause hybrid PQC migrations.
 - Vendor Docs: https://www.cisco.com/c/en/us/about/trust-center/post-quantum-cryptography.html
-- References: [Cisco Security Blog: AI Just Stress-Tested PQC — Don't Pause, Accelerate (Dec 2026)](https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate), [Cisco Trust Center: Post-Quantum Cryptography](https://www.cisco.com/c/en/us/about/trust-center/post-quantum-cryptography.html), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
+- References: [Cisco Security Blog: AI Just Stress-Tested PQC — Don't Pause, Accelerate (Dec 2026)](https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate), [Cisco Trust Center: Post-Quantum Cryptography](https://www.cisco.com/c/en/us/about/trust-center/post-quantum-cryptography.html), [Cisco IOS XE 26.1+: Post-Quantum Cryptography for IKEv2 (ML-KEM)](https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/security-vpn/security-vpn/m-pqc-ikev2.html), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
 
 - **IOS XE / NX-OS / Catalyst Routers** (Enterprise Networking · IKEv2 VPN · SSH · Firmware) — **PPK Now · ML-KEM Rolling Out**
-  - Supports RFC 8784 Post-Quantum Pre-Shared Keys (PPK) today.
-  - Native RFC 9370 `ML-KEM` and `LMS`/`XMSS` firmware signing rolling out across modern Catalyst / 8000 series.
+  - IOS XE `17.x` supports RFC 8784 Post-Quantum Pre-Shared Keys (PPK) today; **Cisco IOS XE `26.1+`** ships native RFC 9370 IKEv2 `pqc mlkem768` and `pqc mlkem1024` on Cisco 8000 Series Secure Routers.
+  - Hardware-rooted `LMS`/`XMSS` firmware verification and broader Catalyst / NX-OS `ML-KEM` support continue rolling out.
 - **Cisco Secure Firewall (FTD / ASA)** (NGFW / VPN · IPsec · TLS Decryption) — **In Progress**
   - Audit TLS decryption rules for ~1.6 KB hybrid `X25519MLKEM768` ClientHello packets so firewalls do not drop or downgrade browser PQC handshakes.
   - Legacy ASA hardware lacks CNSA 2.0 headroom.
@@ -5731,14 +5731,14 @@ func runCNSA2PQC() throws {
 
 ### Palo Alto Networks
 - Crypto Stack: PAN-OS Crypto Engine
-- Posture: Active PQC proxy, cipher translation, and IKEv2 PQC support in modern PAN-OS
+- Posture: PAN-OS 11.2+/12.1+ ships FIPS 203 ML-KEM decryption, inline Quantum-Safe Cipher Translation, and RFC 9370 IKEv2 PQC
 - Summary: Palo Alto NGFWs sit directly in the path of corporate TLS traffic—making ClientHello fragmentation handling and SSL decryption compatibility an immediate operational priority.
-- Vendor Docs: https://www.paloaltonetworks.com/network-security
-- References: [Palo Alto Networks: The Mythos Moment Is Coming for Cryptography (Dec 2026)](https://www.paloaltonetworks.com/blog/2026/12/mythos-moment-coming-for-cryptography/), [Palo Alto Networks Post-Quantum Cryptography](https://www.paloaltonetworks.com/network-security), [Palo Alto PAN-OS Documentation](https://docs.paloaltonetworks.com/pan-os)
+- Vendor Docs: https://docs.paloaltonetworks.com/network-security/quantum-security/administration/quantum-security-concepts/support-for-quantum-features
+- References: [Palo Alto Networks: The Mythos Moment Is Coming for Cryptography (Dec 2026)](https://www.paloaltonetworks.com/blog/2026/12/mythos-moment-coming-for-cryptography/), [Palo Alto Networks Docs: Support for Quantum Security Features](https://docs.paloaltonetworks.com/network-security/quantum-security/administration/quantum-security-concepts/support-for-quantum-features), [Palo Alto Networks Docs: Cipher Suites Supported in PAN-OS 12.1 Decryption](https://docs.paloaltonetworks.com/compatibility-matrix/reference/supported-cipher-suites/cipher-suites-supported-in-pan-os-12-1/cipher-suites-supported-in-pan-os-12-1-decryption)
 
-- **PAN-OS / Strata NGFW** (Firewall / SSL Inspection · TLS Decryption · IKEv2 · Proxy) — **Supported in Current PAN-OS**
-  - Modern PAN-OS supports quantum-safe IKEv2 and inline PQC cipher translation.
-  - Older PAN-OS releases can drop or downgrade 1.4 KB `X25519MLKEM768` ClientHellos during SSL decryption.
+- **PAN-OS 11.2+ / 12.1+ & Strata NGFW** (Firewall / SSL Inspection · TLS Decryption · Inline Cipher Translation · IKEv2) — **PAN-OS 11.2+/12.1+ GA**
+  - PAN-OS `11.2+` and `12.1+` ship FIPS 203 `ML-KEM` TLS 1.3 decryption, inline Quantum-Safe Cipher Translation (wrapping legacy backends with hybrid PQC), and RFC 9370 IKEv2 PQC.
+  - Older PAN-OS releases can drop or downgrade ~1.6 KB `X25519MLKEM768` ClientHellos during SSL decryption.
 - **Prisma Access & GlobalProtect** (SASE / Remote VPN · IPsec / SSL VPN Tunnels) — **Rolling Out**
   - Hybrid PQC key exchange rolling out for gateway tunnels.
   - Verify GlobalProtect client versions across managed laptops.
@@ -5747,14 +5747,14 @@ func runCNSA2PQC() throws {
 
 ### Fortinet
 - Crypto Stack: FortiOS Crypto / SPU
-- Posture: ML-KEM hybrid IKEv2 in FortiOS 7.6+; verify SSL inspection for 1.4 KB ClientHello
+- Posture: FortiOS 7.6.1+ ships RFC 9370 ML-KEM IKEv2 and 7.6.5+ adds proxy/agentless VPN PQC (FIPS-CC caveat applies)
 - Summary: FortiGate firewalls introduced hybrid ML-KEM IKEv2 support in recent FortiOS releases, while legacy branches and campus hardware require upgrade planning.
-- Vendor Docs: https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography
-- References: [Fortinet Blog: From Awareness to Action on Post-Quantum Cryptography (Jul 2026)](https://www.fortinet.com/blog/industry-trends/from-awareness-to-action-helping-organizations-prepare-for-post-quantum-cryptography), [Fortinet Post-Quantum Cryptography Resources](https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography)
+- Vendor Docs: https://docs.fortinet.com/document/fortigate/7.6.0/new-features/229631/enhancing-security-with-post-quantum-cryptography-for-ipsec-key-exchange-7-6-1
+- References: [Fortinet Blog: From Awareness to Action on Post-Quantum Cryptography (Jul 2026)](https://www.fortinet.com/blog/industry-trends/from-awareness-to-action-helping-organizations-prepare-for-post-quantum-cryptography), [Fortinet Docs: Post-Quantum Cryptography for IPsec IKEv2 (FortiOS 7.6.1)](https://docs.fortinet.com/document/fortigate/7.6.0/new-features/229631/enhancing-security-with-post-quantum-cryptography-for-ipsec-key-exchange-7-6-1), [Fortinet Docs: Post-Quantum Cryptography for Agentless VPN (FortiOS 7.6.5)](https://docs.fortinet.com/document/fortigate/7.6.0/new-features/43632/post-quantum-cryptography-for-agentless-vpn-7-6-5)
 
-- **FortiGate / FortiOS (7.6+)** (NGFW / IPsec VPN · IKEv2 ML-KEM · SSL Inspection) — **IKEv2 PQ in 7.6+**
-  - Supports hybrid `ML-KEM` key exchanges in IKEv2 (RFC 9370).
-  - Test deep SSL inspection against Chrome/Firefox `X25519MLKEM768` handshakes.
+- **FortiGate / FortiOS (7.6.1+)** (NGFW / IPsec VPN · IKEv2 ML-KEM · Proxy SSL Inspection) — **IKEv2 & Proxy PQC (7.6.1+)**
+  - FortiOS `7.6.1+` ships RFC 9370 IKEv2 `addke1` (`ml-kem-512`, `ml-kem-768`, `ml-kem-1024`), and FortiOS `7.6.5+` extends hybrid `ML-KEM` to proxy-mode SSL/agentless VPN.
+  - Caveat: FortiOS FIPS-CC mode currently restricts non-validated PQC key-exchange groups; test deep SSL inspection against ~1.6 KB `X25519MLKEM768` ClientHellos.
 - **FortiClient VPN** (Remote Access Client · IPsec / SSL VPN) — **Rolling Out**
   - Migrate off legacy SSL-VPN toward IPsec IKEv2 with hybrid `ML-KEM` on current FortiClient builds.
 - **FortiSwitch & FortiAP** (Campus Switching / Wi-Fi · CAPWAP · Firmware Signing) — **Impacted / Tracking**
@@ -6086,14 +6086,14 @@ func runCNSA2PQC() throws {
   - Check EOS releases for OpenSSH `10.0+` (`mlkem768x25519-sha256`) and plan CNSA 2.0 firmware verification compliance ahead of 2030 networking deadlines.
 
 ### F5
-- Crypto Stack: BIG-IP TMOS 17.5+ · NGINX Plus (OpenSSL 3.5+)
-- Posture: BIG-IP 17.5+ supports X25519MLKEM768 hybrid TLS 1.3; older TMOS 15.x/16.x fleets require upgrade
+- Crypto Stack: BIG-IP TMOS 17.5.1+ / 21.1+ · NGINX Plus (OpenSSL 3.5+)
+- Posture: BIG-IP 17.5.1+ supports X25519MLKEM768 and 21.1+ adds SecP256r1MLKEM768 / SecP384r1MLKEM1024; TMOS 15.x/16.x requires upgrade
 - Summary: F5 BIG-IP 17.5+ transitioned from draft X25519Kyber768 to standardized FIPS 203 X25519MLKEM768 for enterprise application delivery, alongside NGINX Plus OpenSSL 3.5+ support.
 - Vendor Docs: https://www.f5.com/company/blog/the-nsa-post-quantum-advisory-what-cisos-should-do-now
-- References: [F5: The NSA's Post-Quantum Advisory — What CISOs Should Do Now (Dec 2026)](https://www.f5.com/company/blog/the-nsa-post-quantum-advisory-what-cisos-should-do-now), [F5 Support KB K000149577: Enable Post-Quantum Cryptography in BIG-IP TMOS](https://my.f5.com/manage/s/article/K000149577)
+- References: [F5: The NSA's Post-Quantum Advisory — What CISOs Should Do Now (Dec 2026)](https://www.f5.com/company/blog/the-nsa-post-quantum-advisory-what-cisos-should-do-now), [F5 Support KB K000149577: Enable Post-Quantum Cryptography in BIG-IP TMOS](https://my.f5.com/manage/s/article/K000149577), [F5 Support KB K000161408: BIG-IP Post-Quantum TLS Cipher Groups](https://my.f5.com/manage/s/article/K000161408), [F5 DevCentral: What's New in BIG-IP v21.1 (SecP256r1/SecP384r1 ML-KEM)](https://community.f5.com/t/whats-new-in-big-ip-v21-1/77161)
 
-- **BIG-IP LTM / TMOS (17.5+)** (Enterprise Load Balancer / ADC · Client & Server TLS 1.3 (X25519MLKEM768)) — **Prod Ready (TMOS 17.5+)**
-  - Supports standardized FIPS 203 `X25519MLKEM768` hybrid key exchange in Client SSL / Server SSL profiles.
+- **BIG-IP LTM / TMOS (17.5.1+ / 21.1+)** (Enterprise Load Balancer / ADC · Client & Server TLS 1.3 (ML-KEM Hybrids)) — **Prod Ready (17.5.1+ / 21.1+)**
+  - BIG-IP `17.5.1+` supports standardized FIPS 203 `X25519MLKEM768` in Client SSL and Server SSL profiles via Cipher Rules/Groups (`X25519:X25519MLKEM768`); **BIG-IP `21.1+`** adds NIST-curve hybrids `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`.
   - High-leverage control point: enabling hybrid ML-KEM on BIG-IP shields legacy backend pools from HNDL immediately.
 - **NGINX Plus & F5 Distributed Cloud WAAP** (Edge Proxy / WAAP · OpenSSL 3.5+ TLS 1.3) — **Prod Ready**
   - NGINX Plus linked against OpenSSL `3.5+` natively negotiates `X25519MLKEM768` and `SecP384r1MLKEM1024`.
@@ -6415,7 +6415,7 @@ func runCNSA2PQC() throws {
 - Posture: Hardware-accelerated NIST PQC on IBM z17/Crypto Express 8S HSMs + enterprise CBOM discovery via IBM Quantum Safe
 - Summary: IBM ships hardware-accelerated NIST PQC (`ML-KEM`, `ML-DSA`) inside Crypto Express 8S and IBM 4770 HSMs across IBM z17, LinuxONE 5, and Power11 systems, paired with IBM Quantum Safe / Guardium Cryptography Manager for enterprise CBOM discovery and remediation.
 - Vendor Docs: https://www.ibm.com/quantum/quantum-safe
-- References: [IBM Quantum Safe Initiative](https://www.ibm.com/quantum/quantum-safe), [IBM z17 Mainframe Overview](https://www.ibm.com/products/z17), [IBM Quantum Blog](https://www.ibm.com/quantum/blog)
+- References: [IBM Quantum Safe Initiative](https://www.ibm.com/quantum/quantum-safe), [IBM z17 Mainframe Overview](https://www.ibm.com/products/z17), [IBM Research: Post-Quantum Cryptography Security & AI Infrastructure](https://research.ibm.com/blog/anthropic-pqc-security)
 
 - **IBM z17, LinuxONE 5 & Power11 (Crypto Express 8S / 4770 HSM)** (Mainframe & Hardware HSM · Hardware ML-KEM · ML-DSA · Dual-Signed Firmware) — **Hardware PQC GA**
   - Built-in hardware-accelerated NIST `ML-KEM` and `ML-DSA` via Crypto Express 8S and IBM 4770 PCIe HSMs across `IBM z17`, `LinuxONE 5`, and `Power11`.
