@@ -9,6 +9,7 @@ Welcome, agents and humans. This repo powers [pqctimeline.com](https://pqctimeli
 ```text
 data/
 ├── meta.json            # security profiles + config category manifest
+├── timeline.json        # Overview PQC milestone timeline
 ├── advisories.json      # Overview advisories (government, standards, industry)
 ├── standards.json       # Standards pipeline: blocked -> in-draft -> spec-final -> shipped
 ├── algorithms.json      # NIST FIPS 203-207, CNSA 2.0, legacy algorithms
@@ -23,12 +24,27 @@ scripts/generate-llms.py # regenerates llms.txt, llms-full.txt, robots.txt, site
 
 ## Sourcing rules (enforced by `scripts/validate.py`)
 
-- Every claim needs a **primary, verifiable `https://` source** that returns HTTP 200: official vendor docs and release notes, RFCs and IETF drafts, NIST FIPS/SP, government advisories. No aggregators, no guesses. If you cannot find a primary source, do not add the claim.
-- **No generic root URLs or cross-vendor links**: Do not cite homepage or generic roots (`https://vendor.com/`, `/blog/`, `/security/`, `/docs/`) when a specific PQC doc, release note, changelog, or tracking issue exists, and never copy an unrelated vendor's URL into another vendor's `references`.
+- Every claim needs a **primary, verifiable `https://` source** that returns HTTP 200: official vendor docs and release notes, RFCs and IETF drafts, NIST FIPS/SP, government advisories. No aggregators, no guesses, and never commit search/grounding redirect URLs (`vertexaisearch.cloud.google.com/grounding-api-redirect`, `google.com/url?`, link shorteners). If you cannot find a primary source that returns HTTP 200, do not add the claim.
+- **No generic root URLs or cross-vendor links**: Do not cite homepage or generic roots (`https://vendor.com/`, `/blog/`, `/security/`, `/docs/`, or IETF `/wg/*/about/`) when a specific PQC doc, release note, changelog, RFC/draft, or tracking issue exists, and never copy an unrelated vendor's URL into another vendor's `references`.
 - Do not repeat the same URL within one item's `references`, or across `advisories.json`.
-- Be precise about status. `ready` means shipped and explicitly documented in a primary vendor release note or doc (never infer `ready` from a cloud edge or generic marketing blog); use `in-progress` for announced or preview work and `impacted` for products that still use only classical crypto.
+- Be precise about status. `ready` means shipped and explicitly documented in a primary vendor release note or doc (never infer `ready` from a cloud edge, CDN proxy, base OS OpenSSL, or generic marketing blog); use `in-progress` for announced or preview work and `impacted` for products that still use only classical crypto.
 - Never put HTML comments (`<!--`), raw HTML tags, `javascript:`/`data:` URIs, invisible or bidi Unicode, triple-backtick fences inside templates, or dangerous shell patterns (`curl ... | sh`, `/dev/tcp`, `rm -rf /`) in any JSON file.
 - Prefer small, focused PRs. List the primary URLs you verified in the PR description.
+
+## Technical & anti-cheat guardrails
+
+Common accuracy traps caught across audits (do not reintroduce these):
+
+- **Java / JVM**: JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only; TLS 1.3 hybrid `X25519MLKEM768` landed in **JDK 27 (`JEP 527`)**.
+- **PostgreSQL 18**: `ssl_groups` defaults to `'X25519:prime256v1'` (classical); `X25519MLKEM768` must be explicitly configured.
+- **OpenSSH**: `10.0` made `mlkem768x25519-sha256` default; `WarnWeakCrypto` landed in **`10.1`**.
+- **Dovecot 2.4**: renamed SSL directives (`ssl_server_cert_file`, `ssl_server_key_file`, `ssl_server_prefer_ciphers`); `ssl_dh` was removed.
+- **NGINX / GitLab Omnibus**: never put TLS 1.3 cipher suites (`TLS_AES_*`) inside `ssl_ciphers` (`SSL_CTX_set_cipher_list` rejects them and crashes startup).
+- **Traefik**: `curvePreferences` with `X25519MLKEM768` requires **v3.5+** (PR #11731).
+- **SOPS / age**: native `age1pq1...` hybrid recipients require **age v1.3.0+** and **SOPS v3.12.0+**.
+- **Cloudflare Terraform v5**: use `cloudflare_zone_setting`, not the removed v4 `cloudflare_zone_settings_override`.
+- **wolfSSL**: use `wolfSSL_CTX_set1_groups_list`, not non-existent `wolfSSL_CTX_UseKeyShare`.
+- **NIST SP 800-208**: approves `LMS`/`XMSS` with `SHA-256` and `SHAKE256` only (excludes `SHA-512`).
 
 ## Dataset schemas
 
