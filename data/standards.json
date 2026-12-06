@@ -37,26 +37,26 @@
       "shortName": "Wi-Fi WPA3 / 802.11",
       "domain": "Wireless & Layer 2",
       "body": "IEEE 802.11 / Wi-Fi Alliance",
-      "specRef": "IEEE 802.11 / Wi-Fi Alliance Pending",
+      "specRef": "IEEE P802.11 PQC Study Group (PAR/CSD)",
       "status": "blocked",
       "stage": 1,
-      "statusLabel": "Blocked · No 802.11 Spec",
+      "statusLabel": "Blocked · No Final 802.11 Spec",
       "targetWindow": "2028+ (AP & OS Refresh)",
       "wireImpact": "1.2-2.5 KB keys across 802.1X EAP / RF frames",
       "replaces": "WPA3 Dragonfly ECDH (P-256) & Classical EAP-TLS",
-      "blocker": "No finalized IEEE 802.11 PQ-SAE/OWE amendment; RADIUS servers and OS supplicants must handle EAP-TLS 1.3 hybrid ML-KEM packet fragmentation.",
+      "blocker": "IEEE P802.11 PQC Study Group approved a PAR/CSD for PQ-SAE, PQ-OWE, and ML-KEM PASN, but no finalized 802.11 amendment exists yet; RADIUS servers and OS supplicants must also handle EAP-TLS 1.3 hybrid ML-KEM packet fragmentation.",
       "impactedEcosystem": "Cisco, Ubiquiti UniFi, HPE Aruba, Juniper Mist, Amazon Eero, FreeRADIUS, Windows/macOS/iOS/Android Wi-Fi Supplicants",
       "mitigationNow": "Enforce WPA3-Enterprise 192-bit (`GCMP-256` symmetric AES-256 bulk encryption) where supported, and never rely on Layer-2 Wi-Fi alone for confidentiality: enforce Layer-3/7 hybrid `ML-KEM` TLS 1.3 and PQ VPNs (`Tailscale v1.106.3+`, `WireGuard + Rosenpass`, `IKEv2 RFC 9370`) over wireless networks.",
-      "summary": "WPA3-Personal (SAE Dragonfly) relies on classical P-256 ECDH vulnerable to passive RF Harvest-Now-Decrypt-Later capture, and enterprise 802.1X EAP-TLS still lacks universal hybrid `ML-KEM` support across RADIUS servers, access points, and client supplicants.",
-      "url": "https://www.wi-fi.org/discover-wi-fi/security",
+      "summary": "WPA3-Personal (SAE Dragonfly) relies on classical P-256 ECDH vulnerable to passive RF Harvest-Now-Decrypt-Later capture; IEEE P802.11 PQC Study Group work is underway for PQ-SAE/OWE, while enterprise 802.1X EAP-TLS still lacks universal hybrid `ML-KEM` support.",
+      "url": "https://www.ieee802.org/11/Reports/pqc_update.htm",
       "references": [
+        {
+          "label": "IEEE P802.11 Post-Quantum Cryptography Study Group",
+          "url": "https://www.ieee802.org/11/Reports/pqc_update.htm"
+        },
         {
           "label": "Wi-Fi Alliance Security Overview (WPA3)",
           "url": "https://www.wi-fi.org/discover-wi-fi/security"
-        },
-        {
-          "label": "IEEE 802.11 Working Group Status",
-          "url": "https://www.ieee802.org/11/"
         },
         {
           "label": "IETF RFC 9190 (EAP-TLS 1.3)",
@@ -70,26 +70,30 @@
       "shortName": "DNSSEC PQC",
       "domain": "Internet Infrastructure",
       "body": "IETF DNSOP",
-      "specRef": "IETF DNSOP Pending (FN-DSA / ML-DSA)",
+      "specRef": "draft-westerbaan-dnssec-mldsa · draft-ietf-dnsop-multi-alg-rules · FIPS 206",
       "status": "blocked",
       "stage": 1,
       "statusLabel": "Blocked · 1,232 B UDP MTU",
       "targetWindow": "2027-2029 (Awaits FIPS 206)",
       "wireImpact": "< 1,232 B DNS UDP MTU constraint (~897 B FN-DSA pubkey)",
       "replaces": "ECDSA P-256 (Alg 13) / RSA-2048 DNSSEC",
-      "blocker": "Standard `ML-DSA` signatures (2.4-4.6 KB) exceed safe 1,232-byte DNS UDP packet limits, risking fragmentation and DDoS amplification; awaits compact `FN-DSA` (FIPS 206) and IETF DNSOP codepoints.",
+      "blocker": "Standard `ML-DSA` signatures (2.4-4.6 KB) exceed safe 1,232-byte DNS UDP packet limits, risking fragmentation and DDoS amplification; active drafts explore `ML-DSA-44`, Merkle Tree Ladders, and multi-algorithm rules while awaiting compact `FN-DSA` (FIPS 206).",
       "impactedEcosystem": "AWS Route 53, Cloudflare DNS, Google Cloud DNS, BIND, Unbound, PowerDNS, TLD Registries",
       "mitigationNow": "Maintain automated DNSSEC key rollovers (`ECDSA P-256`) and protect recursive DNS transport in transit with `DoH` / `DoT` over hybrid `X25519MLKEM768` TLS 1.3.",
-      "summary": "Post-quantum DNSSEC signing is constrained by strict DNS UDP packet budgets; production deployment depends on compact lattice signatures (`FIPS 206 FN-DSA`) or TCP-first transport standards plus IANA DNSSEC algorithm allocations.",
-      "url": "https://datatracker.ietf.org/wg/dnsop/about/",
+      "summary": "Post-quantum DNSSEC signing is constrained by strict DNS UDP packet budgets; production deployment depends on compact lattice signatures (`FIPS 206 FN-DSA`) or Merkle Tree Ladder / TCP transport standards plus IANA DNSSEC algorithm allocations.",
+      "url": "https://datatracker.ietf.org/doc/draft-westerbaan-dnssec-mldsa/",
       "references": [
         {
-          "label": "IETF DNSOP Working Group",
-          "url": "https://datatracker.ietf.org/wg/dnsop/about/"
+          "label": "IETF Draft: ML-DSA for DNSSEC (draft-westerbaan-dnssec-mldsa)",
+          "url": "https://datatracker.ietf.org/doc/draft-westerbaan-dnssec-mldsa/"
         },
         {
-          "label": "NIST PQC Standardization Project (FIPS 206 FN-DSA)",
-          "url": "https://csrc.nist.gov/projects/post-quantum-cryptography"
+          "label": "IETF DNSOP Draft: Multiple Algorithm Rules in DNSSEC",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-dnsop-multi-alg-rules/"
+        },
+        {
+          "label": "IETF Draft: ML-DSA with Merkle Tree Ladders for DNSSEC",
+          "url": "https://datatracker.ietf.org/doc/draft-kaizer-dnsop-ml-dsa-mtl-dnssec/"
         }
       ]
     },
@@ -110,11 +114,15 @@
       "impactedEcosystem": "Windows 11 / Server, RHEL / Ubuntu / Debian Shim, Dell / HPE / Lenovo / Supermicro BIOS & BMCs, Microsoft Surface",
       "mitigationNow": "Complete classical UEFI 2023 CA migrations cleanly, require `LMS`/`XMSS` (`NIST SP 800-208`) or `ML-DSA` firmware root-of-trust roadmaps in 2027+ server/endpoint RFPs, and inventory long-lived hardware lifecycles.",
       "summary": "Pre-boot UEFI Secure Boot keys (`PK`, `KEK`, `db`) and Linux/Windows bootloaders still rely on classical RSA signatures; migrating hardware roots of trust has the longest replacement tail of any PQC dependency.",
-      "url": "https://uefi.org/specifications",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/pqc-uefi-secure-boot-requirements-windows-devices?view=windows-11",
       "references": [
         {
-          "label": "UEFI Forum Specifications",
-          "url": "https://uefi.org/specifications"
+          "label": "Microsoft Learn: PQC UEFI Secure Boot Requirements for Windows Devices",
+          "url": "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/pqc-uefi-secure-boot-requirements-windows-devices?view=windows-11"
+        },
+        {
+          "label": "UEFI Forum: Impact of PQC on UEFI BIOS",
+          "url": "https://uefi.org/events/impact-post-quantum-cryptography-uefi-bios"
         },
         {
           "label": "NIST SP 800-208 (LMS/XMSS Firmware Signing)",
@@ -139,15 +147,19 @@
       "impactedEcosystem": "AWS Payment Cryptography, Stripe, Card Acquirers, Payment HSMs (Thales payShield), EMV Smartcards, POS Terminals",
       "mitigationNow": "Enable hybrid `ML-KEM` PQ-TLS on all payment API endpoints (AWS Payment Cryptography, Stripe, issuer APIs) today and enforce `AES-256` / `TR-31` symmetric key blocks where supported.",
       "summary": "While cloud payment APIs already negotiate hybrid `ML-KEM` TLS at the edge, card-present EMV offline data authentication and inter-bank TR-34 key exchange remain classical until PCI SSC, EMVCo, and ANSI X9 publish PQC profiles.",
-      "url": "https://www.pcisecuritystandards.org/document_library/",
+      "url": "https://x9.org/new-x9-report-migrating-to-post-quantum-cryptography/",
       "references": [
         {
-          "label": "PCI Security Standards Council",
-          "url": "https://www.pcisecuritystandards.org/document_library/"
+          "label": "ASC X9: Migrating to Post-Quantum Cryptography (Financial Readiness)",
+          "url": "https://x9.org/new-x9-report-migrating-to-post-quantum-cryptography/"
         },
         {
-          "label": "EMVCo Specifications & Technical Resources",
-          "url": "https://www.emvco.com/specifications/"
+          "label": "EMVCo: Enabling Seamless and Secure Payments in 2026",
+          "url": "https://www.emvco.com/news-publications/enabling-seamless-and-secure-payments-in-2026/"
+        },
+        {
+          "label": "PCI SSC Blog: Preparing for Post-Quantum Cryptography",
+          "url": "https://blog.pcisecuritystandards.org/the-quantum-leap-preparing-for-post-quantum-cryptography-featuring-futurex"
         }
       ]
     },
@@ -168,18 +180,18 @@
       "impactedEcosystem": "YubiKey, Okta FastPass, Apple/Google/Microsoft Passkeys, 1Password, Bitwarden, Enterprise FIDO2 Relying Parties",
       "mitigationNow": "Continue rolling out phishing-resistant FIDO2/Passkeys today (short-lived auth challenges are NOT exposed to passive HNDL capture like TLS traffic), and ensure hardware key procurement cycles account for PQC-capable next-gen silicon.",
       "summary": "Passkeys and roaming security keys currently sign assertions with classical `ES256`/`EdDSA`. Even though `RFC 9964` unlocked COSE `ML-DSA` encoding, end-to-end FIDO2 PQC requires W3C WebAuthn updates, CTAP2 firmware/hardware support, and MDS attestation chains.",
-      "url": "https://fidoalliance.org/specifications/",
+      "url": "https://fidoalliance.org/specs/fido-security-requirements/fido-authenticator-allowed-cryptography-list-v1.5.1-fd-20251016.html",
       "references": [
         {
-          "label": "FIDO Alliance Specifications (FIDO2 / CTAP2)",
-          "url": "https://fidoalliance.org/specifications/"
+          "label": "FIDO Authenticator Allowed Cryptography List",
+          "url": "https://fidoalliance.org/specs/fido-security-requirements/fido-authenticator-allowed-cryptography-list-v1.5.1-fd-20251016.html"
         },
         {
           "label": "IETF RFC 9964 (ML-DSA for JOSE & COSE)",
           "url": "https://datatracker.ietf.org/doc/html/rfc9964"
         },
         {
-          "label": "W3C WebAuthn Specification",
+          "label": "W3C WebAuthn Level 3 Recommendation",
           "url": "https://www.w3.org/TR/webauthn-3/"
         }
       ]
@@ -201,7 +213,7 @@
       "impactedEcosystem": "Let's Encrypt, Cloudflare, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari, ACME Clients",
       "mitigationNow": "Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, check your certificate's Issuer: a 90-day cert signed by a `P-256` CA after **Dec 15, 2026** is still valid on March 15, 2027 and will hit Chrome's full-page interstitial. Top affected intermediates: `Google Trust Services WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4`, `Sectigo Public Server Authentication CA DV E36`, and `Amazon ECDSA 256` intermediates. Re-key to `ECDSA P-384` or `RSA-3072` (`certbot --key-type ecdsa --elliptic-curve secp384r1`, add `--new-key` if the key is reused; `acme.sh --keylength ec-384`; Caddy `key_type p384`) and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of Q1 2027 MTCs.",
       "summary": "Following the Dec 2, 2026 NSA advisory, Chrome confirmed very early 2027 MTC availability with active CA interop testing (plus a March 15, 2027 `ECDSA P-256` CA distrust deadline), Let's Encrypt accelerated `ML-DSA` MTCs toward early February 2027 GA, and Cloudflare announced free PQ MTC issuance in Q1 2027 under Project Quantum Leap.",
-      "url": "https://datatracker.ietf.org/wg/plants/about/",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/",
       "references": [
         {
           "label": "Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)",
@@ -220,6 +232,10 @@
           "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/"
         },
         {
+          "label": "IETF ACME Profiles Extension (draft-ietf-acme-profiles)",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-acme-profiles/"
+        },
+        {
           "label": "CA/Browser Forum Ballot SC081v3 (47-Day Certs)",
           "url": "https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/"
         },
@@ -230,31 +246,64 @@
       ]
     },
     {
+      "id": "ietf-tls13-pure-mlkem-mldsa",
+      "name": "TLS 1.3 Pure ML-KEM & ML-DSA Authentication",
+      "shortName": "TLS 1.3 Pure ML-KEM / ML-DSA",
+      "domain": "Transport & Remote Access",
+      "body": "IETF TLS WG",
+      "specRef": "draft-ietf-tls-mlkem (IESG Approved) · draft-ietf-tls-mldsa (Stream Hold)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "In Draft · Pure KEM Approved",
+      "targetWindow": "2027 (Pure ML-KEM RFC · ML-DSA Appeal)",
+      "wireImpact": "1.1-1.6 KB pure ML-KEM · 2.4-4.6 KB ML-DSA handshake sigs",
+      "replaces": "Hybrid PQ/T KEX (when pure CNSA 2.0 required) & RSA/ECDSA TLS Auth",
+      "blocker": "`draft-ietf-tls-mlkem-11` (pure `ML-KEM-512`/`768`/`1024` NamedGroups for CNSA 2.0 and post-hybrid profiles) is IESG-approved awaiting RFC assignment; `draft-ietf-tls-mldsa-06` completed IESG evaluation but was placed on Stream Hold on Nov 24, 2026 pending an IAB appeal.",
+      "impactedEcosystem": "OpenSSL 3.5+, BoringSSL, AWS-LC, NSS, NSS/CNSA 2.0 Federal Systems, Private mTLS Service Meshes",
+      "mitigationNow": "Deploy standardized hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` (`RFC 10024`) in production today; use pure `ML-KEM-1024` only in closed CNSA 2.0 environments where both peers explicitly support it.",
+      "summary": "Companion IETF TLS WG specifications to `RFC 10024` defining standalone (non-hybrid) `ML-KEM` key agreement (IESG-approved) and `ML-DSA` certificate authentication in TLS 1.3.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/",
+      "references": [
+        {
+          "label": "IETF Draft: Pure ML-KEM Key Agreement for TLS 1.3 (draft-ietf-tls-mlkem)",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/"
+        },
+        {
+          "label": "IETF Draft: Use of ML-DSA in TLS 1.3 (draft-ietf-tls-mldsa)",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/"
+        }
+      ]
+    },
+    {
       "id": "openssh-pq-auth-keys",
       "name": "OpenSSH PQ Host & User Auth Keys",
       "shortName": "OpenSSH PQ Auth Keys",
       "domain": "Transport & Remote Access",
-      "body": "IETF SSHEXT / OpenSSH",
-      "specRef": "IETF SSHEXT / OpenSSH Pending (ssh-mldsa)",
+      "body": "IETF SSHM / OpenSSH",
+      "specRef": "draft-ietf-sshm-composite-sigs · draft-sfluhrer-ssh-mldsa",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft · Auth Spec Pending",
+      "statusLabel": "In Draft · SSHM Drafts Active",
       "targetWindow": "2027",
       "wireImpact": "1,952-2,592 B pubkey / 3.3-4.6 KB auth signature",
       "replaces": "ssh-ed25519, ecdsa-sha2-*, ssh-rsa Host & User Keys",
-      "blocker": "OpenSSH 10+ solved session confidentiality with `mlkem768x25519-sha256` KEX, but standardized post-quantum SSH host keys, user authentication keys, and SSH CA certificates have not yet landed upstream.",
+      "blocker": "OpenSSH 10+ solved session confidentiality with `mlkem768x25519-sha256` KEX (`RFC 10042`), while post-quantum SSH host/user authentication keys are actively progressing in IETF SSHM (`draft-ietf-sshm-composite-sigs`, `draft-sfluhrer-ssh-mldsa`) and have not yet landed upstream in OpenSSH.",
       "impactedEcosystem": "OpenSSH, GitHub, GitLab (gitlab-sshd), Bitbucket, Linux Bastions, 1Password SSH Agent, HashiCorp Vault SSH CA",
       "mitigationNow": "Upgrade all SSH servers and clients to `OpenSSH 10.0+` immediately so every session negotiates `mlkem768x25519-sha256` KEX, and audit weak peers via `WarnWeakCrypto`.",
-      "summary": "While SSH session traffic is already quantum-safe via hybrid `ML-KEM` key exchange in OpenSSH 10+, host identity verification and user key authentication still rely on classical `ssh-ed25519` / `ecdsa` until upstream `ML-DSA` key formats ship.",
-      "url": "https://www.openssh.com/pq.html",
+      "summary": "While SSH session traffic is already quantum-safe via hybrid `ML-KEM` key exchange in OpenSSH 10+, host identity verification and user key authentication still rely on classical `ssh-ed25519` / `ecdsa` until IETF SSHM composite/standalone `ML-DSA` key formats ship.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/",
       "references": [
+        {
+          "label": "IETF SSHM Draft: Post-Quantum Composite Signatures in SSH",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/"
+        },
+        {
+          "label": "IETF Draft: SSH Support of ML-DSA (draft-sfluhrer-ssh-mldsa)",
+          "url": "https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/"
+        },
         {
           "label": "OpenSSH Post-Quantum Cryptography Guidance",
           "url": "https://www.openssh.com/pq.html"
-        },
-        {
-          "label": "IETF SSHEXT Working Group",
-          "url": "https://datatracker.ietf.org/wg/sshm/about/"
         }
       ]
     },
@@ -359,26 +408,55 @@
       "shortName": "TCG TPM 2.0 v185",
       "domain": "Hardware & Firmware",
       "body": "Trusted Computing Group (TCG)",
-      "specRef": "TCG TPM 2.0 Library Spec Rev 1.85",
+      "specRef": "TCG TPM 2.0 Library Spec Rev 1.85 · PTP 1.07",
       "status": "spec-final",
       "stage": 3,
       "statusLabel": "Spec Final · Silicon Pending",
       "targetWindow": "2027-2028 (Discrete & fTPM)",
       "wireImpact": "Sequenced TPM commands for ML-DSA AK & ML-KEM EK",
       "replaces": "Classical RSA-2048 / ECC P-256 TPM 2.0 Roots",
-      "blocker": "TCG published TPM 2.0 Rev 1.85 adding `ML-DSA` attestation, `ML-KEM` endorsement, and sequenced signing commands, but commercial discrete TPMs, firmware TPMs, and OS disk-sealing stacks must still ship v185 silicon.",
+      "blocker": "TCG published TPM 2.0 Rev 1.85 (`TPM2_Encapsulate`/`Decapsulate`, sequenced `ML-DSA` signing) and PC Client PTP 1.07, but commercial discrete TPMs, firmware TPMs, and OS disk-sealing stacks must still ship v185 silicon.",
       "impactedEcosystem": "Infineon OPTIGA TPM, Intel PTT, AMD fTPM, Microsoft Pluton, Windows BitLocker, Linux LUKS2 / systemd-cryptenroll",
       "mitigationNow": "Enforce `AES-256-XTS` disk encryption (Grover-safe symmetric keys) in BitLocker, FileVault, and LUKS2 today, and require TPM 2.0 v185 PQC readiness in upcoming hardware procurement.",
-      "summary": "The Trusted Computing Group finalized TPM 2.0 v185 to support post-quantum attestation and endorsement keys on constrained security chips; real-world protection now depends on silicon fabrication and OS kernel/TSS rollout.",
-      "url": "https://www.trustedcomputinggroup.org/work-groups/tpm",
+      "summary": "The Trusted Computing Group finalized TPM 2.0 v185 and PTP 1.07 to support post-quantum attestation and endorsement keys on constrained security chips; real-world protection now depends on silicon fabrication and OS kernel/TSS rollout.",
+      "url": "https://www.trustedcomputinggroup.org/news/new-computing-specification-implements-pqc-measures-to-protect-users-from-quantum-attacks",
       "references": [
         {
-          "label": "TCG Trusted Platform Module Work Group",
-          "url": "https://www.trustedcomputinggroup.org/work-groups/tpm"
+          "label": "TCG Announcement: TPM 2.0 v1.85 PQC Measures",
+          "url": "https://www.trustedcomputinggroup.org/news/new-computing-specification-implements-pqc-measures-to-protect-users-from-quantum-attacks"
         },
         {
           "label": "TCG TPM 2.0 Library Specification",
           "url": "https://www.trustedcomputinggroup.org/resources/documents/tpm-library-specification"
+        }
+      ]
+    },
+    {
+      "id": "oasis-pkcs11-v32-pqc",
+      "name": "OASIS PKCS #11 v3.2 (HSM & Cryptoki PQC API)",
+      "shortName": "OASIS PKCS #11 v3.2",
+      "domain": "Hardware & Firmware",
+      "body": "OASIS PKCS 11 TC",
+      "specRef": "OASIS Standard PKCS #11 v3.2 (Nov 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Spec Final · HSM Rollout",
+      "targetWindow": "2026-2027 (HSM Firmware & Middleware)",
+      "wireImpact": "New KEM APIs (C_EncapsulateKey / C_DecapsulateKey) & CKM_ML_KEM/ML_DSA/SLH_DSA",
+      "replaces": "Vendor-Proprietary HSM PQC Extensions & Classical PKCS #11 v2.40/v3.0",
+      "blocker": "Approved as an OASIS Standard in November 2025; HSM vendors, smartcard middleware, OpenSSL `pkcs11-provider`, and enterprise PKI platforms are actively rolling out v3.2 firmware and client libraries.",
+      "impactedEcosystem": "Thales Luna, Entrust nShield, Utimaco, Futurex, Securosys, YubiHSM, AWS CloudHSM, Keyfactor EJBCA, OpenSSL pkcs11-provider",
+      "mitigationNow": "Require OASIS PKCS #11 v3.2 support in HSM procurement and firmware upgrade roadmaps so internal CAs and signing services can adopt standardized `ML-KEM`, `ML-DSA`, and `SLH-DSA` mechanisms without vendor lock-in.",
+      "summary": "Official OASIS Standard (Nov 2025) adding standardized `ML-KEM` (`FIPS 203`), `ML-DSA` (`FIPS 204`), and `SLH-DSA` (`FIPS 205`) mechanisms plus dedicated `C_EncapsulateKey`/`C_DecapsulateKey` APIs for HSMs and cryptographic tokens.",
+      "url": "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/pkcs11-spec-v3.2.html",
+      "references": [
+        {
+          "label": "OASIS PKCS #11 Specification Version 3.2 (Full Spec)",
+          "url": "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/pkcs11-spec-v3.2.html"
+        },
+        {
+          "label": "OASIS Open: PKCS #11 v3.2 Standard Announcement",
+          "url": "https://www.oasis-open.org/standard/pkcs-11-specification-version-3-2/"
         }
       ]
     },
@@ -399,19 +477,19 @@
       "impactedEcosystem": "Okta, Auth0, Microsoft Entra ID, AWS Cognito, Keycloak, Supabase Auth, Firebase Auth, Salesforce",
       "mitigationNow": "Keep OIDC/JWT access tokens short-lived (5-15 minutes), wrap all IdP endpoints in hybrid `ML-KEM` TLS 1.3, and verify reverse-proxy header buffer sizes can tolerate larger `ML-DSA` JWTs once IdPs enable them.",
       "summary": "Core `ML-DSA` token encoding is now published in `RFC 9964`, shifting the bottleneck from standards bodies to IdP platforms, OAuth/OIDC libraries, and SAML 2.0 federation upgrades.",
-      "url": "https://datatracker.ietf.org/wg/jose/about/",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9964",
       "references": [
         {
           "label": "IETF RFC 9964 (ML-DSA for JOSE & COSE)",
           "url": "https://datatracker.ietf.org/doc/html/rfc9964"
         },
         {
-          "label": "IETF JOSE Working Group",
-          "url": "https://datatracker.ietf.org/wg/jose/about/"
+          "label": "IETF Draft: Post-Quantum KEMs for COSE (draft-ietf-cose-pqc-kem)",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-pqc-kem/"
         },
         {
-          "label": "IETF COSE Working Group",
-          "url": "https://datatracker.ietf.org/wg/cose/about/"
+          "label": "IETF Draft: SLH-DSA for JOSE & COSE (draft-ietf-cose-sphincs-plus)",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/"
         }
       ]
     },
@@ -432,11 +510,19 @@
       "impactedEcosystem": "Gmail, Microsoft 365 / Outlook, Apple Mail, Mozilla Thunderbird, GnuPG, External Proton Mail Interop",
       "mitigationNow": "Upgrade mail servers (`Postfix`, `Dovecot`, Exchange Online) to negotiate hybrid `X25519MLKEM768` over `SMTP STARTTLS` (`MTA-STS` / `DANE`) to protect email transit against HNDL today.",
       "summary": "The underlying IETF RFCs for post-quantum OpenPGP and S/MIME/CMS encryption landed in 2026; the remaining gap is cross-client implementation across Outlook, Apple Mail, Gmail, and Thunderbird.",
-      "url": "https://datatracker.ietf.org/wg/lamps/about/",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9980",
       "references": [
         {
           "label": "IETF RFC 9980 (Post-Quantum OpenPGP)",
           "url": "https://datatracker.ietf.org/doc/html/rfc9980"
+        },
+        {
+          "label": "IETF RFC 9882 (ML-DSA in CMS / S/MIME)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9882"
+        },
+        {
+          "label": "IETF RFC 9936 (ML-KEM in CMS / S/MIME)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9936"
         },
         {
           "label": "IETF RFC 10073 (Composite ML-DSA for X.509)",
@@ -509,8 +595,8 @@
           "url": "https://datatracker.ietf.org/doc/html/rfc10024"
         },
         {
-          "label": "IETF TLS Working Group",
-          "url": "https://datatracker.ietf.org/wg/tls/about/"
+          "label": "IETF Draft: Pure ML-KEM Key Agreement for TLS 1.3",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/"
         },
         {
           "label": "ctlogs.dev: Post-Quantum TLS Certificates & Key Exchange Status",
@@ -524,7 +610,7 @@
       "shortName": "IPsec IKEv2 PQC (RFC 9370)",
       "domain": "Transport & Remote Access",
       "body": "IETF IPSECME WG",
-      "specRef": "RFC 9370 (ADDKE ML-KEM-768 / 1024)",
+      "specRef": "RFC 9370 · draft-ietf-ipsecme-ikev2-mlkem (IESG Approved Jul 2026)",
       "status": "shipped",
       "stage": 4,
       "statusLabel": "Shipped · VPN Production",
@@ -534,7 +620,7 @@
       "blocker": "None at standards layer — existing site-to-site VPN tunnels require explicit reconfiguration on both peers.",
       "impactedEcosystem": "AWS Site-to-Site VPN, strongSwan, Palo Alto PAN-OS, Fortinet FortiGate, Cisco IOS XE / FTD, Juniper SRX",
       "mitigationNow": "Configure `IKEv2` `ADDKE` (`ke1_mlkem768` / `ke1_mlkem1024` or AWS Methods `36`/`37`) on site-to-site IPsec tunnels and test UDP fragmentation with `IKEv2` fragmentation enabled.",
-      "summary": "Production IETF standard enabling hybrid classical ECDH + `ML-KEM` key agreement inside IPsec IKEv2 tunnels, widely supported across enterprise firewalls, `strongSwan`, and AWS Site-to-Site VPN.",
+      "summary": "Production IETF standard (`RFC 9370`) plus IESG-approved `draft-ietf-ipsecme-ikev2-mlkem` enabling hybrid classical ECDH + `ML-KEM` key agreement inside IPsec IKEv2 tunnels across enterprise firewalls, `strongSwan`, and AWS Site-to-Site VPN.",
       "url": "https://datatracker.ietf.org/doc/html/rfc9370",
       "references": [
         {
@@ -542,8 +628,8 @@
           "url": "https://datatracker.ietf.org/doc/html/rfc9370"
         },
         {
-          "label": "IETF IPSECME Working Group",
-          "url": "https://datatracker.ietf.org/wg/ipsecme/about/"
+          "label": "IETF Draft: Post-Quantum Key Exchange with ML-KEM in IKEv2 (IESG Approved)",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/"
         }
       ]
     },
@@ -552,7 +638,7 @@
       "name": "OpenSSH Hybrid PQ Key Exchange (RFC 10042 · mlkem768x25519-sha256)",
       "shortName": "OpenSSH PQ KEX (RFC 10042)",
       "domain": "Transport & Remote Access",
-      "body": "IETF SSHEXT / OpenSSH",
+      "body": "IETF SSHM / OpenSSH",
       "specRef": "RFC 10042 · mlkem768x25519-sha256 (OpenSSH 10.0+ Default)",
       "status": "shipped",
       "stage": 4,
@@ -586,22 +672,34 @@
       "shortName": "X.509 & CMS PQC (RFC 9881 / 10073)",
       "domain": "Private PKI & Enterprise Auth",
       "body": "IETF LAMPS WG",
-      "specRef": "RFC 9881 · RFC 9935 · RFC 9936 · RFC 10073 · RFC 10082",
+      "specRef": "RFC 9881/9882 · RFC 9909/9814 · RFC 9935/9936 · RFC 10073/10082",
       "status": "shipped",
       "stage": 4,
       "statusLabel": "Shipped · IETF RFCs",
       "targetWindow": "Shipped (2025-Nov 2026)",
-      "wireImpact": "Standardized pure & 18 composite ML-DSA X.509/CMS OIDs",
+      "wireImpact": "Standardized pure ML-DSA/SLH-DSA/ML-KEM & 18 composite ML-DSA OIDs",
       "replaces": "Classical RSA / ECDSA X.509 & CMS Algorithm Identifiers",
       "blocker": "None at standards layer for private PKI — shipped in OpenSSL 3.5+, AWS Private CA, AD CS (KB5087539), and Bouncy Castle 1.87+; public WebPKI uses MTCs for browser chain size.",
       "impactedEcosystem": "AWS Private CA, Microsoft AD CS, Keyfactor EJBCA, DigiCert ONE, OpenSSL 3.5+, Bouncy Castle 1.87+, Enterprise mTLS & Code Signing",
-      "mitigationNow": "Adopt finalized OIDs from `RFC 9881` (`ML-DSA`), `RFC 9935`/`9936` (`ML-KEM`), and `RFC 10073`/`10082` (Composite `ML-DSA`) in private CAs and internal mTLS/code-signing pipelines — retire pre-standard draft OIDs.",
-      "summary": "Core IETF LAMPS RFC suite defining pure `ML-DSA` (`RFC 9881`), `ML-KEM` (`RFC 9935`/`9936`), and Nov 2026 composite `ML-DSA` (`RFC 10073` X.509 / `RFC 10082` CMS — 18 hybrid combinations pairing ML-DSA with RSA, ECDSA, and Ed25519/Ed448).",
+      "mitigationNow": "Adopt finalized OIDs from `RFC 9881`/`9882` (`ML-DSA`), `RFC 9909`/`9814` (`SLH-DSA`), `RFC 9935`/`9936` (`ML-KEM`), and `RFC 10073`/`10082` (Composite `ML-DSA`) in private CAs and internal mTLS/code-signing pipelines — retire pre-standard draft OIDs.",
+      "summary": "Core IETF LAMPS RFC suite defining pure `ML-DSA` (`RFC 9881` X.509 / `RFC 9882` CMS), `SLH-DSA` (`RFC 9909` X.509 / `RFC 9814` CMS), `ML-KEM` (`RFC 9935`/`9936`), and Nov 2026 composite `ML-DSA` (`RFC 10073` X.509 / `RFC 10082` CMS — 18 hybrid combinations).",
       "url": "https://datatracker.ietf.org/doc/html/rfc10073",
       "references": [
         {
           "label": "IETF RFC 9881 (X.509 Algorithm Identifiers for ML-DSA)",
           "url": "https://datatracker.ietf.org/doc/html/rfc9881"
+        },
+        {
+          "label": "IETF RFC 9882 (Use of ML-DSA in CMS)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9882"
+        },
+        {
+          "label": "IETF RFC 9909 (X.509 Algorithm Identifiers for SLH-DSA)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9909"
+        },
+        {
+          "label": "IETF RFC 9814 (Use of SLH-DSA in CMS)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9814"
         },
         {
           "label": "IETF RFC 9935 (X.509 Algorithm Identifiers for ML-KEM)",
@@ -618,6 +716,10 @@
         {
           "label": "IETF RFC 10082 (Composite ML-DSA for CMS)",
           "url": "https://datatracker.ietf.org/doc/html/rfc10082"
+        },
+        {
+          "label": "IETF Draft: Composite ML-KEM for X.509 PKI",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/"
         }
       ]
     },
@@ -696,11 +798,11 @@
       "specRef": "draft-ietf-mls-pq-ciphersuites · RFC 9420",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft · IETF MLS WG",
+      "statusLabel": "In Draft · IESG Review (Dec 2026)",
       "targetWindow": "2027",
       "wireImpact": "Larger TreeKEM Ratchet Tree commits (X-Wing / ML-KEM-768 + ML-DSA)",
       "replaces": "Classical X25519/P-256 TreeKEM & Ed25519 MLS Ciphersuites",
-      "blocker": "Standardizing hybrid `ML-KEM` (`X-Wing` / `ML-KEM-768`) and `ML-DSA` cipher suites in `draft-ietf-mls-pq-ciphersuites` depends on finalized HPKE PQ KEM identifiers and bandwidth optimizations for large federated group chats (1,000+ members).",
+      "blocker": "`draft-ietf-mls-pq-ciphersuites-08` completed IETF Last Call on Dec 3, 2026 (scheduled for Dec 17, 2026 IESG telechat); downstream deployment depends on finalized HPKE PQ KEM identifiers and client bandwidth optimizations for large federated groups.",
       "impactedEcosystem": "Apple iMessage, Google Messages / RCS MLS, Cisco Webex, Matrix / Element, Wire, Wickr, Federated E2EE Collaboration",
       "mitigationNow": "Keep messaging transport layers wrapped in hybrid `X25519MLKEM768` TLS 1.3 and prefer apps already shipping bilateral hybrid PQC (`Signal PQXDH/SPQR`, `Apple PQ3`) while enterprise MLS clients prepare `draft-ietf-mls-pq-ciphersuites` upgrades.",
       "summary": "Adds post-quantum hybrid KEM (`X-Wing` / `ML-KEM`) and signature cipher suites to `RFC 9420` Messaging Layer Security (`MLS`), bringing HNDL protection to scalable enterprise and consumer group messaging.",
@@ -722,17 +824,17 @@
       "shortName": "3GPP 5G/6G Telecom PQC",
       "domain": "Network & Transport",
       "body": "3GPP SA3 Security WG",
-      "specRef": "3GPP TS 33.501 · Release 19/20 SA3 PQC Studies",
+      "specRef": "3GPP TR 33.938 (Rel-19) · TR 33.703 (Rel-20) · TS 33.501",
       "status": "in-draft",
       "stage": 2,
       "statusLabel": "In Draft · 3GPP Rel-19/20",
       "targetWindow": "2027-2030 (Core -> SIM/UE)",
-      "wireImpact": "Hybrid TLS 1.3 (X25519MLKEM768) in 5G SBA; SUCI KEM constrained by SIM/air interface",
+      "wireImpact": "Hybrid TLS 1.3 (X25519MLKEM768) in 5G SBA; ML-KEM-768 exceeds 1,020 B EAP SUCI MTU",
       "replaces": "Classical ECDH SUCI Concealment & RSA/ECDSA 5G Core SBA/SEPP Links",
-      "blocker": "5G Service-Based Architecture (`SBA`) and roaming `SEPP` links can adopt `X25519MLKEM768` TLS 1.3 immediately, whereas subscriber identity concealment (`SUCI` ECIES) and SIM/eSIM `5G-AKA` upgrades require 3GPP Release 19/20 profiles plus next-gen UICC/eSIM silicon.",
+      "blocker": "3GPP SA3 completed `TR 33.938` (Rel-19 inventory) and `TR 33.703` (Rel-20 PQC transition study) feeding into `TS 33.210`/`33.310`; core `SBA`/`SEPP` links can adopt `X25519MLKEM768` TLS 1.3 now, while `SUCI` and SIM/eSIM `5G-AKA` upgrades require next-gen UICC/eSIM silicon.",
       "impactedEcosystem": "Ericsson, Nokia, Qualcomm 5G Modems, Samsung Networks, Mobile Network Operators (MNOs), Private 5G Cores, eSIM / UICC Vendors",
       "mitigationNow": "Upgrade 5G Core `SBA` HTTP/2 meshes, `SEPP` roaming interconnects, and backhaul `IPsec`/`MACsec` links to hybrid `X25519MLKEM768` TLS 1.3 and `RFC 9370` IKEv2 PPK/PQ right now; do not wait for SIM-card SUCI changes.",
-      "summary": "3GPP SA3 is phasing post-quantum cryptography into `TS 33.501` 5G/6G specifications — separating immediately deployable core-network TLS/IPsec PQC from multi-year SIM/UE air-interface `SUCI` transitions.",
+      "summary": "3GPP SA3 is phasing post-quantum cryptography into `TS 33.501` / `TR 33.703` 5G/6G specifications — separating immediately deployable core-network TLS/IPsec PQC from multi-year SIM/UE air-interface `SUCI` transitions.",
       "url": "https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169",
       "references": [
         {
@@ -740,8 +842,66 @@
           "url": "https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169"
         },
         {
-          "label": "3GPP 5G System Overview & Releases",
-          "url": "https://www.3gpp.org/technologies/5g-system-overview"
+          "label": "ETSI TS 133 501 v19.6.0 (3GPP Release 19 5G Security PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/19.06.00_60/ts_133501v190600p.pdf"
+        }
+      ]
+    },
+    {
+      "id": "ietf-sidrops-rpki-pqc",
+      "name": "RPKI / BGP Routing Security Post-Quantum (IETF SIDROPS)",
+      "shortName": "RPKI / BGP PQC",
+      "domain": "Internet Infrastructure",
+      "body": "IETF SIDROPS WG",
+      "specRef": "draft-li-sidrops-pqrpki · IETF SIDROPS PQC Proposals",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "In Draft · SIDROPS Proposals",
+      "targetWindow": "2028-2030 (RIRs & Relying Parties)",
+      "wireImpact": "Larger RPKI ROAs, Manifests & CA certificates across global RRDP/rsync repos",
+      "replaces": "RSA-2048 RPKI Certificates, ROAs & Manifests",
+      "blocker": "Global BGP Route Origin Validation (RPKI) relies on RSA-2048 across five RIRs and thousands of relying-party validators; IETF SIDROPS is evaluating Merkle Tree Ladder (`draft-li-sidrops-pqrpki`) and composite `ML-DSA` approaches to avoid repository bloat.",
+      "impactedEcosystem": "ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC, Routinator, rpki-client, Cloudflare/ISP BGP Validators",
+      "mitigationNow": "Ensure RPKI ROA signing and validation are automated today and wrap RRDP repository fetches in hybrid `X25519MLKEM768` TLS 1.3 while tracking IETF SIDROPS PQC algorithm agility.",
+      "summary": "Early IETF SIDROPS standardization work to migrate global BGP Resource Public Key Infrastructure (`RPKI`) ROAs, Manifests, and CA certificates off RSA-2048 without overwhelming global RRDP/rsync replication.",
+      "url": "https://datatracker.ietf.org/doc/draft-li-sidrops-pqrpki/",
+      "references": [
+        {
+          "label": "IETF Draft: Post-Quantum Authentication for RPKI (draft-li-sidrops-pqrpki)",
+          "url": "https://datatracker.ietf.org/doc/draft-li-sidrops-pqrpki/"
+        },
+        {
+          "label": "IETF 127 SIDROPS: Post-Quantum Cryptography for RPKI Slides",
+          "url": "https://datatracker.ietf.org/meeting/127/materials/slides-127-sidrops-sessb-post-quantum-cryptography-for-the-rpki-01"
+        }
+      ]
+    },
+    {
+      "id": "signal-pqxdh-spqr",
+      "name": "Signal PQXDH & SPQR (Post-Quantum Ratchet E2EE)",
+      "shortName": "Signal PQXDH / SPQR",
+      "domain": "Email & Messaging",
+      "body": "Signal Technology Foundation",
+      "specRef": "PQXDH (ML-KEM-1024 + X25519) · SPQR Triple Ratchet",
+      "status": "shipped",
+      "stage": 4,
+      "statusLabel": "Shipped · Production E2EE",
+      "targetWindow": "Shipped (2023 PQXDH · 2025 SPQR)",
+      "wireImpact": "Hybrid ML-KEM-1024 initial handshake + sparse PQ ratchet chunks",
+      "replaces": "Classical X3DH & Classical-Only Double Ratchet",
+      "blocker": "None — deployed in production across Signal clients worldwide; serves as a reference architecture for continuous post-quantum E2EE ratcheting.",
+      "impactedEcosystem": "Signal Messenger, libsignal, E2EE Messaging Protocols",
+      "mitigationNow": "Keep Signal clients updated to negotiate both `PQXDH` initial handshakes and `SPQR` continuous post-quantum ratcheting automatically.",
+      "summary": "Production post-quantum E2EE messaging specifications combining `PQXDH` (`X25519` + `ML-KEM-1024` initial agreement) with `SPQR` (Sparse Post-Quantum Ratchet) for continuous post-compromise and HNDL security.",
+      "url": "https://signal.org/docs/specifications/pqxdh/",
+      "references": [
+        {
+          "label": "Signal Specification: The PQXDH Key Agreement Protocol",
+          "url": "https://signal.org/docs/specifications/pqxdh/"
+        },
+        {
+          "label": "Signal Engineering: Signal Protocol and Post-Quantum Ratchets (SPQR)",
+          "url": "https://signal.org/blog/spqr/"
         }
       ]
     }
