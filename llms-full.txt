@@ -2485,6 +2485,180 @@ management api gnmi
 
 **References:** [Arista EOS Control Plane Security User Manual (SSL Profile & ML-KEM)](https://www.arista.com/en/um-eos/eos-control-plane-security), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 Key Exchange)](https://datatracker.ietf.org/doc/html/rfc10024)
 
+#### Palo Alto Networks PAN-OS (11.2+ / 12.1+ IKEv2 PQC)
+- Minimum Version: PAN-OS 11.2+ (PQ-PPK / AKE) · PAN-OS 12.1+ (FIPS 203 ML-KEM & TLS Cipher Translation)
+- Support: Native RFC 9370 ML-KEM + RFC 8784 PQ-PPK
+- Summary: Configures PAN-OS `11.2+`/`12.1+` IKEv2 gateways and IKE Crypto profiles for hybrid `RFC 9370` Additional Key Exchanges (`ML-KEM-768`/`1024`), `RFC 8784` Post-Quantum Pre-Shared Keys (`pq-ppk`), and IKEv2 fragmentation.
+- Note: PAN-OS `11.2` introduced `RFC 8784` `pq-ppk` and pre-standard AKE KEMs (`kyber-*`, `bike-*`, `hqc-*`); PAN-OS `12.1+` adds NIST FIPS 203 `ml-kem-512`/`ml-kem-768`/`ml-kem-1024` plus Quantum-Safe Cipher Translation in Decryption and SSL/TLS Service Profiles. For CNSA 2.0, PAN-OS uses hybrid DH + `ml-kem-1024` paired with `pq-ppk` `mandatory` and `block-vulnerable-cipher yes`. Always enable `ikev2-fragment` for large ML-KEM payloads.
+
+**Hybrid Modern (Recommended):**
+```bash
+# PAN-OS 12.1+ CLI (set format) — Hybrid Modern IKEv2 (RFC 9370 ML-KEM-768 + RFC 8784 PQ-PPK)
+# Note: On PAN-OS 11.2, substitute kyber-768 if ml-kem-768 is not yet present.
+
+# 1. Enable Additional Key Exchange (AKE Round 1) on the IKE Crypto Profile
+set network ike crypto-profiles ike-crypto-profiles example-com-ike-pqc ake enabled yes
+set network ike crypto-profiles ike-crypto-profiles example-com-ike-pqc ake ake-1 [ ml-kem-768 ]
+
+# 2. Enable Hybrid PQ-KEM and IKEv2 Fragmentation on the IKEv2 Gateway
+set network ike gateway example-com-ike-gw protocol ikev2 pq-kem enable yes
+set network ike gateway example-com-ike-gw protocol ikev2 pq-kem negotiation-mode preferred
+set network ike gateway example-com-ike-gw protocol ikev2 ikev2-fragment enable yes
+set network ike gateway example-com-ike-gw protocol ikev2 ikev2-fragment size 1280
+
+# 3. Optional defense-in-depth: RFC 8784 Post-Quantum Pre-Shared Key (PQ-PPK)
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk enabled yes
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk negotiation-mode preferred
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-com-ppk1 key <256-bit-out-of-band-ppk>
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-com-ppk1 enabled yes
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# PAN-OS 12.1+ CLI (set format) — CNSA 2.0 Level 5 Aligned (Hybrid ML-KEM-1024 + Mandatory PQ-PPK)
+# Note: PAN-OS IKEv2 uses RFC 9370 hybrid (classical DH + ml-kem-1024), not standalone pure ML-KEM-1024.
+
+# 1. Pin ML-KEM-1024 (NIST Level 5) in IKE Crypto Profile AKE Round 1
+set network ike crypto-profiles ike-crypto-profiles example-com-ike-cnsa2 ake enabled yes
+set network ike crypto-profiles ike-crypto-profiles example-com-ike-cnsa2 ake ake-1 [ ml-kem-1024 ]
+
+# 2. Enforce Mandatory PQ-KEM, block vulnerable ciphers, and enable IKEv2 fragmentation
+set network ike gateway example-com-ike-gw protocol ikev2 pq-kem enable yes
+set network ike gateway example-com-ike-gw protocol ikev2 pq-kem negotiation-mode mandatory
+set network ike gateway example-com-ike-gw protocol ikev2 pq-kem block-vulnerable-cipher yes
+set network ike gateway example-com-ike-gw protocol ikev2 ikev2-fragment enable yes
+set network ike gateway example-com-ike-gw protocol ikev2 ikev2-fragment size 1280
+
+# 3. Enforce Mandatory RFC 8784 PQ-PPK alongside ML-KEM-1024
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk enabled yes
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk negotiation-mode mandatory
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-com-ppk1 key <256-bit-out-of-band-ppk>
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-com-ppk1 enabled yes
+```
+
+**Verify:** `show vpn ike-sa && show network ike gateway {{domain_slug}}-ike-gw`
+
+**References:** [Palo Alto Networks PAN-OS 11.2+ New CLI Set Commands (PQ-KEM & PQ-PPK)](https://docs.paloaltonetworks.com/ngfw/pan-os-cli-quick-start/cli-changes/new-set-commands-11-2), [Palo Alto Networks: Configure SSL/TLS Service Profile](https://docs.paloaltonetworks.com/ngfw/administration/certificate-management/configure-ssl-tls-service-profile), [IETF RFC 9370 (Multiple Key Exchanges in IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370)
+
+#### Fortinet FortiOS (7.6+ IPsec ML-KEM & PPK)
+- Minimum Version: FortiOS 7.6.1+ (RFC 9370 addke1 ML-KEM & Proxy-Mode SSL PQC)
+- Support: Native RFC 9370 ML-KEM + RFC 8784 PPK
+- Summary: Configures FortiOS `7.6.1+` IPsec Phase 1 and Phase 2 interfaces with `RFC 9370` hybrid `ML-KEM` (`addke1`), `childless-ike enable`, and `RFC 8784` Post-Quantum Pre-Shared Keys (`ppk`).
+- Note: Requires `set ike-version 2` and `set childless-ike enable` on Phase 1 for `IKE_INTERMEDIATE` (`RFC 9242`/`9370`). Match `set addke1` on Phase 2 to prevent silent downgrade on child SA rekeys. Verify exact `addke1` token names (`ml-kem-768`/`ml-kem-1024`) with `set addke1 ?` on your exact `7.6` build. For CNSA 2.0, FortiOS combines classical `dhgrp 21` + `addke1 ml-kem-1024` + `ppk require` (hybrid, not standalone pure ML-KEM-1024). Proxy-mode SSL deep inspection in FortiOS `7.6` supports `X25519MLKEM768` and `SecP384r1MLKEM1024` (note PQC groups are restricted in strict FIPS-CC mode).
+
+**Hybrid Modern (Recommended):**
+```bash
+# FortiOS 7.6.1+ CLI — Hybrid Modern IPsec IKEv2 (RFC 9370 ML-KEM-768/1024 + RFC 8784 PPK)
+config vpn ipsec phase1-interface
+    edit "example-com-pqc"
+        set interface "wan1"
+        set ike-version 2
+        set peertype any
+        set remote-gw 203.0.113.10
+        set proposal aes256gcm-prfsha384 aes256-sha384
+        set dhgrp 21
+        set childless-ike enable
+        set addke1 ml-kem-768 ml-kem-1024
+        set ppk allow
+        set ppk-identity "example-com-ppk"
+        set ppk-secret <256-bit-out-of-band-ppk>
+        set psksecret <your-main-psk>
+    next
+end
+
+config vpn ipsec phase2-interface
+    edit "example-com-pqc-p2"
+        set phase1name "example-com-pqc"
+        set proposal aes256gcm
+        set dhgrp 21
+        set addke1 ml-kem-768 ml-kem-1024
+    next
+end
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# FortiOS 7.6.1+ CLI — CNSA 2.0 Level 5 Aligned (Hybrid DH21 + ML-KEM-1024 + Mandatory PPK)
+# Note: FortiOS uses RFC 9370 hybrid (dhgrp 21 + ml-kem-1024), not pure standalone ML-KEM-1024.
+config vpn ipsec phase1-interface
+    edit "example-com-pqc"
+        set interface "wan1"
+        set ike-version 2
+        set peertype any
+        set remote-gw 203.0.113.10
+        set proposal aes256gcm-prfsha384
+        set dhgrp 21
+        set childless-ike enable
+        set addke1 ml-kem-1024
+        set ppk require
+        set ppk-identity "example-com-ppk"
+        set ppk-secret <256-bit-out-of-band-ppk>
+        set psksecret <your-main-psk>
+    next
+end
+
+config vpn ipsec phase2-interface
+    edit "example-com-pqc-p2"
+        set phase1name "example-com-pqc"
+        set proposal aes256gcm
+        set dhgrp 21
+        set addke1 ml-kem-1024
+    next
+end
+```
+
+**Verify:** `diagnose vpn ike gateway list name {{domain_slug}}-pqc && diagnose vpn tunnel list name {{domain_slug}}-pqc`
+
+**References:** [Fortinet FortiOS 7.6.1 New Features: Post-Quantum Cryptography for IPsec Key Exchange](https://docs.fortinet.com/document/fortigate/7.6.0/new-features/229631/enhancing-security-with-post-quantum-cryptography-for-ipsec-key-exchange-7-6-1), [Fortinet Administration Guide: Post-Quantum Preshared Key (PPK) Support](https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/527690/post-quantum-preshared-key-support), [Fortinet FortiProxy 7.6.7 Admin Guide: PQC TLS Inspection](https://docs.fortinet.com/document/fortiproxy/7.6.7/administration-guide/771310)
+
+#### Check Point R82 (QSKE / RFC 9370 ML-KEM VPN)
+- Minimum Version: Check Point R82 · R82 JHA Take 41 / R82.10+ (FIPS 203 ML-KEM)
+- Support: Native RFC 9370 QSKE (ML-KEM / Kyber)
+- Summary: Enables Check Point R82 Quantum Safe Key Exchange (QSKE) via `mgmt_cli` (`add multiple-key-exchanges` + `set vpn-community-star`) and switches R82 JHA Take 41 / R82.10+ gateways to NIST FIPS 203 `ML-KEM` wire negotiation.
+- Note: Check Point R82 QSKE implements hybrid IKEv2 Multiple Key Exchanges (`RFC 9370` / `RFC 9242`) rather than `RFC 8784` PPK. R82 initial GA negotiated Kyber nomenclature (`kyber-768`/`kyber-1024`); on R82 JHA Take 41 / R82.10+, set kernel parameter `fw ctl set -f int use_mlkem_over_kyber 1` in Expert mode to negotiate NIST FIPS 203 `ML-KEM`. For CNSA 2.0, R82 uses hybrid ECDH + `ML-KEM-1024` (not standalone pure ML-KEM-1024). Re-install the Access Control / VPN policy after `mgmt_cli` changes.
+
+**Hybrid Modern (Recommended):**
+```bash
+# Check Point R82 Management Server (mgmt_cli) — Hybrid Modern QSKE (RFC 9370)
+# 1. Create custom Multiple Key Exchanges profile (ECDH + Kyber-768 / ML-KEM-768)
+mgmt_cli add multiple-key-exchanges \
+  name "example-com-qske-hybrid" \
+  key-exchange-methods "group-20" \
+  additional-key-exchange-1-methods "kyber-768"
+
+# 2. Enable Quantum Safe Key Exchange on the Star VPN Community (IKEv2-only community)
+mgmt_cli set vpn-community-star \
+  name "example-com-star" \
+  quantum-safe-encryption true
+
+# 3. On R82 JHA Take 41 / R82.10+ Security Gateways (Expert mode), enforce FIPS 203 ML-KEM:
+# fw ctl set -f int use_mlkem_over_kyber 1
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# Check Point R82 (JHA Take 41 / R82.10+) — CNSA 2.0 Level 5 Aligned (Hybrid ML-KEM-1024)
+# Note: Check Point R82 QSKE uses RFC 9370 hybrid (ECDH + ML-KEM-1024), not standalone pure ML-KEM-1024.
+
+# 1. Define Level 5 Multiple Key Exchanges profile via Management API (mgmt_cli)
+mgmt_cli add multiple-key-exchanges \
+  name "example-com-qske-cnsa2" \
+  key-exchange-methods "group-20" \
+  additional-key-exchange-1-methods "kyber-1024"
+
+# 2. Enable Quantum Safe Key Exchange on the VPN Community and install policy
+mgmt_cli set vpn-community-star \
+  name "example-com-star" \
+  quantum-safe-encryption true
+
+# 3. On each R82 JHA Take 41 / R82.10+ Security Gateway (Expert mode), enforce NIST FIPS 203 ML-KEM:
+fw ctl set -f int use_mlkem_over_kyber 1
+```
+
+**Verify:** `vpn tu list && vpn iked status`
+
+**References:** [Check Point R82 Site-to-Site VPN Admin Guide: Quantum Safe Key Exchange](https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_SitetoSiteVPN_AdminGuide/Content/Topics-VPNSG/Quantum-Safe-Key-Exchange.htm), [Check Point R82 CLI Reference: set multiple-key-exchanges](https://sc1.checkpoint.com/documents/Appliances/Quantum_Spark_R82.00.X/CLI/EN/Content/Topics/set-multiple-key-exchanges.htm), [Check Point R82.20 Site-to-Site VPN Admin Guide (PDF)](https://sc1.checkpoint.com/documents/R82.20/WebAdminGuides/EN/CP_R82.20_SitetoSiteVPN_AdminGuide/CP_R82.20_SitetoSiteVPN_AdminGuide.pdf)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
