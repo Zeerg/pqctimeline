@@ -3,20 +3,19 @@
   "name": "Box",
   "group": "cloud-tech",
   "cryptoStack": "Box Content Cloud (AES-256) · Box KeySafe (AWS KMS / GCP Cloud KMS) · Edge TLS 1.3",
-  "posture": "AES-256 content encryption & AWS/GCP KeySafe KMS safe; audit API edge TLS & JWT app auth",
-  "roadmapUrl": "https://developer.box.com/",
-  "updated": "2026-12-04",
-  "summary": "Box encrypts stored enterprise files with Grover-resistant `AES-256` and supports customer-managed HSM keys via `Box KeySafe` (backed by AWS KMS / Google Cloud KMS), while public API ingress TLS and OAuth/JWT (`RS256`) app authentication await full PQC edge and `ML-DSA` JWT transitions.",
+  "posture": "Hybrid X25519MLKEM768 over TLS 1.3 shipped on app.box.com and api.box.com; AES-256 at rest and Box KeySafe; JWT/Box Sign still classical",
+  "roadmapUrl": "https://blog.box.com/accelerating-cryptographic-resilience-box",
+  "updated": "2026-12-06",
+  "summary": "Box officially supports hybrid X25519MLKEM768 post-quantum TLS 1.3 key exchange across app.box.com and api.box.com alongside AES-256 storage encryption and Box KeySafe; OAuth/JWT server apps and Box Sign remain classical.",
   "products": [
     {
       "name": "Box Content Cloud & Box KeySafe",
       "type": "Enterprise Content Management (ECM)",
       "surface": "AES-256 At-Rest · External KMS Key Wrapping · Edge TLS",
-      "status": "in-progress",
-      "statusLabel": "AES-256 Safe · Track Edge TLS",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 TLS · AES-256",
       "details": [
-        "Customer documents at rest use `AES-256`, and `Box KeySafe` delegates root key custody to AWS KMS / GCP Cloud KMS (both shipping hybrid `ML-KEM` TLS endpoints).",
-        "Audit `api.box.com` and custom SSO domains for standardized `X25519MLKEM768` TLS 1.3 negotiation."
+        "Box officially supports hybrid X25519MLKEM768 over TLS 1.3 on app.box.com and api.box.com alongside AES-256 encryption at rest and Box KeySafe."
       ]
     },
     {
@@ -32,12 +31,12 @@
   ],
   "references": [
     {
-      "label": "Box Developer Platform & API Security",
-      "url": "https://developer.box.com/"
+      "label": "Box Blog: Accelerating Cryptographic Resilience at Box (X25519MLKEM768)",
+      "url": "https://blog.box.com/accelerating-cryptographic-resilience-box"
     },
     {
-      "label": "Box Official GitHub Organization",
-      "url": "https://github.com/box"
+      "label": "Box Support: Data Encryption at Box",
+      "url": "https://support.box.com/hc/en-us/articles/360044194533-Data-Encryption-at-Box"
     }
   ]
 }

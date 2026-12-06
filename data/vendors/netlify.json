@@ -3,20 +3,19 @@
   "name": "Netlify",
   "group": "cloud-tech",
   "cryptoStack": "Netlify Edge · Deno / Node.js · ACME",
-  "posture": "Modern TLS 1.3 edge network with automated ACME certs; verify hybrid PQ group per domain",
-  "roadmapUrl": "https://www.netlify.com/security/",
-  "updated": "2026-12-03",
-  "summary": "Netlify delivers managed TLS 1.3 and automated ACME certificate lifecycle across its global edge network and Edge Functions; operators should verify negotiated `X25519MLKEM768` groups on custom domains and outbound origin connections.",
+  "posture": "Default-on hybrid X25519MLKEM768 (TLS 1.3) across Netlify Standard Edge, High-Performance Edge, and api.netlify.com",
+  "roadmapUrl": "https://www.netlify.com/blog/netlify-post-quantum-posture/",
+  "updated": "2026-12-06",
+  "summary": "Netlify enables hybrid X25519MLKEM768 post-quantum TLS 1.3 key exchange by default across Standard Edge, High-Performance Edge, and api.netlify.com.",
   "products": [
     {
       "name": "Netlify Edge CDN & Custom Domains",
       "type": "Edge Hosting / CDN",
       "surface": "Inbound TLS 1.3 Key Exchange",
-      "status": "in-progress",
-      "statusLabel": "Verify TLS Group",
+      "status": "ready",
+      "statusLabel": "Default On — X25519MLKEM768",
       "details": [
-        "Enforces TLS 1.3 with automated Let’s Encrypt ACME certificate renewal across custom domains.",
-        "Probe your Netlify custom domain with `openssl s_client -tls1_3 -groups X25519MLKEM768 -brief` to confirm hybrid PQC negotiation."
+        "Hybrid X25519MLKEM768 (X25519 + ML-KEM-768) is enabled by default over TLS 1.3 across Netlify Standard Edge, High-Performance Edge, and api.netlify.com."
       ]
     },
     {
@@ -32,11 +31,11 @@
   ],
   "references": [
     {
-      "label": "Netlify Security & Trust Center",
-      "url": "https://www.netlify.com/security/"
+      "label": "Netlify Blog: Netlify Post-Quantum Posture (Default X25519MLKEM768)",
+      "url": "https://www.netlify.com/blog/netlify-post-quantum-posture/"
     },
     {
-      "label": "Netlify HTTPS / SSL Docs",
+      "label": "Netlify Docs: HTTPS (SSL) Configuration",
       "url": "https://docs.netlify.com/domains-https/https-ssl/"
     }
   ]

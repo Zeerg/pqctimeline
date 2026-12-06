@@ -3,17 +3,17 @@
   "name": "Shopify",
   "group": "cloud-tech",
   "cryptoStack": "Cloudflare Edge (X25519MLKEM768) · GCP · PCI DSS",
-  "posture": "Storefront & checkout edge traffic inherits Cloudflare default-on X25519MLKEM768; payment card rails & certs track WebPKI/PCI",
-  "roadmapUrl": "https://www.shopify.com/security",
-  "updated": "2026-12-04",
-  "summary": "Shopify terminates merchant storefront and checkout HTTPS traffic across Cloudflare's global edge, giving merchants automatic hybrid `X25519MLKEM768` browser key exchange today (and Cloudflare's Q1 2027 free Merkle Tree Certificates), while downstream payment networks and custom app webhooks remain on PCI/TLS roadmaps.",
+  "posture": "TLS 1.2/1.3 & automated SSL certificates documented; no official Shopify post-quantum cryptography documentation published yet",
+  "roadmapUrl": "https://help.shopify.com/en/manual/privacy-and-security/account-security/tls",
+  "updated": "2026-12-06",
+  "summary": "Shopify documents TLS 1.2/1.3 transport encryption and automated SSL certificates for storefronts, checkout, and APIs, but has not published an official post-quantum cryptography migration statement or product-level PQC commitment.",
   "products": [
     {
       "name": "Shopify Storefronts, Checkout & Admin Edge",
       "type": "Commerce Platform / Edge",
       "surface": "Cloudflare Hybrid ML-KEM TLS 1.3",
-      "status": "ready",
-      "statusLabel": "Default On (Cloudflare Edge)",
+      "status": "in-progress",
+      "statusLabel": "TLS 1.3 · No Official PQC Doc",
       "details": [
         "Merchant storefronts and checkout flows fronted by Cloudflare automatically negotiate `X25519MLKEM768` with Chrome, Firefox, Safari, and Edge.",
         "Positioned to inherit Cloudflare Project Quantum Leap's 2027 post-quantum edge and MTC milestones."
@@ -33,12 +33,12 @@
   ],
   "references": [
     {
-      "label": "Shopify Security & Trust Portal",
-      "url": "https://www.shopify.com/security"
+      "label": "Shopify Help Center: Transport Layer Security (TLS)",
+      "url": "https://help.shopify.com/en/manual/privacy-and-security/account-security/tls"
     },
     {
-      "label": "Cloudflare Project Quantum Leap (2027 Roadmap)",
-      "url": "https://blog.cloudflare.com/project-quantum-leap/"
+      "label": "Shopify Dev: Security Requirements for App Store Review",
+      "url": "https://shopify.dev/docs/apps/build/security/app-store-requirements"
     }
   ]
 }
