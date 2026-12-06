@@ -2,19 +2,19 @@
   "id": "opensearch",
   "name": "OpenSearch",
   "group": "os-linux",
-  "cryptoStack": "OpenSearch Security Plugin · JVM TLS (JDK 24+) · Node Transport TLS",
-  "posture": "REST and transport TLS ride the JVM; hybrid ML-KEM needs JDK 24+ or an OpenSSL 3.5+ proxy",
+  "cryptoStack": "OpenSearch Security Plugin · JVM TLS (JDK 27 JEP 527) · Node Transport TLS",
+  "posture": "REST and transport TLS ride the JVM; native SunJSSE hybrid ML-KEM needs JDK 27 (JEP 527), BCJSSE, or an OpenSSL 3.5+ proxy",
   "roadmapUrl": "https://docs.opensearch.org/latest/security/configuration/tls/",
-  "summary": "OpenSearch secures its REST API and node-to-node transport with the Security plugin on top of the JVM's TLS stack. Hybrid `X25519MLKEM768` becomes available when the cluster runs on JDK `24+` with the right named groups, or when REST traffic is terminated by an OpenSSL `3.5+` reverse proxy.",
+  "summary": "OpenSearch secures its REST API and node-to-node transport with the Security plugin on top of the JVM's TLS stack. JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only; native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`), or can be added on older LTS JVMs via Bouncy Castle BCJSSE or an OpenSSL `3.5+` reverse proxy for REST traffic.",
   "products": [
     {
       "name": "OpenSearch REST API (9200) & Dashboards",
       "type": "Search & Analytics",
       "surface": "HTTPS REST · Dashboards TLS",
       "status": "in-progress",
-      "statusLabel": "JDK 24+ or PQ Proxy",
+      "statusLabel": "JDK 27+ (JEP 527) or PQ Proxy",
       "details": [
-        "Restrict `plugins.security.ssl.http.enabled_protocols` to TLSv1.3 and set `-Djdk.tls.namedGroups` on JDK 24+ to prefer the hybrid group.",
+        "Restrict `plugins.security.ssl.http.enabled_protocols` to TLSv1.3 and set `-Djdk.tls.namedGroups` on JDK 27+ (`JEP 527`, or use BCJSSE on older LTS JVMs) to prefer `X25519MLKEM768`.",
         "Front public clusters with an OpenSSL 3.5+ NGINX/HAProxy for immediate hybrid negotiation."
       ]
     },
