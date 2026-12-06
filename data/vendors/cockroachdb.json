@@ -2,21 +2,21 @@
   "id": "cockroachdb",
   "name": "CockroachDB (Cockroach Labs)",
   "group": "cloud-tech",
-  "cryptoStack": "Go crypto/tls · X25519MLKEM768 · SecP384r1MLKEM1024",
-  "posture": "Default-on hybrid ML-KEM TLS 1.3 across CockroachDB Cloud (including CNSA 2.0 Level 5 curve support)",
-  "roadmapUrl": "https://www.cockroachlabs.com/docs/cockroachcloud/security-overview",
-  "updated": "2026-12-03",
-  "summary": "CockroachDB Cloud enables hybrid post-quantum TLS 1.3 key exchange by default across client and inter-node connections, supporting `X25519MLKEM768`, `SecP256r1MLKEM768`, and CNSA 2.0 Level 5 `SecP384r1MLKEM1024`.",
+  "cryptoStack": "Go 1.24+ crypto/tls · X25519MLKEM768 (CockroachDB 26.4+)",
+  "posture": "Default-on hybrid X25519MLKEM768 TLS 1.3 in CockroachDB 26.4+ across client-to-node and node-to-node traffic",
+  "roadmapUrl": "https://www.cockroachlabs.com/blog/cockroachdb-26-4/",
+  "updated": "2026-12-05",
+  "summary": "CockroachDB `26.4+` (built on Go `1.24+`) enables hybrid post-quantum `X25519MLKEM768` TLS 1.3 key exchange by default across client-to-node and node-to-node connections with automatic classical fallback.",
   "products": [
     {
-      "name": "CockroachDB Cloud (SQL & Inter-Node TLS)",
-      "type": "Distributed Cloud SQL",
-      "surface": "TLS 1.3 Hybrid ML-KEM",
+      "name": "CockroachDB 26.4+ & Cloud (SQL & Inter-Node TLS)",
+      "type": "Distributed SQL",
+      "surface": "TLS 1.3 Hybrid ML-KEM (X25519MLKEM768)",
       "status": "ready",
-      "statusLabel": "Default On",
+      "statusLabel": "Default On (26.4+)",
       "details": [
-        "Negotiates `X25519MLKEM768` (preferred), `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` by default over TLS 1.3.",
-        "Protects both client SQL traffic and internal node-to-node replication against Harvest-Now-Decrypt-Later."
+        "Negotiates hybrid `X25519MLKEM768` by default over TLS 1.3 with automatic fallback to classical key exchange for older clients.",
+        "Protects both client-to-node SQL traffic and internal node-to-node replication against Harvest-Now-Decrypt-Later."
       ]
     },
     {
@@ -33,12 +33,12 @@
   ],
   "references": [
     {
-      "label": "CockroachDB Cloud Security Overview",
-      "url": "https://www.cockroachlabs.com/docs/cockroachcloud/security-overview"
+      "label": "CockroachDB 26.4 Release Blog (Default Hybrid ML-KEM TLS 1.3)",
+      "url": "https://www.cockroachlabs.com/blog/cockroachdb-26-4/"
     },
     {
-      "label": "Go crypto/tls Post-Quantum KEX",
-      "url": "https://pkg.go.dev/crypto/tls"
+      "label": "CockroachDB Cloud Security Overview",
+      "url": "https://www.cockroachlabs.com/docs/cockroachcloud/security-overview"
     }
   ]
 }

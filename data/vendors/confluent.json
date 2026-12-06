@@ -3,20 +3,20 @@
   "name": "Confluent / Apache Kafka",
   "group": "cloud-tech",
   "cryptoStack": "JDK 24+ JSSE · OpenSSL 3.5+ (librdkafka) · AES-256",
-  "posture": "Self-hosted Kafka on JDK 24+ supports hybrid ML-KEM TLS 1.3; Confluent Cloud tracks crypto-agile TLS 1.3 & ML-KEM/ML-DSA roadmap",
-  "roadmapUrl": "https://www.confluent.io/trust-and-security/",
-  "updated": "2026-12-04",
+  "posture": "Confluent Cloud published PQC roadmap (ML-KEM/ML-DSA evaluation + AES-256 BYOK); self-managed Kafka depends on Java 25 LTS / OpenSSL 3.5+",
+  "roadmapUrl": "https://www.confluent.io/blog/confluent-cloud-post-quantum-cryptography-roadmap/",
+  "updated": "2026-12-05",
   "summary": "High-throughput Apache Kafka event streams frequently carry multi-year sensitive telemetry exposed to Harvest-Now-Decrypt-Later. Self-managed Kafka brokers and JVM clients gain hybrid `X25519MLKEM768` on `JDK 24+`, while Confluent Cloud enforces TLS 1.3 + `AES-256` at rest and evaluates FIPS `ML-KEM`/`ML-DSA` transport upgrades.",
   "products": [
     {
-      "name": "Self-Managed Apache Kafka / Confluent Platform (JDK 24+)",
+      "name": "Self-Managed Apache Kafka / Confluent Platform (Java 25 LTS)",
       "type": "Event Streaming Platform",
       "surface": "Broker & Inter-Broker TLS 1.3 · librdkafka",
-      "status": "ready",
-      "statusLabel": "JDK 24+ Ready",
+      "status": "in-progress",
+      "statusLabel": "JVM / librdkafka Dependent",
       "details": [
-        "Brokers and JVM clients on `JDK 24+` / `25 LTS` negotiate hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` via JSSE TLS 1.3.",
-        "Upgrade C/C++/Python/Go clients (`librdkafka` linked against OpenSSL `3.5+`, `franz-go` on Go `1.24+`) to avoid classical fallback on producers/consumers."
+        "Neither Apache Kafka nor Confluent Platform yet documents native broker PQC TLS settings; hybrid TLS depends on underlying Java `25 LTS` (`JEP 527` backports) or an OpenSSL `3.5+` ingress proxy.",
+        "Upgrade C/C++/Python/Go clients (`librdkafka` on OpenSSL `3.5+`, `franz-go` on Go `1.24+`) to avoid classical fallback on producers/consumers."
       ]
     },
     {
@@ -43,16 +43,12 @@
   ],
   "references": [
     {
-      "label": "Confluent Trust & Security Hub",
-      "url": "https://www.confluent.io/trust-and-security/"
+      "label": "Confluent Blog: Post-Quantum Cryptography in Confluent Cloud",
+      "url": "https://www.confluent.io/blog/confluent-cloud-post-quantum-cryptography-roadmap/"
     },
     {
-      "label": "Apache Kafka Security & SSL Documentation",
-      "url": "https://kafka.apache.org/documentation/#security_ssl"
-    },
-    {
-      "label": "OpenJDK JEP 496 (Java ML-KEM)",
-      "url": "https://openjdk.org/jeps/496"
+      "label": "OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3",
+      "url": "https://openjdk.org/jeps/527"
     }
   ]
 }
