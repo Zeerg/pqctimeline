@@ -6198,14 +6198,14 @@ func runCNSA2PQC() throws {
   - FIDO Alliance PQC working groups are defining hybrid/PQC COSE algorithm IDs for next-generation authenticators.
 
 ### Keycloak (CNCF)
-- Crypto Stack: OpenJDK (JDK 24+ JEP 496/497) · Quarkus · OIDC / SAML
-- Posture: Active PQC readiness epic (#43690) tracking JDK 24+ TLS, OIDC ML-DSA tokens, and WebAuthn ML-DSA (#50084)
-- Summary: Keycloak tracks post-quantum readiness under upstream Epic `#43690` (covering JDK 24/25+ hybrid TLS, `RFC 9964` `ML-DSA` OIDC/SAML token signing, and `ML-DSA` WebAuthn passkeys in `#50084`). Running on OpenJDK 24/25+ unlocks native hybrid `X25519MLKEM768` TLS today.
+- Crypto Stack: OpenJDK (JDK 24 JEP 496/497 JCA · JDK 27 JEP 527 TLS) · Quarkus · OIDC / SAML
+- Posture: Active PQC readiness epic (#43690) tracking JDK 27 (JEP 527) hybrid TLS, OIDC ML-DSA tokens, and WebAuthn ML-DSA (#50084)
+- Summary: Keycloak tracks post-quantum readiness under upstream Epic `#43690` (covering hybrid TLS, `RFC 9964` `ML-DSA` OIDC/SAML token signing, and `ML-DSA` WebAuthn passkeys in `#50084`). While JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only, native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`) — run JDK 27+ (or use Bouncy Castle BCJSSE / an OpenSSL `3.5+` reverse proxy on older LTS JVMs).
 - Vendor Docs: https://github.com/keycloak/keycloak/issues/43690
-- References: [Keycloak Issue #43690: Post-Quantum Cryptography (PQC) Readiness Epic](https://github.com/keycloak/keycloak/issues/43690), [Keycloak Issue #50084: ML-DSA Support for WebAuthn/Passkeys](https://github.com/keycloak/keycloak/issues/50084), [OpenJDK JEP 496/497 (Java ML-KEM & ML-DSA)](https://openjdk.org/jeps/497)
+- References: [Keycloak Issue #43690: Post-Quantum Cryptography (PQC) Readiness Epic](https://github.com/keycloak/keycloak/issues/43690), [Keycloak Issue #50084: ML-DSA Support for WebAuthn/Passkeys](https://github.com/keycloak/keycloak/issues/50084), [OpenJDK JEP 496/497 (Java ML-KEM & ML-DSA)](https://openjdk.org/jeps/497), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
-- **Keycloak Server (Quarkus / JDK 24+)** (Open-Source IAM / SSO · TLS 1.3 · OIDC / OAuth 2.0 / SAML · WebAuthn) — **Epic #43690 · TLS Ready on JDK 24+**
-  - Run on OpenJDK 24/25+ with `-Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp384r1` (or front with NGINX/Envoy PQ TLS).
+- **Keycloak Server (Quarkus / JVM)** (Open-Source IAM / SSO · TLS 1.3 · OIDC / OAuth 2.0 / SAML · WebAuthn) — **Epic #43690 · JDK 27+ / PQ Proxy**
+  - Native SunJSSE `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`, configurable via `-Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp384r1`); JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only, so front older LTS JVMs with an OpenSSL `3.5+` NGINX/Envoy proxy or BCJSSE.
   - Upstream Epic `#43690` tracks OIDC/SAML `ML-DSA` signing (`RFC 9964`) and WebAuthn/Passkeys `ML-DSA` support (`#50084`).
 
 ### Okta & Auth0
@@ -6551,7 +6551,7 @@ func runCNSA2PQC() throws {
 - Posture: Atlassian Cloud HTTPS & Bitbucket Cloud SSH (mlkem768x25519-sha256) are PQC-ready; self-hosted Data Center tracks BSERV-20202
 - Summary: Atlassian Cloud (Jira, Confluence, Bitbucket) supports hybrid `X25519MLKEM768` HTTPS and Bitbucket Cloud SSH rolled out `mlkem768x25519-sha256` (`BCLOUD-23914`), while self-hosted Bitbucket Data Center tracks native PQC SSH (`BSERV-20202`) and requires a PQ-capable reverse proxy.
 - Vendor Docs: https://jira.atlassian.com/browse/BCLOUD-23914
-- References: [Atlassian Jira BCLOUD-23914: Bitbucket Cloud PQC SSH (Fixed)](https://jira.atlassian.com/browse/BCLOUD-23914), [Atlassian Jira BSERV-20202: Bitbucket Data Center mlkem768x25519-sha256 SSH](https://jira.atlassian.com/browse/BSERV-20202), [Atlassian Cloud Security Architecture](https://www.atlassian.com/trust/security/data-management)
+- References: [Atlassian Jira BCLOUD-23914: Bitbucket Cloud PQC SSH (Fixed)](https://jira.atlassian.com/browse/BCLOUD-23914), [Atlassian Jira BSERV-20202: Bitbucket Data Center mlkem768x25519-sha256 SSH](https://jira.atlassian.com/browse/BSERV-20202), [Atlassian Cloud Security Architecture](https://www.atlassian.com/trust/security/data-management), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
 - **Jira, Confluence & Bitbucket Cloud (HTTPS)** (Enterprise SaaS · Edge TLS 1.3 Key Exchange) — **PQ Edge TLS**
   - Atlassian Cloud HTTPS endpoints route through modern cloud edges supporting hybrid `X25519MLKEM768` TLS 1.3.
@@ -6560,7 +6560,7 @@ func runCNSA2PQC() throws {
   - Atlassian rolled out hybrid `mlkem768x25519-sha256` SSH KEX on Bitbucket Cloud (`BCLOUD-23914`), resolving OpenSSH `10.1+` `WarnWeakCrypto` warnings.
 - **Self-Hosted Data Center (Jira / Confluence / Bitbucket DC)** (On-Prem Java Apps & SSH · Reverse Proxy TLS · Bitbucket DC SSH) — **Tracking BSERV-20202**
   - Bitbucket Data Center native `mlkem768x25519-sha256` SSH support is tracked under `BSERV-20202`.
-  - Terminate HTTPS TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy and upgrade JVM runtimes to JDK `24+`.
+  - Terminate HTTPS TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy (or use Bouncy Castle BCJSSE on older LTS JVMs); native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK `27` (`JEP 527`), whereas JDK `24` (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only.
 
 ### Datadog
 - Crypto Stack: Go Datadog Agent · Cloud Edge TLS
@@ -6748,19 +6748,19 @@ func runCNSA2PQC() throws {
 
 ### Ping Identity
 - Crypto Stack: PingOne · PingGateway · PingFederate · PingDirectory
-- Posture: No native ML-KEM/ML-DSA release notes yet for PingOne, PingGateway, or PingFederate; TLS depends on external PQ proxy or JDK 24+
-- Summary: Ping Identity outlines federal PQC and crypto-agility guidance for `PingOne`, `PingGateway`, and `PingFederate`, but official product docs do not yet document native `X25519MLKEM768` or `ML-DSA` support — front self-hosted gateways with an OpenSSL `3.5+` PQ load balancer and plan `JDK 24+` upgrades.
+- Posture: No native ML-KEM/ML-DSA release notes yet for PingOne, PingGateway, or PingFederate; TLS depends on external PQ proxy, BCJSSE, or JDK 27 (JEP 527)
+- Summary: Ping Identity outlines federal PQC and crypto-agility guidance for `PingOne`, `PingGateway`, and `PingFederate`, but official product docs do not yet document native `X25519MLKEM768` or `ML-DSA` support — front self-hosted gateways with an OpenSSL `3.5+` PQ load balancer (or BCJSSE) and plan `JDK 27` (`JEP 527`) upgrades for native SunJSSE hybrid TLS 1.3 (`JDK 24` `JEP 496`/`497` added JCA APIs only).
 - Vendor Docs: https://www.pingidentity.com/en-us/docs/blogs/quantum-threat-us-fed-gov
-- References: [Ping Identity: How NIST Post-Quantum Cryptography Standards Protect Federal IAM](https://www.pingidentity.com/en-us/docs/blogs/quantum-threat-us-fed-gov), [Ping Identity: Gateway Security for Government SAML, Agentic AI, and PQC](https://www.pingidentity.com/en-us/docs/blogs/identity-gateway-post-quantum-cryptography), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964)
+- References: [Ping Identity: How NIST Post-Quantum Cryptography Standards Protect Federal IAM](https://www.pingidentity.com/en-us/docs/blogs/quantum-threat-us-fed-gov), [Ping Identity: Gateway Security for Government SAML, Agentic AI, and PQC](https://www.pingidentity.com/en-us/docs/blogs/identity-gateway-post-quantum-cryptography), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
 - **PingOne Cloud & PingGateway** (Cloud IAM & API Gateway · TLS Key Exchange · External Proxy / JDK) — **Proxy / Edge Dependent**
-  - No native `X25519MLKEM768` toggle or release note is published for `PingGateway` or `PingOne` yet; TLS key exchange depends on cloud edge termination, an external OpenSSL `3.5+` load balancer, or underlying `JDK 24+` JSSE.
+  - No native `X25519MLKEM768` toggle or release note is published for `PingGateway` or `PingOne` yet; TLS key exchange depends on cloud edge termination, an external OpenSSL `3.5+` load balancer, Bouncy Castle BCJSSE, or underlying `JDK 27+` (`JEP 527`) SunJSSE.
   - Ping positions `PingGateway` as an architectural bridge to modernize legacy SAML/federal IAM estates toward crypto-agility.
 - **PingFederate (OIDC / OAuth 2.0 / SAML 2.0)** (Enterprise Federation IdP · JWT / SAML Signatures · JVM TLS) — **Classical JWT / SAML**
   - OIDC ID/access tokens (`RS256`/`ES256`) and SAML 2.0 XML-DSig assertions remain classical until `RFC 9964` (`ML-DSA`) rolls out across IdPs and Relying Party SDKs.
-  - Keep access token lifetimes short (5-15 min) and migrate self-hosted `PingFederate` runtimes to `JDK 24+`.
+  - Keep access token lifetimes short (5-15 min) and migrate self-hosted `PingFederate` runtimes to `JDK 27+` (`JEP 527`) when certified for native SunJSSE hybrid TLS 1.3 (or use BCJSSE / an OpenSSL `3.5+` proxy on older LTS JVMs).
 - **PingDirectory (LDAP / LDAPS)** (Enterprise Directory · LDAPS TLS · Directory Replication) — **JVM TLS Dependent**
-  - LDAPS and inter-node replication TLS depend on underlying JVM JSSE support (`JDK 24+` `JEP 496/497`).
+  - LDAPS and inter-node replication TLS depend on underlying JVM SunJSSE support: `JDK 24` (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only, while native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in `JDK 27` (`JEP 527`) (or use BCJSSE / an OpenSSL `3.5+` proxy on older LTS JVMs).
   - Audit internal directory replication traffic and migrate CA certificates when JSSE `ML-DSA` cert chains mature.
 
 ### VMware / Broadcom (VCF)
@@ -6880,14 +6880,14 @@ func runCNSA2PQC() throws {
   - Migrate container verification pipelines to Notation / Sigstore with crypto-agile KMS-backed key management.
 
 ### Confluent / Apache Kafka
-- Crypto Stack: JDK 24+ JSSE · OpenSSL 3.5+ (librdkafka) · AES-256
-- Posture: Confluent Cloud published PQC roadmap (ML-KEM/ML-DSA evaluation + AES-256 BYOK); self-managed Kafka depends on Java 25 LTS / OpenSSL 3.5+
-- Summary: High-throughput Apache Kafka event streams frequently carry multi-year sensitive telemetry exposed to Harvest-Now-Decrypt-Later. Self-managed Kafka brokers and JVM clients gain hybrid `X25519MLKEM768` on `JDK 24+`, while Confluent Cloud enforces TLS 1.3 + `AES-256` at rest and evaluates FIPS `ML-KEM`/`ML-DSA` transport upgrades.
+- Crypto Stack: JDK 27 JSSE (JEP 527) · OpenSSL 3.5+ (librdkafka) · AES-256
+- Posture: Confluent Cloud published PQC roadmap (ML-KEM/ML-DSA evaluation + AES-256 BYOK); self-managed Kafka depends on JDK 27 (JEP 527) / JEP 527 backports / OpenSSL 3.5+
+- Summary: High-throughput Apache Kafka event streams frequently carry multi-year sensitive telemetry exposed to Harvest-Now-Decrypt-Later. Self-managed Kafka brokers and JVM clients gain native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 on `JDK 27` (`JEP 527`, since `JDK 24` `JEP 496`/`497` added `ML-KEM`/`ML-DSA` JCA APIs only — or via `JEP 527` backports, Bouncy Castle BCJSSE, or an OpenSSL `3.5+` reverse proxy on older LTS JVMs), while Confluent Cloud enforces TLS 1.3 + `AES-256` at rest and evaluates FIPS `ML-KEM`/`ML-DSA` transport upgrades.
 - Vendor Docs: https://www.confluent.io/blog/confluent-cloud-post-quantum-cryptography-roadmap/
 - References: [Confluent Blog: Post-Quantum Cryptography in Confluent Cloud](https://www.confluent.io/blog/confluent-cloud-post-quantum-cryptography-roadmap/), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
-- **Self-Managed Apache Kafka / Confluent Platform (Java 25 LTS)** (Event Streaming Platform · Broker & Inter-Broker TLS 1.3 · librdkafka) — **JVM / librdkafka Dependent**
-  - Neither Apache Kafka nor Confluent Platform yet documents native broker PQC TLS settings; hybrid TLS depends on underlying Java `25 LTS` (`JEP 527` backports) or an OpenSSL `3.5+` ingress proxy.
+- **Self-Managed Apache Kafka / Confluent Platform (JVM)** (Event Streaming Platform · Broker & Inter-Broker TLS 1.3 · librdkafka) — **JVM / librdkafka Dependent**
+  - Neither Apache Kafka nor Confluent Platform yet documents native broker PQC TLS settings; native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in `JDK 27` (`JEP 527`), so hybrid TLS requires `JDK 27+`, a `JDK 25 LTS` build with `JEP 527` backports, Bouncy Castle BCJSSE, or an OpenSSL `3.5+` ingress proxy.
   - Upgrade C/C++/Python/Go clients (`librdkafka` on OpenSSL `3.5+`, `franz-go` on Go `1.24+`) to avoid classical fallback on producers/consumers.
 - **Confluent Cloud (Managed Kafka & Schema Registry)** (Managed Cloud Streaming · TLS 1.3 · BYOK AES-256 · PrivateLink) — **AES-256 / PQC Roadmap**
   - Enforces TLS 1.3 in transit and `AES-256` encryption at rest (with customer-managed AWS KMS / Azure Key Vault / GCP KMS keys).
@@ -7070,11 +7070,11 @@ func runCNSA2PQC() throws {
 - Posture: Full FIPS 203/204/205, RFC 10073 Composite ML-DSA X.509, RFC 9980 OpenPGP PQC, MLS PQ cipher suites, and BCJSSE hybrid ML-KEM in v1.87 (Nov 2026)
 - Summary: Bouncy Castle `v1.85–1.87+` provides one of the broadest production post-quantum suites for Java and .NET, implementing finalized `ML-KEM`, `ML-DSA`, and `SLH-DSA` names (replacing legacy Kyber/Dilithium identifiers), `RFC 9629` CMS/S-MIME, `X-Wing` HPKE, composite X.509 certificates, and hybrid `ML-KEM` TLS in BCJSSE.
 - Vendor Docs: https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/
-- References: [Bouncy Castle Java 1.87 Release Notes (RFC 10073 & RFC 9980)](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/), [Bouncy Castle Java 1.86 Release Notes (JCA KEM & BCJSSE Hybrids)](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-86/), [Bouncy Castle Specification & Interoperability](https://www.bouncycastle.org/documentation/specification_interoperability/)
+- References: [Bouncy Castle Java 1.87 Release Notes (RFC 10073 & RFC 9980)](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/), [Bouncy Castle Java 1.86 Release Notes (JCA KEM & BCJSSE Hybrids)](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-86/), [Bouncy Castle Specification & Interoperability](https://www.bouncycastle.org/documentation/specification_interoperability/), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
 - **Bouncy Castle Provider & BCJSSE (v1.87+ Java / C#)** (Enterprise Crypto Library · JCA/JCE · BCJSSE TLS 1.3 · CMS RFC 9629 · X.509) — **v1.87+ Full PQC GA**
   - Exposes finalized NIST `ML-KEM`, `ML-DSA`, and `SLH-DSA` via standard JCA/JCE APIs, plus `RFC 9629` KEM CMS/S-MIME, `X-Wing` HPKE, and composite X.509 certificate support.
-  - BCJSSE enables hybrid `ML-KEM` TLS 1.3 key exchange groups even on older LTS JVMs (`JDK 17`/`21`) before upgrading to `JDK 24+`.
+  - BCJSSE enables hybrid `ML-KEM` TLS 1.3 key exchange groups on older LTS JVMs (`JDK 17`/`21`/`25`) before upgrading to `JDK 27+` (`JEP 527` added native SunJSSE hybrid `X25519MLKEM768` TLS 1.3, whereas `JDK 24` `JEP 496`/`497` added `ML-KEM`/`ML-DSA` JCA APIs only).
 - **Bouncy Castle FIPS (BC-FIPS)** (FIPS 140-3 Validated Module · FIPS 140-3 PQC Validation Track) — **FIPS Track Rolling Out**
   - Regulated enterprises pinned to older `BC-FIPS` certified builds should track FIPS 140-3 PQC module releases for finalized `ML-KEM`/`ML-DSA` compliance.
 
@@ -7465,13 +7465,13 @@ func runCNSA2PQC() throws {
 - Posture: SaaS edge inherits cloud TLS upgrades; Virtual Appliance connectors & SAML/OIDC federation remain classical
 - Summary: SailPoint governs enterprise identity lifecycles across Active Directory, HR, and SaaS systems. Identity Security Cloud endpoints inherit cloud edge TLS upgrades while on-premises Virtual Appliances (`VA`), IdentityIQ JVM stacks, and SAML/OIDC tokens still use classical asymmetric cryptography.
 - Vendor Docs: https://www.sailpoint.com/press-releases/sailpoint-2027-identity-security-predictions
-- References: [SailPoint 2027 Identity Security Predictions](https://www.sailpoint.com/press-releases/sailpoint-2027-identity-security-predictions), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964), [OpenJDK JEP 497 (Java ML-DSA)](https://openjdk.org/jeps/497)
+- References: [SailPoint 2027 Identity Security Predictions](https://www.sailpoint.com/press-releases/sailpoint-2027-identity-security-predictions), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964), [OpenJDK JEP 497 (Java ML-DSA)](https://openjdk.org/jeps/497), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
 - **SailPoint Identity Security Cloud & Virtual Appliances** (Identity Governance & Administration (IGA) · SaaS API TLS · VA-to-Cloud Tunnel · AD/LDAP Connectors) — **Cloud Edge TLS · VA Connectors Tracked**
   - Enforce `LDAPS` (TLS 1.3) between SailPoint Virtual Appliances and Domain Controllers, and verify VA outbound cloud control channels upgrade to `X25519MLKEM768`.
   - SAML 2.0 / OIDC federation tokens remain classical RSA/ECDSA pending ecosystem `RFC 9964` (`ML-DSA`) IdP adoption — keep token lifetimes short.
-- **SailPoint IdentityIQ (Self-Hosted JVM)** (On-Premises Identity Governance · Tomcat / JDK TLS · Database & Connector Links) — **Upgrade Reverse Proxy & JDK 24+**
-  - Self-hosted IdentityIQ runs on Java/Tomcat; terminate ingress TLS on an OpenSSL `3.5+` load balancer (`X25519MLKEM768`) until certified on `JDK 24+`.
+- **SailPoint IdentityIQ (Self-Hosted JVM)** (On-Premises Identity Governance · Tomcat / JDK TLS · Database & Connector Links) — **Upgrade Reverse Proxy & JDK 27+**
+  - Self-hosted IdentityIQ runs on Java/Tomcat; JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only, while native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in `JDK 27` (`JEP 527`). Terminate ingress TLS on an OpenSSL `3.5+` load balancer (or use Bouncy Castle BCJSSE) until certified on `JDK 27+`.
 
 ### BeyondTrust
 - Crypto Stack: Password Safe · Privileged Remote Access (PRA) · SSH/RDP Session Proxy
@@ -7668,27 +7668,27 @@ func runCNSA2PQC() throws {
   - Protect long-lived training data with AES-256 at rest and short-lived tokens.
 
 ### OpenSearch
-- Crypto Stack: OpenSearch Security Plugin · JVM TLS (JDK 24+) · Node Transport TLS
-- Posture: REST and transport TLS ride the JVM; hybrid ML-KEM needs JDK 24+ or an OpenSSL 3.5+ proxy
-- Summary: OpenSearch secures its REST API and node-to-node transport with the Security plugin on top of the JVM's TLS stack. Hybrid `X25519MLKEM768` becomes available when the cluster runs on JDK `24+` with the right named groups, or when REST traffic is terminated by an OpenSSL `3.5+` reverse proxy.
+- Crypto Stack: OpenSearch Security Plugin · JVM TLS (JDK 27 JEP 527) · Node Transport TLS
+- Posture: REST and transport TLS ride the JVM; native SunJSSE hybrid ML-KEM needs JDK 27 (JEP 527), BCJSSE, or an OpenSSL 3.5+ proxy
+- Summary: OpenSearch secures its REST API and node-to-node transport with the Security plugin on top of the JVM's TLS stack. JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only; native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`), or can be added on older LTS JVMs via Bouncy Castle BCJSSE or an OpenSSL `3.5+` reverse proxy for REST traffic.
 - Vendor Docs: https://docs.opensearch.org/latest/security/configuration/tls/
 - References: [OpenSearch TLS Configuration Docs](https://docs.opensearch.org/latest/security/configuration/tls/), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
-- **OpenSearch REST API (9200) & Dashboards** (Search & Analytics · HTTPS REST · Dashboards TLS) — **JDK 24+ or PQ Proxy**
-  - Restrict `plugins.security.ssl.http.enabled_protocols` to TLSv1.3 and set `-Djdk.tls.namedGroups` on JDK 24+ to prefer the hybrid group.
+- **OpenSearch REST API (9200) & Dashboards** (Search & Analytics · HTTPS REST · Dashboards TLS) — **JDK 27+ (JEP 527) or PQ Proxy**
+  - Restrict `plugins.security.ssl.http.enabled_protocols` to TLSv1.3 and set `-Djdk.tls.namedGroups` on JDK 27+ (`JEP 527`, or use BCJSSE on older LTS JVMs) to prefer `X25519MLKEM768`.
   - Front public clusters with an OpenSSL 3.5+ NGINX/HAProxy for immediate hybrid negotiation.
 - **Node-to-Node Transport (9300)** (Cluster Transport TLS · Internal mTLS Between Nodes) — **Enforce TLS 1.3**
   - Internal replication carries sensitive indexed data; enforce TLS 1.3 with hostname verification and short-lived node certificates.
 
 ### Apache Cassandra & ScyllaDB
 - Crypto Stack: Cassandra (JVM TLS) · ScyllaDB (Seastar C++ / GnuTLS)
-- Posture: Cassandra inherits JVM TLS (JDK 24+ for hybrid); ScyllaDB's TLS depends on its bundled GnuTLS version
-- Summary: Apache Cassandra encrypts client (CQL) and internode traffic through the JVM, so hybrid `X25519MLKEM768` follows the JDK version (`24+`). ScyllaDB's Seastar-based server uses GnuTLS, whose `3.8.9+` releases add hybrid ML-KEM groups, so the ScyllaDB build's bundled library determines readiness.
+- Posture: Cassandra inherits JVM TLS (JDK 27 JEP 527 for native SunJSSE hybrid); ScyllaDB's TLS depends on its bundled GnuTLS version
+- Summary: Apache Cassandra encrypts client (CQL) and internode traffic through the JVM; while JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only, native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`) (or via Bouncy Castle BCJSSE / an OpenSSL `3.5+` proxy on older LTS JVMs). ScyllaDB's Seastar-based server uses GnuTLS, whose `3.8.9+` releases add hybrid ML-KEM groups, so the ScyllaDB build's bundled library determines readiness.
 - Vendor Docs: https://cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html
-- References: [Apache Cassandra Security Documentation](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html), [ScyllaDB Security Documentation](https://docs.scylladb.com/stable/operating-scylla/security/index.html)
+- References: [Apache Cassandra Security Documentation](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html), [ScyllaDB Security Documentation](https://docs.scylladb.com/stable/operating-scylla/security/index.html), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
-- **Apache Cassandra (CQL & Internode TLS)** (Wide-Column Database · client_encryption_options · server_encryption_options) — **JDK 24+ Dependent**
-  - Set `require_client_auth` and TLSv1.3 protocols in `cassandra.yaml` and run JDK 24+ with `jdk.tls.namedGroups` to prefer the hybrid group.
+- **Apache Cassandra (CQL & Internode TLS)** (Wide-Column Database · client_encryption_options · server_encryption_options) — **JDK 27 (JEP 527) Dependent**
+  - Set `require_client_auth` and TLSv1.3 protocols in `cassandra.yaml` and run JDK 27+ (`JEP 527`) with `jdk.tls.namedGroups` (or BCJSSE / an OpenSSL `3.5+` reverse proxy on older LTS JVMs) to prefer `X25519MLKEM768`.
   - Cross-datacenter replication over the public internet should additionally use a PQ-capable VPN until JDK upgrades land.
 - **ScyllaDB (CQL, Internode & Alternator TLS)** (C++ Wide-Column Database · Seastar TLS via GnuTLS) — **Library Version Dependent**
   - Check which GnuTLS version your ScyllaDB release bundles; versions below `3.8.9` cannot negotiate `GROUP-X25519-MLKEM768`.
@@ -7696,13 +7696,13 @@ func runCNSA2PQC() throws {
 
 ### Neo4j
 - Crypto Stack: Neo4j Bolt (7687) & HTTPS (7473) · JVM TLS · SSL Policies
-- Posture: Bolt and HTTPS TLS ride the JVM; hybrid ML-KEM needs JDK 24+ or a PQ-capable proxy
-- Summary: Neo4j configures TLS per connector through SSL policies (Bolt, HTTPS, cluster, backup) on the JVM's TLS stack. Hybrid `X25519MLKEM768` depends on running a supported JDK `24+` with the right named groups or terminating client traffic through an OpenSSL `3.5+` load balancer.
+- Posture: Bolt and HTTPS TLS ride the JVM; native SunJSSE hybrid ML-KEM needs JDK 27 (JEP 527), BCJSSE, or a PQ-capable proxy
+- Summary: Neo4j configures TLS per connector through SSL policies (Bolt, HTTPS, cluster, backup) on the JVM's TLS stack. JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only; native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`), or can be terminated on older LTS JVMs via Bouncy Castle BCJSSE or an OpenSSL `3.5+` load balancer.
 - Vendor Docs: https://neo4j.com/docs/operations-manual/current/security/ssl-framework/
-- References: [Neo4j Operations Manual: SSL Framework](https://neo4j.com/docs/operations-manual/current/security/ssl-framework/), [Neo4j Source Repository (GitHub)](https://github.com/neo4j/neo4j)
+- References: [Neo4j Operations Manual: SSL Framework](https://neo4j.com/docs/operations-manual/current/security/ssl-framework/), [Neo4j Source Repository (GitHub)](https://github.com/neo4j/neo4j), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
-- **Neo4j Bolt & HTTPS Connectors** (Graph Database Client Transport · SSL Policies · TLS 1.3) — **JDK 24+ or PQ Proxy**
-  - Set `dbms.ssl.policy.<scope>.tls_versions=TLSv1.3` and verify the Neo4j-supported JDK version before enabling hybrid groups.
+- **Neo4j Bolt & HTTPS Connectors** (Graph Database Client Transport · SSL Policies · TLS 1.3) — **JDK 27+ (JEP 527) or PQ Proxy**
+  - Set `dbms.ssl.policy.<scope>.tls_versions=TLSv1.3` and verify Neo4j supports JDK 27+ (`JEP 527`) before enabling `X25519MLKEM768` in SunJSSE (or use BCJSSE on older LTS JVMs).
   - Use a PQ-capable load balancer in front of public Bolt endpoints in the meantime.
 - **Cluster & Backup Transport** (Internal Replication TLS · Raft / Catchup / Backup Policies) — **Enforce TLS 1.3**
   - Enable the `cluster` and `backup` SSL policies with mutual TLS so replication traffic is encrypted and authenticated.

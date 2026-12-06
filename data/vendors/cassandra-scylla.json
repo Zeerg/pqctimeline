@@ -3,18 +3,18 @@
   "name": "Apache Cassandra & ScyllaDB",
   "group": "os-linux",
   "cryptoStack": "Cassandra (JVM TLS) · ScyllaDB (Seastar C++ / GnuTLS)",
-  "posture": "Cassandra inherits JVM TLS (JDK 24+ for hybrid); ScyllaDB's TLS depends on its bundled GnuTLS version",
+  "posture": "Cassandra inherits JVM TLS (JDK 27 JEP 527 for native SunJSSE hybrid); ScyllaDB's TLS depends on its bundled GnuTLS version",
   "roadmapUrl": "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html",
-  "summary": "Apache Cassandra encrypts client (CQL) and internode traffic through the JVM, so hybrid `X25519MLKEM768` follows the JDK version (`24+`). ScyllaDB's Seastar-based server uses GnuTLS, whose `3.8.9+` releases add hybrid ML-KEM groups, so the ScyllaDB build's bundled library determines readiness.",
+  "summary": "Apache Cassandra encrypts client (CQL) and internode traffic through the JVM; while JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only, native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`) (or via Bouncy Castle BCJSSE / an OpenSSL `3.5+` proxy on older LTS JVMs). ScyllaDB's Seastar-based server uses GnuTLS, whose `3.8.9+` releases add hybrid ML-KEM groups, so the ScyllaDB build's bundled library determines readiness.",
   "products": [
     {
       "name": "Apache Cassandra (CQL & Internode TLS)",
       "type": "Wide-Column Database",
       "surface": "client_encryption_options · server_encryption_options",
       "status": "in-progress",
-      "statusLabel": "JDK 24+ Dependent",
+      "statusLabel": "JDK 27 (JEP 527) Dependent",
       "details": [
-        "Set `require_client_auth` and TLSv1.3 protocols in `cassandra.yaml` and run JDK 24+ with `jdk.tls.namedGroups` to prefer the hybrid group.",
+        "Set `require_client_auth` and TLSv1.3 protocols in `cassandra.yaml` and run JDK 27+ (`JEP 527`) with `jdk.tls.namedGroups` (or BCJSSE / an OpenSSL `3.5+` reverse proxy on older LTS JVMs) to prefer `X25519MLKEM768`.",
         "Cross-datacenter replication over the public internet should additionally use a PQ-capable VPN until JDK upgrades land."
       ]
     },
@@ -38,7 +38,11 @@
     {
       "label": "ScyllaDB Security Documentation",
       "url": "https://docs.scylladb.com/stable/operating-scylla/security/index.html"
+    },
+    {
+      "label": "OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3",
+      "url": "https://openjdk.org/jeps/527"
     }
   ],
-  "updated": "2026-12-05"
+  "updated": "2026-12-06"
 }
