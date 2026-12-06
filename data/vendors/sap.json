@@ -4,18 +4,18 @@
   "group": "cloud-tech",
   "cryptoStack": "SAP CommonCryptoLib 8.6 · SNC · SAP BTP",
   "posture": "CommonCryptoLib 8.6 adds FIPS 140-3 validation and native ML-KEM / ML-DSA for quantum-safe SNC; older kernels remain classical",
-  "roadmapUrl": "https://help.sap.com/docs/",
+  "roadmapUrl": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5093",
   "summary": "SAP's cryptographic library (`CommonCryptoLib` 8.6) introduces native `ML-KEM` and `ML-DSA` (developed with IBM using open-source `liboqs`) plus FIPS 140-3 validation, enabling quantum-safe Secure Network Communications (`SNC`) for S/4HANA and ABAP while older kernels, RFC/SNC partners, and BTP edge TLS still depend on classical key exchange.",
   "products": [
     {
-      "name": "SAP CommonCryptoLib 8.6 (S/4HANA, ABAP, SNC)",
+      "name": "SAP CommonCryptoLib 8.6 / 8.6.2 (S/4HANA, ABAP, SNC)",
       "type": "ERP Cryptographic Kernel",
-      "surface": "SNC · TLS · Digital Signatures",
-      "status": "in-progress",
-      "statusLabel": "Native PQC · Upgrade Kernel",
+      "surface": "SNC · TLS 1.3 (X25519MLKEM768) · Digital Signatures",
+      "status": "ready",
+      "statusLabel": "Shipped (FIPS 140-3 #5093)",
       "details": [
-        "CommonCryptoLib 8.6 ships FIPS 203 `ML-KEM` and FIPS 204 `ML-DSA` plus FIPS 140-3 validation, enabling quantum-safe `SNC` between SAP systems and clients.",
-        "Both ends of an SNC/RFC link must run a PQC-capable library and kernel; plan kernel upgrades and test partner interop before enforcing."
+        "CommonCryptoLib `8.6`/`8.6.2` ships FIPS 203 `ML-KEM` (`X25519MLKEM768`, `MLKEM768`, `MLKEM1024`) and FIPS 204 `ML-DSA` with FIPS 140-3 validation (NIST CMVP Certificate `#5093`).",
+        "Both ends of an SNC/RFC link must run a PQC-capable library and kernel; SAP Cryptography CoE targets company-wide PQC readiness by 2029."
       ]
     },
     {
@@ -31,12 +31,8 @@
   ],
   "references": [
     {
-      "label": "SAP Help Portal (CommonCryptoLib & Security Guides)",
-      "url": "https://help.sap.com/docs/"
-    },
-    {
-      "label": "SAP Open Source (GitHub)",
-      "url": "https://github.com/SAP"
+      "label": "NIST CMVP Certificate #5093 (SAP CommonCryptoLib FIPS 140-3)",
+      "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5093"
     },
     {
       "label": "NIST FIPS 203 (ML-KEM Standard)",
