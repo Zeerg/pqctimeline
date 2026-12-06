@@ -4,18 +4,18 @@
   "group": "cloud-tech",
   "cryptoStack": "OCI Vault HSM · OpenJDK 24+ · Oracle Linux OpenSSL 3.5+",
   "posture": "Java 24+ & Oracle Linux 10 carry native PQC; OCI native ML-KEM/ML-DSA Vault & LB services evolving",
-  "roadmapUrl": "https://www.oracle.com/security/",
-  "updated": "2026-12-04",
+  "roadmapUrl": "https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/post-quantum-cryptography-reference.html",
+  "updated": "2026-12-05",
   "summary": "Oracle signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated NIST PQC migration. Upstream Java (`JDK 24+` `JEP 496/497`), Oracle Linux (OpenSSL `3.5+`), and MySQL builds on OpenSSL `3.5+` provide production `ML-KEM`/`ML-DSA` support, while OCI Vault, Load Balancer, and Oracle Database rely on `AES-256` at rest and evolving PQC transport.",
   "products": [
     {
-      "name": "Oracle Java (JDK 24 / 25 LTS)",
+      "name": "Oracle Java (JDK 24 / 25 LTS / JEP 527)",
       "type": "Language Runtime",
-      "surface": "JCA ML-KEM · ML-DSA · TLS 1.3",
+      "surface": "JCA ML-KEM (JEP 496) · ML-DSA (JEP 497) · TLS 1.3 (JEP 527)",
       "status": "ready",
-      "statusLabel": "GA in JDK 24+",
+      "statusLabel": "GA in JDK 24+ / JEP 527",
       "details": [
-        "Ships native `ML-KEM` (`JEP 496`) and `ML-DSA` (`JEP 497`) in `java.security` plus hybrid `X25519MLKEM768` TLS 1.3 in JSSE."
+        "JDK `24+` ships native JCA `ML-KEM` (`JEP 496`) and `ML-DSA` (`JEP 497`); `JEP 527` adds hybrid TLS 1.3 key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) with Oracle JDK LTS backports."
       ]
     },
     {
@@ -41,24 +41,28 @@
       ]
     },
     {
-      "name": "Oracle Database (Autonomous & On-Prem)",
+      "name": "Oracle Database (19c+ / Autonomous & On-Prem)",
       "type": "Enterprise Database",
-      "surface": "TDE AES-256 · Oracle Net TLS",
+      "surface": "TDE AES-256 · Oracle Net ML-KEM / ML-DSA / SLH-DSA",
       "status": "in-progress",
-      "statusLabel": "TDE Safe / Audit Net TLS",
+      "statusLabel": "TDE Safe · Next-Gen PQC Provider",
       "details": [
         "Transparent Data Encryption (`TDE`) uses `AES-256` (Grover-resistant at rest).",
-        "Audit Oracle Net Services (`sqlnet.ora`) TLS 1.3 version and underlying crypto library for hybrid PQC readiness."
+        "Oracle Database `19c+` documents a next-generation cryptographic provider supporting `ML-KEM` (TLS 1.3 hybrid KEX), `ML-DSA` (TLS 1.3 certificates), and `SLH-DSA` (FIPS 205 non-TLS signatures)."
       ]
     }
   ],
   "references": [
     {
-      "label": "Oracle Cloud & Product Security Hub",
-      "url": "https://www.oracle.com/security/"
+      "label": "Oracle Database Docs: Post-Quantum Cryptography Reference",
+      "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/post-quantum-cryptography-reference.html"
     },
     {
-      "label": "OpenJDK JEP 496/497 (Java PQC)",
+      "label": "OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3",
+      "url": "https://openjdk.org/jeps/527"
+    },
+    {
+      "label": "OpenJDK JEP 496 (Java ML-KEM)",
       "url": "https://openjdk.org/jeps/496"
     },
     {
