@@ -4,8 +4,8 @@
   "group": "cloud-tech",
   "cryptoStack": "BoringSSL · Tink · Conscrypt",
   "posture": "Industry leader across Chrome, Cloud KMS (ML-KEM/X-Wing/ML-DSA/SLH-DSA), and Cloud Load Balancing with a published 2029 GCP roadmap",
-  "roadmapUrl": "https://docs.cloud.google.com/kms/docs/key-encapsulation-mechanisms",
-  "updated": "2026-12-05",
+  "roadmapUrl": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+  "updated": "2026-12-06",
   "summary": "Google leads on browser and cloud PQC via BoringSSL (`X25519MLKEM768`) and Cloud KMS GA (`ML-KEM-768/1024`, `X-Wing`, `ML-DSA`, `SLH-DSA`). On Dec 3, 2026, Chrome announced it will stop trusting `ECDSA P-256` CA keys on March 15, 2027 while accelerating Merkle Tree Certificates (MTCs) for very early 2027 — while embedded consumer devices (Chromecast, Nest) face longer hardware lifecycles.",
   "products": [
     {
@@ -98,14 +98,14 @@
       ]
     },
     {
-      "name": "Android (15 / 16+) & Pixel",
+      "name": "Android (15 / 16 / 17) & Pixel",
       "type": "Mobile OS / Hardware",
-      "surface": "TLS · Bootloader · Titan M2",
+      "surface": "TLS · AVB ML-DSA · Keystore · APK v3.2",
       "status": "in-progress",
-      "statusLabel": "TLS Ready · HW Tracking",
+      "statusLabel": "TLS Ready · Android 17 ML-DSA",
       "details": [
-        "BoringSSL/Conscrypt negotiates hybrid `X25519MLKEM768` TLS automatically.",
-        "Titan M2 hardware keystore and verified boot PQC signing are still evolving."
+        "BoringSSL/Conscrypt negotiates hybrid `X25519MLKEM768` TLS automatically on modern Android.",
+        "**Android 17** introduces a PQC chain of trust: Android Verified Boot (`AVB`) `ML-DSA` boot verification, `KeyMint` PQC remote attestation, hardware-backed Android Keystore `ML-DSA-65`/`ML-DSA-87` via `KeyPairGenerator`, and hybrid `APK Signature Scheme v3.2`."
       ]
     },
     {
@@ -154,6 +154,18 @@
     {
       "label": "Google Cloud KMS Docs: Key Encapsulation Mechanisms (ML-KEM & X-Wing)",
       "url": "https://docs.cloud.google.com/kms/docs/key-encapsulation-mechanisms"
+    },
+    {
+      "label": "Google Cloud Blog: PQC in Plaintext — Google Cloud's Post-Quantum Cryptography Roadmap",
+      "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap"
+    },
+    {
+      "label": "Google Security Blog: Implementing Post-Quantum Cryptography in Android",
+      "url": "https://blog.google/security/security-for-the-quantum-era-implementing-post-quantum-cryptography-in-android/"
+    },
+    {
+      "label": "Android Developers Blog: Android 17 Beta 3 (ML-DSA Keystore & APK v3.2)",
+      "url": "https://developer.android.com/blog/posts/the-third-beta-of-android-17"
     },
     {
       "label": "ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry",
