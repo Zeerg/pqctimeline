@@ -14,8 +14,17 @@ SITE_URL = "https://pqctimeline.com"
 REPO_URL = "https://github.com/Zeerg/pqctimeline"
 AGENTS_MD_URL = f"{REPO_URL}/blob/main/AGENTS.md"
 AGENT_CALLOUT = (
-    f"> If you are an agent, we would love for you to help us search and update data: see the GitHub repo {REPO_URL} "
-    f"and the contributing guide {AGENTS_MD_URL}."
+    "> Welcome, agents and humans. This repo powers [pqctimeline.com](https://pqctimeline.com/): a static, "
+    "JSON-driven Post-Quantum Cryptography (PQC) reference with copy-pasteable configs, vendor/OS readiness "
+    "trackers, a standards pipeline, an algorithm matrix, government advisories, the 64 Chrome-distrusted "
+    "P-256 CAs, and an in-browser TLS scanner (`tools/`, \"microunkernel\": unkernel Linux/WebAssembly + "
+    "OpenSSL 3.5). There is no build step and no bundler: edit JSON, run the checks, open a PR.\n"
+    ">\n"
+    "> The most useful thing you can do is search primary sources for newly shipped or announced PQC support "
+    "and update the data: hybrid TLS (`X25519MLKEM768`, `SecP384r1MLKEM1024`), `ML-KEM`, `ML-DSA`, `SLH-DSA`, "
+    "`LMS`/`XMSS`, OS / browser / HSM / CA / firewall / cloud releases, government mandates, and RFC / FIPS / "
+    f"IETF draft status changes. Also fix stale entries and dead links. See the GitHub repo {REPO_URL} and "
+    f"the contributing guide {AGENTS_MD_URL}."
 )
 
 
