@@ -1,0 +1,58 @@
+{
+  "id": "paypal",
+  "name": "PayPal / Braintree",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 API Edge · RSA-SHA256 Webhooks · Braintree SDK",
+  "posture": "Prefers classical TLS 1.3 across PayPal and Braintree APIs and signs REST webhooks with classical SHA256withRSA; no public PQC TLS or ML-DSA webhook roadmap documented",
+  "roadmapUrl": "https://developer.paypal.com/braintree/docs/reference/general/best-practices/ruby/",
+  "updated": "2026-12-06",
+  "summary": "PayPal and Braintree enforce classical TLS 1.2/1.3 across payment APIs and authenticate PayPal REST webhooks using RSA-SHA256 X.509 certificates, with no publicly documented post-quantum TLS or ML-DSA migration timeline.",
+  "products": [
+    {
+      "name": "PayPal & Braintree Payment APIs",
+      "type": "Payments API",
+      "surface": "HTTPS TLS 1.3 Key Exchange",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.3 · No Public PQC Roadmap",
+      "details": [
+        "Enforces TLS 1.2+ for PCI DSS compliance and prefers TLS 1.3 (`TLS13_AES_256_GCM_SHA384`, `TLS13_AES_128_GCM_SHA256`, `TLS13_CHACHA20_POLY1305_SHA256`).",
+        "Official developer transport guides do not document hybrid post-quantum key exchange (`X25519MLKEM768`) or a public migration date."
+      ]
+    },
+    {
+      "name": "PayPal REST API Webhooks",
+      "type": "Webhook Verification",
+      "surface": "SHA256withRSA Signatures",
+      "status": "impacted",
+      "statusLabel": "Classical RSA-SHA256 Signing",
+      "details": [
+        "Signs webhook notifications with classical asymmetric `SHA256withRSA` (`PAYPAL-TRANSMISSION-SIG` verified against the X.509 certificate at `PAYPAL-CERT-URL` or via `POST /v1/notifications/verify-webhook-signature`).",
+        "RSA signatures are vulnerable to Shor's algorithm; no `ML-DSA` migration timeline is published."
+      ]
+    },
+    {
+      "name": "Braintree Webhooks",
+      "type": "Webhook Verification",
+      "surface": "Braintree SDK Payload Verification",
+      "status": "impacted",
+      "statusLabel": "Classical SDK Verification · No PQC Docs",
+      "details": [
+        "Parses and verifies `bt_signature` and `bt_payload` webhook notifications through Braintree server SDKs using gateway credentials, with no documented post-quantum signature scheme."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "PayPal / Braintree Developer: TLS & Transport Security Best Practices",
+      "url": "https://developer.paypal.com/braintree/docs/reference/general/best-practices/ruby/"
+    },
+    {
+      "label": "PayPal Developer: REST API Webhook Signature Verification",
+      "url": "https://developer.paypal.com/api/invoicing/webhooks"
+    },
+    {
+      "label": "Braintree Developer: Webhook Notification Verification",
+      "url": "https://developer.paypal.com/braintree/docs/guides/braintree-auth/webhooks/php/"
+    }
+  ]
+}
