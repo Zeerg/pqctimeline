@@ -31,7 +31,18 @@ SAFE_URL_RE = re.compile(r"^https://[^\s\"'<>()\[\]]+$")
 # Banned redirect/shortener or overly generic root URLs that must never be committed
 BANNED_URL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("grounding/search redirect URL", re.compile(r"^https://(vertexaisearch\.cloud\.google\.com/grounding-api-redirect|www\.google\.com/url\?|t\.co/|bit\.ly/)", re.I)),
-    ("generic blog/docs root URL", re.compile(r"^https://(kubernetes\.io/blog|blog\.mozilla\.org/security|docs\.haproxy\.org|developer\.konghq\.com|docs\.sigstore\.dev|blog\.sigstore\.dev|blog\.cloudflare\.com/tag/post-quantum)/?$", re.I)),
+    ("generic blog/docs root URL", re.compile(
+        r"^https://("
+        r"kubernetes\.io/blog|blog\.mozilla\.org/security|docs\.haproxy\.org|developer\.konghq\.com|"
+        r"docs\.sigstore\.dev|blog\.sigstore\.dev|blog\.cloudflare\.com/tag/post-quantum|"
+        r"docs\.beyondtrust\.com|www\.fastly\.com/documentation|developer\.hashicorp\.com/vault/docs|"
+        r"docs\.paloaltonetworks\.com/pan-os|www\.paloaltonetworks\.com/network-security|"
+        r"www\.ibm\.com/quantum/blog|docs\.redhat\.com/en/documentation/red_hat_enterprise_linux/10|"
+        r"firefox-source-docs\.mozilla\.org/security/nss/index\.html"
+        r")/?$",
+        re.I,
+    )),
+    ("OpenSSL 3.5 .html manpage 404 (use trailing slash)", re.compile(r"^https://docs\.openssl\.org/3\.5/man\d+/[^/]+\.html$", re.I)),
 ]
 
 # Known broken/obsolete config patterns caught during audits (prevent regressions)
@@ -41,6 +52,9 @@ CONFIG_REGRESSION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("non-existent linkerd identity-check command (use linkerd check)", re.compile(r"\blinkerd\s+identity-check\b")),
     ("NGINX ssl_ciphers with TLS 1.3 suite crashes OpenSSL SSL_CTX_set_cipher_list", re.compile(r"nginx\['ssl_ciphers'\]\s*=\s*['\"]TLS_AES_")),
     ("legacy Dovecot 2.3 ssl_dh directive removed in Dovecot 2.4", re.compile(r"^\s*ssl_dh\s*=", re.M)),
+    ("non-existent CockroachDB --min-tls-version / COCKROACH_MIN_TLS_VERSION flag", re.compile(r"(cockroach\s+start[^\n]*--min-tls-version|\bCOCKROACH_MIN_TLS_VERSION\b)")),
+    ("CloudFront TLS policy typo TLS1.3_2025 (use TLSv1.3_2025)", re.compile(r"\bTLS1\.3_2025\b")),
+    ("wrong Scaleway CLI subcommand 'scw key-manager' (use 'scw keymanager')", re.compile(r"\bscw\s+key-manager\b")),
 ]
 
 # Prompt-injection & raw HTML smuggling patterns (case-insensitive)
@@ -261,10 +275,25 @@ def validate_all():
                 if cfg.get("category") != cat["id"]:
                     err(f"{ctx}: category '{cfg.get('category')}' does not match '{cat['id']}'")
                 templates = cfg.get("templates", {})
+                allowed_placeholders = {"domain", "domain_slug", "hsts_line"}
                 for pid in ("hybrid", "cnsa2", "compat"):
                     t = templates.get(pid)
                     if not t or (isinstance(t, list) and len(t) == 0):
                         err(f"{ctx}: missing or empty template for profile '{pid}'")
+                    else:
+                        joined = "\n".join(t) if isinstance(t, list) else str(t)
+                        for m in re.finditer(r"(?<!\$)\{\{([a-zA-Z0-9_]+)\}\}", joined):
+                            if m.group(1) not in allowed_placeholders:
+                                err(f"{ctx}.templates.{pid}: unknown placeholder '{{{{{m.group(1)}}}}}'")
+                verify = cfg.get("verify")
+                if isinstance(verify, dict):
+                    for vprof, vcmd in verify.items():
+                        if isinstance(vcmd, str):
+                            for m in re.finditer(r"(?<!\$)\{\{([a-zA-Z0-9_]+)\}\}", vcmd):
+                                if m.group(1) not in allowed_placeholders:
+                                    err(f"{ctx}.verify.{vprof}: unknown placeholder '{{{{{m.group(1)}}}}}'")
+                            if "openssl s_client" in vcmd and "-connect" in vcmd and "-servername" not in vcmd:
+                                err(f"{ctx}.verify.{vprof}: 'openssl s_client -connect' must include '-servername' for SNI")
                 check_references(cfg, ctx, min_items=1)
 
     # 4. Validate advisories.json

@@ -6171,8 +6171,8 @@ func runCNSA2PQC() throws {
 - Crypto Stack: Venafi TLS Protect · CyberArk PAM Vault · SSH Bastions
 - Posture: CyberArk Certificate Manager (Venafi) supports ML-DSA/SLH-DSA & CBOM discovery; PAM/PSM SSH depends on host OS OpenSSH
 - Summary: CyberArk combines privileged access management (PAM) with Venafi’s Machine Identity Security platform — documenting `ML-DSA` (`44`/`65`/`87`) and `SLH-DSA` support in Zero Touch PKI / Certificate Manager (experimental/evaluation for self-hosted Venafi 25.3+) alongside enterprise CBOM discovery.
-- Vendor Docs: https://docs.cyberark.com/mis-saas/ztpki/getting-started/supported-algorithms-and-standards/
-- References: [CyberArk Machine Identity Security (Zero Touch PKI): Supported Algorithms & Standards](https://docs.cyberark.com/mis-saas/ztpki/getting-started/supported-algorithms-and-standards/), [Venafi 25.3 Docs: Experimental Post-Quantum Important Considerations](https://docs.venafi.com/Docs/25.3/TopNav/Default.php#cshid=important-considerations)
+- Vendor Docs: https://docs.venafi.com/Docs/25.3/TopNav/Content/Configuration/PlatformConfig/c-TLS-algorithims.php
+- References: [CyberArk / Venafi 25.3 Docs: Supported TLS & Post-Quantum Algorithms](https://docs.venafi.com/Docs/25.3/TopNav/Content/Configuration/PlatformConfig/c-TLS-algorithims.php), [Venafi 25.3 Docs: Experimental Post-Quantum Important Considerations](https://docs.venafi.com/Docs/25.3/TopNav/Default.php#cshid=important-considerations)
 
 - **CyberArk Certificate Manager / Venafi (Zero Touch PKI & TLS Protect)** (CLM / CBOM Discovery & PQC PKI · ML-DSA · SLH-DSA · Certificate Inventory) — **CBOM Ready · ML-DSA/SLH-DSA Eval**
   - Documents NIST `ML-DSA` (`44`/`65`/`87`) and `SLH-DSA` algorithm support in Zero Touch PKI / Certificate Manager (designated for testing/evaluation in self-hosted Venafi 25.3+).
@@ -6268,7 +6268,7 @@ func runCNSA2PQC() throws {
 - Posture: End-to-end hybrid X25519MLKEM768 TLS 1.3 GA across client-to-edge and edge-to-origin connections
 - Summary: Fastly’s programmable edge network supports end-to-end hybrid `X25519MLKEM768` TLS 1.3 across both client-to-edge termination and edge-to-origin connections (announced Dec 3, 2026) with clean multi-packet ClientHello handling.
 - Vendor Docs: https://www.fastly.com/blog/post-quantum-key-exchange-origins
-- References: [Fastly: End-to-End Post Quantum Key Exchange to Origins (Dec 2026)](https://www.fastly.com/blog/post-quantum-key-exchange-origins), [Fastly TLS Documentation](https://www.fastly.com/documentation/)
+- References: [Fastly: End-to-End Post Quantum Key Exchange to Origins (Dec 2026)](https://www.fastly.com/blog/post-quantum-key-exchange-origins), [Fastly Docs: Enabling Post-Quantum Key Exchange for Origins](https://www.fastly.com/documentation/guides/getting-started/hosts/enabling-post-quantum-key-exchange/)
 
 - **Fastly Edge CDN & TLS Termination** (Edge CDN / Reverse Proxy · TLS 1.3 (X25519MLKEM768)) — **Prod Ready**
   - Negotiates hybrid `X25519MLKEM768` on TLS 1.3 connections with optimized handling for 1.4 KB ClientHello packets.
@@ -7475,8 +7475,8 @@ func runCNSA2PQC() throws {
 - Crypto Stack: Password Safe · Privileged Remote Access (PRA) · SSH/RDP Session Proxy
 - Posture: High-value PAM SSH/RDP jump sessions require hybrid ML-KEM upgrade to mitigate HNDL credential exposure
 - Summary: BeyondTrust Privileged Access Management (`Password Safe`, `Privileged Remote Access`) brokers high-sensitivity admin SSH, RDP, and credential-checkout sessions — making hybrid `X25519MLKEM768` TLS 1.3 and `mlkem768x25519-sha256` SSH proxy upgrades a top HNDL priority.
-- Vendor Docs: https://docs.beyondtrust.com/
-- References: [BeyondTrust Technical Documentation Portal](https://docs.beyondtrust.com/), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html)
+- Vendor Docs: https://docs.beyondtrust.com/rs/docs/ciphers
+- References: [BeyondTrust Docs: Remote Support & Appliance Supported TLS/SSH Ciphers](https://docs.beyondtrust.com/rs/docs/ciphers), [BeyondTrust Password Safe Docs: SSH & RDP Proxy Connections](https://docs.beyondtrust.com/bips/v24.3/docs/ps-ssh-rdp-connections), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html)
 
 - **Privileged Remote Access (PRA) & Remote Support Appliances** (PAM Jump Box & Session Proxy · Browser/Client TLS 1.3 · Proxied SSH / RDP) — **Audit Appliance TLS & SSH Proxy**
   - Proxied admin sessions carry root credentials and live infrastructure commands; verify external ingress negotiates `X25519MLKEM768` or front PRA appliances behind a PQ-capable load balancer.
