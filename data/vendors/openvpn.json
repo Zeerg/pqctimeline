@@ -3,31 +3,40 @@
   "name": "OpenVPN (Access Server & CloudConnexa)",
   "group": "net-sec",
   "cryptoStack": "OpenSSL 3.5+ · TLS 1.3 · AES-256-GCM · tls-crypt-v2",
-  "posture": "Hybrid X25519MLKEM768 supported on OpenSSL 3.5+ builds, Access Server & CloudConnexa; legacy TLS 1.2 clients fall back",
-  "roadmapUrl": "https://openvpn.net/security-advisories/",
-  "updated": "2026-12-04",
-  "summary": "OpenVPN protects its data channel with Grover-resistant `AES-256-GCM` and gains hybrid post-quantum `X25519MLKEM768` TLS 1.3 control-channel key agreement when running on OpenSSL `3.5+` across community builds, Access Server, and CloudConnexa.",
+  "posture": "OpenVPN Access Server 3.2+ and Community 2.7+ negotiate X25519MLKEM768 on OpenSSL 3.5+; CloudConnexa hybrid PQC rollout planned",
+  "roadmapUrl": "https://openvpn.net/as-docs/v3/tutorials/tutorial--post-quantum-cryptography/",
+  "updated": "2026-12-06",
+  "summary": "OpenVPN protects data channels with `AES-256-GCM` and negotiates hybrid post-quantum `X25519MLKEM768` (plus `SecP256r1MLKEM768` / `SecP384r1MLKEM1024`) on TLS 1.3 control channels in Access Server `3.2+` and OpenVPN Community `2.7.0+` with OpenSSL `3.5+`; CloudConnexa hybrid PQC rollout is in progress.",
   "products": [
     {
-      "name": "OpenVPN Community Server & Clients (OpenSSL 3.5+)",
+      "name": "OpenVPN Community Server & Clients (2.7.0+ / OpenSSL 3.5+)",
       "type": "Open-Source VPN",
       "surface": "TLS 1.3 Control Channel · tls-crypt-v2",
       "status": "ready",
-      "statusLabel": "OpenSSL 3.5+ Ready",
+      "statusLabel": "v2.7.0+ · OpenSSL 3.5+",
       "details": [
-        "Supports `tls-groups X25519MLKEM768` on OpenVPN builds compiled with OpenSSL `3.5+`.",
+        "OpenVPN `2.7.0+` compiled with OpenSSL `3.5+` supports `tls-groups \"X25519MLKEM768\"` and logs `key agreement: X25519MLKEM768`.",
         "Pairing `tls-crypt-v2` adds a 256-bit symmetric pre-shared key layer protecting control-channel handshakes against HNDL even for older clients."
       ]
     },
     {
-      "name": "OpenVPN Access Server & CloudConnexa",
-      "type": "Commercial Enterprise VPN / ZTNA",
+      "name": "OpenVPN Access Server (3.2+)",
+      "type": "Commercial Enterprise VPN",
       "surface": "Hybrid ML-KEM Control Channel · AES-256",
       "status": "ready",
-      "statusLabel": "Hybrid PQC Supported",
+      "statusLabel": "v3.2+ Hybrid PQC GA",
       "details": [
-        "Upgraded crypto stacks enable hybrid `X25519MLKEM768` TLS 1.3 control-channel negotiation alongside `AES-256-GCM` data channels.",
-        "Audit older OpenVPN Connect client versions across endpoints to prevent silent fallback to classical ECDHE."
+        "Access Server `3.2+` on OpenSSL `3.5+` negotiates `X25519MLKEM768` automatically and supports FIPS-compatible `SecP256r1MLKEM768` / `SecP384r1MLKEM1024` (enforce via `sacli-config vpn.server.tls_groups \"X25519MLKEM768\"`)."
+      ]
+    },
+    {
+      "name": "OpenVPN CloudConnexa",
+      "type": "Managed SASE / ZTNA",
+      "surface": "tls-crypt · Planned Hybrid PQC KEX",
+      "status": "in-progress",
+      "statusLabel": "PQC Rollout Planned",
+      "details": [
+        "CloudConnexa enables `tls-crypt` on connection profiles today; platform-wide hybrid `ML-KEM` key exchange rollout is planned and not yet GA."
       ]
     },
     {
@@ -43,12 +52,16 @@
   ],
   "references": [
     {
-      "label": "OpenVPN 2.6 Reference Manual",
-      "url": "https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/"
+      "label": "OpenVPN Access Server v3 Tutorial: Post-Quantum Cryptography",
+      "url": "https://openvpn.net/as-docs/v3/tutorials/tutorial--post-quantum-cryptography/"
     },
     {
-      "label": "OpenVPN Security Advisories",
-      "url": "https://openvpn.net/security-advisories/"
+      "label": "OpenVPN Blog: Access Server Post-Quantum Encryption",
+      "url": "https://blog.openvpn.net/access-server-post-quantum-encryption"
+    },
+    {
+      "label": "OpenVPN 2.6 Reference Manual",
+      "url": "https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/"
     }
   ]
 }
