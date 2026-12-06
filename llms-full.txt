@@ -4313,7 +4313,7 @@ _ = ct
 - Posture: Private PQC/hybrid CAs & CBOM discovery via Quantum Central; public WebPKI awaits CA/B Forum
 - Summary: DigiCert provides PQC discovery, SBOM/CBOM ingestion, and private hybrid/PQC test CAs through DigiCert ONE Quantum Central, while public TLS leaf certs track CA/Browser Forum standards.
 - Vendor Docs: https://www.digicert.com/post-quantum-cryptography
-- References: [DigiCert Post-Quantum Cryptography Hub](https://www.digicert.com/post-quantum-cryptography), [DigiCert ONE (Quantum Central & Trust Lifecycle Manager)](https://www.digicert.com/digicert-one), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
+- References: [DigiCert Post-Quantum Cryptography Hub](https://www.digicert.com/post-quantum-cryptography), [DigiCert Software Trust Manager: Post-Quantum Cryptography Docs](https://docs.digicert.com/en/software-trust-manager/get-started/overview/post-quantum-cryptography.html), [DigiCert MTC Playground (GitHub)](https://github.com/digicert/ca-extension-mtc-playground), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
 
 - **DigiCert ONE (Quantum Central & Trust Lifecycle Manager)** (Enterprise CLM / CBOM / Private PKI · Crypto Discovery · Hybrid / ML-DSA Private CAs) — **Prod Ready (Private PKI)**
   - Quantum Central centralizes CBOM discovery, SBOM ingestion, and PQC migration tracking.
@@ -4322,7 +4322,7 @@ _ = ct
   - Publicly trusted browsers do not yet accept standalone `ML-DSA` X.509 leaf certs in general WebPKI; Merkle Tree Certificates (MTCs) are accelerating toward Q1 2027.
   - Audit DigiCert intermediate chains for `ECDSA P-256` CA keys ahead of Chrome's March 15, 2027 distrust cutoff and automate ACME renewal ahead of 47-day max validity deadlines (2029).
 - **DigiCert Software Trust Manager** (Code & Firmware Signing · LMS / XMSS · ML-DSA Code Signing) — **PQC Signing Rolling Out**
-  - Supports hardware-backed signing pipelines preparing for CNSA 2.0 `LMS`/`XMSS` and `ML-DSA` software/firmware signing.
+  - Supports hardware-backed signing pipelines with native private `ML-DSA` and `SLH-DSA` keypair generation and CI/CD signing alongside CNSA 2.0 `LMS`/`XMSS` preparation.
 
 ### Entrust
 - Crypto Stack: nShield Security World · PKI Hub
@@ -4359,7 +4359,7 @@ _ = ct
 - Posture: EJBCA issues ML-DSA, SLH-DSA, LMS/XMSS & composite/hybrid certificates today
 - Summary: Keyfactor’s EJBCA and SignServer are among the most mature open-source/enterprise PKI engines for issuing pure NIST PQC and composite/hybrid X.509 certificates and firmware signatures.
 - Vendor Docs: https://www.keyfactor.com/post-quantum-cryptography/
-- References: [Keyfactor Post-Quantum Cryptography Hub](https://www.keyfactor.com/post-quantum-cryptography/), [EJBCA Enterprise PKI Documentation](https://docs.keyfactor.com/ejbca/latest)
+- References: [Keyfactor Post-Quantum Cryptography Hub](https://www.keyfactor.com/post-quantum-cryptography/), [Keyfactor: Inside EJBCA 9.3 & SignServer 7.3 PQC Support](https://www.keyfactor.com/blog/another-step-into-the-pqc-future-inside-ejbca-9-3-and-signserver-7-3/), [SignServer: Quantum-Ready Code Signing (ML-DSA / SLH-DSA / LMS)](https://www.signserver.org/use-cases/quantum-ready-code-signing/)
 
 - **EJBCA Enterprise & Community** (Enterprise & Open-Source CA · ML-DSA · SLH-DSA · Composite / Hybrid X.509) — **Prod Ready**
   - Natively issues pure `ML-DSA`, `SLH-DSA`, and composite/hybrid (`RSA/ECDSA + ML-DSA`) certificates.
@@ -5001,7 +5001,7 @@ _ = ct
 - Posture: Private PQC ML-DSA issuance & QSPM discovery available in SCM; public WebPKI & S/MIME roots await CA/B Forum approval
 - Summary: Sectigo offers **Sectigo PQC Labs** and **Private PQC** inside Sectigo Certificate Manager (`SCM`) for testing and issuing private `ML-DSA` X.509 certificates alongside automated ACME lifecycle management ahead of 47-day WebPKI cert validity (`Ballot SC081v3`).
 - Vendor Docs: https://www.sectigo.com/quantum-labs
-- References: [Sectigo Quantum Labs](https://www.sectigo.com/quantum-labs), [Sectigo Certificate Manager (CLM)](https://www.sectigo.com/certificate-manager), [CA/Browser Forum Ballot SC081v3](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry](https://ctlogs.dev/blog/post-quantum-tls-certificates)
+- References: [Sectigo Quantum Labs](https://www.sectigo.com/quantum-labs), [Sectigo Certificate Manager: Private PQC (ML-DSA)](https://www.sectigo.com/enterprise-solutions/certificate-manager/private-pqc), [Sectigo: 2027 PKI Predictions & Merkle Tree Certificates](https://www.sectigo.com/blog/pki-predictions-2027-merkle-tree-certificates-q-day), [CA/Browser Forum Ballot SC081v3](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
 - **Sectigo PQC Labs & Private PQC (SCM)** (Enterprise CLM & Private CA · ML-DSA Certs · QSPM Discovery) — **Private ML-DSA GA**
   - Issues private post-quantum `ML-DSA` certificates via Sectigo Certificate Manager (`SCM`) and PQC Labs sandboxes.
@@ -5195,11 +5195,11 @@ _ = ct
 - Crypto Stack: Go crypto/tls (ML-KEM) · step-ca · ACME · TPM 2.0
 - Posture: step-ca & step CLI negotiate hybrid X25519MLKEM768 TLS 1.3; short-lived automated certs bridge the ML-DSA & TPM 2.0 transition
 - Summary: Smallstep's open-source `step-ca` and commercial Device Identity platform run on modern Go (`X25519MLKEM768` transport TLS) and emphasize short-lived, automated X.509/SSH lifecycles to achieve crypto-agility while X.509 `ML-DSA` and hardware TPM 2.0 PQC specs mature.
-- Vendor Docs: https://smallstep.com/docs/step-ca/
-- References: [Smallstep step-ca Documentation](https://smallstep.com/docs/step-ca/), [Smallstep Security & PKI Engineering Blog](https://smallstep.com/blog/)
+- Vendor Docs: https://smallstep.com/blog/post-quantum-cryptography-at-smallstep/
+- References: [Smallstep: Post-Quantum Cryptography at Smallstep (Preparing for Q-Day)](https://smallstep.com/blog/post-quantum-cryptography-at-smallstep/), [Smallstep step-ca Documentation](https://smallstep.com/docs/step-ca/)
 
 - **step-ca & step CLI (Private PKI / ACME Server)** (Open-Source Internal CA · TLS 1.3 Transport · ACME Automation) — **PQ TLS / Crypto-Agile**
-  - Built on Go `1.24+` with hybrid `X25519MLKEM768` TLS 1.3 enabled by default on CA API and ACME endpoints.
+  - Built on Go `1.24+` (`step-ca` v0.28.3+ / `step-cli` v0.28.6+) with hybrid `X25519MLKEM768` TLS 1.3 enabled by default on CA API and ACME endpoints.
   - Automating short-lived (24-hour) internal certificates makes future root/leaf migration to `ML-DSA` a zero-downtime rollover.
 - **Smallstep Device Identity (TPM 2.0 / Secure Enclave Attestation)** (Hardware-Backed Device Identity · TPM 2.0 EK/AK · X.509 Leaf Signatures) — **Hardware TPM Bound**
   - Existing enterprise TPM 2.0 hardware roots are strictly classical RSA/ECC until TCG TPM 2.0 v1.85+ PQC silicon ships.
@@ -5415,8 +5415,8 @@ _ = ct
 - Crypto Stack: GlobalSign Atlas · ACME CLM · Public & Private PKI
 - Posture: Expanding automated CLM & crypto-agility via Atlas ahead of 47-day cert cycles and WebPKI PQC / MTC transitions
 - Summary: GMO GlobalSign operates major public WebPKI roots, IoT PKI, and the Atlas automated certificate lifecycle platform. GlobalSign emphasizes automated CLM and ACME agility as mandatory prerequisites ahead of Chrome's March 15, 2027 `ECDSA P-256` CA cutoff, 47-day cert validity, and post-quantum WebPKI roots.
-- Vendor Docs: https://www.globalsign.com/en
-- References: [GMO GlobalSign PKI & Certificate Lifecycle Portal](https://www.globalsign.com/en), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
+- Vendor Docs: https://college.globalsign.com/blog/NSAPQC_20261204/
+- References: [GMO GlobalSign: Dec 4, 2026 NSA PQC Advisory Guidance for TLS Operators](https://college.globalsign.com/blog/NSAPQC_20261204/), [GMO GlobalSign: PQC Certificate Trends & Private CA Pilot](https://college.globalsign.com/blog/post_quantum_cryptography20250612/), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
 
 - **GlobalSign Atlas & Enterprise CLM (ACME / Private PKI)** (Certificate Lifecycle Management · Automated ACME · Crypto-Agility · Private CAs) — **CLM Agility Ready**
   - Automates high-frequency X.509 issuance and renewal so enterprises can rotate key algorithms and short-lived certificates without manual outages.
@@ -5993,8 +5993,8 @@ _ = ct
 - Crypto Stack: Public WebPKI CA · eSigner Cloud Signing · S/MIME & Code Signing
 - Posture: Public TLS certificates remain classical (ECDSA/RSA); avoid P-256 CA chains before Chrome's Mar 15, 2027 cutoff
 - Summary: SSL.com issues public WebPKI, S/MIME, and code-signing certificates and operates the `eSigner` cloud signing service. Public TLS issuance stays classical until browsers adopt Merkle Tree Certificates or ML-DSA chains, so the immediate task is moving off `ECDSA P-256` CA keys ahead of Chrome's March 15, 2027 distrust date.
-- Vendor Docs: https://www.ssl.com/new-knowledgebase/
-- References: [SSL.com Knowledgebase](https://www.ssl.com/new-knowledgebase/), [SSL.com FAQs](https://www.ssl.com/faqs/), [SSL.com Open Source (GitHub)](https://github.com/SSLcom), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry](https://ctlogs.dev/blog/post-quantum-tls-certificates)
+- Vendor Docs: https://www.ssl.com/article/securing-pki-with-quantum-resistant-solutions/
+- References: [SSL.com: Securing PKI with Quantum-Resistant Solutions](https://www.ssl.com/article/securing-pki-with-quantum-resistant-solutions/), [SSL.com CP/CPS (ML-DSA-44/65/87 Specifications)](https://legal.ssl.com/documents/SSLcom-CP-CPS.pdf), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
 - **Public TLS Certificates (DV/OV/EV)** (Public WebPKI CA · ECDSA / RSA Server Certificates) — **Classical · Use P-384 / RSA-3072**
   - Request `ECDSA P-384` or `RSA-3072` end-entity keys and verify the issuing chain does not rely on `P-256` CA keys before Chrome's March 15, 2027 cutoff.
