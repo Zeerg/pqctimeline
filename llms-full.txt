@@ -2485,6 +2485,470 @@ management api gnmi
 
 **References:** [Arista EOS Control Plane Security User Manual (SSL Profile & ML-KEM)](https://www.arista.com/en/um-eos/eos-control-plane-security), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 Key Exchange)](https://datatracker.ietf.org/doc/html/rfc10024)
 
+#### Palo Alto Networks PAN-OS (11.2+ / 12.1+ IKEv2 PQC)
+- Minimum Version: PAN-OS 11.2+ (PQ-PPK / AKE) · PAN-OS 12.1+ (FIPS 203 ML-KEM & TLS Cipher Translation)
+- Support: Native RFC 9370 ML-KEM + RFC 8784 PQ-PPK
+- Summary: Configures PAN-OS `11.2+`/`12.1+` IKEv2 gateways and IKE Crypto profiles for hybrid `RFC 9370` Additional Key Exchanges (`ML-KEM-768`/`1024`), `RFC 8784` Post-Quantum Pre-Shared Keys (`pq-ppk`), and IKEv2 fragmentation.
+- Note: PAN-OS `11.2` introduced `RFC 8784` `pq-ppk` and pre-standard AKE KEMs (`kyber-*`, `bike-*`, `hqc-*`); PAN-OS `12.1+` adds NIST FIPS 203 `ml-kem-512`/`ml-kem-768`/`ml-kem-1024` plus Quantum-Safe Cipher Translation in Decryption and SSL/TLS Service Profiles. For CNSA 2.0, PAN-OS uses hybrid DH + `ml-kem-1024` paired with `pq-ppk` `mandatory` and `block-vulnerable-cipher yes`. Always enable `ikev2-fragment` for large ML-KEM payloads.
+
+**Hybrid Modern (Recommended):**
+```bash
+# PAN-OS 12.1+ CLI (set format) — Hybrid Modern IKEv2 (RFC 9370 ML-KEM-768 + RFC 8784 PQ-PPK)
+# Note: On PAN-OS 11.2, substitute kyber-768 if ml-kem-768 is not yet present.
+
+# 1. Enable Additional Key Exchange (AKE Round 1) on the IKE Crypto Profile
+set network ike crypto-profiles ike-crypto-profiles example-com-ike-pqc ake enabled yes
+set network ike crypto-profiles ike-crypto-profiles example-com-ike-pqc ake ake-1 [ ml-kem-768 ]
+
+# 2. Enable Hybrid PQ-KEM and IKEv2 Fragmentation on the IKEv2 Gateway
+set network ike gateway example-com-ike-gw protocol ikev2 pq-kem enable yes
+set network ike gateway example-com-ike-gw protocol ikev2 pq-kem negotiation-mode preferred
+set network ike gateway example-com-ike-gw protocol ikev2 ikev2-fragment enable yes
+set network ike gateway example-com-ike-gw protocol ikev2 ikev2-fragment size 1280
+
+# 3. Optional defense-in-depth: RFC 8784 Post-Quantum Pre-Shared Key (PQ-PPK)
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk enabled yes
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk negotiation-mode preferred
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-com-ppk1 key <256-bit-out-of-band-ppk>
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-com-ppk1 enabled yes
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# PAN-OS 12.1+ CLI (set format) — CNSA 2.0 Level 5 Aligned (Hybrid ML-KEM-1024 + Mandatory PQ-PPK)
+# Note: PAN-OS IKEv2 uses RFC 9370 hybrid (classical DH + ml-kem-1024), not standalone pure ML-KEM-1024.
+
+# 1. Pin ML-KEM-1024 (NIST Level 5) in IKE Crypto Profile AKE Round 1
+set network ike crypto-profiles ike-crypto-profiles example-com-ike-cnsa2 ake enabled yes
+set network ike crypto-profiles ike-crypto-profiles example-com-ike-cnsa2 ake ake-1 [ ml-kem-1024 ]
+
+# 2. Enforce Mandatory PQ-KEM, block vulnerable ciphers, and enable IKEv2 fragmentation
+set network ike gateway example-com-ike-gw protocol ikev2 pq-kem enable yes
+set network ike gateway example-com-ike-gw protocol ikev2 pq-kem negotiation-mode mandatory
+set network ike gateway example-com-ike-gw protocol ikev2 pq-kem block-vulnerable-cipher yes
+set network ike gateway example-com-ike-gw protocol ikev2 ikev2-fragment enable yes
+set network ike gateway example-com-ike-gw protocol ikev2 ikev2-fragment size 1280
+
+# 3. Enforce Mandatory RFC 8784 PQ-PPK alongside ML-KEM-1024
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk enabled yes
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk negotiation-mode mandatory
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-com-ppk1 key <256-bit-out-of-band-ppk>
+set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-com-ppk1 enabled yes
+```
+
+**Verify:** `show vpn ike-sa && show network ike gateway {{domain_slug}}-ike-gw`
+
+**References:** [Palo Alto Networks PAN-OS 11.2+ New CLI Set Commands (PQ-KEM & PQ-PPK)](https://docs.paloaltonetworks.com/ngfw/pan-os-cli-quick-start/cli-changes/new-set-commands-11-2), [Palo Alto Networks: Configure SSL/TLS Service Profile](https://docs.paloaltonetworks.com/ngfw/administration/certificate-management/configure-ssl-tls-service-profile), [IETF RFC 9370 (Multiple Key Exchanges in IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370)
+
+#### Fortinet FortiOS (7.6+ IPsec ML-KEM & PPK)
+- Minimum Version: FortiOS 7.6.1+ (RFC 9370 addke1 ML-KEM & Proxy-Mode SSL PQC)
+- Support: Native RFC 9370 ML-KEM + RFC 8784 PPK
+- Summary: Configures FortiOS `7.6.1+` IPsec Phase 1 and Phase 2 interfaces with `RFC 9370` hybrid `ML-KEM` (`addke1`), `childless-ike enable`, and `RFC 8784` Post-Quantum Pre-Shared Keys (`ppk`).
+- Note: Requires `set ike-version 2` and `set childless-ike enable` on Phase 1 for `IKE_INTERMEDIATE` (`RFC 9242`/`9370`). Match `set addke1` on Phase 2 to prevent silent downgrade on child SA rekeys. Verify exact `addke1` token names (`ml-kem-768`/`ml-kem-1024`) with `set addke1 ?` on your exact `7.6` build. For CNSA 2.0, FortiOS combines classical `dhgrp 21` + `addke1 ml-kem-1024` + `ppk require` (hybrid, not standalone pure ML-KEM-1024). Proxy-mode SSL deep inspection in FortiOS `7.6` supports `X25519MLKEM768` and `SecP384r1MLKEM1024` (note PQC groups are restricted in strict FIPS-CC mode).
+
+**Hybrid Modern (Recommended):**
+```bash
+# FortiOS 7.6.1+ CLI — Hybrid Modern IPsec IKEv2 (RFC 9370 ML-KEM-768/1024 + RFC 8784 PPK)
+config vpn ipsec phase1-interface
+    edit "example-com-pqc"
+        set interface "wan1"
+        set ike-version 2
+        set peertype any
+        set remote-gw 203.0.113.10
+        set proposal aes256gcm-prfsha384 aes256-sha384
+        set dhgrp 21
+        set childless-ike enable
+        set addke1 ml-kem-768 ml-kem-1024
+        set ppk allow
+        set ppk-identity "example-com-ppk"
+        set ppk-secret <256-bit-out-of-band-ppk>
+        set psksecret <your-main-psk>
+    next
+end
+
+config vpn ipsec phase2-interface
+    edit "example-com-pqc-p2"
+        set phase1name "example-com-pqc"
+        set proposal aes256gcm
+        set dhgrp 21
+        set addke1 ml-kem-768 ml-kem-1024
+    next
+end
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# FortiOS 7.6.1+ CLI — CNSA 2.0 Level 5 Aligned (Hybrid DH21 + ML-KEM-1024 + Mandatory PPK)
+# Note: FortiOS uses RFC 9370 hybrid (dhgrp 21 + ml-kem-1024), not pure standalone ML-KEM-1024.
+config vpn ipsec phase1-interface
+    edit "example-com-pqc"
+        set interface "wan1"
+        set ike-version 2
+        set peertype any
+        set remote-gw 203.0.113.10
+        set proposal aes256gcm-prfsha384
+        set dhgrp 21
+        set childless-ike enable
+        set addke1 ml-kem-1024
+        set ppk require
+        set ppk-identity "example-com-ppk"
+        set ppk-secret <256-bit-out-of-band-ppk>
+        set psksecret <your-main-psk>
+    next
+end
+
+config vpn ipsec phase2-interface
+    edit "example-com-pqc-p2"
+        set phase1name "example-com-pqc"
+        set proposal aes256gcm
+        set dhgrp 21
+        set addke1 ml-kem-1024
+    next
+end
+```
+
+**Verify:** `diagnose vpn ike gateway list name {{domain_slug}}-pqc && diagnose vpn tunnel list name {{domain_slug}}-pqc`
+
+**References:** [Fortinet FortiOS 7.6.1 New Features: Post-Quantum Cryptography for IPsec Key Exchange](https://docs.fortinet.com/document/fortigate/7.6.0/new-features/229631/enhancing-security-with-post-quantum-cryptography-for-ipsec-key-exchange-7-6-1), [Fortinet Administration Guide: Post-Quantum Preshared Key (PPK) Support](https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/527690/post-quantum-preshared-key-support), [Fortinet FortiProxy 7.6.7 Admin Guide: PQC TLS Inspection](https://docs.fortinet.com/document/fortiproxy/7.6.7/administration-guide/771310)
+
+#### Check Point R82 (QSKE / RFC 9370 ML-KEM VPN)
+- Minimum Version: Check Point R82 · R82 JHA Take 41 / R82.10+ (FIPS 203 ML-KEM)
+- Support: Native RFC 9370 QSKE (ML-KEM / Kyber)
+- Summary: Enables Check Point R82 Quantum Safe Key Exchange (QSKE) via `mgmt_cli` (`add multiple-key-exchanges` + `set vpn-community-star`) and switches R82 JHA Take 41 / R82.10+ gateways to NIST FIPS 203 `ML-KEM` wire negotiation.
+- Note: Check Point R82 QSKE implements hybrid IKEv2 Multiple Key Exchanges (`RFC 9370` / `RFC 9242`) rather than `RFC 8784` PPK. R82 initial GA negotiated Kyber nomenclature (`kyber-768`/`kyber-1024`); on R82 JHA Take 41 / R82.10+, set kernel parameter `fw ctl set -f int use_mlkem_over_kyber 1` in Expert mode to negotiate NIST FIPS 203 `ML-KEM`. For CNSA 2.0, R82 uses hybrid ECDH + `ML-KEM-1024` (not standalone pure ML-KEM-1024). Re-install the Access Control / VPN policy after `mgmt_cli` changes.
+
+**Hybrid Modern (Recommended):**
+```bash
+# Check Point R82 Management Server (mgmt_cli) — Hybrid Modern QSKE (RFC 9370)
+# 1. Create custom Multiple Key Exchanges profile (ECDH + Kyber-768 / ML-KEM-768)
+mgmt_cli add multiple-key-exchanges \
+  name "example-com-qske-hybrid" \
+  key-exchange-methods "group-20" \
+  additional-key-exchange-1-methods "kyber-768"
+
+# 2. Enable Quantum Safe Key Exchange on the Star VPN Community (IKEv2-only community)
+mgmt_cli set vpn-community-star \
+  name "example-com-star" \
+  quantum-safe-encryption true
+
+# 3. On R82 JHA Take 41 / R82.10+ Security Gateways (Expert mode), enforce FIPS 203 ML-KEM:
+# fw ctl set -f int use_mlkem_over_kyber 1
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# Check Point R82 (JHA Take 41 / R82.10+) — CNSA 2.0 Level 5 Aligned (Hybrid ML-KEM-1024)
+# Note: Check Point R82 QSKE uses RFC 9370 hybrid (ECDH + ML-KEM-1024), not standalone pure ML-KEM-1024.
+
+# 1. Define Level 5 Multiple Key Exchanges profile via Management API (mgmt_cli)
+mgmt_cli add multiple-key-exchanges \
+  name "example-com-qske-cnsa2" \
+  key-exchange-methods "group-20" \
+  additional-key-exchange-1-methods "kyber-1024"
+
+# 2. Enable Quantum Safe Key Exchange on the VPN Community and install policy
+mgmt_cli set vpn-community-star \
+  name "example-com-star" \
+  quantum-safe-encryption true
+
+# 3. On each R82 JHA Take 41 / R82.10+ Security Gateway (Expert mode), enforce NIST FIPS 203 ML-KEM:
+fw ctl set -f int use_mlkem_over_kyber 1
+```
+
+**Verify:** `vpn tu list && vpn iked status`
+
+**References:** [Check Point R82 Site-to-Site VPN Admin Guide: Quantum Safe Key Exchange](https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_SitetoSiteVPN_AdminGuide/Content/Topics-VPNSG/Quantum-Safe-Key-Exchange.htm), [Check Point R82 CLI Reference: set multiple-key-exchanges](https://sc1.checkpoint.com/documents/Appliances/Quantum_Spark_R82.00.X/CLI/EN/Content/Topics/set-multiple-key-exchanges.htm), [Check Point R82.20 Site-to-Site VPN Admin Guide (PDF)](https://sc1.checkpoint.com/documents/R82.20/WebAdminGuides/EN/CP_R82.20_SitetoSiteVPN_AdminGuide/CP_R82.20_SitetoSiteVPN_AdminGuide.pdf)
+
+#### Cisco IOS XE (17.x PPK & 26.1+ ML-KEM IKEv2)
+- Minimum Version: IOS XE 17.x (RFC 8784 PPK) · IOS XE 26.1+ (RFC 9370 ML-KEM)
+- Support: RFC 8784 PPK (17.x) · Native ML-KEM (26.1+)
+- Summary: Configures Cisco IOS XE IKEv2 VPNs with `RFC 9370` hybrid `ML-KEM` (`pqc mlkem768`/`mlkem1024` in IOS XE `26.1+`) and `RFC 8784` Post-Quantum Pre-Shared Keys (`ppk manual` / `keyring ppk` in IOS XE `17.x+`).
+- Note: Native `pqc mlkem512`/`mlkem768`/`mlkem1024` inside `crypto ikev2 proposal` requires IOS XE `26.1+` on supported platforms (such as Cisco 8000 Series Secure Routers) and IKEv2 only. On IOS XE `17.x`, use `RFC 8784` `ppk manual` (or `ppk dynamic` for QKD/KME). Always configure `crypto ikev2 fragmentation mtu 1400` for ML-KEM handshakes. For CNSA 2.0, IOS XE `26.1+` uses hybrid DH (`group 21`) + `pqc mlkem1024 required` + `ppk ... required` (not standalone pure ML-KEM-1024).
+
+**Hybrid Modern (Recommended):**
+```bash
+! Cisco IOS XE 26.1+ — Hybrid Modern IKEv2 (RFC 9370 ML-KEM-768 + RFC 8784 PPK)
+! On IOS XE 17.x (pre-26.1), omit 'pqc mlkem768' and use the RFC 8784 PPK keyring/profile below.
+crypto ikev2 fragmentation mtu 1400
+!
+crypto ikev2 proposal example-com-pqc-prop
+ encryption aes-gcm-256
+ prf sha384
+ group 21
+ pqc mlkem768 optional
+!
+crypto ikev2 policy example-com-pqc-pol
+ proposal example-com-pqc-prop
+!
+crypto ikev2 keyring example-com-ppk-kr
+ peer example-com-peer
+  address 203.0.113.10 255.255.255.255
+  ppk manual id example-com-ppk1 key 0 <256-bit-out-of-band-ppk>
+ !
+!
+crypto ikev2 profile example-com-pqc-prof
+ match identity remote address 203.0.113.10 255.255.255.255
+ authentication local pre-share key <your-main-psk>
+ authentication remote pre-share key <your-main-psk>
+ keyring ppk example-com-ppk-kr
+```
+
+**CNSA 2.0 Strict:**
+```bash
+! Cisco IOS XE 26.1+ — CNSA 2.0 Level 5 Aligned (Hybrid DH21 + Mandatory ML-KEM-1024 + Mandatory PPK)
+! Note: IOS XE IKEv2 uses RFC 9370 hybrid (group 21 + mlkem1024), not standalone pure ML-KEM-1024.
+crypto ikev2 fragmentation mtu 1400
+!
+crypto ikev2 proposal example-com-cnsa2-prop
+ encryption aes-gcm-256
+ prf sha384
+ group 21
+ pqc mlkem1024 required
+!
+crypto ikev2 policy example-com-cnsa2-pol
+ proposal example-com-cnsa2-prop
+!
+crypto ikev2 keyring example-com-ppk-kr
+ peer example-com-peer
+  address 203.0.113.10 255.255.255.255
+  ppk manual id example-com-ppk1 key 0 <256-bit-out-of-band-ppk> required
+ !
+!
+crypto ikev2 profile example-com-cnsa2-prof
+ match identity remote address 203.0.113.10 255.255.255.255
+ authentication local pre-share key <your-main-psk>
+ authentication remote pre-share key <your-main-psk>
+ keyring ppk example-com-ppk-kr
+```
+
+**Verify:** `show crypto ikev2 sa detailed && show crypto ipsec sa detail`
+
+**References:** [Cisco IOS XE Security VPN Guide: Post-Quantum Cryptography in IKEv2 (ML-KEM)](https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/security-vpn/security-vpn/m-pqc-ikev2.html), [Cisco IOS XE Configuration Guide: Quantum-Safe Encryption Using PPK (RFC 8784)](https://www.cisco.com/c/en/us/td/docs/IIOT/routers/IR1101/software/configuration/guide/b-cisco-ir1101-scg/m-configuring-quantum-safe-encryption-using-ppk.html), [IETF RFC 9370 (Multiple Key Exchanges in IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370)
+
+#### Juniper Junos OS / SRX (22.4R1+ RFC 8784 PPK)
+- Minimum Version: Junos OS 22.4R1+ (SRX · optional junos-ike package)
+- Support: RFC 8784 PPK Only (ML-KEM Not Yet Shipped)
+- Summary: Configures Juniper SRX Junos OS `22.4R1+` IKEv2 VPNs with `RFC 8784` Post-Quantum Pre-Shared Keys (`security key-manager profiles` + `ppk-profile`) for immediate HNDL protection.
+- Note: Juniper Junos OS / SRX currently ships **RFC 8784 PPK** (static or ETSI QKD 014 via Junos Key Manager) and does **not** yet ship native `RFC 9370` `ML-KEM` IKEv2 CLI. If `ppk-profile` is missing under `set security ike gateway`, install the optional package first: `request system software add optional://junos-ike.tgz`. Verify active tunnels report `Quantum Secured: Yes` in `show security ipsec security-associations detail`.
+
+**Hybrid Modern (Recommended):**
+```bash
+# Juniper Junos OS 22.4R1+ (SRX) — RFC 8784 Static Post-Quantum Pre-Shared Key (PPK)
+# Note: Junos OS does not yet ship RFC 9370 ML-KEM; RFC 8784 PPK provides HNDL protection today.
+# Prerequisite (operational mode): request system software add optional://junos-ike.tgz
+
+set security key-manager profiles example-com-ppk static key-id ascii-text "example-com-ppk1"
+set security key-manager profiles example-com-ppk static key ascii-text "<256-bit-out-of-band-ppk>"
+
+set security ike proposal example-com-ike-prop authentication-method pre-shared-keys
+set security ike proposal example-com-ike-prop dh-group group20
+set security ike proposal example-com-ike-prop encryption-algorithm aes-256-gcm
+set security ike proposal example-com-ike-prop lifetime-seconds 28800
+
+set security ike policy example-com-ike-pol proposals example-com-ike-prop
+set security ike policy example-com-ike-pol pre-shared-key ascii-text "<your-main-psk>"
+
+set security ike gateway example-com-gw ike-policy example-com-ike-pol
+set security ike gateway example-com-gw address 203.0.113.10
+set security ike gateway example-com-gw external-interface ge-0/0/0.0
+set security ike gateway example-com-gw version v2-only
+set security ike gateway example-com-gw ppk-profile example-com-ppk
+
+set security ipsec proposal example-com-ipsec-prop protocol esp
+set security ipsec proposal example-com-ipsec-prop encryption-algorithm aes-256-gcm
+set security ipsec policy example-com-ipsec-pol proposals example-com-ipsec-prop
+set security ipsec vpn example-com-vpn bind-interface st0.0
+set security ipsec vpn example-com-vpn ike gateway example-com-gw
+set security ipsec vpn example-com-vpn ike ipsec-policy example-com-ipsec-pol
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# Juniper Junos OS 22.4R1+ (SRX) — CNSA 2.0 Bridge (RFC 8784 PPK / QKD + AES-256-GCM + DH21)
+# Note: Junos OS does not yet ship RFC 9370 ML-KEM-1024; pair RFC 8784 PPK with high-entropy keys or ETSI QKD.
+set security key-manager profiles example-com-ppk static key-id ascii-text "example-com-ppk1"
+set security key-manager profiles example-com-ppk static key ascii-text "<256-bit-out-of-band-ppk>"
+
+# Optional: Dynamic ETSI QKD 014 KME integration
+# set security key-manager profiles example-com-ppk quantum-key-manager url https://kme.internal/api/v1/keys
+# set security key-manager profiles example-com-ppk quantum-key-manager local-sae-id SAE-LOCAL-01
+# set security key-manager profiles example-com-ppk quantum-key-manager peer-sae-ids SAE-PEER-01
+
+set security ike proposal example-com-ike-cnsa2 authentication-method pre-shared-keys
+set security ike proposal example-com-ike-cnsa2 dh-group group21
+set security ike proposal example-com-ike-cnsa2 encryption-algorithm aes-256-gcm
+set security ike proposal example-com-ike-cnsa2 lifetime-seconds 28800
+
+set security ike policy example-com-ike-pol proposals example-com-ike-cnsa2
+set security ike policy example-com-ike-pol pre-shared-key ascii-text "<your-main-psk>"
+
+set security ike gateway example-com-gw ike-policy example-com-ike-pol
+set security ike gateway example-com-gw address 203.0.113.10
+set security ike gateway example-com-gw external-interface ge-0/0/0.0
+set security ike gateway example-com-gw version v2-only
+set security ike gateway example-com-gw ppk-profile example-com-ppk
+
+set security ipsec proposal example-com-ipsec-prop protocol esp
+set security ipsec proposal example-com-ipsec-prop encryption-algorithm aes-256-gcm
+set security ipsec policy example-com-ipsec-pol perfect-forward-secrecy keys group21
+set security ipsec policy example-com-ipsec-pol proposals example-com-ipsec-prop
+set security ipsec vpn example-com-vpn bind-interface st0.0
+set security ipsec vpn example-com-vpn ike gateway example-com-gw
+set security ipsec vpn example-com-vpn ike ipsec-policy example-com-ipsec-pol
+```
+
+**Verify:** `show security ipsec security-associations detail && show security ike security-associations detail`
+
+**References:** [Juniper Feature Explorer: RFC 8784 Post-Quantum Pre-Shared Keys (Junos 22.4R1+)](https://apps.juniper.net/feature-explorer/feature/7502), [Juniper KB: Post-Quantum Pre-Shared Key (PPK) Configuration & junos-ike Package](https://supportportal.juniper.net/s/article/Post-quantum-Pre-shared-Key-PPK-not-working-on-your-SRX), [Juniper CLI Explorer: show security ipsec security-associations](https://apps.juniper.net/cli-explorer/info/show-security-ipsec-security-associations)
+
+#### OPNsense (26.4+ / 26.7+ IPsec swanctl ML-KEM & PPK)
+- Minimum Version: OPNsense 26.4.2+ / 26.7+ (strongSwan 6.1.0+ · ml plugin)
+- Support: Native RFC 9370 ML-KEM + RFC 8784 PPK
+- Summary: Configures OPNsense `26.4+`/`26.7+` (`strongSwan 6.1.0+`) IPsec tunnels via `/usr/local/etc/swanctl/conf.d/` with `RFC 9370` hybrid `ML-KEM-768`/`1024` (`ke1_mlkem768`/`ke1_mlkem1024`) and `RFC 8784` PPK.
+- Note: OPNsense uses FreeBSD's `/usr/local/etc/swanctl/conf.d/` path (not `/etc/swanctl/conf.d/`). OPNsense `26.4.2+`/`26.7+` ships `strongSwan 6.1.0+` with hybrid post-quantum variants in **VPN -> IPsec -> Connections**; custom `.conf` files placed in `/usr/local/etc/swanctl/conf.d/` are merged by `swanctl --load-all` but are not managed by the GUI. Always set `fragmentation = yes` for large ML-KEM `IKE_INTERMEDIATE` packets.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /usr/local/etc/swanctl/conf.d/99-pqc-example-com.conf — OPNsense 26.4+ / strongSwan 6.1+ (Hybrid Modern)
+# Apply via: swanctl --load-all (or configure matching proposals in VPN -> IPsec -> Connections)
+connections {
+  example-com-pqc {
+    version = 2
+    fragmentation = yes
+    proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768,aes256gcm16-prfsha384-ecp384-ke1_mlkem1024
+    remote_addrs = 203.0.113.10
+
+    local {
+      auth = pubkey
+      certs = example-com.crt
+      id = example.com
+    }
+    remote {
+      auth = pubkey
+      id = peer.example.com
+    }
+    children {
+      net-pqc {
+        local_ts = 10.10.0.0/24
+        remote_ts = 10.20.0.0/24
+        esp_proposals = aes256gcm16-x25519-ke1_mlkem768,aes256gcm16-ecp384-ke1_mlkem1024
+        start_action = trap
+      }
+    }
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /usr/local/etc/swanctl/conf.d/99-pqc-example-com.conf — OPNsense 26.4+ / CNSA 2.0 Level 5 Aligned
+# Combines RFC 9370 hybrid (ecp384 + ke1_mlkem1024) with mandatory RFC 8784 PPK
+connections {
+  example-com-cnsa2 {
+    version = 2
+    fragmentation = yes
+    proposals = aes256gcm16-prfsha384-ecp384-ke1_mlkem1024
+    remote_addrs = 203.0.113.10
+    ppk_id = example-com-ppk1
+    ppk_required = yes
+
+    local {
+      auth = pubkey
+      certs = example-com.crt
+      id = example.com
+    }
+    remote {
+      auth = pubkey
+      id = peer.example.com
+    }
+    children {
+      net-cnsa2 {
+        local_ts = 10.10.0.0/24
+        remote_ts = 10.20.0.0/24
+        esp_proposals = aes256gcm16-ecp384-ke1_mlkem1024
+        start_action = trap
+      }
+    }
+  }
+}
+
+secrets {
+  ppk-example-com {
+    id = example-com-ppk1
+    secret = "<256-bit-out-of-band-ppk>"
+  }
+}
+```
+
+**Verify:** `swanctl --list-algs | grep -i ml_kem && swanctl --list-sas`
+
+**References:** [OPNsense Documentation: IPsec Connections (swanctl)](https://docs.opnsense.org/manual/vpnet.html), [strongSwan Documentation: IKEv2 & Post-Quantum Proposals](https://docs.strongswan.org/docs/latest/config/proposals.html), [IETF RFC 9370 (Multiple Key Exchanges in IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370)
+
+#### FreeBSD 15.0+ (Base OpenSSL 3.5 & OpenSSH 10)
+- Minimum Version: FreeBSD 15.0-RELEASE (OpenSSL 3.5.4 + OpenSSH 10.0p2)
+- Support: Base System Native
+- Summary: Hardens FreeBSD `15.0+` base OpenSSL `3.5` (`/etc/ssl/openssl.cnf`) and base OpenSSH `10` (`/etc/ssh/sshd_config`) for hybrid `ML-KEM` TLS 1.3 and SSH key exchange.
+- Note: FreeBSD `15.0-RELEASE` base ships OpenSSL `3.5.4` and OpenSSH `10.0p2` with `X25519MLKEM768` and `mlkem768x25519-sha256` enabled by default. `WarnWeakCrypto` was introduced in OpenSSH `10.1` — leave it commented on base `10.0p2` or install `security/openssh-portable` (`10.1+`) before enabling it.
+
+**Hybrid Modern (Recommended):**
+```ini
+# FreeBSD 15.0+ Base PQC Hardening — Hybrid Modern
+# Base system ships OpenSSL 3.5.4 and OpenSSH 10.0p2.
+
+# --- Part 1: /etc/ssl/openssl.cnf ---
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:X25519:prime256v1:secp384r1
+CipherString = DEFAULT:@SECLEVEL=2
+
+# --- Part 2: /etc/ssh/sshd_config ---
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256
+Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+# WarnWeakCrypto yes  # Requires OpenSSH 10.1+ (security/openssh-portable); omit on base 10.0p2
+# Reload sshd after validating syntax: sshd -t && service sshd reload
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# FreeBSD 15.0+ Base PQC Hardening — CNSA 2.0 / Strict PQ
+# Enforces Level 5 ML-KEM-1024 for TLS 1.3 and rejects non-PQ SSH clients.
+
+# --- Part 1: /etc/ssl/openssl.cnf ---
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = SecP384r1MLKEM1024:MLKEM1024:secp384r1
+Ciphersuites = TLS_AES_256_GCM_SHA384
+CipherString = DEFAULT:@SECLEVEL=3
+
+# --- Part 2: /etc/ssh/sshd_config (PQ KEX only) ---
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+PasswordAuthentication no
+# WarnWeakCrypto yes  # Requires OpenSSH 10.1+ (security/openssh-portable)
+```
+
+**Verify:** `openssl version && openssl list -kem-algorithms && sshd -T | grep -i kexalgorithms`
+
+**References:** [FreeBSD 15.0-RELEASE Release Notes (OpenSSL 3.5.4 & OpenSSH 10.0p2)](https://www.freebsd.org/releases/15.0R/relnotes/), [OpenSSL 3.5 Docs: SSL_CONF_cmd(3)](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html), [OpenSSH Release Notes (10.0 & 10.1 WarnWeakCrypto)](https://www.openssh.com/releasenotes.html)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -3291,6 +3755,53 @@ plugins.security.ssl.transport.enforce_hostname_verification: true
 
 **References:** [Smallstep step-ca Configuration Guide](https://smallstep.com/docs/step-ca/configuration/), [Smallstep step CLI Documentation](https://smallstep.com/docs/step-cli/)
 
+#### Ubuntu 26.04 LTS & Debian 13 (OpenSSL 3.5 System-Wide)
+- Minimum Version: Ubuntu 26.04 LTS / Debian 13 (Trixie) — OpenSSL 3.5+
+- Support: Default On (OpenSSL 3.5 LTS)
+- Summary: Enforces system-wide OpenSSL `3.5+` hybrid `ML-KEM` TLS 1.3 group priority via `/etc/ssl/openssl.cnf` (`[system_default_sect]`) on Ubuntu `26.04 LTS` and Debian `13` (Trixie).
+- Note: OpenSSL `3.5+` negotiates `X25519MLKEM768` by default, but explicit `[system_default_sect]` policy ensures all OpenSSL-linked daemons enforce `MinProtocol` and approved PQ groups uniformly. Always verify individual services (NGINX, Apache, Postfix, PostgreSQL) do not override `Groups` with legacy classical-only curve lists.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/ssl/openssl.cnf — Ubuntu 26.04 LTS / Debian 13 (Trixie) Hybrid Modern
+# Requires: OpenSSL 3.5+ (native FIPS 203 ML-KEM / FIPS 204 ML-DSA / FIPS 205 SLH-DSA)
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:X25519:prime256v1:secp384r1
+CipherString = DEFAULT:@SECLEVEL=2
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/ssl/openssl.cnf — CNSA 2.0 Strict (NIST Level 5 / TLS 1.3 Only)
+# Prioritizes SecP384r1MLKEM1024 & pure MLKEM1024; disables TLS 1.2 system-wide.
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = SecP384r1MLKEM1024:MLKEM1024:secp384r1
+Ciphersuites = TLS_AES_256_GCM_SHA384
+CipherString = DEFAULT:@SECLEVEL=3
+```
+
+**Verify:** `openssl version && openssl list -kem-algorithms && openssl s_client -connect example.com:443 -tls1_3 </dev/null 2>&1 | grep -iE 'Server Temp Key|Negotiated TLS1.3 group'`
+
+**References:** [OpenSSL 3.5 Docs: SSL_CONF_cmd(3) (Groups & MinProtocol)](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/), [Ubuntu 26.04 LTS (Resolute Raccoon) Release Notes](https://documentation.ubuntu.com/release-notes/26.04/), [Debian 13 (Trixie) Release Notes: What's New](https://www.debian.org/releases/stable/release-notes/whats-new.html)
+
 ### Category: Languages & SDKs
 
 #### Go (crypto/tls & mlkem)
@@ -4073,6 +4584,68 @@ _ = ct
 **Verify:** `go version && go doc crypto/hpke`
 
 **References:** [Go Standard Library crypto/hpke Package](https://pkg.go.dev/crypto/hpke), [Go 1.26 Release Notes (crypto/hpke PQC)](https://go.dev/doc/go1.26)
+
+#### Apple Swift CryptoKit (iOS 26 / macOS 26)
+- Minimum Version: iOS 26 / macOS 26 (Tahoe) / Xcode 26+
+- Support: Native CryptoKit + Secure Enclave
+- Summary: Native Swift CryptoKit examples for hybrid X-Wing (`XWingMLKEM768X25519`), FIPS 203 `MLKEM768`/`MLKEM1024` key encapsulation, and FIPS 204 `MLDSA65`/`MLDSA87` digital signatures on iOS `26` and macOS `26`.
+- Note: On iOS `26` / macOS `26` (Tahoe), `URLSession` and `Network.framework` negotiate `X25519MLKEM768` TLS 1.3 automatically without code changes. For application-layer cryptography, use `XWingMLKEM768X25519` for hybrid KEM, `MLKEM768.OneTimePrivateKey` for compile-time single-use ephemeral keys, and `SecureEnclave.MLKEM768` / `SecureEnclave.MLDSA65` (or `MLKEM1024` / `MLDSA87`) for hardware-backed keys.
+
+**Hybrid Modern (Recommended):**
+```swift
+// AppleCryptoKitPQC.swift — iOS 26 / macOS 26 Hybrid Modern (X-Wing + ML-DSA-65)
+import CryptoKit
+import Foundation
+
+@available(iOS 26, macOS 26, *)
+func runHybridPQC() throws {
+    // 1. Hybrid X-Wing KEM (ML-KEM-768 + X25519)
+    let kemPrivateKey = try XWingMLKEM768X25519.PrivateKey()
+    let encapsulation = try kemPrivateKey.publicKey.encapsulate()
+    let senderSecret: SymmetricKey = encapsulation.sharedSecret
+    let receiverSecret: SymmetricKey = try kemPrivateKey.decapsulate(encapsulation.encapsulated)
+    precondition(senderSecret == receiverSecret)
+
+    // 2. Single-use ephemeral ML-KEM-768 (consumed at compile time on decapsulate)
+    let ephemeralKey = try MLKEM768.OneTimePrivateKey()
+    let ephemeralEnc = try ephemeralKey.publicKey.encapsulate()
+    let ephemeralSecret = try ephemeralKey.decapsulate(ephemeralEnc.encapsulated)
+    precondition(ephemeralEnc.sharedSecret == ephemeralSecret)
+
+    // 3. FIPS 204 ML-DSA-65 Digital Signature
+    let signingKey = try MLDSA65.PrivateKey()
+    let message = Data("authenticated payload for example.com".utf8)
+    let signature = try signingKey.signature(for: message)
+    let valid = signingKey.publicKey.isValidSignature(signature, for: message)
+    precondition(valid)
+}
+```
+
+**CNSA 2.0 Strict:**
+```swift
+// AppleCryptoKitPQC.swift — CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)
+import CryptoKit
+import Foundation
+
+@available(iOS 26, macOS 26, *)
+func runCNSA2PQC() throws {
+    // 1. FIPS 203 ML-KEM-1024 (use SecureEnclave.MLKEM1024.PrivateKey for hardware-backed keys)
+    let kemPrivateKey = try MLKEM1024.PrivateKey()
+    let encapsulation = try kemPrivateKey.publicKey.encapsulate()
+    let recoveredSecret = try kemPrivateKey.decapsulate(encapsulation.encapsulated)
+    precondition(encapsulation.sharedSecret == recoveredSecret)
+
+    // 2. FIPS 204 ML-DSA-87 (use SecureEnclave.MLDSA87.PrivateKey for hardware-backed keys)
+    let signingKey = try MLDSA87.PrivateKey()
+    let message = Data("CNSA 2.0 signed payload for example.com".utf8)
+    let signature = try signingKey.signature(for: message)
+    precondition(signingKey.publicKey.isValidSignature(signature, for: message))
+}
+```
+
+**Verify:** `swift --version && swiftc -typecheck AppleCryptoKitPQC.swift`
+
+**References:** [Apple Developer Docs: CryptoKit MLKEM768](https://developer.apple.com/documentation/cryptokit/mlkem768), [Apple Developer Docs: CryptoKit MLKEM1024](https://developer.apple.com/documentation/cryptokit/mlkem1024), [Apple Developer Docs: CryptoKit MLDSA65](https://developer.apple.com/documentation/cryptokit/mldsa65), [Apple Developer Docs: CryptoKit XWingMLKEM768X25519](https://developer.apple.com/documentation/cryptokit/xwingmlkem768x25519), [Apple Support: Prepare Your Network for Quantum-Secure Encryption in TLS](https://support.apple.com/en-us/122756)
 
 ---
 
@@ -6469,6 +7042,110 @@ _ = ct
 - **Dynatrace OneAgent, ActiveGate & Managed/SaaS Telemetry** (Observability Agent & Gateway · TLS 1.2 / 1.3 · FIPS 140-3 #4988 (Classical)) — **Classical TLS · FIPS 140-3 #4988**
   - `OneAgent` and `ActiveGate` embed the **Dynatrace Cryptographic Module v1.1** (NIST **FIPS 140-3 Level 1**, Certificate `#4988`) supporting FIPS-mode host installs (`oneagentctl --get-fips-enabled`) and `-fips` container images over `TLS 1.2`/`1.3`.
   - No vendor-documented post-quantum key exchange (`X25519MLKEM768`) or `ML-DSA` signing for OneAgent/ActiveGate telemetry channels yet.
+
+### Scaleway
+- Crypto Stack: Scaleway Key Manager (FIPS 203/204 · ANSSI-PA-079) · Managed Load Balancers
+- Posture: Key Manager ships NIST ML-KEM-768/1024 and ML-DSA-44/65/87; Load Balancer TLS termination remains classical
+- Summary: Scaleway Key Manager ships NIST FIPS 203 (`ML-KEM-768`, `ML-KEM-1024`) key encapsulation and FIPS 204 (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`) digital signatures alongside ANSSI-PA-079 compliant AES-256-GCM envelope encryption. Managed Load Balancer TLS termination has no documented hybrid PQ key exchange yet; use Layer 4 TCP SSL passthrough for backend PQ TLS.
+- Vendor Docs: https://www.scaleway.com/en/docs/key-manager/reference-content/cryptographic-details-key-manager/
+- References: [Scaleway Key Manager Cryptographic Details (ML-KEM & ML-DSA)](https://www.scaleway.com/en/docs/key-manager/reference-content/cryptographic-details-key-manager/), [Scaleway Key Manager Documentation](https://www.scaleway.com/en/docs/key-manager/), [Scaleway Load Balancers SSL/TLS Modes Documentation](https://www.scaleway.com/en/docs/load-balancer/reference-content/ssl-bridging-offloading-passthrough/)
+
+- **Scaleway Key Manager (KMS)** (Cloud KMS · ML-KEM-768/1024 · ML-DSA-44/65/87) — **ML-KEM & ML-DSA GA**
+  - Ships NIST FIPS 203 key encapsulation (`ML-KEM-768` Category 3 recommended, `ML-KEM-1024` Category 5) with dedicated wrap/unwrap API endpoints.
+  - Ships NIST FIPS 204 digital signatures (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`) supporting both raw message mode and external mu (`external_mu`) mode.
+  - Maintains ANSSI-PA-079 compliant AES-256-GCM envelope encryption alongside RSA-OAEP and ECDSA P-256/P-384.
+- **Scaleway Load Balancers** (Cloud Load Balancer · Edge TLS Termination · TCP Passthrough) — **Classical TLS · Passthrough Available**
+  - Supports HTTPS SSL offloading/termination (Let's Encrypt or custom PEM) and SSL bridging with no documented hybrid `X25519MLKEM768` support.
+  - Use Layer 4 TCP SSL passthrough to terminate hybrid PQ TLS directly on backend servers.
+
+### Hetzner
+- Crypto Stack: Managed NGINX/Apache TLS · Cloud Load Balancers · Storage Box SSH/SFTP
+- Posture: Web Hosting & Managed Servers ship X25519MLKEM768; Cloud Load Balancers modernizing TLS stack for PQ KEX; Storage Box SSH remains classical
+- Summary: Hetzner shipped hybrid `X25519MLKEM768` TLS key exchange on Web Hosting and Managed Servers, while Hetzner Cloud Load Balancers are undergoing TLS stack modernization (including SHA-1 removal and brownouts) to enable post-quantum key exchange. Storage Box SSH/SFTP access remains classical-only.
+- Vendor Docs: https://docs.hetzner.cloud/changelog
+- References: [Hetzner Docs: Managed Server Software Updates (X25519MLKEM768)](https://docs.hetzner.com/managed/general/softwareupdates/), [Hetzner Cloud Changelog: Load Balancer TLS Modernization for PQC](https://docs.hetzner.cloud/changelog), [Hetzner Docs: Storage Box SSH and SFTP Access](https://docs.hetzner.com/storage/storage-box/getting-started/creating-a-storage-box/)
+
+- **Web Hosting & Managed Servers** (Managed Hosting · Inbound TLS 1.3 (NGINX/Apache)) — **X25519MLKEM768 Shipped**
+  - Hetzner software update logs confirm TLS connections on Web Hosting and Managed Servers support hybrid `X25519MLKEM768` post-quantum key exchange.
+- **Hetzner Cloud Load Balancers** (Cloud Load Balancer · HTTPS TLS Termination · TCP Passthrough) — **TLS Stack Modernization**
+  - Hetzner Cloud announced TLS stack modernization and transition brownouts specifically to pave the way for post-quantum-secure key exchange, and removed legacy `RSA+SHA1`/`ECDSA+SHA1` signature algorithms.
+  - Managed HTTPS services do not yet document `X25519MLKEM768` GA; use Layer 4 TCP passthrough (`protocol = "tcp"`) to terminate PQ TLS on backend instances.
+- **Hetzner Storage Boxes** (Managed Storage · SFTP/SCP (Port 22) · SSH (Port 23)) — **Classical SSH/SFTP**
+  - Supports SFTP/SCP on port 22 (RFC4716 keys) and extended SSH on port 23 (OpenSSH keys for Borg/rsync/restic) with no documented PQ SSH key exchange (`mlkem768x25519-sha256`).
+
+### Infoblox
+- Crypto Stack: NIOS / Universal DDI (NIOS-X) · OpenSSL & OpenSSH · Classical DNSSEC
+- Posture: Classical DNSSEC (RSA/ECDSA) and TLS 1.3 (NIOS 9.0.4+); no shipped PQC algorithms in NIOS or Universal DDI
+- Summary: Infoblox NIOS and Universal DDI (NIOS-X) support classical DNSSEC signing (`RSA/SHA-256`, `RSA/SHA-512`, `ECDSAP/SHA-256`, `ECDSAP/SHA-384`), TLS 1.3 (since NIOS 9.0.4), and FIPS 140-3/CC mode. Neither hybrid PQ TLS/SSH nor post-quantum DNSSEC algorithms have shipped yet.
+- Vendor Docs: https://docs.infoblox.com/space/nios90/280266998/SSL+and+TLS+Protocols
+- References: [Infoblox NIOS Documentation: SSL and TLS Protocols (TLS 1.3)](https://docs.infoblox.com/space/nios90/280266998/SSL+and+TLS+Protocols), [Infoblox NIOS Documentation: DNSSEC Cryptographic Algorithms](https://docs.infoblox.com/space/nios86/1102971194), [Infoblox NIOS Documentation: FIPS and Common Criteria Mode Restrictions](https://docs.infoblox.com/space/niosfipscc/1458536909/Enabling+%2F+Disabling+the+CC+Mode+and+FIPS+Mode), [Infoblox Universal DDI Architecture](https://docs.infoblox.com/space/BloxOneInfrastructure/204800460/Universal+DDI)
+
+- **NIOS & Universal DDI (NIOS-X) DNSSEC** (Enterprise DDI / DNS · DNSSEC Zone Signing · HSM Integration) — **Classical DNSSEC Only**
+  - Supports classical KSK/ZSK signing and automated rollovers using `RSA/SHA-256`, `RSA/SHA-512`, `ECDSAP/SHA-256`, and `ECDSAP/SHA-384` with optional third-party HSM integration.
+  - No post-quantum DNSSEC signing (`ML-DSA`/`SLH-DSA`) is shipped; IETF PQ DNSSEC standardization remains in draft.
+- **NIOS Grid Management TLS, SSH & FIPS Mode** (DDI Control Plane · HTTPS/SAML TLS 1.3 · SSH · FIPS 140-3) — **TLS 1.3 (9.0.4+) · No PQC**
+  - NIOS 9.0.4 added TLS 1.3 alongside CLI cipher management (`set ssl_tls_ciphers`) and FIPS 140-3/CC mode restricting legacy protocols (`TLS 1.0/1.1`, `DES`, `DSA`, `RSASHA1`, `MD5`).
+  - No documented hybrid PQ TLS (`X25519MLKEM768`) or PQ SSH key exchange support.
+
+### Adtran (ADVA)
+- Crypto Stack: ConnectGuard Hardware Encryption · Hybrid PQC (McEliece/Lattice) · AES-GCM-256 · ETSI GS QKD 014
+- Posture: FSP 3000 & FSP 150 ConnectGuard ship hardware quantum-safe hybrid PQC + AES-256 and ETSI QKD 014 integration
+- Summary: Adtran (formerly ADVA Optical Networking) ships quantum-safe ConnectGuard hardware encryption on FSP 3000 (Layer 1 optical) and FSP 150 (Layer 2 Ethernet/MACsec), pairing AES-GCM-256 with hybrid classical + PQC key exchange (Classic McEliece and FIPS 203/SP 800-56C aligned crypto-agility), BSI VS-V/NATO Confidential approval, and ETSI GS QKD 014 QKD integration.
+- Vendor Docs: https://www.adtran.com/en/innovation/quantum-safe-networking
+- References: [Adtran Quantum-Safe Networking & ConnectGuard Overview](https://www.adtran.com/en/innovation/quantum-safe-networking), [Adtran FSP 3000 Datasheet (BSI Approval, PQC & ETSI QKD 014)](https://www.adtran.com/-/media/adtran/resources/data-sheets/pdfs/fsp-3000.pdf?rev=-1&hash=8D73EA484EDCBB8DA59AA1B9496B5321), [Adtran ConnectGuard Security for Ethernet Networks (FSP 150)](https://www.adtran.com/-/media/adva-security-site/resources/english/solution-brief/connectguard-security-for-ethernet-networks-english.pdf?rev=7b46a619ba624fa6904da43639c02251&hash=2C340512F509805505E8DF17FB591EA9)
+
+- **FSP 3000 ConnectGuard Optical Encryption** (Optical Transport (Layer 1) · DCI & Core Optical Links · Hybrid PQC + QKD) — **Hybrid PQC + QKD Shipped**
+  - Combines line-rate `AES-GCM-256` with hybrid classical Diffie-Hellman and post-quantum key exchange (Classic McEliece and NIST FIPS 203 / SP 800-56C aligned crypto-agility).
+  - Approved by Germany's BSI for classified data transport (up to German VS-V / NATO Confidential) and supports external QKD key delivery via ETSI GS QKD 014.
+- **FSP 150 ConnectGuard Ethernet Encryption** (Carrier Ethernet / MACsec (Layer 2) · Layer 2 Encryption · ETSI QKD Interface) — **AES-256 + PQC/QKD Ready**
+  - Hardware-based Layer 2 Ethernet/MACsec encryption using `AES-256` with PQC key exchange support and ETSI key delivery interface interoperability for QKD.
+
+### Adyen
+- Crypto Stack: TLS 1.3 API Edge · POS E2EE/P2PE (PCI PTS 6) · HMAC Webhooks
+- Posture: Requires classical TLS 1.3 for new API integrations and PCI PTS 6 ECC/HSM upgrades for POS; no public PQC TLS roadmap documented; HMAC webhooks are Grover-resistant
+- Summary: Adyen enforces classical TLS 1.3 across new Payment API integrations and secures POS terminals via E2EE/P2PE and PCI PTS 6 hardware with no published PQC migration timeline, while its HMAC-authenticated webhooks are inherently resistant to Shor's algorithm.
+- Vendor Docs: https://docs.adyen.com/development-resources/security/sensitive-data/tls
+- References: [Adyen Docs: Transport Security (TLS 1.3)](https://docs.adyen.com/development-resources/security/sensitive-data/tls), [Adyen Docs: Point of Sale Encryption (E2EE vs. P2PE)](https://docs.adyen.com/development-resources/e2ee-p2pe-comparison), [Adyen Knowledge Hub: HMAC Webhook Validation Guide](https://www.adyen.com/en_SG/knowledge-hub/hmac-validation-guide), [Adyen Knowledge Hub: PCI PTS 6 Technical Guide](https://www.adyen.com/knowledge-hub/pci-pts-6-technical-guide)
+
+- **Adyen Payment APIs (TLS Transport)** (Payments API · HTTPS TLS 1.3 Key Exchange) — **Classical TLS 1.3 · No Public PQC Roadmap**
+  - New integrations are required to use TLS 1.3 (`TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`), with TLS 1.2 restricted to existing merchants using approved strong cipher suites.
+  - Public Adyen transport security documentation does not announce hybrid post-quantum key exchange (`X25519MLKEM768`) or a PQC migration date.
+- **Adyen POS Terminals (E2EE / P2PE & HSMs)** (Point-of-Sale Infrastructure · Terminal Encryption & PCI PTS 6) — **Classical E2EE/P2PE · PCI PTS 6 ECC/HSM**
+  - Supports Adyen End-to-End Encryption (E2EE) by default and PCI-approved Point-to-Point Encryption (P2PE) on PTS-approved POI terminals.
+  - Hardware updates align with PCI PTS 6 (migrating legacy RSA to ECC and upgraded HSMs), with no documented NIST PQC algorithm deployment.
+- **Adyen Webhooks (HMAC Signatures)** (Webhook Verification · Symmetric HMAC) — **Grover-Resistant HMAC**
+  - Authenticates standard payment webhooks (`additionalData.hmacSignature`) and platform/management webhooks (`hmacsignature` header) using symmetric HMAC signatures, which are not broken by Shor's algorithm.
+  - Enable `X25519MLKEM768` on your own webhook receiver endpoint to protect inbound webhook payloads in transit.
+
+### Visa
+- Crypto Stack: VisaNet AES Cryptograms · EMV 3DS (Visa Secure) · Visa Research QIC
+- Posture: Core VisaNet processing and chip/token cryptograms rely largely on symmetric AES; Visa Research PQC program migrating auxiliary asymmetric stacks toward NIST-aligned PQC
+- Summary: Visa relies primarily on symmetric cryptography (AES) for core VisaNet processing and EMV/token cryptograms while running a dedicated Quantum Information & Computation research stream and migrating auxiliary asymmetric stacks toward NIST-aligned PQC.
+- Vendor Docs: https://corporate.visa.com/en/sites/visa-perspectives/security-trust/post-quantum-cryptography-payment-security.html
+- References: [Visa Perspectives: Post-Quantum Cryptography & Payment Security](https://corporate.visa.com/en/sites/visa-perspectives/security-trust/post-quantum-cryptography-payment-security.html), [Visa Research: Quantum Information & Computation Areas](https://usa.visa.com/about-visa/visa-research/research-areas.html), [Visa Secure (EMV 3DS) Product Overview](https://www.visa.com/en-us/products/visa-secure)
+
+- **VisaNet Core Processing & EMV / Token Cryptograms** (Payment Network · Symmetric AES Cryptograms & Tokenization) — **Symmetric AES Core · Auxiliary PQC Migration**
+  - Core VisaNet transaction processing, EMV chip cryptograms, and Visa Token Service cryptograms rely largely on symmetric cryptography (`AES`), which is resilient against Shor's algorithm.
+  - Visa states it is migrating auxiliary asymmetric cryptographic stacks toward NIST-aligned post-quantum alternatives without publishing a network-wide `ML-KEM`/`ML-DSA` cutover date.
+- **Visa Secure (EMV 3DS) & PKI Certificates** (Card-Not-Present Authentication · EMV 3DS & Asymmetric Certificates) — **Classical RSA/ECC · EMVCo & QIC Research**
+  - EMV 3DS (`Visa Secure`) and supporting certificate/TLS layers rely on classical asymmetric cryptography (RSA/ECC).
+  - Visa Research's Quantum Information & Computation (QIC) team collaborates with EMVCo and standards bodies on post-quantum migration pathways.
+
+### PayPal / Braintree
+- Crypto Stack: TLS 1.3 API Edge · RSA-SHA256 Webhooks · Braintree SDK
+- Posture: Prefers classical TLS 1.3 across PayPal and Braintree APIs and signs REST webhooks with classical SHA256withRSA; no public PQC TLS or ML-DSA webhook roadmap documented
+- Summary: PayPal and Braintree enforce classical TLS 1.2/1.3 across payment APIs and authenticate PayPal REST webhooks using RSA-SHA256 X.509 certificates, with no publicly documented post-quantum TLS or ML-DSA migration timeline.
+- Vendor Docs: https://developer.paypal.com/braintree/docs/reference/general/best-practices/ruby/
+- References: [PayPal / Braintree Developer: TLS & Transport Security Best Practices](https://developer.paypal.com/braintree/docs/reference/general/best-practices/ruby/), [PayPal Developer: REST API Webhook Signature Verification](https://developer.paypal.com/api/invoicing/webhooks), [Braintree Developer: Webhook Notification Verification](https://developer.paypal.com/braintree/docs/guides/braintree-auth/webhooks/php/)
+
+- **PayPal & Braintree Payment APIs** (Payments API · HTTPS TLS 1.3 Key Exchange) — **Classical TLS 1.3 · No Public PQC Roadmap**
+  - Enforces TLS 1.2+ for PCI DSS compliance and prefers TLS 1.3 (`TLS13_AES_256_GCM_SHA384`, `TLS13_AES_128_GCM_SHA256`, `TLS13_CHACHA20_POLY1305_SHA256`).
+  - Official developer transport guides do not document hybrid post-quantum key exchange (`X25519MLKEM768`) or a public migration date.
+- **PayPal REST API Webhooks** (Webhook Verification · SHA256withRSA Signatures) — **Classical RSA-SHA256 Signing**
+  - Signs webhook notifications with classical asymmetric `SHA256withRSA` (`PAYPAL-TRANSMISSION-SIG` verified against the X.509 certificate at `PAYPAL-CERT-URL` or via `POST /v1/notifications/verify-webhook-signature`).
+  - RSA signatures are vulnerable to Shor's algorithm; no `ML-DSA` migration timeline is published.
+- **Braintree Webhooks** (Webhook Verification · Braintree SDK Payload Verification) — **Classical SDK Verification · No PQC Docs**
+  - Parses and verifies `bt_signature` and `bt_payload` webhook notifications through Braintree server SDKs using gateway credentials, with no documented post-quantum signature scheme.
 
 ---
 

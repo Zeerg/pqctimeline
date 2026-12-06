@@ -1,0 +1,52 @@
+{
+  "id": "infoblox",
+  "name": "Infoblox",
+  "group": "net-sec",
+  "cryptoStack": "NIOS / Universal DDI (NIOS-X) · OpenSSL & OpenSSH · Classical DNSSEC",
+  "posture": "Classical DNSSEC (RSA/ECDSA) and TLS 1.3 (NIOS 9.0.4+); no shipped PQC algorithms in NIOS or Universal DDI",
+  "roadmapUrl": "https://docs.infoblox.com/space/nios90/280266998/SSL+and+TLS+Protocols",
+  "updated": "2026-12-06",
+  "summary": "Infoblox NIOS and Universal DDI (NIOS-X) support classical DNSSEC signing (`RSA/SHA-256`, `RSA/SHA-512`, `ECDSAP/SHA-256`, `ECDSAP/SHA-384`), TLS 1.3 (since NIOS 9.0.4), and FIPS 140-3/CC mode. Neither hybrid PQ TLS/SSH nor post-quantum DNSSEC algorithms have shipped yet.",
+  "products": [
+    {
+      "name": "NIOS & Universal DDI (NIOS-X) DNSSEC",
+      "type": "Enterprise DDI / DNS",
+      "surface": "DNSSEC Zone Signing · HSM Integration",
+      "status": "impacted",
+      "statusLabel": "Classical DNSSEC Only",
+      "details": [
+        "Supports classical KSK/ZSK signing and automated rollovers using `RSA/SHA-256`, `RSA/SHA-512`, `ECDSAP/SHA-256`, and `ECDSAP/SHA-384` with optional third-party HSM integration.",
+        "No post-quantum DNSSEC signing (`ML-DSA`/`SLH-DSA`) is shipped; IETF PQ DNSSEC standardization remains in draft."
+      ]
+    },
+    {
+      "name": "NIOS Grid Management TLS, SSH & FIPS Mode",
+      "type": "DDI Control Plane",
+      "surface": "HTTPS/SAML TLS 1.3 · SSH · FIPS 140-3",
+      "status": "impacted",
+      "statusLabel": "TLS 1.3 (9.0.4+) · No PQC",
+      "details": [
+        "NIOS 9.0.4 added TLS 1.3 alongside CLI cipher management (`set ssl_tls_ciphers`) and FIPS 140-3/CC mode restricting legacy protocols (`TLS 1.0/1.1`, `DES`, `DSA`, `RSASHA1`, `MD5`).",
+        "No documented hybrid PQ TLS (`X25519MLKEM768`) or PQ SSH key exchange support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Infoblox NIOS Documentation: SSL and TLS Protocols (TLS 1.3)",
+      "url": "https://docs.infoblox.com/space/nios90/280266998/SSL+and+TLS+Protocols"
+    },
+    {
+      "label": "Infoblox NIOS Documentation: DNSSEC Cryptographic Algorithms",
+      "url": "https://docs.infoblox.com/space/nios86/1102971194"
+    },
+    {
+      "label": "Infoblox NIOS Documentation: FIPS and Common Criteria Mode Restrictions",
+      "url": "https://docs.infoblox.com/space/niosfipscc/1458536909/Enabling+%2F+Disabling+the+CC+Mode+and+FIPS+Mode"
+    },
+    {
+      "label": "Infoblox Universal DDI Architecture",
+      "url": "https://docs.infoblox.com/space/BloxOneInfrastructure/204800460/Universal+DDI"
+    }
+  ]
+}

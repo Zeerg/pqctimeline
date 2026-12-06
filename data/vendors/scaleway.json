@@ -1,0 +1,49 @@
+{
+  "id": "scaleway",
+  "name": "Scaleway",
+  "group": "cloud-tech",
+  "cryptoStack": "Scaleway Key Manager (FIPS 203/204 · ANSSI-PA-079) · Managed Load Balancers",
+  "posture": "Key Manager ships NIST ML-KEM-768/1024 and ML-DSA-44/65/87; Load Balancer TLS termination remains classical",
+  "roadmapUrl": "https://www.scaleway.com/en/docs/key-manager/reference-content/cryptographic-details-key-manager/",
+  "updated": "2026-12-06",
+  "summary": "Scaleway Key Manager ships NIST FIPS 203 (`ML-KEM-768`, `ML-KEM-1024`) key encapsulation and FIPS 204 (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`) digital signatures alongside ANSSI-PA-079 compliant AES-256-GCM envelope encryption. Managed Load Balancer TLS termination has no documented hybrid PQ key exchange yet; use Layer 4 TCP SSL passthrough for backend PQ TLS.",
+  "products": [
+    {
+      "name": "Scaleway Key Manager (KMS)",
+      "type": "Cloud KMS",
+      "surface": "ML-KEM-768/1024 · ML-DSA-44/65/87",
+      "status": "ready",
+      "statusLabel": "ML-KEM & ML-DSA GA",
+      "details": [
+        "Ships NIST FIPS 203 key encapsulation (`ML-KEM-768` Category 3 recommended, `ML-KEM-1024` Category 5) with dedicated wrap/unwrap API endpoints.",
+        "Ships NIST FIPS 204 digital signatures (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`) supporting both raw message mode and external mu (`external_mu`) mode.",
+        "Maintains ANSSI-PA-079 compliant AES-256-GCM envelope encryption alongside RSA-OAEP and ECDSA P-256/P-384."
+      ]
+    },
+    {
+      "name": "Scaleway Load Balancers",
+      "type": "Cloud Load Balancer",
+      "surface": "Edge TLS Termination · TCP Passthrough",
+      "status": "impacted",
+      "statusLabel": "Classical TLS · Passthrough Available",
+      "details": [
+        "Supports HTTPS SSL offloading/termination (Let's Encrypt or custom PEM) and SSL bridging with no documented hybrid `X25519MLKEM768` support.",
+        "Use Layer 4 TCP SSL passthrough to terminate hybrid PQ TLS directly on backend servers."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Scaleway Key Manager Cryptographic Details (ML-KEM & ML-DSA)",
+      "url": "https://www.scaleway.com/en/docs/key-manager/reference-content/cryptographic-details-key-manager/"
+    },
+    {
+      "label": "Scaleway Key Manager Documentation",
+      "url": "https://www.scaleway.com/en/docs/key-manager/"
+    },
+    {
+      "label": "Scaleway Load Balancers SSL/TLS Modes Documentation",
+      "url": "https://www.scaleway.com/en/docs/load-balancer/reference-content/ssl-bridging-offloading-passthrough/"
+    }
+  ]
+}

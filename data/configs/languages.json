@@ -1311,5 +1311,130 @@
         "url": "https://go.dev/doc/go1.26"
       }
     ]
+  },
+  {
+    "id": "apple-cryptokit-pqc",
+    "name": "Apple Swift CryptoKit (iOS 26 / macOS 26)",
+    "category": "lang",
+    "lang": "swift",
+    "filename": "AppleCryptoKitPQC.swift",
+    "minVersion": "iOS 26 / macOS 26 (Tahoe) / Xcode 26+",
+    "support": "Native CryptoKit + Secure Enclave",
+    "supportTone": "emerald",
+    "tags": [
+      "apple",
+      "swift",
+      "cryptokit",
+      "ios 26",
+      "macos 26",
+      "MLKEM768",
+      "MLKEM1024",
+      "MLDSA65",
+      "MLDSA87",
+      "XWingMLKEM768X25519",
+      "SecureEnclave"
+    ],
+    "summary": "Native Swift CryptoKit examples for hybrid X-Wing (`XWingMLKEM768X25519`), FIPS 203 `MLKEM768`/`MLKEM1024` key encapsulation, and FIPS 204 `MLDSA65`/`MLDSA87` digital signatures on iOS `26` and macOS `26`.",
+    "note": "On iOS `26` / macOS `26` (Tahoe), `URLSession` and `Network.framework` negotiate `X25519MLKEM768` TLS 1.3 automatically without code changes. For application-layer cryptography, use `XWingMLKEM768X25519` for hybrid KEM, `MLKEM768.OneTimePrivateKey` for compile-time single-use ephemeral keys, and `SecureEnclave.MLKEM768` / `SecureEnclave.MLDSA65` (or `MLKEM1024` / `MLDSA87`) for hardware-backed keys.",
+    "verify": {
+      "hybrid": "swift --version && swiftc -typecheck AppleCryptoKitPQC.swift",
+      "cnsa2": "swift --version && swiftc -typecheck AppleCryptoKitPQC.swift",
+      "compat": "swift --version && swiftc -typecheck AppleCryptoKitPQC.swift"
+    },
+    "templates": {
+      "hybrid": [
+        "// AppleCryptoKitPQC.swift — iOS 26 / macOS 26 Hybrid Modern (X-Wing + ML-DSA-65)",
+        "import CryptoKit",
+        "import Foundation",
+        "",
+        "@available(iOS 26, macOS 26, *)",
+        "func runHybridPQC() throws {",
+        "    // 1. Hybrid X-Wing KEM (ML-KEM-768 + X25519)",
+        "    let kemPrivateKey = try XWingMLKEM768X25519.PrivateKey()",
+        "    let encapsulation = try kemPrivateKey.publicKey.encapsulate()",
+        "    let senderSecret: SymmetricKey = encapsulation.sharedSecret",
+        "    let receiverSecret: SymmetricKey = try kemPrivateKey.decapsulate(encapsulation.encapsulated)",
+        "    precondition(senderSecret == receiverSecret)",
+        "",
+        "    // 2. Single-use ephemeral ML-KEM-768 (consumed at compile time on decapsulate)",
+        "    let ephemeralKey = try MLKEM768.OneTimePrivateKey()",
+        "    let ephemeralEnc = try ephemeralKey.publicKey.encapsulate()",
+        "    let ephemeralSecret = try ephemeralKey.decapsulate(ephemeralEnc.encapsulated)",
+        "    precondition(ephemeralEnc.sharedSecret == ephemeralSecret)",
+        "",
+        "    // 3. FIPS 204 ML-DSA-65 Digital Signature",
+        "    let signingKey = try MLDSA65.PrivateKey()",
+        "    let message = Data(\"authenticated payload for {{domain}}\".utf8)",
+        "    let signature = try signingKey.signature(for: message)",
+        "    let valid = signingKey.publicKey.isValidSignature(signature, for: message)",
+        "    precondition(valid)",
+        "}"
+      ],
+      "cnsa2": [
+        "// AppleCryptoKitPQC.swift — CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)",
+        "import CryptoKit",
+        "import Foundation",
+        "",
+        "@available(iOS 26, macOS 26, *)",
+        "func runCNSA2PQC() throws {",
+        "    // 1. FIPS 203 ML-KEM-1024 (use SecureEnclave.MLKEM1024.PrivateKey for hardware-backed keys)",
+        "    let kemPrivateKey = try MLKEM1024.PrivateKey()",
+        "    let encapsulation = try kemPrivateKey.publicKey.encapsulate()",
+        "    let recoveredSecret = try kemPrivateKey.decapsulate(encapsulation.encapsulated)",
+        "    precondition(encapsulation.sharedSecret == recoveredSecret)",
+        "",
+        "    // 2. FIPS 204 ML-DSA-87 (use SecureEnclave.MLDSA87.PrivateKey for hardware-backed keys)",
+        "    let signingKey = try MLDSA87.PrivateKey()",
+        "    let message = Data(\"CNSA 2.0 signed payload for {{domain}}\".utf8)",
+        "    let signature = try signingKey.signature(for: message)",
+        "    precondition(signingKey.publicKey.isValidSignature(signature, for: message))",
+        "}"
+      ],
+      "compat": [
+        "// AppleCryptoKitPQC.swift — Transitional (iOS 26 / macOS 26 PQC with Classical Fallback)",
+        "import CryptoKit",
+        "import Foundation",
+        "",
+        "func deriveSessionMaterial() throws -> SymmetricKey {",
+        "    if #available(iOS 26, macOS 26, *) {",
+        "        let privateKey = try XWingMLKEM768X25519.PrivateKey()",
+        "        let enc = try privateKey.publicKey.encapsulate()",
+        "        return try privateKey.decapsulate(enc.encapsulated)",
+        "    } else {",
+        "        let alice = Curve25519.KeyAgreement.PrivateKey()",
+        "        let bob = Curve25519.KeyAgreement.PrivateKey()",
+        "        let shared = try alice.sharedSecretFromKeyAgreement(with: bob.publicKey)",
+        "        return shared.hkdfDerivedSymmetricKey(",
+        "            using: SHA256.self,",
+        "            salt: Data(),",
+        "            sharedInfo: Data(\"{{domain}}\".utf8),",
+        "            outputByteCount: 32",
+        "        )",
+        "    }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Apple Developer Docs: CryptoKit MLKEM768",
+        "url": "https://developer.apple.com/documentation/cryptokit/mlkem768"
+      },
+      {
+        "label": "Apple Developer Docs: CryptoKit MLKEM1024",
+        "url": "https://developer.apple.com/documentation/cryptokit/mlkem1024"
+      },
+      {
+        "label": "Apple Developer Docs: CryptoKit MLDSA65",
+        "url": "https://developer.apple.com/documentation/cryptokit/mldsa65"
+      },
+      {
+        "label": "Apple Developer Docs: CryptoKit XWingMLKEM768X25519",
+        "url": "https://developer.apple.com/documentation/cryptokit/xwingmlkem768x25519"
+      },
+      {
+        "label": "Apple Support: Prepare Your Network for Quantum-Secure Encryption in TLS",
+        "url": "https://support.apple.com/en-us/122756"
+      }
+    ]
   }
 ]
