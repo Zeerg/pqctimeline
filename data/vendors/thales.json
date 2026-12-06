@@ -3,9 +3,9 @@
   "name": "Thales",
   "group": "hw-pki",
   "cryptoStack": "Luna HSM Firmware 7.9+ / Luna 8 · CipherTrust",
-  "posture": "Native FIPS 203/204 & LMS/XMSS on Luna HSM 7.9+/8; legacy Luna 6/7.x hardware requires firmware or hardware upgrade",
+  "posture": "Luna 7/T-Series achieves FIPS 140-3 Level 3 (#5450) with ML-KEM/ML-DSA/LMS; CipherTrust 2.24.0 adds X25519MLKEM768 KMIP/NAE-XML",
   "roadmapUrl": "https://www.thalesdocs.com/gphsm/luna/7/docs/pci/Content/CRN/Luna/firmware/7-9-0.htm",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "summary": "Thales Luna Network and PCIe HSMs (firmware 7.9.0+ / Luna 8) ship native NIST ML-KEM, ML-DSA, and stateful hash-based signatures for root CAs, code signing, and enterprise key management.",
   "products": [
     {
@@ -15,19 +15,19 @@
       "status": "ready",
       "statusLabel": "Prod Ready",
       "details": [
-        "Native hardware support for `ML-KEM`, `ML-DSA`, and `LMS`/`XMSS` root keys and code-signing workflows.",
-        "Confirm FIPS 140-3 validation boundary before enabling PQC in regulated environments."
+        "Native hardware support for `ML-KEM` (`CKM_ML_KEM`), `ML-DSA` (`CKM_ML_DSA`), and `LMS`/`HSS` root keys and code-signing workflows (requires Luna HSM Client `10.9.0+`).",
+        "Luna 7 family (Luna K7 / T7) achieved **NIST CMVP FIPS 140-3 Level 3 Certificate `#5450`**, with Thales TCT Luna T-Series validating `ML-KEM`, `ML-DSA`, and `LMS`/`HSS` inside the FIPS 140-3 Level 3 boundary."
       ]
     },
     {
       "name": "CipherTrust Manager & Data Security Platform",
       "type": "Enterprise KMS / TDE",
       "surface": "KMIP · AES-256 Key Management · Discovery",
-      "status": "in-progress",
-      "statusLabel": "Symmetric Ready · PQC KMIP Rolling Out",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 KMIP (v2.24+)",
       "details": [
-        "CipherTrust Manager `v2.20+` ships hybrid `X25519MLKEM768` TLS 1.3 for client/agent communications alongside Grover-resistant `AES-256` data-at-rest encryption.",
-        "Audit KMIP transport TLS and asymmetric key wrapping configurations for hybrid `ML-KEM`."
+        "CipherTrust Manager `v2.20+` introduced hybrid `X25519MLKEM768` TLS 1.3 for client/agent channels (`CRDP`/`DPG`/`CTE`), and **`v2.24.0`** expanded `X25519MLKEM768` TLS 1.3 to **KMIP and NAE-XML** server connections alongside Grover-resistant `AES-256` data-at-rest encryption.",
+        "Enable the FIPS 140-3 Security Profile where required and audit KMIP client TLS stacks for `X25519MLKEM768` interoperability."
       ]
     },
     {
@@ -50,6 +50,14 @@
     {
       "label": "Thales CipherTrust Docs: Post-Quantum TLS Key Exchange",
       "url": "https://docs-cybersec.thalesgroup.com/bundle/latest-cdsp-dpg/page/admin/dpg-tasks/dpg-pqc-exchange/index.html"
+    },
+    {
+      "label": "Thales Support KB0028416: Luna HSM FIPS 140-3 Level 3 Validation",
+      "url": "https://supportportal.thalesgroup.com/csm?id=kb_article_view&sysparm_article=KB0028416"
+    },
+    {
+      "label": "Thales TCT: CipherTrust Manager 2.24.0 Release (KMIP & NAE-XML PQC TLS)",
+      "url": "https://www.thalestct.com/ciphertrust-manager-2-24-0-release-announcement/"
     },
     {
       "label": "NIST FIPS 204 (ML-DSA Standard)",
