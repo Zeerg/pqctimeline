@@ -2,20 +2,20 @@
   "id": "canonical",
   "name": "Canonical (Ubuntu)",
   "group": "os-linux",
-  "cryptoStack": "OpenSSL 3.5+ · OpenSSH 10.x (26.04 LTS)",
+  "cryptoStack": "OpenSSL 3.5+ · OpenSSH 10.2 (26.04 LTS)",
   "posture": "Ubuntu 26.04 LTS ships default-on hybrid PQC; 24.04/22.04 LTS lack native OpenSSL ML-KEM",
-  "roadmapUrl": "https://ubuntu.com/security/notices",
+  "roadmapUrl": "https://documentation.ubuntu.com/release-notes/26.04/",
   "updated": "2026-12-05",
-  "summary": "Ubuntu 26.04 LTS brings native OpenSSL 3.5 LTS (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10.x (mlkem768x25519-sha256) out of the box. Older LTS releases remain on OpenSSL 3.0 without native ML-KEM.",
+  "summary": "Ubuntu 26.04 LTS (Resolute Raccoon) brings native OpenSSL 3.5 LTS (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10.2 (mlkem768x25519-sha256, non-PQC KEX warnings) out of the box. Older LTS releases remain on OpenSSL 3.0 without native ML-KEM.",
   "products": [
     {
-      "name": "Ubuntu 26.04 LTS",
+      "name": "Ubuntu 26.04 LTS (Resolute Raccoon)",
       "type": "Linux OS / Container Base",
-      "surface": "OpenSSL 3.5 TLS · OpenSSH 10 · ML-DSA",
+      "surface": "OpenSSL 3.5 TLS · OpenSSH 10.2 · ML-DSA",
       "status": "ready",
       "statusLabel": "Default On",
       "details": [
-        "Negotiates `X25519MLKEM768` for TLS 1.3 and `mlkem768x25519-sha256` for SSH automatically.",
+        "Negotiates `X25519MLKEM768` for TLS 1.3 and `mlkem768x25519-sha256` for SSH automatically (OpenSSH `10.2` warns on non-PQC KEX).",
         "Remove legacy hardcoded `ssl_ecdh_curve` or `KexAlgorithms` overrides that disable PQC defaults."
       ]
     },
@@ -33,20 +33,16 @@
   ],
   "references": [
     {
-      "label": "Ubuntu Security & OpenSSL Notices",
-      "url": "https://ubuntu.com/security/notices"
-    },
-    {
-      "label": "Ubuntu Release Notes (Questing Quokka, OpenSSL 3.5 baseline)",
-      "url": "https://discourse.ubuntu.com/t/questing-quokka-release-notes/59220"
+      "label": "Ubuntu 26.04 LTS (Resolute Raccoon) Release Notes",
+      "url": "https://documentation.ubuntu.com/release-notes/26.04/"
     },
     {
       "label": "Ubuntu Release Cycle & LTS Support Windows",
       "url": "https://ubuntu.com/about/release-cycle"
     },
     {
-      "label": "Ubuntu Security Portal",
-      "url": "https://ubuntu.com/security"
+      "label": "OpenSSL 3.5 Final Release Announcement",
+      "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
     }
   ]
 }

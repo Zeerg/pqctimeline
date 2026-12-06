@@ -3,18 +3,19 @@
   "name": "JFrog (Artifactory & Xray)",
   "group": "net-sec",
   "cryptoStack": "JFrog Artifactory · JFrog Xray (Binary SCA/SBOM) · Release Bundle Signing",
-  "posture": "Binary & container library scanning aids CBOM; Release Bundle signing & SaaS/self-hosted TLS tracked for ML-DSA/ML-KEM",
-  "roadmapUrl": "https://jfrog.com/trust/",
-  "updated": "2026-12-04",
-  "summary": "JFrog Artifactory and Xray anchor enterprise software supply chains: Xray inspects binary/container dependencies for outdated OpenSSL/JDK runtimes, while Artifactory Release Bundle GPG/RSA signing and self-hosted HTTPS frontends need staged migration to `ML-DSA` and hybrid `X25519MLKEM768`.",
+  "posture": "JFrog Advanced Security / Xray exports CycloneDX CBOMs; Release Bundle signing & registry TLS remain classical",
+  "roadmapUrl": "https://docs.jfrog.com/security/docs/cbom-export",
+  "updated": "2026-12-05",
+  "summary": "JFrog Advanced Security and Xray ship CycloneDX Cryptography Bill of Materials (CBOM) export (JSON/XML) for detected certificates, keys, and secrets across binaries and containers, while Artifactory Release Bundle GPG/RSA signing and self-hosted HTTPS frontends need staged migration to `ML-DSA` and hybrid `X25519MLKEM768`.",
   "products": [
     {
-      "name": "JFrog Xray & Curation (Binary Crypto Inventory)",
+      "name": "JFrog Advanced Security & Xray (CycloneDX CBOM Export)",
       "type": "Software Supply Chain & SCA",
-      "surface": "Container / Package Crypto Library Discovery",
+      "surface": "CycloneDX CBOM · Container / Binary Crypto Discovery",
       "status": "ready",
-      "statusLabel": "Discovery Ready",
+      "statusLabel": "CBOM Export Ready",
       "details": [
+        "Exports Cryptography Bills of Materials (CBOM) in CycloneDX JSON/XML (`cryptographic-asset` components with file paths) for certificates, keys, and tokens.",
         "Scans container images, OS packages, and JAR/wheel/Go binaries in Artifactory to locate pre-PQC `OpenSSL 3.0`, `JDK < 24`, and legacy cryptographic SDKs."
       ]
     },
@@ -32,12 +33,12 @@
   ],
   "references": [
     {
-      "label": "JFrog Trust & Security Center",
-      "url": "https://jfrog.com/trust/"
+      "label": "JFrog Docs: CBOM (Cryptography Bill of Materials) Export",
+      "url": "https://docs.jfrog.com/security/docs/cbom-export"
     },
     {
-      "label": "JFrog Software Supply Chain Platform",
-      "url": "https://jfrog.com/platform/"
+      "label": "JFrog Trust & Security Center",
+      "url": "https://jfrog.com/trust/"
     }
   ]
 }
