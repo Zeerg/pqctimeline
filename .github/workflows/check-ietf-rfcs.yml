@@ -10,9 +10,7 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 concurrency:
   group: ietf-rfc-status-check
@@ -22,6 +20,10 @@ jobs:
   check-ietf-rfcs:
     name: Check IETF Draft & RFC Status
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -34,9 +36,11 @@ jobs:
           python-version: '3.12'
 
       - name: Query IETF Datatracker for tracked drafts
+        env:
+          INCLUDE_REVS: ${{ inputs.include_revs }}
         run: |
           EXTRA_ARGS=""
-          if [ "${{ inputs.include_revs }}" = "true" ]; then
+          if [ "$INCLUDE_REVS" = "true" ]; then
             EXTRA_ARGS="--include-revs"
           fi
           python3 scripts/check-ietf-rfcs.py \
@@ -64,6 +68,9 @@ jobs:
         if: steps.check.outputs.moved != '0'
         env:
           GH_TOKEN: ${{ github.token }}
+          RFC_MOVED: ${{ steps.check.outputs.moved }}
+          RFC_PUBLISHED: ${{ steps.check.outputs.published }}
+          RFC_DRAFTS: ${{ steps.check.outputs.drafts }}
         run: |
           BRANCH="bot/ietf-rfc-status-sync"
           git config user.name "github-actions[bot]"
@@ -76,10 +83,10 @@ jobs:
             exit 0
           fi
 
-          if [ "${{ steps.check.outputs.published }}" -gt 0 ]; then
-            TITLE="IETF RFC published: ${{ steps.check.outputs.drafts }}"
+          if [ "$RFC_PUBLISHED" -gt 0 ]; then
+            TITLE="IETF RFC published: ${RFC_DRAFTS}"
           else
-            TITLE="IETF draft status update (${{ steps.check.outputs.moved }} moved): ${{ steps.check.outputs.drafts }}"
+            TITLE="IETF draft status update (${RFC_MOVED} moved): ${RFC_DRAFTS}"
           fi
 
           git commit -m "$TITLE"
