@@ -339,9 +339,9 @@
     "summary": "Enables hybrid X25519MLKEM768 key exchange for SMTP STARTTLS and IMAPS via Postfix 3.10+ tls_eecdh_auto_curves.",
     "note": "Keep inbound Port 25 SMTP opportunistic (`may`) so legacy MTAs do not bounce mail; enforce TLS 1.3 on Submission (587/465) and IMAPS (993).",
     "verify": {
-      "hybrid": "openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.{{domain}}:25 -brief",
-      "cnsa2": "openssl s_client -tls1_3 -groups SecP384r1MLKEM1024 -starttls smtp -connect mail.{{domain}}:25 -brief",
-      "compat": "openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.{{domain}}:25 -brief"
+      "hybrid": "openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.{{domain}}:25 -servername mail.{{domain}} -brief",
+      "cnsa2": "openssl s_client -tls1_3 -groups SecP384r1MLKEM1024 -starttls smtp -connect mail.{{domain}}:25 -servername mail.{{domain}} -brief",
+      "compat": "openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.{{domain}}:25 -servername mail.{{domain}} -brief"
     },
     "templates": {
       "hybrid": [
@@ -756,9 +756,9 @@
     "summary": "Enforces TLS 1.3 with JDK 27+ (JEP 527) hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) on Kafka broker listeners, inter-broker replication, and Java clients.",
     "note": "SunJSSE TLS 1.3 hybrid ML-KEM was added in OpenJDK JEP 527 (JDK 27, with backports to LTS updates) — JEP 496 (JDK 24) only added JCA APIs, NOT JSSE TLS. Pin `jdk.tls.namedGroups` in `KAFKA_OPTS` with exact RFC 10024 casing (`SecP256r1MLKEM768` / `SecP384r1MLKEM1024`) and upgrade librdkafka/Python/Go clients to OpenSSL `3.5+` or Go `1.24+`.",
     "verify": {
-      "hybrid": "openssl s_client -connect {{domain}}:9093 -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:9093 -tls1_3 -groups SecP384r1MLKEM1024 -brief",
-      "compat": "openssl s_client -connect {{domain}}:9093 -groups X25519MLKEM768:X25519 -brief"
+      "hybrid": "openssl s_client -connect {{domain}}:9093 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:9093 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:9093 -servername {{domain}} -groups X25519MLKEM768:X25519 -brief"
     },
     "templates": {
       "hybrid": [
@@ -1082,8 +1082,8 @@
     "summary": "Enforces TLS 1.3 on etcd clusters and NATS messaging servers compiled with Go 1.24+ so client and peer mTLS links negotiate hybrid X25519MLKEM768 automatically.",
     "note": "Check the Go build toolchain via `etcd --version` or `nats-server -v`: Go `1.24+` enables `X25519MLKEM768` by default for TLS 1.3 unless explicitly disabled via `GODEBUG=tlsmlkem=0`.",
     "verify": {
-      "hybrid": "openssl s_client -connect {{domain}}:2379 -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:2379 -tls1_3 -groups X25519MLKEM768 -brief",
+      "hybrid": "openssl s_client -connect {{domain}}:2379 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:2379 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "compat": "etcd --version && nats-server -v"
     },
     "templates": {
@@ -1163,8 +1163,8 @@
     "summary": "Enforces TLS 1.3 on RabbitMQ AMQPS (5671) using native Erlang/OTP 28.3+/29 hybrid ML-KEM (x25519mlkem768 default) or an OpenSSL 3.5+ HAProxy/Envoy terminator for older OTP <= 27 clusters.",
     "note": "Erlang/OTP `28.3+` and `29` natively support TLS 1.3 hybrid `x25519mlkem768` (default), `secp256r1mlkem768`, and `secp384r1mlkem1024` on RabbitMQ `4.3.6+`/`4.4+`. On older OTP `<= 27` deployments, terminate external AMQPS behind HAProxy `3.2+` or Envoy (`OpenSSL 3.5+`).",
     "verify": {
-      "hybrid": "openssl s_client -connect {{domain}}:5671 -tls1_3 -groups X25519MLKEM768:X25519 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:5671 -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "hybrid": "openssl s_client -connect {{domain}}:5671 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:5671 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
       "compat": "rabbitmq-diagnostics tls_versions && rabbitmq-diagnostics cipher_suites --format openssl"
     },
     "templates": {
@@ -1239,7 +1239,7 @@
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "cnsa2": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
-      "compat": "named -V | grep -i openssl && dig @{{domain}} +tls example.com"
+      "compat": "named -V | grep -i openssl && dig @{{domain}} +tls {{domain}}"
     },
     "templates": {
       "hybrid": [
@@ -2596,6 +2596,165 @@
       {
         "label": "OpenSSH Release Notes (10.0 & 10.1 WarnWeakCrypto)",
         "url": "https://www.openssh.com/releasenotes.html"
+      }
+    ]
+  },
+  {
+    "id": "github-actions-pqc-audit",
+    "name": "GitHub Actions PQC TLS & P-256 CA Audit",
+    "category": "infra",
+    "lang": "yaml",
+    "filename": ".github/workflows/pqc-tls-audit.yml",
+    "minVersion": "GitHub Actions · Alpine 3.22 (OpenSSL 3.5+)",
+    "support": "CI/CD Gate (OpenSSL 3.5+ Container)",
+    "supportTone": "emerald",
+    "tags": [
+      "github-actions",
+      "ci-cd",
+      "openssl-3.5",
+      "alpine",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "p-256",
+      "audit"
+    ],
+    "summary": "Runs an automated GitHub Actions workflow inside an `alpine:3.22` (OpenSSL `3.5+`) container to verify hybrid `ML-KEM` TLS 1.3 key exchange and fail builds if classical-only fallback or `ECDSA P-256` (`prime256v1`) CA chains are detected.",
+    "note": "Running inside `container: image: alpine:3.22` guarantees OpenSSL `3.5+` regardless of the underlying GitHub-hosted runner OS. Container jobs execute `run:` steps with POSIX `sh` by default.",
+    "verify": {
+      "hybrid": "docker run --rm alpine:3.22 sh -c 'apk add -q --no-cache openssl && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null'",
+      "cnsa2": "docker run --rm alpine:3.22 sh -c 'apk add -q --no-cache openssl && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null'",
+      "compat": "docker run --rm alpine:3.22 sh -c 'apk add -q --no-cache openssl && openssl version && openssl list -tls-groups | grep -i mlkem'"
+    },
+    "templates": {
+      "hybrid": [
+        "# .github/workflows/pqc-tls-audit.yml — Hybrid Modern PQC TLS & P-256 CA Gate",
+        "name: PQC TLS & CA Chain Audit",
+        "on:",
+        "  schedule:",
+        "    - cron: \"0 6 * * 1\"",
+        "  workflow_dispatch:",
+        "",
+        "permissions:",
+        "  contents: read",
+        "",
+        "jobs:",
+        "  pqc-tls-audit:",
+        "    runs-on: ubuntu-latest",
+        "    container:",
+        "      image: alpine:3.22",
+        "    steps:",
+        "      - name: Install OpenSSL 3.5+",
+        "        run: apk add --no-cache openssl",
+        "",
+        "      - name: Verify X25519MLKEM768 TLS 1.3 Key Exchange",
+        "        run: |",
+        "          set -eu",
+        "          openssl version",
+        "          OUT=$(openssl s_client -connect \"{{domain}}:443\" -servername \"{{domain}}\" -tls1_3 -groups X25519MLKEM768 -brief </dev/null 2>&1)",
+        "          printf '%s\\n' \"$OUT\"",
+        "          printf '%s\\n' \"$OUT\" | grep -q \"Negotiated TLS1.3 group: X25519MLKEM768\" || {",
+        "            echo \"::error::Endpoint {{domain}} failed to negotiate X25519MLKEM768\"",
+        "            exit 1",
+        "          }",
+        "",
+        "      - name: Flag ECDSA P-256 (prime256v1) CA Intermediates (Chrome Mar 2027 Cutoff)",
+        "        run: |",
+        "          set -eu",
+        "          CHAIN=$(openssl s_client -connect \"{{domain}}:443\" -servername \"{{domain}}\" -showcerts </dev/null 2>/dev/null | \\",
+        "            awk '/BEGIN CERTIFICATE/{n++} n>=2 && /BEGIN CERTIFICATE/,/END CERTIFICATE/{print}' | \\",
+        "            openssl crl2pkcs7 -nocrl -certfile /dev/stdin | \\",
+        "            openssl pkcs7 -print_certs -text -noout)",
+        "          if printf '%s\\n' \"$CHAIN\" | grep -q \"ASN1 OID: prime256v1\"; then",
+        "            echo \"::error::Intermediate/CA certificate in {{domain}} chain uses ECDSA P-256 (prime256v1)\"",
+        "            exit 1",
+        "          fi",
+        "          echo \"OK: No P-256 intermediate/CA certificates detected in presented chain.\""
+      ],
+      "cnsa2": [
+        "# .github/workflows/pqc-tls-audit.yml — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM + No TLS 1.2)",
+        "name: CNSA 2.0 PQC TLS Audit",
+        "on:",
+        "  schedule:",
+        "    - cron: \"0 6 * * *\"",
+        "  workflow_dispatch:",
+        "",
+        "permissions:",
+        "  contents: read",
+        "",
+        "jobs:",
+        "  cnsa2-tls-gate:",
+        "    runs-on: ubuntu-latest",
+        "    container:",
+        "      image: alpine:3.22",
+        "    steps:",
+        "      - name: Install OpenSSL 3.5+",
+        "        run: apk add --no-cache openssl",
+        "",
+        "      - name: Enforce SecP384r1MLKEM1024 & TLS_AES_256_GCM_SHA384",
+        "        run: |",
+        "          set -eu",
+        "          OUT=$(openssl s_client -connect \"{{domain}}:443\" -servername \"{{domain}}\" -tls1_3 -groups SecP384r1MLKEM1024 -ciphersuites TLS_AES_256_GCM_SHA384 -brief </dev/null 2>&1)",
+        "          printf '%s\\n' \"$OUT\"",
+        "          printf '%s\\n' \"$OUT\" | grep -q \"Negotiated TLS1.3 group: SecP384r1MLKEM1024\"",
+        "          printf '%s\\n' \"$OUT\" | grep -q \"TLS_AES_256_GCM_SHA384\"",
+        "",
+        "      - name: Verify TLS 1.2 Is Rejected",
+        "        run: |",
+        "          set -eu",
+        "          if openssl s_client -connect \"{{domain}}:443\" -servername \"{{domain}}\" -tls1_2 -brief </dev/null >/dev/null 2>&1; then",
+        "            echo \"::error::Endpoint {{domain}} still accepts TLS 1.2\"",
+        "            exit 1",
+        "          fi",
+        "          echo \"OK: TLS 1.2 rejected.\""
+      ],
+      "compat": [
+        "# .github/workflows/pqc-tls-audit.yml — Non-Blocking Multi-Endpoint Rollout Audit",
+        "name: PQC TLS Readiness Report",
+        "on:",
+        "  schedule:",
+        "    - cron: \"0 6 * * 1\"",
+        "  workflow_dispatch:",
+        "",
+        "permissions:",
+        "  contents: read",
+        "",
+        "jobs:",
+        "  audit-matrix:",
+        "    runs-on: ubuntu-latest",
+        "    container:",
+        "      image: alpine:3.22",
+        "    strategy:",
+        "      fail-fast: false",
+        "      matrix:",
+        "        host:",
+        "          - \"{{domain}}\"",
+        "          - \"api.{{domain}}\"",
+        "    steps:",
+        "      - name: Install OpenSSL 3.5+",
+        "        run: apk add --no-cache openssl",
+        "",
+        "      - name: Probe Hybrid ML-KEM & Report Warnings Only",
+        "        run: |",
+        "          set -eu",
+        "          OUT=$(openssl s_client -connect \"${{ matrix.host }}:443\" -servername \"${{ matrix.host }}\" -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null 2>&1 || true)",
+        "          printf '%s\\n' \"$OUT\"",
+        "          if ! printf '%s\\n' \"$OUT\" | grep -q \"Negotiated TLS1.3 group: X25519MLKEM768\"; then",
+        "            echo \"::warning::${{ matrix.host }} negotiated classical fallback instead of X25519MLKEM768\"",
+        "          fi"
+      ]
+    },
+    "references": [
+      {
+        "label": "GitHub Actions: Running Jobs in a Container",
+        "url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container"
+      },
+      {
+        "label": "Alpine Linux 3.22 OpenSSL 3.5 Package Index",
+        "url": "https://pkgs.alpinelinux.org/packages?branch=v3.22&q=openssl"
+      },
+      {
+        "label": "OpenSSL 3.5 Final Release (ML-KEM / TLS 1.3 Hybrid Groups)",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
       }
     ]
   }

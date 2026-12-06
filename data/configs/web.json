@@ -769,5 +769,85 @@
         "url": "https://my.f5.com/manage/s/article/K000161408"
       }
     ]
+  },
+  {
+    "id": "varnish-hitch-pqc",
+    "name": "Hitch TLS Proxy (Varnish Cache)",
+    "category": "web",
+    "lang": "ini",
+    "filename": "hitch-pqc.conf",
+    "minVersion": "Hitch 1.6+ · OpenSSL 3.5+",
+    "support": "Native OpenSSL 3.5+",
+    "supportTone": "emerald",
+    "tags": [
+      "varnish",
+      "hitch",
+      "tls proxy",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "proxy-v2",
+      "openssl"
+    ],
+    "summary": "Configures Hitch (official TLS terminator for Varnish Cache) with TLS 1.3 hybrid `ML-KEM` groups via OpenSSL `3.5+` and PROXYv2 forwarding.",
+    "note": "Hitch `1.6+` introduced `ciphersuites` (TLS 1.3 only) and `ecdh-curve` (calls OpenSSL `SSL_CTX_set1_curves_list`, aliasing `SSL_CTX_set1_groups_list` in OpenSSL `3.5+`). `tls-protos` takes an unquoted space-separated list (`TLSv1.3`). Never put TLS 1.3 cipher suites into `ciphers` — `ciphers` applies to TLS 1.2 only.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/hitch/hitch.conf — Hybrid Modern (Recommended)",
+        "# Requires: Hitch 1.6+ linked against OpenSSL 3.5+",
+        "frontend = \"[*]:443\"",
+        "backend = \"[127.0.0.1]:8443\"",
+        "pem-file = \"/etc/hitch/{{domain}}.pem\"",
+        "",
+        "tls-protos = TLSv1.3",
+        "ciphersuites = \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "ecdh-curve = \"X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1\"",
+        "",
+        "write-proxy-v2 = on",
+        "alpn-protos = \"h2,http/1.1\""
+      ],
+      "cnsa2": [
+        "# /etc/hitch/hitch.conf — CNSA 2.0 Strict (NSS / Level 5)",
+        "# Requires: Hitch 1.6+ linked against OpenSSL 3.5+",
+        "frontend = \"[*]:443\"",
+        "backend = \"[127.0.0.1]:8443\"",
+        "pem-file = \"/etc/hitch/{{domain}}.pem\"",
+        "",
+        "tls-protos = TLSv1.3",
+        "ciphersuites = \"TLS_AES_256_GCM_SHA384\"",
+        "ecdh-curve = \"SecP384r1MLKEM1024:MLKEM1024\"",
+        "",
+        "write-proxy-v2 = on",
+        "alpn-protos = \"h2,http/1.1\""
+      ],
+      "compat": [
+        "# /etc/hitch/hitch.conf — Transitional (TLS 1.3 Hybrid + Hardened TLS 1.2)",
+        "frontend = \"[*]:443\"",
+        "backend = \"[127.0.0.1]:8443\"",
+        "pem-file = \"/etc/hitch/{{domain}}.pem\"",
+        "",
+        "tls-protos = TLSv1.2 TLSv1.3",
+        "ciphersuites = \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "ciphers = \"ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305\"",
+        "ecdh-curve = \"X25519MLKEM768:X25519:prime256v1:secp384r1\"",
+        "",
+        "write-proxy-v2 = on",
+        "alpn-protos = \"h2,http/1.1\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Varnish Hitch Documentation (hitch.conf manual)",
+        "url": "https://github.com/varnish/hitch/blob/master/hitch.conf.man.rst"
+      },
+      {
+        "label": "Varnish Hitch Changelog (v1.6.0+ ciphersuites & ecdh-curve)",
+        "url": "https://github.com/varnish/hitch/blob/master/CHANGES.rst"
+      }
+    ]
   }
 ]
