@@ -883,6 +883,182 @@ resource "cloudflare_zone_setting" "security_header" {
 
 **References:** [Cloudflare Blog: Automatic Post-Quantum Key Exchange for Origins](https://blog.cloudflare.com/automatic-key-exchange-for-origins), [Cloudflare SSL/TLS Post-Quantum Support Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/)
 
+#### Cloudflare Tunnel (cloudflared)
+- Minimum Version: cloudflared (X25519MLKEM768 / QUIC)
+- Support: Default Prefer · --post-quantum Strict
+- Summary: Enforces hybrid post-quantum `X25519MLKEM768` over QUIC for Cloudflare Tunnel (`cloudflared`) edge-to-origin connections via `config.yml`, CLI flags, Docker, and systemd.
+- Note: Post-quantum key exchange in `cloudflared` requires QUIC (`protocol: quic`); HTTP/2 does not support PQ tunnels. By default (`PostQuantumPrefer`) `cloudflared` tries `X25519MLKEM768` and falls back to classical; `post-quantum: true` / `--post-quantum` / `TUNNEL_POST_QUANTUM=true` enforces `PostQuantumStrict` with no classical fallback.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# cloudflared-pqc-config.yml — Cloudflare Tunnel (Strict Hybrid PQ over QUIC)
+tunnel: <YOUR-TUNNEL-UUID>
+credentials-file: /etc/cloudflared/<YOUR-TUNNEL-UUID>.json
+
+# QUIC is required for post-quantum tunnel key exchange (HTTP/2 is classical-only)
+protocol: quic
+# Enforces PostQuantumStrict (X25519MLKEM768; disables classical fallback)
+post-quantum: true
+
+ingress:
+  - hostname: example.com
+    service: http://localhost:8080
+  - service: http_status:404
+
+# CLI equivalent:
+# cloudflared tunnel --protocol quic --post-quantum run example-com
+# Docker env: TUNNEL_PROTOCOL=quic TUNNEL_POST_QUANTUM=true
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# cloudflared-pqc-config.yml — Strict Post-Quantum Mode (Note: X25519MLKEM768 only)
+# Note: cloudflared negotiates X25519MLKEM768 (ML-KEM-768, NIST Cat 3).
+# SecP384r1MLKEM1024 (CNSA 2.0 ML-KEM-1024) is not currently selectable in cloudflared.
+tunnel: <YOUR-TUNNEL-UUID>
+credentials-file: /etc/cloudflared/<YOUR-TUNNEL-UUID>.json
+
+protocol: quic
+post-quantum: true
+
+ingress:
+  - hostname: example.com
+    service: https://localhost:8443
+  - service: http_status:404
+```
+
+**Verify:** `cloudflared tunnel --protocol quic --post-quantum run {{domain_slug}} 2>&1 | grep -i 'curve preferences'`
+
+**References:** [Cloudflare Tunnel Run Parameters (QUIC & --post-quantum)](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/), [Cloudflare One / Zero Trust Post-Quantum Cryptography Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-and-zero-trust/)
+
+#### Azure Front Door & Application Gateway
+- Minimum Version: AFD API 2026-07-01 · AppGw v2
+- Support: AFD ML-KEM Custom · AppGw TLS 1.3
+- Summary: Configures Azure Front Door custom domain hybrid `ML-KEM` TLS key exchange policies (`serverTlsGroupPolicy` / `serverTlsGroups`) alongside Azure Application Gateway v2 TLS 1.3 SSL policies.
+- Note: Azure Front Door custom domains support selectable `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` on client-to-edge TLS 1.3 handshakes (API `2026-07-01+`). Azure Application Gateway v2 supports TLS 1.3 via `AppGwSslPolicy20220101S` but does not yet expose a user-selectable ML-KEM group toggle. Azure Key Vault does not yet expose native ML-KEM/ML-DSA asymmetric key types (use `oct-HSM` 256-bit AES-KW for quantum-resistant key wrapping).
+
+**Hybrid Modern (Recommended):**
+```bicep
+// azure-frontdoor-pqc.bicep — Azure Front Door Custom Domain (Hybrid Modern)
+param profileName string
+param customDomainName string = 'example-com'
+
+resource afdProfile 'Microsoft.Cdn/profiles@2026-07-01' existing = {
+  name: profileName
+}
+
+resource customDomain 'Microsoft.Cdn/profiles/customDomains@2026-07-01' = {
+  parent: afdProfile
+  name: customDomainName
+  properties: {
+    hostName: 'example.com'
+    tlsSettings: {
+      certificateType: 'ManagedCertificate'
+      minimumTlsVersion: 'TLS12'
+      serverTlsGroupPolicy: 'Custom'
+      serverTlsGroups: [
+        'X25519MLKEM768'
+        'SecP256r1MLKEM768'
+        'X25519'
+        'prime256v1'
+      ]
+    }
+  }
+}
+
+// Azure Application Gateway v2 (TLS 1.3 via CLI — no user-selectable ML-KEM group toggle yet):
+// az network application-gateway ssl-policy set --gateway-name MyAppGateway --resource-group MyResourceGroup --policy-type Predefined --name AppGwSslPolicy20220101S
+```
+
+**CNSA 2.0 Strict:**
+```bicep
+// azure-frontdoor-pqc.bicep — Azure Front Door (CNSA 2.0 / ML-KEM-1024 Strict)
+param profileName string
+param customDomainName string = 'example-com'
+
+resource afdProfile 'Microsoft.Cdn/profiles@2026-07-01' existing = {
+  name: profileName
+}
+
+resource customDomain 'Microsoft.Cdn/profiles/customDomains@2026-07-01' = {
+  parent: afdProfile
+  name: customDomainName
+  properties: {
+    hostName: 'example.com'
+    tlsSettings: {
+      certificateType: 'ManagedCertificate'
+      minimumTlsVersion: 'TLS13'
+      serverTlsGroupPolicy: 'Custom'
+      serverTlsGroups: [
+        'SecP384r1MLKEM1024'
+        'secp384r1'
+      ]
+    }
+  }
+}
+
+// Note: Front Door 'Enhanced' policy also removes X25519-based groups.
+// Azure Key Vault: use oct-HSM 256-bit AES-KW until native ML-KEM/ML-DSA keys ship.
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>/dev/null | grep -E 'Protocol|Peer Temp Key|Server Temp Key|Negotiated TLS1.3 group'`
+
+**References:** [Microsoft Learn: Azure Front Door TLS Key Exchange Policies (Post-Quantum)](https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy), [Microsoft Learn: Microsoft.Cdn/profiles/customDomains Change Log](https://learn.microsoft.com/en-us/azure/templates/microsoft.cdn/change-log/profiles/customdomains), [Microsoft Learn: az network application-gateway ssl-policy CLI](https://learn.microsoft.com/en-us/cli/azure/network/application-gateway/ssl-policy?view=azure-cli-latest), [Microsoft Learn: Azure Key Vault Key Types & Algorithms](https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys)
+
+#### Scaleway Key Manager (ML-KEM / ML-DSA)
+- Minimum Version: Scaleway Key Manager API v1alpha1
+- Support: ML-KEM-768/1024 · ML-DSA-44/65/87
+- Summary: Creates post-quantum `ML-KEM` key-encapsulation keys and `ML-DSA` digital signature keys in Scaleway Key Manager via the `v1alpha1` REST API and Scaleway CLI.
+- Note: Scaleway CLI uses `scw keymanager` (no hyphen) while the REST API path is `/key-manager/v1alpha1/regions/$REGION/keys`. `ML-DSA` signing supports Raw message mode (1–4096 bytes) and External mu mode (64-byte FIPS 204 SHAKE256 digest via `external_mu` for larger payloads).
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# scaleway-kms-pqc.sh — Scaleway Key Manager (NIST Cat 3: ML-KEM-768 + ML-DSA-65)
+set -euo pipefail
+REGION="${REGION:-fr-par}"
+: "${SCW_SECRET_KEY:?Set SCW_SECRET_KEY}"
+: "${PROJECT_ID:?Set PROJECT_ID}"
+
+# 1. Create ML-KEM-768 Key Encapsulation Key (for wrapping/unwrapping DEKs)
+curl -sS "https://api.scaleway.com/key-manager/v1alpha1/regions/${REGION}/keys" \
+  -H "Content-Type: application/json" \
+  -H "X-Auth-Token: ${SCW_SECRET_KEY}" \
+  -d "{\"project_id\": \"${PROJECT_ID}\", \"name\": \"example-com-ml-kem-768\", \"usage\": {\"key_encapsulation\": \"ml_kem_768\"}}"
+
+# 2. Create ML-DSA-65 Asymmetric Signing Key (FIPS 204, NIST Category 3)
+curl -sS "https://api.scaleway.com/key-manager/v1alpha1/regions/${REGION}/keys" \
+  -H "Content-Type: application/json" \
+  -H "X-Auth-Token: ${SCW_SECRET_KEY}" \
+  -d "{\"project_id\": \"${PROJECT_ID}\", \"name\": \"example-com-ml-dsa-65\", \"usage\": {\"asymmetric_signing\": \"ml_dsa_65\"}}"
+```
+
+**CNSA 2.0 Strict:**
+```bash
+#!/usr/bin/env bash
+# scaleway-kms-pqc.sh — Scaleway Key Manager (CNSA 2.0 / Cat 5: ML-KEM-1024 + ML-DSA-87)
+set -euo pipefail
+REGION="${REGION:-fr-par}"
+: "${SCW_SECRET_KEY:?Set SCW_SECRET_KEY}"
+: "${PROJECT_ID:?Set PROJECT_ID}"
+
+# 1. Create ML-KEM-1024 Key Encapsulation Key (NIST Category 5)
+curl -sS "https://api.scaleway.com/key-manager/v1alpha1/regions/${REGION}/keys" \
+  -H "Content-Type: application/json" \
+  -H "X-Auth-Token: ${SCW_SECRET_KEY}" \
+  -d "{\"project_id\": \"${PROJECT_ID}\", \"name\": \"example-com-ml-kem-1024\", \"usage\": {\"key_encapsulation\": \"ml_kem_1024\"}}"
+
+# 2. Create ML-DSA-87 Asymmetric Signing Key (FIPS 204, NIST Category 5)
+curl -sS "https://api.scaleway.com/key-manager/v1alpha1/regions/${REGION}/keys" \
+  -H "Content-Type: application/json" \
+  -H "X-Auth-Token: ${SCW_SECRET_KEY}" \
+  -d "{\"project_id\": \"${PROJECT_ID}\", \"name\": \"example-com-ml-dsa-87\", \"usage\": {\"asymmetric_signing\": \"ml_dsa_87\"}}"
+```
+
+**Verify:** `scw keymanager key list region=${REGION:-fr-par}`
+
+**References:** [Scaleway Key Manager Cryptographic Details (ML-KEM & ML-DSA)](https://www.scaleway.com/en/docs/key-manager/reference-content/cryptographic-details-key-manager/), [Scaleway Key Manager How-To: Create a Key](https://www.scaleway.com/en/docs/key-manager/how-to/create-km-key/)
+
 ### Category: Kubernetes & EKS
 
 #### EKS AWS Load Balancer Controller (ALB & NLB)
