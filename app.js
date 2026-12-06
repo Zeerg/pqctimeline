@@ -2931,17 +2931,25 @@
       });
     }
 
-    const onAdvisorySearch = (val) => {
+    const debounce = (fn, ms = 85) => {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), ms);
+      };
+    };
+
+    const debouncedAdvisorySearch = debounce((val) => {
       state.advisorySearch = val;
       if (el.advisorySearch.value !== val) el.advisorySearch.value = val;
       if (el.mobileAdvisorySearch && el.mobileAdvisorySearch.value !== val) {
         el.mobileAdvisorySearch.value = val;
       }
       renderAdvisoryTable();
-    };
-    el.advisorySearch.addEventListener('input', (e) => onAdvisorySearch(e.target.value));
+    });
+    el.advisorySearch.addEventListener('input', (e) => debouncedAdvisorySearch(e.target.value));
     if (el.mobileAdvisorySearch) {
-      el.mobileAdvisorySearch.addEventListener('input', (e) => onAdvisorySearch(e.target.value));
+      el.mobileAdvisorySearch.addEventListener('input', (e) => debouncedAdvisorySearch(e.target.value));
     }
 
     // Configs rail & controls (scoped updates — no full rail rebuild on selection)
@@ -2960,10 +2968,10 @@
       renderConfigStage();
     });
 
-    el.targetSearch.addEventListener('input', (e) => {
+    el.targetSearch.addEventListener('input', debounce((e) => {
       state.targetSearch = e.target.value;
       renderRail();
-    });
+    }));
 
     el.profileSelector.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-profile]');
@@ -2998,10 +3006,10 @@
       renderVendorsWorkbench(false);
     });
 
-    el.vendorSearch.addEventListener('input', (e) => {
+    el.vendorSearch.addEventListener('input', debounce((e) => {
       state.vendorSearch = e.target.value;
       renderVendorsWorkbench(true);
-    });
+    }));
 
     el.vendorProductFilter.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-vendor-status]');
@@ -3030,10 +3038,10 @@
       history.replaceState(null, '', `#standards/${state.activeStandardId}`);
     });
 
-    el.standardSearch.addEventListener('input', (e) => {
+    el.standardSearch.addEventListener('input', debounce((e) => {
       state.standardSearch = e.target.value;
       renderStandardsWorkbench(true);
-    });
+    }));
 
     el.standardFilters.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-standard-filter]');
@@ -3061,10 +3069,10 @@
       renderAlgosWorkbench(false);
     });
 
-    el.algoSearch.addEventListener('input', (e) => {
+    el.algoSearch.addEventListener('input', debounce((e) => {
       state.algoSearch = e.target.value;
       renderAlgosWorkbench(true);
-    });
+    }));
 
     el.algoFilters.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-algo-filter]');
@@ -3460,9 +3468,13 @@
       }
     });
 
+    let globalSearchTimer;
     el.globalSearchInput.addEventListener('input', () => {
-      searchSelectedIdx = 0;
-      renderGlobalSearchResults();
+      clearTimeout(globalSearchTimer);
+      globalSearchTimer = setTimeout(() => {
+        searchSelectedIdx = 0;
+        renderGlobalSearchResults();
+      }, 75);
     });
 
     el.globalSearchInput.addEventListener('keydown', (e) => {
