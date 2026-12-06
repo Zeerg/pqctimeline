@@ -4669,15 +4669,14 @@ _ = ct
   - SSH connections benefit immediately from OpenSSH 10 `mlkem768x25519-sha256` KEX on the host even while user auth keys remain `Ed25519`.
 
 ### Bitwarden
-- Crypto Stack: AES-256-CBC + HMAC-SHA256 · Argon2id · RSA-2048 Org Keys
-- Posture: Personal vaults use quantum-resistant AES-256 + Argon2id; organization sharing uses classical RSA-2048
-- Summary: Bitwarden’s open-source client-side AES-256 vault encryption and Argon2id KDF are already symmetric-strong, while organization collection key sharing uses classical RSA-2048.
+- Crypto Stack: Bitwarden 2026.11.0+ v2 Accounts (ML-DSA-44 · XAES-GCM) · Legacy AES-256-CBC · RSA-2048 Org Sharing
+- Posture: Bitwarden 2026.11.0 introduced v2 account encryption with ML-DSA-44 signatures & XAES-GCM for new accounts; Org/Emergency sharing still uses RSA-2048 with hybrid ML-KEM/X25519 planned
+- Summary: Bitwarden 2026.11.0 introduced Version 2 account encryption for newly created accounts featuring NIST ML-DSA-44 post-quantum signatures and XAES-GCM symmetric encryption. Asymmetric organization and emergency sharing still relies on classical RSA-2048 with a confirmed roadmap to migrate to hybrid ML-KEM/X25519.
 - Vendor Docs: https://bitwarden.com/help/bitwarden-security-white-paper/
-- References: [Bitwarden Security Whitepaper](https://bitwarden.com/help/bitwarden-security-white-paper/), [Bitwarden Encryption & Key Derivation Docs](https://bitwarden.com/help/what-encryption-is-used/)
+- References: [Bitwarden Security Whitepaper](https://bitwarden.com/help/bitwarden-security-white-paper/), [Bitwarden 2026.11.0 Release Notes (v2 Account Encryption & ML-DSA-44)](https://community.bitwarden.com/t/2026-11-0-release-notes/104138/4), [Bitwarden Community: Post-Quantum Cryptography Roadmap](https://community.bitwarden.com/t/post-quantum-cryptography/105063/5)
 
-- **Bitwarden Password Manager (Personal & Org Vaults)** (Open-Source Password Manager · AES-256-CBC/HMAC · RSA-2048 Org Sharing) — **AES-256 Strong · RSA Org Keys Legacy**
-  - Individual vaults protected by `AES-256` and `Argon2id` are resistant to Grover’s algorithm.
-  - Organization vault keys are encrypted to member `RSA-2048` public keys, representing a future `ML-KEM` migration target.
+- **Bitwarden Password Manager (Personal & Org Vaults)** (Open-Source Password Manager · AES-256-CBC/HMAC · RSA-2048 Org Sharing) — **v2 Accounts ML-DSA-44 · AES-256**
+  - Bitwarden 2026.11.0 ships v2 account encryption (ML-DSA-44 + XAES-GCM) for new accounts; personal vaults use Grover-safe AES-256; legacy v1 migration is planned.
 - **Bitwarden Secrets Manager & Self-Hosted** (Developer Secrets / Self-Hosted · Machine Accounts · Self-Hosted TLS) — **Harden Self-Hosted TLS Edge**
   - Self-hosted deployments should front Bitwarden with NGINX, Caddy, or Envoy enforcing `X25519MLKEM768` TLS 1.3.
 
@@ -4905,8 +4904,8 @@ _ = ct
 - Crypto Stack: Go 1.24+ crypto/tls · BoringSSL · OpenSSL 3.5+
 - Posture: Control plane PQ-ready in v1.33+; community ingress-nginx archived Mar 2026 — migrate to Gateway API / EKS ALB
 - Summary: Kubernetes `v1.33+` ships default `X25519MLKEM768` across `kube-apiserver` and `kubelet` via Go `1.24+`, while ingress security has pivoted sharply following the March 2026 retirement of community `ingress-nginx` toward Gateway API (`Envoy Gateway`), Istio `1.27+`, and cloud-native controllers like the AWS Load Balancer Controller on EKS.
-- Vendor Docs: https://kubernetes.io/blog/
-- References: [Kubernetes Official Blog](https://kubernetes.io/blog/), [Kubernetes Security & TLS Documentation](https://kubernetes.io/docs/concepts/security/)
+- Vendor Docs: https://kubernetes.io/blog/2025/07/18/pqc-in-k8s/
+- References: [Kubernetes Blog: Post-Quantum Cryptography in Kubernetes (v1.33+ / Go 1.24+)](https://kubernetes.io/blog/2025/07/18/pqc-in-k8s/), [Kubernetes Steering & SRC: Ingress NGINX Retirement Statement (Jan 2026)](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/)
 
 - **Kubernetes Control Plane (v1.33+)** (Container Orchestration · kube-apiserver · kubelet · etcd) — **Default in v1.33+**
   - Kubernetes `v1.33+` (compiled with Go `1.24+`) negotiates hybrid `X25519MLKEM768` by default on `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, and `kubelet`.
@@ -5454,8 +5453,8 @@ _ = ct
 - Crypto Stack: OpenResty / NGINX · OpenSSL 3.5+ · Kong Konnect
 - Posture: Standard Kong Gateway builds support hybrid ML-KEM & ML-DSA via OpenSSL 3.5+; strict FIPS mode drops PQC groups
 - Summary: Kong Gateway (built on OpenResty/NGINX) supports hybrid `X25519MLKEM768` TLS 1.3 key exchange and `ML-DSA` experimentation on OpenSSL `3.5+` builds, with an important compliance boundary: running in strict FIPS mode without a FIPS-validated PQC provider automatically drops PQC curves.
-- Vendor Docs: https://developer.konghq.com/gateway/
-- References: [Kong Gateway Developer Documentation](https://developer.konghq.com/gateway/), [Kong Developer Portal](https://developer.konghq.com/)
+- Vendor Docs: https://konghq.com/blog/engineering/post-quantum-cryptography-pqc-in-kong-api-ai-gateway
+- References: [Kong Engineering: Post-Quantum Cryptography (PQC) in Kong API & AI Gateway](https://konghq.com/blog/engineering/post-quantum-cryptography-pqc-in-kong-api-ai-gateway), [Kong Gateway FIPS 140-3 Support & Compliance](https://konghq.com/blog/product-releases/kong-gateway-supports-fips-140-3)
 
 - **Kong Gateway (Self-Managed / Enterprise)** (API & AI Gateway · Client-to-Proxy & Upstream TLS 1.3) — **OpenSSL 3.5+ Ready**
   - Negotiates hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` via `nginx_http_ssl_ecdh_curve` on OpenSSL `3.5+` builds.
@@ -5564,11 +5563,11 @@ _ = ct
   - Digital-asset custody workflows rely on underlying blockchain signature schemes (`secp256k1`/`Ed25519`) until L1 protocols adopt PQC signatures.
 
 ### wolfSSL / wolfCrypt / wolfTPM
-- Crypto Stack: wolfCrypt FIPS 140-3 · wolfSSL TLS 1.3 · wolfTPM (TCG v1.85)
-- Posture: Production-ready embedded ML-KEM, ML-DSA, SLH-DSA & LMS/XMSS with TCG TPM 2.0 v1.85 support on MCUs & edge silicon
+- Crypto Stack: wolfSSL 5.8.0–5.9.0+ (Native wolfCrypt ML-KEM · ML-DSA · SLH-DSA · LMS/XMSS · wolfTPM v1.85)
+- Posture: wolfSSL 5.8/5.9 ships native assembly-accelerated ML-KEM, ML-DSA, and end-to-end SLH-DSA across TLS 1.3/DTLS 1.3/X.509 plus pure-PQ builds and wolfTPM v1.85
 - Summary: wolfSSL brings CNSA 2.0 and NIST FIPS 203/204/205 (`ML-KEM`, `ML-DSA`, `SLH-DSA`) plus `LMS`/`XMSS` to constrained embedded, automotive, aerospace, and edge Linux platforms (STM32 Cortex-M33, Versal Gen 2, NVIDIA Jetson), alongside `wolfTPM` support for TCG TPM 2.0 v1.85.
-- Vendor Docs: https://www.wolfssl.com/documentation/manuals/wolfssl/
-- References: [wolfSSL Manual (Post-Quantum & wolfCrypt)](https://www.wolfssl.com/documentation/manuals/wolfssl/), [wolfSSL Manual: Chapter 10 (wolfCrypt Usage Reference)](https://www.wolfssl.com/documentation/manuals/wolfssl/chapter10.html), [wolfSSL: Post-Quantum Cryptography in curl](https://www.wolfssl.com/post-quantum-cryptography-in-curl/)
+- Vendor Docs: https://www.wolfssl.com/wolfssl-now-supports-slh-dsa-end-to-end-and-builds-post-quantum-only/
+- References: [wolfSSL 5.9.0: End-to-End SLH-DSA & Post-Quantum-Only Builds](https://www.wolfssl.com/wolfssl-now-supports-slh-dsa-end-to-end-and-builds-post-quantum-only/), [wolfSSL 5.8.0: Hybrid Post-Quantum Key Exchange](https://www.wolfssl.com/hybrid-post-quantum-key-exchange-in-wolfssl-5-8-0/), [wolfTPM Manual (TPM 2.0 v1.85 PQC Support)](https://www.wolfssl.com/documentation/manuals/wolftpm/)
 
 - **wolfSSL TLS 1.3 & wolfCrypt** (Embedded Crypto & TLS Library · Hybrid ML-KEM TLS 1.3 · ML-DSA · SLH-DSA) — **Production GA**
   - Ships hybrid `X25519MLKEM768` and `SecP384r1MLKEM1024` TLS 1.3 key exchange alongside `ML-DSA`, `SLH-DSA`, and `LMS`/`XMSS` firmware verification.
@@ -5577,11 +5576,11 @@ _ = ct
   - Implements TCG TPM 2.0 Library Specification `v1.85` PQC device identity, attestation, and `ML-DSA`/`ML-KEM` command support ready for next-generation PQC TPM silicon.
 
 ### Bouncy Castle (Java & .NET)
-- Crypto Stack: Bouncy Castle v1.85-1.87+ · BCJSSE · JCA/JCE · BC-FIPS
-- Posture: Comprehensive FIPS 203/204/205, RFC 9629 CMS/S-MIME, X-Wing HPKE, and default BCJSSE hybrid ML-KEM TLS 1.3
+- Crypto Stack: Bouncy Castle Java 1.86 / 1.87+ (FIPS 203/204/205 · RFC 10073 · RFC 9980 · BCJSSE)
+- Posture: Full FIPS 203/204/205, RFC 10073 Composite ML-DSA X.509, RFC 9980 OpenPGP PQC, MLS PQ cipher suites, and BCJSSE hybrid ML-KEM in v1.87 (Nov 2026)
 - Summary: Bouncy Castle `v1.85–1.87+` provides one of the broadest production post-quantum suites for Java and .NET, implementing finalized `ML-KEM`, `ML-DSA`, and `SLH-DSA` names (replacing legacy Kyber/Dilithium identifiers), `RFC 9629` CMS/S-MIME, `X-Wing` HPKE, composite X.509 certificates, and hybrid `ML-KEM` TLS in BCJSSE.
-- Vendor Docs: https://www.bouncycastle.org/documentation/specification_interoperability/
-- References: [Bouncy Castle Specification & Interoperability Docs](https://www.bouncycastle.org/documentation/specification_interoperability/), [Bouncy Castle Java Source Repository (bc-java)](https://github.com/bcgit/bc-java), [IETF RFC 9629 (KEM Algorithms in CMS)](https://datatracker.ietf.org/doc/html/rfc9629), [Bouncy Castle Java Downloads](https://www.bouncycastle.org/download/bouncy-castle-java/)
+- Vendor Docs: https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/
+- References: [Bouncy Castle Java 1.87 Release Notes (RFC 10073 & RFC 9980)](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/), [Bouncy Castle Java 1.86 Release Notes (JCA KEM & BCJSSE Hybrids)](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-86/), [Bouncy Castle Specification & Interoperability](https://www.bouncycastle.org/documentation/specification_interoperability/)
 
 - **Bouncy Castle Provider & BCJSSE (v1.87+ Java / C#)** (Enterprise Crypto Library · JCA/JCE · BCJSSE TLS 1.3 · CMS RFC 9629 · X.509) — **v1.87+ Full PQC GA**
   - Exposes finalized NIST `ML-KEM`, `ML-DSA`, and `SLH-DSA` via standard JCA/JCE APIs, plus `RFC 9629` KEM CMS/S-MIME, `X-Wing` HPKE, and composite X.509 certificate support.
@@ -5740,7 +5739,7 @@ _ = ct
 - Posture: IETF RFC 9980 finalized OpenPGP PQC (ML-KEM / ML-DSA); client/ecosystem rollout & interop still progressing
 - Summary: The IETF published `RFC 9980` (*Post-Quantum Cryptography in OpenPGP*) defining hybrid `ML-KEM` encryption and `ML-DSA`/`SLH-DSA` signatures. GnuPG `2.5+` and Sequoia PGP are tracking/implementing PQC key types, while millions of existing PGP email keys, Linux package signing rings, and encrypted backups remain classical RSA/ECC.
 - Vendor Docs: https://datatracker.ietf.org/doc/html/rfc9980
-- References: [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Documentation](https://gnupg.org/documentation/), [Sequoia PGP Book (Rust OpenPGP)](https://book.sequoia-pgp.org/)
+- References: [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Manual: GPG Esoteric Options (--allow-9980 / Compliance)](https://www.gnupg.org/documentation/manuals/gnupg/GPG-Esoteric-Options.html), [Sequoia PGP: Post-Quantum Cryptography (RFC 9980)](https://sequoia-pgp.org/blog/2025/11/15/202511-post-quantum-cryptography/)
 
 - **GnuPG (gpg 2.4 / 2.5+) & Sequoia PGP** (OpenPGP CLI & Libraries · RFC 9980 Hybrid ML-KEM · ML-DSA · Package Signing) — **RFC 9980 Final · Interop Rolling Out**
   - IETF `RFC 9980` specifies standardized post-quantum hybrid encryption (`ML-KEM-768+X25519` / `ML-KEM-1024+X448`) and signatures for OpenPGP.
@@ -5856,11 +5855,11 @@ _ = ct
   - Ceph OSD `dm-crypt` (`AES-256-XTS`) and Messenger v2 (`msgr2` secure mode `AES-128-GCM` — check key-exchange posture) protect cluster disks; RGW HTTPS (`ssl_port`) inherits `X25519MLKEM768` when running on OpenSSL `3.5+` hosts (RHEL 10, Ubuntu 25.10+, Debian 13).
 
 ### GnuTLS
-- Crypto Stack: GnuTLS 3.8.9+ (liboqs / Native ML-KEM & ML-DSA) · System Crypto Policies
-- Posture: Hybrid X25519MLKEM768 & SECP256R1-MLKEM768 / SECP384R1-MLKEM1024 TLS 1.3 shipped in GnuTLS 3.8.9+
-- Summary: GnuTLS `3.8.9+` ships standardized hybrid post-quantum TLS 1.3 key exchange (`GROUP-X25519-MLKEM768`, `GROUP-SECP256R1-MLKEM768`, `GROUP-SECP384R1-MLKEM1024`) and integrates directly with RHEL 10 / Fedora system-wide `update-crypto-policies` for Samba, OpenConnect, libvirt, and GNOME apps.
-- Vendor Docs: https://www.gnutls.org/manual/html_node/Priority-Strings.html
-- References: [GnuTLS Priority Strings & Group Configuration Manual](https://www.gnutls.org/manual/html_node/Priority-Strings.html), [GnuTLS Upstream Source Repository (GitLab)](https://gitlab.com/gnutls/gnutls)
+- Crypto Stack: GnuTLS 3.8.10+ (leancrypto Native ML-KEM-768/1024 & ML-DSA-44/65/87; liboqs removed)
+- Posture: GnuTLS 3.8.10+ replaced liboqs with leancrypto, shipping hybrid X25519MLKEM768, SecP384r1MLKEM1024, and ML-DSA-44/65/87 TLS handshake signing
+- Summary: GnuTLS 3.8.9 added leancrypto and SecP384r1MLKEM1024, and GnuTLS 3.8.10 (Jul 2025) removed liboqs entirely in favor of leancrypto while enabling ML-DSA-44/65/87 TLS handshake signing with all three RFC 9881 private key formats.
+- Vendor Docs: https://lists.gnupg.org/pipermail/gnutls-help/2025-July/004883.html
+- References: [GnuTLS 3.8.10 Release Announcement (leancrypto & ML-DSA; liboqs removed)](https://lists.gnupg.org/pipermail/gnutls-help/2025-July/004883.html), [GnuTLS 3.8.9 Release Announcement (SecP384r1MLKEM1024)](https://lists.gnupg.org/pipermail/gnutls-help/2025-February/004875.html), [GnuTLS Priority Strings Reference](https://www.gnutls.org/manual/html_node/Priority-Strings.html)
 
 - **GnuTLS 3.8.9+ TLS 1.3 Library & gnutls-cli** (LGPL System TLS Library · TLS 1.3 Hybrid ML-KEM · Priority Strings) — **Hybrid ML-KEM GA (3.8.9+)**
   - Supports standardized `GROUP-X25519-MLKEM768`, `GROUP-SECP256R1-MLKEM768`, and `GROUP-SECP384R1-MLKEM1024` via GnuTLS priority strings and Fedora/RHEL crypto policies.
@@ -5869,11 +5868,11 @@ _ = ct
   - Expanding pure `FIPS 204 ML-DSA` (`RFC 9881`) X.509 certificate verification and PKCS#11 v3.2 hardware token bindings across 3.8.x/3.9 releases.
 
 ### Botan (C++ Crypto Library)
-- Crypto Stack: Botan 3.6+ (Native C++20 ML-KEM · ML-DSA · SLH-DSA · FrodoKEM · TLS 1.3)
-- Posture: Native production FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA & hybrid TLS 1.3 in Botan 3
+- Crypto Stack: Botan 3.7+ / 3.8+–3.14+ (ML-KEM · ML-DSA · SLH-DSA · FrodoKEM · Classic McEliece)
+- Posture: Native FIPS 203/204/205, default X25519MLKEM768 (3.7+), SecP384r1MLKEM1024 (3.8+), RFC 9881/9935 formats, and BSI FrodoKEM/Classic McEliece
 - Summary: Botan 3 (`3.6+`) is a leading BSI-sponsored C++20 cryptographic library shipping native finalized `FIPS 203 ML-KEM`, `FIPS 204 ML-DSA`, `FIPS 205 SLH-DSA`, `LMS`/`XMSS`, `FrodoKEM`, and hybrid TLS 1.3 key exchange (`X25519MLKEM768` / `SecP384r1MLKEM1024`) with zero external dependencies.
-- Vendor Docs: https://botan.randombit.net/handbook/api_ref/pubkey.html
-- References: [Botan Handbook: Public Key & Post-Quantum API Reference](https://botan.randombit.net/handbook/api_ref/pubkey.html), [Botan Official GitHub Repository](https://github.com/randombit/botan)
+- Vendor Docs: https://botan.randombit.net/news.html
+- References: [Botan Handbook: Public Key & Post-Quantum API Reference](https://botan.randombit.net/handbook/api_ref/pubkey.html), [Botan Official Release Notes (3.6–3.14+ PQC)](https://botan.randombit.net/news.html)
 
 - **Botan 3 Native PQC Primitives (ML-KEM / ML-DSA / SLH-DSA / XMSS)** (C++20 Cryptographic Library · FIPS 203 / 204 / 205 · SP 800-208 · FrodoKEM) — **Full FIPS 203/204/205 GA**
   - Ships clean-room C++ implementations of `ML-KEM-512/768/1024`, `ML-DSA-44/65/87`, `SLH-DSA`, `HSS/LMS`, `XMSS`, and BSI-backed `FrodoKEM`.
@@ -5882,11 +5881,11 @@ _ = ct
   - Native TLS 1.3 implementation supports standardized IETF hybrid ML-KEM groups via `Botan::TLS::Policy::key_exchange_groups()`.
 
 ### Mbed TLS (Trusted Firmware / TF-PSA-Crypto)
-- Crypto Stack: Mbed TLS 3.6 LTS / 4.x · TF-PSA-Crypto · Embedded MCU TLS
-- Posture: Mbed TLS 3.6 LTS is classical today; 4.x / TF-PSA-Crypto PSA Crypto driver architecture prepares embedded PQC
+- Crypto Stack: Mbed TLS 3.6 LTS (Classical + LMS Verify) · Mbed TLS 4.0 / TF-PSA-Crypto v1.2+ (Experimental mldsa-native)
+- Posture: Mbed TLS 3.6 LTS remains classical TLS 1.3; TF-PSA-Crypto v1.2.0+ added experimental ML-DSA-87 driver wrapper (mldsa-native), with ML-KEM & TLS 1.3 PQC on roadmap
 - Summary: Mbed TLS (Trusted Firmware project) powers millions of Arm Cortex-M IoT/RTOS devices (`Zephyr`, `FreeRTOS`, `ESP-IDF`). Mbed TLS `3.6 LTS` remains classical TLS 1.3 today while `4.x` / `TF-PSA-Crypto` decouples the PSA Crypto API so silicon vendors can plug in hardware/software `ML-KEM`, `ML-DSA`, and `LMS` drivers.
-- Vendor Docs: https://www.trustedfirmware.org/projects/mbed-tls/
-- References: [Trusted Firmware Mbed TLS Project Portal](https://www.trustedfirmware.org/projects/mbed-tls/), [Mbed TLS Official GitHub Repository](https://github.com/Mbed-TLS/mbedtls)
+- Vendor Docs: https://mbed-tls.readthedocs.io/en/latest/project/roadmap/
+- References: [Mbed TLS Official Project Roadmap (4.0 & TF-PSA-Crypto)](https://mbed-tls.readthedocs.io/en/latest/project/roadmap/), [Mbed TLS GitHub #10834: Support for ML-DSA & ML-KEM Post-Quantum Crypto](https://github.com/Mbed-TLS/mbedtls/issues/10834)
 
 - **Mbed TLS 3.6 LTS (ESP-IDF / Zephyr / FreeRTOS)** (Embedded IoT TLS Library · Classical TLS 1.3 · LMS Verification (Software)) — **Classical TLS · LMS Verify Available**
   - Mbed TLS `3.6 LTS` includes `LMS` (`NIST SP 800-208`) hash-based firmware verification (`MBEDTLS_LMS_C`) for constrained bootloaders, but does NOT yet ship native `X25519MLKEM768` TLS 1.3 out of the box.
@@ -5896,17 +5895,16 @@ _ = ct
 
 ### Cilium & Linkerd (Cloud-Native Networking)
 - Crypto Stack: Cilium (Linux IPsec AES-256-GCM / WireGuard / Go 1.24+ Hubble) · Linkerd (Rustls / aws-lc-rs)
-- Posture: Cilium IPsec symmetric keys & Hubble Go 1.24+ TLS ready; Linkerd proxy inherits aws-lc-rs/rustls hybrid X25519MLKEM768
+- Posture: Linkerd 2.19+ ships default-on X25519MLKEM768 pod-to-pod mTLS via aws-lc-rs; Cilium IPsec AES-256-GCM symmetric encryption ready while kernel WireGuard remains classical
 - Summary: Cloud-native Kubernetes networking splits along kernel vs userspace crypto: Cilium transparent IPsec (`AES-256-GCM` rotating PSKs) is symmetric/Grover-safe today while kernel WireGuard lacks native `ML-KEM`, whereas Linkerd2-proxy built on `rustls` + `aws-lc-rs` inherits `X25519MLKEM768` hybrid mTLS.
-- Vendor Docs: https://docs.cilium.io/en/stable/security/network/encryption/
-- References: [Cilium Transparent Encryption Documentation (IPsec / WireGuard)](https://docs.cilium.io/en/stable/security/network/encryption/), [Linkerd Automatic mTLS Architecture Docs](https://linkerd.io/2-edge/features/automatic-mtls/), [Linkerd2 Official GitHub Repository](https://github.com/linkerd/linkerd2)
+- Vendor Docs: https://linkerd.io/2025/10/31/announcing-linkerd-2.19/
+- References: [Linkerd 2.19 Release: Default Post-Quantum mTLS (X25519MLKEM768 / aws-lc-rs)](https://linkerd.io/2025/10/31/announcing-linkerd-2.19/), [Cilium Transparent Encryption (IPsec & WireGuard)](https://docs.cilium.io/en/stable/security/network/encryption/), [Linkerd Automatic mTLS Documentation](https://linkerd.io/2-edge/features/automatic-mtls/)
 
 - **Cilium CNI Transparent Encryption (IPsec & WireGuard) + Hubble** (eBPF Kubernetes CNI · Node-to-Node IPsec (AES-256-GCM) · WireGuard · Hubble gRPC TLS) — **IPsec AES-256 Safe · WG Classical**
   - Cilium transparent **IPsec** mode uses Kubernetes-rotated `AES-256-GCM` symmetric keys (`cilium-ipsec-keys`), avoiding classical DH key exchange on the wire — making it stronger against HNDL today than standard Linux kernel WireGuard (Curve25519 only).
   - Cilium control plane, Hubble Relay, and CoreDNS builds compiled with Go `1.24+` automatically negotiate `X25519MLKEM768` over TLS 1.3.
-- **Linkerd Service Mesh (linkerd2-proxy / Rustls)** (Kubernetes Service Mesh · Automatic Pod-to-Pod mTLS · SPIFFE Identity) — **Rustls aws-lc-rs KEX · Classical Leaf Certs**
-  - Linkerd's Rust data-plane proxy uses `rustls` + `aws-lc-rs` for automatic TLS 1.3 mTLS, positioning east-west pod traffic for `X25519MLKEM768` hybrid key exchange as releases ship `rustls 0.23+` defaults.
-  - SPIFFE leaf certificates (`24h` TTL) remain `ECDSA` today — short lifetimes limit classical signature exposure while awaiting `ML-DSA` SPIFFE/X.509 support.
+- **Linkerd Service Mesh (linkerd2-proxy / Rustls)** (Kubernetes Service Mesh · Automatic Pod-to-Pod mTLS · SPIFFE Identity) — **Linkerd 2.19+ Default ML-KEM-768**
+  - Linkerd 2.19 switched linkerd2-proxy to aws-lc-rs, enabling hybrid X25519MLKEM768 by default for all meshed pod-to-pod mTLS connections alongside 24h ECDSA SPIFFE leaf certs.
 
 ### Snyk
 - Crypto Stack: Snyk Code (SAST) · Snyk API & Web (DAST) · Snyk Open Source (SBOM/CBOM)

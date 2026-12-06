@@ -2,21 +2,20 @@
   "id": "bitwarden",
   "name": "Bitwarden",
   "group": "hw-pki",
-  "cryptoStack": "AES-256-CBC + HMAC-SHA256 · Argon2id · RSA-2048 Org Keys",
-  "posture": "Personal vaults use quantum-resistant AES-256 + Argon2id; organization sharing uses classical RSA-2048",
+  "cryptoStack": "Bitwarden 2026.11.0+ v2 Accounts (ML-DSA-44 · XAES-GCM) · Legacy AES-256-CBC · RSA-2048 Org Sharing",
+  "posture": "Bitwarden 2026.11.0 introduced v2 account encryption with ML-DSA-44 signatures & XAES-GCM for new accounts; Org/Emergency sharing still uses RSA-2048 with hybrid ML-KEM/X25519 planned",
   "roadmapUrl": "https://bitwarden.com/help/bitwarden-security-white-paper/",
-  "updated": "2026-12-03",
-  "summary": "Bitwarden’s open-source client-side AES-256 vault encryption and Argon2id KDF are already symmetric-strong, while organization collection key sharing uses classical RSA-2048.",
+  "updated": "2026-12-06",
+  "summary": "Bitwarden 2026.11.0 introduced Version 2 account encryption for newly created accounts featuring NIST ML-DSA-44 post-quantum signatures and XAES-GCM symmetric encryption. Asymmetric organization and emergency sharing still relies on classical RSA-2048 with a confirmed roadmap to migrate to hybrid ML-KEM/X25519.",
   "products": [
     {
       "name": "Bitwarden Password Manager (Personal & Org Vaults)",
       "type": "Open-Source Password Manager",
       "surface": "AES-256-CBC/HMAC · RSA-2048 Org Sharing",
       "status": "in-progress",
-      "statusLabel": "AES-256 Strong · RSA Org Keys Legacy",
+      "statusLabel": "v2 Accounts ML-DSA-44 · AES-256",
       "details": [
-        "Individual vaults protected by `AES-256` and `Argon2id` are resistant to Grover’s algorithm.",
-        "Organization vault keys are encrypted to member `RSA-2048` public keys, representing a future `ML-KEM` migration target."
+        "Bitwarden 2026.11.0 ships v2 account encryption (ML-DSA-44 + XAES-GCM) for new accounts; personal vaults use Grover-safe AES-256; legacy v1 migration is planned."
       ]
     },
     {
@@ -36,8 +35,12 @@
       "url": "https://bitwarden.com/help/bitwarden-security-white-paper/"
     },
     {
-      "label": "Bitwarden Encryption & Key Derivation Docs",
-      "url": "https://bitwarden.com/help/what-encryption-is-used/"
+      "label": "Bitwarden 2026.11.0 Release Notes (v2 Account Encryption & ML-DSA-44)",
+      "url": "https://community.bitwarden.com/t/2026-11-0-release-notes/104138/4"
+    },
+    {
+      "label": "Bitwarden Community: Post-Quantum Cryptography Roadmap",
+      "url": "https://community.bitwarden.com/t/post-quantum-cryptography/105063/5"
     }
   ]
 }
