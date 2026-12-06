@@ -1673,5 +1673,90 @@
         "url": "https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/"
       }
     ]
+  },
+  {
+    "id": "arista-eos-pqc",
+    "name": "Arista EOS (4.36.2F+ ML-KEM SSL Profile)",
+    "category": "infra",
+    "lang": "bash",
+    "filename": "arista-eos-pqc.cfg",
+    "minVersion": "Arista EOS 4.36.2F+",
+    "support": "Opt-In TLS 1.3 SSL Profile",
+    "supportTone": "emerald",
+    "tags": [
+      "arista",
+      "eos",
+      "switching",
+      "eapi",
+      "gnmi",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "MLKEM1024"
+    ],
+    "summary": "Configures Arista EOS `4.36.2F+` `management security` SSL profiles with hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` or pure `MLKEM1024` key-establishment groups for eAPI and gNMI management planes.",
+    "note": "EOS `4.36.2F+` supports `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, and pure `MLKEM512`/`MLKEM768`/`MLKEM1024` under `key-establishment-group` for TLS 1.3 management profiles.",
+    "verify": {
+      "hybrid": "show management security ssl profile PQC_HYBRID key-establishment-group",
+      "cnsa2": "show management security ssl profile PQC_CNSA2 key-establishment-group",
+      "compat": "show management api http-commands && show management api gnmi"
+    },
+    "templates": {
+      "hybrid": [
+        "! Arista EOS 4.36.2F+ — Hybrid Modern TLS 1.3 SSL Profile (eAPI + gNMI)",
+        "management security",
+        "   ssl profile PQC_HYBRID",
+        "      tls versions 1.3",
+        "      certificate {{domain_slug}}.crt key {{domain_slug}}.key",
+        "      key-establishment-group X25519MLKEM768:SecP256r1MLKEM768:ecdh_x25519:secp256r1",
+        "!",
+        "management api http-commands",
+        "   protocol https ssl profile PQC_HYBRID",
+        "   no shutdown",
+        "!",
+        "management api gnmi",
+        "   transport grpc default",
+        "      ssl profile PQC_HYBRID",
+        "   no shutdown"
+      ],
+      "cnsa2": [
+        "! Arista EOS 4.36.2F+ — CNSA 2.0 Level 5 SSL Profile (SecP384r1MLKEM1024 / MLKEM1024)",
+        "management security",
+        "   ssl profile PQC_CNSA2",
+        "      tls versions 1.3",
+        "      certificate {{domain_slug}}.crt key {{domain_slug}}.key",
+        "      key-establishment-group SecP384r1MLKEM1024:MLKEM1024",
+        "!",
+        "management api http-commands",
+        "   protocol https ssl profile PQC_CNSA2",
+        "   no shutdown",
+        "!",
+        "management api gnmi",
+        "   transport grpc default",
+        "      ssl profile PQC_CNSA2",
+        "   no shutdown"
+      ],
+      "compat": [
+        "! Arista EOS 4.36.2F+ — Transitional (TLS 1.3 Hybrid + TLS 1.2 Management Fallback)",
+        "management security",
+        "   ssl profile PQC_COMPAT",
+        "      tls versions 1.2 1.3",
+        "      certificate {{domain_slug}}.crt key {{domain_slug}}.key",
+        "      key-establishment-group X25519MLKEM768:ecdh_x25519:secp256r1:secp384r1",
+        "!",
+        "management api http-commands",
+        "   protocol https ssl profile PQC_COMPAT",
+        "   no shutdown"
+      ]
+    },
+    "references": [
+      {
+        "label": "Arista EOS Control Plane Security User Manual (SSL Profile & ML-KEM)",
+        "url": "https://www.arista.com/en/um-eos/eos-control-plane-security"
+      },
+      {
+        "label": "IETF RFC 10024 (Hybrid PQ/T TLS 1.3 Key Exchange)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc10024"
+      }
+    ]
   }
 ]

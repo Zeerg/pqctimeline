@@ -882,5 +882,186 @@
         "url": "https://github.com/argoproj/argo-cd/blob/master/docs/operator-manual/argocd-cmd-params-cm.yaml"
       }
     ]
+  },
+  {
+    "id": "cert-manager",
+    "name": "cert-manager (ECDSA P-384 & ACME Profiles)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "cert-manager-p384-acme.yaml",
+    "minVersion": "cert-manager v1.18.0+ (spec.acme.profile) · v1.15+ (ECDSA P-384)",
+    "support": "ECDSA P-384 + ACME Profiles (v1.18+)",
+    "supportTone": "emerald",
+    "tags": [
+      "cert-manager",
+      "kubernetes",
+      "acme",
+      "lets encrypt",
+      "ecdsa",
+      "p-384",
+      "mtc"
+    ],
+    "summary": "Migrates Kubernetes TLS certificates off ECDSA P-256 to ECDSA P-384 (or RSA-3072) ahead of Chrome/Edge's March 15, 2027 P-256 CA distrust and configures cert-manager v1.18+ `spec.acme.profile` for short-lived/PQC ACME profiles.",
+    "note": "`spec.acme.profile` requires cert-manager `v1.18.0+` (earlier versions reject it with `unknown field`). Always set `rotationPolicy: Always` so re-issuance generates a fresh P-384 key rather than reusing an old P-256 key.",
+    "verify": {
+      "hybrid": "kubectl get certificate -A -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name,ALG:.spec.privateKey.algorithm,SIZE:.spec.privateKey.size,ROTATE:.spec.privateKey.rotationPolicy'",
+      "cnsa2": "kubectl get secret {{domain_slug}}-tls -o jsonpath='{.data.tls\\.crt}' | base64 -d | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID'",
+      "compat": "kubectl get clusterissuer -o custom-columns='NAME:.metadata.name,SERVER:.spec.acme.server,PROFILE:.spec.acme.profile'"
+    },
+    "templates": {
+      "hybrid": [
+        "# cert-manager-p384-acme.yaml — Hybrid Modern (ECDSA P-384 + Let's Encrypt ACME Profile)",
+        "apiVersion: cert-manager.io/v1",
+        "kind: ClusterIssuer",
+        "metadata:",
+        "  name: letsencrypt-prod-pqc-ready",
+        "spec:",
+        "  acme:",
+        "    server: https://acme-v02.api.letsencrypt.org/directory",
+        "    email: security@{{domain}}",
+        "    profile: \"tlsserver\"",
+        "    privateKeySecretRef:",
+        "      name: letsencrypt-prod-account-key",
+        "    solvers:",
+        "      - http01:",
+        "          ingress:",
+        "            ingressClassName: envoy",
+        "---",
+        "apiVersion: cert-manager.io/v1",
+        "kind: Certificate",
+        "metadata:",
+        "  name: {{domain_slug}}-tls",
+        "  namespace: default",
+        "spec:",
+        "  secretName: {{domain_slug}}-tls",
+        "  dnsNames:",
+        "    - {{domain}}",
+        "  issuerRef:",
+        "    name: letsencrypt-prod-pqc-ready",
+        "    kind: ClusterIssuer",
+        "  privateKey:",
+        "    algorithm: ECDSA",
+        "    size: 384",
+        "    rotationPolicy: Always"
+      ],
+      "cnsa2": [
+        "# cert-manager-p384-acme.yaml — CNSA 2.0 Transitional (Strict ECDSA P-384 + Short Lifetime)",
+        "apiVersion: cert-manager.io/v1",
+        "kind: Certificate",
+        "metadata:",
+        "  name: {{domain_slug}}-tls",
+        "  namespace: default",
+        "spec:",
+        "  secretName: {{domain_slug}}-tls",
+        "  duration: 168h",
+        "  renewBefore: 48h",
+        "  dnsNames:",
+        "    - {{domain}}",
+        "  issuerRef:",
+        "    name: enterprise-internal-ca",
+        "    kind: ClusterIssuer",
+        "  privateKey:",
+        "    algorithm: ECDSA",
+        "    size: 384",
+        "    rotationPolicy: Always"
+      ],
+      "compat": [
+        "# cert-manager-p384-acme.yaml — Transitional Fallback (RSA-3072 for Legacy Clients)",
+        "apiVersion: cert-manager.io/v1",
+        "kind: Certificate",
+        "metadata:",
+        "  name: {{domain_slug}}-tls",
+        "  namespace: default",
+        "spec:",
+        "  secretName: {{domain_slug}}-tls",
+        "  dnsNames:",
+        "    - {{domain}}",
+        "  issuerRef:",
+        "    name: letsencrypt-prod-pqc-ready",
+        "    kind: ClusterIssuer",
+        "  privateKey:",
+        "    algorithm: RSA",
+        "    size: 3072",
+        "    rotationPolicy: Always"
+      ]
+    },
+    "references": [
+      {
+        "label": "cert-manager v1.18 Release Notes (spec.acme.profile)",
+        "url": "https://cert-manager.io/docs/releases/release-notes/release-notes-1.18/"
+      },
+      {
+        "label": "cert-manager ACME Issuer Configuration Docs",
+        "url": "https://cert-manager.io/docs/configuration/acme/"
+      }
+    ]
+  },
+  {
+    "id": "openshift-rhel-pqc",
+    "name": "Red Hat OpenShift 4.22 & RHEL 10.1+",
+    "category": "k8s",
+    "lang": "bash",
+    "filename": "openshift-rhel10-pqc.sh",
+    "minVersion": "OpenShift 4.22+ · RHEL 10.1+",
+    "support": "Default On (OCP 4.22 / RHEL 10.1+)",
+    "supportTone": "emerald",
+    "tags": [
+      "openshift",
+      "rhel",
+      "red hat",
+      "kubernetes",
+      "crypto-policies",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Enforces OpenShift `Modern` TLS 1.3 profiles (`IngressController` & `APIServer`) with default hybrid `X25519MLKEM768` on OpenShift 4.22+ and verifies RHEL 10.1+ system-wide `crypto-policies`.",
+    "note": "Patching `IngressController` or `apiserver/cluster` TLS profiles triggers rolling updates across router/control-plane pods. On RHEL 10.1+ in FIPS mode, the OpenSSL FIPS provider restricts hybrid KEX to `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`.",
+    "verify": {
+      "hybrid": "oc get ingresscontroller default -n openshift-ingress-operator -o jsonpath='{.spec.tlsSecurityProfile}' && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "update-crypto-policies --show && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "oc describe ingresscontroller default -n openshift-ingress-operator && update-crypto-policies --show"
+    },
+    "templates": {
+      "hybrid": [
+        "# openshift-rhel10-pqc.sh — OpenShift 4.22+ Modern TLS 1.3 + RHEL 10.1+ DEFAULT Policy",
+        "# 1. Enforce Modern (TLS 1.3 + default X25519MLKEM768) on OpenShift default IngressController",
+        "oc patch ingresscontroller default -n openshift-ingress-operator \\",
+        "  --type=merge -p '{\"spec\":{\"tlsSecurityProfile\":{\"type\":\"Modern\"}}}'",
+        "",
+        "# 2. Enforce Modern TLS 1.3 on OpenShift API server",
+        "oc patch apiserver cluster \\",
+        "  --type=merge -p '{\"spec\":{\"tlsSecurityProfile\":{\"type\":\"Modern\"}}}'",
+        "",
+        "# 3. Verify RHEL 10.1+ host system-wide DEFAULT crypto policy (hybrid ML-KEM enabled by default)",
+        "sudo update-crypto-policies --set DEFAULT",
+        "update-crypto-policies --show"
+      ],
+      "cnsa2": [
+        "# openshift-rhel10-pqc.sh — CNSA 2.0 / FIPS Mode (SecP384r1MLKEM1024)",
+        "oc patch ingresscontroller default -n openshift-ingress-operator \\",
+        "  --type=merge -p '{\"spec\":{\"tlsSecurityProfile\":{\"type\":\"Modern\"}}}'",
+        "",
+        "# Verify RHEL 10.1+ FIPS mode (restricts OpenSSL FIPS provider to SecP256r1MLKEM768 / SecP384r1MLKEM1024)",
+        "fips-mode-setup --check",
+        "update-crypto-policies --show"
+      ],
+      "compat": [
+        "# openshift-rhel10-pqc.sh — Transitional (OpenShift Intermediate: TLS 1.2 + TLS 1.3 Hybrid)",
+        "oc patch ingresscontroller default -n openshift-ingress-operator \\",
+        "  --type=merge -p '{\"spec\":{\"tlsSecurityProfile\":{\"type\":\"Intermediate\"}}}'",
+        "",
+        "oc get ingresscontroller default -n openshift-ingress-operator -o jsonpath='{.spec.tlsSecurityProfile}'"
+      ]
+    },
+    "references": [
+      {
+        "label": "Red Hat: Why Red Hat's PQC Strategy Is Already in Production (RHEL 10.1 & OCP 4.22)",
+        "url": "https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production"
+      },
+      {
+        "label": "Red Hat Knowledgebase 7119430: Interoperability of RHEL 10 PQC",
+        "url": "https://access.redhat.com/kb/7119430"
+      }
+    ]
   }
 ]
