@@ -18,8 +18,36 @@
         "url": "https://csrc.nist.gov/pubs/fips/203/final"
       },
       {
+        "label": "NIST SP 800-227 (Recommendations for KEMs)",
+        "url": "https://csrc.nist.gov/pubs/sp/800/227/final"
+      },
+      {
         "label": "NSA CNSA 2.0 Algorithm Suite FAQ",
         "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF"
+      }
+    ]
+  },
+  {
+    "name": "SecP384r1MLKEM1024",
+    "former": "P384MLKEM1024",
+    "standard": "RFC 10024 / FIPS 203",
+    "category": "Hybrid TLS KEX",
+    "family": "ECC + Module Lattice",
+    "level": "Level 5 + 192-bit ECC",
+    "pubKey": "1,665 B",
+    "wire": "1,665 B ct",
+    "status": "cnsa2",
+    "statusLabel": "CNSA 2.0 Hybrid",
+    "replaces": "ECDHE P-384, RSA-KEM",
+    "notes": "IANA code point 0x11ED in RFC 10024 pairing uncompressed NIST P-384 (97 B) with ML-KEM-1024 (1,568 B). Preferred high-assurance hybrid TLS 1.3 group for CNSA 2.0 and BSI TR-02102-2.",
+    "references": [
+      {
+        "label": "IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc10024"
+      },
+      {
+        "label": "NIST FIPS 203 (ML-KEM Final Standard)",
+        "url": "https://csrc.nist.gov/pubs/fips/203/final"
       }
     ]
   },
@@ -66,6 +94,10 @@
         "url": "https://csrc.nist.gov/pubs/fips/203/final"
       },
       {
+        "label": "NIST SP 800-227 (Recommendations for KEMs)",
+        "url": "https://csrc.nist.gov/pubs/sp/800/227/final"
+      },
+      {
         "label": "NIST IR 8547 (Transition to PQC Standards)",
         "url": "https://csrc.nist.gov/pubs/ir/8547/final"
       }
@@ -88,6 +120,10 @@
       {
         "label": "NIST FIPS 204 (ML-DSA Final Standard)",
         "url": "https://csrc.nist.gov/pubs/fips/204/final"
+      },
+      {
+        "label": "IETF RFC 9881 (X.509 Algorithm Identifiers for ML-DSA)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc9881"
       },
       {
         "label": "NSA CNSA 2.0 Algorithm Suite FAQ",
@@ -114,6 +150,10 @@
         "url": "https://csrc.nist.gov/pubs/fips/204/final"
       },
       {
+        "label": "IETF RFC 9881 (X.509 Algorithm Identifiers for ML-DSA)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc9881"
+      },
+      {
         "label": "IETF RFC 9964 (ML-DSA for JOSE & COSE)",
         "url": "https://datatracker.ietf.org/doc/html/rfc9964"
       }
@@ -125,13 +165,13 @@
     "standard": "NIST SP 800-208",
     "category": "Firmware Signature",
     "family": "Hash-Based (Stateful)",
-    "level": "Level 5 (SHA-256/512)",
-    "pubKey": "56-64 B",
-    "wire": "2.5-9 KB sig",
+    "level": "Level 3 / 5 (SHA-256 / SHAKE256)",
+    "pubKey": "48-68 B",
+    "wire": "1.2-9 KB sig",
     "status": "cnsa2",
     "statusLabel": "CNSA 2.0 Firmware",
     "replaces": "RSA / ECDSA firmware signing",
-    "notes": "Required by CNSA 2.0 for software/firmware signing and hardware roots of trust. Strict one-time state tracking required.",
+    "notes": "Required by CNSA 2.0 for software/firmware signing and hardware roots of trust (SP 800-208 approves SHA-256 and SHAKE256 only, excluding SHA-512; CNSA 2.0 restricts to single-tree LMS/XMSS and recommends LMS with SHA-256/192). Strict one-time state tracking required.",
     "references": [
       {
         "label": "NIST SP 800-208 (Stateful Hash-Based Signatures)",
@@ -151,19 +191,19 @@
     "family": "Hash-Based (Stateless)",
     "level": "Level 1 / 3 / 5",
     "pubKey": "32-64 B",
-    "wire": "7.8-49.8 KB sig",
+    "wire": "7.9-49.9 KB sig",
     "status": "recommended",
     "statusLabel": "Conservative Backup",
     "replaces": "Long-lived Root CAs, offline signing",
-    "notes": "Security rests strictly on hash function assumptions (no lattices). Ideal for offline root CAs and software release keys.",
+    "notes": "Security rests strictly on hash function assumptions (no lattices; exact FIPS 205 signatures span 7,856-49,856 B). Ideal for offline root CAs and software release keys.",
     "references": [
       {
         "label": "NIST FIPS 205 (SLH-DSA Final Standard)",
         "url": "https://csrc.nist.gov/pubs/fips/205/final"
       },
       {
-        "label": "NIST PQC Standardization Project",
-        "url": "https://csrc.nist.gov/projects/post-quantum-cryptography"
+        "label": "IETF RFC 9909 (X.509 Algorithm Identifiers for SLH-DSA)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc9909"
       }
     ]
   },
@@ -210,8 +250,56 @@
         "url": "https://csrc.nist.gov/pubs/ir/8545/final"
       },
       {
-        "label": "NIST PQC Standardization Project",
-        "url": "https://csrc.nist.gov/projects/post-quantum-cryptography"
+        "label": "HQC Official Specification & Team Site",
+        "url": "https://pqc-hqc.org/"
+      }
+    ]
+  },
+  {
+    "name": "FrodoKEM (976 / 1344)",
+    "former": "Unstructured LWE KEM",
+    "standard": "ISO/IEC 18033-2:2006/Amd 2:2026 · BSI",
+    "category": "Conservative KEM",
+    "family": "Unstructured Lattice (LWE)",
+    "level": "Level 3 / 5",
+    "pubKey": "15.6-21.5 KB",
+    "wire": "15.8-21.7 KB ct",
+    "status": "emerging",
+    "statusLabel": "ISO / BSI Conservative",
+    "replaces": "Conservative non-module-lattice backup to ML-KEM",
+    "notes": "Standardized by ISO/IEC in June 2026 and recommended by Germany's BSI TR-02102-1 for high-assurance environments seeking unstructured-LWE diversity despite larger key/ciphertext sizes.",
+    "references": [
+      {
+        "label": "FrodoKEM Official Specification",
+        "url": "https://frodokem.org/"
+      },
+      {
+        "label": "BSI TR-02102 Technical Guidelines",
+        "url": "https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html"
+      }
+    ]
+  },
+  {
+    "name": "X-Wing",
+    "former": "ML-KEM-768 + X25519 HPKE",
+    "standard": "IETF CFRG Draft",
+    "category": "General Hybrid KEM",
+    "family": "ECC + Module Lattice",
+    "level": "Level 3 + 128-bit ECC",
+    "pubKey": "1,216 B",
+    "wire": "1,120 B ct",
+    "status": "emerging",
+    "statusLabel": "IETF Draft (HPKE)",
+    "replaces": "DHKEM(X25519) in HPKE, OHTTP, ECH & Envelope Encryption",
+    "notes": "General-purpose hybrid PQ/T KEM combiner (ML-KEM-768 + X25519) for non-TLS protocols such as HPKE (RFC 9180), Oblivious HTTP, TLS ECH, and cloud/mobile envelope encryption.",
+    "references": [
+      {
+        "label": "CFRG Draft: X-Wing General-Purpose Hybrid KEM",
+        "url": "https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/"
+      },
+      {
+        "label": "IETF Draft: Post-Quantum KEMs for HPKE",
+        "url": "https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/"
       }
     ]
   },
@@ -251,7 +339,7 @@
     "status": "deprecated",
     "statusLabel": "Quantum-Vulnerable",
     "replaces": "Migrate to ML-KEM + ML-DSA",
-    "notes": "Vulnerable to Shor's algorithm and Harvest-Now-Decrypt-Later interception. On Dec 3, 2026, NIST announced a revised, more aggressive classical deprecation timeline ahead of NIST IR 8547. Do not deploy for new long-lived confidentiality.",
+    "notes": "Vulnerable to Shor's algorithm and Harvest-Now-Decrypt-Later interception. Following NIST IR 8547 (Oct 2026), NIST announced on Dec 3, 2026 that it will release a revised, more aggressive classical deprecation schedule. Do not deploy for new long-lived confidentiality.",
     "references": [
       {
         "label": "NIST Statement on Recent Research & Accelerated Deprecation (Dec 3, 2026)",
@@ -274,8 +362,8 @@
     "category": "Legacy Asymmetric",
     "family": "Elliptic Curve DLP",
     "level": "Broken by Shor",
-    "pubKey": "32-96 B",
-    "wire": "32-96 B",
+    "pubKey": "32-97 B",
+    "wire": "32-97 B",
     "status": "deprecated",
     "statusLabel": "Hybrid Only",
     "replaces": "Wrap in X25519MLKEM768 / SecP384r1MLKEM1024",
