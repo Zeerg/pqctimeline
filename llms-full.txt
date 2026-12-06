@@ -2884,6 +2884,71 @@ secrets {
 
 **References:** [OPNsense Documentation: IPsec Connections (swanctl)](https://docs.opnsense.org/manual/vpnet.html), [strongSwan Documentation: IKEv2 & Post-Quantum Proposals](https://docs.strongswan.org/docs/latest/config/proposals.html), [IETF RFC 9370 (Multiple Key Exchanges in IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370)
 
+#### FreeBSD 15.0+ (Base OpenSSL 3.5 & OpenSSH 10)
+- Minimum Version: FreeBSD 15.0-RELEASE (OpenSSL 3.5.4 + OpenSSH 10.0p2)
+- Support: Base System Native
+- Summary: Hardens FreeBSD `15.0+` base OpenSSL `3.5` (`/etc/ssl/openssl.cnf`) and base OpenSSH `10` (`/etc/ssh/sshd_config`) for hybrid `ML-KEM` TLS 1.3 and SSH key exchange.
+- Note: FreeBSD `15.0-RELEASE` base ships OpenSSL `3.5.4` and OpenSSH `10.0p2` with `X25519MLKEM768` and `mlkem768x25519-sha256` enabled by default. `WarnWeakCrypto` was introduced in OpenSSH `10.1` — leave it commented on base `10.0p2` or install `security/openssh-portable` (`10.1+`) before enabling it.
+
+**Hybrid Modern (Recommended):**
+```ini
+# FreeBSD 15.0+ Base PQC Hardening — Hybrid Modern
+# Base system ships OpenSSL 3.5.4 and OpenSSH 10.0p2.
+
+# --- Part 1: /etc/ssl/openssl.cnf ---
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:X25519:prime256v1:secp384r1
+CipherString = DEFAULT:@SECLEVEL=2
+
+# --- Part 2: /etc/ssh/sshd_config ---
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256
+Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+# WarnWeakCrypto yes  # Requires OpenSSH 10.1+ (security/openssh-portable); omit on base 10.0p2
+# Reload sshd after validating syntax: sshd -t && service sshd reload
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# FreeBSD 15.0+ Base PQC Hardening — CNSA 2.0 / Strict PQ
+# Enforces Level 5 ML-KEM-1024 for TLS 1.3 and rejects non-PQ SSH clients.
+
+# --- Part 1: /etc/ssl/openssl.cnf ---
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = SecP384r1MLKEM1024:MLKEM1024:secp384r1
+Ciphersuites = TLS_AES_256_GCM_SHA384
+CipherString = DEFAULT:@SECLEVEL=3
+
+# --- Part 2: /etc/ssh/sshd_config (PQ KEX only) ---
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+PasswordAuthentication no
+# WarnWeakCrypto yes  # Requires OpenSSH 10.1+ (security/openssh-portable)
+```
+
+**Verify:** `openssl version && openssl list -kem-algorithms && sshd -T | grep -i kexalgorithms`
+
+**References:** [FreeBSD 15.0-RELEASE Release Notes (OpenSSL 3.5.4 & OpenSSH 10.0p2)](https://www.freebsd.org/releases/15.0R/relnotes/), [OpenSSL 3.5 Docs: SSL_CONF_cmd(3)](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html), [OpenSSH Release Notes (10.0 & 10.1 WarnWeakCrypto)](https://www.openssh.com/releasenotes.html)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -3690,6 +3755,53 @@ plugins.security.ssl.transport.enforce_hostname_verification: true
 
 **References:** [Smallstep step-ca Configuration Guide](https://smallstep.com/docs/step-ca/configuration/), [Smallstep step CLI Documentation](https://smallstep.com/docs/step-cli/)
 
+#### Ubuntu 26.04 LTS & Debian 13 (OpenSSL 3.5 System-Wide)
+- Minimum Version: Ubuntu 26.04 LTS / Debian 13 (Trixie) — OpenSSL 3.5+
+- Support: Default On (OpenSSL 3.5 LTS)
+- Summary: Enforces system-wide OpenSSL `3.5+` hybrid `ML-KEM` TLS 1.3 group priority via `/etc/ssl/openssl.cnf` (`[system_default_sect]`) on Ubuntu `26.04 LTS` and Debian `13` (Trixie).
+- Note: OpenSSL `3.5+` negotiates `X25519MLKEM768` by default, but explicit `[system_default_sect]` policy ensures all OpenSSL-linked daemons enforce `MinProtocol` and approved PQ groups uniformly. Always verify individual services (NGINX, Apache, Postfix, PostgreSQL) do not override `Groups` with legacy classical-only curve lists.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/ssl/openssl.cnf — Ubuntu 26.04 LTS / Debian 13 (Trixie) Hybrid Modern
+# Requires: OpenSSL 3.5+ (native FIPS 203 ML-KEM / FIPS 204 ML-DSA / FIPS 205 SLH-DSA)
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:X25519:prime256v1:secp384r1
+CipherString = DEFAULT:@SECLEVEL=2
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/ssl/openssl.cnf — CNSA 2.0 Strict (NIST Level 5 / TLS 1.3 Only)
+# Prioritizes SecP384r1MLKEM1024 & pure MLKEM1024; disables TLS 1.2 system-wide.
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = SecP384r1MLKEM1024:MLKEM1024:secp384r1
+Ciphersuites = TLS_AES_256_GCM_SHA384
+CipherString = DEFAULT:@SECLEVEL=3
+```
+
+**Verify:** `openssl version && openssl list -kem-algorithms && openssl s_client -connect example.com:443 -tls1_3 </dev/null 2>&1 | grep -iE 'Server Temp Key|Negotiated TLS1.3 group'`
+
+**References:** [OpenSSL 3.5 Docs: SSL_CONF_cmd(3) (Groups & MinProtocol)](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/), [Ubuntu 26.04 LTS (Resolute Raccoon) Release Notes](https://documentation.ubuntu.com/release-notes/26.04/), [Debian 13 (Trixie) Release Notes: What's New](https://www.debian.org/releases/stable/release-notes/whats-new.html)
+
 ### Category: Languages & SDKs
 
 #### Go (crypto/tls & mlkem)
@@ -4472,6 +4584,68 @@ _ = ct
 **Verify:** `go version && go doc crypto/hpke`
 
 **References:** [Go Standard Library crypto/hpke Package](https://pkg.go.dev/crypto/hpke), [Go 1.26 Release Notes (crypto/hpke PQC)](https://go.dev/doc/go1.26)
+
+#### Apple Swift CryptoKit (iOS 26 / macOS 26)
+- Minimum Version: iOS 26 / macOS 26 (Tahoe) / Xcode 26+
+- Support: Native CryptoKit + Secure Enclave
+- Summary: Native Swift CryptoKit examples for hybrid X-Wing (`XWingMLKEM768X25519`), FIPS 203 `MLKEM768`/`MLKEM1024` key encapsulation, and FIPS 204 `MLDSA65`/`MLDSA87` digital signatures on iOS `26` and macOS `26`.
+- Note: On iOS `26` / macOS `26` (Tahoe), `URLSession` and `Network.framework` negotiate `X25519MLKEM768` TLS 1.3 automatically without code changes. For application-layer cryptography, use `XWingMLKEM768X25519` for hybrid KEM, `MLKEM768.OneTimePrivateKey` for compile-time single-use ephemeral keys, and `SecureEnclave.MLKEM768` / `SecureEnclave.MLDSA65` (or `MLKEM1024` / `MLDSA87`) for hardware-backed keys.
+
+**Hybrid Modern (Recommended):**
+```swift
+// AppleCryptoKitPQC.swift — iOS 26 / macOS 26 Hybrid Modern (X-Wing + ML-DSA-65)
+import CryptoKit
+import Foundation
+
+@available(iOS 26, macOS 26, *)
+func runHybridPQC() throws {
+    // 1. Hybrid X-Wing KEM (ML-KEM-768 + X25519)
+    let kemPrivateKey = try XWingMLKEM768X25519.PrivateKey()
+    let encapsulation = try kemPrivateKey.publicKey.encapsulate()
+    let senderSecret: SymmetricKey = encapsulation.sharedSecret
+    let receiverSecret: SymmetricKey = try kemPrivateKey.decapsulate(encapsulation.encapsulated)
+    precondition(senderSecret == receiverSecret)
+
+    // 2. Single-use ephemeral ML-KEM-768 (consumed at compile time on decapsulate)
+    let ephemeralKey = try MLKEM768.OneTimePrivateKey()
+    let ephemeralEnc = try ephemeralKey.publicKey.encapsulate()
+    let ephemeralSecret = try ephemeralKey.decapsulate(ephemeralEnc.encapsulated)
+    precondition(ephemeralEnc.sharedSecret == ephemeralSecret)
+
+    // 3. FIPS 204 ML-DSA-65 Digital Signature
+    let signingKey = try MLDSA65.PrivateKey()
+    let message = Data("authenticated payload for example.com".utf8)
+    let signature = try signingKey.signature(for: message)
+    let valid = signingKey.publicKey.isValidSignature(signature, for: message)
+    precondition(valid)
+}
+```
+
+**CNSA 2.0 Strict:**
+```swift
+// AppleCryptoKitPQC.swift — CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)
+import CryptoKit
+import Foundation
+
+@available(iOS 26, macOS 26, *)
+func runCNSA2PQC() throws {
+    // 1. FIPS 203 ML-KEM-1024 (use SecureEnclave.MLKEM1024.PrivateKey for hardware-backed keys)
+    let kemPrivateKey = try MLKEM1024.PrivateKey()
+    let encapsulation = try kemPrivateKey.publicKey.encapsulate()
+    let recoveredSecret = try kemPrivateKey.decapsulate(encapsulation.encapsulated)
+    precondition(encapsulation.sharedSecret == recoveredSecret)
+
+    // 2. FIPS 204 ML-DSA-87 (use SecureEnclave.MLDSA87.PrivateKey for hardware-backed keys)
+    let signingKey = try MLDSA87.PrivateKey()
+    let message = Data("CNSA 2.0 signed payload for example.com".utf8)
+    let signature = try signingKey.signature(for: message)
+    precondition(signingKey.publicKey.isValidSignature(signature, for: message))
+}
+```
+
+**Verify:** `swift --version && swiftc -typecheck AppleCryptoKitPQC.swift`
+
+**References:** [Apple Developer Docs: CryptoKit MLKEM768](https://developer.apple.com/documentation/cryptokit/mlkem768), [Apple Developer Docs: CryptoKit MLKEM1024](https://developer.apple.com/documentation/cryptokit/mlkem1024), [Apple Developer Docs: CryptoKit MLDSA65](https://developer.apple.com/documentation/cryptokit/mldsa65), [Apple Developer Docs: CryptoKit XWingMLKEM768X25519](https://developer.apple.com/documentation/cryptokit/xwingmlkem768x25519), [Apple Support: Prepare Your Network for Quantum-Secure Encryption in TLS](https://support.apple.com/en-us/122756)
 
 ---
 

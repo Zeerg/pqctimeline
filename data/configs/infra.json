@@ -2481,5 +2481,122 @@
         "url": "https://datatracker.ietf.org/doc/html/rfc9370"
       }
     ]
+  },
+  {
+    "id": "freebsd15-pqc",
+    "name": "FreeBSD 15.0+ (Base OpenSSL 3.5 & OpenSSH 10)",
+    "category": "infra",
+    "lang": "ini",
+    "filename": "freebsd15-pqc.conf",
+    "minVersion": "FreeBSD 15.0-RELEASE (OpenSSL 3.5.4 + OpenSSH 10.0p2)",
+    "support": "Base System Native",
+    "supportTone": "emerald",
+    "tags": [
+      "freebsd",
+      "freebsd 15",
+      "openssl 3.5",
+      "openssh 10",
+      "X25519MLKEM768",
+      "mlkem768x25519-sha256",
+      "sshd_config",
+      "openssl.cnf"
+    ],
+    "summary": "Hardens FreeBSD `15.0+` base OpenSSL `3.5` (`/etc/ssl/openssl.cnf`) and base OpenSSH `10` (`/etc/ssh/sshd_config`) for hybrid `ML-KEM` TLS 1.3 and SSH key exchange.",
+    "note": "FreeBSD `15.0-RELEASE` base ships OpenSSL `3.5.4` and OpenSSH `10.0p2` with `X25519MLKEM768` and `mlkem768x25519-sha256` enabled by default. `WarnWeakCrypto` was introduced in OpenSSH `10.1` — leave it commented on base `10.0p2` or install `security/openssh-portable` (`10.1+`) before enabling it.",
+    "verify": {
+      "hybrid": "openssl version && openssl list -kem-algorithms && sshd -T | grep -i kexalgorithms",
+      "cnsa2": "openssl version && sshd -T | grep -i kexalgorithms",
+      "compat": "openssl version && sshd -T | grep -i kexalgorithms"
+    },
+    "templates": {
+      "hybrid": [
+        "# FreeBSD 15.0+ Base PQC Hardening — Hybrid Modern",
+        "# Base system ships OpenSSL 3.5.4 and OpenSSH 10.0p2.",
+        "",
+        "# --- Part 1: /etc/ssl/openssl.cnf ---",
+        "openssl_conf = openssl_init",
+        "",
+        "[openssl_init]",
+        "ssl_conf = ssl_sect",
+        "",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Groups = X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:X25519:prime256v1:secp384r1",
+        "CipherString = DEFAULT:@SECLEVEL=2",
+        "",
+        "# --- Part 2: /etc/ssh/sshd_config ---",
+        "KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256",
+        "Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com",
+        "MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com",
+        "# WarnWeakCrypto yes  # Requires OpenSSH 10.1+ (security/openssh-portable); omit on base 10.0p2",
+        "# Reload sshd after validating syntax: sshd -t && service sshd reload"
+      ],
+      "cnsa2": [
+        "# FreeBSD 15.0+ Base PQC Hardening — CNSA 2.0 / Strict PQ",
+        "# Enforces Level 5 ML-KEM-1024 for TLS 1.3 and rejects non-PQ SSH clients.",
+        "",
+        "# --- Part 1: /etc/ssl/openssl.cnf ---",
+        "openssl_conf = openssl_init",
+        "",
+        "[openssl_init]",
+        "ssl_conf = ssl_sect",
+        "",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Groups = SecP384r1MLKEM1024:MLKEM1024:secp384r1",
+        "Ciphersuites = TLS_AES_256_GCM_SHA384",
+        "CipherString = DEFAULT:@SECLEVEL=3",
+        "",
+        "# --- Part 2: /etc/ssh/sshd_config (PQ KEX only) ---",
+        "KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com",
+        "Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com",
+        "MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com",
+        "PasswordAuthentication no",
+        "# WarnWeakCrypto yes  # Requires OpenSSH 10.1+ (security/openssh-portable)"
+      ],
+      "compat": [
+        "# FreeBSD 15.0+ Base PQC Hardening — Transitional",
+        "# --- Part 1: /etc/ssl/openssl.cnf ---",
+        "openssl_conf = openssl_init",
+        "",
+        "[openssl_init]",
+        "ssl_conf = ssl_sect",
+        "",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.2",
+        "Groups = X25519MLKEM768:X25519:prime256v1:secp384r1",
+        "CipherString = DEFAULT:@SECLEVEL=2",
+        "",
+        "# --- Part 2: /etc/ssh/sshd_config ---",
+        "KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org"
+      ]
+    },
+    "references": [
+      {
+        "label": "FreeBSD 15.0-RELEASE Release Notes (OpenSSL 3.5.4 & OpenSSH 10.0p2)",
+        "url": "https://www.freebsd.org/releases/15.0R/relnotes/"
+      },
+      {
+        "label": "OpenSSL 3.5 Docs: SSL_CONF_cmd(3)",
+        "url": "https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/"
+      },
+      {
+        "label": "OpenSSH Post-Quantum Cryptography Guidance",
+        "url": "https://www.openssh.com/pq.html"
+      },
+      {
+        "label": "OpenSSH Release Notes (10.0 & 10.1 WarnWeakCrypto)",
+        "url": "https://www.openssh.com/releasenotes.html"
+      }
+    ]
   }
 ]
