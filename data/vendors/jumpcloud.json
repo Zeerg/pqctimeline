@@ -3,17 +3,17 @@
   "name": "JumpCloud",
   "group": "hw-pki",
   "cryptoStack": "JumpCloud Cloud Directory · SAML / OIDC · Cloud RADIUS / LDAPS · Device Agent",
-  "posture": "Cloud API edge follows CDN/AWS TLS 1.3; Cloud RADIUS EAP-TLS, LDAPS & SAML assertions remain classical",
-  "roadmapUrl": "https://jumpcloud.com/security",
-  "updated": "2026-12-04",
+  "posture": "No published native PQC roadmap; Cloud RADIUS (RadSec/EAP-TLS), LDAPS & SAML/OIDC federation remain classical",
+  "roadmapUrl": "https://jumpcloud.com/support/configure-radsec-for-radius",
+  "updated": "2026-12-06",
   "summary": "JumpCloud unifies cloud directory, SSO, Cloud RADIUS (`802.1X`), Cloud LDAP, and cross-platform MDM agents. While SaaS web/API edges benefit from cloud TLS 1.3 upgrades, `EAP-TLS` Wi-Fi certificates, `LDAPS`, and SAML/OIDC federation tokens remain classical pending ecosystem `ML-DSA` standards.",
   "products": [
     {
       "name": "JumpCloud Cloud Directory, SSO & Device Agent",
       "type": "Cloud Directory & MDM",
       "surface": "HTTPS API TLS 1.3 · SAML/OIDC Tokens · Agent Telemetry",
-      "status": "in-progress",
-      "statusLabel": "Classical SSO · Track Agent/Edge TLS",
+      "status": "impacted",
+      "statusLabel": "Classical SSO · No PQC Roadmap",
       "details": [
         "Enforce phishing-resistant FIDO2/WebAuthn MFA and short OIDC/SAML session lifetimes while IdPs await `RFC 9964` (`ML-DSA`) token signing.",
         "Audit JumpCloud SSH key management policies to prefer `Ed25519`/`ECDSA P-384` and OpenSSH `10+` endpoints across managed macOS/Linux fleets."
@@ -32,8 +32,12 @@
   ],
   "references": [
     {
-      "label": "JumpCloud Security & Trust Architecture",
-      "url": "https://jumpcloud.com/security"
+      "label": "JumpCloud Support: Configure RadSec (RADIUS over TLS)",
+      "url": "https://jumpcloud.com/support/configure-radsec-for-radius"
+    },
+    {
+      "label": "JumpCloud Support: Connect to Cloud LDAP with TLS/SSL",
+      "url": "https://jumpcloud.com/support/connect-to-ldap-with-tls-ssl"
     },
     {
       "label": "IETF RFC 9964 (ML-DSA for JOSE & COSE)",

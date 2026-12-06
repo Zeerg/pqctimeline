@@ -4295,14 +4295,14 @@ _ = ct
 - Posture: Default-on hybrid ML-KEM (~73% human traffic); Project Quantum Leap accelerated full PQC finish line from 2029 to 2027
 - Summary: Cloudflare operates one of the largest production PQC deployments (~73% of human browser HTTPS connections). On Dec 3, 2026, Project Quantum Leap pulled full-stack post-quantum readiness forward from 2029 to 2027 — adding free Merkle Tree Certificates (MTCs) in Q1 2027 and PQ JWTs/TLS/SSH in Q2 2027.
 - Vendor Docs: https://blog.cloudflare.com/project-quantum-leap/
-- References: [Cloudflare Project Quantum Leap (Dec 3, 2026)](https://blog.cloudflare.com/project-quantum-leap/), [Cloudflare Post-Quantum Cryptography to Origins](https://blog.cloudflare.com/post-quantum-to-origins/), [Cloudflare SSL/TLS Post-Quantum Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/)
+- References: [Cloudflare Project Quantum Leap (Dec 3, 2026)](https://blog.cloudflare.com/project-quantum-leap/), [Cloudflare Post-Quantum Cryptography to Origins](https://blog.cloudflare.com/post-quantum-to-origins/), [Cloudflare SSL/TLS Post-Quantum Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/), [Cloudflare One / Zero Trust Post-Quantum Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-and-zero-trust/)
 
 - **Cloudflare CDN / WAF (Edge TLS)** (CDN / Edge Proxy · Client-to-Edge TLS) — **Default On**
   - Negotiates `X25519MLKEM768` automatically for all TLS 1.3 clients on every plan tier.
   - Verify on your domain via `curl -s https://example.com/cdn-cgi/trace | grep kex=`.
 - **Edge-to-Origin & Cloudflare Tunnel** (Ingress / Origin Proxy · Origin TLS · cloudflared) — **Default On**
   - Offers `X25519MLKEM768` to OpenSSL 3.5+ origin servers.
-  - Supports hybrid post-quantum transport in `cloudflared`.
+  - Supports hybrid post-quantum transport in `cloudflared` by default (strict enforcement via `cloudflared tunnel --protocol quic --post-quantum run`).
 - **Cloudflare WARP / Zero Trust** (SASE / VPN · MASQUE / WireGuard Tunnel) — **Prod Ready**
   - Post-quantum hybrid encryption supported on Zero Trust WARP MASQUE tunnels.
 - **Cloudflare SSL / Internal PKI & JWTs** (Certificates & Auth · WebPKI MTCs · Access JWTs · Internal CA) — **Q1-Q2 2027 Rollout**
@@ -4572,13 +4572,13 @@ _ = ct
 
 ### Entrust
 - Crypto Stack: nShield Security World · PKI Hub
-- Posture: nShield HSMs support ML-DSA, ML-KEM & LMS/XMSS; PKI Hub supports PQC/hybrid certificate hierarchies
-- Summary: Entrust nShield HSMs and PKI Hub provide enterprise root-of-trust and private PKI issuance for NIST FIPS 203/204 and CNSA 2.0 firmware signing algorithms.
-- Vendor Docs: https://www.entrust.com/resources/learn/post-quantum-cryptography
-- References: [Entrust Post-Quantum Cryptography Resources](https://www.entrust.com/resources/learn/post-quantum-cryptography), [NIST SP 800-208 (HSM LMS/XMSS Signing)](https://csrc.nist.gov/pubs/sp/800/208/final)
+- Posture: nShield HSMs (Security World v13.8+) achieve NIST CAVP for ML-KEM, ML-DSA & SLH-DSA alongside LMS/XMSS; PKI Hub/PKIaaS support PQC/hybrid hierarchies
+- Summary: Entrust nShield HSMs (Security World v13.8+) provide NIST CAVP-validated ML-KEM, ML-DSA, SLH-DSA, and SP 800-208 LMS/XMSS root-of-trust operations, paired with Entrust PKI Hub / PKIaaS for private PQC and composite/hybrid CA hierarchies.
+- Vendor Docs: https://nshielddocs.entrust.com/app-notes/crypto-support/intro.html
+- References: [Entrust nShield Cryptographic Support App Note (Security World)](https://nshielddocs.entrust.com/app-notes/crypto-support/intro.html), [Entrust Post-Quantum Cryptography Resources](https://www.entrust.com/resources/learn/post-quantum-cryptography), [NIST SP 800-208 (HSM LMS/XMSS Signing)](https://csrc.nist.gov/pubs/sp/800/208/final)
 
-- **Entrust nShield HSM (Security World)** (Enterprise HSM · ML-KEM · ML-DSA · LMS / XMSS) — **Prod Ready**
-  - Updated Security World firmware supports native `ML-KEM`, `ML-DSA`, and `LMS`/`XMSS` key generation and signing.
+- **Entrust nShield HSM (Security World)** (Enterprise HSM · ML-KEM · ML-DSA · SLH-DSA · LMS / XMSS) — **Prod Ready (v13.8+)**
+  - nShield 5s/5c Security World firmware `v13.8.0+` adds NIST CAVP-validated native `ML-KEM` (`512`/`768`/`1024`), `ML-DSA` (`44`/`65`/`87`), `SLH-DSA`, and `LMS`/`XMSS` (SP 800-208).
   - Suitable for anchoring CNSA 2.0 firmware signing and offline private root CAs.
 - **Entrust PKI Hub & Cryptographic Security Platform** (Private PKI / CLM · Hybrid & PQC X.509 Issuance · Discovery) — **Hybrid & PQC Private CA**
   - Supports private PQC and composite/hybrid test CA hierarchies for enterprise migration planning.
@@ -4620,7 +4620,7 @@ _ = ct
 - Posture: Accelerating ML-DSA Merkle Tree Certificates toward early Feb 2027 GA; ECDSA roots/intermediates already P-384 (unaffected by Chrome's P-256 CA distrust)
 - Summary: On December 3, 2026, Let's Encrypt announced it is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA in response to the NSA advisory, confirmed its ECDSA roots and intermediates already use `384-bit` (`P-384`) keys, and recommended all ACME clients default end-entity requests to `ECDSA P-384` or `RSA-3072`.
 - Vendor Docs: https://letsencrypt.org/2026/12/03/crypto-algorithms
-- References: [Let's Encrypt: Cryptographic Algorithm Plans & Recommendations (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
+- References: [Let's Encrypt: Cryptographic Algorithm Plans & Recommendations (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Let's Encrypt: Post-Quantum Certificates Roadmap (Jun 2026)](https://letsencrypt.org/2026/06/03/pq-certs), [Let's Encrypt ACME Certificate Profiles Documentation](https://letsencrypt.org/docs/profiles/), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
 
 - **Let's Encrypt ML-DSA Merkle Tree Certificates (MTCs)** (Post-Quantum WebPKI CA · ML-DSA · ACME Profiles · Landmark Certs) — **Early Feb 2027 Target**
   - Accelerated in response to the Dec 2, 2026 NSA advisory; targeting General Availability in **early February 2027** (coordinated with Chrome and browser root programs).
@@ -4697,8 +4697,8 @@ _ = ct
 - Crypto Stack: WebAuthn · CTAP2 · COSE (ES256 / EdDSA / RS256)
 - Posture: Best-in-class phishing resistance today; FIDO PQC study group addressing ML-DSA size limits on hardware tokens
 - Summary: FIDO2/WebAuthn passkeys are the industry standard for phishing-resistant authentication, but currently use classical ECC/RSA signatures. Migrating hardware authenticators to ML-DSA faces NFC/BLE packet and memory constraints.
-- Vendor Docs: https://fidoalliance.org/specifications/
-- References: [FIDO Alliance Specifications](https://fidoalliance.org/specifications/), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964)
+- Vendor Docs: https://fidoalliance.org/specs/fido-security-requirements/fido-authenticator-allowed-cryptography-list-v1.5.1-fd-20251016.html
+- References: [FIDO Authenticator Allowed Cryptography List (v1.5.1)](https://fidoalliance.org/specs/fido-security-requirements/fido-authenticator-allowed-cryptography-list-v1.5.1-fd-20251016.html), [W3C WebAuthn Level 3 Recommendation](https://www.w3.org/TR/webauthn-3/), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964)
 
 - **WebAuthn / FIDO2 Platform Passkeys** (Authentication Standard · ECDSA P-256 (ES256) · Ed25519) — **Low HNDL · PQC Spec In Progress**
   - Passkey login challenges are ephemeral and not vulnerable to Harvest-Now-Decrypt-Later confidentiality theft.
@@ -4845,12 +4845,12 @@ _ = ct
 
 ### MongoDB
 - Crypto Stack: System OpenSSL · Queryable Encryption / CSFLE (AES-256)
-- Posture: Queryable Encryption AES-256 is quantum-resistant; TLS 1.3 PQC depends on OpenSSL 3.5+ OS linkage
+- Posture: Queryable Encryption AES-256 is quantum-resistant at rest; no native MongoDB/Atlas PQC TLS roadmap (host OpenSSL dependent)
 - Summary: MongoDB’s Queryable Encryption and Client-Side Field Level Encryption (CSFLE) use AES-256 symmetric encryption (quantum-safe at rest), while wire TLS relies on the underlying OpenSSL library and KMS key wrapping.
 - Vendor Docs: https://www.mongodb.com/docs/manual/core/security-transport-encryption/
-- References: [MongoDB Transport Encryption (TLS/SSL) Docs](https://www.mongodb.com/docs/manual/core/security-transport-encryption/), [MongoDB Atlas Security Architecture](https://www.mongodb.com/docs/manual/security/)
+- References: [MongoDB Transport Encryption (TLS/SSL) Docs](https://www.mongodb.com/docs/manual/core/security-transport-encryption/), [MongoDB WiredTiger Encryption at Rest (KMIP) Docs](https://www.mongodb.com/docs/manual/tutorial/configure-encryption/), [MongoDB Queryable Encryption with KMIP Tutorial](https://www.mongodb.com/docs/v7.0/core/queryable-encryption/tutorials/kmip/kmip-automatic/)
 
-- **MongoDB Server & Atlas TLS 1.3** (Document Database · Client & Replica-Set Wire TLS) — **Depends on OpenSSL 3.5+ Host**
+- **MongoDB Server & Atlas TLS 1.3** (Document Database · Client & Replica-Set Wire TLS) — **Classical TLS · OS OpenSSL Dependent**
   - Self-hosted `mongod` linked against OpenSSL `3.5+` (Ubuntu 26.04 / Debian 13 / RHEL 10) negotiates `X25519MLKEM768` on TLS 1.3.
   - Disable `TLS1_0`, `TLS1_1`, and `TLS1_2` in `net.tls.disabledProtocols` where drivers support TLS 1.3.
 - **Queryable Encryption & CSFLE** (Field-Level Encryption · AES-256-CBC/HMAC · Cloud KMS Key Wrap) — **AES-256 Safe · Audit KMS**
@@ -5841,15 +5841,15 @@ _ = ct
 
 ### MinIO & Ceph Object Storage
 - Crypto Stack: MinIO (Go 1.24+ crypto/tls · AES-256-GCM SSE) · Ceph RGW (OpenSSL 3.5+ · LUKS2)
-- Posture: MinIO built with Go 1.24+ negotiates X25519MLKEM768 by default; Ceph RGW inherits OpenSSL 3.5+ on modern Linux
+- Posture: MinIO explicitly added X25519MLKEM768 hybrid TLS (PR #21435, Go 1.24+); Ceph msgr2 remains classical with no native PQC roadmap
 - Summary: MinIO builds compiled with Go `1.24+` automatically negotiate hybrid `X25519MLKEM768` on S3 TLS 1.3 endpoints while encrypting objects at rest with `AES-256-GCM` SSE-KMS; Ceph RGW (Beast frontend) inherits host OpenSSL `3.5+` hybrid TLS alongside `AES-256-XTS` OSD dm-crypt encryption.
-- Vendor Docs: https://docs.min.io/aistor/installation/linux/network-encryption/
-- References: [MinIO Network Encryption (TLS) Documentation](https://docs.min.io/aistor/installation/linux/network-encryption/), [Ceph RADOS Gateway Frontends & TLS Docs](https://docs.ceph.com/en/latest/radosgw/frontends/), [Ceph Security Architecture Documentation](https://docs.ceph.com/en/latest/security/)
+- Vendor Docs: https://github.com/minio/minio/pull/21435
+- References: [MinIO PR #21435: Add X25519MLKEM768 Hybrid TLS Support](https://github.com/minio/minio/pull/21435), [MinIO Network Encryption (TLS) Documentation](https://docs.min.io/aistor/installation/linux/network-encryption/), [MinIO AIStor FIPS 140-3 Mode Documentation](https://docs.min.io/aistor/installation/linux/fips-mode/), [Ceph RADOS Gateway Frontends & TLS Docs](https://docs.ceph.com/en/latest/radosgw/frontends/)
 
 - **MinIO Object Store (S3 API & Console)** (S3-Compatible Object Storage · Go 1.24+ TLS 1.3 (X25519MLKEM768) · SSE-KMS AES-256-GCM) — **Go 1.24+ Hybrid TLS GA**
-  - MinIO releases compiled with Go `1.24+` enable `X25519MLKEM768` hybrid TLS 1.3 by default for S3 API (`9000`) and Console (`9001`) listeners.
+  - MinIO `minio/minio` PR `#21435` explicitly enabled `X25519MLKEM768` hybrid TLS 1.3 (Go `1.24+`) for S3 API (`9000`) and Console (`9001`) listeners.
   - Server-side object encryption (`SSE-KMS` / `SSE-S3` via KES/Vault) uses `AES-256-GCM` (Grover-safe); audit KES-to-KMS mTLS links for hybrid TLS 1.3.
-- **Ceph RADOS Gateway (RGW) & OSD Encryption** (Distributed Block / Object / File Storage · OpenSSL 3.5+ RGW TLS · Messenger v2 AES-GCM · OSD LUKS2) — **OS OpenSSL 3.5+ Dependent**
+- **Ceph RADOS Gateway (RGW) & OSD Encryption** (Distributed Block / Object / File Storage · OpenSSL 3.5+ RGW TLS · Messenger v2 AES-GCM · OSD LUKS2) — **Classical msgr2 · OS OpenSSL Dependent**
   - Ceph OSD `dm-crypt` (`AES-256-XTS`) and Messenger v2 (`msgr2` secure mode `AES-128-GCM` — check key-exchange posture) protect cluster disks; RGW HTTPS (`ssl_port`) inherits `X25519MLKEM768` when running on OpenSSL `3.5+` hosts (RHEL 10, Ubuntu 25.10+, Debian 13).
 
 ### GnuTLS
@@ -5997,12 +5997,12 @@ _ = ct
 
 ### JumpCloud
 - Crypto Stack: JumpCloud Cloud Directory · SAML / OIDC · Cloud RADIUS / LDAPS · Device Agent
-- Posture: Cloud API edge follows CDN/AWS TLS 1.3; Cloud RADIUS EAP-TLS, LDAPS & SAML assertions remain classical
+- Posture: No published native PQC roadmap; Cloud RADIUS (RadSec/EAP-TLS), LDAPS & SAML/OIDC federation remain classical
 - Summary: JumpCloud unifies cloud directory, SSO, Cloud RADIUS (`802.1X`), Cloud LDAP, and cross-platform MDM agents. While SaaS web/API edges benefit from cloud TLS 1.3 upgrades, `EAP-TLS` Wi-Fi certificates, `LDAPS`, and SAML/OIDC federation tokens remain classical pending ecosystem `ML-DSA` standards.
-- Vendor Docs: https://jumpcloud.com/security
-- References: [JumpCloud Security & Trust Architecture](https://jumpcloud.com/security), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964)
+- Vendor Docs: https://jumpcloud.com/support/configure-radsec-for-radius
+- References: [JumpCloud Support: Configure RadSec (RADIUS over TLS)](https://jumpcloud.com/support/configure-radsec-for-radius), [JumpCloud Support: Connect to Cloud LDAP with TLS/SSL](https://jumpcloud.com/support/connect-to-ldap-with-tls-ssl), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964)
 
-- **JumpCloud Cloud Directory, SSO & Device Agent** (Cloud Directory & MDM · HTTPS API TLS 1.3 · SAML/OIDC Tokens · Agent Telemetry) — **Classical SSO · Track Agent/Edge TLS**
+- **JumpCloud Cloud Directory, SSO & Device Agent** (Cloud Directory & MDM · HTTPS API TLS 1.3 · SAML/OIDC Tokens · Agent Telemetry) — **Classical SSO · No PQC Roadmap**
   - Enforce phishing-resistant FIDO2/WebAuthn MFA and short OIDC/SAML session lifetimes while IdPs await `RFC 9964` (`ML-DSA`) token signing.
   - Audit JumpCloud SSH key management policies to prefer `Ed25519`/`ECDSA P-384` and OpenSSH `10+` endpoints across managed macOS/Linux fleets.
 - **JumpCloud Cloud RADIUS & Cloud LDAP** (Network Auth & Directory Protocol · RADIUS / EAP-TLS · LDAPS) — **Classical EAP-TLS & LDAPS**
@@ -6036,14 +6036,14 @@ _ = ct
 - Crypto Stack: vodozemac (Olm / Megolm Rust) · IETF MLS Roadmap · Homeserver TLS 1.3
 - Posture: Olm/Megolm E2EE is classical Curve25519/Ed25519 today; federated homeservers should enable X25519MLKEM768 TLS immediately
 - Summary: Matrix (`vodozemac` Olm/Megolm) provides decentralized, federated end-to-end encrypted messaging used by governments and enterprises (`Element`). Current Olm/Megolm E2EE relies on classical `Curve25519`/`Ed25519` while the Matrix ecosystem tracks `IETF MLS` post-quantum ciphersuites (`draft-ietf-mls-pq-ciphersuites`); operators should immediately enable `X25519MLKEM768` on homeserver reverse proxies.
-- Vendor Docs: https://spec.matrix.org/latest/
-- References: [Matrix Specification Portal](https://spec.matrix.org/latest/), [Element Web Official GitHub Repository](https://github.com/element-hq/element-web), [IETF Draft: Post-Quantum Ciphersuites for MLS](https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/)
+- Vendor Docs: https://github.com/matrix-org/matrix-spec/issues/975
+- References: [Matrix Spec Issue #975: Quantum-Resistant Crypto Tracking](https://github.com/matrix-org/matrix-spec/issues/975), [Matrix Conference 2026: Post-Quantum Matrix Session](https://cfp.2026.matrix.org/matrix-conference-2026/talk/TZ8ZYX/), [IETF Draft: Post-Quantum Ciphersuites for MLS](https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/)
 
 - **Matrix E2EE Protocol (Olm / Megolm / vodozemac)** (Federated E2EE Messaging Protocol · Device Key Exchange (Curve25519) · Cross-Signing (Ed25519)) — **Classical E2EE · MLS PQC Tracked**
   - Current Matrix room encryption (`Olm`/`Megolm` via Rust `vodozemac`) uses classical Curve25519/Ed25519 asymmetric primitives — vulnerable to HNDL if encrypted room events are harvested from federated servers.
   - Next-generation group encryption tracks `IETF MLS` (`RFC 9420`) and `draft-ietf-mls-pq-ciphersuites` for scalable post-quantum federated rooms.
-- **Element Clients & Self-Hosted Homeservers (Synapse / Dendrite)** (Federation & Client-Server Transport · Reverse-Proxy TLS 1.3 (X25519MLKEM768)) — **PQ TLS via OpenSSL 3.5+ Proxy**
-  - Front Synapse/Matrix homeservers (`443` and federation port `8448`) behind OpenSSL `3.5+` NGINX/HAProxy/Caddy with `X25519MLKEM768` today to protect wire traffic from passive HNDL capture.
+- **Element Clients & Self-Hosted Homeservers (Synapse / Dendrite)** (Federation & Client-Server Transport · Reverse-Proxy TLS 1.3 (X25519MLKEM768)) — **Classical Transport · Reverse-Proxy Workaround**
+  - Synapse/Dendrite do not ship native PQC TLS defaults; front homeservers (`443` and federation port `8448`) behind OpenSSL `3.5+` NGINX/HAProxy/Caddy with `X25519MLKEM768` as a transport-layer mitigation against passive HNDL capture.
 
 ### Ericsson
 - Crypto Stack: Ericsson Dual-Mode 5G Core (SBA / SEPP TLS 1.3) · Cloud RAN IPsec · 3GPP SA3
