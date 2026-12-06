@@ -3,17 +3,17 @@
   "name": "DigitalOcean",
   "group": "cloud-tech",
   "cryptoStack": "Cloudflare Edge · Managed K8s (DOKS) · Linux Droplets",
-  "posture": "Control plane & DOKS 1.33+ inherit Go/Cloudflare PQ-TLS; Managed Load Balancers & Managed Databases require auditing",
-  "roadmapUrl": "https://www.digitalocean.com/trust",
-  "updated": "2026-12-04",
-  "summary": "DigitalOcean customers can run full hybrid `X25519MLKEM768` today on Droplets (Ubuntu 26.04 / Debian 13 OpenSSL `3.5+`) and DOKS Kubernetes `1.33+` clusters, while Managed Load Balancers, App Platform edges, and Managed Databases should be probed with `openssl s_client` or fronted by Cloudflare.",
+  "posture": "Published official PQC readiness plan aligned with NIST ML-KEM & ML-DSA across platform infrastructure and Spaces CDN; customer Droplets/DOKS can deploy OpenSSL 3.5 / Go 1.24+ today",
+  "roadmapUrl": "https://www.digitalocean.com/blog/post-quantum-cryptography-at-digitalocean",
+  "updated": "2026-12-06",
+  "summary": "DigitalOcean published its post-quantum cryptography readiness roadmap aligned with NIST ML-KEM and ML-DSA across platform infrastructure and Spaces CDN, while customers running Ubuntu 26.04 / Go 1.24+ on Droplets and DOKS can enable hybrid X25519MLKEM768 today.",
   "products": [
     {
       "name": "DigitalOcean Droplets & DOKS (Kubernetes 1.33+)",
       "type": "Cloud Compute & Managed K8s",
       "surface": "OS OpenSSL 3.5+ · Go 1.24+ API Server",
-      "status": "ready",
-      "statusLabel": "Customer Stack Ready",
+      "status": "in-progress",
+      "statusLabel": "PQC Rollout · Customer OS Ready",
       "details": [
         "Droplets running Ubuntu `26.04` / Debian `13` / Fedora support native OpenSSL `3.5+` and OpenSSH `10+` (`X25519MLKEM768` / `mlkem768x25519-sha256`).",
         "DOKS `1.33+` control planes inherit Go `1.24+` default `X25519MLKEM768` TLS 1.3."
@@ -32,12 +32,12 @@
   ],
   "references": [
     {
-      "label": "DigitalOcean Trust & Security Center",
-      "url": "https://www.digitalocean.com/trust"
+      "label": "DigitalOcean Blog: How DigitalOcean Is Preparing for Post-Quantum Cryptography",
+      "url": "https://www.digitalocean.com/blog/post-quantum-cryptography-at-digitalocean"
     },
     {
-      "label": "IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)",
-      "url": "https://datatracker.ietf.org/doc/html/rfc10024"
+      "label": "DigitalOcean Docs: Load Balancer SSL Termination & Passthrough",
+      "url": "https://docs.digitalocean.com/products/networking/load-balancers/how-to/ssl-termination/"
     }
   ]
 }
