@@ -540,6 +540,48 @@ tmsh save sys config
 
 **References:** [F5 Support KB K000149577: Enable Post-Quantum Cryptography in BIG-IP TMOS](https://my.f5.com/manage/s/article/K000149577), [F5 Support KB K000161408: BIG-IP 17.5.1+ PQC Configuration Guide](https://my.f5.com/manage/s/article/K000161408)
 
+#### Hitch TLS Proxy (Varnish Cache)
+- Minimum Version: Hitch 1.6+ · OpenSSL 3.5+
+- Support: Native OpenSSL 3.5+
+- Summary: Configures Hitch (official TLS terminator for Varnish Cache) with TLS 1.3 hybrid `ML-KEM` groups via OpenSSL `3.5+` and PROXYv2 forwarding.
+- Note: Hitch `1.6+` introduced `ciphersuites` (TLS 1.3 only) and `ecdh-curve` (calls OpenSSL `SSL_CTX_set1_curves_list`, aliasing `SSL_CTX_set1_groups_list` in OpenSSL `3.5+`). `tls-protos` takes an unquoted space-separated list (`TLSv1.3`). Never put TLS 1.3 cipher suites into `ciphers` — `ciphers` applies to TLS 1.2 only.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/hitch/hitch.conf — Hybrid Modern (Recommended)
+# Requires: Hitch 1.6+ linked against OpenSSL 3.5+
+frontend = "[*]:443"
+backend = "[127.0.0.1]:8443"
+pem-file = "/etc/hitch/example.com.pem"
+
+tls-protos = TLSv1.3
+ciphersuites = "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
+ecdh-curve = "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+
+write-proxy-v2 = on
+alpn-protos = "h2,http/1.1"
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/hitch/hitch.conf — CNSA 2.0 Strict (NSS / Level 5)
+# Requires: Hitch 1.6+ linked against OpenSSL 3.5+
+frontend = "[*]:443"
+backend = "[127.0.0.1]:8443"
+pem-file = "/etc/hitch/example.com.pem"
+
+tls-protos = TLSv1.3
+ciphersuites = "TLS_AES_256_GCM_SHA384"
+ecdh-curve = "SecP384r1MLKEM1024:MLKEM1024"
+
+write-proxy-v2 = on
+alpn-protos = "h2,http/1.1"
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Varnish Hitch Documentation (hitch.conf manual)](https://github.com/varnish/hitch/blob/master/hitch.conf.man.rst), [Varnish Hitch Changelog (v1.6.0+ ciphersuites & ecdh-curve)](https://github.com/varnish/hitch/blob/master/CHANGES.rst)
+
 ### Category: Cloud & Edge
 
 #### AWS (ALB / CloudFront)
@@ -4415,6 +4457,89 @@ done
 **Verify:** `jq '{specVersion, assets: ([.components[]? | select(.type=="cryptographic-asset")] | length)}' cbom-dir.json`
 
 **References:** [PQCA cbomkit-theia (GitHub Repository & CLI Docs)](https://github.com/cbomkit/cbomkit-theia), [OWASP CycloneDX Cryptographic Bill of Materials (CBOM)](https://cyclonedx.org/capabilities/cbom/)
+
+#### MongoDB (mongod TLS)
+- Minimum Version: MongoDB 8.0+ · Host OpenSSL 3.5+
+- Support: Host OpenSSL 3.5+ Linkage
+- Summary: Enforces TLS 1.3 and mutual TLS in MongoDB `8.x` `mongod.conf` while delegating hybrid `ML-KEM` key exchange to host OpenSSL `3.5+`.
+- Note: MongoDB `8.0` removed legacy `net.ssl` in favor of `net.tls` and has no native `mongod.conf` key-exchange group directive. Hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` requires `mongod` dynamically linked against OpenSSL `3.5+` with `Groups` configured in `/etc/ssl/openssl.cnf`. Keep TLS 1.3 suites in `opensslCipherSuiteConfig` and TLS 1.2 suites strictly in `opensslCipherConfig`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# /etc/mongod.conf — Hybrid Modern (TLS 1.3 + mTLS via Host OpenSSL 3.5+)
+# Prerequisite: set Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+# in /etc/ssl/openssl.cnf ([system_default_sect]) on an OpenSSL 3.5+ host.
+net:
+  port: 27017
+  bindIp: 127.0.0.1,example.com
+  tls:
+    mode: requireTLS
+    certificateKeyFile: /etc/mongodb/ssl/example.com.pem
+    CAFile: /etc/mongodb/ssl/ca.pem
+    disabledProtocols: TLS1_0,TLS1_1,TLS1_2
+    allowConnectionsWithoutCertificates: false
+
+setParameter:
+  opensslCipherSuiteConfig: "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# /etc/mongod.conf — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + mTLS)
+# Prerequisite: set Groups = SecP384r1MLKEM1024:MLKEM1024 in /etc/ssl/openssl.cnf on OpenSSL 3.5+.
+net:
+  port: 27017
+  bindIp: 127.0.0.1,example.com
+  tls:
+    mode: requireTLS
+    certificateKeyFile: /etc/mongodb/ssl/example.com.pem
+    CAFile: /etc/mongodb/ssl/ca.pem
+    disabledProtocols: TLS1_0,TLS1_1,TLS1_2
+    allowConnectionsWithoutCertificates: false
+
+setParameter:
+  opensslCipherSuiteConfig: "TLS_AES_256_GCM_SHA384"
+```
+
+**Verify:** `openssl s_client -connect example.com:27017 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [MongoDB Docs: Configuration File Options (net.tls)](https://www.mongodb.com/docs/manual/reference/configuration-options/), [MongoDB Docs: Configure mongod and mongos for TLS/SSL](https://www.mongodb.com/docs/manual/tutorial/configure-ssl/), [MongoDB Docs: opensslCipherConfig & opensslCipherSuiteConfig Parameters](https://www.mongodb.com/docs/manual/reference/parameters/)
+
+#### CockroachDB
+- Minimum Version: CockroachDB 25.x / 26.x (Go 1.24+)
+- Support: Native Go crypto/tls
+- Summary: Starts a secure CockroachDB node with native Go TLS 1.3 hybrid `ML-KEM` key exchange and strict `--tls-cipher-suites` allowlists.
+- Note: CockroachDB natively enables and prioritizes `X25519MLKEM768` (plus `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`) by default for TLS 1.3 inter-node and client-to-node connections. Inter-node traffic requires TLS 1.3 automatically; there is no `--min-tls-version` flag, so restricting `--tls-cipher-suites` to TLS 1.3 cipher suites enforces TLS 1.3 on SQL, RPC, and HTTP listeners as well.
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# cockroachdb-pqc-start.sh — Hybrid Modern (TLS 1.3 + Native X25519MLKEM768)
+exec cockroach start \
+  --certs-dir=/etc/cockroach/certs \
+  --advertise-addr=example.com \
+  --store=/var/lib/cockroachdb \
+  --join=node1.example.com,node2.example.com,node3.example.com \
+  --tls-cipher-suites=TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256,TLS_AES_128_GCM_SHA256
+```
+
+**CNSA 2.0 Strict:**
+```bash
+#!/usr/bin/env bash
+# cockroachdb-pqc-start.sh — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + FIPS-Ready Build)
+# Note: FIPS-ready builds omit standalone X25519 and offer SecP384r1MLKEM1024.
+export COCKROACH_TLS_HANDSHAKE_TIMEOUT=10s
+exec cockroach start \
+  --certs-dir=/etc/cockroach/certs \
+  --advertise-addr=example.com \
+  --store=/var/lib/cockroachdb \
+  --join=node1.example.com,node2.example.com,node3.example.com \
+  --tls-cipher-suites=TLS_AES_256_GCM_SHA384
+```
+
+**Verify:** `openssl s_client -connect example.com:26257 -starttls postgres -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [CockroachDB Docs: Transport Layer Security & Post-Quantum Cryptography](https://docs.cockroachlabs.com/docs/stable/security-reference/transport-layer-security), [CockroachDB Docs: cockroach start (--certs-dir & --tls-cipher-suites)](https://docs.cockroachlabs.com/docs/stable/cockroach-start)
 
 ### Category: Languages & SDKs
 
