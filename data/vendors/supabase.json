@@ -3,20 +3,20 @@
   "name": "Supabase",
   "group": "cloud-tech",
   "cryptoStack": "Cloudflare Edge · Supavisor (Elixir/OTP) · PostgreSQL OpenSSL",
-  "posture": "REST/Auth/Edge APIs inherit Cloudflare X25519MLKEM768; direct Postgres & Supavisor wire TLS and Auth JWTs need separate tracking",
-  "roadmapUrl": "https://supabase.com/docs/guides/security",
-  "updated": "2026-12-03",
-  "summary": "Supabase exposes multiple distinct cryptographic surfaces: public HTTP APIs (PostgREST, Auth, Storage, Edge Functions) benefit from Cloudflare’s `X25519MLKEM768` edge termination, whereas direct Postgres (`5432`), Supavisor connection pooling (`6543`), and Auth JWT signing keys (`ES256`/`RS256`) operate on separate stacks.",
+  "posture": "Project HTTPS APIs officially support TLS 1.3 X25519MLKEM768 (Dec 2026); Supavisor/direct Postgres & Auth JWTs tracked separately",
+  "roadmapUrl": "https://supabase.com/blog/post-quantum-cryptography-and-your-supabase-project",
+  "updated": "2026-12-06",
+  "summary": "On December 4, 2026, Supabase published official PQC guidance confirming project HTTPS APIs (`<project_ref>.supabase.co` — PostgREST, Auth, Storage, Edge Functions, Realtime) negotiate TLS 1.3 hybrid `X25519MLKEM768` with modern clients, while direct Postgres (`5432`), Supavisor (`6543`), and Auth JWT signing keys operate on separate stacks.",
   "products": [
     {
       "name": "Supabase REST (PostgREST), Storage & Edge Functions APIs",
       "type": "Hosted Data & Edge APIs",
       "surface": "HTTPS TLS 1.3 Key Exchange",
       "status": "ready",
-      "statusLabel": "Cloudflare PQ Edge",
+      "statusLabel": "X25519MLKEM768 Supported",
       "details": [
-        "Public `*.supabase.co` HTTPS endpoints (PostgREST, Realtime WSS, Storage, Deno Edge Functions) sit behind Cloudflare, negotiating hybrid `X25519MLKEM768` with modern clients.",
-        "Ensure client SDKs (Node `22.20+`, modern browsers, Deno, Cloudflare Workers) advertise TLS 1.3 `X25519MLKEM768`."
+        "Supabase's Dec 4, 2026 PQC guide confirms `<project_ref>.supabase.co` HTTPS endpoints (PostgREST, Realtime WSS, Storage, Edge Functions) negotiate hybrid `X25519MLKEM768` over TLS 1.3.",
+        "Ensure client runtimes (Node `22.20+`/`24.5+`, Go `1.24+`, OpenSSL `3.5+`, modern browsers) advertise TLS 1.3 `X25519MLKEM768`."
       ]
     },
     {
@@ -37,19 +37,19 @@
       "status": "in-progress",
       "statusLabel": "Classical Asymmetric JWT",
       "details": [
-        "Supabase Auth supports `HS256` (symmetric HMAC-SHA256) as well as asymmetric `RS256`/`ES256` JWT signing keys; asymmetric JWTs remain quantum-vulnerable until JOSE `ML-DSA` standards land.",
+        "Supabase recommends migrating from legacy `HS256` shared secrets to asymmetric signing keys (`ES256`/`RS256`) verified dynamically via `/auth/v1/.well-known/jwks.json` (`kid`) for zero-downtime future rotation to `ML-DSA` JWTs.",
         "Underlying AWS EBS volume encryption and Supabase Vault (`pgsodium` AEAD) use 256-bit symmetric cryptography (Grover-resistant at rest)."
       ]
     }
   ],
   "references": [
     {
-      "label": "Supabase Security Guides",
-      "url": "https://supabase.com/docs/guides/security"
+      "label": "Supabase Blog: Post-Quantum Cryptography & Your Supabase Project (Dec 4, 2026)",
+      "url": "https://supabase.com/blog/post-quantum-cryptography-and-your-supabase-project"
     },
     {
-      "label": "Cloudflare Post-Quantum TLS Edge Docs",
-      "url": "https://developers.cloudflare.com/ssl/post-quantum-cryptography/"
+      "label": "Supabase Security Guides",
+      "url": "https://supabase.com/docs/guides/security"
     }
   ]
 }

@@ -3,31 +3,30 @@
   "name": "Upstash (Redis, Vector & QStash)",
   "group": "cloud-tech",
   "cryptoStack": "Managed TLS · HTTPS REST API · Redis TLS",
-  "posture": "Mandatory TLS across REST & Redis wire endpoints + AES-256 at rest; verify PQ-TLS group per endpoint",
+  "posture": "Mandatory classical TLS across REST & Redis wire endpoints (no announced PQC roadmap); QStash uses symmetric HMAC-SHA256 signing",
   "roadmapUrl": "https://upstash.com/docs/redis/features/security",
-  "updated": "2026-12-03",
+  "updated": "2026-12-06",
   "summary": "Upstash enforces mandatory TLS across its serverless HTTP REST APIs (`https://*.upstash.io`), QStash webhooks, and native Redis TLS (`6379`) connections with encryption at rest, requiring operators to verify hybrid `X25519MLKEM768` negotiation on both HTTP and Redis wire ports.",
   "products": [
     {
       "name": "Upstash HTTP REST API & QStash",
       "type": "Serverless Data & Messaging API",
       "surface": "HTTPS TLS Key Exchange",
-      "status": "in-progress",
-      "statusLabel": "Verify TLS Group",
+      "status": "impacted",
+      "statusLabel": "No Announced PQC TLS",
       "details": [
-        "Enforces HTTPS across all REST (`@upstash/redis`, `@upstash/vector`) and QStash endpoints; verify `X25519MLKEM768` negotiation against your regional hostname.",
-        "QStash webhook signing uses HMAC/JWT signatures — keep signing keys rotated and enforce TLS 1.3 on webhook receivers."
+        "Enforces HTTPS across REST (`@upstash/redis`, `@upstash/vector`) and QStash endpoints; no primary Upstash doc announces hybrid `ML-KEM` TLS.",
+        "QStash webhook signing uses symmetric `HMAC-SHA256` (`Upstash-Signature` JWT), which is Grover-resistant with strong 256-bit keys."
       ]
     },
     {
       "name": "Upstash Native Redis TLS (Port 6379)",
       "type": "Managed Redis Wire Protocol",
-      "surface": "TLS · At-Rest Encryption",
-      "status": "in-progress",
-      "statusLabel": "Audit Wire TLS",
+      "surface": "TLS · At-Rest Encryption (Prod Pack / Enterprise)",
+      "status": "impacted",
+      "statusLabel": "No Announced PQC TLS",
       "details": [
-        "Native Redis connections enforce TLS in transit and cloud-backed encryption at rest (`AES-256`).",
-        "Verify both server and Redis client (`ioredis` / `redis-py` on OpenSSL `3.5+` or `go-redis` on Go `1.24+`) negotiate TLS 1.3 hybrid ML-KEM."
+        "Native Redis connections enforce classical TLS in transit; encryption at rest is available on **Prod Pack and Enterprise** plans (not enabled on all tiers)."
       ]
     }
   ],
@@ -39,6 +38,10 @@
     {
       "label": "Upstash REST API Documentation",
       "url": "https://upstash.com/docs/redis/features/restapi"
+    },
+    {
+      "label": "Upstash QStash Security & Webhook Signing Docs",
+      "url": "https://upstash.com/docs/qstash/features/security"
     }
   ]
 }
