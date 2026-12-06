@@ -4,7 +4,7 @@
   "group": "hw-pki",
   "cryptoStack": "PowerEdge iDRAC · PowerStore / PowerMax / PowerProtect · OpenSSL",
   "posture": "AES-256 D@RE safe; CBOM & FIPS 203/204 hybrid roadmap underway for iDRAC, storage arrays & firmware",
-  "roadmapUrl": "https://www.dell.com/en-us/infohub",
+  "roadmapUrl": "https://www.dell.com/en-us/learn/lp/post-quantum-cryptography",
   "updated": "2026-12-05",
   "summary": "Dell Technologies encrypts storage-at-rest (`PowerStore`, `PowerMax`, `PowerProtect`) with Grover-resistant `AES-256-XTS`, while out-of-band `iDRAC` management TLS, KMIP key wrapping, and signed server/storage firmware require staged FIPS 203/204/SP 800-208 upgrades.",
   "products": [
@@ -20,25 +20,25 @@
       ]
     },
     {
-      "name": "PowerEdge Servers & iDRAC Out-of-Band Management",
+      "name": "PowerEdge 17G & iDRAC 10 Out-of-Band Management",
       "type": "Server BMC & Firmware Root of Trust",
-      "surface": "UEFI / iDRAC Firmware Signing · Redfish TLS · SSH",
-      "status": "impacted",
-      "statusLabel": "Classical BMC TLS & Firmware",
+      "surface": "LMS Firmware Signing · ML-DSA Code Signing · Redfish TLS",
+      "status": "in-progress",
+      "statusLabel": "17G / iDRAC 10 LMS Shipped · Legacy Impacted",
       "details": [
-        "iDRAC Redfish APIs, SSH consoles, and BIOS/BMC silicon roots of trust rely on classical RSA/ECDSA certificates and signatures on current generations.",
-        "Keep iDRAC strictly on air-gapped or PQ-VPN management VLANs and require CNSA 2.0 (`LMS`/`XMSS` or `ML-DSA`) firmware signing in 2027+ server RFPs."
+        "PowerEdge `17G` with `iDRAC 10` ships quantum-resistant `LMS` (NIST SP 800-208) firmware signing, transitions software signing toward `ML-DSA`, and implements SPDM 1.2.0 attestation.",
+        "Older `14G`–`16G` PowerEdge servers and Redfish/SSH management TLS remain classical — isolate iDRAC VLANs behind PQ VPN/bastions."
       ]
     }
   ],
   "references": [
     {
-      "label": "Dell Technologies Info Hub",
-      "url": "https://www.dell.com/en-us/infohub"
+      "label": "Dell Technologies: Post-Quantum Cryptography Readiness Hub",
+      "url": "https://www.dell.com/en-us/learn/lp/post-quantum-cryptography"
     },
     {
-      "label": "Dell Official GitHub Organization",
-      "url": "https://github.com/dell"
+      "label": "Dell Blog: Securing Storage from Silicon to Software — Layered PQC Readiness",
+      "url": "https://www.dell.com/en-us/blog/securing-storage-dell-s-layered-approach-to-pqc-readiness-is-the-pqc-blog2-one"
     },
     {
       "label": "NIST PQC Standardization Project",
