@@ -6275,6 +6275,79 @@ _ = ct
 - **Notion API & Enterprise SAML SSO / SCIM** (Integrations & Identity · API Tokens · SAML Assertions) — **Classical Federation**
   - SAML assertions and integration tokens use classical signatures; keep sessions short and track IdP `ML-DSA` support (`RFC 9964`).
 
+### Alibaba Cloud
+- Crypto Stack: Alibaba Cloud ESA (Edge TLS 1.3) · GVSM PQC HSM (Beta) · Cloud KMS
+- Posture: Default-on X25519MLKEM768 hybrid TLS on Edge Security Acceleration (ESA) and GVSM PQC HSM beta supporting NIST ML-KEM, ML-DSA, SLH-DSA, and LMS
+- Summary: Alibaba Cloud deploys default-on hybrid post-quantum TLS (X25519MLKEM768) across its global Edge Security Acceleration (ESA) nodes and offers the GVSM Post-Quantum Cipher Machine (Beta) supporting NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), and LMS.
+- Vendor Docs: https://www.alibabacloud.com/help/en/edge-security-acceleration/esa/user-guide/post-quantum-encryption
+- References: [Alibaba Cloud Docs: ESA Post-Quantum Encryption (PQC)](https://www.alibabacloud.com/help/en/edge-security-acceleration/esa/user-guide/post-quantum-encryption), [Alibaba Cloud Docs: GVSM Post-Quantum Cipher Machine (Beta)](https://www.alibabacloud.com/help/en/kms/cloud-hardware-security-module/product-overview/gvsm-post-quantum-cipher-machine-beta), [Alibaba Cloud Blog: What Is Post-Quantum Encryption and How to Enable It on ESA](https://www.alibabacloud.com/blog/what-is-post-quantum-encryption---and-how-to-enable-it-on-esa_603220)
+
+- **Alibaba Cloud Edge Security Acceleration (ESA)** (CDN / Edge Security · Client-to-Edge TLS 1.3) — **Default On**
+  - Negotiates X25519MLKEM768 hybrid post-quantum key exchange by default on global ESA edge nodes for supported TLS 1.3 clients.
+- **Alibaba Cloud GVSM Post-Quantum Cipher Machine** (Cloud HSM · FIPS 203 ML-KEM · FIPS 204 ML-DSA · FIPS 205 SLH-DSA · LMS) — **Beta**
+  - Cloud HSM beta supporting NIST-standardized ML-KEM, ML-DSA, SLH-DSA, and hash-based LMS for enterprise key management and digital identities.
+- **Alibaba Cloud Core Control Plane, KMS & Certificates** (Cloud APIs & PKI · Managed KMS · Origin TLS · WebPKI) — **Tracking**
+  - Broader managed cloud APIs, origin TLS, and WebPKI certificate issuance remain in classical transition outside ESA edge and GVSM PQC HSM beta.
+
+### Veeam
+- Crypto Stack: Veeam Data Platform 13.1+ · Hybrid ECC + ML-KEM Data Movers · AES-256
+- Posture: Hybrid NIST FIPS 203 (ML-KEM) key exchange for Veeam Data Mover network traffic; AES-256 data-at-rest; PQC auto-disabled in strict FIPS mode
+- Summary: Veeam Data Platform 13.1+ and Veeam Backup & Replication implement hybrid classical + NIST FIPS 203 (ML-KEM) key exchange for Veeam Data Mover network handshakes against Harvest-Now-Decrypt-Later attacks, while backup archives use Grover-resistant AES-256 encryption. Enabling strict FIPS mode automatically disables PQC pending formal FIPS validation.
+- Vendor Docs: https://helpcenter.veeam.com/wn/vdp/13.1/security.html
+- References: [Veeam Data Platform 13.1 What's New: Security & PQC](https://helpcenter.veeam.com/wn/vdp/13.1/security.html), [Veeam Backup & Replication: Supported Cipher Suites and Protocols](https://helpcenter.veeam.com/docs/vbr/userguide/cipher_suites_protocols.html)
+
+- **Veeam Backup & Replication — Data Mover Transport** (Backup Transport · Hybrid ECC + ML-KEM (FIPS 203)) — **Prod Ready (v13.1+)**
+  - Protects network handshakes between Veeam Data Movers using hybrid classical + NIST ML-KEM (FIPS 203).
+  - Automatically disabled when strict FIPS-compliant mode is enabled pending formal FIPS module validation.
+- **Veeam Backup Encryption at Rest** (Backup Storage · AES-256 Encrypted Archives) — **Quantum-Safe Symmetric**
+  - Encrypts long-term backup archives using Grover-resistant AES-256 symmetric encryption.
+- **Strict FIPS-Validated PQC & PQ Component Signing** (Compliance & Signing · FIPS 140-3 PQC · ML-DSA / SLH-DSA) — **Pending FIPS Validation**
+  - Strict FIPS mode disables PQC key exchange until FIPS-validated PQC modules and ML-DSA/SLH-DSA signing land.
+
+### Commvault
+- Crypto Stack: Commvault Cloud / CommCell 11.42+ (sPostQuantumKEM · sPostQuantumCerts)
+- Posture: Opt-in post-quantum key encapsulation (sPostQuantumKEM) and PQC certificates (sPostQuantumCerts) across CommCell components
+- Summary: Commvault 11.42+ documents CommCell additional settings (sPostQuantumKEM and sPostQuantumCerts) to enable post-quantum key encapsulation and digital signature certificates across CommServe, Web Server, MediaAgents, and Windows/Linux clients on fresh installations.
+- Vendor Docs: https://documentation.commvault.com/11.42/software/enabling_post_quantum_cryptography.html
+- References: [Commvault 11.42 Docs: Enabling Post-Quantum Cryptography](https://documentation.commvault.com/11.42/software/enabling_post_quantum_cryptography.html), [Commvault Docs: Additional Setting sPostQuantumKEM](https://documentation.commvault.com/additionalsetting/spostquantumkem-20688.html)
+
+- **Commvault CommCell PQC Transport & Certificates** (Enterprise Backup & Cyber Resilience · CommServe · MediaAgents · Windows/Linux Clients) — **Opt-In (Fresh Install)**
+  - Additional settings sPostQuantumKEM and sPostQuantumCerts enable post-quantum key encapsulation and PQC certificates across CommServe, Web Server, MediaAgents, and clients.
+- **Existing CommCell In-Place Migration & Final FIPS Naming** (Cloud Backup Platform · In-Place Upgrades · FIPS 203/204/205) — **Transitioning**
+  - Documented PQC activation targets fresh CommServe installations; transitioning existing CommCells and final standardized NIST parameter sets remains ongoing.
+
+### Cato Networks
+- Crypto Stack: Cato SASE Cloud · Cato Client TLS 1.3 · IKEv2 IPsec · Quantum-Safe TLSi
+- Posture: Shipped X25519MLKEM768 on Cato Windows Client v6.0+, hybrid-first IKEv2 IPsec (RFC 8784 / RFC 9370), and Quantum-Safe TLS Inspection
+- Summary: Cato Networks integrates Post-Quantum Cryptography across its SASE Cloud Platform: Cato Windows Client v6.0+ negotiates X25519MLKEM768 over TLS 1.3 to Cato PoPs, site-to-site IPsec tunnels support hybrid-first IKEv2 (RFC 8784 PPKs and RFC 9370 ML-KEM), and Quantum-Safe TLS Inspection (TLSi) logs and enforces PQC policies on both inspected legs.
+- Vendor Docs: https://knowledge.catonetworks.com/docs/what-is-pqc-for-ipsec-tunnels
+- References: [Cato Knowledge Base: What Is PQC for IPsec Tunnels?](https://knowledge.catonetworks.com/docs/what-is-pqc-for-ipsec-tunnels), [Cato Networks Blog: The Joint Statement and Cato's Path to Post-Quantum Readiness](https://www.catonetworks.com/blog/the-joint-statement-and-catos-path-to-post-quantum-readiness/), [Cato Networks Blog: The Post-Quantum Journey Begins](https://www.catonetworks.com/blog/the-post-quantum-journey-begins/)
+
+- **Cato Client (Remote Access ZTNA / VPN)** (SASE Remote Access · Windows Client v6.0+ · TLS 1.3 X25519MLKEM768) — **Prod Ready (Windows v6.0+)**
+  - Cato Windows Client v6.0+ negotiates X25519MLKEM768 hybrid post-quantum key exchange over TLS 1.3 to Cato PoPs.
+- **Cato Site-to-Site IPsec WAN (IKEv2)** (SD-WAN / IPsec · IKEv2 RFC 8784 PPK · RFC 9370 ML-KEM) — **Prod Ready**
+  - Supports hybrid-first IKEv2 quantum-resistant key exchange for site-to-site IPsec tunnels using RFC 8784 PPKs and RFC 9370 ML-KEM.
+- **Cato Quantum-Safe TLS Inspection (TLSi)** (SSE / TLS Proxy · Client-to-PoP & PoP-to-Origin TLS 1.3) — **Prod Ready**
+  - Logs post-quantum key exchange and signature parameters on both inspected legs and supports per-rule PQC enforcement.
+- **Non-Windows Cato Clients & PQ Certificates** (Endpoint Clients & PKI · macOS / Linux / Mobile Clients · ML-DSA Certs) — **Expanding**
+  - Expanding native X25519MLKEM768 client parity beyond Windows v6.0+ and post-quantum certificate authentication remain in rollout.
+
+### AppViewX
+- Crypto Stack: AppViewX AVX ONE (CERT+ CLM · Quantum Trust Hub · PQC Test Center · SIGN+)
+- Posture: Shipping Quantum Trust Hub CBOM discovery, ML-DSA / SLH-DSA / hybrid CLM automation, and hosted PQC Test Center sandbox
+- Summary: AppViewX delivers enterprise post-quantum readiness through its Quantum Trust Hub (cryptographic discovery and CBOM/SBOM ingestion), CERT+ CLM automation for ML-DSA, SLH-DSA, and hybrid/composite certificates across multi-CA environments, and a hosted PQC Test Center sandbox.
+- Vendor Docs: https://www.appviewx.com/solutions/crypto-agility-and-post-quantum-cryptography-readiness/
+- References: [AppViewX: Crypto-Agility and Post-Quantum Cryptography Readiness](https://www.appviewx.com/solutions/crypto-agility-and-post-quantum-cryptography-readiness/), [AppViewX PQC Test Center Sandbox](https://pqc-test-center.appviewx.com/), [AppViewX: Role of Certificate Automation in PQC Migration](https://www.appviewx.com/blogs/role-of-certificate-automation-in-pqc-management/), [AppViewX: Post-Quantum Code Signing Guide](https://www.appviewx.com/blogs/post-quantum-code-signing-guide/)
+
+- **AppViewX Quantum Trust Hub & Discovery** (Cryptographic Discovery / CBOM · Certificates · TLS Ciphers · CBOM / SBOM) — **Prod Ready**
+  - Scans enterprise certificates and TLS configurations and ingests CBOM/SBOM data to inventory HNDL-exposed assets.
+- **AppViewX CERT+ (PQC Certificate Lifecycle Management)** (CLM / PKI Automation · ML-DSA · SLH-DSA · Hybrid/Composite Certs) — **Prod Ready**
+  - Automates issuance and lifecycle management of ML-DSA, SLH-DSA, and hybrid/composite certificates across multiple Certificate Authorities.
+- **AppViewX PQC Test Center** (PQC PKI Sandbox · Hosted Quantum-Safe PKI Hierarchies) — **Sandbox Ready**
+  - Hosted sandbox environment for testing quantum-safe PKI hierarchies, PQC keys, and certificates prior to production rollout.
+- **AppViewX SIGN+ (Post-Quantum Code Signing)** (Code & Artifact Signing · ML-DSA · LMS / XMSS Pipelines) — **Transitioning**
+  - Provides PQC code-signing migration tooling for ML-DSA and LMS/XMSS as downstream software and firmware verifiers adopt FIPS 204/205.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
