@@ -3,10 +3,10 @@
   "name": "Atlassian",
   "group": "cloud-tech",
   "cryptoStack": "Cloudflare / AWS Edge · Java / OpenSSH (Data Center)",
-  "posture": "Cloud web apps inherit PQ edge TLS; Bitbucket SSH KEX & self-hosted Data Center require explicit upgrades",
-  "roadmapUrl": "https://www.atlassian.com/trust/security",
-  "updated": "2026-12-03",
-  "summary": "Atlassian Cloud (Jira, Confluence, Bitbucket) benefits from cloud edge TLS modernization, while Git-over-SSH on Bitbucket and self-hosted Data Center deployments (Tomcat/JDK + reverse proxy) require explicit PQC hardening.",
+  "posture": "Atlassian Cloud HTTPS & Bitbucket Cloud SSH (mlkem768x25519-sha256) are PQC-ready; self-hosted Data Center tracks BSERV-20202",
+  "roadmapUrl": "https://jira.atlassian.com/browse/BCLOUD-23914",
+  "updated": "2026-12-05",
+  "summary": "Atlassian Cloud (Jira, Confluence, Bitbucket) supports hybrid `X25519MLKEM768` HTTPS and Bitbucket Cloud SSH rolled out `mlkem768x25519-sha256` (`BCLOUD-23914`), while self-hosted Bitbucket Data Center tracks native PQC SSH (`BSERV-20202`) and requires a PQ-capable reverse proxy.",
   "products": [
     {
       "name": "Jira, Confluence & Bitbucket Cloud (HTTPS)",
@@ -20,21 +20,35 @@
       ]
     },
     {
-      "name": "Bitbucket SSH & Self-Hosted Data Center",
-      "type": "Git SSH & On-Prem Java Apps",
-      "surface": "SSH KEX · Reverse Proxy TLS",
-      "status": "in-progress",
-      "statusLabel": "Audit SSH & Proxy",
+      "name": "Bitbucket Cloud SSH (git@bitbucket.org)",
+      "type": "Git-over-SSH Transport",
+      "surface": "SSH Key Exchange (mlkem768x25519-sha256)",
+      "status": "ready",
+      "statusLabel": "Shipped (BCLOUD-23914)",
       "details": [
-        "Verify `git@bitbucket.org` SSH KEX negotiation with `ssh -vv -T git@bitbucket.org` against OpenSSH `10+` `WarnWeakCrypto` warnings.",
-        "For self-hosted Jira/Confluence/Bitbucket Data Center, terminate TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy and upgrade JVM runtimes to JDK `24+`."
+        "Atlassian rolled out hybrid `mlkem768x25519-sha256` SSH KEX on Bitbucket Cloud (`BCLOUD-23914`), resolving OpenSSH `10.1+` `WarnWeakCrypto` warnings."
+      ]
+    },
+    {
+      "name": "Self-Hosted Data Center (Jira / Confluence / Bitbucket DC)",
+      "type": "On-Prem Java Apps & SSH",
+      "surface": "Reverse Proxy TLS · Bitbucket DC SSH",
+      "status": "in-progress",
+      "statusLabel": "Tracking BSERV-20202",
+      "details": [
+        "Bitbucket Data Center native `mlkem768x25519-sha256` SSH support is tracked under `BSERV-20202`.",
+        "Terminate HTTPS TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy and upgrade JVM runtimes to JDK `24+`."
       ]
     }
   ],
   "references": [
     {
-      "label": "Atlassian Trust & Security Center",
-      "url": "https://www.atlassian.com/trust/security"
+      "label": "Atlassian Jira BCLOUD-23914: Bitbucket Cloud PQC SSH (Fixed)",
+      "url": "https://jira.atlassian.com/browse/BCLOUD-23914"
+    },
+    {
+      "label": "Atlassian Jira BSERV-20202: Bitbucket Data Center mlkem768x25519-sha256 SSH",
+      "url": "https://jira.atlassian.com/browse/BSERV-20202"
     },
     {
       "label": "Atlassian Cloud Security Architecture",

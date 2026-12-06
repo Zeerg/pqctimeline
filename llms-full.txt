@@ -27,6 +27,7 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-07-23 · Fortinet** — [From Awareness to Action: Helping Organizations Prepare for Post-Quantum Cryptography](https://www.fortinet.com/blog/industry-trends/from-awareness-to-action-helping-organizations-prepare-for-post-quantum-cryptography) (Vendor Guidance; FortiOS 7.6+ ML-KEM IKEv2 & SSL inspection readiness): Fortinet outlines enterprise transition steps from PQC awareness to operational deployment, covering FortiOS `7.6+` hybrid `ML-KEM` IPsec tunnels, deep SSL inspection compatibility for hybrid ClientHello packets, and federal compliance preparation.
 - **2026-05-20 · Red Hat** — [Building the Levee: Why Red Hat's Post-Quantum Strategy Is Already in Production](https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production) (Shipped GA; RHEL 10.1 & OpenShift 4.22 default hybrid ML-KEM): Red Hat details production-ready post-quantum cryptography across RHEL `10.1+` system-wide `crypto-policies` and OpenShift `4.22+`, enabling default hybrid `X25519MLKEM768` TLS 1.3 across Go, OpenSSL 3.5, and container base images.
 - **2026-10-20 · 1Password** — [Launching Post-Quantum Safe Passkeys (ML-DSA / RFC 9964)](https://1password.com/blog/post-quantum-passkeys) (Shipped GA; First enterprise password manager with ML-DSA passkeys): 1Password adds NIST `ML-DSA` (FIPS 204 / COSE RFC 9964) support for passkeys alongside hybrid post-quantum TLS deployed across its web app in March 2026.
+- **2026-09-22 · GitHub** — [Security Improvements for SSH: Hybrid mlkem768x25519-sha256 on GitHub.com](https://blog.github.com/changelog/2026-09-22-security-improvements-for-ssh/) (Shipped GA; Live Oct 14, 2026 on GitHub.com · GHES 3.24 planned): GitHub announces hybrid post-quantum SSH key exchange (`mlkem768x25519-sha256`) enabled starting October 14, 2026 on `github.com` and GHEC Data Residency (excluding US FIPS region), with GitHub Enterprise Server `3.24` planned.
 - **2026-12-03 · NIST** — [NIST Statement on Implications of Recent Research on Cryptographic Security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) (Urgent Statement; PQC standards intact · More aggressive deprecation timeline incoming): Following assessment of recent research reported by Anthropic and the NSA, NIST reaffirmed confidence in its finalized PQC standards (`FIPS 203`/`204`/`205`), urged organizations to aggressively accelerate PQC migration on high-risk systems, and announced a revised, more aggressive deprecation timeline for quantum-vulnerable classical algorithms.
 - **2026-12-03 · Google Chrome** — [Keeping HTTPS Connections Safe in Chrome (ECDSA P-256 CA Distrust & Early 2027 MTCs)](https://blog.google/security/keeping-https-connections-safe-in-chrome/) (Urgent Deadline; Mar 15, 2027 P-256 CA distrust · Early 2027 MTCs): Chrome will stop trusting CA keys using `ECDSA P-256` (`secp256r1`) on March 15, 2027 (showing a full-page interstitial on impacted sites), urges migrating server keys off P-256 and enabling `X25519MLKEM768`, and confirms CA interop testing for Merkle Tree Certificates (MTCs) targeting very early 2027.
 - **2026-12-03 · Let's Encrypt (ISRG)** — [Let's Encrypt Cryptographic Algorithm Plans & Recommendations (ML-DSA MTCs, P-384, RSA-3072)](https://letsencrypt.org/2026/12/03/crypto-algorithms) (Accelerated Rollout; Early Feb 2027 ML-DSA MTCs · Default P-384 / RSA-3072): Citing the Dec 2 NSA advisory, Let's Encrypt is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA (urging ACME clients to add profiles, `ML-DSA`, and landmark relative certs), confirms its ECDSA roots/intermediates already use `P-384`, and recommends defaulting end-entity certs to `ECDSA P-384` or `RSA-3072`.
@@ -4567,19 +4568,19 @@ _ = ct
 
 ### GitHub
 - Crypto Stack: Edge TLS 1.3 · Custom SSH (git@github.com) · GPG / SSH Commit Signing
-- Posture: GitHub.com HTTPS negotiates hybrid ML-KEM; git SSH & commit signing require ongoing PQC tracking
-- Summary: GitHub hosts the global software supply chain—HTTPS endpoints benefit from modern hybrid TLS 1.3, while Git SSH transport and long-lived GPG/SSH commit signatures remain key migration areas.
-- Vendor Docs: https://github.blog/security/
-- References: [GitHub Security Blog](https://github.blog/security/), [GitHub Docs: SSH Key Fingerprints & Security](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+- Posture: GitHub.com HTTPS (X25519MLKEM768) and Git-over-SSH (mlkem768x25519-sha256, Oct 14, 2026) are PQC-ready; commit signing remains classical
+- Summary: GitHub.com HTTPS negotiates hybrid `X25519MLKEM768` and Git-over-SSH (`git@github.com`) enabled hybrid `mlkem768x25519-sha256` starting October 14, 2026 (scheduled for GHES 3.24), while long-lived GPG/SSH commit signatures remain classical.
+- Vendor Docs: https://blog.github.com/changelog/2026-09-22-security-improvements-for-ssh/
+- References: [GitHub Changelog: Security Improvements for SSH (mlkem768x25519-sha256, Sep 2026)](https://blog.github.com/changelog/2026-09-22-security-improvements-for-ssh/), [GitHub Docs: SSH Key Fingerprints & Security](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
 
 - **GitHub.com Web, API & Git-over-HTTPS** (Developer Platform / Git · HTTPS TLS 1.3 (X25519MLKEM768)) — **TLS Hybrid Ready**
   - Modern browsers and OpenSSL `3.5+` `git` clients negotiate hybrid `X25519MLKEM768` over HTTPS.
   - Prefer Git-over-HTTPS on OpenSSL `3.5+` clients when moving highly sensitive private repositories.
-- **Git-over-SSH (`git@github.com`)** (Git Transport · SSH Key Exchange (`mlkem768x25519-sha256`)) — **Verify KEX with ssh -vv**
-  - Test negotiated KEX directly via `ssh -vvT git@github.com 2>&1 | grep 'kex: algorithm:'` on OpenSSH `10.0+`.
-  - OpenSSH `10+` will emit `WarnWeakCrypto` automatically whenever a Git SSH server lacks hybrid PQC KEX.
+- **Git-over-SSH (git@github.com)** (Git Transport · SSH Key Exchange (mlkem768x25519-sha256)) — **Live Oct 14, 2026 (GHES 3.24 Planned)**
+  - GitHub enabled hybrid `mlkem768x25519-sha256` SSH KEX starting October 14, 2026 on `github.com` and GHEC Data Residency (excluding US FIPS region), with GitHub Enterprise Server `3.24` planned.
+  - Verify negotiated KEX via `ssh -vvT git@github.com 2>&1 | grep 'kex: algorithm:'` on OpenSSH `10.0+`.
 - **Git Commit & Release Signing (GPG / SSH / Sigstore)** (Software Supply Chain · Long-Lived Commit Signatures) — **Classical Signatures Today**
-  - GPG (`RSA`/`Ed25519`) and SSH commit signatures remain classical; track OpenPGP PQC and Sigstore `ML-DSA` support for long-lived release provenance.
+  - GPG (`RSA`/`Ed25519`) and SSH commit signatures remain classical; track OpenPGP PQC (`RFC 9980`) and Sigstore `ML-DSA` support for long-lived release provenance.
 
 ### Meta (WhatsApp & Messenger)
 - Crypto Stack: Fizz TLS 1.3 · Noise / Signal Protocol
@@ -4685,7 +4686,7 @@ _ = ct
 - Posture: gitlab-sshd 18.2.4+ ships ML-KEM SSH KEX; web TLS depends on OpenSSL 3.5+ or external PQ proxy
 - Summary: Self-hosted GitLab combines a Ruby/Rails application core, bundled NGINX (OpenSSL 3), and Go-based `gitlab-sshd` / GitLab Runner. GitLab `18.2.4+` added hybrid `mlkem768x25519-sha256` SSH KEX in `gitlab-sshd`, while HTTPS PQ-TLS requires either an OpenSSL `3.5+` bundled NGINX build or an external PQ-capable reverse proxy.
 - Vendor Docs: https://docs.gitlab.com/omnibus/settings/ssl/
-- References: [GitLab Omnibus SSL / NGINX Docs](https://docs.gitlab.com/omnibus/settings/ssl/), [GitLab SSH (gitlab-sshd) Docs](https://docs.gitlab.com/administration/operations/gitlab_sshd/)
+- References: [GitLab Issue #568265: OpenSSH 10.1 Post-Quantum Key Agreement](https://gitlab.com/gitlab-org/gitlab/-/work_items/568265), [GitLab Omnibus SSL / NGINX Docs](https://docs.gitlab.com/omnibus/settings/ssl/), [GitLab SSH (gitlab-sshd) Docs](https://docs.gitlab.com/administration/operations/gitlab_sshd/)
 
 - **Self-Hosted GitLab (Omnibus & Helm)** (DevSecOps Platform · HTTPS TLS · Container Registry · Pages) — **OpenSSL 3.5+ / External Proxy**
   - Set `nginx['ssl_protocols'] = "TLSv1.3"` and `nginx['ssl_ecdh_curve'] = "X25519MLKEM768:..."` (plus `registry_nginx` and `pages_nginx`) in `/etc/gitlab/gitlab.rb` once bundled NGINX links OpenSSL `3.5+`.
@@ -4809,17 +4810,19 @@ _ = ct
 
 ### Atlassian
 - Crypto Stack: Cloudflare / AWS Edge · Java / OpenSSH (Data Center)
-- Posture: Cloud web apps inherit PQ edge TLS; Bitbucket SSH KEX & self-hosted Data Center require explicit upgrades
-- Summary: Atlassian Cloud (Jira, Confluence, Bitbucket) benefits from cloud edge TLS modernization, while Git-over-SSH on Bitbucket and self-hosted Data Center deployments (Tomcat/JDK + reverse proxy) require explicit PQC hardening.
-- Vendor Docs: https://www.atlassian.com/trust/security
-- References: [Atlassian Trust & Security Center](https://www.atlassian.com/trust/security), [Atlassian Cloud Security Architecture](https://www.atlassian.com/trust/security/data-management)
+- Posture: Atlassian Cloud HTTPS & Bitbucket Cloud SSH (mlkem768x25519-sha256) are PQC-ready; self-hosted Data Center tracks BSERV-20202
+- Summary: Atlassian Cloud (Jira, Confluence, Bitbucket) supports hybrid `X25519MLKEM768` HTTPS and Bitbucket Cloud SSH rolled out `mlkem768x25519-sha256` (`BCLOUD-23914`), while self-hosted Bitbucket Data Center tracks native PQC SSH (`BSERV-20202`) and requires a PQ-capable reverse proxy.
+- Vendor Docs: https://jira.atlassian.com/browse/BCLOUD-23914
+- References: [Atlassian Jira BCLOUD-23914: Bitbucket Cloud PQC SSH (Fixed)](https://jira.atlassian.com/browse/BCLOUD-23914), [Atlassian Jira BSERV-20202: Bitbucket Data Center mlkem768x25519-sha256 SSH](https://jira.atlassian.com/browse/BSERV-20202), [Atlassian Cloud Security Architecture](https://www.atlassian.com/trust/security/data-management)
 
 - **Jira, Confluence & Bitbucket Cloud (HTTPS)** (Enterprise SaaS · Edge TLS 1.3 Key Exchange) — **PQ Edge TLS**
   - Atlassian Cloud HTTPS endpoints route through modern cloud edges supporting hybrid `X25519MLKEM768` TLS 1.3.
   - Data at rest is encrypted with `AES-256` (including Bring-Your-Own-Key AWS KMS integration on Enterprise plans).
-- **Bitbucket SSH & Self-Hosted Data Center** (Git SSH & On-Prem Java Apps · SSH KEX · Reverse Proxy TLS) — **Audit SSH & Proxy**
-  - Verify `git@bitbucket.org` SSH KEX negotiation with `ssh -vv -T git@bitbucket.org` against OpenSSH `10+` `WarnWeakCrypto` warnings.
-  - For self-hosted Jira/Confluence/Bitbucket Data Center, terminate TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy and upgrade JVM runtimes to JDK `24+`.
+- **Bitbucket Cloud SSH (git@bitbucket.org)** (Git-over-SSH Transport · SSH Key Exchange (mlkem768x25519-sha256)) — **Shipped (BCLOUD-23914)**
+  - Atlassian rolled out hybrid `mlkem768x25519-sha256` SSH KEX on Bitbucket Cloud (`BCLOUD-23914`), resolving OpenSSH `10.1+` `WarnWeakCrypto` warnings.
+- **Self-Hosted Data Center (Jira / Confluence / Bitbucket DC)** (On-Prem Java Apps & SSH · Reverse Proxy TLS · Bitbucket DC SSH) — **Tracking BSERV-20202**
+  - Bitbucket Data Center native `mlkem768x25519-sha256` SSH support is tracked under `BSERV-20202`.
+  - Terminate HTTPS TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy and upgrade JVM runtimes to JDK `24+`.
 
 ### Datadog
 - Crypto Stack: Go Datadog Agent · Cloud Edge TLS
@@ -5658,26 +5661,27 @@ _ = ct
   - SPIFFE leaf certificates (`24h` TTL) remain `ECDSA` today — short lifetimes limit classical signature exposure while awaiting `ML-DSA` SPIFFE/X.509 support.
 
 ### Snyk
-- Crypto Stack: Snyk Code (SAST) · Snyk Open Source (SCA / SBOM) · Snyk Container
-- Posture: Flags deprecated crypto libraries & RSA/SHA-1 patterns in source/dependencies; CycloneDX CBOM ecosystem growing
-- Summary: Snyk helps engineering teams locate vulnerable cryptographic libraries (`OpenSSL < 3.5`, legacy `Bouncy Castle`, hardcoded `RSA-1024`/`P-256` calls) across source code, open-source dependencies, and container images as a foundation for PQC migration.
-- Vendor Docs: https://snyk.io/platform/
-- References: [Snyk Developer Security Platform](https://snyk.io/platform/), [Snyk Technical Documentation](https://docs.snyk.io/)
+- Crypto Stack: Snyk Code (SAST) · Snyk API & Web (DAST) · Snyk Open Source (SBOM/CBOM)
+- Posture: Snyk API & Web flags missing X25519MLKEM768 TLS, Snyk Code flags quantum-vulnerable crypto, and Snyk Labs ships CBOM tooling
+- Summary: Snyk ships external PQC TLS detection in Snyk API & Web (flagging endpoints missing hybrid `X25519MLKEM768`), quantum-vulnerable crypto SAST rules in Snyk Code, and CBOM inventory guidance/tooling following the Dec 2026 NSA advisory.
+- Vendor Docs: https://updates.snyk.io/snyk-api-and-web-now-flags-targets-that-dont-use-post-quantum-tls-key-exchange/
+- References: [Snyk: API & Web Now Flags Targets Without Post-Quantum TLS Key Exchange](https://updates.snyk.io/snyk-api-and-web-now-flags-targets-that-dont-use-post-quantum-tls-key-exchange/), [Snyk Blog: NSA Post-Quantum Advisory — Start Your CBOM Today (Dec 2026)](https://snyk.io/blog/nsa-post-quantum-cryptography-inventory-cbom/)
 
-- **Snyk Open Source & Container (SBOM / Library Inventory)** (SCA & Container Security · Crypto Library Version Auditing · SBOM Export) — **Discovery Ready**
-  - Identifies outdated `OpenSSL`, `Bouncy Castle`, `Go`, `Node.js`, and `PyCA cryptography` runtimes across repositories and containers that block `X25519MLKEM768` adoption.
-  - Exports CycloneDX / SPDX SBOMs that feed enterprise PQC prioritization and CBOM pipelines.
-- **Snyk Code (SAST) & Platform TLS** (Static Analysis & SaaS API · Hardcoded Weak Crypto Detection · Cloud API TLS) — **Active Rules · SaaS Edge Tracked**
-  - Detects weak symmetric ciphers, broken hashes, and hardcoded key sizes in CI/CD pull requests before code reaches production.
+- **Snyk API & Web (Post-Quantum TLS Check)** (DAST / External TLS Scanner · X25519MLKEM768 Handshake Verification) — **Shipped (Dec 2026)**
+  - Simulates modern browser handshakes and flags web/API endpoints that fail to negotiate hybrid `X25519MLKEM768` or fall back to TLS 1.2.
+- **Snyk Code, Open Source & CBOM Tooling** (SAST / SCA / CBOM Inventory · Quantum-Vulnerable Crypto Rules · SBOM / CBOM) — **Discovery & Rules Ready**
+  - Flags quantum-vulnerable RSA/DH/ECC patterns in source code and identifies outdated `OpenSSL < 3.5`, `Bouncy Castle`, `Go`, and `PyCA` dependencies across repos and containers.
+  - Exports CycloneDX/SPDX SBOMs and pairs with Snyk's CBOM workflow for NSA advisory inventory.
 
 ### JFrog (Artifactory & Xray)
 - Crypto Stack: JFrog Artifactory · JFrog Xray (Binary SCA/SBOM) · Release Bundle Signing
-- Posture: Binary & container library scanning aids CBOM; Release Bundle signing & SaaS/self-hosted TLS tracked for ML-DSA/ML-KEM
-- Summary: JFrog Artifactory and Xray anchor enterprise software supply chains: Xray inspects binary/container dependencies for outdated OpenSSL/JDK runtimes, while Artifactory Release Bundle GPG/RSA signing and self-hosted HTTPS frontends need staged migration to `ML-DSA` and hybrid `X25519MLKEM768`.
-- Vendor Docs: https://jfrog.com/trust/
-- References: [JFrog Trust & Security Center](https://jfrog.com/trust/), [JFrog Software Supply Chain Platform](https://jfrog.com/platform/)
+- Posture: JFrog Advanced Security / Xray exports CycloneDX CBOMs; Release Bundle signing & registry TLS remain classical
+- Summary: JFrog Advanced Security and Xray ship CycloneDX Cryptography Bill of Materials (CBOM) export (JSON/XML) for detected certificates, keys, and secrets across binaries and containers, while Artifactory Release Bundle GPG/RSA signing and self-hosted HTTPS frontends need staged migration to `ML-DSA` and hybrid `X25519MLKEM768`.
+- Vendor Docs: https://docs.jfrog.com/security/docs/cbom-export
+- References: [JFrog Docs: CBOM (Cryptography Bill of Materials) Export](https://docs.jfrog.com/security/docs/cbom-export), [JFrog Trust & Security Center](https://jfrog.com/trust/)
 
-- **JFrog Xray & Curation (Binary Crypto Inventory)** (Software Supply Chain & SCA · Container / Package Crypto Library Discovery) — **Discovery Ready**
+- **JFrog Advanced Security & Xray (CycloneDX CBOM Export)** (Software Supply Chain & SCA · CycloneDX CBOM · Container / Binary Crypto Discovery) — **CBOM Export Ready**
+  - Exports Cryptography Bills of Materials (CBOM) in CycloneDX JSON/XML (`cryptographic-asset` components with file paths) for certificates, keys, and tokens.
   - Scans container images, OS packages, and JAR/wheel/Go binaries in Artifactory to locate pre-PQC `OpenSSL 3.0`, `JDK < 24`, and legacy cryptographic SDKs.
 - **JFrog Artifactory Release Bundle Signing & Transport TLS** (Artifact Registry & Code Signing · GPG / RSA Release Signatures · Registry TLS 1.3) — **Classical Signing · Front with PQ Proxy**
   - Self-hosted Artifactory deployments should terminate ingress TLS on an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB with `X25519MLKEM768` today.
