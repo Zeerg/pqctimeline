@@ -3,27 +3,31 @@
   "name": "Keycloak (CNCF)",
   "group": "hw-pki",
   "cryptoStack": "OpenJDK (JDK 24+ JEP 496/497) · Quarkus · OIDC / SAML",
-  "posture": "TLS 1.3 inherits JDK 24+ X25519MLKEM768; OIDC/SAML JWT signing awaits IETF JOSE ML-DSA",
-  "roadmapUrl": "https://www.keycloak.org/documentation",
-  "updated": "2026-12-03",
-  "summary": "Keycloak is the leading open-source IAM server. Running Keycloak on JDK 24/25+ unlocks native hybrid ML-KEM TLS 1.3 and JCA ML-DSA primitives while IETF finalizes JOSE/JWT post-quantum signing profiles.",
+  "posture": "Active PQC readiness epic (#43690) tracking JDK 24+ TLS, OIDC ML-DSA tokens, and WebAuthn ML-DSA (#50084)",
+  "roadmapUrl": "https://github.com/keycloak/keycloak/issues/43690",
+  "updated": "2026-12-05",
+  "summary": "Keycloak tracks post-quantum readiness under upstream Epic `#43690` (covering JDK 24/25+ hybrid TLS, `RFC 9964` `ML-DSA` OIDC/SAML token signing, and `ML-DSA` WebAuthn passkeys in `#50084`). Running on OpenJDK 24/25+ unlocks native hybrid `X25519MLKEM768` TLS today.",
   "products": [
     {
       "name": "Keycloak Server (Quarkus / JDK 24+)",
       "type": "Open-Source IAM / SSO",
-      "surface": "TLS 1.3 · OIDC / OAuth 2.0 / SAML",
+      "surface": "TLS 1.3 · OIDC / OAuth 2.0 / SAML · WebAuthn",
       "status": "in-progress",
-      "statusLabel": "TLS Ready (JDK 24+) · JWT Classical",
+      "statusLabel": "Epic #43690 · TLS Ready on JDK 24+",
       "details": [
         "Run on OpenJDK 24/25+ with `-Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp384r1` (or front with NGINX/Envoy PQ TLS).",
-        "Token signing (`RS256`, `ES256`, `PS256`) remains classical until `IETF JOSE` post-quantum `ML-DSA` algorithms are standardized across OIDC clients."
+        "Upstream Epic `#43690` tracks OIDC/SAML `ML-DSA` signing (`RFC 9964`) and WebAuthn/Passkeys `ML-DSA` support (`#50084`)."
       ]
     }
   ],
   "references": [
     {
-      "label": "Keycloak Official Documentation",
-      "url": "https://www.keycloak.org/documentation"
+      "label": "Keycloak Issue #43690: Post-Quantum Cryptography (PQC) Readiness Epic",
+      "url": "https://github.com/keycloak/keycloak/issues/43690"
+    },
+    {
+      "label": "Keycloak Issue #50084: ML-DSA Support for WebAuthn/Passkeys",
+      "url": "https://github.com/keycloak/keycloak/issues/50084"
     },
     {
       "label": "OpenJDK JEP 496/497 (Java ML-KEM & ML-DSA)",

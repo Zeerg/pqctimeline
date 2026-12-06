@@ -3,20 +3,20 @@
   "name": "Ping Identity",
   "group": "hw-pki",
   "cryptoStack": "PingOne · PingGateway · PingFederate · PingDirectory",
-  "posture": "PingOne & PingGateway negotiate hybrid X25519MLKEM768 transport TLS; OIDC JWT & SAML signing await RFC 9964 IdP/RP rollout",
-  "roadmapUrl": "https://docs.pingidentity.com/",
-  "updated": "2026-12-03",
-  "summary": "Ping Identity protects cloud CIAM/IAM ingress on `PingOne` and `PingGateway` with hybrid `X25519MLKEM768` TLS 1.3, while enterprise federation tokens (`PingFederate` OIDC JWTs and SAML 2.0 assertions) remain classical pending IdP/RP `ML-DSA` adoption.",
+  "posture": "No native ML-KEM/ML-DSA release notes yet for PingOne, PingGateway, or PingFederate; TLS depends on external PQ proxy or JDK 24+",
+  "roadmapUrl": "https://www.pingidentity.com/en-us/docs/blogs/quantum-threat-us-fed-gov",
+  "updated": "2026-12-05",
+  "summary": "Ping Identity outlines federal PQC and crypto-agility guidance for `PingOne`, `PingGateway`, and `PingFederate`, but official product docs do not yet document native `X25519MLKEM768` or `ML-DSA` support — front self-hosted gateways with an OpenSSL `3.5+` PQ load balancer and plan `JDK 24+` upgrades.",
   "products": [
     {
       "name": "PingOne Cloud & PingGateway",
       "type": "Cloud IAM & API Gateway",
-      "surface": "TLS Key Exchange",
-      "status": "ready",
-      "statusLabel": "Hybrid PQ TLS",
+      "surface": "TLS Key Exchange · External Proxy / JDK",
+      "status": "in-progress",
+      "statusLabel": "Proxy / Edge Dependent",
       "details": [
-        "Cloud edge and `PingGateway` HTTPS endpoints negotiate hybrid `X25519MLKEM768` TLS 1.3 to shield credentials and session cookies from HNDL.",
-        "Use `PingGateway` in front of legacy apps to enforce PQ-TLS termination while backend stacks upgrade."
+        "No native `X25519MLKEM768` toggle or release note is published for `PingGateway` or `PingOne` yet; TLS key exchange depends on cloud edge termination, an external OpenSSL `3.5+` load balancer, or underlying `JDK 24+` JSSE.",
+        "Ping positions `PingGateway` as an architectural bridge to modernize legacy SAML/federal IAM estates toward crypto-agility."
       ]
     },
     {
@@ -44,12 +44,12 @@
   ],
   "references": [
     {
-      "label": "Ping Identity Documentation Portal",
-      "url": "https://docs.pingidentity.com/"
+      "label": "Ping Identity: How NIST Post-Quantum Cryptography Standards Protect Federal IAM",
+      "url": "https://www.pingidentity.com/en-us/docs/blogs/quantum-threat-us-fed-gov"
     },
     {
-      "label": "Ping Identity Security Resources",
-      "url": "https://www.pingidentity.com/en-us/docs/resources"
+      "label": "Ping Identity: Gateway Security for Government SAML, Agentic AI, and PQC",
+      "url": "https://www.pingidentity.com/en-us/docs/blogs/identity-gateway-post-quantum-cryptography"
     },
     {
       "label": "IETF RFC 9964 (ML-DSA for JOSE & COSE)",

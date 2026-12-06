@@ -4433,17 +4433,17 @@ _ = ct
 
 ### CyberArk (incl. Venafi)
 - Crypto Stack: Venafi TLS Protect · CyberArk PAM Vault · SSH Bastions
-- Posture: Venafi leads enterprise CBOM & certificate automation; PAM vaults & SSH bastions require OpenSSH 10 / PQC upgrades
-- Summary: CyberArk combines privileged access management (PAM) with Venafi’s machine identity platform—providing automated cryptographic discovery, certificate lifecycle orchestration, and privileged session controls.
-- Vendor Docs: https://docs.cyberark.com/
-- References: [CyberArk Documentation Portal](https://docs.cyberark.com/), [Palo Alto Networks Identity & Network Security](https://www.paloaltonetworks.com/network-security)
+- Posture: CyberArk Certificate Manager (Venafi) supports ML-DSA/SLH-DSA & CBOM discovery; PAM/PSM SSH depends on host OS OpenSSH
+- Summary: CyberArk combines privileged access management (PAM) with Venafi’s Machine Identity Security platform — documenting `ML-DSA` (`44`/`65`/`87`) and `SLH-DSA` support in Zero Touch PKI / Certificate Manager (experimental/evaluation for self-hosted Venafi 25.3+) alongside enterprise CBOM discovery.
+- Vendor Docs: https://docs.cyberark.com/mis-saas/ztpki/getting-started/supported-algorithms-and-standards/
+- References: [CyberArk Machine Identity Security (Zero Touch PKI): Supported Algorithms & Standards](https://docs.cyberark.com/mis-saas/ztpki/getting-started/supported-algorithms-and-standards/), [Venafi 25.3 Docs: Experimental Post-Quantum Important Considerations](https://docs.venafi.com/Docs/25.3/TopNav/Default.php#cshid=important-considerations)
 
-- **Venafi TLS Protect & Machine Identity Platform** (CLM / CBOM Discovery · Certificate Inventory · Crypto-Agility Automation) — **Discovery & Automation Ready**
-  - Scans enterprise networks to build a Cryptographic Bill of Materials (CBOM) of RSA/ECDSA certificates and keys.
-  - Automates short-lived certificate rotation needed for CA/Browser Forum 47-day certs and PQC migration.
-- **CyberArk PAM / Privilege Cloud / PSM SSH** (Privileged Access & Session Proxy · Privileged Vaults · SSH Bastion KEX) — **Audit SSH KEX & Vault Encryption**
-  - Privileged session recordings and vault backups are high-value HNDL targets.
-  - Verify SSH proxy/bastion components upgrade to OpenSSH 10 (`mlkem768x25519-sha256`) and AES-256 vault storage.
+- **CyberArk Certificate Manager / Venafi (Zero Touch PKI & TLS Protect)** (CLM / CBOM Discovery & PQC PKI · ML-DSA · SLH-DSA · Certificate Inventory) — **CBOM Ready · ML-DSA/SLH-DSA Eval**
+  - Documents NIST `ML-DSA` (`44`/`65`/`87`) and `SLH-DSA` algorithm support in Zero Touch PKI / Certificate Manager (designated for testing/evaluation in self-hosted Venafi 25.3+).
+  - Scans enterprise networks for CBOM discovery and automates short-lived certificate rotation for 47-day cert lifecycles.
+- **CyberArk PAM / Privilege Cloud / PSM SSH** (Privileged Access & Session Proxy · Privileged Vaults · SSH Bastion KEX) — **Host OS OpenSSH Dependent**
+  - Privileged session recordings and vault backups are high-value HNDL targets; PSM/PSMP SSH KEX depends on the underlying host OS OpenSSH version.
+  - Verify SSH proxy/bastion hosts upgrade to OpenSSH `10+` (`mlkem768x25519-sha256`) and maintain AES-256 vault storage.
 
 ### FIDO Alliance (Passkeys / WebAuthn)
 - Crypto Stack: WebAuthn · CTAP2 · COSE (ES256 / EdDSA / RS256)
@@ -4461,21 +4461,21 @@ _ = ct
 
 ### Keycloak (CNCF)
 - Crypto Stack: OpenJDK (JDK 24+ JEP 496/497) · Quarkus · OIDC / SAML
-- Posture: TLS 1.3 inherits JDK 24+ X25519MLKEM768; OIDC/SAML JWT signing awaits IETF JOSE ML-DSA
-- Summary: Keycloak is the leading open-source IAM server. Running Keycloak on JDK 24/25+ unlocks native hybrid ML-KEM TLS 1.3 and JCA ML-DSA primitives while IETF finalizes JOSE/JWT post-quantum signing profiles.
-- Vendor Docs: https://www.keycloak.org/documentation
-- References: [Keycloak Official Documentation](https://www.keycloak.org/documentation), [OpenJDK JEP 496/497 (Java ML-KEM & ML-DSA)](https://openjdk.org/jeps/497)
+- Posture: Active PQC readiness epic (#43690) tracking JDK 24+ TLS, OIDC ML-DSA tokens, and WebAuthn ML-DSA (#50084)
+- Summary: Keycloak tracks post-quantum readiness under upstream Epic `#43690` (covering JDK 24/25+ hybrid TLS, `RFC 9964` `ML-DSA` OIDC/SAML token signing, and `ML-DSA` WebAuthn passkeys in `#50084`). Running on OpenJDK 24/25+ unlocks native hybrid `X25519MLKEM768` TLS today.
+- Vendor Docs: https://github.com/keycloak/keycloak/issues/43690
+- References: [Keycloak Issue #43690: Post-Quantum Cryptography (PQC) Readiness Epic](https://github.com/keycloak/keycloak/issues/43690), [Keycloak Issue #50084: ML-DSA Support for WebAuthn/Passkeys](https://github.com/keycloak/keycloak/issues/50084), [OpenJDK JEP 496/497 (Java ML-KEM & ML-DSA)](https://openjdk.org/jeps/497)
 
-- **Keycloak Server (Quarkus / JDK 24+)** (Open-Source IAM / SSO · TLS 1.3 · OIDC / OAuth 2.0 / SAML) — **TLS Ready (JDK 24+) · JWT Classical**
+- **Keycloak Server (Quarkus / JDK 24+)** (Open-Source IAM / SSO · TLS 1.3 · OIDC / OAuth 2.0 / SAML · WebAuthn) — **Epic #43690 · TLS Ready on JDK 24+**
   - Run on OpenJDK 24/25+ with `-Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp384r1` (or front with NGINX/Envoy PQ TLS).
-  - Token signing (`RS256`, `ES256`, `PS256`) remains classical until `IETF JOSE` post-quantum `ML-DSA` algorithms are standardized across OIDC clients.
+  - Upstream Epic `#43690` tracks OIDC/SAML `ML-DSA` signing (`RFC 9964`) and WebAuthn/Passkeys `ML-DSA` support (`#50084`).
 
 ### Okta & Auth0
 - Crypto Stack: OIDC / OAuth 2.0 / SAML 2.0 · WebAuthn / FastPass
 - Posture: Modern edge TLS; OIDC JWT & SAML token signing remain classical RS256/ES256 awaiting IETF JOSE PQC
 - Summary: Okta and Auth0 secure billions of enterprise and consumer logins. Short-lived access tokens are low HNDL risk today, but token signing (RS256/ES256) and federation trust must transition to ML-DSA before CRQCs can forge assertions.
-- Vendor Docs: https://www.okta.com/security/
-- References: [Okta Security & Trust Hub](https://www.okta.com/security/), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964)
+- Vendor Docs: https://www.okta.com/blog/product-innovation/quantum-computing-identity-security-risks/
+- References: [Okta: Guide to Post-Quantum Cryptography & Identity Security](https://www.okta.com/blog/product-innovation/quantum-computing-identity-security-risks/), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964)
 
 - **Okta Workforce Identity & Auth0 (OIDC / SAML)** (Identity Provider (IdP) · JWT Signing (RS256/ES256) · SAML XML-DSig) — **Low HNDL · Forgery Roadmap**
   - Short-lived OIDC/SAML tokens are not exposed to Harvest-Now-Decrypt-Later confidentiality loss, but quantum forgery is a future risk.
@@ -5012,14 +5012,14 @@ _ = ct
 
 ### Ping Identity
 - Crypto Stack: PingOne · PingGateway · PingFederate · PingDirectory
-- Posture: PingOne & PingGateway negotiate hybrid X25519MLKEM768 transport TLS; OIDC JWT & SAML signing await RFC 9964 IdP/RP rollout
-- Summary: Ping Identity protects cloud CIAM/IAM ingress on `PingOne` and `PingGateway` with hybrid `X25519MLKEM768` TLS 1.3, while enterprise federation tokens (`PingFederate` OIDC JWTs and SAML 2.0 assertions) remain classical pending IdP/RP `ML-DSA` adoption.
-- Vendor Docs: https://docs.pingidentity.com/
-- References: [Ping Identity Documentation Portal](https://docs.pingidentity.com/), [Ping Identity Security Resources](https://www.pingidentity.com/en-us/docs/resources), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964)
+- Posture: No native ML-KEM/ML-DSA release notes yet for PingOne, PingGateway, or PingFederate; TLS depends on external PQ proxy or JDK 24+
+- Summary: Ping Identity outlines federal PQC and crypto-agility guidance for `PingOne`, `PingGateway`, and `PingFederate`, but official product docs do not yet document native `X25519MLKEM768` or `ML-DSA` support — front self-hosted gateways with an OpenSSL `3.5+` PQ load balancer and plan `JDK 24+` upgrades.
+- Vendor Docs: https://www.pingidentity.com/en-us/docs/blogs/quantum-threat-us-fed-gov
+- References: [Ping Identity: How NIST Post-Quantum Cryptography Standards Protect Federal IAM](https://www.pingidentity.com/en-us/docs/blogs/quantum-threat-us-fed-gov), [Ping Identity: Gateway Security for Government SAML, Agentic AI, and PQC](https://www.pingidentity.com/en-us/docs/blogs/identity-gateway-post-quantum-cryptography), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964)
 
-- **PingOne Cloud & PingGateway** (Cloud IAM & API Gateway · TLS Key Exchange) — **Hybrid PQ TLS**
-  - Cloud edge and `PingGateway` HTTPS endpoints negotiate hybrid `X25519MLKEM768` TLS 1.3 to shield credentials and session cookies from HNDL.
-  - Use `PingGateway` in front of legacy apps to enforce PQ-TLS termination while backend stacks upgrade.
+- **PingOne Cloud & PingGateway** (Cloud IAM & API Gateway · TLS Key Exchange · External Proxy / JDK) — **Proxy / Edge Dependent**
+  - No native `X25519MLKEM768` toggle or release note is published for `PingGateway` or `PingOne` yet; TLS key exchange depends on cloud edge termination, an external OpenSSL `3.5+` load balancer, or underlying `JDK 24+` JSSE.
+  - Ping positions `PingGateway` as an architectural bridge to modernize legacy SAML/federal IAM estates toward crypto-agility.
 - **PingFederate (OIDC / OAuth 2.0 / SAML 2.0)** (Enterprise Federation IdP · JWT / SAML Signatures · JVM TLS) — **Classical JWT / SAML**
   - OIDC ID/access tokens (`RS256`/`ES256`) and SAML 2.0 XML-DSig assertions remain classical until `RFC 9964` (`ML-DSA`) rolls out across IdPs and Relying Party SDKs.
   - Keep access token lifetimes short (5-15 min) and migrate self-hosted `PingFederate` runtimes to `JDK 24+`.
@@ -5729,8 +5729,8 @@ _ = ct
 - Crypto Stack: Identity Security Cloud · IdentityIQ (Java) · Virtual Appliances · SAML/OIDC
 - Posture: SaaS edge inherits cloud TLS upgrades; Virtual Appliance connectors & SAML/OIDC federation remain classical
 - Summary: SailPoint governs enterprise identity lifecycles across Active Directory, HR, and SaaS systems. Identity Security Cloud endpoints inherit cloud edge TLS upgrades while on-premises Virtual Appliances (`VA`), IdentityIQ JVM stacks, and SAML/OIDC tokens still use classical asymmetric cryptography.
-- Vendor Docs: https://www.sailpoint.com/
-- References: [SailPoint Identity Security Platform](https://www.sailpoint.com/), [SailPoint Developer Documentation](https://developer.sailpoint.com/), [SailPoint Open Source (GitHub)](https://github.com/sailpoint-oss)
+- Vendor Docs: https://www.sailpoint.com/press-releases/sailpoint-2027-identity-security-predictions
+- References: [SailPoint 2027 Identity Security Predictions](https://www.sailpoint.com/press-releases/sailpoint-2027-identity-security-predictions), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964), [OpenJDK JEP 497 (Java ML-DSA)](https://openjdk.org/jeps/497)
 
 - **SailPoint Identity Security Cloud & Virtual Appliances** (Identity Governance & Administration (IGA) · SaaS API TLS · VA-to-Cloud Tunnel · AD/LDAP Connectors) — **Cloud Edge TLS · VA Connectors Tracked**
   - Enforce `LDAPS` (TLS 1.3) between SailPoint Virtual Appliances and Domain Controllers, and verify VA outbound cloud control channels upgrade to `X25519MLKEM768`.
@@ -5743,7 +5743,7 @@ _ = ct
 - Posture: High-value PAM SSH/RDP jump sessions require hybrid ML-KEM upgrade to mitigate HNDL credential exposure
 - Summary: BeyondTrust Privileged Access Management (`Password Safe`, `Privileged Remote Access`) brokers high-sensitivity admin SSH, RDP, and credential-checkout sessions — making hybrid `X25519MLKEM768` TLS 1.3 and `mlkem768x25519-sha256` SSH proxy upgrades a top HNDL priority.
 - Vendor Docs: https://docs.beyondtrust.com/
-- References: [BeyondTrust Technical Documentation Portal](https://docs.beyondtrust.com/), [BeyondTrust Official GitHub](https://github.com/BeyondTrust)
+- References: [BeyondTrust Technical Documentation Portal](https://docs.beyondtrust.com/), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html)
 
 - **Privileged Remote Access (PRA) & Remote Support Appliances** (PAM Jump Box & Session Proxy · Browser/Client TLS 1.3 · Proxied SSH / RDP) — **Audit Appliance TLS & SSH Proxy**
   - Proxied admin sessions carry root credentials and live infrastructure commands; verify external ingress negotiates `X25519MLKEM768` or front PRA appliances behind a PQ-capable load balancer.

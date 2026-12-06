@@ -24,8 +24,9 @@ scripts/generate-llms.py # regenerates llms.txt, llms-full.txt, robots.txt, site
 ## Sourcing rules (enforced by `scripts/validate.py`)
 
 - Every claim needs a **primary, verifiable `https://` source** that returns HTTP 200: official vendor docs and release notes, RFCs and IETF drafts, NIST FIPS/SP, government advisories. No aggregators, no guesses. If you cannot find a primary source, do not add the claim.
+- **No generic root URLs or cross-vendor links**: Do not cite homepage or generic roots (`https://vendor.com/`, `/blog/`, `/security/`, `/docs/`) when a specific PQC doc, release note, changelog, or tracking issue exists, and never copy an unrelated vendor's URL into another vendor's `references`.
 - Do not repeat the same URL within one item's `references`, or across `advisories.json`.
-- Be precise about status. `ready` means shipped and documented; use `in-progress` for announced or preview work and `impacted` for products that still use only classical crypto.
+- Be precise about status. `ready` means shipped and explicitly documented in a primary vendor release note or doc (never infer `ready` from a cloud edge or generic marketing blog); use `in-progress` for announced or preview work and `impacted` for products that still use only classical crypto.
 - Never put HTML comments (`<!--`), raw HTML tags, `javascript:`/`data:` URIs, invisible or bidi Unicode, triple-backtick fences inside templates, or dangerous shell patterns (`curl ... | sh`, `/dev/tcp`, `rm -rf /`) in any JSON file.
 - Prefer small, focused PRs. List the primary URLs you verified in the PR description.
 
