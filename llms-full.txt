@@ -6341,6 +6341,78 @@ _ = ct
 - **AppViewX SIGN+ (Post-Quantum Code Signing)** (Code & Artifact Signing · ML-DSA · LMS / XMSS Pipelines) — **Transitioning**
   - Provides PQC code-signing migration tooling for ML-DSA and LMS/XMSS as downstream software and firmware verifiers adopt FIPS 204/205.
 
+### PQShield
+- Crypto Stack: PQCryptoLib-Core (FIPS 140-3 #5587) · PQMicroLib-Core (CAVP #A8740) · PQSDK · PQPlatform Silicon IP
+- Posture: FIPS 140-3 Level 1 validated PQC software libraries and side-channel-hardened hardware IP cores shipping ML-KEM, ML-DSA, SLH-DSA, and LMS/XMSS
+- Summary: PQShield—whose cryptographers co-authored NIST's `ML-KEM` (FIPS 203) and `ML-DSA` (FIPS 204) standards—ships FIPS 140-3 Level 1 and NIST CAVP-validated PQC software libraries (`PQCryptoLib-Core`, `PQMicroLib-Core`), an OpenSSL/mbedTLS SDK (`PQSDK`), and SCA/FIA-hardened silicon IP (`PQPlatform`).
+- Vendor Docs: https://pqshield.com/trust-centre/
+- References: [PQShield Trust Centre (FIPS 140-3 & CAVP Certificates)](https://pqshield.com/trust-centre/), [NIST CMVP Certificate #5587 — PQCryptoLib-Core v1.0.2](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5587), [PQShield Products Portfolio (PQSDK, PQMicroLib & PQPlatform)](https://pqshield.com/products/)
+
+- **PQCryptoLib-Core & PQSDK** (PQC Crypto Library & SDK · FIPS 140-3 #5587 · OpenSSL 3.2+ Provider · mbedTLS) — **FIPS 140-3 Validated**
+  - `PQCryptoLib-Core` v1.0.2 holds FIPS 140-3 CMVP Level 1 Certificate `#5587` and NIST CAVP `#A7693` covering `ML-KEM` and `ML-DSA` alongside classical and hybrid modes.
+  - `PQSDK` (`PQCryptoLib-SDK`) integrates via an OpenSSL 3.2.0+ `PQS provider` for PQ TLS 1.3 and X.509 PKI, as well as `mbedTLS` for embedded and IoT workloads.
+- **PQMicroLib-Core** (Bare-Metal Embedded PQC Library · MCUs · ML-KEM · ML-DSA · SLH-DSA · LMS/XMSS) — **CAVP Validated**
+  - `PQMicroLib-Core` v1.3.0 holds NIST CAVP `#A8740` for `ML-KEM` (FIPS 203), `ML-DSA` (FIPS 204), `SLH-DSA` (FIPS 205), and SHA-3/SHAKE on memory-constrained microcontrollers.
+  - Embedded code-signing toolkits also support NIST SP 800-208 stateful hash-based signatures (`LMS`/`XMSS`).
+- **PQPlatform Hardware IP (Lattice / TrustSys)** (Silicon PQC IP Cores · Hardware ML-KEM · ML-DSA · SCA/FIA Countermeasures) — **Silicon IP Ready**
+  - Low-area hardware PQC engines (`PQPlatform-Lattice`, `PQPlatform-TrustSys`) implement native `ML-KEM` and `ML-DSA` acceleration with side-channel analysis (SCA) and fault injection attack (FIA) countermeasures for chipmakers and secure MCUs.
+
+### QuSecure (QuProtect)
+- Crypto Stack: QuProtect R3 · Agile Encryptor Mesh · ML-KEM / ML-DSA · CycloneDX CBOM
+- Posture: QuProtect R3 ships software-only cryptographic discovery, CycloneDX CBOM reporting, and network-layer ML-KEM/ML-DSA orchestration with FIPS 140-3 mode
+- Summary: QuSecure's software-only `QuProtect R3` platform provides cryptographic discovery (CycloneDX CBOMs), centralized crypto-agility orchestration, and network-layer service mesh encryption supporting NIST `ML-KEM` (including `X25519MLKEM768` and `ML-KEM-1024`) and `ML-DSA` (`ML-DSA-87`) without requiring application code rewrites.
+- Vendor Docs: https://www.qusecure.com/quprotect/
+- References: [QuSecure QuProtect R3 Platform Overview](https://www.qusecure.com/quprotect/), [QuSecure Technical FAQ (ML-KEM, ML-DSA & FIPS 140-3)](https://www.qusecure.com/frequently-asked-questions-faqs/), [QuSecure Defense & CNSA 2.0 Orchestration](https://www.qusecure.com/industry/defense/)
+
+- **QuProtect R3 Orchestrator & Agile Encryptor Mesh** (Crypto-Agility & PQC Network Overlay · TLS 1.3 ML-KEM · ML-DSA · FIPS 140-3 Mode) — **Production GA**
+  - Overlays NIST `ML-KEM` (hybrid `X25519MLKEM768` and pure `ML-KEM-1024`) and `ML-DSA` (`ML-DSA-87`) onto existing network traffic via policy-driven service mesh proxies across cloud, on-premises, and air-gapped environments.
+  - Supports a FIPS 140-3 mode of operation and centralized policy switching without modifying legacy application code.
+- **QuProtect R3 Reconnaissance & CBOM Reporting** (Cryptographic Discovery / CBOM · Network Discovery · CycloneDX CBOM) — **Discovery Ready**
+  - Maps cryptographic algorithms, certificates, and protocols across enterprise networks into CycloneDX CBOMs for risk-based PQC migration tracking.
+- **Federal / DoD High-Impact Authorizations** (Government Compliance · DoD IL2 Active · DoD IL6 In Progress) — **IL6 In Progress**
+  - Operates at DoD Impact Level 2 (aligned with FedRAMP Moderate baseline); higher-level authorizations such as DoD Impact Level 6 are in progress.
+
+### CryptoNext Security
+- Crypto Stack: C-QSL (NIST CAVP #A6637/#A6638/#A6639) · C-QSR Remediation · COMPASS CBOM
+- Posture: NIST CAVP-validated C-QSL library (C, AVX2, ARM_NEON) for ML-KEM/ML-DSA paired with COMPASS cryptographic discovery and C-QSR remediation
+- Summary: CryptoNext Security delivers the NIST CAVP-validated Quantum-Safe Library (`C-QSL`) implementing `ML-KEM`, `ML-DSA`, `SLH-DSA`, and hybrid modes across portable C, AVX2, and ARM_NEON targets, alongside its `COMPASS` cryptographic discovery/CBOM platform and `C-QSR` remediation suite.
+- Vendor Docs: https://www.cryptonext-security.com/en/blog/nist-cavp-certification/
+- References: [CryptoNext Security — C-QSL NIST CAVP Validation](https://www.cryptonext-security.com/en/blog/nist-cavp-certification/), [NIST CAVP Product #19368 — CryptoNext C-QSL](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=19368), [CryptoNext COMPASS Cryptographic Discovery & Inventory](https://www.cryptonext-security.com/en/products-cryptography-discovery-and-inventory/)
+
+- **C-QSL (CryptoNext Quantum-Safe Library)** (PQC Crypto Library · NIST CAVP #A6637–#A6639 · ML-KEM · ML-DSA · SLH-DSA) — **CAVP Validated**
+  - Holds NIST CAVP certifications (validated Mar 2025) for `ML-KEM` and `ML-DSA` across portable C (`#A6637`), x86-64 AVX2 (`#A6638`), and ARMv8 NEON (`#A6639`).
+  - Supports hybrid classical+PQ modes and NIST FIPS 203/204/205 API conventions including hash-and-sign modes and context strings.
+- **COMPASS Discovery & C-QSR Remediation Suite** (Cryptographic Discovery & Remediation · Network Probe · CBOM · Hybrid PQC Integration) — **Production GA**
+  - `COMPASS Discovery` and `COMPASS Network Probe` inventory cryptographic assets across heterogeneous networks and generate CBOMs.
+  - `C-QSR` integrates `C-QSL` into enterprise protocols and PKI workflows to remediate quantum-vulnerable deployments.
+
+### Cryspen (libcrux)
+- Crypto Stack: libcrux (Rust · hax/F* Formally Verified ML-KEM · ML-DSA · Portable/AVX2/NEON)
+- Posture: Formally verified Rust ML-KEM (FIPS 203) in production in Signal SPQR; ML-DSA (FIPS 204) implementation and verification advancing
+- Summary: Cryspen develops `libcrux`, an open-source, high-assurance Rust cryptographic library verified with the `hax` and `F*` toolchain for functional correctness, panic-freedom, and constant-time secret-independence. Its `ML-KEM` implementation (including an incremental API) powers Signal's SPQR protocol.
+- Vendor Docs: https://github.com/celabshq/libcrux
+- References: [libcrux GitHub Repository (celabshq/libcrux)](https://github.com/celabshq/libcrux), [Cryspen / Pereq: Verifying Libcrux's ML-KEM](https://pereq.eu/blog/ml-kem-verification/), [Cryspen / Pereq: Verifying Signal SPQR with Libcrux](https://pereq.eu/blog/signal-spqr-verification/)
+
+- **libcrux-ml-kem (FIPS 203)** (Formally Verified PQC Library · ML-KEM · Rust · AVX2 / AArch64 NEON · Signal SPQR) — **Formally Verified GA**
+  - Implements NIST FIPS 203 `ML-KEM` across portable, AVX2, and AArch64/NEON backends, verified with `hax` and `F*` for functional correctness, panic-freedom, and secret-independence.
+  - Ships a specialized incremental `ML-KEM` API used in production by Signal's Sparse Post-Quantum Ratchet (SPQR) protocol.
+- **libcrux-ml-dsa (FIPS 204)** (High-Assurance PQC Signature Crate · ML-DSA · Rust · Formal Verification) — **Verification In Progress**
+  - Provides NIST FIPS 204 `ML-DSA` in Rust with ongoing `hax`/`F*` formal verification coverage across portable and SIMD modules.
+
+### ID Quantique
+- Crypto Stack: Quantis QRNG (NIST SP 800-90B ESV) · Clarion KX (Hybrid PQC+QKD) · Cerberis XG / Clavis XG QKD
+- Posture: NIST SP 800-90B ESV-certified Quantis QRNG entropy sources and Clarion KX hybrid PQC+QKD key management alongside Cerberis/Clavis optical QKD
+- Summary: ID Quantique supplies NIST SP 800-90B Entropy Source Validated `Quantis` quantum random number generators (QRNGs), 4th-generation `Cerberis XG`/`Clavis XG` Quantum Key Distribution (QKD) appliances, and the `Clarion KX` key management platform combining PQC, QKD, and QRNG entropy for defense-in-depth link protection.
+- Vendor Docs: https://www.idquantique.com/quantum-safe-security/products/clarion-kx-platform/
+- References: [ID Quantique Clarion KX — Hybrid PQC & QKD Platform](https://www.idquantique.com/quantum-safe-security/products/clarion-kx-platform/), [ID Quantique Quantis QRNG — NIST SP 800-90B ESV Certifications](https://www.idquantique.com/random-number-generation/certifications/), [ID Quantique Quantum-Safe Security Products (Cerberis XG / Clavis XG)](https://www.idquantique.com/quantum-safe-security/products/)
+
+- **Quantis QRNG (IDQ20MC1 / IDQ6MC1 / Appliances)** (Quantum Random Number Generator · NIST SP 800-90B ESV (IID) · Hardware Entropy) — **ESV Certified**
+  - Provides hardware quantum entropy via chips (`IDQ20MC1`, `IDQ6MC1`), PCIe cards, and appliances certified under NIST SP 800-90B Entropy Source Validation (ESV, IID track).
+  - Seeds HSMs and PQC key generation pipelines requiring validated physical randomness.
+- **Clarion KX & Cerberis XG / Clavis XG** (Hybrid PQC+QKD Key Management & Optical QKD · Hybrid PQC + QKD · Layers 1–3 Optical Links) — **Production GA**
+  - `Clarion KX` orchestrates hybrid key exchange combining Post-Quantum Cryptography (PQC), QKD, and QRNG entropy across enterprise and telecom links.
+  - `Cerberis XG` and `Clavis XG`/`XGR` (including `Clavis XG Multiplex` for metro fiber) deliver physical-layer QKD; note that NSA/CNSA 2.0 mandates software PQC (`ML-KEM`/`ML-DSA`) rather than QKD for federal compliance.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
