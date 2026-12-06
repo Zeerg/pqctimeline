@@ -2083,5 +2083,87 @@
         "url": "https://docs.cockroachlabs.com/docs/stable/cockroach-start"
       }
     ]
+  },
+  {
+    "id": "snowflake-jdbc-pqc",
+    "name": "Snowflake JDBC 5.x (tls_prefer_post_quantum)",
+    "category": "pki-disk",
+    "lang": "java",
+    "filename": "SnowflakePqcJdbc.java",
+    "minVersion": "Snowflake JDBC Driver 5.x (Universal Core)",
+    "support": "Opt-In X25519MLKEM768",
+    "supportTone": "emerald",
+    "tags": [
+      "snowflake",
+      "jdbc",
+      "java",
+      "database",
+      "tls_prefer_post_quantum",
+      "X25519MLKEM768",
+      "tls 1.3"
+    ],
+    "summary": "Enables hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`) in Snowflake JDBC Driver `5.x` using `tls_prefer_post_quantum=true`.",
+    "note": "Snowflake JDBC Driver `5.x` defaults `tls_prefer_post_quantum` to `false` so the initial `ClientHello` fits in a single TCP packet (`X25519MLKEM768` is still advertised in `supported_groups` and requires a `HelloRetryRequest` if preferred by the server). Set `tls_prefer_post_quantum=true` to offer `X25519MLKEM768` first in the initial handshake.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain_slug}}.snowflakecomputing.com:443 -servername {{domain_slug}}.snowflakecomputing.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain_slug}}.snowflakecomputing.com:443 -servername {{domain_slug}}.snowflakecomputing.com -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
+      "compat": "openssl s_client -connect {{domain_slug}}.snowflakecomputing.com:443 -servername {{domain_slug}}.snowflakecomputing.com -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "// SnowflakePqcJdbc.java — Snowflake JDBC 5.x Hybrid PQ TLS (X25519MLKEM768 First)",
+        "import java.sql.Connection;",
+        "import java.sql.DriverManager;",
+        "import java.util.Properties;",
+        "",
+        "public class SnowflakePqcJdbc {",
+        "  public static Connection connect(String user, String oauthToken) throws Exception {",
+        "    String url = \"jdbc:snowflake://{{domain_slug}}.snowflakecomputing.com/\";",
+        "    Properties props = new Properties();",
+        "    props.put(\"user\", user);",
+        "    props.put(\"authenticator\", \"oauth\");",
+        "    props.put(\"token\", oauthToken);",
+        "    props.put(\"tls_prefer_post_quantum\", \"true\"); // Offers X25519MLKEM768 in initial ClientHello",
+        "    return DriverManager.getConnection(url, props);",
+        "  }",
+        "}"
+      ],
+      "cnsa2": [
+        "// SnowflakePqcJdbc.java — High-Assurance / PrivateLink + Hybrid PQ TLS + Tri-Secret Secure",
+        "// Note: Pair tls_prefer_post_quantum=true with PrivateLink and AWS/Azure/GCP KMS AES-256 Tri-Secret Secure.",
+        "import java.sql.Connection;",
+        "import java.sql.DriverManager;",
+        "import java.util.Properties;",
+        "",
+        "public class SnowflakePqcJdbc {",
+        "  public static Connection connectPrivateLink(String user, String oauthToken) throws Exception {",
+        "    String url = \"jdbc:snowflake://{{domain_slug}}.privatelink.snowflakecomputing.com/\";",
+        "    Properties props = new Properties();",
+        "    props.put(\"user\", user);",
+        "    props.put(\"authenticator\", \"oauth\");",
+        "    props.put(\"token\", oauthToken);",
+        "    props.put(\"tls_prefer_post_quantum\", \"true\");",
+        "    props.put(\"ocspFailOpen\", \"false\");",
+        "    return DriverManager.getConnection(url, props);",
+        "  }",
+        "}"
+      ],
+      "compat": [
+        "// SnowflakePqcJdbc.java — JDBC URL Form (Transitional / Single-Packet ClientHello Option)",
+        "// Use tls_prefer_post_quantum=true where network middleboxes allow ~1.6 KB ClientHello packets;",
+        "// omit (defaults false) if legacy corporate DPI proxies drop fragmented ClientHellos.",
+        "String url = \"jdbc:snowflake://{{domain_slug}}.snowflakecomputing.com/?tls_prefer_post_quantum=true\";"
+      ]
+    },
+    "references": [
+      {
+        "label": "Snowflake Docs: JDBC Driver 5.x Connection Parameters (tls_prefer_post_quantum)",
+        "url": "https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-parameters"
+      },
+      {
+        "label": "Snowflake Docs: Migrating to JDBC Driver 5.x",
+        "url": "https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-migrate-5x"
+      }
+    ]
   }
 ]

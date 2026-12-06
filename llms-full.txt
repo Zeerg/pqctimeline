@@ -1114,6 +1114,78 @@ curl -sS "https://api.scaleway.com/key-manager/v1alpha1/regions/${REGION}/keys" 
 
 **References:** [Scaleway Key Manager Cryptographic Details (ML-KEM & ML-DSA)](https://www.scaleway.com/en/docs/key-manager/reference-content/cryptographic-details-key-manager/), [Scaleway Key Manager How-To: Create a Key](https://www.scaleway.com/en/docs/key-manager/how-to/create-km-key/)
 
+#### Oracle OCI API Gateway & Flexible LB
+- Minimum Version: OCI Terraform Provider · OCI API Gateway
+- Support: Native API Gateway ML-KEM · LB TLS 1.3
+- Summary: Provisions Oracle Cloud Infrastructure (`OCI`) API Gateway (native hybrid `X25519MLKEM768`, `SecP384r1MLKEM1024`, `SecP256r1MLKEM768`) and enforces `TLSv1.3` on OCI Flexible Load Balancer via Terraform.
+- Note: OCI API Gateway negotiates TLS 1.3 and hybrid `ML-KEM` key exchange groups (`X25519MLKEM768`, `SecP384r1MLKEM1024`, `SecP256r1MLKEM768`) automatically in the OCI service plane (`oci_apigateway_gateway` does not expose `protocols` or `groups` attributes). On OCI Flexible Load Balancer, omitting `protocols` defaults to `TLSv1.2`, and `TLSv1.3` must be paired with a TLS 1.3-compatible `cipher_suite_name` (never `oci-default-ssl-cipher-suite-v1`).
+
+**Hybrid Modern (Recommended):**
+```hcl
+# oci-pqc-tls.tf — OCI API Gateway (Native Hybrid ML-KEM) + Flexible LB TLS 1.3
+resource "oci_apigateway_gateway" "example-com_apigw" {
+  compartment_id = var.compartment_ocid
+  endpoint_type  = "PUBLIC"
+  subnet_id      = var.public_subnet_ocid
+  display_name   = "example-com-pqc-apigw"
+  certificate_id = var.oci_certificate_ocid
+}
+
+# OCI Flexible Load Balancer (enforce TLS 1.3 + recommended TLS 1.3 suite)
+resource "oci_load_balancer_listener" "example-com_https" {
+  load_balancer_id         = var.load_balancer_ocid
+  name                     = "https-443"
+  default_backend_set_name = var.backend_set_name
+  port                     = 443
+  protocol                 = "HTTP"
+
+  ssl_configuration {
+    certificate_ids         = [var.oci_certificate_ocid]
+    protocols               = ["TLSv1.3"]
+    cipher_suite_name       = "oci-tls-13-recommended-ssl-cipher-suite-v1"
+    server_order_preference = "ENABLED"
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```hcl
+# oci-pqc-tls.tf — CNSA 2.0 Aligned (OCI API Gateway SecP384r1MLKEM1024 + AES-256-GCM LB)
+# Note: OCI API Gateway supports SecP384r1MLKEM1024 automatically on TLS 1.3.
+resource "oci_apigateway_gateway" "example-com_apigw" {
+  compartment_id = var.compartment_ocid
+  endpoint_type  = "PUBLIC"
+  subnet_id      = var.public_subnet_ocid
+  display_name   = "example-com-cnsa2-apigw"
+  certificate_id = var.oci_certificate_ocid
+}
+
+resource "oci_load_balancer_ssl_cipher_suite" "example-com_cnsa2_suite" {
+  load_balancer_id = var.load_balancer_ocid
+  name             = "example-com_cnsa2_tls13_suite"
+  ciphers          = ["TLS_AES_256_GCM_SHA384"]
+}
+
+resource "oci_load_balancer_listener" "example-com_https" {
+  load_balancer_id         = var.load_balancer_ocid
+  name                     = "https-443"
+  default_backend_set_name = var.backend_set_name
+  port                     = 443
+  protocol                 = "HTTP"
+
+  ssl_configuration {
+    certificate_ids         = [var.oci_certificate_ocid]
+    protocols               = ["TLSv1.3"]
+    cipher_suite_name       = oci_load_balancer_ssl_cipher_suite.example-com_cnsa2_suite.name
+    server_order_preference = "ENABLED"
+  }
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [OCI API Gateway Docs: Supported TLS Versions, Cipher Suites & PQC Groups](https://docs.oracle.com/en-us/iaas/Content/APIGateway/Tasks/apigatewaysupportedtlsversionsciphers.htm), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 Key Exchange)](https://datatracker.ietf.org/doc/html/rfc10024)
+
 ### Category: Kubernetes & EKS
 
 #### EKS AWS Load Balancer Controller (ALB & NLB)
@@ -3389,6 +3461,45 @@ jobs:
 
 **References:** [GitHub Actions: Running Jobs in a Container](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container), [Alpine Linux 3.22 OpenSSL 3.5 Package Index](https://pkgs.alpinelinux.org/packages?branch=v3.22&q=openssl), [OpenSSL 3.5 Final Release (ML-KEM / TLS 1.3 Hybrid Groups)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
+#### Elastic Beats / Filebeat (ssl.curve_types)
+- Minimum Version: Elastic Beats 9.x (Go 1.24+ crypto/tls)
+- Support: Native X25519MLKEM768 · SecP384r1MLKEM1024
+- Summary: Configures Elastic Filebeat / Beats output TLS 1.3 with explicit hybrid post-quantum `ssl.curve_types` (`X25519MLKEM768`, `SecP384r1MLKEM1024`, `SecP256r1MLKEM768`).
+- Note: Elastic Beats natively supports `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` under `ssl.curve_types`. Leave `ssl.cipher_suites` unset for TLS 1.3 (Go `crypto/tls` auto-selects safe TLS 1.3 suites and only applies `ssl.cipher_suites` to TLS 1.2).
+
+**Hybrid Modern (Recommended):**
+```yaml
+# filebeat.yml — Hybrid Modern (TLS 1.3 + X25519MLKEM768 / SecP384r1MLKEM1024)
+output.elasticsearch:
+  hosts: ["https://example.com:9200"]
+  ssl.enabled: true
+  ssl.verification_mode: "full"
+  ssl.certificate_authorities: ["/etc/filebeat/certs/ca.pem"]
+  ssl.supported_protocols: ["TLSv1.3"]
+  ssl.curve_types:
+    - "X25519MLKEM768"
+    - "SecP384r1MLKEM1024"
+    - "X25519"
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# filebeat.yml — CNSA 2.0 Level 5 Aligned (TLS 1.3 + SecP384r1MLKEM1024)
+output.elasticsearch:
+  hosts: ["https://example.com:9200"]
+  ssl.enabled: true
+  ssl.verification_mode: "strict"
+  ssl.certificate_authorities: ["/etc/filebeat/certs/ca.pem"]
+  ssl.supported_protocols: ["TLSv1.3"]
+  ssl.curve_types:
+    - "SecP384r1MLKEM1024"
+    - "P-384"
+```
+
+**Verify:** `filebeat test config -c filebeat-pqc.yml && openssl s_client -connect example.com:9200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Elastic Docs: Filebeat SSL Configuration (ssl.curve_types PQC Groups)](https://www.elastic.co/docs/reference/beats/filebeat/configuration-ssl), [elastic/beats Issue #52798: SSL Curves and Ciphers Documentation](https://github.com/elastic/beats/issues/52798)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -4553,6 +4664,58 @@ exec cockroach start \
 **Verify:** `openssl s_client -connect example.com:26257 -starttls postgres -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [CockroachDB Docs: Transport Layer Security & Post-Quantum Cryptography](https://docs.cockroachlabs.com/docs/stable/security-reference/transport-layer-security), [CockroachDB Docs: cockroach start (--certs-dir & --tls-cipher-suites)](https://docs.cockroachlabs.com/docs/stable/cockroach-start)
+
+#### Snowflake JDBC 5.x (tls_prefer_post_quantum)
+- Minimum Version: Snowflake JDBC Driver 5.x (Universal Core)
+- Support: Opt-In X25519MLKEM768
+- Summary: Enables hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`) in Snowflake JDBC Driver `5.x` using `tls_prefer_post_quantum=true`.
+- Note: Snowflake JDBC Driver `5.x` defaults `tls_prefer_post_quantum` to `false` so the initial `ClientHello` fits in a single TCP packet (`X25519MLKEM768` is still advertised in `supported_groups` and requires a `HelloRetryRequest` if preferred by the server). Set `tls_prefer_post_quantum=true` to offer `X25519MLKEM768` first in the initial handshake.
+
+**Hybrid Modern (Recommended):**
+```java
+// SnowflakePqcJdbc.java — Snowflake JDBC 5.x Hybrid PQ TLS (X25519MLKEM768 First)
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.util.Properties;
+
+public class SnowflakePqcJdbc {
+  public static Connection connect(String user, String oauthToken) throws Exception {
+    String url = "jdbc:snowflake://example-com.snowflakecomputing.com/";
+    Properties props = new Properties();
+    props.put("user", user);
+    props.put("authenticator", "oauth");
+    props.put("token", oauthToken);
+    props.put("tls_prefer_post_quantum", "true"); // Offers X25519MLKEM768 in initial ClientHello
+    return DriverManager.getConnection(url, props);
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```java
+// SnowflakePqcJdbc.java — High-Assurance / PrivateLink + Hybrid PQ TLS + Tri-Secret Secure
+// Note: Pair tls_prefer_post_quantum=true with PrivateLink and AWS/Azure/GCP KMS AES-256 Tri-Secret Secure.
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.util.Properties;
+
+public class SnowflakePqcJdbc {
+  public static Connection connectPrivateLink(String user, String oauthToken) throws Exception {
+    String url = "jdbc:snowflake://example-com.privatelink.snowflakecomputing.com/";
+    Properties props = new Properties();
+    props.put("user", user);
+    props.put("authenticator", "oauth");
+    props.put("token", oauthToken);
+    props.put("tls_prefer_post_quantum", "true");
+    props.put("ocspFailOpen", "false");
+    return DriverManager.getConnection(url, props);
+  }
+}
+```
+
+**Verify:** `openssl s_client -connect {{domain_slug}}.snowflakecomputing.com:443 -servername {{domain_slug}}.snowflakecomputing.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Snowflake Docs: JDBC Driver 5.x Connection Parameters (tls_prefer_post_quantum)](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-parameters), [Snowflake Docs: Migrating to JDBC Driver 5.x](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-migrate-5x)
 
 ### Category: Languages & SDKs
 
