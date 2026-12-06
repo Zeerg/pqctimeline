@@ -4875,11 +4875,11 @@ _ = ct
 - Crypto Stack: OpenPGP PQC (ML-KEM / ML-DSA) · Proton VPN
 - Posture: Post-quantum OpenPGP (RFC 9980) rolled out to all Proton Mail accounts; Proton VPN PQC tunnel upgrades active
 - Summary: Proton rolled out native post-quantum OpenPGP (`ML-KEM` / `ML-DSA`, aligned with `RFC 9980`) to all Proton Mail accounts including free tiers, alongside post-quantum key exchange upgrades in Proton VPN.
-- Vendor Docs: https://proton.me/learn/encryption/glossary/post-quantum-cryptography
-- References: [Proton Post-Quantum Cryptography Guide](https://proton.me/learn/encryption/glossary/post-quantum-cryptography), [Proton Mail Security Architecture](https://proton.me/mail/security), [IETF RFC 9980 (Post-Quantum OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980)
+- Vendor Docs: https://proton.me/blog/introducing-post-quantum-encryption
+- References: [Proton Blog: Introducing Post-Quantum Encryption](https://proton.me/blog/introducing-post-quantum-encryption), [Proton Support: Post-Quantum Protection in Proton Mail](https://proton.me/support/mail-post-quantum-protection), [Proton VPN 2026 Spring–Summer Roadmap](https://protonvpn.com/blog/2026-spring-summer-roadmap), [IETF RFC 9980 (Post-Quantum OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980)
 
 - **Proton Mail (Post-Quantum OpenPGP v6 / RFC 9980)** (Encrypted Email · E2EE Key Encapsulation & Signing) — **GA · All Accounts**
-  - Available across all Proton Mail plans (including free accounts) for end-to-end encrypted Proton-to-Proton mail using standardized OpenPGP v6 / `RFC 9980` PQC keys.
+  - Available across all Proton Mail plans (including free accounts) using OpenPGP v6 / `RFC 9980` (`ML-KEM-768 + X25519` encryption, `ML-DSA-65 + Ed25519` composite signatures, standalone `SLH-DSA`) via `GopenPGP`.
   - External SMTP/PGP recipients still require classical OpenPGP or hybrid TLS 1.3 `STARTTLS` until external clients adopt `RFC 9980`.
 - **Proton VPN** (Consumer & Business VPN · WireGuard / Tunnel Key Exchange) — **Rolling Out**
   - Rolling out post-quantum hybrid key exchange across Proton VPN protocols to block Harvest-Now-Decrypt-Later interception of VPN traffic.
@@ -4966,24 +4966,24 @@ _ = ct
 
 ### Neon (Serverless Postgres)
 - Crypto Stack: Rust Proxy (rustls) · PostgreSQL · AWS / Azure KMS
-- Posture: Mandatory TLS on HTTPS/WSS serverless driver & Postgres proxy; PQC tracks rustls / OpenSSL 3.5+ rollout
+- Posture: Mandatory classical TLS 1.3 at Rust proxy layer; no published native PQC TLS roadmap
 - Summary: Neon routes serverless Postgres traffic through a Rust-based proxy supporting both `@neondatabase/serverless` (HTTPS/WebSockets) and standard Postgres wire connections (`sslmode=require`), positioning it well for `rustls` / `aws-lc-rs` `X25519MLKEM768` adoption.
 - Vendor Docs: https://neon.com/docs/security/security-overview
-- References: [Neon Security Overview](https://neon.com/docs/security/security-overview), [PostgreSQL SSL/TLS Documentation](https://www.postgresql.org/docs/current/ssl-tcp.html)
+- References: [Neon Security Overview](https://neon.com/docs/security/security-overview), [Neon Docs: Connect Securely (TLS 1.3 & ISRG Root X1)](https://neon.com/docs/connect/connect-securely)
 
-- **Neon Serverless Driver (HTTPS / WebSockets)** (Hosted SQL over HTTPS/WSS · TLS 1.3 Key Exchange) — **Verify TLS Group**
+- **Neon Serverless Driver (HTTPS / WebSockets)** (Hosted SQL over HTTPS/WSS · TLS 1.3 Key Exchange) — **Classical TLS 1.3 Only**
   - `@neondatabase/serverless` tunnels Postgres queries over HTTPS/WSS through Neon’s Rust proxy (`rustls`).
   - Verify negotiated TLS 1.3 key exchange group directly against your regional Neon endpoint (`openssl s_client -connect <host>:443 -tls1_3 -groups X25519MLKEM768 -brief`).
-- **Neon Direct Postgres & Pooled Wire Endpoints** (Managed Postgres Wire Protocol · Port 5432 TLS · At-Rest AES-256) — **Tracking Rustls PQ**
+- **Neon Direct Postgres & Pooled Wire Endpoints** (Managed Postgres Wire Protocol · Port 5432 TLS · At-Rest AES-256) — **Classical TLS 1.3 Only**
   - Enforces mandatory TLS (`sslmode=require` / `verify-full`) with `SCRAM-SHA-256` authentication and `AES-256` storage encryption at rest.
   - Audit both the Neon proxy TLS stack and client `libpq` / Node `pg` OpenSSL version (`3.5+` required on clients for `X25519MLKEM768`).
 
 ### PlanetScale
-- Crypto Stack: Go / Vitess Edge · TLS 1.3 Hybrid ML-KEM
-- Posture: All public PlanetScale endpoints support hybrid post-quantum TLS 1.3 key exchange
-- Summary: PlanetScale leads hosted relational databases on transport PQC: all public PlanetScale endpoints negotiate hybrid post-quantum key exchange (`X25519MLKEM768`) over TLS 1.3 across both the `@planetscale/database` HTTPS serverless driver and direct Vitess/MySQL/Postgres connections.
+- Crypto Stack: Go / Vitess Edge · TLS 1.3 PQC KEX · FIPS 204 ML-DSA-44 DPoP
+- Posture: All public endpoints support post-quantum TLS 1.3 key exchange; CLI & API OAuth tokens use FIPS 204 ML-DSA-44 DPoP proofs
+- Summary: PlanetScale leads hosted relational databases on PQC: all public PlanetScale endpoints enforce TLS 1.3 with post-quantum key exchange for supporting clients, and the `pscale` CLI and Control Plane API (`api.planetscale.com/v1`) authenticate OAuth tokens with **NIST FIPS 204 `ML-DSA-44`** DPoP proofs.
 - Vendor Docs: https://planetscale.com/docs/security
-- References: [PlanetScale Security Documentation](https://planetscale.com/docs/security), [Go crypto/tls Post-Quantum KEX](https://pkg.go.dev/crypto/tls)
+- References: [PlanetScale Security Documentation (PQC TLS 1.3)](https://planetscale.com/docs/security), [PlanetScale Changelog: DPoP OAuth Tokens with ML-DSA-44](https://planetscale.com/changelog/dpop-oauth-tokens)
 
 - **PlanetScale Serverless HTTP Driver & Data API** (HTTPS Database API · TLS 1.3 Key Exchange) — **PQ TLS Default On**
   - All public PlanetScale HTTPS endpoints support hybrid post-quantum key exchange (`X25519MLKEM768`) over TLS 1.3 by default.
@@ -4991,6 +4991,8 @@ _ = ct
 - **PlanetScale Vitess / MySQL & Postgres Wire Endpoints** (Managed SQL Wire Protocol · TLS 1.3 · PrivateLink) — **PQ TLS Supported**
   - Public database wire endpoints negotiate hybrid PQ key exchange when clients connect with TLS 1.3 and OpenSSL `3.5+` / Go `1.24+` drivers.
   - Supports AWS PrivateLink and GCP Private Service Connect plus `AES-256` cloud encryption at rest.
+- **PlanetScale CLI (pscale) & Control Plane API DPoP OAuth** (Control Plane Authentication · NIST FIPS 204 ML-DSA-44 DPoP Token Proofs) — **ML-DSA-44 DPoP GA**
+  - Uses **NIST FIPS 204 `ML-DSA-44`** for DPoP (Demonstrating Proof of Possession) sender-constrained OAuth token binding on `pscale` CLI and `api.planetscale.com/v1`.
 
 ### Snowflake
 - Crypto Stack: Envoy TLS 1.3 · Cloud KMS Tri-Secret Secure (AES-256)
@@ -5407,32 +5409,33 @@ _ = ct
 
 ### OpenVPN (Access Server & CloudConnexa)
 - Crypto Stack: OpenSSL 3.5+ · TLS 1.3 · AES-256-GCM · tls-crypt-v2
-- Posture: Hybrid X25519MLKEM768 supported on OpenSSL 3.5+ builds, Access Server & CloudConnexa; legacy TLS 1.2 clients fall back
-- Summary: OpenVPN protects its data channel with Grover-resistant `AES-256-GCM` and gains hybrid post-quantum `X25519MLKEM768` TLS 1.3 control-channel key agreement when running on OpenSSL `3.5+` across community builds, Access Server, and CloudConnexa.
-- Vendor Docs: https://openvpn.net/security-advisories/
-- References: [OpenVPN 2.6 Reference Manual](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/), [OpenVPN Security Advisories](https://openvpn.net/security-advisories/)
+- Posture: OpenVPN Access Server 3.2+ and Community 2.7+ negotiate X25519MLKEM768 on OpenSSL 3.5+; CloudConnexa hybrid PQC rollout planned
+- Summary: OpenVPN protects data channels with `AES-256-GCM` and negotiates hybrid post-quantum `X25519MLKEM768` (plus `SecP256r1MLKEM768` / `SecP384r1MLKEM1024`) on TLS 1.3 control channels in Access Server `3.2+` and OpenVPN Community `2.7.0+` with OpenSSL `3.5+`; CloudConnexa hybrid PQC rollout is in progress.
+- Vendor Docs: https://openvpn.net/as-docs/v3/tutorials/tutorial--post-quantum-cryptography/
+- References: [OpenVPN Access Server v3 Tutorial: Post-Quantum Cryptography](https://openvpn.net/as-docs/v3/tutorials/tutorial--post-quantum-cryptography/), [OpenVPN Blog: Access Server Post-Quantum Encryption](https://blog.openvpn.net/access-server-post-quantum-encryption), [OpenVPN 2.6 Reference Manual](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/)
 
-- **OpenVPN Community Server & Clients (OpenSSL 3.5+)** (Open-Source VPN · TLS 1.3 Control Channel · tls-crypt-v2) — **OpenSSL 3.5+ Ready**
-  - Supports `tls-groups X25519MLKEM768` on OpenVPN builds compiled with OpenSSL `3.5+`.
+- **OpenVPN Community Server & Clients (2.7.0+ / OpenSSL 3.5+)** (Open-Source VPN · TLS 1.3 Control Channel · tls-crypt-v2) — **v2.7.0+ · OpenSSL 3.5+**
+  - OpenVPN `2.7.0+` compiled with OpenSSL `3.5+` supports `tls-groups "X25519MLKEM768"` and logs `key agreement: X25519MLKEM768`.
   - Pairing `tls-crypt-v2` adds a 256-bit symmetric pre-shared key layer protecting control-channel handshakes against HNDL even for older clients.
-- **OpenVPN Access Server & CloudConnexa** (Commercial Enterprise VPN / ZTNA · Hybrid ML-KEM Control Channel · AES-256) — **Hybrid PQC Supported**
-  - Upgraded crypto stacks enable hybrid `X25519MLKEM768` TLS 1.3 control-channel negotiation alongside `AES-256-GCM` data channels.
-  - Audit older OpenVPN Connect client versions across endpoints to prevent silent fallback to classical ECDHE.
+- **OpenVPN Access Server (3.2+)** (Commercial Enterprise VPN · Hybrid ML-KEM Control Channel · AES-256) — **v3.2+ Hybrid PQC GA**
+  - Access Server `3.2+` on OpenSSL `3.5+` negotiates `X25519MLKEM768` automatically and supports FIPS-compatible `SecP256r1MLKEM768` / `SecP384r1MLKEM1024` (enforce via `sacli-config vpn.server.tls_groups "X25519MLKEM768"`).
+- **OpenVPN CloudConnexa** (Managed SASE / ZTNA · tls-crypt · Planned Hybrid PQC KEX) — **PQC Rollout Planned**
+  - CloudConnexa enables `tls-crypt` on connection profiles today; platform-wide hybrid `ML-KEM` key exchange rollout is planned and not yet GA.
 - **OpenVPN PKI / Easy-RSA Certificates** (Internal VPN PKI · X.509 Client & Server Certs) — **Classical X.509 Certs**
   - Most deployed Easy-RSA / internal VPN CAs still issue classical RSA/ECDSA certificates; migrate control-channel KEX to `ML-KEM` and `tls-crypt-v2` first, then plan `ML-DSA` cert rollover.
 
 ### Mullvad VPN
 - Crypto Stack: WireGuard · DAITA · ML-KEM-1024 + Classic McEliece PQ-PSK
-- Posture: Industry pioneer: quantum-resistant WireGuard PQ-PSK tunnels enabled by default across desktop and mobile apps
-- Summary: Mullvad was one of the earliest VPN providers to ship production quantum-resistant WireGuard tunnels, using an ephemeral post-quantum key exchange (`ML-KEM-1024` + Classic McEliece) to derive a fresh WireGuard pre-shared key (PSK) on every connection by default.
-- Vendor Docs: https://mullvad.net/en/help/wireguard-and-mullvad-vpn
-- References: [Mullvad Help: WireGuard & Quantum-Resistant Tunnels](https://mullvad.net/en/help/wireguard-and-mullvad-vpn), [Mullvad Security & Engineering Blog](https://mullvad.net/en/blog)
+- Posture: Industry pioneer: quantum-resistant WireGuard PQ-PSK (Classic McEliece + ML-KEM-1024) enabled by default on desktop and opt-in on iOS/Android
+- Summary: Mullvad was one of the earliest VPN providers to ship production quantum-resistant WireGuard tunnels, using an ephemeral hybrid post-quantum key exchange (`Classic McEliece 460896 Round3` + `ML-KEM-1024`, `cme-mlkem`) to derive a fresh WireGuard pre-shared key on every session — default-on for desktop apps and opt-in on iOS/Android.
+- Vendor Docs: https://mullvad.net/en/help/quantum-resistant-tunnels-with-wireguard
+- References: [Mullvad Help: Quantum-Resistant Tunnels with WireGuard](https://mullvad.net/en/help/quantum-resistant-tunnels-with-wireguard), [Mullvad Blog: Quantum-Resistant Tunnels Now Default on Desktop](https://mullvad.net/en/blog/quantum-resistant-tunnels-are-now-the-default-on-desktop), [Mullvad GitHub: wgephemeralpeer (PQ-PSK CLI)](https://github.com/mullvad/wgephemeralpeer)
 
-- **Mullvad VPN Apps (Windows, macOS, Linux, iOS, Android)** (Consumer & Privacy VPN · WireGuard PQ-PSK Tunnel) — **Default On**
-  - Negotiates a fresh post-quantum WireGuard pre-shared key (`ML-KEM-1024` + Classic McEliece) inside an ephemeral tunnel before establishing the main WireGuard session.
-  - Enabled by default in modern Mullvad VPN apps across desktop and mobile platforms, blocking HNDL against WireGuard's classical `Curve25519` handshake.
-- **Raw WireGuard Config Exports (Router / Third-Party Clients)** (Manual Router / CLI WireGuard · Standard WireGuard Noise IK) — **Classical Unless Paired**
-  - Static `.conf` WireGuard files imported into third-party routers (OpenWrt, pfSense, GL.iNet) do not run Mullvad's PQ-PSK negotiation automatically and rely on classical `Curve25519` unless paired with an external PQ-PSK exchange.
+- **Mullvad VPN Apps (Windows, macOS, Linux, iOS, Android)** (Consumer & Privacy VPN · WireGuard PQ-PSK Tunnel) — **Default On (Desktop) · Opt-In (Mobile)**
+  - Negotiates a fresh post-quantum WireGuard pre-shared key (`Classic McEliece 460896 Round3 + ML-KEM-1024`) inside an ephemeral tunnel before establishing the main WireGuard session.
+  - Enabled by default on Desktop (Windows, macOS, Linux) and available as an opt-in setting on iOS and Android apps.
+- **Raw WireGuard Config Exports (Router / Third-Party Clients)** (Manual Router / CLI WireGuard · Standard WireGuard Noise IK · wgephemeralpeer) — **Classical Unless Paired**
+  - Static `.conf` WireGuard files imported into third-party routers (OpenWrt, pfSense, GL.iNet) rely on classical `Curve25519` unless paired with Mullvad's open-source `wgephemeralpeer` / `mullvad-upgrade-tunnel` CLI (`-kem cme-mlkem`).
 
 ### Smallstep (step-ca)
 - Crypto Stack: Go crypto/tls (ML-KEM) · step-ca · ACME · TPM 2.0
@@ -5683,13 +5686,13 @@ _ = ct
 
 ### OVHcloud
 - Crypto Stack: Sovereign EU Cloud · OKMS · Bare Metal / Public Cloud
-- Posture: European sovereign cloud investing in quantum/PQC readiness for EU NIS2/DORA/ANSSI compliance; managed edge & KMS tracking
+- Posture: European sovereign cloud investing in PQC/PAIC guidance and quantum entropy; OKMS & managed load balancer native PQC not yet GA
 - Summary: OVHcloud is Europe's flagship sovereign cloud provider aligned with SecNumCloud, ANSSI hybrid PQC doctrine, and EU NIS2/DORA deadlines (end-2026 inventory milestone). Bare-metal and Public Cloud hosts run OpenSSL `3.5+` PQC today while OVHcloud KMS (OKMS) and managed Load Balancers track native PQC milestones.
-- Vendor Docs: https://www.ovhcloud.com/en/security/
-- References: [OVHcloud Security & Sovereign Cloud Portal](https://www.ovhcloud.com/en/security/), [EU Coordinated Implementation Roadmap for PQC](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography)
+- Vendor Docs: https://blog.ovhcloud.com/en/posts/rsa-ecc-switch-paic-encryption/
+- References: [OVHcloud Blog: Switching from RSA/ECC to Post-Quantum Cryptography](https://blog.ovhcloud.com/en/posts/rsa-ecc-switch-paic-encryption/), [OVHcloud OKMS Architecture Overview](https://docs.us.ovhcloud.com/en/manage-and-operate/kms/architecture-overview), [OVHcloud Newsroom: France Quantum 2025](https://corporate.ovhcloud.com/en/newsroom/news/france-quantum-2025/)
 
-- **OVHcloud Bare Metal, Public Cloud & Managed Kubernetes** (Sovereign EU IaaS & K8s · OS OpenSSL 3.5+ · K8s 1.33+ TLS 1.3) — **Workload Ready**
-  - Supports customer-managed OpenSSL `3.5+` proxies, OpenSSH `10+`, `strongSwan` RFC 9370 IPsec, and Kubernetes `1.33+` Go `1.24+` hybrid `X25519MLKEM768`.
+- **OVHcloud Bare Metal, Public Cloud & Managed Kubernetes** (Sovereign EU IaaS & K8s · OS OpenSSL 3.5+ · K8s 1.33+ TLS 1.3) — **Customer-Managed OS Only**
+  - OVHcloud IaaS/K8s control planes do not yet publish native managed PQC TLS; customers must deploy OpenSSL `3.5+` proxies, OpenSSH `10+`, or `strongSwan` inside their own workloads.
 - **OVHcloud KMS (OKMS) & Managed Load Balancers** (Managed KMS & Edge · HSM AES-256 · EU PQC Roadmap) — **EU Roadmap Tracking**
   - OKMS protects keys inside EU-sovereign HSMs with `AES-256`; monitor OVHcloud roadmap updates for native FIPS 203/204 `ML-KEM`/`ML-DSA` key types and managed edge PQC TLS aligned with ANSSI/BSI.
 
@@ -5788,17 +5791,17 @@ _ = ct
 
 ### NetApp
 - Crypto Stack: NetApp ONTAP (NVE / NAE / SnapMirror TLS / KMIP)
-- Posture: ONTAP AES-256-XTS volume encryption safe; SnapMirror replication TLS & KMIP migration tracked
-- Summary: NetApp ONTAP protects stored volumes with Grover-resistant `AES-256-XTS` (`NVE`/`NAE`), while cluster peering (`SnapMirror` TLS 1.3), `KMIP` key-manager handshakes, and ONTAP management SSH/REST APIs rely on classical key exchange until ONTAP adopts OpenSSL `3.5+` hybrid `ML-KEM`.
-- Vendor Docs: https://docs.netapp.com/us-en/ontap/index.html
-- References: [NetApp ONTAP Documentation](https://docs.netapp.com/us-en/ontap/index.html), [NetApp ONTAP CLI Reference](https://docs.netapp.com/us-en/ontap-cli/), [NetApp Official GitHub](https://github.com/NetApp)
+- Posture: ONTAP 9.18.1 ships OpenSSL PQC SSL/TLS (when SSL FIPS mode is disabled); AES-256-XTS at rest; FIPS-mode PQC & SSH tracked
+- Summary: NetApp ONTAP protects stored volumes with Grover-resistant `AES-256-XTS` (`NVE`/`NAE`). Starting in **ONTAP 9.18.1**, NetApp introduced OpenSSL Post-Quantum Cryptography (PQC) algorithms for bidirectional SSL/TLS connections (management, SnapMirror/cluster peering, FPolicy, KMIP) when SSL FIPS mode is disabled.
+- Vendor Docs: https://docs.netapp.com/us-en/ontap/release-notes/whats-new-9181.html
+- References: [NetApp ONTAP 9.18.1 Release Notes (OpenSSL PQC for SSL/TLS)](https://docs.netapp.com/us-en/ontap/release-notes/whats-new-9181.html), [NetApp Community: Preparing Federal Data for the Post-Quantum Era](https://community.netapp.com/community/discussion/468384/preparing-federal-data-for-the-post-quantum-era)
 
 - **NetApp ONTAP Storage Encryption (NVE / NAE)** (Enterprise Storage Data-at-Rest · AES-256-XTS Volume & Aggregate Encryption) — **AES-256-XTS Safe**
   - NetApp Volume Encryption (`NVE`) and Aggregate Encryption (`NAE`) use `AES-256-XTS`, maintaining 128-bit post-quantum symmetric security against Grover's algorithm.
   - Ensure external `KMIP` key servers (Thales, HashiCorp Vault, Entrust) are connected over isolated or PQ-tunneled management networks.
-- **ONTAP SnapMirror Replication, Cluster Peering & REST/SSH** (In-Flight Storage Replication & Admin · TLS 1.3 · SSH · KMIP Key Exchange) — **Classical TLS / Track OpenSSL 3.5+**
-  - Cross-site `SnapMirror` replication streams over WAN carry high-value backups vulnerable to HNDL if classical TLS 1.3 key exchange is intercepted.
-  - Wrap WAN `SnapMirror` links in site-to-site IPsec (`RFC 9370` PPK/PQ) or hardware MACsec/WAN encryptors until ONTAP ships native `X25519MLKEM768`.
+- **ONTAP 9.18.1+ PQC SSL/TLS (SnapMirror, Cluster Peering, KMIP & REST)** (In-Flight Storage Replication & Admin · OpenSSL PQC TLS 1.3 (Non-FIPS Mode)) — **ONTAP 9.18.1+ (Non-FIPS)**
+  - **ONTAP 9.18.1** adds OpenSSL PQC algorithms for bidirectional SSL/TLS connections (management, SnapMirror/cluster peering, FPolicy, KMIP) when peers support PQC.
+  - **Important caveat:** ONTAP 9.18.1 PQC SSL/TLS requires **SSL FIPS mode to be disabled**; FIPS-mode PQC TLS, SSH KEX, and `ML-DSA` certificates remain in progress.
 
 ### HPE (ProLiant / iLO / GreenLake)
 - Crypto Stack: HPE Silicon Root of Trust (iLO 6/7) · GreenLake / Alletra Storage
@@ -5946,14 +5949,14 @@ _ = ct
 
 ### SentinelOne
 - Crypto Stack: Singularity EDR/XDR Agent · Cloud Telemetry TLS · Code-Signed Sensors
-- Posture: Endpoint inventory aids OS/runtime crypto auditing; agent-to-cloud TLS & sensor code signing PQC roadmap tracked
+- Posture: Singularity Cryptography Exposure & PQC Readiness dashboard shipped; agent-to-cloud TLS & sensor signing remain classical
 - Summary: SentinelOne Singularity provides fleet-wide OS and application inventory across Windows, macOS, and Linux endpoints to track PQC-ready OS upgrades, while sensor-to-console TLS and kernel/binary agent signing remain on classical crypto pending PQC updates.
 - Vendor Docs: https://support.sentinelone.com/s/
 - References: [SentinelOne Support & Security Documentation Portal](https://support.sentinelone.com/s/), [SentinelOne Official GitHub Organization](https://github.com/Sentinel-One)
 
-- **Singularity Endpoint Inventory & Exposure Visibility** (EDR / XDR Endpoint Platform · Fleet OS / OpenSSL / OpenSSH Version Visibility) — **Fleet Audit Ready**
-  - Queries installed OS builds, OpenSSL/OpenSSH versions, and legacy crypto libraries across managed workstations and servers to drive PQC upgrade waves.
-- **Singularity Agent Telemetry TLS & Sensor Signing** (Endpoint Telemetry & Binary Trust · Agent-to-Cloud TLS · Kernel/Driver Code Signing) — **Classical TLS / Track PQC Agent**
+- **Singularity Cryptography Exposure & PQC Readiness Dashboard** (EDR / XDR Endpoint Platform · Fleet Keys/Certs · TLS Policies · Crypto Library Discovery) — **PQC Dashboard Shipped**
+  - Singularity Console Dashboard Library + RemoteOps scripts and Event Search hunt queries inventory quantum-vulnerable keys/certs, permitted TLS versions/key exchanges, and active crypto libraries across Windows, macOS, and Linux.
+- **Singularity Agent Telemetry TLS & Sensor Signing** (Endpoint Telemetry & Binary Trust · Agent-to-Cloud TLS · Kernel/Driver Code Signing) — **Classical TLS & Signing**
   - Verify management console ingress and sensor-to-cloud telemetry upgrade to hybrid `X25519MLKEM768` TLS 1.3 and monitor OS vendor transitions (Windows/macOS) for `ML-DSA` driver signing.
 
 ### Splunk (Cisco)
