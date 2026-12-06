@@ -5,7 +5,7 @@
   "cryptoStack": "corecrypto · CryptoKit · Network.framework",
   "posture": "Default PQ TLS on macOS 26 / iOS 26 and PQ3 in iMessage; older OSes & accessories lag",
   "roadmapUrl": "https://security.apple.com/blog/imessage-pq3/",
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "summary": "Apple co-signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated NIST PQC migration. Apple led consumer messaging with iMessage PQ3 and enabled `X25519MLKEM768` by default in macOS 26 / iOS 26 (and iPhone/Watch links), while older OSes and constrained accessories (AirTags, HomePod, Apple TV) remain classical.",
   "products": [
     {
@@ -38,6 +38,17 @@
       "statusLabel": "Default On",
       "details": [
         "Level 3 continuous post-quantum ratcheting deployed globally since iOS 17.4 / macOS 14.4."
+      ]
+    },
+    {
+      "name": "Apple Root Program (WebPKI MTC & S/MIME Policy)",
+      "type": "Root Certificate Store",
+      "surface": "Merkle Tree Certificates · Composite S/MIME Roots",
+      "status": "in-progress",
+      "statusLabel": "MTC Policy Active",
+      "details": [
+        "Backs Merkle Tree Certificates (MTCs) for post-quantum WebPKI instead of oversized PQ X.509 chains (draft policy in `apple/apple-root-program`).",
+        "Amended Apple Root Program Policy to accept composite X.509 (`ML-DSA` + classical) S/MIME root CAs."
       ]
     },
     {
@@ -80,12 +91,16 @@
       "url": "https://security.apple.com/blog/imessage-pq3/"
     },
     {
-      "label": "Apple Platform Security Guide",
-      "url": "https://support.apple.com/guide/security/welcome/web"
+      "label": "Apple Developer Docs: CryptoKit MLKEM768",
+      "url": "https://developer.apple.com/documentation/cryptokit/mlkem768"
     },
     {
-      "label": "Dec 2, 2026 Joint Statement on PQC Transition (Apple Signer)",
-      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+      "label": "Apple Support: Prepare Your Network for Quantum-Secure Encryption in TLS",
+      "url": "https://support.apple.com/en-us/122756"
+    },
+    {
+      "label": "Apple Root Program Official Policy Repository (GitHub)",
+      "url": "https://github.com/apple/apple-root-program"
     }
   ]
 }
