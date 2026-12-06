@@ -1688,6 +1688,120 @@ update-crypto-policies --show
 
 **References:** [Red Hat: Why Red Hat's PQC Strategy Is Already in Production (RHEL 10.1 & OCP 4.22)](https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production), [Red Hat Knowledgebase 7119430: Interoperability of RHEL 10 PQC](https://access.redhat.com/kb/7119430)
 
+#### Kubernetes Gateway API End-to-End TLS (Gateway + BackendTLSPolicy)
+- Minimum Version: Gateway API v1.4+ (Standard Channel) · Envoy Gateway v1.5+
+- Support: GA BackendTLSPolicy v1 + PQ ClientTrafficPolicy
+- Summary: Secures both legs of Kubernetes Gateway API traffic: downstream TLS 1.3 hybrid `ML-KEM` (`ClientTrafficPolicy` with `minVersion`, `alpnProtocols`, and `ecdhCurves`) plus upstream Gateway-to-Service TLS re-encryption via GA `BackendTLSPolicy` (`gateway.networking.k8s.io/v1`).
+- Note: `BackendTLSPolicy` graduated to `gateway.networking.k8s.io/v1` (Standard Channel) in Gateway API `v1.4.0`. `spec.validation.caCertificateRefs` (referencing a same-namespace `ConfigMap` with a `ca.crt` key) and `wellKnownCACertificates` are mutually exclusive — setting both fails CEL validation.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# gateway-api-e2e-pqc-tls.yaml — End-to-End Gateway API TLS (Hybrid Modern)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: edge-pqc-gateway
+  namespace: default
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "example.com"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: edge-tls-cert
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: edge-pqc-client-tls
+  namespace: default
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: edge-pqc-gateway
+      sectionName: https
+  tls:
+    minVersion: "1.3"
+    maxVersion: "1.3"
+    alpnProtocols:
+      - h2
+      - http/1.1
+    ecdhCurves:
+      - X25519MLKEM768
+      - X25519
+      - P-256
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: backend-tls-reencrypt
+  namespace: default
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: app-backend-svc
+      sectionName: https
+  validation:
+    hostname: "backend.example.com"
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: internal-backend-ca
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# gateway-api-e2e-pqc-tls.yaml — End-to-End Gateway API TLS (CNSA 2.0 Strict)
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: edge-cnsa2-client-tls
+  namespace: default
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: edge-pqc-gateway
+      sectionName: https
+  tls:
+    minVersion: "1.3"
+    maxVersion: "1.3"
+    alpnProtocols:
+      - h2
+    ecdhCurves:
+      - SecP384r1MLKEM1024
+      - X25519MLKEM768
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: backend-tls-cnsa2
+  namespace: default
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: app-backend-svc
+      sectionName: https
+  validation:
+    hostname: "backend.example.com"
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: cnsa2-internal-ca
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -alpn h2 -brief </dev/null && kubectl get backendtlspolicy,clienttrafficpolicy -A`
+
+**References:** [Kubernetes Gateway API: TLS Configuration Guide](https://gateway-api.sigs.k8s.io/guides/user-guides/tls/), [Kubernetes Gateway API: BackendTLSPolicy v1 Reference](https://gateway-api.sigs.k8s.io/reference/api-types/policy/backendtlspolicy/), [Envoy Gateway API Extension Types (ClientTrafficPolicy TLS)](https://gateway.envoyproxy.io/v1.9/api/extension_types/)
+
 ### Category: SSH, VPN & Mail
 
 #### OpenSSH (Server & Client)
@@ -3125,6 +3239,101 @@ PasswordAuthentication no
 
 **References:** [FreeBSD 15.0-RELEASE Release Notes (OpenSSL 3.5.4 & OpenSSH 10.0p2)](https://www.freebsd.org/releases/15.0R/relnotes/), [OpenSSL 3.5 Docs: SSL_CONF_cmd(3)](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html), [OpenSSH Release Notes (10.0 & 10.1 WarnWeakCrypto)](https://www.openssh.com/releasenotes.html)
 
+#### GitHub Actions PQC TLS & P-256 CA Audit
+- Minimum Version: GitHub Actions · Alpine 3.22 (OpenSSL 3.5+)
+- Support: CI/CD Gate (OpenSSL 3.5+ Container)
+- Summary: Runs an automated GitHub Actions workflow inside an `alpine:3.22` (OpenSSL `3.5+`) container to verify hybrid `ML-KEM` TLS 1.3 key exchange and fail builds if classical-only fallback or `ECDSA P-256` (`prime256v1`) CA chains are detected.
+- Note: Running inside `container: image: alpine:3.22` guarantees OpenSSL `3.5+` regardless of the underlying GitHub-hosted runner OS. Container jobs execute `run:` steps with POSIX `sh` by default.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# .github/workflows/pqc-tls-audit.yml — Hybrid Modern PQC TLS & P-256 CA Gate
+name: PQC TLS & CA Chain Audit
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pqc-tls-audit:
+    runs-on: ubuntu-latest
+    container:
+      image: alpine:3.22
+    steps:
+      - name: Install OpenSSL 3.5+
+        run: apk add --no-cache openssl
+
+      - name: Verify X25519MLKEM768 TLS 1.3 Key Exchange
+        run: |
+          set -eu
+          openssl version
+          OUT=$(openssl s_client -connect "example.com:443" -servername "example.com" -tls1_3 -groups X25519MLKEM768 -brief </dev/null 2>&1)
+          printf '%s\n' "$OUT"
+          printf '%s\n' "$OUT" | grep -q "Negotiated TLS1.3 group: X25519MLKEM768" || {
+            echo "::error::Endpoint example.com failed to negotiate X25519MLKEM768"
+            exit 1
+          }
+
+      - name: Flag ECDSA P-256 (prime256v1) CA Intermediates (Chrome Mar 2027 Cutoff)
+        run: |
+          set -eu
+          CHAIN=$(openssl s_client -connect "example.com:443" -servername "example.com" -showcerts </dev/null 2>/dev/null | \
+            awk '/BEGIN CERTIFICATE/{n++} n>=2 && /BEGIN CERTIFICATE/,/END CERTIFICATE/{print}' | \
+            openssl crl2pkcs7 -nocrl -certfile /dev/stdin | \
+            openssl pkcs7 -print_certs -text -noout)
+          if printf '%s\n' "$CHAIN" | grep -q "ASN1 OID: prime256v1"; then
+            echo "::error::Intermediate/CA certificate in example.com chain uses ECDSA P-256 (prime256v1)"
+            exit 1
+          fi
+          echo "OK: No P-256 intermediate/CA certificates detected in presented chain."
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# .github/workflows/pqc-tls-audit.yml — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM + No TLS 1.2)
+name: CNSA 2.0 PQC TLS Audit
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cnsa2-tls-gate:
+    runs-on: ubuntu-latest
+    container:
+      image: alpine:3.22
+    steps:
+      - name: Install OpenSSL 3.5+
+        run: apk add --no-cache openssl
+
+      - name: Enforce SecP384r1MLKEM1024 & TLS_AES_256_GCM_SHA384
+        run: |
+          set -eu
+          OUT=$(openssl s_client -connect "example.com:443" -servername "example.com" -tls1_3 -groups SecP384r1MLKEM1024 -ciphersuites TLS_AES_256_GCM_SHA384 -brief </dev/null 2>&1)
+          printf '%s\n' "$OUT"
+          printf '%s\n' "$OUT" | grep -q "Negotiated TLS1.3 group: SecP384r1MLKEM1024"
+          printf '%s\n' "$OUT" | grep -q "TLS_AES_256_GCM_SHA384"
+
+      - name: Verify TLS 1.2 Is Rejected
+        run: |
+          set -eu
+          if openssl s_client -connect "example.com:443" -servername "example.com" -tls1_2 -brief </dev/null >/dev/null 2>&1; then
+            echo "::error::Endpoint example.com still accepts TLS 1.2"
+            exit 1
+          fi
+          echo "OK: TLS 1.2 rejected."
+```
+
+**Verify:** `docker run --rm alpine:3.22 sh -c 'apk add -q --no-cache openssl && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null'`
+
+**References:** [GitHub Actions: Running Jobs in a Container](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container), [Alpine Linux 3.22 OpenSSL 3.5 Package Index](https://pkgs.alpinelinux.org/packages?branch=v3.22&q=openssl), [OpenSSL 3.5 Final Release (ML-KEM / TLS 1.3 Hybrid Groups)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -4153,6 +4362,59 @@ CK_MECHANISM mlkem_mech        = { CKM_ML_KEM, NULL_PTR, 0 };
 **Verify:** `pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -M | grep -iE 'ML_DSA|ML_KEM|ML-DSA|ML-KEM'`
 
 **References:** [OASIS PKCS #11 Specification Version 3.2 (ML-DSA, ML-KEM, SLH-DSA)](https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html), [OASIS PKCS #11 v3.2 Official C Header Files](https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/include/pkcs11-v3.2/), [OpenSC pkcs11-tool Source (v0.27.0+ PKCS #11 v3.2 PQC Support)](https://github.com/OpenSC/OpenSC/blob/master/src/tools/pkcs11-tool.c)
+
+#### CycloneDX 1.6 CBOM Discovery (cbomkit-theia)
+- Minimum Version: cbomkit-theia (PQCA) · CycloneDX 1.6 · jq 1.6+
+- Support: Native CycloneDX 1.6 CBOM
+- Summary: Generates CycloneDX `1.6` Cryptographic Bills of Materials (CBOM) from local repositories and OCI container images using PQCA's `cbomkit-theia` and flags quantum-vulnerable assets (`nistQuantumSecurityLevel == 0`).
+- Note: `cbomkit-theia` writes CycloneDX `1.6` CBOM JSON to `stdout` (redirect with `> cbom.json`) and ships built-in `certificates`, `secrets`, `javasecurity`, and `opensslconf` plugins. Pair with `-b sbom.json` to enrich an existing CycloneDX SBOM.
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# cbom-discovery.sh — CycloneDX 1.6 CBOM Generation via PQCA cbomkit-theia
+set -euo pipefail
+
+# 1. Scan a local project/config directory (outputs CycloneDX 1.6 CBOM to stdout)
+cbomkit-theia dir . > cbom-dir.json
+
+# 2. Scan an OCI container image (local Docker daemon or remote registry)
+cbomkit-theia image "ghcr.io/example-com/app:latest" > cbom-image.json
+
+# 3. Optional: enrich an existing CycloneDX SBOM with cryptographic findings
+# cbomkit-theia dir . -b sbom.json > cbom-enriched.json
+
+# 4. Summarize discovered cryptographic assets and flag nistQuantumSecurityLevel == 0
+jq -r '.components[]? | select(.type == "cryptographic-asset") | [
+  .cryptoProperties.assetType,
+  .name,
+  ("QLevel=" + ((.cryptoProperties.algorithmProperties.nistQuantumSecurityLevel // "n/a") | tostring))
+] | @tsv' cbom-dir.json
+```
+
+**CNSA 2.0 Strict:**
+```bash
+#!/usr/bin/env bash
+# cbom-discovery.sh — CNSA 2.0 / PQC Compliance Gate on CycloneDX 1.6 CBOM
+set -euo pipefail
+
+cbomkit-theia dir . > cbom-dir.json
+cbomkit-theia image "ghcr.io/example-com/app:latest" > cbom-image.json
+
+# Fail if any detected algorithm reports nistQuantumSecurityLevel == 0 or classicalSecurityLevel < 256
+for bom in cbom-dir.json cbom-image.json; do
+  echo "=== Auditing $bom ==="
+  WEAK=$(jq -r '[.components[]? | select(.type == "cryptographic-asset" and .cryptoProperties.assetType == "algorithm") | select((.cryptoProperties.algorithmProperties.nistQuantumSecurityLevel // 0) == 0 or (.cryptoProperties.algorithmProperties.classicalSecurityLevel // 256) < 256) | .name] | unique | join(", ")' "$bom")
+  if [ -n "$WEAK" ]; then
+    echo "FAIL: Quantum-vulnerable or <256-bit algorithms found in $bom: $WEAK" >&2
+    exit 1
+  fi
+done
+```
+
+**Verify:** `jq '{specVersion, assets: ([.components[]? | select(.type=="cryptographic-asset")] | length)}' cbom-dir.json`
+
+**References:** [PQCA cbomkit-theia (GitHub Repository & CLI Docs)](https://github.com/cbomkit/cbomkit-theia), [OWASP CycloneDX Cryptographic Bill of Materials (CBOM)](https://cyclonedx.org/capabilities/cbom/)
 
 ### Category: Languages & SDKs
 

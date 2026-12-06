@@ -1827,5 +1827,100 @@
         "url": "https://github.com/OpenSC/OpenSC/blob/master/src/tools/pkcs11-tool.c"
       }
     ]
+  },
+  {
+    "id": "cyclonedx-cbom-discovery",
+    "name": "CycloneDX 1.6 CBOM Discovery (cbomkit-theia)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "cbom-discovery.sh",
+    "minVersion": "cbomkit-theia (PQCA) · CycloneDX 1.6 · jq 1.6+",
+    "support": "Native CycloneDX 1.6 CBOM",
+    "supportTone": "emerald",
+    "tags": [
+      "cbom",
+      "cyclonedx",
+      "cyclonedx-1.6",
+      "cbomkit-theia",
+      "pqca",
+      "sbom",
+      "discovery",
+      "inventory",
+      "cryptoProperties"
+    ],
+    "summary": "Generates CycloneDX `1.6` Cryptographic Bills of Materials (CBOM) from local repositories and OCI container images using PQCA's `cbomkit-theia` and flags quantum-vulnerable assets (`nistQuantumSecurityLevel == 0`).",
+    "note": "`cbomkit-theia` writes CycloneDX `1.6` CBOM JSON to `stdout` (redirect with `> cbom.json`) and ships built-in `certificates`, `secrets`, `javasecurity`, and `opensslconf` plugins. Pair with `-b sbom.json` to enrich an existing CycloneDX SBOM.",
+    "verify": {
+      "hybrid": "jq '{specVersion, assets: ([.components[]? | select(.type==\"cryptographic-asset\")] | length)}' cbom-dir.json",
+      "cnsa2": "jq '[.components[]? | select(.type==\"cryptographic-asset\" and (.cryptoProperties.algorithmProperties.nistQuantumSecurityLevel // 0) == 0) | .name]' cbom-dir.json",
+      "compat": "cbomkit-theia --help"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# cbom-discovery.sh — CycloneDX 1.6 CBOM Generation via PQCA cbomkit-theia",
+        "set -euo pipefail",
+        "",
+        "# 1. Scan a local project/config directory (outputs CycloneDX 1.6 CBOM to stdout)",
+        "cbomkit-theia dir . > cbom-dir.json",
+        "",
+        "# 2. Scan an OCI container image (local Docker daemon or remote registry)",
+        "cbomkit-theia image \"ghcr.io/{{domain_slug}}/app:latest\" > cbom-image.json",
+        "",
+        "# 3. Optional: enrich an existing CycloneDX SBOM with cryptographic findings",
+        "# cbomkit-theia dir . -b sbom.json > cbom-enriched.json",
+        "",
+        "# 4. Summarize discovered cryptographic assets and flag nistQuantumSecurityLevel == 0",
+        "jq -r '.components[]? | select(.type == \"cryptographic-asset\") | [",
+        "  .cryptoProperties.assetType,",
+        "  .name,",
+        "  (\"QLevel=\" + ((.cryptoProperties.algorithmProperties.nistQuantumSecurityLevel // \"n/a\") | tostring))",
+        "] | @tsv' cbom-dir.json"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# cbom-discovery.sh — CNSA 2.0 / PQC Compliance Gate on CycloneDX 1.6 CBOM",
+        "set -euo pipefail",
+        "",
+        "cbomkit-theia dir . > cbom-dir.json",
+        "cbomkit-theia image \"ghcr.io/{{domain_slug}}/app:latest\" > cbom-image.json",
+        "",
+        "# Fail if any detected algorithm reports nistQuantumSecurityLevel == 0 or classicalSecurityLevel < 256",
+        "for bom in cbom-dir.json cbom-image.json; do",
+        "  echo \"=== Auditing $bom ===\"",
+        "  WEAK=$(jq -r '[.components[]? | select(.type == \"cryptographic-asset\" and .cryptoProperties.assetType == \"algorithm\") | select((.cryptoProperties.algorithmProperties.nistQuantumSecurityLevel // 0) == 0 or (.cryptoProperties.algorithmProperties.classicalSecurityLevel // 256) < 256) | .name] | unique | join(\", \")' \"$bom\")",
+        "  if [ -n \"$WEAK\" ]; then",
+        "    echo \"FAIL: Quantum-vulnerable or <256-bit algorithms found in $bom: $WEAK\" >&2",
+        "    exit 1",
+        "  fi",
+        "done"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# cbom-discovery.sh — Zero-Install Containerized CBOM Inventory (Docker / OCI)",
+        "set -euo pipefail",
+        "",
+        "# Scan current working directory without installing Go locally",
+        "docker run --rm -v \"$PWD:/scan\" \\",
+        "  ghcr.io/cbomkit/cbomkit-theia:latest dir /scan > cbom-dir.json",
+        "",
+        "# Scan a local Docker image via mounted Docker socket",
+        "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \\",
+        "  ghcr.io/cbomkit/cbomkit-theia:latest image \"ghcr.io/{{domain_slug}}/app:latest\" > cbom-image.json",
+        "",
+        "# Group inventory counts by CycloneDX cryptoProperties.assetType",
+        "jq '[.components[]? | select(.type == \"cryptographic-asset\") | .cryptoProperties.assetType] | group_by(.) | map({assetType: .[0], count: length})' cbom-dir.json"
+      ]
+    },
+    "references": [
+      {
+        "label": "PQCA cbomkit-theia (GitHub Repository & CLI Docs)",
+        "url": "https://github.com/cbomkit/cbomkit-theia"
+      },
+      {
+        "label": "OWASP CycloneDX Cryptographic Bill of Materials (CBOM)",
+        "url": "https://cyclonedx.org/capabilities/cbom/"
+      }
+    ]
   }
 ]
