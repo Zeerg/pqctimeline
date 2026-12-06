@@ -3,37 +3,41 @@
   "name": "Datadog",
   "group": "cloud-tech",
   "cryptoStack": "Go Datadog Agent · Cloud Edge TLS",
-  "posture": "Go 1.24+ Datadog Agent ready for hybrid PQ-TLS; audit intake endpoints & OpenTelemetry collectors",
-  "roadmapUrl": "https://www.datadoghq.com/security/",
-  "updated": "2026-12-03",
-  "summary": "Datadog ingests high-volume telemetry (logs, APM traces, security events) from Go-based Agents and OpenTelemetry collectors over HTTPS; upgrading Agents to Go `1.24+` builds ensures automatic `X25519MLKEM768` client negotiation as intake edges enable PQC.",
+  "posture": "Datadog Agent explicitly disables Go ML-KEM by default (tlsmlkem=0, Issue #34323); Cloud Security ships OOTB PQC compliance rules",
+  "roadmapUrl": "https://github.com/DataDog/datadog-agent/issues/34323",
+  "updated": "2026-12-05",
+  "summary": "Datadog Cloud Security ships out-of-the-box PQC compliance rules and CloudTrail TLS analytics, while `DataDog/datadog-agent` explicitly sets `godebug tlsmlkem=0` (Issue `#34323`) to avoid AWS Network Firewall/Suricata drops on oversized PQ ClientHellos.",
   "products": [
     {
       "name": "Datadog Agent & Telemetry Intake APIs",
       "type": "Observability / SIEM",
       "surface": "Agent-to-Cloud TLS 1.3",
       "status": "in-progress",
-      "statusLabel": "Upgrade Agent to Go 1.24+",
+      "statusLabel": "tlsmlkem=0 Default (Issue #34323)",
       "details": [
-        "Datadog Agents compiled with Go `1.24+` advertise `X25519MLKEM768` automatically on outbound TLS 1.3 telemetry streams.",
-        "Audit regional intake domains (`*.datadoghq.com` / `*.datadoghq.eu`) and use AWS PrivateLink where available for sensitive logs."
+        "`DataDog/datadog-agent` explicitly sets `godebug tlsmlkem=0` (Issue `#34323`) to prevent middlebox/AWS Network Firewall drops, so Agents do not negotiate `X25519MLKEM768` by default.",
+        "Use AWS PrivateLink or explicit proxy termination where sensitive telemetry requires hybrid PQ transport today."
       ]
     },
     {
-      "name": "Datadog Cloud SIEM & AppSec",
+      "name": "Datadog Cloud Security & SIEM",
       "type": "Security Analytics",
-      "surface": "TLS Telemetry · CBOM Visibility",
+      "surface": "OOTB PQC Rules · TLS Telemetry",
       "status": "ready",
-      "statusLabel": "Audit / Detection Ready",
+      "statusLabel": "Cloud Security PQ Rules",
       "details": [
-        "Can ingest AWS CloudTrail `tlsDetails.keyExchange` and ALB connection logs to alert on classical TLS fallbacks across production fleets."
+        "Ships out-of-the-box Cloud Security / IaC rules checking for post-quantum TLS policies and ingests AWS CloudTrail `tlsDetails.keyExchange` logs to alert on classical fallbacks."
       ]
     }
   ],
   "references": [
     {
-      "label": "Datadog Security & Compliance Overview",
-      "url": "https://www.datadoghq.com/security/"
+      "label": "DataDog/datadog-agent Issue #34323: PQ TLS ClientHello & tlsmlkem=0",
+      "url": "https://github.com/DataDog/datadog-agent/issues/34323"
+    },
+    {
+      "label": "Datadog Cloud Security Default Rule: Post-Quantum TLS Policy",
+      "url": "https://docs.datadoghq.com/security/default_rules/def-000-zu1/"
     },
     {
       "label": "Datadog Data Security Documentation",
