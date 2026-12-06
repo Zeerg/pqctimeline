@@ -1,0 +1,103 @@
+name: Daily IETF RFC Status Check
+
+on:
+  schedule:
+    - cron: '0 14 * * *' # Daily at 14:00 UTC
+  workflow_dispatch:
+    inputs:
+      include_revs:
+        description: 'Also open a PR on draft revision bumps (even without IESG/RFC state change)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ietf-rfc-status-check
+  cancel-in-progress: true
+
+jobs:
+  check-ietf-rfcs:
+    name: Check IETF Draft & RFC Status
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Query IETF Datatracker for tracked drafts
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ inputs.include_revs }}" = "true" ]; then
+            EXTRA_ARGS="--include-revs"
+          fi
+          python3 scripts/check-ietf-rfcs.py \
+            --update $EXTRA_ARGS \
+            --json /tmp/ietf-rfc-report.json \
+            --markdown /tmp/ietf-rfc-report.md
+          cat /tmp/ietf-rfc-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Regenerate llms.txt & validate if any draft moved
+        id: check
+        run: |
+          MOVED=$(python3 -c "import json; d=json.load(open('/tmp/ietf-rfc-report.json')); print(d['moved'])")
+          PUBLISHED=$(python3 -c "import json; d=json.load(open('/tmp/ietf-rfc-report.json')); print(d['published'])")
+          DRAFTS=$(python3 -c "import json; d=json.load(open('/tmp/ietf-rfc-report.json')); print(', '.join(d['moved_drafts'][:3]))")
+          echo "moved=${MOVED}" >> "$GITHUB_OUTPUT"
+          echo "published=${PUBLISHED}" >> "$GITHUB_OUTPUT"
+          echo "drafts=${DRAFTS}" >> "$GITHUB_OUTPUT"
+
+          if [ "$MOVED" -gt 0 ]; then
+            python3 scripts/generate-llms.py
+            python3 scripts/validate.py
+          fi
+
+      - name: Open or update pull request when an RFC/draft moves
+        if: steps.check.outputs.moved != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="bot/ietf-rfc-status-sync"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add data/ietf-rfc-tracker.json data/standards.json llms.txt llms-full.txt robots.txt sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No tracked file changes to commit."
+            exit 0
+          fi
+
+          if [ "${{ steps.check.outputs.published }}" -gt 0 ]; then
+            TITLE="IETF RFC published: ${{ steps.check.outputs.drafts }}"
+          else
+            TITLE="IETF draft status update (${{ steps.check.outputs.moved }} moved): ${{ steps.check.outputs.drafts }}"
+          fi
+
+          git commit -m "$TITLE"
+          git push --force origin "$BRANCH"
+
+          gh label create "ietf-rfc-tracker" \
+            --description "Automated daily IETF draft/RFC status updates" \
+            --color "0e8a16" 2>/dev/null || true
+
+          EXISTING=$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // ""')
+          if [ -n "$EXISTING" ]; then
+            gh pr edit "$EXISTING" --title "$TITLE" --body-file /tmp/ietf-rfc-report.md
+            echo "Updated PR #$EXISTING"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "$TITLE" \
+              --label "ietf-rfc-tracker" \
+              --body-file /tmp/ietf-rfc-report.md
+          fi
