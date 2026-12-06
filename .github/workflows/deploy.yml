@@ -40,13 +40,20 @@ jobs:
           node --check app.js
           node --check --input-type=module < tools/microunkernel.js
           node --check --input-type=module < tools/vm-worker.js
+          for d in js lib; do
+            if [ -d "$d" ]; then
+              for f in "$d"/*.js; do
+                [ -e "$f" ] || continue
+                node --check "$f"
+              done
+            fi
+          done
           python3 scripts/validate.py
 
-      - name: Stage public static site assets only
+      - name: Stage public static site assets & verify links
         run: |
-          rm -rf _site
-          mkdir -p _site
-          cp -r index.html styles.css app.js CNAME favicon.svg og-image.png site.webmanifest robots.txt sitemap.xml llms.txt llms-full.txt data tools _site/
+          bash scripts/stage-site.sh _site
+          python3 scripts/check-site.py _site
 
       - name: Setup Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
