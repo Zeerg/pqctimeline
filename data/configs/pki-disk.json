@@ -1922,5 +1922,166 @@
         "url": "https://cyclonedx.org/capabilities/cbom/"
       }
     ]
+  },
+  {
+    "id": "mongodb-tls-pqc",
+    "name": "MongoDB (mongod TLS)",
+    "category": "pki-disk",
+    "lang": "yaml",
+    "filename": "mongod-pqc.conf",
+    "minVersion": "MongoDB 8.0+ · Host OpenSSL 3.5+",
+    "support": "Host OpenSSL 3.5+ Linkage",
+    "supportTone": "amber",
+    "tags": [
+      "mongodb",
+      "mongod",
+      "database",
+      "tls 1.3",
+      "mtls",
+      "X25519MLKEM768",
+      "openssl"
+    ],
+    "summary": "Enforces TLS 1.3 and mutual TLS in MongoDB `8.x` `mongod.conf` while delegating hybrid `ML-KEM` key exchange to host OpenSSL `3.5+`.",
+    "note": "MongoDB `8.0` removed legacy `net.ssl` in favor of `net.tls` and has no native `mongod.conf` key-exchange group directive. Hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` requires `mongod` dynamically linked against OpenSSL `3.5+` with `Groups` configured in `/etc/ssl/openssl.cnf`. Keep TLS 1.3 suites in `opensslCipherSuiteConfig` and TLS 1.2 suites strictly in `opensslCipherConfig`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:27017 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:27017 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:27017 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/mongod.conf — Hybrid Modern (TLS 1.3 + mTLS via Host OpenSSL 3.5+)",
+        "# Prerequisite: set Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1",
+        "# in /etc/ssl/openssl.cnf ([system_default_sect]) on an OpenSSL 3.5+ host.",
+        "net:",
+        "  port: 27017",
+        "  bindIp: 127.0.0.1,{{domain}}",
+        "  tls:",
+        "    mode: requireTLS",
+        "    certificateKeyFile: /etc/mongodb/ssl/{{domain}}.pem",
+        "    CAFile: /etc/mongodb/ssl/ca.pem",
+        "    disabledProtocols: TLS1_0,TLS1_1,TLS1_2",
+        "    allowConnectionsWithoutCertificates: false",
+        "",
+        "setParameter:",
+        "  opensslCipherSuiteConfig: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\""
+      ],
+      "cnsa2": [
+        "# /etc/mongod.conf — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + mTLS)",
+        "# Prerequisite: set Groups = SecP384r1MLKEM1024:MLKEM1024 in /etc/ssl/openssl.cnf on OpenSSL 3.5+.",
+        "net:",
+        "  port: 27017",
+        "  bindIp: 127.0.0.1,{{domain}}",
+        "  tls:",
+        "    mode: requireTLS",
+        "    certificateKeyFile: /etc/mongodb/ssl/{{domain}}.pem",
+        "    CAFile: /etc/mongodb/ssl/ca.pem",
+        "    disabledProtocols: TLS1_0,TLS1_1,TLS1_2",
+        "    allowConnectionsWithoutCertificates: false",
+        "",
+        "setParameter:",
+        "  opensslCipherSuiteConfig: \"TLS_AES_256_GCM_SHA384\""
+      ],
+      "compat": [
+        "# /etc/mongod.conf — Transitional (TLS 1.3 Hybrid + Hardened TLS 1.2 Fallback)",
+        "net:",
+        "  port: 27017",
+        "  bindIp: 127.0.0.1,{{domain}}",
+        "  tls:",
+        "    mode: requireTLS",
+        "    certificateKeyFile: /etc/mongodb/ssl/{{domain}}.pem",
+        "    CAFile: /etc/mongodb/ssl/ca.pem",
+        "    disabledProtocols: TLS1_0,TLS1_1",
+        "    allowConnectionsWithoutCertificates: true",
+        "",
+        "setParameter:",
+        "  opensslCipherSuiteConfig: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "  opensslCipherConfig: \"ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305\""
+      ]
+    },
+    "references": [
+      {
+        "label": "MongoDB Docs: Configuration File Options (net.tls)",
+        "url": "https://www.mongodb.com/docs/manual/reference/configuration-options/"
+      },
+      {
+        "label": "MongoDB Docs: Configure mongod and mongos for TLS/SSL",
+        "url": "https://www.mongodb.com/docs/manual/tutorial/configure-ssl/"
+      },
+      {
+        "label": "MongoDB Docs: opensslCipherConfig & opensslCipherSuiteConfig Parameters",
+        "url": "https://www.mongodb.com/docs/manual/reference/parameters/"
+      }
+    ]
+  },
+  {
+    "id": "cockroachdb-tls-pqc",
+    "name": "CockroachDB",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "cockroachdb-pqc-start.sh",
+    "minVersion": "CockroachDB 25.x / 26.x (Go 1.24+)",
+    "support": "Native Go crypto/tls",
+    "supportTone": "emerald",
+    "tags": [
+      "cockroachdb",
+      "database",
+      "distributed sql",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "go"
+    ],
+    "summary": "Starts a secure CockroachDB node with native Go TLS 1.3 hybrid `ML-KEM` key exchange and strict `--tls-cipher-suites` allowlists.",
+    "note": "CockroachDB natively enables and prioritizes `X25519MLKEM768` (plus `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`) by default for TLS 1.3 inter-node and client-to-node connections. Inter-node traffic requires TLS 1.3 automatically; there is no `--min-tls-version` flag, so restricting `--tls-cipher-suites` to TLS 1.3 cipher suites enforces TLS 1.3 on SQL, RPC, and HTTP listeners as well.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:26257 -starttls postgres -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:26257 -starttls postgres -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:26257 -starttls postgres -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# cockroachdb-pqc-start.sh — Hybrid Modern (TLS 1.3 + Native X25519MLKEM768)",
+        "exec cockroach start \\",
+        "  --certs-dir=/etc/cockroach/certs \\",
+        "  --advertise-addr={{domain}} \\",
+        "  --store=/var/lib/cockroachdb \\",
+        "  --join=node1.{{domain}},node2.{{domain}},node3.{{domain}} \\",
+        "  --tls-cipher-suites=TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256,TLS_AES_128_GCM_SHA256"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# cockroachdb-pqc-start.sh — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + FIPS-Ready Build)",
+        "# Note: FIPS-ready builds omit standalone X25519 and offer SecP384r1MLKEM1024.",
+        "export COCKROACH_TLS_HANDSHAKE_TIMEOUT=10s",
+        "exec cockroach start \\",
+        "  --certs-dir=/etc/cockroach/certs \\",
+        "  --advertise-addr={{domain}} \\",
+        "  --store=/var/lib/cockroachdb \\",
+        "  --join=node1.{{domain}},node2.{{domain}},node3.{{domain}} \\",
+        "  --tls-cipher-suites=TLS_AES_256_GCM_SHA384"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# cockroachdb-pqc-start.sh — Transitional (TLS 1.3 Hybrid + Hardened TLS 1.2 Clients)",
+        "exec cockroach start \\",
+        "  --certs-dir=/etc/cockroach/certs \\",
+        "  --advertise-addr={{domain}} \\",
+        "  --store=/var/lib/cockroachdb \\",
+        "  --join=node1.{{domain}},node2.{{domain}},node3.{{domain}} \\",
+        "  --tls-cipher-suites=TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256,TLS_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+      ]
+    },
+    "references": [
+      {
+        "label": "CockroachDB Docs: Transport Layer Security & Post-Quantum Cryptography",
+        "url": "https://docs.cockroachlabs.com/docs/stable/security-reference/transport-layer-security"
+      },
+      {
+        "label": "CockroachDB Docs: cockroach start (--certs-dir & --tls-cipher-suites)",
+        "url": "https://docs.cockroachlabs.com/docs/stable/cockroach-start"
+      }
+    ]
   }
 ]
