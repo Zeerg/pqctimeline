@@ -1349,7 +1349,7 @@ HostKeyAlgorithms ssh-ed25519,ecdsa-sha2-nistp384
 # Client (~/.ssh/config):
 # Host *
 #     KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
-#     WarnWeakCrypto yes
+#     WarnWeakCrypto yes  # OpenSSH 10.1+ (default on)
 ```
 
 **CNSA 2.0 Strict:**
@@ -1410,7 +1410,7 @@ curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" |
 
 **Verify:** `tailscale status --verbose | grep hybrid-pq && tailscale status --json | jq -r '.Peer[] | [.HostName, .Protocol] | @tsv'`
 
-**References:** [Tailscale v1.106.3 Changelog (ML-KEM-768)](https://tailscale.com/changelog#2026-12-02), [Tailscale Security & WireGuard Architecture](https://tailscale.com/security)
+**References:** [Tailscale v1.106.3 Changelog (ML-KEM-768)](https://tailscale.com/changelog#2026-12-02), [Tailscale Blog: Post-Quantum Key Exchange in Tailscale v1.106](https://tailscale.com/blog/pqc-key-exchange)
 
 #### WireGuard + Rosenpass
 - Minimum Version: WireGuard + Rosenpass 0.2.2+
@@ -1425,15 +1425,12 @@ curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" |
 rp genkey /etc/rosenpass/server.rosenpass-secret
 rp pubkey /etc/rosenpass/server.rosenpass-secret /etc/rosenpass/server.rosenpass-public
 
-# 2. Rotate PQ PresharedKeys into WireGuard interface wg0
-rosenpass exchange \
-  public-key /etc/rosenpass/server.rosenpass-public \
-  secret-key /etc/rosenpass/server.rosenpass-secret \
-  listen 0.0.0.0:9999 \
-  peer public-key /etc/rosenpass/client.rosenpass-public \
-       endpoint example.com:9999 \
-       outfile /run/rosenpass/wg0-peer.psk \
-       wg wg0 <CLIENT_WG_PUBLIC_KEY>
+# 2. Rotate PQ PresharedKeys into WireGuard interface wg0 using rp exchange
+rp exchange /etc/rosenpass/server.rosenpass-secret \
+  dev wg0 listen 0.0.0.0:9999 \
+  peer /etc/rosenpass/client.rosenpass-public \
+  endpoint example.com:9999 \
+  allowed-ips 10.200.0.2/32
 
 # 3. In /etc/wireguard/wg0.conf set: MTU = 1380
 ```
@@ -1445,19 +1442,16 @@ rosenpass exchange \
 rp genkey /etc/rosenpass/server.rosenpass-secret
 rp pubkey /etc/rosenpass/server.rosenpass-secret /etc/rosenpass/server.rosenpass-public
 
-rosenpass exchange \
-  public-key /etc/rosenpass/server.rosenpass-public \
-  secret-key /etc/rosenpass/server.rosenpass-secret \
-  listen 0.0.0.0:9999 \
-  peer public-key /etc/rosenpass/client.rosenpass-public \
-       endpoint example.com:9999 \
-       outfile /run/rosenpass/wg0-peer.psk \
-       wg wg0 <CLIENT_WG_PUBLIC_KEY>
+rp exchange /etc/rosenpass/server.rosenpass-secret \
+  dev wg0 listen 0.0.0.0:9999 \
+  peer /etc/rosenpass/client.rosenpass-public \
+  endpoint example.com:9999 \
+  allowed-ips 10.200.0.2/32
 ```
 
 **Verify:** `sudo wg show wg0 preshared-keys && systemctl status rosenpass`
 
-**References:** [Rosenpass Post-Quantum WireGuard Protocol](https://rosenpass.eu/), [WireGuard Protocol & Cryptography](https://www.wireguard.com/protocol/)
+**References:** [Rosenpass High-Level CLI (rp) Documentation](https://rosenpass.eu/docs/rosenpass-tool/manuals/rp/), [WireGuard Protocol & Cryptography](https://www.wireguard.com/protocol/)
 
 #### strongSwan (IKEv2 IPsec)
 - Minimum Version: strongSwan 6.0+ · ml plugin
@@ -1563,7 +1557,7 @@ smtpd_tls_mandatory_protocols = >=TLSv1.3
 
 **Verify:** `openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.example.com:25 -brief`
 
-**References:** [Postfix TLS Support README](https://www.postfix.org/TLS_README.html), [Dovecot SSL/TLS Configuration Docs](https://doc.dovecot.org/)
+**References:** [Postfix TLS Support README](https://www.postfix.org/TLS_README.html), [Dovecot SSL/TLS Configuration Docs](https://doc.dovecot.org/latest/core/config/ssl.html)
 
 #### Self-Hosted GitLab (gitlab.rb)
 - Minimum Version: GitLab 18.2.4+ · OpenSSL 3.5+ (or External Proxy)
@@ -1613,7 +1607,7 @@ external_url 'https://example.com'
 
 nginx['ssl_protocols'] = "TLSv1.3"
 nginx['ssl_ecdh_curve'] = "SecP384r1MLKEM1024:MLKEM1024"
-nginx['ssl_ciphers'] = "TLS_AES_256_GCM_SHA384"
+nginx['custom_gitlab_server_config'] = "ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384;"
 nginx['hsts_max_age'] = 63072000
 nginx['hsts_include_subdomains'] = true
 
@@ -1691,10 +1685,10 @@ eap {
 
 **Verify:** `eapol_test -c eap-tls13.conf -a 127.0.0.1 -s testing123 && openssl version`
 
-**References:** [FreeRADIUS Official Documentation](https://www.freeradius.org/documentation/), [IETF RFC 9190 (EAP-TLS 1.3)](https://datatracker.ietf.org/doc/html/rfc9190), [Wi-Fi Alliance Security Overview (WPA3)](https://www.wi-fi.org/discover-wi-fi/security)
+**References:** [FreeRADIUS EAP Module Configuration Docs](https://www.freeradius.org/documentation/freeradius-server/4.0.0/reference/raddb/mods-available/eap.html), [IETF RFC 9190 (EAP-TLS 1.3)](https://datatracker.ietf.org/doc/html/rfc9190)
 
 #### Kerberos (MIT krb5 & Active Directory)
-- Minimum Version: MIT krb5 1.15+ · Windows Server 2025 (RFC 8009) · SSSD
+- Minimum Version: MIT krb5 1.17+ · Windows Server 2025 (RFC 8009) · SSSD
 - Support: Symmetric AES-256-SHA384 + FAST Ready (PKINIT PQC Draft)
 - Summary: Hardens Kerberos password and smartcard (PKINIT) authentication to RFC 8009 aes256-cts-hmac-sha384-192 with symmetric FAST armoring (RFC 6113) and TCP transport ahead of ML-KEM/ML-DSA PKINIT.
 - Note: Core Kerberos tickets using `aes256-cts-hmac-sha384-192` + symmetric machine-armored `FAST` (`RFC 6113`) are already quantum-resistant. Do NOT rely on ECC `SPAKE` or anonymous PKINIT alone for PQ security—wrap classical `PKINIT` inside symmetric `FAST` or a hybrid `X25519MLKEM768` TLS 1.3 `KKDCP` proxy until `draft-ietf-kitten-pkinit-pqc` ships.
@@ -1761,14 +1755,14 @@ eap {
 **References:** [IETF KITTEN Draft: PKINIT PQC with ML-KEM](https://datatracker.ietf.org/doc/draft-ietf-kitten-pkinit-pqc/), [IETF RFC 8009 (AES-256 HMAC-SHA-384 for Kerberos 5)](https://datatracker.ietf.org/doc/html/rfc8009), [IETF RFC 6113 (Kerberos FAST Armoring)](https://datatracker.ietf.org/doc/html/rfc6113), [MIT Kerberos krb5.conf Administration Docs](https://web.mit.edu/kerberos/krb5-latest/doc/admin/conf_files/krb5_conf.html)
 
 #### Apache Kafka / Confluent (TLS 1.3 PQC)
-- Minimum Version: Kafka 3.9+ / 4.0+ on JDK 24 / 25 LTS
-- Support: Via JDK 24+ JSSE Hybrid ML-KEM
-- Summary: Enforces TLS 1.3 with JDK 24+ hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) on Kafka broker listeners, inter-broker replication, and Java clients.
-- Note: Kafka brokers and JVM clients inherit JSSE hybrid `X25519MLKEM768` automatically on JDK `24+`/`25 LTS`. Pin `jdk.tls.namedGroups` in `KAFKA_OPTS` for strict preference order and upgrade librdkafka/Python/Go clients to OpenSSL `3.5+` or Go `1.24+`.
+- Minimum Version: Kafka 3.9+ / 4.0+ on JDK 27+ (JEP 527) or Backported JDK 25 LTS
+- Support: Via JDK 27+ (JEP 527) JSSE Hybrid ML-KEM
+- Summary: Enforces TLS 1.3 with JDK 27+ (JEP 527) hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) on Kafka broker listeners, inter-broker replication, and Java clients.
+- Note: SunJSSE TLS 1.3 hybrid ML-KEM was added in OpenJDK JEP 527 (JDK 27, with backports to LTS updates) — JEP 496 (JDK 24) only added JCA APIs, NOT JSSE TLS. Pin `jdk.tls.namedGroups` in `KAFKA_OPTS` with exact RFC 10024 casing (`SecP256r1MLKEM768` / `SecP384r1MLKEM1024`) and upgrade librdkafka/Python/Go clients to OpenSSL `3.5+` or Go `1.24+`.
 
 **Hybrid Modern (Recommended):**
 ```properties
-# server.properties — Apache Kafka Hybrid Modern PQC TLS (JDK 24/25 LTS)
+# server.properties — Apache Kafka Hybrid Modern PQC TLS (JDK 27+ / JEP 527)
 listeners=SSL://0.0.0.0:9093
 advertised.listeners=SSL://example.com:9093
 security.inter.broker.protocol=SSL
@@ -1783,8 +1777,8 @@ ssl.keystore.type=PKCS12
 ssl.truststore.location=/etc/kafka/secrets/kafka.broker.truststore.p12
 ssl.truststore.type=PKCS12
 
-# Set in broker & client environment (JDK 24+ JSSE hybrid ML-KEM):
-# export KAFKA_OPTS="-Djdk.tls.namedGroups=X25519MLKEM768,secp256r1MLKEM768,x25519,secp256r1"
+# Set in broker & client environment (JDK 27+ JEP 527 JSSE hybrid ML-KEM):
+# export KAFKA_OPTS="-Djdk.tls.namedGroups=X25519MLKEM768,SecP256r1MLKEM768,x25519,secp256r1"
 ```
 
 **CNSA 2.0 Strict:**
@@ -1800,13 +1794,13 @@ ssl.cipher.suites=TLS_AES_256_GCM_SHA384
 ssl.client.auth=required
 ssl.endpoint.identification.algorithm=HTTPS
 
-# Pin ML-KEM-1024 hybrid group on JDK 24/25 LTS brokers and clients:
-# export KAFKA_OPTS="-Djdk.tls.namedGroups=secp384r1MLKEM1024,X25519MLKEM768"
+# Pin ML-KEM-1024 hybrid group on JDK 27+ (JEP 527) brokers and clients:
+# export KAFKA_OPTS="-Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768"
 ```
 
 **Verify:** `openssl s_client -connect example.com:9093 -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [Apache Kafka Documentation: Encryption & Authentication using SSL](https://kafka.apache.org/documentation/#security_ssl), [OpenJDK JEP 496: Quantum-Resistant Module-Lattice-Based KEM](https://openjdk.org/jeps/496), [Confluent Trust & Security Architecture](https://www.confluent.io/trust-and-security/)
+**References:** [Apache Kafka Documentation: Encryption & Authentication using SSL](https://kafka.apache.org/documentation/#security_ssl), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
 #### OpenVPN (OpenSSL 3.5+ Hybrid TLS 1.3)
 - Minimum Version: OpenVPN 2.6.13+ / 2.7+ (OpenSSL 3.5+)
@@ -1855,42 +1849,42 @@ key /etc/openvpn/server/example.com.key
 
 **Verify:** `openvpn --version && grep -E 'tls-version-min|tls-groups|data-ciphers' /etc/openvpn/server/server.conf`
 
-**References:** [OpenVPN 2.6 Reference Manual (tls-groups & tls-crypt-v2)](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/), [OpenVPN Security Advisories & Releases](https://openvpn.net/security-advisories/), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+**References:** [OpenVPN 2.6 Reference Manual (tls-groups & tls-crypt-v2)](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/), [OpenVPN Security Advisories & Releases](https://openvpn.net/security-advisories/), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
 #### Dovecot IMAP / POP3 (OpenSSL 3.5+)
 - Minimum Version: Dovecot 2.3.21+ / 2.4+ (OpenSSL 3.5+)
 - Support: Via OpenSSL 3.5+ TLS 1.3
 - Summary: Pairs with Postfix to enforce TLS 1.3 and hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) on Dovecot IMAPS (993) and Submission/POP3S mailboxes.
-- Note: Confirm Dovecot is linked against OpenSSL `3.5+` (`ldd $(which dovecot) | grep ssl`). Protects mail-client retrieval against Harvest-Now-Decrypt-Later even while S/MIME and OpenPGP message bodies remain classical.
+- Note: Templates use Dovecot `2.4+` syntax (`ssl_server_cert_file` / `ssl_server_key_file` / `ssl_server_prefer_ciphers`); on Dovecot `2.3.x`, use `ssl_cert = <...`, `ssl_key = <...`, and `ssl_prefer_server_ciphers`. Confirm OpenSSL `3.5+` via `ldd $(which dovecot) | grep ssl`.
 
 **Hybrid Modern (Recommended):**
 ```conf
-# /etc/dovecot/conf.d/10-ssl-pqc.conf — Hybrid Modern (OpenSSL 3.5+)
+# /etc/dovecot/conf.d/10-ssl-pqc.conf — Dovecot 2.4+ Hybrid Modern (OpenSSL 3.5+)
 ssl = required
-ssl_cert = </etc/ssl/certs/example.com-fullchain.pem
-ssl_key = </etc/ssl/private/example.com-privkey.pem
+ssl_server_cert_file = /etc/ssl/certs/example.com-fullchain.pem
+ssl_server_key_file = /etc/ssl/private/example.com-privkey.pem
 
 ssl_min_protocol = TLSv1.3
 ssl_curve_list = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
-ssl_prefer_server_ciphers = no
+ssl_server_prefer_ciphers = no
 ```
 
 **CNSA 2.0 Strict:**
 ```conf
-# /etc/dovecot/conf.d/10-ssl-pqc.conf — CNSA 2.0 Strict (ML-KEM-1024)
+# /etc/dovecot/conf.d/10-ssl-pqc.conf — Dovecot 2.4+ CNSA 2.0 Strict (ML-KEM-1024)
 ssl = required
-ssl_cert = </etc/ssl/certs/example.com-fullchain.pem
-ssl_key = </etc/ssl/private/example.com-privkey.pem
+ssl_server_cert_file = /etc/ssl/certs/example.com-fullchain.pem
+ssl_server_key_file = /etc/ssl/private/example.com-privkey.pem
 
 ssl_min_protocol = TLSv1.3
-ssl_curve_list = SecP384r1MLKEM1024:X25519MLKEM768
+ssl_curve_list = SecP384r1MLKEM1024:MLKEM1024
 ssl_cipher_suites = TLS_AES_256_GCM_SHA384
-ssl_prefer_server_ciphers = yes
+ssl_server_prefer_ciphers = yes
 ```
 
 **Verify:** `openssl s_client -connect example.com:993 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [Dovecot Official SSL/TLS Configuration Docs](https://doc.dovecot.org/latest/core/config/ssl.html), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+**References:** [Dovecot Official SSL/TLS Configuration Docs](https://doc.dovecot.org/latest/core/config/ssl.html), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
 #### Unbound DNS-over-TLS / DoH (OpenSSL 3.5+)
 - Minimum Version: Unbound 1.22+ (OpenSSL 3.5+)
@@ -1932,7 +1926,7 @@ server:
 
 **Verify:** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [NLnet Labs Unbound Configuration Reference](https://nlnetlabs.nl/documentation/unbound/unbound.conf/), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+**References:** [NLnet Labs Unbound Configuration Reference](https://nlnetlabs.nl/documentation/unbound/unbound.conf/), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
 #### etcd & NATS Server (Go 1.24+ PQ TLS)
 - Minimum Version: etcd 3.6+ / NATS 2.11+ (Go 1.24+)
@@ -1983,10 +1977,10 @@ peer-transport-security:
 **References:** [etcd Security & Transport TLS Model](https://etcd.io/docs/v3.7/op-guide/security/), [NATS Server TLS Encryption Docs](https://docs.nats.io/learn/security/encryption), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
 #### RabbitMQ / Erlang OTP (TLS 1.3 PQC)
-- Minimum Version: RabbitMQ 4.1+ / Erlang OTP 28+ (or Envoy/HAProxy PQ Proxy)
-- Support: TLS 1.3 + OpenSSL 3.5 Proxy
-- Summary: Enforces TLS 1.3 with strong ciphers on RabbitMQ AMQPS (5671) and management listeners, and pairs with an OpenSSL 3.5+ / HAProxy hybrid ML-KEM terminator where Erlang OTP lacks native hybrid ML-KEM groups.
-- Note: Erlang's native `ssl` application lags OpenSSL `3.5+` on hybrid `ML-KEM` TLS 1.3 groups. Enforce `TLSv1.3` on RabbitMQ directly AND terminate external/cross-DC AMQPS traffic behind HAProxy `3.2+` or Envoy (`X25519MLKEM768`) for immediate HNDL protection.
+- Minimum Version: RabbitMQ 4.3.6+ / 4.4+ on Erlang OTP 28.3+ / 29 (or HAProxy/Envoy Proxy on OTP <= 27)
+- Support: Native Erlang/OTP 28.3+ ML-KEM
+- Summary: Enforces TLS 1.3 on RabbitMQ AMQPS (5671) using native Erlang/OTP 28.3+/29 hybrid ML-KEM (x25519mlkem768 default) or an OpenSSL 3.5+ HAProxy/Envoy terminator for older OTP <= 27 clusters.
+- Note: Erlang/OTP `28.3+` and `29` natively support TLS 1.3 hybrid `x25519mlkem768` (default), `secp256r1mlkem768`, and `secp384r1mlkem1024` on RabbitMQ `4.3.6+`/`4.4+`. On older OTP `<= 27` deployments, terminate external AMQPS behind HAProxy `3.2+` or Envoy (`OpenSSL 3.5+`).
 
 **Hybrid Modern (Recommended):**
 ```conf
@@ -2018,7 +2012,7 @@ ssl_options.fail_if_no_peer_cert = true
 
 **Verify:** `openssl s_client -connect example.com:5671 -tls1_3 -groups X25519MLKEM768:X25519 -brief`
 
-**References:** [RabbitMQ Official TLS / SSL Configuration Guide](https://www.rabbitmq.com/docs/ssl), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+**References:** [RabbitMQ Official TLS / SSL Configuration Guide](https://www.rabbitmq.com/docs/ssl), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
 #### BIND 9 (DoT / DoH & Zone XFR TLS)
 - Minimum Version: BIND 9.18 / 9.20+ (OpenSSL 3.5+)
@@ -2058,7 +2052,7 @@ tls pqc-cnsa2 {
 
 **Verify:** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [ISC BIND 9 Official Configuration Reference](https://bind9.readthedocs.io/en/latest/reference.html), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+**References:** [ISC BIND 9 Official Configuration Reference](https://bind9.readthedocs.io/en/latest/reference.html), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
 #### Proxmox VE & Backup Server (pveproxy + OpenSSH 10+)
 - Minimum Version: Proxmox VE 9 / PBS 4 (Debian 13 OpenSSL 3.5+ & OpenSSH 10+)
@@ -2101,13 +2095,13 @@ HONOR_CIPHER_ORDER=0
 
 **Verify:** `openssl s_client -connect example.com:8006 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [Proxmox VE Certificate Management & pveproxy TLS](https://pve.proxmox.com/wiki/Certificate_Management), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+**References:** [Proxmox VE Certificate Management & pveproxy TLS](https://pve.proxmox.com/wiki/Certificate_Management), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
 #### Ansible Control Node (OpenSSH 10+ mlkem768x25519)
-- Minimum Version: Ansible Core 2.18+ · Control Node OpenSSH 10.0+
+- Minimum Version: Ansible Core 2.18+ · Control Node OpenSSH 10.1+ (for WarnWeakCrypto)
 - Support: Fleet SSH Hybrid ML-KEM-768
-- Summary: Enforces hybrid `mlkem768x25519-sha256` OpenSSH `10+` key exchange on Ansible control nodes (`ssh_args`) and audits managed Linux fleets for legacy hosts triggering OpenSSH `WarnWeakCrypto` alerts.
-- Note: Ansible delegates transport to the control node's native `ssh` binary. Ensure the control node runs OpenSSH `10.0+` (`ssh -V`) — Ansible's Paramiko transport does NOT support `mlkem768x25519-sha256`.
+- Summary: Enforces hybrid `mlkem768x25519-sha256` OpenSSH `10+` key exchange on Ansible control nodes (`ssh_args`) and audits managed Linux fleets for legacy hosts triggering OpenSSH `10.1+` `WarnWeakCrypto` alerts.
+- Note: Ansible delegates transport to the control node's native `ssh` binary (`ssh -V`). `WarnWeakCrypto` requires OpenSSH `10.1+` (omit `-o WarnWeakCrypto=yes` on OpenSSH `10.0`). Ansible's Paramiko transport does NOT support `mlkem768x25519-sha256`.
 
 **Hybrid Modern (Recommended):**
 ```ini
@@ -2135,7 +2129,7 @@ ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768
 
 **Verify:** `ssh -V && ansible all -m ping -vvv 2>&1 | grep -iE 'kex: algorithm:|mlkem768'`
 
-**References:** [Ansible Configuration Settings Reference](https://docs.ansible.com/projects/ansible/latest/reference_appendices/config.html), [Ansible Official GitHub Repository](https://github.com/ansible/ansible)
+**References:** [Ansible Configuration Settings Reference](https://docs.ansible.com/projects/ansible/latest/reference_appendices/config.html), [Ansible Builtin SSH Connection Plugin Docs](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/ssh_connection.html)
 
 #### Rosenpass + WireGuard (Post-Quantum PSK Rotation)
 - Minimum Version: Rosenpass 0.2+ · WireGuard (kernel or wireguard-go)
@@ -2181,7 +2175,7 @@ key_out = "/run/rosenpass/peer-psk"
 
 **Verify:** `rosenpass --version && wg show wg0 | grep -i 'preshared key'`
 
-**References:** [Rosenpass Project Site](https://rosenpass.eu/), [Rosenpass Source Repository (GitHub)](https://github.com/rosenpass/rosenpass)
+**References:** [Rosenpass CLI & Config Reference Manual](https://rosenpass.eu/docs/rosenpass-tool/manuals/rp_manual/), [Rosenpass Source Repository (GitHub)](https://github.com/rosenpass/rosenpass)
 
 #### Passive PQC Detection (tshark & Zeek TLS Groups)
 - Minimum Version: Wireshark/tshark 4.4+ · Zeek 6+
