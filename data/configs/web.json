@@ -143,7 +143,7 @@
       "mod_ssl",
       "X25519MLKEM768"
     ],
-    "summary": "Configures mod_ssl key exchange groups via SSLOpenSSLConfCmd Curves for TLS 1.3 hybrid post-quantum negotiation.",
+    "summary": "Configures mod_ssl key exchange groups via SSLOpenSSLConfCmd Groups for TLS 1.3 hybrid post-quantum negotiation.",
     "note": "Enable modules with `a2enmod ssl headers http2` and verify OpenSSL 3.5+ via `httpd -V`.",
     "hstsLine": "    Header always set Strict-Transport-Security \"max-age=63072000; includeSubDomains; preload\"",
     "verify": {
@@ -166,7 +166,7 @@
         "    SSLCipherSuite          TLSv1.3 TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256",
         "    SSLHonorCipherOrder     off",
         "    SSLSessionTickets       off",
-        "    SSLOpenSSLConfCmd       Curves X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1",
+        "    SSLOpenSSLConfCmd       Groups X25519MLKEM768:SecP256r1MLKEM768:X25519:secp256r1",
         "",
         "{{hsts_line}}",
         "    Header always set X-Content-Type-Options \"nosniff\"",
@@ -187,7 +187,7 @@
         "    SSLCipherSuite          TLSv1.3 TLS_AES_256_GCM_SHA384",
         "    SSLHonorCipherOrder     on",
         "    SSLSessionTickets       off",
-        "    SSLOpenSSLConfCmd       Curves SecP384r1MLKEM1024:MLKEM1024",
+        "    SSLOpenSSLConfCmd       Groups SecP384r1MLKEM1024:MLKEM1024",
         "",
         "{{hsts_line}}",
         "    Header always set X-Content-Type-Options \"nosniff\"",
@@ -209,7 +209,7 @@
         "    SSLCipherSuite          ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305",
         "    SSLHonorCipherOrder     off",
         "    SSLSessionTickets       off",
-        "    SSLOpenSSLConfCmd       Curves X25519MLKEM768:X25519:secp256r1:secp384r1",
+        "    SSLOpenSSLConfCmd       Groups X25519MLKEM768:X25519:secp256r1:secp384r1",
         "",
         "{{hsts_line}}",
         "    Header always set X-Content-Type-Options \"nosniff\"",
@@ -302,8 +302,8 @@
     },
     "references": [
       {
-        "label": "HAProxy Configuration Manual (TLS)",
-        "url": "https://docs.haproxy.org/"
+        "label": "HAProxy 3.2 Configuration Manual (ssl-default-bind-curves)",
+        "url": "https://docs.haproxy.org/3.2/configuration.html"
       },
       {
         "label": "OpenSSL 3.5 Post-Quantum Cryptography",
@@ -416,7 +416,7 @@
       "kubernetes"
     ],
     "summary": "Enforces TLS 1.3 and hybrid ML-KEM via BoringSSL for ingress gateways and east-west service-mesh mTLS.",
-    "note": "Apply matching ecdh_curves to both DownstreamTlsContext and UpstreamTlsContext to protect east-west mTLS.",
+    "note": "Apply matching ecdh_curves to both DownstreamTlsContext and UpstreamTlsContext to protect east-west mTLS. Envoy 1.40+ enables X25519MLKEM768 by default; SecP384r1MLKEM1024 requires a newer BoringSSL build.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
@@ -492,6 +492,10 @@
         "url": "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto"
       },
       {
+        "label": "Envoy Proxy Common TLS Parameters (ecdh_curves)",
+        "url": "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto"
+      },
+      {
         "label": "IETF RFC 10024 (TLS 1.3 Hybrid KEX)",
         "url": "https://datatracker.ietf.org/doc/html/rfc10024"
       }
@@ -503,7 +507,7 @@
     "category": "web",
     "lang": "yaml",
     "filename": "traefik-pqc-tls.yml",
-    "minVersion": "Traefik v3.4+ · Go 1.24+",
+    "minVersion": "Traefik v3.5+ · Go 1.24+",
     "support": "Native Go 1.24+",
     "supportTone": "emerald",
     "tags": [
@@ -513,7 +517,7 @@
       "ingress"
     ],
     "summary": "Enforces TLS 1.3 with hybrid ML-KEM key exchange in Traefik dynamic TLS options or Kubernetes TLSOption CRDs.",
-    "note": "Confirm your Traefik container was built with Go 1.24+ via `traefik version`.",
+    "note": "Explicit `curvePreferences: [X25519MLKEM768]` requires Traefik v3.5.0+ (PR #11731). On Traefik v3.4 with Go 1.24+, omit `curvePreferences` to let Go negotiate X25519MLKEM768 automatically. Confirm version via `traefik version`.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
@@ -562,6 +566,10 @@
     },
     "references": [
       {
+        "label": "Traefik Proxy v3.5 Release (X25519MLKEM768 Support)",
+        "url": "https://traefik.io/blog/traefik-proxy-v3-5"
+      },
+      {
         "label": "Traefik HTTPS & TLS Options Docs",
         "url": "https://doc.traefik.io/traefik/https/tls/"
       },
@@ -592,16 +600,16 @@
     "summary": "Configures Kong Gateway (OpenResty / NGINX) for hybrid ML-KEM TLS 1.3 key exchange and documents Kong's strict FIPS-mode caveat where PQC groups are dropped unless a FIPS-validated PQC provider is present.",
     "note": "Important Kong FIPS caveat: running Kong in strict FIPS mode with a classical OpenSSL FIPS provider drops post-quantum `ML-KEM` curves with a warning to maintain FIPS compliance. Verify OpenSSL version via `openresty -V`.",
     "verify": {
-      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
-      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -groups X25519MLKEM768:X25519 -brief"
+      "hybrid": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -groups X25519MLKEM768:X25519 -brief"
     },
     "templates": {
       "hybrid": [
         "# /etc/kong/kong.conf — Hybrid Modern PQC TLS 1.3 (OpenSSL 3.5+)",
         "proxy_listen = 0.0.0.0:8443 ssl http2",
         "ssl_cipher_suite = custom",
-        "nginx_http_ssl_protocols = TLSv1.3",
+        "ssl_protocols = TLSv1.3",
         "nginx_http_ssl_ecdh_curve = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1",
         "nginx_http_ssl_conf_command = Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256",
         "nginx_http_ssl_prefer_server_ciphers = off",
@@ -617,8 +625,8 @@
         "# Note: Requires an OpenSSL 3.5+ build with FIPS 203 provider support (check FIPS mode warning)",
         "proxy_listen = 0.0.0.0:8443 ssl http2",
         "ssl_cipher_suite = custom",
-        "nginx_http_ssl_protocols = TLSv1.3",
-        "nginx_http_ssl_ecdh_curve = SecP384r1MLKEM1024:X25519MLKEM768",
+        "ssl_protocols = TLSv1.3",
+        "nginx_http_ssl_ecdh_curve = SecP384r1MLKEM1024:MLKEM1024",
         "nginx_http_ssl_conf_command = Ciphersuites TLS_AES_256_GCM_SHA384",
         "ssl_cert = /etc/ssl/certs/{{domain}}-fullchain.pem",
         "ssl_cert_key = /etc/ssl/private/{{domain}}-privkey.pem"
@@ -627,7 +635,6 @@
         "# /etc/kong/kong.conf — Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
         "proxy_listen = 0.0.0.0:8443 ssl http2",
         "ssl_cipher_suite = intermediate",
-        "nginx_http_ssl_protocols = TLSv1.2 TLSv1.3",
         "nginx_http_ssl_ecdh_curve = X25519MLKEM768:X25519:prime256v1:secp384r1",
         "ssl_cert = /etc/ssl/certs/{{domain}}-fullchain.pem",
         "ssl_cert_key = /etc/ssl/private/{{domain}}-privkey.pem"
@@ -635,8 +642,8 @@
     },
     "references": [
       {
-        "label": "Kong Gateway Official Documentation",
-        "url": "https://developer.konghq.com/gateway/"
+        "label": "Kong Engineering: Post-Quantum Cryptography (PQC) in Kong Gateway",
+        "url": "https://konghq.com/blog/engineering/post-quantum-cryptography-pqc-in-kong-api-ai-gateway"
       },
       {
         "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
