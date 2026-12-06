@@ -2,20 +2,20 @@
   "id": "confluent",
   "name": "Confluent / Apache Kafka",
   "group": "cloud-tech",
-  "cryptoStack": "JDK 24+ JSSE · OpenSSL 3.5+ (librdkafka) · AES-256",
-  "posture": "Confluent Cloud published PQC roadmap (ML-KEM/ML-DSA evaluation + AES-256 BYOK); self-managed Kafka depends on Java 25 LTS / OpenSSL 3.5+",
+  "cryptoStack": "JDK 27 JSSE (JEP 527) · OpenSSL 3.5+ (librdkafka) · AES-256",
+  "posture": "Confluent Cloud published PQC roadmap (ML-KEM/ML-DSA evaluation + AES-256 BYOK); self-managed Kafka depends on JDK 27 (JEP 527) / JEP 527 backports / OpenSSL 3.5+",
   "roadmapUrl": "https://www.confluent.io/blog/confluent-cloud-post-quantum-cryptography-roadmap/",
-  "updated": "2026-12-05",
-  "summary": "High-throughput Apache Kafka event streams frequently carry multi-year sensitive telemetry exposed to Harvest-Now-Decrypt-Later. Self-managed Kafka brokers and JVM clients gain hybrid `X25519MLKEM768` on `JDK 24+`, while Confluent Cloud enforces TLS 1.3 + `AES-256` at rest and evaluates FIPS `ML-KEM`/`ML-DSA` transport upgrades.",
+  "updated": "2026-12-06",
+  "summary": "High-throughput Apache Kafka event streams frequently carry multi-year sensitive telemetry exposed to Harvest-Now-Decrypt-Later. Self-managed Kafka brokers and JVM clients gain native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 on `JDK 27` (`JEP 527`, since `JDK 24` `JEP 496`/`497` added `ML-KEM`/`ML-DSA` JCA APIs only — or via `JEP 527` backports, Bouncy Castle BCJSSE, or an OpenSSL `3.5+` reverse proxy on older LTS JVMs), while Confluent Cloud enforces TLS 1.3 + `AES-256` at rest and evaluates FIPS `ML-KEM`/`ML-DSA` transport upgrades.",
   "products": [
     {
-      "name": "Self-Managed Apache Kafka / Confluent Platform (Java 25 LTS)",
+      "name": "Self-Managed Apache Kafka / Confluent Platform (JVM)",
       "type": "Event Streaming Platform",
       "surface": "Broker & Inter-Broker TLS 1.3 · librdkafka",
       "status": "in-progress",
       "statusLabel": "JVM / librdkafka Dependent",
       "details": [
-        "Neither Apache Kafka nor Confluent Platform yet documents native broker PQC TLS settings; hybrid TLS depends on underlying Java `25 LTS` (`JEP 527` backports) or an OpenSSL `3.5+` ingress proxy.",
+        "Neither Apache Kafka nor Confluent Platform yet documents native broker PQC TLS settings; native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in `JDK 27` (`JEP 527`), so hybrid TLS requires `JDK 27+`, a `JDK 25 LTS` build with `JEP 527` backports, Bouncy Castle BCJSSE, or an OpenSSL `3.5+` ingress proxy.",
         "Upgrade C/C++/Python/Go clients (`librdkafka` on OpenSSL `3.5+`, `franz-go` on Go `1.24+`) to avoid classical fallback on producers/consumers."
       ]
     },

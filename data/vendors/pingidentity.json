@@ -3,10 +3,10 @@
   "name": "Ping Identity",
   "group": "hw-pki",
   "cryptoStack": "PingOne · PingGateway · PingFederate · PingDirectory",
-  "posture": "No native ML-KEM/ML-DSA release notes yet for PingOne, PingGateway, or PingFederate; TLS depends on external PQ proxy or JDK 24+",
+  "posture": "No native ML-KEM/ML-DSA release notes yet for PingOne, PingGateway, or PingFederate; TLS depends on external PQ proxy, BCJSSE, or JDK 27 (JEP 527)",
   "roadmapUrl": "https://www.pingidentity.com/en-us/docs/blogs/quantum-threat-us-fed-gov",
-  "updated": "2026-12-05",
-  "summary": "Ping Identity outlines federal PQC and crypto-agility guidance for `PingOne`, `PingGateway`, and `PingFederate`, but official product docs do not yet document native `X25519MLKEM768` or `ML-DSA` support — front self-hosted gateways with an OpenSSL `3.5+` PQ load balancer and plan `JDK 24+` upgrades.",
+  "updated": "2026-12-06",
+  "summary": "Ping Identity outlines federal PQC and crypto-agility guidance for `PingOne`, `PingGateway`, and `PingFederate`, but official product docs do not yet document native `X25519MLKEM768` or `ML-DSA` support — front self-hosted gateways with an OpenSSL `3.5+` PQ load balancer (or BCJSSE) and plan `JDK 27` (`JEP 527`) upgrades for native SunJSSE hybrid TLS 1.3 (`JDK 24` `JEP 496`/`497` added JCA APIs only).",
   "products": [
     {
       "name": "PingOne Cloud & PingGateway",
@@ -15,7 +15,7 @@
       "status": "in-progress",
       "statusLabel": "Proxy / Edge Dependent",
       "details": [
-        "No native `X25519MLKEM768` toggle or release note is published for `PingGateway` or `PingOne` yet; TLS key exchange depends on cloud edge termination, an external OpenSSL `3.5+` load balancer, or underlying `JDK 24+` JSSE.",
+        "No native `X25519MLKEM768` toggle or release note is published for `PingGateway` or `PingOne` yet; TLS key exchange depends on cloud edge termination, an external OpenSSL `3.5+` load balancer, Bouncy Castle BCJSSE, or underlying `JDK 27+` (`JEP 527`) SunJSSE.",
         "Ping positions `PingGateway` as an architectural bridge to modernize legacy SAML/federal IAM estates toward crypto-agility."
       ]
     },
@@ -27,7 +27,7 @@
       "statusLabel": "Classical JWT / SAML",
       "details": [
         "OIDC ID/access tokens (`RS256`/`ES256`) and SAML 2.0 XML-DSig assertions remain classical until `RFC 9964` (`ML-DSA`) rolls out across IdPs and Relying Party SDKs.",
-        "Keep access token lifetimes short (5-15 min) and migrate self-hosted `PingFederate` runtimes to `JDK 24+`."
+        "Keep access token lifetimes short (5-15 min) and migrate self-hosted `PingFederate` runtimes to `JDK 27+` (`JEP 527`) when certified for native SunJSSE hybrid TLS 1.3 (or use BCJSSE / an OpenSSL `3.5+` proxy on older LTS JVMs)."
       ]
     },
     {
@@ -37,7 +37,7 @@
       "status": "in-progress",
       "statusLabel": "JVM TLS Dependent",
       "details": [
-        "LDAPS and inter-node replication TLS depend on underlying JVM JSSE support (`JDK 24+` `JEP 496/497`).",
+        "LDAPS and inter-node replication TLS depend on underlying JVM SunJSSE support: `JDK 24` (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only, while native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in `JDK 27` (`JEP 527`) (or use BCJSSE / an OpenSSL `3.5+` proxy on older LTS JVMs).",
         "Audit internal directory replication traffic and migrate CA certificates when JSSE `ML-DSA` cert chains mature."
       ]
     }
@@ -54,6 +54,10 @@
     {
       "label": "IETF RFC 9964 (ML-DSA for JOSE & COSE)",
       "url": "https://datatracker.ietf.org/doc/html/rfc9964"
+    },
+    {
+      "label": "OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3",
+      "url": "https://openjdk.org/jeps/527"
     }
   ]
 }
