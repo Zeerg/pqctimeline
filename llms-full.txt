@@ -17,6 +17,12 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 
 - **2026-12-05 · Anthropic & OpenAI** — [Joint Statement from Anthropic and OpenAI on Recent Advances in Cryptography](https://www.anthropic.com/news/joint-statement-cryptography) (Joint Disclosure; H1 2027 internal PQC migration · NIST PQC standards unaffected): Anthropic and OpenAI jointly disclosed that separate testing of unreleased frontier models uncovered pre-existing mathematical weaknesses in some classical internet cryptography—the discoveries referenced in the Dec 2 U.S. government announcement. Both labs confirmed NIST PQC standards (`FIPS 203`/`204`/`205`) are unaffected (and unrelated to Anthropic's lattice papers), restricted access to methods, tightened model safeguards, and pulled their own system migrations forward to **H1 2027** (critical systems earlier).
 - **2026-12-05 · OpenAI & Anthropic** — [Joint Statement from OpenAI and Anthropic on Recent Advances in Cryptography (OpenAI Publication)](https://openai.com/index/joint-statement-recent-advances-cryptography/) (Joint Disclosure; H1 2027 internal PQC migration · Safeguards tightened): OpenAI's co-published Dec 5, 2026 statement confirming separate model evaluations uncovered classical cryptographic weaknesses reported to the U.S. government ahead of the Dec 2 advisory, reaffirming NIST's post-quantum standards do not share the same mathematical weaknesses, and committing to migrate internal systems by **H1 2027** (with critical systems earlier).
+- **2026-12-04 · Microsoft Edge** — [Post-Quantum Certificate Changes Coming to Microsoft Edge (ECDSA P-256 CA Distrust & MTCs)](https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/) (Urgent Deadline; Mar 15, 2027 P-256 CA distrust · Merkle Tree Certificates): Microsoft Edge aligns with Chrome in phasing out trust for `ECDSA P-256` issuing CA certificates on **March 15, 2027** and outlines plans to adopt post-quantum Merkle Tree Certificates (`MTC`) alongside hybrid `X25519MLKEM768` TLS 1.3.
+- **2026-12-03 · Fastly** — [End-to-End Post-Quantum Key Exchange (Client-to-Edge & Edge-to-Origin)](https://www.fastly.com/blog/post-quantum-key-exchange-origins) (Shipped GA; End-to-end X25519MLKEM768 to origins GA): Fastly expands hybrid `X25519MLKEM768` post-quantum key exchange from client-to-edge termination to edge-to-origin connections, protecting traffic end-to-end against harvest-now-decrypt-later attacks.
+- **2026-12-03 · Cisco** — [AI Just Stress-Tested Post-Quantum Cryptography. Don't Pause. Accelerate.](https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate) (Vendor Guidance; Prioritize crypto-agility, CBOM & FIPS 203/204 rollout): Cisco confirms recent AI-driven cryptanalysis research does not weaken finalized NIST PQC standards (`ML-KEM`, `ML-DSA`) and urges enterprises to accelerate cryptographic inventory, crypto-agility, and network PQC upgrades rather than pausing.
+- **2026-12-02 · Amazon / AWS** — [Accelerating the Adoption of Post-Quantum Cryptography (AWS Security Blog)](https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/) (Accelerated Rollout; Majority of AWS APIs & edge PQC-enabled · Accelerated timeline): AWS details its decade-long PQC rollout powered by formally verified `AWS-LC` (`ML-KEM` and `ML-DSA` across CloudFront, ALB/NLB, KMS, Private CA, S3, and VPN) and announces accelerated migration timelines following the Dec 2 U.S. government guidance.
+- **2026-12-01 · Palo Alto Networks** — [The Mythos Moment Is Coming for Cryptography: Frontier-AI Accelerated Security Risk](https://www.paloaltonetworks.com/blog/2026/12/mythos-moment-coming-for-cryptography/) (Vendor Guidance; Enterprise crypto-agility & discovery priority): Palo Alto Networks (updated Dec 3 following NSA PR 4662430) highlights frontier-AI accelerated cryptanalysis risk to `RSA-2048` and outlines immediate steps for cryptographic visibility, inline PQC translation, and enterprise agility.
+- **2026-10-20 · 1Password** — [Launching Post-Quantum Safe Passkeys (ML-DSA / RFC 9964)](https://1password.com/blog/post-quantum-passkeys) (Shipped GA; First enterprise password manager with ML-DSA passkeys): 1Password adds NIST `ML-DSA` (FIPS 204 / COSE RFC 9964) support for passkeys alongside hybrid post-quantum TLS deployed across its web app in March 2026.
 - **2026-12-03 · NIST** — [NIST Statement on Implications of Recent Research on Cryptographic Security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) (Urgent Statement; PQC standards intact · More aggressive deprecation timeline incoming): Following assessment of recent research reported by Anthropic and the NSA, NIST reaffirmed confidence in its finalized PQC standards (`FIPS 203`/`204`/`205`), urged organizations to aggressively accelerate PQC migration on high-risk systems, and announced a revised, more aggressive deprecation timeline for quantum-vulnerable classical algorithms.
 - **2026-12-03 · Google Chrome** — [Keeping HTTPS Connections Safe in Chrome (ECDSA P-256 CA Distrust & Early 2027 MTCs)](https://blog.google/security/keeping-https-connections-safe-in-chrome/) (Urgent Deadline; Mar 15, 2027 P-256 CA distrust · Early 2027 MTCs): Chrome will stop trusting CA keys using `ECDSA P-256` (`secp256r1`) on March 15, 2027 (showing a full-page interstitial on impacted sites), urges migrating server keys off P-256 and enabling `X25519MLKEM768`, and confirms CA interop testing for Merkle Tree Certificates (MTCs) targeting very early 2027.
 - **2026-12-03 · Let's Encrypt (ISRG)** — [Let's Encrypt Cryptographic Algorithm Plans & Recommendations (ML-DSA MTCs, P-384, RSA-3072)](https://letsencrypt.org/2026/12/03/crypto-algorithms) (Accelerated Rollout; Early Feb 2027 ML-DSA MTCs · Default P-384 / RSA-3072): Citing the Dec 2 NSA advisory, Let's Encrypt is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA (urging ACME clients to add profiles, `ML-DSA`, and landmark relative certs), confirms its ECDSA roots/intermediates already use `P-384`, and recommends defaulting end-entity certs to `ECDSA P-384` or `RSA-3072`.
@@ -3825,7 +3831,7 @@ _ = ct
 - Posture: Industry leader across AWS cloud edge, KMS/Private CA/CloudHSM, S3, and VPN; consumer IoT/camera lines largely unannounced
 - Summary: AWS anchors its entire cloud PQC rollout in formally verified `AWS-LC` (`mlkem-native`/`mldsa-native`) and `s2n-tls`, shipping production `ML-KEM` and `ML-DSA` across KMS, Private CA, CloudHSM `hsm2m.medium`, S3, CloudFront, ALB/NLB, API Gateway, Site-to-Site VPN, Transfer Family, Aurora PostgreSQL 18+, and IAM Roles Anywhere — while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV, Eero) represents long-lived embedded firmware & TLS exposure.
 - Vendor Docs: https://aws.amazon.com/security/post-quantum-cryptography/
-- References: [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks), [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [Dec 2, 2026 Joint Statement on PQC Transition (Amazon Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
+- References: [AWS Security Blog: Accelerating the Adoption of Post-Quantum Cryptography (Dec 2026)](https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/), [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks), [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [Dec 2, 2026 Joint Statement on PQC Transition (Amazon Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
 
 - **Amazon CloudFront** (CDN / Edge · TLS Key Exchange) — **Default On**
   - Hybrid `ML-KEM` (`X25519MLKEM768`) enabled by default across viewer TLS 1.3 security policies.
@@ -3968,7 +3974,7 @@ _ = ct
 - Posture: Unified SymCrypt rollout across Windows 11, Server 2025/AD CS, .NET 10 & Azure Front Door; Key Vault, VPN & Entra ID migrating
 - Summary: Microsoft anchored Windows, Azure Linux, and `.NET 10` on SymCrypt with FIPS 203/204/205 support GA in 2026 (including AD CS `ML-DSA` and Schannel hybrid TLS); Azure Key Vault/Managed HSM, VPN Gateway, Entra ID tokens, and UEFI hardware roots remain key migration phases.
 - Vendor Docs: https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/
-- References: [Microsoft Learn: Post-Quantum Cryptography Readiness (SAF)](https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness), [Microsoft Quantum-Safe Security Program](https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/), [Microsoft SymCrypt Open-Source Crypto Library](https://github.com/microsoft/SymCrypt)
+- References: [Microsoft Edge Blog: Post-Quantum Certificate Changes Coming to Microsoft Edge (Dec 2026)](https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/), [Microsoft Learn: Post-Quantum Cryptography Readiness (SAF)](https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness), [Microsoft Quantum-Safe Security Program](https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/), [Microsoft SymCrypt Open-Source Crypto Library](https://github.com/microsoft/SymCrypt)
 
 - **Azure Front Door** (Cloud CDN / Edge · TLS 1.3 Key Exchange) — **Default On**
   - TLS 1.3 Standard policy negotiates `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`.
@@ -3988,8 +3994,9 @@ _ = ct
 - **Azure Linux & AKS (Kubernetes)** (Cloud OS & Managed K8s · SymCrypt-OpenSSL · Go 1.24+ API) — **AKS 1.33+ Ready**
   - AKS `1.33+` clusters inherit Go `1.24+` default `X25519MLKEM768` on the Kubernetes API server.
   - Azure Linux pairs SymCrypt with OpenSSL (`SCOSSL`) to bring unified Microsoft PQC primitives to Linux containers.
-- **Microsoft Edge** (Browser · TLS Key Exchange) — **Default On**
+- **Microsoft Edge** (Browser · TLS Key Exchange · P-256 CA Distrust · MTC) — **Default On · Mar 15 P-256 Cutoff**
   - Chromium BoringSSL `X25519MLKEM768` enabled by default.
+  - Dec 4, 2026: Edge announced it will phase out trust in `ECDSA P-256` issuing CA certificates on **March 15, 2027** and adopt post-quantum Merkle Tree Certificates (`MTC`).
 - **Azure Key Vault & Managed HSM** (Cloud KMS / HSM · ML-KEM · ML-DSA) — **Preview / Rolling Out**
   - SymCrypt-backed native `ML-KEM` and `ML-DSA` key types are progressing through Key Vault and Managed HSM rollout phases.
   - Symmetric `AES-256` wrapping and storage encryption are already Grover-resistant.
@@ -4123,7 +4130,7 @@ _ = ct
 - Posture: IKEv2 PPK & ML-KEM rolling out on IOS XE/FTD; broad legacy hardware exposure
 - Summary: Enterprise routers and firewalls face the CNSA 2.0 2026 prefer / 2030 exclusive networking gates. Cisco is also co-authoring IEEE 802.11 PQC Wi-Fi proposals (with Qualcomm, Microsoft, and Intel) and reiterated in Dec 2026 that enterprises must not pause hybrid PQC migrations.
 - Vendor Docs: https://www.cisco.com/c/en/us/about/trust-center/post-quantum-cryptography.html
-- References: [Cisco Trust Center: Post-Quantum Cryptography](https://www.cisco.com/c/en/us/about/trust-center/post-quantum-cryptography.html), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
+- References: [Cisco Security Blog: AI Just Stress-Tested PQC — Don't Pause, Accelerate (Dec 2026)](https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate), [Cisco Trust Center: Post-Quantum Cryptography](https://www.cisco.com/c/en/us/about/trust-center/post-quantum-cryptography.html), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
 
 - **IOS XE / NX-OS / Catalyst Routers** (Enterprise Networking · IKEv2 VPN · SSH · Firmware) — **PPK Now · ML-KEM Rolling Out**
   - Supports RFC 8784 Post-Quantum Pre-Shared Keys (PPK) today.
@@ -4145,7 +4152,7 @@ _ = ct
 - Posture: Active PQC proxy, cipher translation, and IKEv2 PQC support in modern PAN-OS
 - Summary: Palo Alto NGFWs sit directly in the path of corporate TLS traffic—making ClientHello fragmentation handling and SSL decryption compatibility an immediate operational priority.
 - Vendor Docs: https://www.paloaltonetworks.com/network-security
-- References: [Palo Alto Networks Post-Quantum Cryptography](https://www.paloaltonetworks.com/network-security), [Palo Alto PAN-OS Documentation](https://docs.paloaltonetworks.com/pan-os)
+- References: [Palo Alto Networks: The Mythos Moment Is Coming for Cryptography (Dec 2026)](https://www.paloaltonetworks.com/blog/2026/12/mythos-moment-coming-for-cryptography/), [Palo Alto Networks Post-Quantum Cryptography](https://www.paloaltonetworks.com/network-security), [Palo Alto PAN-OS Documentation](https://docs.paloaltonetworks.com/pan-os)
 
 - **PAN-OS / Strata NGFW** (Firewall / SSL Inspection · TLS Decryption · IKEv2 · Proxy) — **Supported in Current PAN-OS**
   - Modern PAN-OS supports quantum-safe IKEv2 and inline PQC cipher translation.
@@ -4387,16 +4394,21 @@ _ = ct
   - Plan token replacement on next-generation PQC smart card silicon.
 
 ### 1Password
-- Crypto Stack: AES-256-GCM · 128-bit Secret Key · SRP · RSA-2048 Sharing
-- Posture: Personal vault encryption (AES-256-GCM + Secret Key) is symmetric-strong; shared vaults & passkeys use classical RSA/ECC
-- Summary: 1Password’s dual-key AES-256-GCM vault encryption resists Grover’s algorithm, while asymmetric vault-sharing keys (RSA-2048) and FIDO2 passkeys track post-quantum migration.
-- Vendor Docs: https://1password.com/security
-- References: [1Password Security Design & White Paper](https://1password.com/security), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html)
+- Crypto Stack: AES-256-GCM · 128-bit Secret Key · ML-DSA Passkeys (RFC 9964) · Hybrid PQ TLS
+- Posture: ML-DSA post-quantum passkeys (Oct 2026) and hybrid PQ web TLS (Mar 2026) shipped; AES-256-GCM vaults symmetric-strong; shared vault RSA-2048 wrapping migrating
+- Summary: 1Password shipped hybrid post-quantum TLS for its web app in March 2026 and became the first enterprise password manager to launch NIST `ML-DSA` (RFC 9964) post-quantum passkeys in October 2026; personal AES-256-GCM vaults resist Grover's algorithm while asymmetric team vault sharing (`RSA-2048`) tracks `ML-KEM` migration.
+- Vendor Docs: https://1password.com/blog/post-quantum-passkeys
+- References: [1Password: Launching Post-Quantum Safe Passkeys (Oct 2026)](https://1password.com/blog/post-quantum-passkeys), [1Password: A First Step Toward Post-Quantum Security (Mar 2026)](https://1password.com/blog/post-quantum-cryptography), [1Password Security Design & White Paper](https://1password.com/security)
 
+- **1Password Passkeys (ML-DSA / RFC 9964)** (Passwordless Authentication · FIDO2 / WebAuthn · ML-DSA) — **ML-DSA Live (Oct 2026)**
+  - Shipped NIST `ML-DSA` (FIPS 204 / COSE RFC 9964) passkey support in October 2026, making 1Password the first enterprise password manager to support quantum-safe passkeys.
+  - Preserves phishing-resistant passwordless login as relying parties adopt post-quantum WebAuthn algorithms.
+- **1Password Web App & Client Transport** (Transport Security · Hybrid Post-Quantum TLS 1.3) — **Shipped (Mar 2026)**
+  - Deployed hybrid post-quantum TLS key exchange on the 1Password web application in March 2026 to protect sessions against harvest-now-decrypt-later attacks.
 - **1Password Personal & Enterprise Vaults** (Password & Secrets Manager · AES-256-GCM · Team Vault RSA-2048 Key Wrap) — **AES-256 Strong · RSA Sharing Legacy**
   - Symmetric vault encryption (`AES-256-GCM` + 128-bit Secret Key + PBKDF2-HMAC-SHA256) is already quantum-resistant.
   - Shared team/family vault key exchanges rely on classical `RSA-2048` key wrapping and require future `ML-KEM` migration.
-- **1Password Passkeys & SSH Agent** (Credential & SSH Agent · FIDO2 Passkeys · Ed25519 SSH Keys) — **Tracking FIDO2 & OpenSSH PQC**
+- **1Password SSH Agent** (SSH Key Agent · Ed25519 SSH Keys · OpenSSH 10+ KEX) — **OpenSSH KEX PQ · Auth Classical**
   - SSH connections benefit immediately from OpenSSH 10 `mlkem768x25519-sha256` KEX on the host even while user auth keys remain `Ed25519`.
 
 ### Bitwarden
@@ -4510,16 +4522,16 @@ _ = ct
 
 ### Fastly
 - Crypto Stack: Fastly Edge TLS · Compute · Next-Gen WAF
-- Posture: Hybrid X25519MLKEM768 TLS 1.3 supported at edge with multi-packet ClientHello handling
-- Summary: Fastly’s programmable edge network and TLS termination layer handle multi-packet hybrid X25519MLKEM768 TLS 1.3 ClientHellos cleanly for major web properties including GitHub and media platforms.
-- Vendor Docs: https://www.fastly.com/blog/
-- References: [Fastly Engineering & Security Blog](https://www.fastly.com/blog/), [Fastly TLS Documentation](https://www.fastly.com/documentation/)
+- Posture: End-to-end hybrid X25519MLKEM768 TLS 1.3 GA across client-to-edge and edge-to-origin connections
+- Summary: Fastly’s programmable edge network supports end-to-end hybrid `X25519MLKEM768` TLS 1.3 across both client-to-edge termination and edge-to-origin connections (announced Dec 3, 2026) with clean multi-packet ClientHello handling.
+- Vendor Docs: https://www.fastly.com/blog/post-quantum-key-exchange-origins
+- References: [Fastly: End-to-End Post Quantum Key Exchange to Origins (Dec 2026)](https://www.fastly.com/blog/post-quantum-key-exchange-origins), [Fastly TLS Documentation](https://www.fastly.com/documentation/)
 
 - **Fastly Edge CDN & TLS Termination** (Edge CDN / Reverse Proxy · TLS 1.3 (X25519MLKEM768)) — **Prod Ready**
   - Negotiates hybrid `X25519MLKEM768` on TLS 1.3 connections with optimized handling for 1.4 KB ClientHello packets.
   - Enforce TLS 1.3 minimum protocol in Fastly TLS Configurations where legacy TLS 1.2 is no longer required.
-- **Fastly Compute & Origin Shielding** (Edge Compute & Origin Transport · Edge-to-Origin TLS) — **Upgrade Backend Origins**
-  - Ensure origin backends support TLS 1.3 hybrid `ML-KEM` so traffic remains protected past the Fastly edge.
+- **Fastly Compute & Origin Transport** (Edge Compute & Origin Transport · Edge-to-Origin TLS (X25519MLKEM768)) — **End-to-End GA (Dec 2026)**
+  - Fastly supports hybrid `X25519MLKEM768` key exchange on edge-to-origin TLS 1.3 connections (Dec 3, 2026), providing end-to-end post-quantum transport when paired with a PQC-capable origin.
 
 ### Juniper Networks (HPE)
 - Crypto Stack: Junos OS · SRX IPsec (RFC 8784 PPK / RFC 9370)
