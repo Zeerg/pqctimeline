@@ -1,0 +1,63 @@
+{
+  "id": "adyen",
+  "name": "Adyen",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 API Edge · POS E2EE/P2PE (PCI PTS 6) · HMAC Webhooks",
+  "posture": "Requires classical TLS 1.3 for new API integrations and PCI PTS 6 ECC/HSM upgrades for POS; no public PQC TLS roadmap documented; HMAC webhooks are Grover-resistant",
+  "roadmapUrl": "https://docs.adyen.com/development-resources/security/sensitive-data/tls",
+  "updated": "2026-12-06",
+  "summary": "Adyen enforces classical TLS 1.3 across new Payment API integrations and secures POS terminals via E2EE/P2PE and PCI PTS 6 hardware with no published PQC migration timeline, while its HMAC-authenticated webhooks are inherently resistant to Shor's algorithm.",
+  "products": [
+    {
+      "name": "Adyen Payment APIs (TLS Transport)",
+      "type": "Payments API",
+      "surface": "HTTPS TLS 1.3 Key Exchange",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.3 · No Public PQC Roadmap",
+      "details": [
+        "New integrations are required to use TLS 1.3 (`TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`), with TLS 1.2 restricted to existing merchants using approved strong cipher suites.",
+        "Public Adyen transport security documentation does not announce hybrid post-quantum key exchange (`X25519MLKEM768`) or a PQC migration date."
+      ]
+    },
+    {
+      "name": "Adyen POS Terminals (E2EE / P2PE & HSMs)",
+      "type": "Point-of-Sale Infrastructure",
+      "surface": "Terminal Encryption & PCI PTS 6",
+      "status": "impacted",
+      "statusLabel": "Classical E2EE/P2PE · PCI PTS 6 ECC/HSM",
+      "details": [
+        "Supports Adyen End-to-End Encryption (E2EE) by default and PCI-approved Point-to-Point Encryption (P2PE) on PTS-approved POI terminals.",
+        "Hardware updates align with PCI PTS 6 (migrating legacy RSA to ECC and upgraded HSMs), with no documented NIST PQC algorithm deployment."
+      ]
+    },
+    {
+      "name": "Adyen Webhooks (HMAC Signatures)",
+      "type": "Webhook Verification",
+      "surface": "Symmetric HMAC",
+      "status": "ready",
+      "statusLabel": "Grover-Resistant HMAC",
+      "details": [
+        "Authenticates standard payment webhooks (`additionalData.hmacSignature`) and platform/management webhooks (`hmacsignature` header) using symmetric HMAC signatures, which are not broken by Shor's algorithm.",
+        "Enable `X25519MLKEM768` on your own webhook receiver endpoint to protect inbound webhook payloads in transit."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Adyen Docs: Transport Security (TLS 1.3)",
+      "url": "https://docs.adyen.com/development-resources/security/sensitive-data/tls"
+    },
+    {
+      "label": "Adyen Docs: Point of Sale Encryption (E2EE vs. P2PE)",
+      "url": "https://docs.adyen.com/development-resources/e2ee-p2pe-comparison"
+    },
+    {
+      "label": "Adyen Knowledge Hub: HMAC Webhook Validation Guide",
+      "url": "https://www.adyen.com/en_SG/knowledge-hub/hmac-validation-guide"
+    },
+    {
+      "label": "Adyen Knowledge Hub: PCI PTS 6 Technical Guide",
+      "url": "https://www.adyen.com/knowledge-hub/pci-pts-6-technical-guide"
+    }
+  ]
+}

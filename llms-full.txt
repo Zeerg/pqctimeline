@@ -6527,6 +6527,53 @@ _ = ct
 - **FSP 150 ConnectGuard Ethernet Encryption** (Carrier Ethernet / MACsec (Layer 2) · Layer 2 Encryption · ETSI QKD Interface) — **AES-256 + PQC/QKD Ready**
   - Hardware-based Layer 2 Ethernet/MACsec encryption using `AES-256` with PQC key exchange support and ETSI key delivery interface interoperability for QKD.
 
+### Adyen
+- Crypto Stack: TLS 1.3 API Edge · POS E2EE/P2PE (PCI PTS 6) · HMAC Webhooks
+- Posture: Requires classical TLS 1.3 for new API integrations and PCI PTS 6 ECC/HSM upgrades for POS; no public PQC TLS roadmap documented; HMAC webhooks are Grover-resistant
+- Summary: Adyen enforces classical TLS 1.3 across new Payment API integrations and secures POS terminals via E2EE/P2PE and PCI PTS 6 hardware with no published PQC migration timeline, while its HMAC-authenticated webhooks are inherently resistant to Shor's algorithm.
+- Vendor Docs: https://docs.adyen.com/development-resources/security/sensitive-data/tls
+- References: [Adyen Docs: Transport Security (TLS 1.3)](https://docs.adyen.com/development-resources/security/sensitive-data/tls), [Adyen Docs: Point of Sale Encryption (E2EE vs. P2PE)](https://docs.adyen.com/development-resources/e2ee-p2pe-comparison), [Adyen Knowledge Hub: HMAC Webhook Validation Guide](https://www.adyen.com/en_SG/knowledge-hub/hmac-validation-guide), [Adyen Knowledge Hub: PCI PTS 6 Technical Guide](https://www.adyen.com/knowledge-hub/pci-pts-6-technical-guide)
+
+- **Adyen Payment APIs (TLS Transport)** (Payments API · HTTPS TLS 1.3 Key Exchange) — **Classical TLS 1.3 · No Public PQC Roadmap**
+  - New integrations are required to use TLS 1.3 (`TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`), with TLS 1.2 restricted to existing merchants using approved strong cipher suites.
+  - Public Adyen transport security documentation does not announce hybrid post-quantum key exchange (`X25519MLKEM768`) or a PQC migration date.
+- **Adyen POS Terminals (E2EE / P2PE & HSMs)** (Point-of-Sale Infrastructure · Terminal Encryption & PCI PTS 6) — **Classical E2EE/P2PE · PCI PTS 6 ECC/HSM**
+  - Supports Adyen End-to-End Encryption (E2EE) by default and PCI-approved Point-to-Point Encryption (P2PE) on PTS-approved POI terminals.
+  - Hardware updates align with PCI PTS 6 (migrating legacy RSA to ECC and upgraded HSMs), with no documented NIST PQC algorithm deployment.
+- **Adyen Webhooks (HMAC Signatures)** (Webhook Verification · Symmetric HMAC) — **Grover-Resistant HMAC**
+  - Authenticates standard payment webhooks (`additionalData.hmacSignature`) and platform/management webhooks (`hmacsignature` header) using symmetric HMAC signatures, which are not broken by Shor's algorithm.
+  - Enable `X25519MLKEM768` on your own webhook receiver endpoint to protect inbound webhook payloads in transit.
+
+### Visa
+- Crypto Stack: VisaNet AES Cryptograms · EMV 3DS (Visa Secure) · Visa Research QIC
+- Posture: Core VisaNet processing and chip/token cryptograms rely largely on symmetric AES; Visa Research PQC program migrating auxiliary asymmetric stacks toward NIST-aligned PQC
+- Summary: Visa relies primarily on symmetric cryptography (AES) for core VisaNet processing and EMV/token cryptograms while running a dedicated Quantum Information & Computation research stream and migrating auxiliary asymmetric stacks toward NIST-aligned PQC.
+- Vendor Docs: https://corporate.visa.com/en/sites/visa-perspectives/security-trust/post-quantum-cryptography-payment-security.html
+- References: [Visa Perspectives: Post-Quantum Cryptography & Payment Security](https://corporate.visa.com/en/sites/visa-perspectives/security-trust/post-quantum-cryptography-payment-security.html), [Visa Research: Quantum Information & Computation Areas](https://usa.visa.com/about-visa/visa-research/research-areas.html), [Visa Secure (EMV 3DS) Product Overview](https://www.visa.com/en-us/products/visa-secure)
+
+- **VisaNet Core Processing & EMV / Token Cryptograms** (Payment Network · Symmetric AES Cryptograms & Tokenization) — **Symmetric AES Core · Auxiliary PQC Migration**
+  - Core VisaNet transaction processing, EMV chip cryptograms, and Visa Token Service cryptograms rely largely on symmetric cryptography (`AES`), which is resilient against Shor's algorithm.
+  - Visa states it is migrating auxiliary asymmetric cryptographic stacks toward NIST-aligned post-quantum alternatives without publishing a network-wide `ML-KEM`/`ML-DSA` cutover date.
+- **Visa Secure (EMV 3DS) & PKI Certificates** (Card-Not-Present Authentication · EMV 3DS & Asymmetric Certificates) — **Classical RSA/ECC · EMVCo & QIC Research**
+  - EMV 3DS (`Visa Secure`) and supporting certificate/TLS layers rely on classical asymmetric cryptography (RSA/ECC).
+  - Visa Research's Quantum Information & Computation (QIC) team collaborates with EMVCo and standards bodies on post-quantum migration pathways.
+
+### PayPal / Braintree
+- Crypto Stack: TLS 1.3 API Edge · RSA-SHA256 Webhooks · Braintree SDK
+- Posture: Prefers classical TLS 1.3 across PayPal and Braintree APIs and signs REST webhooks with classical SHA256withRSA; no public PQC TLS or ML-DSA webhook roadmap documented
+- Summary: PayPal and Braintree enforce classical TLS 1.2/1.3 across payment APIs and authenticate PayPal REST webhooks using RSA-SHA256 X.509 certificates, with no publicly documented post-quantum TLS or ML-DSA migration timeline.
+- Vendor Docs: https://developer.paypal.com/braintree/docs/reference/general/best-practices/ruby/
+- References: [PayPal / Braintree Developer: TLS & Transport Security Best Practices](https://developer.paypal.com/braintree/docs/reference/general/best-practices/ruby/), [PayPal Developer: REST API Webhook Signature Verification](https://developer.paypal.com/api/invoicing/webhooks), [Braintree Developer: Webhook Notification Verification](https://developer.paypal.com/braintree/docs/guides/braintree-auth/webhooks/php/)
+
+- **PayPal & Braintree Payment APIs** (Payments API · HTTPS TLS 1.3 Key Exchange) — **Classical TLS 1.3 · No Public PQC Roadmap**
+  - Enforces TLS 1.2+ for PCI DSS compliance and prefers TLS 1.3 (`TLS13_AES_256_GCM_SHA384`, `TLS13_AES_128_GCM_SHA256`, `TLS13_CHACHA20_POLY1305_SHA256`).
+  - Official developer transport guides do not document hybrid post-quantum key exchange (`X25519MLKEM768`) or a public migration date.
+- **PayPal REST API Webhooks** (Webhook Verification · SHA256withRSA Signatures) — **Classical RSA-SHA256 Signing**
+  - Signs webhook notifications with classical asymmetric `SHA256withRSA` (`PAYPAL-TRANSMISSION-SIG` verified against the X.509 certificate at `PAYPAL-CERT-URL` or via `POST /v1/notifications/verify-webhook-signature`).
+  - RSA signatures are vulnerable to Shor's algorithm; no `ML-DSA` migration timeline is published.
+- **Braintree Webhooks** (Webhook Verification · Braintree SDK Payload Verification) — **Classical SDK Verification · No PQC Docs**
+  - Parses and verifies `bt_signature` and `bt_payload` webhook notifications through Braintree server SDKs using gateway credentials, with no documented post-quantum signature scheme.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
