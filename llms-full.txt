@@ -6413,6 +6413,63 @@ _ = ct
   - `Clarion KX` orchestrates hybrid key exchange combining Post-Quantum Cryptography (PQC), QKD, and QRNG entropy across enterprise and telecom links.
   - `Cerberis XG` and `Clavis XG`/`XGR` (including `Clavis XG Multiplex` for metro fiber) deliver physical-layer QKD; note that NSA/CNSA 2.0 mandates software PQC (`ML-KEM`/`ML-DSA`) rather than QKD for federal compliance.
 
+### Cohesity (Data Cloud & NetBackup)
+- Crypto Stack: NetBackup 11.0+ (OQS Provider · x25519_kyber768) · DataProtect 7.5+ · AES-256
+- Posture: NetBackup 11.0+/11.1 ships hybrid PQC TLS 1.3 (vnetd, DTE, KMIP, MSDP) via OQS provider; AES-256 at rest; PQC mutually exclusive with FIPS mode
+- Summary: Cohesity **NetBackup 11.0+** (extended in 11.1) and **Cohesity DataProtect 7.5+** introduce hybrid Post-Quantum Cryptography (PQC) for `TLS 1.3` communications via the Open Quantum Safe (`OQS`) provider (default group `x25519_kyber768`), covering `vnetd` proxies, Data In-Transit Encryption (`DTE`), `KMIP`, `libnbcurl`, and `MSDP` on RHEL and Windows. Backup storage uses Grover-resistant `AES-256`, while strict FIPS mode remains mutually exclusive with PQC mode.
+- Vendor Docs: https://docs.cohesity.com/docs/netbackup/11.1/21733320-170163306-0/v168536127-170163306
+- References: [Cohesity NetBackup 11.1 Post-Quantum Cryptography Documentation](https://docs.cohesity.com/docs/netbackup/11.1/21733320-170163306-0/v168536127-170163306), [Cohesity NetBackup 11.1.0.2 PQC Configuration & FIPS Limitations](https://docs.cohesity.com/docs/netbackup/11.1.0.2/21733320-172136947-0/v168536127-172136947), [Cohesity NetBackup 11.0 OQS Provider TLS 1.3 Reference](https://docs.cohesity.com/docs/netbackup/11.0/103228346-168289021-0/v168660144-168289021)
+
+- **NetBackup 11.0+ & Cohesity DataProtect 7.5+ — Hybrid PQC TLS 1.3** (Backup Transport & KMIP · TLS 1.3 Hybrid KEM (OQS · x25519_kyber768)) — **NetBackup 11.0+ (Non-FIPS)**
+  - **NetBackup 11.0+ / 11.1** enables hybrid PQC `TLS 1.3` via the Open Quantum Safe (`OQS`) provider (default `x25519_kyber768`) across `vnetd` proxies, Data In-Transit Encryption (`DTE`), `KMIP` traffic, `libnbcurl`/cloud plugins, and `MSDP` (excluding cloud dedup) on RHEL and Windows.
+  - **Cohesity DataProtect 7.5+** likewise introduces hybrid classical + post-quantum `TLS` for data-in-transit protection.
+- **Cohesity Data Cloud & NetBackup Storage Encryption at Rest** (Backup Storage · AES-256 Encrypted Backup Storage) — **AES-256 Safe at Rest**
+  - Protects backup archives, WORM/immutable snapshots, and deduplicated pools at rest with Grover-resistant `AES-256` symmetric encryption.
+- **FIPS-Mode PQC & Post-Quantum Certificates** (Compliance & Signing · FIPS 140-3 PQC · ML-DSA Certificates) — **Mutually Exclusive with FIPS Mode**
+  - NetBackup explicitly does **not** support PQC mode while FIPS mode is enabled (including WORM storage servers and deduplication shells); hosts older than 11.0 fall back to classical TLS.
+  - FIPS-validated PQC modules and `ML-DSA` certificate signing remain pending.
+
+### Pure Storage
+- Crypto Stack: Purity//FA & Purity//FB · Purity Encryption Module (FIPS 140-3 #4937) · AES-256 · KMIP · TLS 1.2/1.3
+- Posture: Always-on inline AES-256 data-at-rest (FIPS 140-3 Level 1 Cert #4937); classical TLS 1.2/1.3, SSH, and KMIP transport with no native PQC key exchange documented yet
+- Summary: Pure Storage FlashArray (`Purity//FA`) and FlashBlade (`Purity//FB`) enforce always-on, inline `AES-256` data-at-rest encryption backed by the NIST **FIPS 140-3 Level 1** validated **Purity Encryption Module** (Certificate `#4937`) and external `KMIP` key management. Array management, `Pure1` telemetry, `ActiveDR`/`ActiveCluster` replication, and `KMIP` channels rely on classical `TLS 1.2`/`1.3` and SSH, with no native `ML-KEM` or `ML-DSA` support documented yet.
+- Vendor Docs: https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4937
+- References: [NIST CMVP Certificate #4937: Pure Storage Purity Encryption Module (FIPS 140-3)](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4937), [Pure Storage Purity Operating Environment Datasheet (Always-On AES-256 Encryption)](https://www.everpuredata.com/content/dam/pdf/en/datasheets/ds-pure-storage-purity.pdf)
+
+- **FlashArray (Purity//FA) & FlashBlade (Purity//FB) — Data-at-Rest Encryption** (Enterprise Storage Data-at-Rest · Always-On Inline AES-256 · FIPS 140-3 #4937 · KMIP) — **AES-256 · FIPS 140-3 #4937**
+  - Provides always-on, inline `AES-256` encryption at rest distributed across flash modules, preserving 128-bit post-quantum symmetric security against Grover's algorithm.
+  - Purity Encryption Module holds NIST **FIPS 140-3 Level 1** validation (Certificate `#4937`) and supports external `KMIP` key managers for BYOK.
+- **Purity Management, Replication (ActiveDR / ActiveCluster), Pure1 & KMIP** (In-Flight Storage Replication & Admin · TLS 1.2 / 1.3 · SSH · KMIP (Classical)) — **Classical TLS / KMIP / SSH**
+  - Management UI/REST APIs, `LDAPS`, `KMIP`, `Pure1` cloud telemetry, and cross-array replication (`ActiveDR`/`ActiveCluster`) use classical `TLS 1.2`/`1.3` and SSH.
+  - No vendor-documented `X25519MLKEM768` (`ML-KEM`) or `ML-DSA` transport support yet; protect cross-site replication and KMIP links via PQ-capable IPsec/WAN encryption.
+
+### Nutanix
+- Crypto Stack: Nutanix AOS · AHV · Prism · Flow · FIPS 140-2/140-3 Modules · AES-256 DARE · KMIP
+- Posture: Software AES-256 and SED Data-at-Rest Encryption (Native KMS or KMIP 1.0+); classical FIPS-hardened TLS 1.2/1.3 and SSH across AOS/AHV/Prism with no native PQC yet
+- Summary: Nutanix AOS, AHV, and Prism protect stored cluster, VM, and Volume Group data at rest with Grover-resistant `AES-256` software encryption and/or TCG/FIPS Self-Encrypting Drives (SEDs) integrated with Native KMS or external `KMIP 1.0+` servers. Management planes (`Prism Element`/`Prism Central`), `CVM`/host `SSH`, `Flow`, and `KMIP` channels enforce classical FIPS 140-2/140-3 `TLS 1.2`/`1.3` and SSH ciphers, with no native `ML-KEM` or `ML-DSA` support shipped yet.
+- Vendor Docs: https://www.nutanix.com/products/security/encryption
+- References: [Nutanix Data-at-Rest Encryption (AES-256 & FIPS)](https://www.nutanix.com/products/security/encryption), [Nutanix Security Guide v7.6: External KMS & KMIP Overview](https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide-v7_6:mul-external-kms-overview-pc-c.html), [Nutanix Trust: Compliance & FIPS Certifications](https://www.nutanix.com/trust/compliance-and-certifications)
+
+- **Nutanix AOS — Data-at-Rest Encryption (DARE)** (HCI Storage Data-at-Rest · AES-256 Software Encryption & SEDs · Native KMS / KMIP 1.0+) — **AES-256 Safe at Rest**
+  - Supports software-only `AES-256` encryption (cluster, VM, or Volume Group granularity via Prism Central storage policies), TCG/FIPS SEDs, or dual encryption.
+  - Integrates with Nutanix Native Key Manager or external enterprise `KMIP 1.0+` key managers.
+- **AOS / AHV / Prism / Flow — Transport & Remote Access** (HCI Control Plane & Network · FIPS TLS 1.2 / 1.3 · OpenSSH · KMIP (Classical)) — **Classical TLS / SSH / KMIP**
+  - Prism web/API consoles, `CVM` and `AHV` `SSH`, `Nutanix Flow`, and `KMIP` connections use classical FIPS 140-2/140-3 validated OpenSSL/OpenSSH modules.
+  - No native `X25519MLKEM768` or `mlkem768x25519-sha256` support documented in AOS/AHV/Prism yet; protect management and KMIP links via external PQ-capable network tunnels.
+
+### Dynatrace
+- Crypto Stack: Dynatrace Cryptographic Module v1.1 (FIPS 140-3 #4988) · OneAgent · ActiveGate · TLS 1.2/1.3 · AES-256
+- Posture: AES-256 encryption at rest across Grail/SaaS; OneAgent and ActiveGate embed FIPS 140-3 Level 1 module (#4988) over classical TLS 1.2/1.3 with no documented PQC telemetry support yet
+- Summary: Dynatrace encrypts observability data at rest across Grail, AppEngine, and cloud object storage using Grover-resistant `AES-256` with per-environment rotated keys. `OneAgent` and `ActiveGate` embed the NIST **FIPS 140-3 Level 1** validated **Dynatrace Cryptographic Module v1.1** (Certificate `#4988`) for classical `TLS 1.2`/`1.3` telemetry transport, with no vendor-documented `X25519MLKEM768` or `ML-DSA` support for agent/gateway channels yet.
+- Vendor Docs: https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls
+- References: [NIST CMVP Security Policy #4988: Dynatrace Cryptographic Module v1.1 (FIPS 140-3)](https://csrc.nist.gov/CSRC/media/projects/cryptographic-module-validation-program/documents/security-policies/140sp4988.pdf), [Dynatrace Documentation: Data Security Controls (AES-256 & TLS)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls), [Dynatrace Documentation: ActiveGate FIPS Compliance](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/activegate-fips-compliance)
+
+- **Dynatrace SaaS & Grail — Data-at-Rest Encryption** (Observability Storage · AES-256 · Per-Environment Key Rotation) — **AES-256 Safe at Rest**
+  - Encrypts stored telemetry across Grail, AppEngine, AutomationEngine, and underlying cloud storage with Grover-resistant `AES-256` and regularly rotated per-environment keys.
+- **Dynatrace OneAgent, ActiveGate & Managed/SaaS Telemetry** (Observability Agent & Gateway · TLS 1.2 / 1.3 · FIPS 140-3 #4988 (Classical)) — **Classical TLS · FIPS 140-3 #4988**
+  - `OneAgent` and `ActiveGate` embed the **Dynatrace Cryptographic Module v1.1** (NIST **FIPS 140-3 Level 1**, Certificate `#4988`) supporting FIPS-mode host installs (`oneagentctl --get-fips-enabled`) and `-fips` container images over `TLS 1.2`/`1.3`.
+  - No vendor-documented post-quantum key exchange (`X25519MLKEM768`) or `ML-DSA` signing for OneAgent/ActiveGate telemetry channels yet.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
