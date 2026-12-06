@@ -515,7 +515,7 @@ resource "aws_cloudfront_distribution" "edge" {
   viewer_certificate {
     acm_certificate_arn      = aws_acm_certificate.us_east_1.arn
     ssl_support_method       = "sni-only"
-    minimum_protocol_version = "TLS1.3_2025"
+    minimum_protocol_version = "TLSv1.3_2025"
   }
 }
 ```
@@ -545,7 +545,7 @@ resource "aws_cloudfront_distribution" "edge" {
   viewer_certificate {
     acm_certificate_arn      = aws_acm_certificate.us_east_1.arn
     ssl_support_method       = "sni-only"
-    minimum_protocol_version = "TLS1.3_2025"
+    minimum_protocol_version = "TLSv1.3_2025"
   }
 }
 ```
@@ -571,8 +571,10 @@ aws ec2 modify-vpn-tunnel-options \
     "IKEVersions": [{"Value": "ikev2"}],
     "Phase1EncryptionAlgorithms": [{"Value": "AES256-GCM-16"}],
     "Phase2EncryptionAlgorithms": [{"Value": "AES256-GCM-16"}],
-    "Phase1DHGroupNumbers": [{"Value": 20}, {"Value": 36}],
-    "Phase2DHGroupNumbers": [{"Value": 20}, {"Value": 36}]
+    "Phase1DHGroupNumbers": [{"Value": 20}],
+    "Phase2DHGroupNumbers": [{"Value": 20}],
+    "Phase1AdditionalKeyExchanges": [{"AdditionalKeyExchangeRound": 1, "KeyExchangeMethods": [{"Value": 36}], "Requirement": "optional"}],
+    "Phase2AdditionalKeyExchanges": [{"AdditionalKeyExchangeRound": 1, "KeyExchangeMethods": [{"Value": 36}], "Requirement": "optional"}]
   }'
 
 # 2. Enable standardized ML-KEM SSH KEX on AWS Transfer Family (SFTP)
@@ -601,8 +603,10 @@ aws ec2 modify-vpn-tunnel-options \
     "Phase2EncryptionAlgorithms": [{"Value": "AES256-GCM-16"}],
     "Phase1IntegrityAlgorithms": [{"Value": "SHA2-384"}],
     "Phase2IntegrityAlgorithms": [{"Value": "SHA2-384"}],
-    "Phase1DHGroupNumbers": [{"Value": 20}, {"Value": 37}],
-    "Phase2DHGroupNumbers": [{"Value": 20}, {"Value": 37}]
+    "Phase1DHGroupNumbers": [{"Value": 20}],
+    "Phase2DHGroupNumbers": [{"Value": 20}],
+    "Phase1AdditionalKeyExchanges": [{"AdditionalKeyExchangeRound": 1, "KeyExchangeMethods": [{"Value": 37}], "Requirement": "required"}],
+    "Phase2AdditionalKeyExchanges": [{"AdditionalKeyExchangeRound": 1, "KeyExchangeMethods": [{"Value": 37}], "Requirement": "required"}]
   }'
 
 # 2. Enforce FIPS 140-3 ML-KEM SSH policy on AWS Transfer Family
@@ -633,7 +637,7 @@ KEM_ID=$(aws kms create-key \
 aws kms create-alias --alias-name alias/pqc-kem-768 --target-key-id "$KEM_ID"
 
 # Encapsulate & decapsulate a 32-byte shared secret:
-aws kms encapsulate --key-id alias/pqc-kem-768 --key-encapsulation-algorithm ML_KEM_768
+aws kms encapsulate --key-id alias/pqc-kem-768 --encapsulation-algorithm ML_KEM
 
 # 2. Create ML-DSA-65 Subordinate CA in AWS Private CA
 aws acm-pca create-certificate-authority \
@@ -684,7 +688,7 @@ aws acm-pca create-certificate-authority \
 # gcp-pqc-ssl-policy.sh — GCP Cloud Load Balancing (Hybrid Modern)
 gcloud compute ssl-policies create pqc-tls-policy \
   --profile=RESTRICTED \
-  --min-tls-version=TLS_1_3 \
+  --min-tls-version=1.3 \
   --global
 
 gcloud compute target-https-proxies update my-https-proxy \
@@ -704,7 +708,7 @@ gcloud compute target-https-proxies update my-https-proxy \
 # gcp-pqc-ssl-policy.sh — GCP Cloud Load Balancing (Strict TLS 1.3)
 gcloud compute ssl-policies create pqc-tls-cnsa2 \
   --profile=RESTRICTED \
-  --min-tls-version=TLS_1_3 \
+  --min-tls-version=1.3 \
   --global
 
 gcloud compute target-https-proxies update my-https-proxy \
@@ -714,7 +718,7 @@ gcloud compute target-https-proxies update my-https-proxy \
 
 **Verify:** `gcloud compute ssl-policies describe pqc-tls-policy && openssl s_client -connect example.com:443 -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [Google Cloud KMS & Post-Quantum Cryptography](https://cloud.google.com/security/products/security-key-management), [Google Cloud Load Balancing SSL Policies](https://cloud.google.com/load-balancing/docs/ssl-policies-concepts)
+**References:** [Google Cloud Load Balancing: Use SSL Policies (gcloud)](https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies), [Google Cloud Load Balancing SSL Policies](https://cloud.google.com/load-balancing/docs/ssl-policies-concepts)
 
 #### Microsoft Azure (Front Door)
 - Minimum Version: Azure Front Door Standard / Premium
@@ -764,17 +768,26 @@ az afd custom-domain update \
 
 **Hybrid Modern (Recommended):**
 ```hcl
-# cloudflare-pqc.tf — Cloudflare Zone Hardening (Hybrid Modern)
-resource "cloudflare_zone_settings_override" "pqc_hardening" {
-  zone_id = var.cloudflare_zone_id
-
-  settings {
-    ssl                      = "strict"
-    tls_1_3                  = "on"
-    min_tls_version          = "1.3"
-    always_use_https         = "on"
-    automatic_https_rewrites = "on"
-  }
+# cloudflare-pqc.tf — Cloudflare Provider v5+ Zone Hardening (Hybrid Modern)
+resource "cloudflare_zone_setting" "ssl" {
+  zone_id    = var.cloudflare_zone_id
+  setting_id = "ssl"
+  value      = "strict"
+}
+resource "cloudflare_zone_setting" "tls_1_3" {
+  zone_id    = var.cloudflare_zone_id
+  setting_id = "tls_1_3"
+  value      = "on"
+}
+resource "cloudflare_zone_setting" "min_tls_version" {
+  zone_id    = var.cloudflare_zone_id
+  setting_id = "min_tls_version"
+  value      = "1.3"
+}
+resource "cloudflare_zone_setting" "always_use_https" {
+  zone_id    = var.cloudflare_zone_id
+  setting_id = "always_use_https"
+  value      = "on"
 }
 
 # Verify: curl -s https://example.com/cdn-cgi/trace | grep -E 'tls=|kex='
@@ -783,22 +796,26 @@ resource "cloudflare_zone_settings_override" "pqc_hardening" {
 
 **CNSA 2.0 Strict:**
 ```hcl
-# cloudflare-pqc.tf — Cloudflare Zone Hardening (Strict TLS 1.3 + HSTS)
-resource "cloudflare_zone_settings_override" "pqc_hardening" {
-  zone_id = var.cloudflare_zone_id
-
-  settings {
-    ssl                      = "strict"
-    tls_1_3                  = "on"
-    min_tls_version          = "1.3"
-    always_use_https         = "on"
-    security_header {
-      strict_transport_security {
-        enabled            = true
-        max_age            = 63072000
-        include_subdomains = true
-        preload            = true
-      }
+# cloudflare-pqc.tf — Cloudflare Provider v5+ Strict TLS 1.3 + HSTS
+resource "cloudflare_zone_setting" "ssl" {
+  zone_id    = var.cloudflare_zone_id
+  setting_id = "ssl"
+  value      = "strict"
+}
+resource "cloudflare_zone_setting" "min_tls_version" {
+  zone_id    = var.cloudflare_zone_id
+  setting_id = "min_tls_version"
+  value      = "1.3"
+}
+resource "cloudflare_zone_setting" "security_header" {
+  zone_id    = var.cloudflare_zone_id
+  setting_id = "security_header"
+  value = {
+    strict_transport_security = {
+      enabled            = true
+      max_age            = 63072000
+      include_subdomains = true
+      preload            = true
     }
   }
 }
@@ -806,7 +823,7 @@ resource "cloudflare_zone_settings_override" "pqc_hardening" {
 
 **Verify:** `curl -s https://example.com/cdn-cgi/trace | grep -E 'tls=|kex='`
 
-**References:** [Cloudflare Post-Quantum Cryptography Blog](https://blog.cloudflare.com/tag/post-quantum/), [Cloudflare SSL/TLS Post-Quantum Support Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/)
+**References:** [Cloudflare Blog: Automatic Post-Quantum Key Exchange for Origins](https://blog.cloudflare.com/automatic-key-exchange-for-origins), [Cloudflare SSL/TLS Post-Quantum Support Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/)
 
 ### Category: Kubernetes & EKS
 
@@ -978,7 +995,7 @@ spec:
 
 **Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [Envoy Gateway Security & TLS Docs](https://gateway.envoyproxy.io/docs/tasks/security/), [Kubernetes Gateway API Specification](https://gateway-api.sigs.k8s.io/)
+**References:** [Envoy Gateway API Extension Types (ClientTrafficPolicy TLS)](https://gateway.envoyproxy.io/v1.9/api/extension_types/), [Kubernetes Gateway API TLS Routing Guide](https://gateway-api.sigs.k8s.io/guides/user-guides/tls-routing/)
 
 #### Kubernetes Ingress-NGINX (Legacy / EOL)
 - Minimum Version: OpenSSL 3.5+ Build · Community EOL Mar 2026
@@ -1027,17 +1044,17 @@ data:
 
 **Verify:** `kubectl -n ingress-nginx exec deploy/ingress-nginx-controller -- nginx -V 2>&1 | grep -i openssl && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [Kubernetes Ingress-NGINX TLS Configuration](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/configmap/), [Kubernetes Blog (Gateway API Transition)](https://kubernetes.io/blog/)
+**References:** [Kubernetes Ingress-NGINX TLS Configuration](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/configmap/), [Kubernetes Steering & SRC: Ingress NGINX Retirement Statement (Jan 2026)](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/)
 
 #### Istio Service Mesh (Ingress & mTLS)
 - Minimum Version: Istio 1.27+ · Envoy BoringSSL PQ
 - Support: Native meshConfig Curves
-- Summary: Configures hybrid ML-KEM (`X25519MLKEM768`) across Istio ingress gateways and east-west mTLS via `meshConfig.tlsDefaults.ecdhCurves`.
-- Note: In Istio 1.27+, `meshConfig.tlsDefaults.ecdhCurves` propagates post-quantum curve preferences across sidecars, ztunnel/ambient waypoints, and ingress gateways.
+- Summary: Configures hybrid ML-KEM (`X25519MLKEM768`) on Istio ingress/egress gateways and non-ISTIO_MUTUAL TLS via `meshConfig.tlsDefaults.ecdhCurves`.
+- Note: Per Istio's `MeshConfig.TLSConfig` docs, `meshConfig.tlsDefaults.ecdhCurves` applies to ingress/egress gateways and non-`ISTIO_MUTUAL` TLS (not sidecar-to-sidecar `ISTIO_MUTUAL` mTLS, which inherits Envoy/BoringSSL defaults).
 
 **Hybrid Modern (Recommended):**
 ```yaml
-# istio-pqc-operator.yaml — Istio 1.27+ Hybrid Modern (Ingress + Mesh mTLS)
+# istio-pqc-operator.yaml — Istio 1.27+ Hybrid Modern (Ingress/Egress Gateways & External TLS)
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -1173,7 +1190,7 @@ encryption:
   type: ipsec
   nodeEncryption: true
   ipsec:
-    keyFile: /etc/ipsec/keys
+    keyFile: keys
     mountPath: /etc/ipsec
     secretName: cilium-ipsec-keys
 
@@ -1199,9 +1216,10 @@ encryption:
   type: ipsec
   nodeEncryption: true
   strictMode:
-    enabled: true
-    cidr: "10.0.0.0/8"
-    allowRemoteNodeIdentities: true
+    egress:
+      enabled: true
+      cidr: "10.0.0.0/8"
+      allowRemoteNodeIdentities: true
   ipsec:
     secretName: cilium-ipsec-keys
 ```
@@ -1244,9 +1262,9 @@ proxy:
   defaultInboundPolicy: deny
 ```
 
-**Verify:** `linkerd check --proxy && linkerd identity-check`
+**Verify:** `linkerd check && linkerd check --proxy`
 
-**References:** [Linkerd Automatic mTLS Documentation](https://linkerd.io/2-edge/features/automatic-mtls/), [Linkerd2 Official GitHub Repository](https://github.com/linkerd/linkerd2)
+**References:** [Linkerd Automatic mTLS Documentation](https://linkerd.io/2-edge/features/automatic-mtls/), [Linkerd Authorization Policy Reference (defaultInboundPolicy)](https://linkerd.io/docs/reference/authorization-policy/)
 
 #### CoreDNS (Go 1.24+ DNS-over-TLS Hybrid PQC)
 - Minimum Version: CoreDNS 1.12.1+ (Built with Go 1.24+)
@@ -1285,7 +1303,7 @@ tls://.:853 {
 
 **Verify:** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [CoreDNS TLS Plugin Reference](https://coredns.io/plugins/tls/), [CoreDNS Official GitHub Repository](https://github.com/coredns/coredns)
+**References:** [CoreDNS TLS Plugin Reference](https://coredns.io/plugins/tls/), [CoreDNS Forward Plugin Reference (DoT)](https://coredns.io/plugins/forward/)
 
 #### Argo CD (Go 1.24+ TLS 1.3 & Git Repo PQC)
 - Minimum Version: Argo CD 3.0+ (Built with Go 1.24+)
@@ -1304,9 +1322,9 @@ metadata:
 data:
   # Go 1.24+ crypto/tls enables X25519MLKEM768 automatically for TLS 1.3
   server.tls.minversion: "1.3"
+  server.tls.maxversion: "1.3"
   reposerver.tls.minversion: "1.3"
-  dexserver.tls.minversion: "1.3"
-  redis.tls.minversion: "1.3"
+  reposerver.tls.maxversion: "1.3"
 ```
 
 **CNSA 2.0 Strict:**
@@ -1321,13 +1339,13 @@ metadata:
 data:
   server.tls.minversion: "1.3"
   reposerver.tls.minversion: "1.3"
-  reposerver.tls.strict: "true"
-  redis.tls.minversion: "1.3"
+  server.repo.server.strict.tls: "true"
+  controller.repo.server.strict.tls: "true"
 ```
 
 **Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [Argo CD Operator Manual: TLS Configuration](https://argo-cd.readthedocs.io/en/stable/operator-manual/tls/), [Argo CD Official GitHub Repository](https://github.com/argoproj/argo-cd)
+**References:** [Argo CD Operator Manual: TLS Configuration](https://argo-cd.readthedocs.io/en/stable/operator-manual/tls/), [Argo CD argocd-cmd-params-cm.yaml Reference](https://github.com/argoproj/argo-cd/blob/master/docs/operator-manual/argocd-cmd-params-cm.yaml)
 
 ### Category: SSH, VPN & Mail
 
