@@ -2,20 +2,20 @@
   "id": "debian",
   "name": "Debian",
   "group": "os-linux",
-  "cryptoStack": "OpenSSL 3.5 LTS · OpenSSH 10.x (Trixie)",
-  "posture": "Debian 13 (Trixie) ships OpenSSL 3.5 LTS with default-on hybrid ML-KEM",
-  "roadmapUrl": "https://www.debian.org/releases/trixie/",
-  "updated": "2026-12-03",
-  "summary": "Debian 13 (Trixie) ships OpenSSL 3.5 LTS and OpenSSH 10 directly in stable repositories, giving servers and debian:trixie Docker images native zero-config hybrid PQC.",
+  "cryptoStack": "OpenSSL 3.5 LTS · OpenSSH 10.0p1 (Trixie)",
+  "posture": "Debian 13 (Trixie) ships OpenSSL 3.5 LTS and OpenSSH 10.0p1 with default-on hybrid ML-KEM",
+  "roadmapUrl": "https://www.debian.org/releases/stable/release-notes/whats-new.html",
+  "updated": "2026-12-05",
+  "summary": "Debian 13 (Trixie) ships OpenSSL 3.5 LTS and OpenSSH 10.0p1 directly in stable repositories, giving servers and debian:trixie Docker images native zero-config hybrid PQC.",
   "products": [
     {
       "name": "Debian 13 (Trixie)",
       "type": "Linux OS / Container Base",
-      "surface": "OpenSSL 3.5 TLS · OpenSSH 10 · ML-DSA",
+      "surface": "OpenSSL 3.5 TLS · OpenSSH 10.0p1 · ML-DSA",
       "status": "ready",
       "statusLabel": "Default On",
       "details": [
-        "Native `X25519MLKEM768` TLS 1.3 and `mlkem768x25519-sha256` SSH out of the box.",
+        "Native `X25519MLKEM768` TLS 1.3 (OpenSSL `3.5`) and `mlkem768x25519-sha256` SSH (`OpenSSH 10.0p1`) out of the box.",
         "Upgrade Docker base images from `debian:bookworm` to `debian:trixie`."
       ]
     },
@@ -26,15 +26,19 @@
       "status": "impacted",
       "statusLabel": "Upgrade Needed",
       "details": [
-        "OpenSSL 3.0 lacks built-in FIPS 203/204/205.",
+        "OpenSSL 3.0 and OpenSSH 9.2p1 lack built-in FIPS 203/204/205.",
         "Static Go 1.24+ or `rustls` binaries still negotiate PQC, but OpenSSL-linked daemons (NGINX, Apache, Postfix, Python) require Trixie."
       ]
     }
   ],
   "references": [
     {
-      "label": "Debian 13 (Trixie) Release Info",
-      "url": "https://www.debian.org/releases/trixie/"
+      "label": "Debian 13 (Trixie) Release Announcement",
+      "url": "https://www.debian.org/News/2025/20250809"
+    },
+    {
+      "label": "Debian 13 Release Notes: What's New",
+      "url": "https://www.debian.org/releases/stable/release-notes/whats-new.html"
     },
     {
       "label": "Debian OpenSSL Package Tracker",

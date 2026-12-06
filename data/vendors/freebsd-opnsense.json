@@ -2,58 +2,62 @@
   "id": "freebsd-opnsense",
   "name": "FreeBSD & OPNsense",
   "group": "os-linux",
-  "cryptoStack": "OpenSSL 3.5+ · OpenSSH 10+ · strongSwan 6+ · WireGuard",
-  "posture": "FreeBSD 15 / ports and OPNsense integrate OpenSSL 3.5+, OpenSSH 10+, and strongSwan 6 RFC 9370 ML-KEM IPsec",
-  "roadmapUrl": "https://www.freebsd.org/security/",
+  "cryptoStack": "OpenSSL 3.5.4/3.5.6 · OpenSSH 10.0p2 · strongSwan 6.1 · WireGuard",
+  "posture": "FreeBSD 15.0/15.1 and OPNsense 26.7/26.10 ship native OpenSSL 3.5+, OpenSSH 10.0p2, and strongSwan 6.1 RFC 9370 ML-KEM IPsec",
+  "roadmapUrl": "https://www.freebsd.org/releases/15.1R/relnotes/",
   "updated": "2026-12-05",
-  "summary": "Modern `FreeBSD` (15 / updated ports) and `OPNsense` firewalls bring native `OpenSSL 3.5+`, `OpenSSH 10+`, and `strongSwan 6.0+` (`RFC 9370` hybrid `ML-KEM` IPsec IKEv2) to open-source routers and servers, while base WireGuard tunnels still require Rosenpass or Tailscale `v1.106.3+`.",
+  "summary": "`FreeBSD 15.0` (OpenSSL `3.5.4`, OpenSSH `10.0p2`), `FreeBSD 15.1` (OpenSSL `3.5.6`), and `OPNsense 26.7`/`26.10` (`strongSwan 6.1` RFC 9370 hybrid `ML-KEM` IPsec GUI + `mldsa44-ed25519` SSH host keys) deliver native PQC to BSD servers and firewalls; FreeBSD 14.3 remains on OpenSSL `3.0.16` in base.",
   "products": [
     {
-      "name": "FreeBSD 15 & Modern Ports (OpenSSL 3.5+ / OpenSSH 10+)",
+      "name": "FreeBSD 15.0 / 15.1-RELEASE",
       "type": "Unix Server OS",
-      "surface": "System TLS · SSH KEX · PF",
+      "surface": "OpenSSL 3.5.4–3.5.6 · OpenSSH 10.0p2 · PF",
       "status": "ready",
-      "statusLabel": "OpenSSL 3.5 / SSH 10",
+      "statusLabel": "OpenSSL 3.5 / SSH 10.0p2",
       "details": [
-        "Modern FreeBSD branches and ports provide native `OpenSSL 3.5+` (`X25519MLKEM768`) and `OpenSSH 10+` (`mlkem768x25519-sha256`).",
+        "FreeBSD `15.0-RELEASE` ships OpenSSL `3.5.4` (`X25519MLKEM768`, `ML-DSA`, `SLH-DSA`) and OpenSSH `10.0p2` (`mlkem768x25519-sha256`); `15.1-RELEASE` updates base OpenSSL to `3.5.6`.",
         "Verify active OpenSSL version with `openssl version` and test TLS groups with `openssl list -kem-algorithms`."
       ]
     },
     {
-      "name": "OPNsense Firewall (IPsec strongSwan 6+)",
+      "name": "OPNsense 26.7 / 26.10 Series (strongSwan 6.1)",
       "type": "Open-Source Firewall / Router",
-      "surface": "IKEv2 RFC 9370 · WebGUI TLS",
+      "surface": "IKEv2 RFC 9370 · OpenSSL 3.5 · PQ SSH",
       "status": "ready",
       "statusLabel": "ML-KEM IPsec Ready",
       "details": [
-        "OPNsense integrates `strongSwan 6+` exposing `RFC 9370` hybrid `ML-KEM` (`ke1_mlkem768` / `ke1_mlkem1024`) proposals in Swanctl IPsec configurations.",
+        "OPNsense `26.7`/`26.10` integrates OpenSSL `3.5.8+`, `strongSwan 6.1` GUI options for `RFC 9370` hybrid `ML-KEM` (`ke1_mlkem768`/`ke1_mlkem1024`), and `mldsa44-ed25519` SSH host keys.",
         "Supports interoperability with AWS Site-to-Site VPN Methods `36`/`37` and Linux `strongSwan 6+` peers."
       ]
     },
     {
-      "name": "OPNsense / FreeBSD WireGuard & Legacy FreeBSD 13/14",
+      "name": "OPNsense / FreeBSD WireGuard & FreeBSD 14.3 Base",
       "type": "VPN & Legacy OS Branches",
-      "surface": "Noise IK · OpenSSL 3.0 Base",
+      "surface": "Noise IK · OpenSSL 3.0.16 Base",
       "status": "impacted",
       "statusLabel": "Classical WireGuard / Base",
       "details": [
         "Native kernel WireGuard uses classical `Noise IK` (`Curve25519`) without PQ key encapsulation unless paired with Rosenpass PSK rotation.",
-        "Legacy FreeBSD 13/14 base OpenSSL `3.0.x` lacks native `ML-KEM` — upgrade to OpenSSL `3.5+` ports or FreeBSD 15."
+        "FreeBSD `14.3-RELEASE` base ships OpenSSL `3.0.16` without native `ML-KEM` — upgrade to OpenSSL `3.5+` ports or FreeBSD `15.0`/`15.1`."
       ]
     }
   ],
   "references": [
     {
-      "label": "FreeBSD Security Information",
-      "url": "https://www.freebsd.org/security/"
+      "label": "FreeBSD 15.0-RELEASE Announcement (OpenSSL 3.5.4 & OpenSSH 10.0p2)",
+      "url": "https://www.freebsd.org/releases/15.0R/announce/"
+    },
+    {
+      "label": "FreeBSD 15.1-RELEASE Release Notes (OpenSSL 3.5.6)",
+      "url": "https://www.freebsd.org/releases/15.1R/relnotes/"
+    },
+    {
+      "label": "OPNsense 26.10 Series Release Notes",
+      "url": "https://docs.opnsense.org/releases/BE_26.10.html"
     },
     {
       "label": "OPNsense VPN & IPsec Documentation",
       "url": "https://docs.opnsense.org/manual/vpnet.html"
-    },
-    {
-      "label": "OPNsense Security Documentation",
-      "url": "https://docs.opnsense.org/security.html"
     }
   ]
 }
