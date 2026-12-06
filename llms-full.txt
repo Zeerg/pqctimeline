@@ -6470,6 +6470,63 @@ _ = ct
   - `OneAgent` and `ActiveGate` embed the **Dynatrace Cryptographic Module v1.1** (NIST **FIPS 140-3 Level 1**, Certificate `#4988`) supporting FIPS-mode host installs (`oneagentctl --get-fips-enabled`) and `-fips` container images over `TLS 1.2`/`1.3`.
   - No vendor-documented post-quantum key exchange (`X25519MLKEM768`) or `ML-DSA` signing for OneAgent/ActiveGate telemetry channels yet.
 
+### Scaleway
+- Crypto Stack: Scaleway Key Manager (FIPS 203/204 · ANSSI-PA-079) · Managed Load Balancers
+- Posture: Key Manager ships NIST ML-KEM-768/1024 and ML-DSA-44/65/87; Load Balancer TLS termination remains classical
+- Summary: Scaleway Key Manager ships NIST FIPS 203 (`ML-KEM-768`, `ML-KEM-1024`) key encapsulation and FIPS 204 (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`) digital signatures alongside ANSSI-PA-079 compliant AES-256-GCM envelope encryption. Managed Load Balancer TLS termination has no documented hybrid PQ key exchange yet; use Layer 4 TCP SSL passthrough for backend PQ TLS.
+- Vendor Docs: https://www.scaleway.com/en/docs/key-manager/reference-content/cryptographic-details-key-manager/
+- References: [Scaleway Key Manager Cryptographic Details (ML-KEM & ML-DSA)](https://www.scaleway.com/en/docs/key-manager/reference-content/cryptographic-details-key-manager/), [Scaleway Key Manager Documentation](https://www.scaleway.com/en/docs/key-manager/), [Scaleway Load Balancers SSL/TLS Modes Documentation](https://www.scaleway.com/en/docs/load-balancer/reference-content/ssl-bridging-offloading-passthrough/)
+
+- **Scaleway Key Manager (KMS)** (Cloud KMS · ML-KEM-768/1024 · ML-DSA-44/65/87) — **ML-KEM & ML-DSA GA**
+  - Ships NIST FIPS 203 key encapsulation (`ML-KEM-768` Category 3 recommended, `ML-KEM-1024` Category 5) with dedicated wrap/unwrap API endpoints.
+  - Ships NIST FIPS 204 digital signatures (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`) supporting both raw message mode and external mu (`external_mu`) mode.
+  - Maintains ANSSI-PA-079 compliant AES-256-GCM envelope encryption alongside RSA-OAEP and ECDSA P-256/P-384.
+- **Scaleway Load Balancers** (Cloud Load Balancer · Edge TLS Termination · TCP Passthrough) — **Classical TLS · Passthrough Available**
+  - Supports HTTPS SSL offloading/termination (Let's Encrypt or custom PEM) and SSL bridging with no documented hybrid `X25519MLKEM768` support.
+  - Use Layer 4 TCP SSL passthrough to terminate hybrid PQ TLS directly on backend servers.
+
+### Hetzner
+- Crypto Stack: Managed NGINX/Apache TLS · Cloud Load Balancers · Storage Box SSH/SFTP
+- Posture: Web Hosting & Managed Servers ship X25519MLKEM768; Cloud Load Balancers modernizing TLS stack for PQ KEX; Storage Box SSH remains classical
+- Summary: Hetzner shipped hybrid `X25519MLKEM768` TLS key exchange on Web Hosting and Managed Servers, while Hetzner Cloud Load Balancers are undergoing TLS stack modernization (including SHA-1 removal and brownouts) to enable post-quantum key exchange. Storage Box SSH/SFTP access remains classical-only.
+- Vendor Docs: https://docs.hetzner.cloud/changelog
+- References: [Hetzner Docs: Managed Server Software Updates (X25519MLKEM768)](https://docs.hetzner.com/managed/general/softwareupdates/), [Hetzner Cloud Changelog: Load Balancer TLS Modernization for PQC](https://docs.hetzner.cloud/changelog), [Hetzner Docs: Storage Box SSH and SFTP Access](https://docs.hetzner.com/storage/storage-box/getting-started/creating-a-storage-box/)
+
+- **Web Hosting & Managed Servers** (Managed Hosting · Inbound TLS 1.3 (NGINX/Apache)) — **X25519MLKEM768 Shipped**
+  - Hetzner software update logs confirm TLS connections on Web Hosting and Managed Servers support hybrid `X25519MLKEM768` post-quantum key exchange.
+- **Hetzner Cloud Load Balancers** (Cloud Load Balancer · HTTPS TLS Termination · TCP Passthrough) — **TLS Stack Modernization**
+  - Hetzner Cloud announced TLS stack modernization and transition brownouts specifically to pave the way for post-quantum-secure key exchange, and removed legacy `RSA+SHA1`/`ECDSA+SHA1` signature algorithms.
+  - Managed HTTPS services do not yet document `X25519MLKEM768` GA; use Layer 4 TCP passthrough (`protocol = "tcp"`) to terminate PQ TLS on backend instances.
+- **Hetzner Storage Boxes** (Managed Storage · SFTP/SCP (Port 22) · SSH (Port 23)) — **Classical SSH/SFTP**
+  - Supports SFTP/SCP on port 22 (RFC4716 keys) and extended SSH on port 23 (OpenSSH keys for Borg/rsync/restic) with no documented PQ SSH key exchange (`mlkem768x25519-sha256`).
+
+### Infoblox
+- Crypto Stack: NIOS / Universal DDI (NIOS-X) · OpenSSL & OpenSSH · Classical DNSSEC
+- Posture: Classical DNSSEC (RSA/ECDSA) and TLS 1.3 (NIOS 9.0.4+); no shipped PQC algorithms in NIOS or Universal DDI
+- Summary: Infoblox NIOS and Universal DDI (NIOS-X) support classical DNSSEC signing (`RSA/SHA-256`, `RSA/SHA-512`, `ECDSAP/SHA-256`, `ECDSAP/SHA-384`), TLS 1.3 (since NIOS 9.0.4), and FIPS 140-3/CC mode. Neither hybrid PQ TLS/SSH nor post-quantum DNSSEC algorithms have shipped yet.
+- Vendor Docs: https://docs.infoblox.com/space/nios90/280266998/SSL+and+TLS+Protocols
+- References: [Infoblox NIOS Documentation: SSL and TLS Protocols (TLS 1.3)](https://docs.infoblox.com/space/nios90/280266998/SSL+and+TLS+Protocols), [Infoblox NIOS Documentation: DNSSEC Cryptographic Algorithms](https://docs.infoblox.com/space/nios86/1102971194), [Infoblox NIOS Documentation: FIPS and Common Criteria Mode Restrictions](https://docs.infoblox.com/space/niosfipscc/1458536909/Enabling+%2F+Disabling+the+CC+Mode+and+FIPS+Mode), [Infoblox Universal DDI Architecture](https://docs.infoblox.com/space/BloxOneInfrastructure/204800460/Universal+DDI)
+
+- **NIOS & Universal DDI (NIOS-X) DNSSEC** (Enterprise DDI / DNS · DNSSEC Zone Signing · HSM Integration) — **Classical DNSSEC Only**
+  - Supports classical KSK/ZSK signing and automated rollovers using `RSA/SHA-256`, `RSA/SHA-512`, `ECDSAP/SHA-256`, and `ECDSAP/SHA-384` with optional third-party HSM integration.
+  - No post-quantum DNSSEC signing (`ML-DSA`/`SLH-DSA`) is shipped; IETF PQ DNSSEC standardization remains in draft.
+- **NIOS Grid Management TLS, SSH & FIPS Mode** (DDI Control Plane · HTTPS/SAML TLS 1.3 · SSH · FIPS 140-3) — **TLS 1.3 (9.0.4+) · No PQC**
+  - NIOS 9.0.4 added TLS 1.3 alongside CLI cipher management (`set ssl_tls_ciphers`) and FIPS 140-3/CC mode restricting legacy protocols (`TLS 1.0/1.1`, `DES`, `DSA`, `RSASHA1`, `MD5`).
+  - No documented hybrid PQ TLS (`X25519MLKEM768`) or PQ SSH key exchange support.
+
+### Adtran (ADVA)
+- Crypto Stack: ConnectGuard Hardware Encryption · Hybrid PQC (McEliece/Lattice) · AES-GCM-256 · ETSI GS QKD 014
+- Posture: FSP 3000 & FSP 150 ConnectGuard ship hardware quantum-safe hybrid PQC + AES-256 and ETSI QKD 014 integration
+- Summary: Adtran (formerly ADVA Optical Networking) ships quantum-safe ConnectGuard hardware encryption on FSP 3000 (Layer 1 optical) and FSP 150 (Layer 2 Ethernet/MACsec), pairing AES-GCM-256 with hybrid classical + PQC key exchange (Classic McEliece and FIPS 203/SP 800-56C aligned crypto-agility), BSI VS-V/NATO Confidential approval, and ETSI GS QKD 014 QKD integration.
+- Vendor Docs: https://www.adtran.com/en/innovation/quantum-safe-networking
+- References: [Adtran Quantum-Safe Networking & ConnectGuard Overview](https://www.adtran.com/en/innovation/quantum-safe-networking), [Adtran FSP 3000 Datasheet (BSI Approval, PQC & ETSI QKD 014)](https://www.adtran.com/-/media/adtran/resources/data-sheets/pdfs/fsp-3000.pdf?rev=-1&hash=8D73EA484EDCBB8DA59AA1B9496B5321), [Adtran ConnectGuard Security for Ethernet Networks (FSP 150)](https://www.adtran.com/-/media/adva-security-site/resources/english/solution-brief/connectguard-security-for-ethernet-networks-english.pdf?rev=7b46a619ba624fa6904da43639c02251&hash=2C340512F509805505E8DF17FB591EA9)
+
+- **FSP 3000 ConnectGuard Optical Encryption** (Optical Transport (Layer 1) · DCI & Core Optical Links · Hybrid PQC + QKD) — **Hybrid PQC + QKD Shipped**
+  - Combines line-rate `AES-GCM-256` with hybrid classical Diffie-Hellman and post-quantum key exchange (Classic McEliece and NIST FIPS 203 / SP 800-56C aligned crypto-agility).
+  - Approved by Germany's BSI for classified data transport (up to German VS-V / NATO Confidential) and supports external QKD key delivery via ETSI GS QKD 014.
+- **FSP 150 ConnectGuard Ethernet Encryption** (Carrier Ethernet / MACsec (Layer 2) · Layer 2 Encryption · ETSI QKD Interface) — **AES-256 + PQC/QKD Ready**
+  - Hardware-based Layer 2 Ethernet/MACsec encryption using `AES-256` with PQC key exchange support and ETSI key delivery interface interoperability for QKD.
+
 ---
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
