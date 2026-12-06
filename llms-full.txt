@@ -2659,6 +2659,231 @@ fw ctl set -f int use_mlkem_over_kyber 1
 
 **References:** [Check Point R82 Site-to-Site VPN Admin Guide: Quantum Safe Key Exchange](https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_SitetoSiteVPN_AdminGuide/Content/Topics-VPNSG/Quantum-Safe-Key-Exchange.htm), [Check Point R82 CLI Reference: set multiple-key-exchanges](https://sc1.checkpoint.com/documents/Appliances/Quantum_Spark_R82.00.X/CLI/EN/Content/Topics/set-multiple-key-exchanges.htm), [Check Point R82.20 Site-to-Site VPN Admin Guide (PDF)](https://sc1.checkpoint.com/documents/R82.20/WebAdminGuides/EN/CP_R82.20_SitetoSiteVPN_AdminGuide/CP_R82.20_SitetoSiteVPN_AdminGuide.pdf)
 
+#### Cisco IOS XE (17.x PPK & 26.1+ ML-KEM IKEv2)
+- Minimum Version: IOS XE 17.x (RFC 8784 PPK) · IOS XE 26.1+ (RFC 9370 ML-KEM)
+- Support: RFC 8784 PPK (17.x) · Native ML-KEM (26.1+)
+- Summary: Configures Cisco IOS XE IKEv2 VPNs with `RFC 9370` hybrid `ML-KEM` (`pqc mlkem768`/`mlkem1024` in IOS XE `26.1+`) and `RFC 8784` Post-Quantum Pre-Shared Keys (`ppk manual` / `keyring ppk` in IOS XE `17.x+`).
+- Note: Native `pqc mlkem512`/`mlkem768`/`mlkem1024` inside `crypto ikev2 proposal` requires IOS XE `26.1+` on supported platforms (such as Cisco 8000 Series Secure Routers) and IKEv2 only. On IOS XE `17.x`, use `RFC 8784` `ppk manual` (or `ppk dynamic` for QKD/KME). Always configure `crypto ikev2 fragmentation mtu 1400` for ML-KEM handshakes. For CNSA 2.0, IOS XE `26.1+` uses hybrid DH (`group 21`) + `pqc mlkem1024 required` + `ppk ... required` (not standalone pure ML-KEM-1024).
+
+**Hybrid Modern (Recommended):**
+```bash
+! Cisco IOS XE 26.1+ — Hybrid Modern IKEv2 (RFC 9370 ML-KEM-768 + RFC 8784 PPK)
+! On IOS XE 17.x (pre-26.1), omit 'pqc mlkem768' and use the RFC 8784 PPK keyring/profile below.
+crypto ikev2 fragmentation mtu 1400
+!
+crypto ikev2 proposal example-com-pqc-prop
+ encryption aes-gcm-256
+ prf sha384
+ group 21
+ pqc mlkem768 optional
+!
+crypto ikev2 policy example-com-pqc-pol
+ proposal example-com-pqc-prop
+!
+crypto ikev2 keyring example-com-ppk-kr
+ peer example-com-peer
+  address 203.0.113.10 255.255.255.255
+  ppk manual id example-com-ppk1 key 0 <256-bit-out-of-band-ppk>
+ !
+!
+crypto ikev2 profile example-com-pqc-prof
+ match identity remote address 203.0.113.10 255.255.255.255
+ authentication local pre-share key <your-main-psk>
+ authentication remote pre-share key <your-main-psk>
+ keyring ppk example-com-ppk-kr
+```
+
+**CNSA 2.0 Strict:**
+```bash
+! Cisco IOS XE 26.1+ — CNSA 2.0 Level 5 Aligned (Hybrid DH21 + Mandatory ML-KEM-1024 + Mandatory PPK)
+! Note: IOS XE IKEv2 uses RFC 9370 hybrid (group 21 + mlkem1024), not standalone pure ML-KEM-1024.
+crypto ikev2 fragmentation mtu 1400
+!
+crypto ikev2 proposal example-com-cnsa2-prop
+ encryption aes-gcm-256
+ prf sha384
+ group 21
+ pqc mlkem1024 required
+!
+crypto ikev2 policy example-com-cnsa2-pol
+ proposal example-com-cnsa2-prop
+!
+crypto ikev2 keyring example-com-ppk-kr
+ peer example-com-peer
+  address 203.0.113.10 255.255.255.255
+  ppk manual id example-com-ppk1 key 0 <256-bit-out-of-band-ppk> required
+ !
+!
+crypto ikev2 profile example-com-cnsa2-prof
+ match identity remote address 203.0.113.10 255.255.255.255
+ authentication local pre-share key <your-main-psk>
+ authentication remote pre-share key <your-main-psk>
+ keyring ppk example-com-ppk-kr
+```
+
+**Verify:** `show crypto ikev2 sa detailed && show crypto ipsec sa detail`
+
+**References:** [Cisco IOS XE Security VPN Guide: Post-Quantum Cryptography in IKEv2 (ML-KEM)](https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/security-vpn/security-vpn/m-pqc-ikev2.html), [Cisco IOS XE Configuration Guide: Quantum-Safe Encryption Using PPK (RFC 8784)](https://www.cisco.com/c/en/us/td/docs/IIOT/routers/IR1101/software/configuration/guide/b-cisco-ir1101-scg/m-configuring-quantum-safe-encryption-using-ppk.html), [IETF RFC 9370 (Multiple Key Exchanges in IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370)
+
+#### Juniper Junos OS / SRX (22.4R1+ RFC 8784 PPK)
+- Minimum Version: Junos OS 22.4R1+ (SRX · optional junos-ike package)
+- Support: RFC 8784 PPK Only (ML-KEM Not Yet Shipped)
+- Summary: Configures Juniper SRX Junos OS `22.4R1+` IKEv2 VPNs with `RFC 8784` Post-Quantum Pre-Shared Keys (`security key-manager profiles` + `ppk-profile`) for immediate HNDL protection.
+- Note: Juniper Junos OS / SRX currently ships **RFC 8784 PPK** (static or ETSI QKD 014 via Junos Key Manager) and does **not** yet ship native `RFC 9370` `ML-KEM` IKEv2 CLI. If `ppk-profile` is missing under `set security ike gateway`, install the optional package first: `request system software add optional://junos-ike.tgz`. Verify active tunnels report `Quantum Secured: Yes` in `show security ipsec security-associations detail`.
+
+**Hybrid Modern (Recommended):**
+```bash
+# Juniper Junos OS 22.4R1+ (SRX) — RFC 8784 Static Post-Quantum Pre-Shared Key (PPK)
+# Note: Junos OS does not yet ship RFC 9370 ML-KEM; RFC 8784 PPK provides HNDL protection today.
+# Prerequisite (operational mode): request system software add optional://junos-ike.tgz
+
+set security key-manager profiles example-com-ppk static key-id ascii-text "example-com-ppk1"
+set security key-manager profiles example-com-ppk static key ascii-text "<256-bit-out-of-band-ppk>"
+
+set security ike proposal example-com-ike-prop authentication-method pre-shared-keys
+set security ike proposal example-com-ike-prop dh-group group20
+set security ike proposal example-com-ike-prop encryption-algorithm aes-256-gcm
+set security ike proposal example-com-ike-prop lifetime-seconds 28800
+
+set security ike policy example-com-ike-pol proposals example-com-ike-prop
+set security ike policy example-com-ike-pol pre-shared-key ascii-text "<your-main-psk>"
+
+set security ike gateway example-com-gw ike-policy example-com-ike-pol
+set security ike gateway example-com-gw address 203.0.113.10
+set security ike gateway example-com-gw external-interface ge-0/0/0.0
+set security ike gateway example-com-gw version v2-only
+set security ike gateway example-com-gw ppk-profile example-com-ppk
+
+set security ipsec proposal example-com-ipsec-prop protocol esp
+set security ipsec proposal example-com-ipsec-prop encryption-algorithm aes-256-gcm
+set security ipsec policy example-com-ipsec-pol proposals example-com-ipsec-prop
+set security ipsec vpn example-com-vpn bind-interface st0.0
+set security ipsec vpn example-com-vpn ike gateway example-com-gw
+set security ipsec vpn example-com-vpn ike ipsec-policy example-com-ipsec-pol
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# Juniper Junos OS 22.4R1+ (SRX) — CNSA 2.0 Bridge (RFC 8784 PPK / QKD + AES-256-GCM + DH21)
+# Note: Junos OS does not yet ship RFC 9370 ML-KEM-1024; pair RFC 8784 PPK with high-entropy keys or ETSI QKD.
+set security key-manager profiles example-com-ppk static key-id ascii-text "example-com-ppk1"
+set security key-manager profiles example-com-ppk static key ascii-text "<256-bit-out-of-band-ppk>"
+
+# Optional: Dynamic ETSI QKD 014 KME integration
+# set security key-manager profiles example-com-ppk quantum-key-manager url https://kme.internal/api/v1/keys
+# set security key-manager profiles example-com-ppk quantum-key-manager local-sae-id SAE-LOCAL-01
+# set security key-manager profiles example-com-ppk quantum-key-manager peer-sae-ids SAE-PEER-01
+
+set security ike proposal example-com-ike-cnsa2 authentication-method pre-shared-keys
+set security ike proposal example-com-ike-cnsa2 dh-group group21
+set security ike proposal example-com-ike-cnsa2 encryption-algorithm aes-256-gcm
+set security ike proposal example-com-ike-cnsa2 lifetime-seconds 28800
+
+set security ike policy example-com-ike-pol proposals example-com-ike-cnsa2
+set security ike policy example-com-ike-pol pre-shared-key ascii-text "<your-main-psk>"
+
+set security ike gateway example-com-gw ike-policy example-com-ike-pol
+set security ike gateway example-com-gw address 203.0.113.10
+set security ike gateway example-com-gw external-interface ge-0/0/0.0
+set security ike gateway example-com-gw version v2-only
+set security ike gateway example-com-gw ppk-profile example-com-ppk
+
+set security ipsec proposal example-com-ipsec-prop protocol esp
+set security ipsec proposal example-com-ipsec-prop encryption-algorithm aes-256-gcm
+set security ipsec policy example-com-ipsec-pol perfect-forward-secrecy keys group21
+set security ipsec policy example-com-ipsec-pol proposals example-com-ipsec-prop
+set security ipsec vpn example-com-vpn bind-interface st0.0
+set security ipsec vpn example-com-vpn ike gateway example-com-gw
+set security ipsec vpn example-com-vpn ike ipsec-policy example-com-ipsec-pol
+```
+
+**Verify:** `show security ipsec security-associations detail && show security ike security-associations detail`
+
+**References:** [Juniper Feature Explorer: RFC 8784 Post-Quantum Pre-Shared Keys (Junos 22.4R1+)](https://apps.juniper.net/feature-explorer/feature/7502), [Juniper KB: Post-Quantum Pre-Shared Key (PPK) Configuration & junos-ike Package](https://supportportal.juniper.net/s/article/Post-quantum-Pre-shared-Key-PPK-not-working-on-your-SRX), [Juniper CLI Explorer: show security ipsec security-associations](https://apps.juniper.net/cli-explorer/info/show-security-ipsec-security-associations)
+
+#### OPNsense (26.4+ / 26.7+ IPsec swanctl ML-KEM & PPK)
+- Minimum Version: OPNsense 26.4.2+ / 26.7+ (strongSwan 6.1.0+ · ml plugin)
+- Support: Native RFC 9370 ML-KEM + RFC 8784 PPK
+- Summary: Configures OPNsense `26.4+`/`26.7+` (`strongSwan 6.1.0+`) IPsec tunnels via `/usr/local/etc/swanctl/conf.d/` with `RFC 9370` hybrid `ML-KEM-768`/`1024` (`ke1_mlkem768`/`ke1_mlkem1024`) and `RFC 8784` PPK.
+- Note: OPNsense uses FreeBSD's `/usr/local/etc/swanctl/conf.d/` path (not `/etc/swanctl/conf.d/`). OPNsense `26.4.2+`/`26.7+` ships `strongSwan 6.1.0+` with hybrid post-quantum variants in **VPN -> IPsec -> Connections**; custom `.conf` files placed in `/usr/local/etc/swanctl/conf.d/` are merged by `swanctl --load-all` but are not managed by the GUI. Always set `fragmentation = yes` for large ML-KEM `IKE_INTERMEDIATE` packets.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /usr/local/etc/swanctl/conf.d/99-pqc-example-com.conf — OPNsense 26.4+ / strongSwan 6.1+ (Hybrid Modern)
+# Apply via: swanctl --load-all (or configure matching proposals in VPN -> IPsec -> Connections)
+connections {
+  example-com-pqc {
+    version = 2
+    fragmentation = yes
+    proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768,aes256gcm16-prfsha384-ecp384-ke1_mlkem1024
+    remote_addrs = 203.0.113.10
+
+    local {
+      auth = pubkey
+      certs = example-com.crt
+      id = example.com
+    }
+    remote {
+      auth = pubkey
+      id = peer.example.com
+    }
+    children {
+      net-pqc {
+        local_ts = 10.10.0.0/24
+        remote_ts = 10.20.0.0/24
+        esp_proposals = aes256gcm16-x25519-ke1_mlkem768,aes256gcm16-ecp384-ke1_mlkem1024
+        start_action = trap
+      }
+    }
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /usr/local/etc/swanctl/conf.d/99-pqc-example-com.conf — OPNsense 26.4+ / CNSA 2.0 Level 5 Aligned
+# Combines RFC 9370 hybrid (ecp384 + ke1_mlkem1024) with mandatory RFC 8784 PPK
+connections {
+  example-com-cnsa2 {
+    version = 2
+    fragmentation = yes
+    proposals = aes256gcm16-prfsha384-ecp384-ke1_mlkem1024
+    remote_addrs = 203.0.113.10
+    ppk_id = example-com-ppk1
+    ppk_required = yes
+
+    local {
+      auth = pubkey
+      certs = example-com.crt
+      id = example.com
+    }
+    remote {
+      auth = pubkey
+      id = peer.example.com
+    }
+    children {
+      net-cnsa2 {
+        local_ts = 10.10.0.0/24
+        remote_ts = 10.20.0.0/24
+        esp_proposals = aes256gcm16-ecp384-ke1_mlkem1024
+        start_action = trap
+      }
+    }
+  }
+}
+
+secrets {
+  ppk-example-com {
+    id = example-com-ppk1
+    secret = "<256-bit-out-of-band-ppk>"
+  }
+}
+```
+
+**Verify:** `swanctl --list-algs | grep -i ml_kem && swanctl --list-sas`
+
+**References:** [OPNsense Documentation: IPsec Connections (swanctl)](https://docs.opnsense.org/manual/vpnet.html), [strongSwan Documentation: IKEv2 & Post-Quantum Proposals](https://docs.strongswan.org/docs/latest/config/proposals.html), [IETF RFC 9370 (Multiple Key Exchanges in IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
