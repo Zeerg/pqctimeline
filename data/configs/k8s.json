@@ -254,12 +254,12 @@
     },
     "references": [
       {
-        "label": "Envoy Gateway Security & TLS Docs",
-        "url": "https://gateway.envoyproxy.io/docs/tasks/security/"
+        "label": "Envoy Gateway API Extension Types (ClientTrafficPolicy TLS)",
+        "url": "https://gateway.envoyproxy.io/v1.9/api/extension_types/"
       },
       {
-        "label": "Kubernetes Gateway API Specification",
-        "url": "https://gateway-api.sigs.k8s.io/"
+        "label": "Kubernetes Gateway API TLS Routing Guide",
+        "url": "https://gateway-api.sigs.k8s.io/guides/user-guides/tls-routing/"
       }
     ]
   },
@@ -346,8 +346,8 @@
         "url": "https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/configmap/"
       },
       {
-        "label": "Kubernetes Blog (Gateway API Transition)",
-        "url": "https://kubernetes.io/blog/"
+        "label": "Kubernetes Steering & SRC: Ingress NGINX Retirement Statement (Jan 2026)",
+        "url": "https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/"
       }
     ]
   },
@@ -368,8 +368,8 @@
       "envoy",
       "X25519MLKEM768"
     ],
-    "summary": "Configures hybrid ML-KEM (`X25519MLKEM768`) across Istio ingress gateways and east-west mTLS via `meshConfig.tlsDefaults.ecdhCurves`.",
-    "note": "In Istio 1.27+, `meshConfig.tlsDefaults.ecdhCurves` propagates post-quantum curve preferences across sidecars, ztunnel/ambient waypoints, and ingress gateways.",
+    "summary": "Configures hybrid ML-KEM (`X25519MLKEM768`) on Istio ingress/egress gateways and non-ISTIO_MUTUAL TLS via `meshConfig.tlsDefaults.ecdhCurves`.",
+    "note": "Per Istio's `MeshConfig.TLSConfig` docs, `meshConfig.tlsDefaults.ecdhCurves` applies to ingress/egress gateways and non-`ISTIO_MUTUAL` TLS (not sidecar-to-sidecar `ISTIO_MUTUAL` mTLS, which inherits Envoy/BoringSSL defaults).",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "cnsa2": "istioctl analyze -A",
@@ -377,7 +377,7 @@
     },
     "templates": {
       "hybrid": [
-        "# istio-pqc-operator.yaml — Istio 1.27+ Hybrid Modern (Ingress + Mesh mTLS)",
+        "# istio-pqc-operator.yaml — Istio 1.27+ Hybrid Modern (Ingress/Egress Gateways & External TLS)",
         "apiVersion: install.istio.io/v1alpha1",
         "kind: IstioOperator",
         "spec:",
@@ -609,7 +609,7 @@
         "  type: ipsec",
         "  nodeEncryption: true",
         "  ipsec:",
-        "    keyFile: /etc/ipsec/keys",
+        "    keyFile: keys",
         "    mountPath: /etc/ipsec",
         "    secretName: cilium-ipsec-keys",
         "",
@@ -633,9 +633,10 @@
         "  type: ipsec",
         "  nodeEncryption: true",
         "  strictMode:",
-        "    enabled: true",
-        "    cidr: \"10.0.0.0/8\"",
-        "    allowRemoteNodeIdentities: true",
+        "    egress:",
+        "      enabled: true",
+        "      cidr: \"10.0.0.0/8\"",
+        "      allowRemoteNodeIdentities: true",
         "  ipsec:",
         "    secretName: cilium-ipsec-keys"
       ],
@@ -680,7 +681,7 @@
     "summary": "Configures Linkerd2 control-plane Helm values with short-lived (`24h`) workload identity certificates, `P-384` trust anchors (migrating off `P-256`), and `rustls` TLS 1.3 proxy verification.",
     "note": "Linkerd's Rust proxy (`linkerd2-proxy`) enforces TLS 1.3 mTLS automatically via `rustls`/`aws-lc-rs`. Rotate trust anchors to `ECDSA P-384` (ahead of P-256 deprecations) and keep workload leaf TTLs `<= 24h` until `ML-DSA` SPIFFE certs land.",
     "verify": {
-      "hybrid": "linkerd check --proxy && linkerd identity-check",
+      "hybrid": "linkerd check && linkerd check --proxy",
       "cnsa2": "linkerd viz tap deploy/web --namespace default | grep 'tls=true' | head -n 5",
       "compat": "linkerd version"
     },
@@ -724,8 +725,8 @@
         "url": "https://linkerd.io/2-edge/features/automatic-mtls/"
       },
       {
-        "label": "Linkerd2 Official GitHub Repository",
-        "url": "https://github.com/linkerd/linkerd2"
+        "label": "Linkerd Authorization Policy Reference (defaultInboundPolicy)",
+        "url": "https://linkerd.io/docs/reference/authorization-policy/"
       }
     ]
   },
@@ -787,7 +788,7 @@
         "        pods insecure",
         "        fallthrough in-addr.arpa ip6.arpa",
         "    }",
-        "    forward . tls://1.1.1.1 tls://8.8.8.8 {",
+        "    forward . tls://1.1.1.1 tls://1.0.0.1 {",
         "        tls_servername cloudflare-dns.com",
         "        health_check 10s",
         "    }",
@@ -801,8 +802,8 @@
         "url": "https://coredns.io/plugins/tls/"
       },
       {
-        "label": "CoreDNS Official GitHub Repository",
-        "url": "https://github.com/coredns/coredns"
+        "label": "CoreDNS Forward Plugin Reference (DoT)",
+        "url": "https://coredns.io/plugins/forward/"
       }
     ]
   },
@@ -841,9 +842,9 @@
         "data:",
         "  # Go 1.24+ crypto/tls enables X25519MLKEM768 automatically for TLS 1.3",
         "  server.tls.minversion: \"1.3\"",
+        "  server.tls.maxversion: \"1.3\"",
         "  reposerver.tls.minversion: \"1.3\"",
-        "  dexserver.tls.minversion: \"1.3\"",
-        "  redis.tls.minversion: \"1.3\""
+        "  reposerver.tls.maxversion: \"1.3\""
       ],
       "cnsa2": [
         "# argocd-cmd-params-cm.yaml — Strict TLS 1.3 + External OpenSSL 3.5+ Ingress for ML-KEM-1024",
@@ -856,8 +857,8 @@
         "data:",
         "  server.tls.minversion: \"1.3\"",
         "  reposerver.tls.minversion: \"1.3\"",
-        "  reposerver.tls.strict: \"true\"",
-        "  redis.tls.minversion: \"1.3\""
+        "  server.repo.server.strict.tls: \"true\"",
+        "  controller.repo.server.strict.tls: \"true\""
       ],
       "compat": [
         "# argocd-cmd-params-cm.yaml — Transitional (TLS 1.3 X25519MLKEM768 + TLS 1.2 Legacy Webhooks)",
@@ -877,8 +878,8 @@
         "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/tls/"
       },
       {
-        "label": "Argo CD Official GitHub Repository",
-        "url": "https://github.com/argoproj/argo-cd"
+        "label": "Argo CD argocd-cmd-params-cm.yaml Reference",
+        "url": "https://github.com/argoproj/argo-cd/blob/master/docs/operator-manual/argocd-cmd-params-cm.yaml"
       }
     ]
   }
