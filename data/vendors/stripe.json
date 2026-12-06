@@ -3,17 +3,17 @@
   "name": "Stripe",
   "group": "cloud-tech",
   "cryptoStack": "TLS 1.3 API Edge · HMAC-SHA256 Webhooks",
-  "posture": "Strict TLS 1.2/1.3 enforcement & Grover-safe HMAC-SHA256 webhooks; verify PQ-TLS on api.stripe.com",
-  "roadmapUrl": "https://docs.stripe.com/security",
-  "updated": "2026-12-05",
-  "summary": "Stripe secures payment APIs (`api.stripe.com`) and Stripe.js checkout flows over hardened TLS with Grover-resistant `HMAC-SHA256` webhook signatures (`Stripe-Signature`), while payment card networks track PCI SSC PQC guidance.",
+  "posture": "Internal PQC active; targeting post-quantum key exchange across customer-facing dashboard & APIs by Dec 31, 2026; HMAC-SHA256 webhooks already Grover-safe",
+  "roadmapUrl": "https://stripe.com/blog/pqc",
+  "updated": "2026-12-06",
+  "summary": "Stripe announced active internal post-quantum deployment and a December 31, 2026 target for post-quantum key exchange across customer-facing dashboard and API endpoints, while Stripe-Signature HMAC-SHA256 webhooks remain quantum-resistant.",
   "products": [
     {
       "name": "Stripe Payment APIs & Stripe.js",
       "type": "Payments API",
       "surface": "HTTPS TLS 1.3 Key Exchange",
       "status": "in-progress",
-      "statusLabel": "Audit Edge PQ-TLS",
+      "statusLabel": "Target Dec 31, 2026 · Internal PQC Active",
       "details": [
         "Enforces modern TLS across `api.stripe.com` and `js.stripe.com`; upgrade backend SDK runtimes (OpenSSL `3.5+`, Go `1.24+`, Node `22.20+`) to negotiate hybrid PQ as Stripe rolls out `X25519MLKEM768`.",
         "Verify active key exchange against `api.stripe.com:443` with OpenSSL `3.5+`."
@@ -33,12 +33,12 @@
   ],
   "references": [
     {
-      "label": "Stripe Security Documentation",
-      "url": "https://docs.stripe.com/security"
+      "label": "Stripe Blog: Securing Internet Commerce with Post-Quantum Cryptography (PQC)",
+      "url": "https://stripe.com/blog/pqc"
     },
     {
-      "label": "PCI SSC Document Library",
-      "url": "https://www.pcisecuritystandards.org/document_library/"
+      "label": "Stripe Docs: TLS Certificates & HTTPS Encryption",
+      "url": "https://docs.stripe.com/tls-certificates"
     }
   ]
 }

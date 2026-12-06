@@ -5105,14 +5105,13 @@ _ = ct
 
 ### Netlify
 - Crypto Stack: Netlify Edge · Deno / Node.js · ACME
-- Posture: Modern TLS 1.3 edge network with automated ACME certs; verify hybrid PQ group per domain
-- Summary: Netlify delivers managed TLS 1.3 and automated ACME certificate lifecycle across its global edge network and Edge Functions; operators should verify negotiated `X25519MLKEM768` groups on custom domains and outbound origin connections.
-- Vendor Docs: https://www.netlify.com/security/
-- References: [Netlify Security & Trust Center](https://www.netlify.com/security/), [Netlify HTTPS / SSL Docs](https://docs.netlify.com/domains-https/https-ssl/)
+- Posture: Default-on hybrid X25519MLKEM768 (TLS 1.3) across Netlify Standard Edge, High-Performance Edge, and api.netlify.com
+- Summary: Netlify enables hybrid X25519MLKEM768 post-quantum TLS 1.3 key exchange by default across Standard Edge, High-Performance Edge, and api.netlify.com.
+- Vendor Docs: https://www.netlify.com/blog/netlify-post-quantum-posture/
+- References: [Netlify Blog: Netlify Post-Quantum Posture (Default X25519MLKEM768)](https://www.netlify.com/blog/netlify-post-quantum-posture/), [Netlify Docs: HTTPS (SSL) Configuration](https://docs.netlify.com/domains-https/https-ssl/)
 
-- **Netlify Edge CDN & Custom Domains** (Edge Hosting / CDN · Inbound TLS 1.3 Key Exchange) — **Verify TLS Group**
-  - Enforces TLS 1.3 with automated Let’s Encrypt ACME certificate renewal across custom domains.
-  - Probe your Netlify custom domain with `openssl s_client -tls1_3 -groups X25519MLKEM768 -brief` to confirm hybrid PQC negotiation.
+- **Netlify Edge CDN & Custom Domains** (Edge Hosting / CDN · Inbound TLS 1.3 Key Exchange) — **Default On — X25519MLKEM768**
+  - Hybrid X25519MLKEM768 (X25519 + ML-KEM-768) is enabled by default over TLS 1.3 across Netlify Standard Edge, High-Performance Edge, and api.netlify.com.
 - **Netlify Functions & Edge Functions** (Serverless / Edge Compute · Outbound API TLS) — **Runtime Dependent**
   - Pin recent Node.js (`v22.20+`/`v24.9+`) or modern Deno runtimes so outbound API fetches to databases and third-party APIs negotiate `X25519MLKEM768`.
 
@@ -5152,12 +5151,12 @@ _ = ct
 
 ### Stripe
 - Crypto Stack: TLS 1.3 API Edge · HMAC-SHA256 Webhooks
-- Posture: Strict TLS 1.2/1.3 enforcement & Grover-safe HMAC-SHA256 webhooks; verify PQ-TLS on api.stripe.com
-- Summary: Stripe secures payment APIs (`api.stripe.com`) and Stripe.js checkout flows over hardened TLS with Grover-resistant `HMAC-SHA256` webhook signatures (`Stripe-Signature`), while payment card networks track PCI SSC PQC guidance.
-- Vendor Docs: https://docs.stripe.com/security
-- References: [Stripe Security Documentation](https://docs.stripe.com/security), [PCI SSC Document Library](https://www.pcisecuritystandards.org/document_library/)
+- Posture: Internal PQC active; targeting post-quantum key exchange across customer-facing dashboard & APIs by Dec 31, 2026; HMAC-SHA256 webhooks already Grover-safe
+- Summary: Stripe announced active internal post-quantum deployment and a December 31, 2026 target for post-quantum key exchange across customer-facing dashboard and API endpoints, while Stripe-Signature HMAC-SHA256 webhooks remain quantum-resistant.
+- Vendor Docs: https://stripe.com/blog/pqc
+- References: [Stripe Blog: Securing Internet Commerce with Post-Quantum Cryptography (PQC)](https://stripe.com/blog/pqc), [Stripe Docs: TLS Certificates & HTTPS Encryption](https://docs.stripe.com/tls-certificates)
 
-- **Stripe Payment APIs & Stripe.js** (Payments API · HTTPS TLS 1.3 Key Exchange) — **Audit Edge PQ-TLS**
+- **Stripe Payment APIs & Stripe.js** (Payments API · HTTPS TLS 1.3 Key Exchange) — **Target Dec 31, 2026 · Internal PQC Active**
   - Enforces modern TLS across `api.stripe.com` and `js.stripe.com`; upgrade backend SDK runtimes (OpenSSL `3.5+`, Go `1.24+`, Node `22.20+`) to negotiate hybrid PQ as Stripe rolls out `X25519MLKEM768`.
   - Verify active key exchange against `api.stripe.com:443` with OpenSSL `3.5+`.
 - **Stripe Webhooks (Stripe-Signature)** (Webhook Verification · HMAC-SHA256) — **Grover-Resistant HMAC**
@@ -5166,10 +5165,10 @@ _ = ct
 
 ### Vercel
 - Crypto Stack: Vercel Edge Network · TLS 1.3 X25519MLKEM768
-- Posture: Hybrid X25519MLKEM768 enabled by default on all incoming edge TLS connections
-- Summary: Vercel enables hybrid post-quantum `X25519MLKEM768` by default for incoming HTTPS traffic across the Vercel Edge Network, protecting web apps and APIs against HNDL with zero customer configuration.
-- Vendor Docs: https://vercel.com/security
-- References: [Vercel Security Overview](https://vercel.com/security), [Vercel Edge Network TLS Docs](https://vercel.com/docs/cdn-security/encryption)
+- Posture: Default-on hybrid X25519MLKEM768 for incoming & outgoing CDN/edge TLS; actively migrating OIDC tokens toward ML-DSA
+- Summary: Vercel enables hybrid X25519MLKEM768 post-quantum TLS 1.3 by default for incoming and outgoing edge connections and is actively migrating OIDC tokens toward NIST ML-DSA.
+- Vendor Docs: https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography
+- References: [Vercel Blog: Response to NSA Guidance on Post-Quantum Cryptography](https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography), [Vercel Changelog: Post-Quantum Cryptography Support](https://vercel.com/changelog/post-quantum-crypto), [Vercel Docs: CDN Security](https://vercel.com/docs/cdn-security)
 
 - **Vercel Edge Network & Custom Domains** (Edge CDN / Hosting · Inbound TLS 1.3 Key Exchange) — **Default On**
   - Negotiates `X25519MLKEM768` automatically for incoming TLS 1.3 connections from modern browsers and clients.
@@ -5179,14 +5178,13 @@ _ = ct
 
 ### Zoom
 - Crypto Stack: ML-KEM-768 (Kyber-768) E2EE · AES-256-GCM
-- Posture: Pioneer in UCaaS post-quantum E2EE (ML-KEM-768 GA across Zoom Workplace Meetings & Phone)
+- Posture: Global Post-Quantum E2EE shipped across Zoom Meetings, Zoom Phone, and Zoom Rooms (6.1.0+) using hybrid ML-KEM-768/1024 with ECDH/X25519
 - Summary: Zoom shipped global post-quantum end-to-end encryption (E2EE) powered by `ML-KEM-768` (Kyber-768) for Zoom Workplace Meetings and Zoom Phone, protecting sensitive audio/video calls against Harvest-Now-Decrypt-Later.
-- Vendor Docs: https://www.zoom.com/en/trust/security/
-- References: [Zoom Trust & Security Center](https://www.zoom.com/en/trust/security/), [Zoom Post-Quantum E2EE Whitepaper Hub](https://explore.zoom.us/en/trust/security/)
+- Vendor Docs: https://www.zoom.com/en/blog/post-quantum-encryption-zoom-meetings/
+- References: [Zoom Blog: Post-Quantum End-to-End Encryption in Zoom Meetings](https://www.zoom.com/en/blog/post-quantum-encryption-zoom-meetings/), [Zoom Blog: Guide to Post-Quantum End-to-End Encryption](https://www.zoom.com/en/blog/guide-to-post-quantum-end-to-end-encryption/)
 
 - **Zoom Workplace Meetings & Phone (PQ E2EE)** (Enterprise Communications · E2EE Media Key Exchange) — **ML-KEM-768 E2EE GA**
-  - Uses `ML-KEM-768` (Kyber-768) combined with `AES-256-GCM` for post-quantum end-to-end encrypted meetings and Zoom Phone calls.
-  - Enable E2EE in account admin settings and enforce minimum desktop/mobile client versions so legacy clients cannot downgrade calls.
+  - Shipped globally across Zoom Workplace (6.0.10+), Zoom Phone, and Zoom Rooms (6.1.0+) using hybrid ML-KEM-768/ML-KEM-1024 with ECDH/X25519 (plus backward-compatible Kyber-768).
 - **Zoom Cloud Recording, AI Companion & Standard Meetings** (Cloud-Terminated Media · Transport TLS · Cloud Storage) — **Standard TLS / AES-256**
   - Non-E2EE meetings (required for cloud recordings and AI Companion) terminate encryption in Zoom’s cloud using `AES-256`.
   - Audit Zoom web portal and API endpoints for hybrid `X25519MLKEM768` TLS 1.3 negotiation.
@@ -5501,9 +5499,9 @@ _ = ct
 - Posture: Dec 5, 2026 joint statement with OpenAI pulling internal PQC migration forward to H1 2027 (critical systems earlier); Claude edges negotiate X25519MLKEM768
 - Summary: On Dec 5, 2026, Anthropic and OpenAI jointly disclosed that separate testing of unreleased models uncovered pre-existing weaknesses in some classical internet cryptography (the discoveries referenced in the Dec 2 U.S. government announcement), confirmed NIST PQC standards (`FIPS 203`/`204`/`205`) are unaffected and unrelated to Anthropic's lattice papers, and pulled internal PQC migration forward to H1 2027 (critical systems earlier). Claude web and API endpoints already negotiate hybrid `X25519MLKEM768` transport TLS.
 - Vendor Docs: https://www.anthropic.com/news/joint-statement-cryptography
-- References: [Anthropic & OpenAI: Joint Statement on Recent Advances in Cryptography (Dec 5, 2026)](https://www.anthropic.com/news/joint-statement-cryptography), [Anthropic: Joint Statement on Transition to PQC (Dec 2, 2026)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography), [Anthropic Trust Center](https://trust.anthropic.com/)
+- References: [Anthropic & OpenAI Joint Statement on Recent Advances in Cryptography (Dec 5, 2026)](https://www.anthropic.com/news/joint-statement-cryptography), [Coalition Joint Statement on Transition to Post-Quantum Cryptography (Dec 2, 2026)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography), [Anthropic Privacy Center: Data Protection & Encryption](https://privacy.claude.com/en/articles/10458704-how-does-anthropic-protect-the-personal-data-of-claude-users)
 
-- **Claude Web, Mobile & Messages API (`api.anthropic.com`)** (AI Platform & Inference API · Client-to-Edge TLS 1.3) — **Edge PQ TLS On**
+- **Claude Web, Mobile & Messages API (`api.anthropic.com`)** (AI Platform & Inference API · Client-to-Edge TLS 1.3) — **H1 2027 Migration**
   - Public web and API endpoints fronted by Cloudflare/AWS negotiate hybrid `X25519MLKEM768` TLS 1.3 automatically with modern browsers and OpenSSL `3.5+` / Python / Node / Go SDK clients.
   - Upgrade enterprise HTTP clients (Python `httpx`/`urllib3` on OpenSSL `3.5+`, Node `22.20+`, Go `1.24+`) to ensure API prompt/response traffic is protected against HNDL.
 - **Enterprise SSO (SAML/OIDC) & Multi-Cloud Deployments (Bedrock / Vertex)** (Enterprise AI & Identity · SAML/OIDC · AWS/GCP PrivateLink) — **TLS Ready · SSO Classical**
@@ -5674,12 +5672,12 @@ _ = ct
 
 ### DigitalOcean
 - Crypto Stack: Cloudflare Edge · Managed K8s (DOKS) · Linux Droplets
-- Posture: Control plane & DOKS 1.33+ inherit Go/Cloudflare PQ-TLS; Managed Load Balancers & Managed Databases require auditing
-- Summary: DigitalOcean customers can run full hybrid `X25519MLKEM768` today on Droplets (Ubuntu 26.04 / Debian 13 OpenSSL `3.5+`) and DOKS Kubernetes `1.33+` clusters, while Managed Load Balancers, App Platform edges, and Managed Databases should be probed with `openssl s_client` or fronted by Cloudflare.
-- Vendor Docs: https://www.digitalocean.com/trust
-- References: [DigitalOcean Trust & Security Center](https://www.digitalocean.com/trust), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
+- Posture: Published official PQC readiness plan aligned with NIST ML-KEM & ML-DSA across platform infrastructure and Spaces CDN; customer Droplets/DOKS can deploy OpenSSL 3.5 / Go 1.24+ today
+- Summary: DigitalOcean published its post-quantum cryptography readiness roadmap aligned with NIST ML-KEM and ML-DSA across platform infrastructure and Spaces CDN, while customers running Ubuntu 26.04 / Go 1.24+ on Droplets and DOKS can enable hybrid X25519MLKEM768 today.
+- Vendor Docs: https://www.digitalocean.com/blog/post-quantum-cryptography-at-digitalocean
+- References: [DigitalOcean Blog: How DigitalOcean Is Preparing for Post-Quantum Cryptography](https://www.digitalocean.com/blog/post-quantum-cryptography-at-digitalocean), [DigitalOcean Docs: Load Balancer SSL Termination & Passthrough](https://docs.digitalocean.com/products/networking/load-balancers/how-to/ssl-termination/)
 
-- **DigitalOcean Droplets & DOKS (Kubernetes 1.33+)** (Cloud Compute & Managed K8s · OS OpenSSL 3.5+ · Go 1.24+ API Server) — **Customer Stack Ready**
+- **DigitalOcean Droplets & DOKS (Kubernetes 1.33+)** (Cloud Compute & Managed K8s · OS OpenSSL 3.5+ · Go 1.24+ API Server) — **PQC Rollout · Customer OS Ready**
   - Droplets running Ubuntu `26.04` / Debian `13` / Fedora support native OpenSSL `3.5+` and OpenSSH `10+` (`X25519MLKEM768` / `mlkem768x25519-sha256`).
   - DOKS `1.33+` control planes inherit Go `1.24+` default `X25519MLKEM768` TLS 1.3.
 - **DigitalOcean Load Balancers, Spaces & Managed Databases** (Managed PaaS & Storage · Edge TLS · Database TLS · AES-256) — **Audit Edge / AES-256**
@@ -5701,8 +5699,8 @@ _ = ct
 - Crypto Stack: Edge TLS 1.3 · AES-256 At-Rest · Enterprise E2EE
 - Posture: Stores file blocks with Grover-resistant AES-256; audit API/desktop sync TLS and E2EE key wrapping for PQC
 - Summary: Dropbox protects stored customer file blocks with `AES-256` encryption at rest and TLS in transit. Enterprise security teams should verify sync-client and API TLS 1.3 hybrid `ML-KEM` negotiation and track classical RSA/ECC key-wrapping migration for long-lived archives.
-- Vendor Docs: https://www.dropbox.com/features/security
-- References: [Dropbox Security Architecture Overview](https://www.dropbox.com/features/security), [NIST IR 8547 (PQC Transition Schedule)](https://csrc.nist.gov/pubs/ir/8547/final)
+- Vendor Docs: https://assets.dropbox.com/www/en-us/business/solutions/solutions/dfb_security_whitepaper.pdf
+- References: [Dropbox Business Security Whitepaper (PDF)](https://assets.dropbox.com/www/en-us/business/solutions/solutions/dfb_security_whitepaper.pdf), [Dropbox: Encrypted Cloud Storage & Transit Security](https://www.dropbox.com/resources/encrypted-cloud-storage)
 
 - **Dropbox File Storage & Sync (AES-256)** (Cloud Storage & Collaboration · At-Rest AES-256 · Sync & Web TLS) — **AES-256 At Rest · Audit TLS**
   - File blocks at rest are encrypted with `AES-256` (Grover-resistant symmetric security).
@@ -5712,12 +5710,12 @@ _ = ct
 
 ### Twilio (Messaging, Voice & Segment)
 - Crypto Stack: AWS / CloudFront Edge · TLS 1.3 · SRTP / SIP
-- Posture: REST API edges benefit from AWS/CloudFront PQ-TLS; SIP/SRTP voice media & webhook signing remain classical
-- Summary: Twilio powers global programmable SMS, voice, video, SendGrid email, and Segment APIs. HTTPS API traffic fronted by modern cloud edges benefits from hybrid `ML-KEM` TLS 1.3, whereas SIP/SRTP telephony trunks, webhook validation, and SMTP relays require targeted PQC auditing.
-- Vendor Docs: https://www.twilio.com/en-us/trust-center
-- References: [Twilio Trust & Security Center](https://www.twilio.com/en-us/trust-center), [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/)
+- Posture: TLS 1.2/1.3 and HMAC-SHA1/SHA256 webhook signatures documented; no official Twilio post-quantum cryptography documentation published yet
+- Summary: Twilio documents TLS 1.2/1.3 cipher suites and X-Twilio-Signature HMAC webhook validation, but has not published an official post-quantum cryptography product statement.
+- Vendor Docs: https://www.twilio.com/docs/usage/api-security-reference-guide/webhook
+- References: [Twilio Docs: Webhook Security (X-Twilio-Signature)](https://www.twilio.com/docs/usage/api-security-reference-guide/webhook), [Twilio Help Center: Supported TLS Ciphers for Callbacks](https://help.twilio.com/articles/360002288554-TwiML-Request-and-Status-Callback-URL-supported-ciphers)
 
-- **Twilio REST APIs & Segment** (CPaaS / Customer Data API · HTTPS TLS 1.3 · HMAC Webhooks) — **Edge PQ TLS / HMAC Safe**
+- **Twilio REST APIs & Segment** (CPaaS / Customer Data API · HTTPS TLS 1.3 · HMAC Webhooks) — **TLS 1.2/1.3 · No Official PQC Doc**
   - Upgrade enterprise HTTP clients (OpenSSL `3.5+`, Node `22.20+`, Go `1.24+`) to negotiate hybrid `X25519MLKEM768` where supported by Twilio edge listeners.
   - Twilio webhook signatures (`X-Twilio-Signature`) use symmetric `HMAC-SHA1`/`HMAC-SHA256` rather than RSA/ECDSA.
 - **Twilio Elastic SIP Trunking, Programmable Voice & SendGrid** (Telephony & Transactional Email · SIP TLS / SRTP · SMTP STARTTLS · DKIM) — **Classical SIP / DKIM**
@@ -5725,12 +5723,12 @@ _ = ct
 
 ### Shopify
 - Crypto Stack: Cloudflare Edge (X25519MLKEM768) · GCP · PCI DSS
-- Posture: Storefront & checkout edge traffic inherits Cloudflare default-on X25519MLKEM768; payment card rails & certs track WebPKI/PCI
-- Summary: Shopify terminates merchant storefront and checkout HTTPS traffic across Cloudflare's global edge, giving merchants automatic hybrid `X25519MLKEM768` browser key exchange today (and Cloudflare's Q1 2027 free Merkle Tree Certificates), while downstream payment networks and custom app webhooks remain on PCI/TLS roadmaps.
-- Vendor Docs: https://www.shopify.com/security
-- References: [Shopify Security & Trust Portal](https://www.shopify.com/security), [Cloudflare Project Quantum Leap (2027 Roadmap)](https://blog.cloudflare.com/project-quantum-leap/)
+- Posture: TLS 1.2/1.3 & automated SSL certificates documented; no official Shopify post-quantum cryptography documentation published yet
+- Summary: Shopify documents TLS 1.2/1.3 transport encryption and automated SSL certificates for storefronts, checkout, and APIs, but has not published an official post-quantum cryptography migration statement or product-level PQC commitment.
+- Vendor Docs: https://help.shopify.com/en/manual/privacy-and-security/account-security/tls
+- References: [Shopify Help Center: Transport Layer Security (TLS)](https://help.shopify.com/en/manual/privacy-and-security/account-security/tls), [Shopify Dev: Security Requirements for App Store Review](https://shopify.dev/docs/apps/build/security/app-store-requirements)
 
-- **Shopify Storefronts, Checkout & Admin Edge** (Commerce Platform / Edge · Cloudflare Hybrid ML-KEM TLS 1.3) — **Default On (Cloudflare Edge)**
+- **Shopify Storefronts, Checkout & Admin Edge** (Commerce Platform / Edge · Cloudflare Hybrid ML-KEM TLS 1.3) — **TLS 1.3 · No Official PQC Doc**
   - Merchant storefronts and checkout flows fronted by Cloudflare automatically negotiate `X25519MLKEM768` with Chrome, Firefox, Safari, and Edge.
   - Positioned to inherit Cloudflare Project Quantum Leap's 2027 post-quantum edge and MTC milestones.
 - **Shopify Payments & Partner App Integrations** (Payments & Merchant Ecosystem · PCI Card Rails · App OAuth / Origin TLS) — **PCI / Origin Audit**
@@ -6016,14 +6014,13 @@ _ = ct
 
 ### Box
 - Crypto Stack: Box Content Cloud (AES-256) · Box KeySafe (AWS KMS / GCP Cloud KMS) · Edge TLS 1.3
-- Posture: AES-256 content encryption & AWS/GCP KeySafe KMS safe; audit API edge TLS & JWT app auth
-- Summary: Box encrypts stored enterprise files with Grover-resistant `AES-256` and supports customer-managed HSM keys via `Box KeySafe` (backed by AWS KMS / Google Cloud KMS), while public API ingress TLS and OAuth/JWT (`RS256`) app authentication await full PQC edge and `ML-DSA` JWT transitions.
-- Vendor Docs: https://developer.box.com/
-- References: [Box Developer Platform & API Security](https://developer.box.com/), [Box Official GitHub Organization](https://github.com/box)
+- Posture: Hybrid X25519MLKEM768 over TLS 1.3 shipped on app.box.com and api.box.com; AES-256 at rest and Box KeySafe; JWT/Box Sign still classical
+- Summary: Box officially supports hybrid X25519MLKEM768 post-quantum TLS 1.3 key exchange across app.box.com and api.box.com alongside AES-256 storage encryption and Box KeySafe; OAuth/JWT server apps and Box Sign remain classical.
+- Vendor Docs: https://blog.box.com/accelerating-cryptographic-resilience-box
+- References: [Box Blog: Accelerating Cryptographic Resilience at Box (X25519MLKEM768)](https://blog.box.com/accelerating-cryptographic-resilience-box), [Box Support: Data Encryption at Box](https://support.box.com/hc/en-us/articles/360044194533-Data-Encryption-at-Box)
 
-- **Box Content Cloud & Box KeySafe** (Enterprise Content Management (ECM) · AES-256 At-Rest · External KMS Key Wrapping · Edge TLS) — **AES-256 Safe · Track Edge TLS**
-  - Customer documents at rest use `AES-256`, and `Box KeySafe` delegates root key custody to AWS KMS / GCP Cloud KMS (both shipping hybrid `ML-KEM` TLS endpoints).
-  - Audit `api.box.com` and custom SSO domains for standardized `X25519MLKEM768` TLS 1.3 negotiation.
+- **Box Content Cloud & Box KeySafe** (Enterprise Content Management (ECM) · AES-256 At-Rest · External KMS Key Wrapping · Edge TLS) — **X25519MLKEM768 TLS · AES-256**
+  - Box officially supports hybrid X25519MLKEM768 over TLS 1.3 on app.box.com and api.box.com alongside AES-256 encryption at rest and Box KeySafe.
 - **Box Platform JWT / OAuth Server Apps & Box Sign** (Enterprise API Auth & e-Signature · RSA-2048 JWT Assertions · PDF Digital Signatures) — **Classical JWT & e-Sign Keys**
   - Server-to-server JWT apps rely on classical RSA key pairs — enforce short token lifetimes and rotate signing keys regularly while awaiting `RFC 9964` (`ML-DSA`) JWT adoption.
 
@@ -6266,8 +6263,8 @@ _ = ct
 - Crypto Stack: Notion Workspace (AWS / Cloudflare Edge TLS) · AES-256 At Rest · SAML SSO
 - Posture: Data at rest uses AES-256; edge TLS follows cloud and CDN PQ rollouts; SAML SSO remains classical
 - Summary: Notion stores workspace content with `AES-256` encryption at rest and serves users through cloud and CDN edge TLS, so browser-to-edge protection tracks Cloudflare and AWS hybrid `X25519MLKEM768` rollouts. Enterprise SAML SSO and API integration tokens remain classical.
-- Vendor Docs: https://www.notion.com/security
-- References: [Notion Security](https://www.notion.com/security), [Notion Developer Documentation](https://developers.notion.com/guides/notion-api/quick-start)
+- Vendor Docs: https://www.notion.com/help/saml-sso-configuration
+- References: [Notion Help: SAML SSO Configuration](https://www.notion.com/help/saml-sso-configuration), [Notion Security & Compliance Overview](https://www.notion.com/security)
 
 - **Notion Workspace & Web/Desktop Clients** (Collaboration SaaS · HTTPS Edge TLS 1.3 · AES-256 At Rest) — **Edge Dependent**
   - Modern Chrome, Firefox, and Safari clients already offer hybrid key exchange; verify your corporate proxies do not strip it.
