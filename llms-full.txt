@@ -4059,14 +4059,14 @@ _ = ct
   - Free post-quantum Merkle Tree Certificates (MTCs) begin issuing in Q1 2027, followed by PQ JWTs, TLS, and SSH across internal and customer interfaces in Q2 2027.
 
 ### Canonical (Ubuntu)
-- Crypto Stack: OpenSSL 3.5+ · OpenSSH 10.x (26.04 LTS)
+- Crypto Stack: OpenSSL 3.5+ · OpenSSH 10.2 (26.04 LTS)
 - Posture: Ubuntu 26.04 LTS ships default-on hybrid PQC; 24.04/22.04 LTS lack native OpenSSL ML-KEM
-- Summary: Ubuntu 26.04 LTS brings native OpenSSL 3.5 LTS (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10.x (mlkem768x25519-sha256) out of the box. Older LTS releases remain on OpenSSL 3.0 without native ML-KEM.
-- Vendor Docs: https://ubuntu.com/security/notices
-- References: [Ubuntu Security & OpenSSL Notices](https://ubuntu.com/security/notices), [Ubuntu Release Notes (Questing Quokka, OpenSSL 3.5 baseline)](https://discourse.ubuntu.com/t/questing-quokka-release-notes/59220), [Ubuntu Release Cycle & LTS Support Windows](https://ubuntu.com/about/release-cycle), [Ubuntu Security Portal](https://ubuntu.com/security)
+- Summary: Ubuntu 26.04 LTS (Resolute Raccoon) brings native OpenSSL 3.5 LTS (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10.2 (mlkem768x25519-sha256, non-PQC KEX warnings) out of the box. Older LTS releases remain on OpenSSL 3.0 without native ML-KEM.
+- Vendor Docs: https://documentation.ubuntu.com/release-notes/26.04/
+- References: [Ubuntu 26.04 LTS (Resolute Raccoon) Release Notes](https://documentation.ubuntu.com/release-notes/26.04/), [Ubuntu Release Cycle & LTS Support Windows](https://ubuntu.com/about/release-cycle), [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
-- **Ubuntu 26.04 LTS** (Linux OS / Container Base · OpenSSL 3.5 TLS · OpenSSH 10 · ML-DSA) — **Default On**
-  - Negotiates `X25519MLKEM768` for TLS 1.3 and `mlkem768x25519-sha256` for SSH automatically.
+- **Ubuntu 26.04 LTS (Resolute Raccoon)** (Linux OS / Container Base · OpenSSL 3.5 TLS · OpenSSH 10.2 · ML-DSA) — **Default On**
+  - Negotiates `X25519MLKEM768` for TLS 1.3 and `mlkem768x25519-sha256` for SSH automatically (OpenSSH `10.2` warns on non-PQC KEX).
   - Remove legacy hardcoded `ssl_ecdh_curve` or `KexAlgorithms` overrides that disable PQC defaults.
 - **Ubuntu 24.04 LTS & 22.04 LTS** (Linux OS (Legacy OpenSSL 3.0) · System OpenSSL · Package Signing) — **Upgrade Needed**
   - Ships OpenSSL 3.0.x with no native FIPS 203/204/205 support.
@@ -4089,29 +4089,29 @@ _ = ct
   - Plan upgrades to RHEL 10.1+ or front workloads with PQC-capable ingress proxies (Go 1.24+ / `rustls` / OpenSSL 3.5).
 
 ### Debian
-- Crypto Stack: OpenSSL 3.5 LTS · OpenSSH 10.x (Trixie)
-- Posture: Debian 13 (Trixie) ships OpenSSL 3.5 LTS with default-on hybrid ML-KEM
-- Summary: Debian 13 (Trixie) ships OpenSSL 3.5 LTS and OpenSSH 10 directly in stable repositories, giving servers and debian:trixie Docker images native zero-config hybrid PQC.
-- Vendor Docs: https://www.debian.org/releases/trixie/
-- References: [Debian 13 (Trixie) Release Info](https://www.debian.org/releases/trixie/), [Debian OpenSSL Package Tracker](https://tracker.debian.org/pkg/openssl)
+- Crypto Stack: OpenSSL 3.5 LTS · OpenSSH 10.0p1 (Trixie)
+- Posture: Debian 13 (Trixie) ships OpenSSL 3.5 LTS and OpenSSH 10.0p1 with default-on hybrid ML-KEM
+- Summary: Debian 13 (Trixie) ships OpenSSL 3.5 LTS and OpenSSH 10.0p1 directly in stable repositories, giving servers and debian:trixie Docker images native zero-config hybrid PQC.
+- Vendor Docs: https://www.debian.org/releases/stable/release-notes/whats-new.html
+- References: [Debian 13 (Trixie) Release Announcement](https://www.debian.org/News/2025/20250809), [Debian 13 Release Notes: What's New](https://www.debian.org/releases/stable/release-notes/whats-new.html), [Debian OpenSSL Package Tracker](https://tracker.debian.org/pkg/openssl)
 
-- **Debian 13 (Trixie)** (Linux OS / Container Base · OpenSSL 3.5 TLS · OpenSSH 10 · ML-DSA) — **Default On**
-  - Native `X25519MLKEM768` TLS 1.3 and `mlkem768x25519-sha256` SSH out of the box.
+- **Debian 13 (Trixie)** (Linux OS / Container Base · OpenSSL 3.5 TLS · OpenSSH 10.0p1 · ML-DSA) — **Default On**
+  - Native `X25519MLKEM768` TLS 1.3 (OpenSSL `3.5`) and `mlkem768x25519-sha256` SSH (`OpenSSH 10.0p1`) out of the box.
   - Upgrade Docker base images from `debian:bookworm` to `debian:trixie`.
 - **Debian 12 (Bookworm) & older** (Linux OS (Legacy OpenSSL 3.0) · System OpenSSL · Legacy Packages) — **Upgrade Needed**
-  - OpenSSL 3.0 lacks built-in FIPS 203/204/205.
+  - OpenSSL 3.0 and OpenSSH 9.2p1 lack built-in FIPS 203/204/205.
   - Static Go 1.24+ or `rustls` binaries still negotiate PQC, but OpenSSL-linked daemons (NGINX, Apache, Postfix, Python) require Trixie.
 
 ### Alpine Linux
 - Crypto Stack: OpenSSL 3.5 · OpenSSH 10 · musl
-- Posture: Alpine 3.22+ ships native OpenSSL 3.5 LTS for minimal container workloads
-- Summary: Alpine 3.22+ provides the smallest container footprint with native OpenSSL 3.5 LTS (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10.
-- Vendor Docs: https://alpinelinux.org/releases/
-- References: [Alpine Linux Releases](https://alpinelinux.org/releases/), [OpenSSL 3.5 Post-Quantum Support](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+- Posture: Alpine 3.22–3.24+ ship native OpenSSL 3.5 LTS and OpenSSH 10 for minimal container workloads
+- Summary: Alpine 3.22 (released May 2025) adopted OpenSSL 3.5 LTS, and current stable branches 3.23 and 3.24 continue shipping native OpenSSL 3.5 (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10 in a minimal container footprint.
+- Vendor Docs: https://alpinelinux.org/posts/alpine-3.24.0-released/
+- References: [Alpine Linux 3.24.0 Release Announcement](https://alpinelinux.org/posts/alpine-3.24.0-released/), [Alpine Linux 3.22.0 Release Announcement (OpenSSL 3.5 Adoption)](https://alpinelinux.org/posts/alpine-3.22.0-released/), [OpenSSL 3.5 Post-Quantum Support](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
-- **Alpine Linux 3.22+** (Container / Minimal Linux OS · OpenSSL 3.5 TLS · OpenSSH 10) — **Default On**
-  - Ships native OpenSSL 3.5 LTS (`X25519MLKEM768`) and OpenSSH 10.
-  - Bump container base images to `alpine:3.22` or newer for automatic hybrid ML-KEM TLS.
+- **Alpine Linux 3.22 – 3.24+** (Container / Minimal Linux OS · OpenSSL 3.5 TLS · OpenSSH 10) — **Default On**
+  - Ships native OpenSSL 3.5 LTS (`X25519MLKEM768`) and OpenSSH 10 across `3.22`, `3.23`, and `3.24`.
+  - Bump container base images to `alpine:3.24` (or patched `3.22.8+`/`3.23.8+`/`3.24.4+`) for automatic hybrid ML-KEM TLS.
 - **Alpine Linux 3.21 & older** (Container OS (Legacy OpenSSL) · OpenSSL 3.1 / 3.3) — **Upgrade Needed**
   - Pre-3.5 OpenSSL lacks native FIPS 203/204/205 support.
   - Audit Dockerfiles pinned to older Alpine base tags.
@@ -5094,8 +5094,8 @@ _ = ct
 - Crypto Stack: OpenSSL 3.5+ · OpenSSH 10+ · SUSE Crypto Policies
 - Posture: SLES 16 and openSUSE Tumbleweed ship native OpenSSL 3.5+ and OpenSSH 10+ hybrid PQC; SLES 15 SP6/SP7 remain classical
 - Summary: SUSE Linux Enterprise Server `16` and `openSUSE Tumbleweed` integrate native `OpenSSL 3.5+` and `OpenSSH 10+` out of the box with default hybrid `X25519MLKEM768` TLS 1.3 and `mlkem768x25519-sha256` SSH key exchange — eliminating legacy third-party `oqs-provider` workarounds.
-- Vendor Docs: https://documentation.suse.com/sles/16.1/
-- References: [SUSE Linux Enterprise Server Documentation](https://documentation.suse.com/sles/16.1/), [SUSE Engineering & Security Blog](https://www.suse.com/blog/), [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+- Vendor Docs: https://www.suse.com/blog/what-is-new-in-suse-linux-enterprise-server-16-0/
+- References: [SUSE Blog: What Is New in SUSE Linux Enterprise Server 16.0](https://www.suse.com/blog/what-is-new-in-suse-linux-enterprise-server-16-0/), [SUSE KB: Overview of OpenSSL Versions in SLES](https://support.scc.suse.com/s/kb/Overview-of-OpenSSL-versions-in-SUSE-Linux-Enterprise-Server-1583239464862?language=en_US), [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
 - **SUSE Linux Enterprise Server (SLES) 16** (Enterprise Linux OS · OpenSSL 3.5+ · OpenSSH 10+ · System TLS) — **Native OpenSSL 3.5+**
   - Ships `OpenSSL 3.5+` natively with `FIPS 203 ML-KEM`, `FIPS 204 ML-DSA`, and `FIPS 205 SLH-DSA` built in.
@@ -5107,21 +5107,21 @@ _ = ct
   - Plan migrations to `SLES 16` or terminate PQ-TLS on an external `OpenSSL 3.5+` edge load balancer.
 
 ### FreeBSD & OPNsense
-- Crypto Stack: OpenSSL 3.5+ · OpenSSH 10+ · strongSwan 6+ · WireGuard
-- Posture: FreeBSD 15 / ports and OPNsense integrate OpenSSL 3.5+, OpenSSH 10+, and strongSwan 6 RFC 9370 ML-KEM IPsec
-- Summary: Modern `FreeBSD` (15 / updated ports) and `OPNsense` firewalls bring native `OpenSSL 3.5+`, `OpenSSH 10+`, and `strongSwan 6.0+` (`RFC 9370` hybrid `ML-KEM` IPsec IKEv2) to open-source routers and servers, while base WireGuard tunnels still require Rosenpass or Tailscale `v1.106.3+`.
-- Vendor Docs: https://www.freebsd.org/security/
-- References: [FreeBSD Security Information](https://www.freebsd.org/security/), [OPNsense VPN & IPsec Documentation](https://docs.opnsense.org/manual/vpnet.html), [OPNsense Security Documentation](https://docs.opnsense.org/security.html)
+- Crypto Stack: OpenSSL 3.5.4/3.5.6 · OpenSSH 10.0p2 · strongSwan 6.1 · WireGuard
+- Posture: FreeBSD 15.0/15.1 and OPNsense 26.7/26.10 ship native OpenSSL 3.5+, OpenSSH 10.0p2, and strongSwan 6.1 RFC 9370 ML-KEM IPsec
+- Summary: `FreeBSD 15.0` (OpenSSL `3.5.4`, OpenSSH `10.0p2`), `FreeBSD 15.1` (OpenSSL `3.5.6`), and `OPNsense 26.7`/`26.10` (`strongSwan 6.1` RFC 9370 hybrid `ML-KEM` IPsec GUI + `mldsa44-ed25519` SSH host keys) deliver native PQC to BSD servers and firewalls; FreeBSD 14.3 remains on OpenSSL `3.0.16` in base.
+- Vendor Docs: https://www.freebsd.org/releases/15.1R/relnotes/
+- References: [FreeBSD 15.0-RELEASE Announcement (OpenSSL 3.5.4 & OpenSSH 10.0p2)](https://www.freebsd.org/releases/15.0R/announce/), [FreeBSD 15.1-RELEASE Release Notes (OpenSSL 3.5.6)](https://www.freebsd.org/releases/15.1R/relnotes/), [OPNsense 26.10 Series Release Notes](https://docs.opnsense.org/releases/BE_26.10.html), [OPNsense VPN & IPsec Documentation](https://docs.opnsense.org/manual/vpnet.html)
 
-- **FreeBSD 15 & Modern Ports (OpenSSL 3.5+ / OpenSSH 10+)** (Unix Server OS · System TLS · SSH KEX · PF) — **OpenSSL 3.5 / SSH 10**
-  - Modern FreeBSD branches and ports provide native `OpenSSL 3.5+` (`X25519MLKEM768`) and `OpenSSH 10+` (`mlkem768x25519-sha256`).
+- **FreeBSD 15.0 / 15.1-RELEASE** (Unix Server OS · OpenSSL 3.5.4–3.5.6 · OpenSSH 10.0p2 · PF) — **OpenSSL 3.5 / SSH 10.0p2**
+  - FreeBSD `15.0-RELEASE` ships OpenSSL `3.5.4` (`X25519MLKEM768`, `ML-DSA`, `SLH-DSA`) and OpenSSH `10.0p2` (`mlkem768x25519-sha256`); `15.1-RELEASE` updates base OpenSSL to `3.5.6`.
   - Verify active OpenSSL version with `openssl version` and test TLS groups with `openssl list -kem-algorithms`.
-- **OPNsense Firewall (IPsec strongSwan 6+)** (Open-Source Firewall / Router · IKEv2 RFC 9370 · WebGUI TLS) — **ML-KEM IPsec Ready**
-  - OPNsense integrates `strongSwan 6+` exposing `RFC 9370` hybrid `ML-KEM` (`ke1_mlkem768` / `ke1_mlkem1024`) proposals in Swanctl IPsec configurations.
+- **OPNsense 26.7 / 26.10 Series (strongSwan 6.1)** (Open-Source Firewall / Router · IKEv2 RFC 9370 · OpenSSL 3.5 · PQ SSH) — **ML-KEM IPsec Ready**
+  - OPNsense `26.7`/`26.10` integrates OpenSSL `3.5.8+`, `strongSwan 6.1` GUI options for `RFC 9370` hybrid `ML-KEM` (`ke1_mlkem768`/`ke1_mlkem1024`), and `mldsa44-ed25519` SSH host keys.
   - Supports interoperability with AWS Site-to-Site VPN Methods `36`/`37` and Linux `strongSwan 6+` peers.
-- **OPNsense / FreeBSD WireGuard & Legacy FreeBSD 13/14** (VPN & Legacy OS Branches · Noise IK · OpenSSL 3.0 Base) — **Classical WireGuard / Base**
+- **OPNsense / FreeBSD WireGuard & FreeBSD 14.3 Base** (VPN & Legacy OS Branches · Noise IK · OpenSSL 3.0.16 Base) — **Classical WireGuard / Base**
   - Native kernel WireGuard uses classical `Noise IK` (`Curve25519`) without PQ key encapsulation unless paired with Rosenpass PSK rotation.
-  - Legacy FreeBSD 13/14 base OpenSSL `3.0.x` lacks native `ML-KEM` — upgrade to OpenSSL `3.5+` ports or FreeBSD 15.
+  - FreeBSD `14.3-RELEASE` base ships OpenSSL `3.0.16` without native `ML-KEM` — upgrade to OpenSSL `3.5+` ports or FreeBSD `15.0`/`15.1`.
 
 ### Docker & Sigstore (OCI Supply Chain)
 - Crypto Stack: Go 1.24+ crypto/tls · Sigstore Cosign · AWS KMS ML-DSA
