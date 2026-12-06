@@ -45,6 +45,12 @@ Common accuracy traps caught across audits (do not reintroduce these):
 - **Cloudflare Terraform v5**: use `cloudflare_zone_setting`, not the removed v4 `cloudflare_zone_settings_override`.
 - **wolfSSL**: use `wolfSSL_CTX_set1_groups_list`, not non-existent `wolfSSL_CTX_UseKeyShare`.
 - **NIST SP 800-208**: approves `LMS`/`XMSS` with `SHA-256` and `SHAKE256` only (excludes `SHA-512`).
+- **AWS CloudFront**: strict TLS 1.3 PQ policy name is `TLSv1.3_2025` (with `v`), not `TLS1.3_2025`.
+- **CockroachDB**: no `--min-tls-version` or `COCKROACH_MIN_TLS_VERSION` flag exists; enforce TLS 1.3 on client listeners via `--tls-cipher-suites`.
+- **Scaleway Key Manager**: CLI subcommand is `scw keymanager` (no hyphen), while the REST API path is `/key-manager/v1alpha1/...`.
+- **OpenSSL 3.5 docs & signing**: `docs.openssl.org/3.5/man1/` and `man3/` URLs use trailing slashes (`.html` returns 404); `ML-DSA`/`SLH-DSA` signing uses `openssl pkeyutl -sign -rawin`.
+- **Oracle OCI API Gateway vs Flexible LB**: `oci_apigateway_gateway` manages TLS 1.3 and hybrid `ML-KEM` automatically in the OCI service plane (no `protocols`/`groups` HCL attributes); `oci_load_balancer_listener` with `TLSv1.3` requires a TLS 1.3-compatible `cipher_suite_name`.
+- **Config `verify` commands**: every `openssl s_client -connect` command must include `-servername` for SNI, and template placeholders are restricted to `{{domain}}`, `{{domain_slug}}`, and `{{hsts_line}}` (enforced by `scripts/validate.py`).
 
 ## Dataset schemas
 
