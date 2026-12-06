@@ -5,7 +5,7 @@
   "cryptoStack": "SymCrypt · CNG · Schannel · .NET 10",
   "posture": "Unified SymCrypt rollout across Windows 11, Server 2025/AD CS, .NET 10 & Azure Front Door; Key Vault, VPN & Entra ID migrating",
   "roadmapUrl": "https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/",
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "summary": "Microsoft anchored Windows, Azure Linux, and `.NET 10` on SymCrypt with FIPS 203/204/205 support GA in 2026 (including AD CS `ML-DSA` and Schannel hybrid TLS); Azure Key Vault/Managed HSM, VPN Gateway, Entra ID tokens, and UEFI hardware roots remain key migration phases.",
   "products": [
     {
@@ -69,11 +69,12 @@
     {
       "name": "Microsoft Edge",
       "type": "Browser",
-      "surface": "TLS Key Exchange",
+      "surface": "TLS Key Exchange · P-256 CA Distrust · MTC",
       "status": "ready",
-      "statusLabel": "Default On",
+      "statusLabel": "Default On · Mar 15 P-256 Cutoff",
       "details": [
-        "Chromium BoringSSL `X25519MLKEM768` enabled by default."
+        "Chromium BoringSSL `X25519MLKEM768` enabled by default.",
+        "Dec 4, 2026: Edge announced it will phase out trust in `ECDSA P-256` issuing CA certificates on **March 15, 2027** and adopt post-quantum Merkle Tree Certificates (`MTC`)."
       ]
     },
     {
@@ -122,6 +123,10 @@
     }
   ],
   "references": [
+    {
+      "label": "Microsoft Edge Blog: Post-Quantum Certificate Changes Coming to Microsoft Edge (Dec 2026)",
+      "url": "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/"
+    },
     {
       "label": "Microsoft Learn: Post-Quantum Cryptography Readiness (SAF)",
       "url": "https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness"
