@@ -13,6 +13,7 @@ jobs:
   lint-and-validate:
     name: lint-and-validate
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Restrict deploy PRs to owner promoting main
         if: github.event_name == 'pull_request' && github.base_ref == 'deploy'
@@ -60,6 +61,24 @@ jobs:
           node --check app.js
           node --check --input-type=module < tools/microunkernel.js
           node --check --input-type=module < tools/vm-worker.js
+          for d in js lib; do
+            if [ -d "$d" ]; then
+              for f in "$d"/*.js; do
+                [ -e "$f" ] || continue
+                node --check "$f"
+              done
+            fi
+          done
+          if [ -d tests ]; then
+            shopt -s nullglob
+            test_files=(tests/*.test.mjs tests/*.test.js)
+            shopt -u nullglob
+            if [ ${#test_files[@]} -gt 0 ]; then
+              node --test "${test_files[@]}"
+            else
+              node --test
+            fi
+          fi
 
       - name: Validate JSON schemas, URLs & LLM/XSS security (PR validator)
         run: python3 scripts/validate.py
@@ -67,9 +86,12 @@ jobs:
       - name: Run trusted main security validator on PRs
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: |
-          git show origin/main:scripts/validate.py > /tmp/trusted_validate.py
-          if grep -q "PQCTIMELINE_ROOT" /tmp/trusted_validate.py; then
-            PQCTIMELINE_ROOT="$PWD" python3 /tmp/trusted_validate.py
+          TRUSTED_DIR="${RUNNER_TEMP:-/tmp}/trusted-main"
+          rm -rf "$TRUSTED_DIR"
+          mkdir -p "$TRUSTED_DIR"
+          git archive origin/main scripts | tar -x -C "$TRUSTED_DIR"
+          if grep -q "PQCTIMELINE_ROOT" "$TRUSTED_DIR/scripts/validate.py"; then
+            PQCTIMELINE_ROOT="$PWD" python3 "$TRUSTED_DIR/scripts/validate.py"
           fi
 
       - name: Verify llms.txt, llms-full.txt & sitemap.xml are up to date
@@ -79,3 +101,8 @@ jobs:
             echo "::error::Generated files are out of sync with data/*.json. Run 'python3 scripts/generate-llms.py' and commit the changes."
             exit 1
           fi
+
+      - name: Stage site & verify deployed assets
+        run: |
+          bash scripts/stage-site.sh _site
+          python3 scripts/check-site.py _site

@@ -1,0 +1,25 @@
+name: Lisa
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+jobs:
+  lisa:
+    name: Lisa
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: lisa-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # Safe with pull_request_target because Lisa reads diffs via the GitHub API
+      # and never checks out or executes PR code. Never add actions/checkout here.
+      - uses: turenlabs/lisa@160c8d5556045574277d8d5be6f2309b6bb79483 # v1.3.1
+        with:
+          api-key: ${{ secrets.TYPESAFE_API_KEY }}

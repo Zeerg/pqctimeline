@@ -1717,16 +1717,8 @@
     return muPromise;
   }
 
-  function classifyKey(algo) {
-    const a = String(algo || '');
-    if (/ML-DSA|SLH-DSA|FN-DSA|Dilithium/i.test(a)) return { tier: 'pq', label: a };
-    const rsa = a.match(/RSA[\s-]*(\d+)/i);
-    if (rsa) return { tier: Number(rsa[1]) >= 3072 ? 'strong' : 'weak', label: a };
-    const ec = a.match(/P-?(\d{3})/i);
-    if (ec) return { tier: Number(ec[1]) >= 384 ? 'strong' : 'weak', label: a };
-    if (/25519|Ed448/i.test(a)) return { tier: 'weak', label: a };
-    return { tier: 'unknown', label: a || 'unknown' };
-  }
+  const gradeOpts = () => ({ chromeCutoff: CHROME_CUTOFF, rolloverCliff: ROLLOVER_CLIFF });
+  const classifyKey = (algo) => (muMod ? muMod.classifyKey(algo) : { tier: 'unknown', label: String(algo || 'unknown') });
 
   function keyTierTone(tier) {
     if (tier === 'pq' || tier === 'strong') return 'ok';
@@ -1800,102 +1792,24 @@
     return result;
   }
 
-  // ---------- Grading (this site's own heuristic) ----------
-  function summarize(scan) {
-    const p = scan.primary;
-    const probes = scan.probes;
-    const leaf = scan.certs[0] || null;
-    const inters = scan.certs.filter((c) => c.depth >= 1);
-    const p256Cas = inters.filter((c) => c.isP256Ca);
-    const hybridGroups = [];
-    if (probes.x25519mlkem768.supported) hybridGroups.push('X25519MLKEM768');
-    if (probes.secp384r1mlkem1024.supported) hybridGroups.push('SecP384r1MLKEM1024');
-    if (probes.secp256r1mlkem768.supported) hybridGroups.push('SecP256r1MLKEM768');
-    const hybrid = hybridGroups.length > 0 || p.hybrid;
-    return {
-      leaf,
-      inters,
-      p256Cas,
-      hybrid,
-      hybridGroups,
-      tls13: probes.tls13.supported || p.protocol === 'TLSv1.3',
-      tls12: probes.tls12.supported,
-      tls11: probes.tls11.supported,
-      hsts: p.hsts,
-      verifyOk: p.verifyCode === 0,
-      leafPastCutoff: !!(leaf && leaf.pastCutoff)
-    };
-  }
-
-  function buildFindings(scan, s) {
-    const p = scan.primary;
-    const f = [];
-    if (p.verifyCode !== null && p.verifyCode !== 0) {
-      f.push({ tone: 'bad', sev: 'F', title: 'Certificate chain did not verify', detail: `OpenSSL against the Mozilla CA bundle: ${p.verifyMessage || `code ${p.verifyCode}`}.` });
-    }
-    if (s.tls11) {
-      f.push({ tone: 'bad', sev: 'F', title: 'TLS 1.1 is still accepted', detail: 'TLS 1.0 and 1.1 are deprecated (RFC 8996). Require TLS 1.2 or newer.' });
-    }
-    if (s.p256Cas.length) {
-      const names = s.p256Cas.map((c) => c.cn || c.subject).join(', ');
-      f.push(
-        s.leafPastCutoff
-          ? { tone: 'bad', sev: 'F', title: `Chrome will distrust this chain on ${CHROME_CUTOFF}`, detail: `The presented chain includes an issuing CA with an ECDSA P-256 key (${names}) and the leaf is valid past the cutoff.` }
-          : { tone: 'warn', sev: 'C', title: 'Chains to a P-256 issuing CA', detail: `${names} uses an ECDSA P-256 key. This leaf expires before ${CHROME_CUTOFF}, but any 90-day renewal after ${ROLLOVER_CLIFF} from the same CA will be distrusted by Chrome.` }
-      );
-    } else if (s.inters.length) {
-      f.push({ tone: 'ok', title: 'No P-256 CA in the presented chain', detail: 'None of the intermediates sent by the server use an ECDSA P-256 key.' });
-    }
-    if (!s.tls13) f.push({ tone: 'warn', sev: 'C', title: 'TLS 1.3 not negotiated', detail: 'Hybrid post-quantum key exchange requires TLS 1.3.' });
-    if (s.tls13 && !s.hybrid) f.push({ tone: 'warn', sev: 'B', title: 'No hybrid ML-KEM key exchange', detail: 'The server negotiated a classical group only. Offer X25519MLKEM768 (and SecP384r1MLKEM1024 for CNSA 2.0).' });
-    if (s.hybrid) f.push({ tone: 'ok', title: `Hybrid post-quantum key exchange: ${s.hybridGroups.join(', ') || p.group}`, detail: 'A real ML-KEM hybrid handshake completed from inside the VM.' });
-    if (s.leaf && s.leaf.key.tier === 'weak') f.push({ tone: 'warn', sev: 'A', title: `Leaf key is ${s.leaf.keyAlgo}`, detail: 'Mozilla considers P-256 and RSA-2048 the weaker tier. ECDSA P-384 or RSA-3072 is preferred.' });
-    if (!s.hsts) f.push({ tone: 'warn', sev: 'A', title: 'No Strict-Transport-Security header', detail: 'Add HSTS so browsers never downgrade to HTTP.' });
-    else f.push({ tone: 'ok', title: 'HSTS enabled', detail: `max-age=${s.hsts.maxAge}${s.hsts.includeSubDomains ? '; includeSubDomains' : ''}${s.hsts.preload ? '; preload' : ''}` });
-    return f;
-  }
-
-  function computeGrade(scan) {
-    const p = scan.primary;
-    if (!p.connected) {
-      return {
-        grade: '?',
-        cls: 'grade-na',
-        headline: 'Could not complete a TLS handshake',
-        detail: p.error || 'The server did not answer on port 443 through the Wisp proxy.'
-      };
-    }
-    const s = summarize(scan);
-    const findings = buildFindings(scan, s);
-    const worst = ['F', 'C', 'B', 'A'].find((sev) => findings.some((f) => f.sev === sev));
-    const lead = (sev) => findings.find((f) => f.sev === sev);
-    if (worst === 'F') return { grade: 'F', cls: 'grade-f', headline: lead('F').title, detail: lead('F').detail };
-    if (worst === 'C') return { grade: 'C', cls: 'grade-c', headline: lead('C').title, detail: lead('C').detail };
-    if (worst === 'B') return { grade: 'B', cls: 'grade-b', headline: lead('B').title, detail: lead('B').detail };
-    const strongLeaf = s.leaf && (s.leaf.key.tier === 'strong' || s.leaf.key.tier === 'pq');
-    if (strongLeaf && s.hsts) {
-      return { grade: 'A+', cls: 'grade-a-plus', headline: 'Clean chain, strong leaf key, live hybrid ML-KEM and HSTS', detail: '' };
-    }
-    return {
-      grade: 'A',
-      cls: 'grade-a',
-      headline: 'No P-256 CA in the chain and live hybrid ML-KEM verified',
-      detail: worst === 'A' ? lead('A').detail : ''
-    };
-  }
+  // ---------- Grading (delegated to tools/microunkernel.js) ----------
+  const summarize = (scan) => muMod.summarizeScan(scan, gradeOpts());
+  const buildFindings = (scan, s) => muMod.buildFindings(scan, s, gradeOpts());
+  const computeGrade = (scan) => muMod.computeGrade(scan, gradeOpts());
 
   // ---------- Exports ----------
   function scanToMarkdown(scan, g) {
     const s = summarize(scan);
+    const p = scan.primary;
     const lines = [
       `# PQC TLS report: ${scan.host}`,
       '',
       `- Grade: **${g.grade}** — ${g.headline}`,
       `- Scanned: ${scan.scannedAt} by unkernel (${scan.engine.openssl || 'OpenSSL 3.5'} in Linux/WebAssembly) through Wisp ${scan.engine.wisp || ''}`,
-      `- Protocol: ${scan.primary.protocol || 'n/a'} · cipher ${scan.primary.cipher || 'n/a'} · group ${scan.primary.group || 'n/a'}`,
-      `- Hybrid ML-KEM groups accepted: ${s.hybridGroups.join(', ') || 'none'}`,
-      `- TLS 1.3 / 1.2 / 1.1: ${s.tls13 ? 'yes' : 'no'} / ${s.tls12 ? 'yes' : 'no'} / ${s.tls11 ? 'yes (deprecated)' : 'no'}`,
-      `- HSTS: ${s.hsts ? s.hsts.raw : 'not set'}`,
+      `- Protocol: ${p.protocol || 'n/a'} · cipher ${p.cipher || 'n/a'} · group ${p.group || 'n/a'}${p.peerSigType ? ` · sig ${p.peerSigType}` : ''}`,
+      `- PQ key exchange: negotiated=${s.negotiatedPq ? 'yes' : 'no'}${s.pqForcedOnly ? ' (forced-only)' : ''}${s.pqClientHelloFailed ? ' (PQ ClientHello failed)' : ''} · hybrid=[${s.hybridGroups.join(', ') || 'none'}] · pure=[${s.purePqGroups.join(', ') || 'none'}]`,
+      `- TLS 1.3 / 1.2 / 1.1 / 1.0: ${s.tls13 ? 'yes' : 'no'} / ${s.tls12 ? 'yes' : 'no'} / ${s.tls11 ? 'yes (deprecated)' : 'no'} / ${s.tls10 ? 'yes (deprecated)' : 'no'}`,
+      `- HSTS: ${s.hsts ? `${s.hsts.raw}${s.hstsValid ? '' : ' (invalid/short)'}` : 'not set'}`,
       `- Chrome cutoff: ${CHROME_CUTOFF} (CA keys using ECDSA P-256); 90-day cliff: ${ROLLOVER_CLIFF}`,
       '',
       '## Certificate chain (as sent by the server)'
@@ -1911,6 +1825,7 @@
 
   function scanToJson(scan, g) {
     const s = summarize(scan);
+    const p = scan.primary;
     return JSON.stringify(
       {
         host: scan.host,
@@ -1919,10 +1834,13 @@
         headline: g.headline,
         engine: { unkernel: scan.engine.kernel, openssl: scan.engine.openssl, wisp: scan.engine.wisp },
         chromeCutoff: CHROME_CUTOFF,
-        negotiated: { protocol: scan.primary.protocol, cipher: scan.primary.cipher, group: scan.primary.group },
+        negotiated: { protocol: p.protocol, cipher: p.cipher, group: p.group, peerSigType: p.peerSigType || '', pq: s.negotiatedPq },
+        pq: { negotiated: s.negotiatedPq, forcedOnly: s.pqForcedOnly, clientHelloFailed: s.pqClientHelloFailed, hybridGroups: s.hybridGroups, purePqGroups: s.purePqGroups },
         hybridGroups: s.hybridGroups,
-        protocols: { tls13: s.tls13, tls12: s.tls12, tls11: s.tls11 },
+        mlkem1024: !!scan.probes.mlkem1024?.supported,
+        protocols: { tls13: s.tls13, tls12: s.tls12, tls11: s.tls11, tls10: s.tls10 },
         hsts: s.hsts,
+        hstsValid: s.hstsValid,
         dns: scan.dns,
         certificates: scan.certs.map((c) => ({
           depth: c.depth,
@@ -2323,9 +2241,11 @@
         `The issuing CA key is not yours to change. Request certificates from a CA or ACME profile whose chain avoids the <button type="button" class="btn btn-xs" data-tool-action="open-directory">64 P-256 CAs</button>, and re-key the leaf to P-384: <code>certbot renew --cert-name ${host} --key-type ecdsa --elliptic-curve secp384r1 --new-key --force-renewal</code> or <code>acme.sh --issue -d ${host} --keylength ec-384</code>. <button type="button" class="btn btn-xs" data-tool-action="jump-config" data-config-id="acme-certbot-p384">Open Certbot P-384 config</button>`
       );
     }
-    if (!s.hybrid) items.push('Enable hybrid <code>X25519MLKEM768</code> (and <code>SecP384r1MLKEM1024</code> for CNSA 2.0) on TLS 1.3. OpenSSL 3.5+, BoringSSL, Go 1.24+ and recent NGINX/Caddy builds support it.');
-    if (s.tls11) items.push('Set the minimum protocol to TLS 1.2 (TLS 1.3 preferred) at the load balancer, CDN or origin.');
-    if (!s.hsts) items.push(`Send <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code> from ${host}.`);
+    if (s.pqClientHelloFailed) items.push('The PQ ClientHello failed while a classical ClientHello succeeded (middlebox intolerance). Update or bypass TLS-inspecting firewalls dropping large TLS 1.3 ClientHellos.');
+    if (s.pqForcedOnly) items.push(`Configure server TLS 1.3 group preference so <code>X25519MLKEM768</code> is chosen ahead of classical groups (currently forced-only: <code>${escapeHtml(s.pqGroups.join(', '))}</code>).`);
+    else if (!s.pqSupported) items.push('Enable hybrid <code>X25519MLKEM768</code> (and <code>SecP384r1MLKEM1024</code> for CNSA 2.0) on TLS 1.3. OpenSSL 3.5+, BoringSSL, Go 1.24+ and recent NGINX/Caddy builds support it.');
+    if (s.tls10 || s.tls11) items.push('Disable TLS 1.0 and 1.1 and set the minimum protocol to TLS 1.2 (TLS 1.3 preferred) at the load balancer, CDN or origin.');
+    if (!s.hstsValid) items.push(`Send <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code> (at least 180 days / 15552000s) from ${host}.`);
     if (!items.length) items.push('Nothing to fix from this scan. Re-scan after certificate renewals and before the Chrome cutoff.');
     return `<div class="note-box"><ul class="product-bullets">${items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`;
   }
@@ -2356,12 +2276,14 @@
       : s.inters.length
         ? { v: 'PASS', tone: 'ok', s: 'No P-256 CA in the sent chain' }
         : { v: 'No CA sent', tone: 'info', s: 'Server sent only the leaf' };
-    const kexCard = s.hybrid
-      ? { v: s.hybridGroups[0] || p.group, tone: 'ok', s: 'Hybrid ML-KEM negotiated live' }
-      : { v: p.group || 'classical', tone: 'warn', s: 'No hybrid ML-KEM group' };
+    const kexCard = s.negotiatedPq
+      ? { v: p.group, tone: 'ok', s: 'ML-KEM negotiated live' }
+      : s.pqForcedOnly
+        ? { v: p.group || 'classical', tone: 'warn', s: `Classical default; PQ forced-only (${s.pqGroups[0]})` }
+        : { v: p.group || 'classical', tone: 'warn', s: 'No ML-KEM group' };
     const protoCard = {
-      v: `${p.protocol || 'n/a'}${s.hsts ? ' · HSTS' : ''}`,
-      tone: s.tls11 ? 'bad' : s.tls13 ? 'ok' : 'warn',
+      v: `${p.protocol || 'n/a'}${s.hstsValid ? ' · HSTS' : ''}`,
+      tone: s.tls10 || s.tls11 ? 'bad' : s.tls13 ? 'ok' : 'warn',
       s: p.cipher || ''
     };
     const scoreCard = (title, c) => `
@@ -2424,9 +2346,11 @@
               ${matrixRow('X25519MLKEM768', scan.probes.x25519mlkem768, 'IETF hybrid, default in Chrome, Firefox, Safari, Cloudflare', { warnWhenMissing: true })}
               ${matrixRow('SecP384r1MLKEM1024', scan.probes.secp384r1mlkem1024, 'CNSA 2.0 Level 5 hybrid (optional for most sites)')}
               ${matrixRow('SecP256r1MLKEM768', scan.probes.secp256r1mlkem768, 'NIST P-256 hybrid (optional)')}
+              ${matrixRow('MLKEM1024', scan.probes.mlkem1024, 'CNSA 2.0 pure ML-KEM (optional)')}
               ${matrixRow('TLS 1.3', scan.probes.tls13, 'Required for any ML-KEM hybrid', { warnWhenMissing: true })}
               ${matrixRow('TLS 1.2', scan.probes.tls12, 'Classical fallback only')}
               ${matrixRow('TLS 1.1', scan.probes.tls11, 'Deprecated, RFC 8996', { badWhenSupported: true })}
+              ${matrixRow('TLS 1.0', scan.probes.tls10, 'Deprecated, RFC 8996', { badWhenSupported: true })}
             </tbody>
           </table>
         </div>
@@ -2439,6 +2363,7 @@
       <div class="spec-section-label tool-section-label">HTTP &amp; DNS</div>
       <div class="spec-rows">
         <div class="spec-row"><span class="spec-key">http status</span><span class="spec-val mono-val">${escapeHtml(p.httpStatus || 'n/a')} (HEAD /)</span></div>
+        ${p.peerSigType ? `<div class="spec-row"><span class="spec-key">peer signature</span><span class="spec-val mono-val">${escapeHtml(p.peerSigType)}</span></div>` : ''}
         ${hdrRows}
         <div class="spec-row"><span class="spec-key">A / AAAA</span><span class="spec-val mono-val">${escapeHtml([...dns.a, ...dns.aaaa].slice(0, 8).join(', ') || (dns.failed ? 'lookup failed' : 'none'))}</span></div>
         <div class="spec-row"><span class="spec-key">CAA</span><span class="spec-val mono-val">${escapeHtml(caa.error || (caa.records.length ? `${caa.name}: ${caa.records.join(' ')}` : 'none: any CA may issue'))}</span></div>

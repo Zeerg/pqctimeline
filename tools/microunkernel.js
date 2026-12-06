@@ -33,11 +33,22 @@ T=$(mktemp -d /tmp/pqc.XXXXXX) || exit 1
 trap 'rm -rf "$T"' EXIT
 
 echo "===SECTION:PRIMARY==="
-printf 'HEAD / HTTP/1.1\r\nHost: %s\r\nUser-Agent: pqctimeline-tls-scanner/1.0 (+https://pqctimeline.com/#tools)\r\nAccept: */*\r\nConnection: close\r\n\r\n' "$HOST" | timeout 25 $O s_client -connect "$HOST:$PORT" -servername "$HOST" -groups X25519MLKEM768:SecP384r1MLKEM1024:SecP256r1MLKEM768:X25519:P-256:P-384 -showcerts -ign_eof -CAfile $CA > "$T/primary.out" 2>&1
+head_req() {
+  printf 'HEAD / HTTP/1.1\r\nHost: %s\r\nUser-Agent: pqctimeline-tls-scanner/1.0 (+https://pqctimeline.com/#tools)\r\nAccept: */*\r\nConnection: close\r\n\r\n' "$HOST"
+}
+head_req | timeout 25 $O s_client -connect "$HOST:$PORT" -servername "$HOST" -verify_hostname "$HOST" -groups X25519MLKEM768:SecP384r1MLKEM1024:SecP256r1MLKEM768:X25519:P-256:P-384 -showcerts -ign_eof -CAfile $CA > "$T/primary.out" 2>&1
 cat "$T/primary.out"
 
+CERT_SRC="$T/primary.out"
+if ! grep -Eq '(^[[:space:]]*Protocol[[:space:]]*:[[:space:]]*TLSv|^New,[[:space:]]*TLSv)' "$T/primary.out"; then
+  echo "===SECTION:PRIMARY_CLASSICAL==="
+  head_req | timeout 12 $O s_client -connect "$HOST:$PORT" -servername "$HOST" -verify_hostname "$HOST" -groups X25519:P-256:P-384 -showcerts -ign_eof -CAfile $CA > "$T/primary_classical.out" 2>&1
+  cat "$T/primary_classical.out"
+  CERT_SRC="$T/primary_classical.out"
+fi
+
 echo "===SECTION:CERTS==="
-awk -v d="$T" '/^Server certificate/{exit} /BEGIN CERTIFICATE/{n++; f=d"/c"n".pem"} f{print > f} /END CERTIFICATE/{if(f)close(f); f=""}' "$T/primary.out"
+awk -v d="$T" '/^Server certificate/{exit} /BEGIN CERTIFICATE/{n++; f=d"/c"n".pem"} f{print > f} /END CERTIFICATE/{if(f)close(f); f=""}' "$CERT_SRC"
 n=$(ls "$T"/c*.pem 2>/dev/null | wc -l)
 i=1
 while [ "$i" -le "$n" ]; do
@@ -56,9 +67,11 @@ probe() {
 probe X25519MLKEM768 12 -tls1_3 -groups X25519MLKEM768
 probe SECP384R1MLKEM1024 12 -tls1_3 -groups SecP384r1MLKEM1024
 probe SECP256R1MLKEM768 12 -tls1_3 -groups SecP256r1MLKEM768
-probe TLS13 12 -tls1_3 -CAfile $CA
+probe MLKEM1024 10 -tls1_3 -groups MLKEM1024
+probe TLS13 12 -tls1_3 -groups X25519:P-256:P-384 -CAfile $CA
 probe TLS12 12 -tls1_2 -CAfile $CA
 probe TLS11 8 -tls1_1 -cipher 'ALL:@SECLEVEL=0'
+probe TLS10 8 -tls1 -cipher 'ALL:@SECLEVEL=0'
 echo "===SECTION:END==="
 `;
 
@@ -82,7 +95,7 @@ function dnPart(dn, key) {
 
 function splitSections(raw) {
   const out = {};
-  const parts = String(raw || '').split(/^===SECTION:([A-Z0-9]+)===\r?$/m);
+  const parts = String(raw || '').split(/^===SECTION:([A-Z0-9_]+)===\r?$/m);
   for (let i = 1; i < parts.length; i += 2) out[parts[i]] = parts[i + 1] || '';
   return out;
 }
@@ -159,7 +172,8 @@ export function parsePrimary(text) {
   const t = String(text || '');
   const proto = (t.match(/^\s*Protocol\s*:\s*(TLSv[\d.]+)/m) || t.match(/^New,\s*(TLSv[\d.]+)/m) || [])[1] || '';
   const cipher = (t.match(/^\s*Cipher\s*:\s*([A-Za-z0-9_-]+)/m) || t.match(/Cipher is ([A-Za-z0-9_-]+)/) || [])[1] || '';
-  const group = (t.match(/Negotiated TLS1\.3 group:\s*([A-Za-z0-9_-]+)/) || t.match(/Server Temp Key:\s*([^,\r\n]+)/) || [])[1] || '';
+  const group = ((t.match(/Negotiated TLS1\.3 group:\s*([A-Za-z0-9_-]+)/) || t.match(/Server Temp Key:\s*([^,\r\n]+)/) || [])[1] || '').trim();
+  const peerSigType = (t.match(/Peer signature type:\s*([^\r\n]+)/i) || [])[1]?.trim() || '';
   const vm = t.match(/Verify return code:\s*(\d+)\s*\(([^)]*)\)/);
   const connected = !!proto;
   const status = (t.match(/^HTTP\/[\d.]+\s+(\d{3})/m) || [])[1] || '';
@@ -184,7 +198,9 @@ export function parsePrimary(text) {
     protocol: proto,
     cipher,
     group,
-    hybrid: /MLKEM/i.test(group),
+    peerSigType,
+    pq: /MLKEM/i.test(group),
+    hybrid: /(?:X25519|SecP\d+r1)MLKEM/i.test(group) || (/MLKEM/i.test(group) && !/^MLKEM\d+$/i.test(group)),
     verifyCode: vm ? Number(vm[1]) : null,
     verifyMessage: vm ? vm[2] : '',
     httpStatus: status ? Number(status) : null,
@@ -198,7 +214,7 @@ export function parseProbe(text) {
   const t = String(text || '');
   const protocol = (t.match(/Protocol version:\s*(TLSv[\d.]+)/) || [])[1] || '';
   const cipher = (t.match(/Ciphersuite:\s*([A-Za-z0-9_-]+)/) || [])[1] || '';
-  const group = (t.match(/Negotiated TLS1\.3 group:\s*([A-Za-z0-9_-]+)/) || t.match(/Server Temp Key:\s*([^,\r\n]+)/) || [])[1] || '';
+  const group = ((t.match(/Negotiated TLS1\.3 group:\s*([A-Za-z0-9_-]+)/) || t.match(/Server Temp Key:\s*([^,\r\n]+)/) || [])[1] || '').trim();
   const supported = !!protocol && /CONNECTION ESTABLISHED/.test(t);
   const noClientSupport = /no protocols available|unsupported protocol.*client|wrong version number.*client|internal error/i.test(t) && !supported;
   const alert = (t.match(/(tlsv\d[\w. ]*alert[^\r\n]*|alert [a-z ]+)/i) || [])[1] || '';
@@ -206,8 +222,9 @@ export function parseProbe(text) {
     supported,
     protocol,
     cipher,
-    group: group.trim(),
-    hybrid: /MLKEM/i.test(group),
+    group,
+    pq: /MLKEM/i.test(group),
+    hybrid: /(?:X25519|SecP\d+r1)MLKEM/i.test(group) || (/MLKEM/i.test(group) && !/^MLKEM\d+$/i.test(group)),
     clientCannotTest: noClientSupport,
     note: supported ? '' : (alert || (t.split(/\r?\n/).find((l) => /error|refused|alert|timed out|errno/i.test(l)) || '')).trim().slice(0, 200)
   };
@@ -215,7 +232,11 @@ export function parseProbe(text) {
 
 export function parseScan(raw) {
   const s = splitSections(raw);
-  const primary = parsePrimary(s.PRIMARY);
+  const rawPrimary = parsePrimary(s.PRIMARY);
+  const classical = s.PRIMARY_CLASSICAL ? parsePrimary(s.PRIMARY_CLASSICAL) : null;
+  const primary = !rawPrimary.connected && classical && classical.connected
+    ? { ...classical, pqClientHelloFailed: true, pqClientHelloError: rawPrimary.error || 'PQ ClientHello handshake did not complete' }
+    : { ...rawPrimary, pqClientHelloFailed: false, pqClientHelloError: '' };
   const certs = parseCerts(s.CERTS);
   return {
     primary,
@@ -224,11 +245,240 @@ export function parseScan(raw) {
       x25519mlkem768: parseProbe(s.X25519MLKEM768),
       secp384r1mlkem1024: parseProbe(s.SECP384R1MLKEM1024),
       secp256r1mlkem768: parseProbe(s.SECP256R1MLKEM768),
+      mlkem1024: parseProbe(s.MLKEM1024),
       tls13: parseProbe(s.TLS13),
       tls12: parseProbe(s.TLS12),
-      tls11: parseProbe(s.TLS11)
+      tls11: parseProbe(s.TLS11),
+      tls10: parseProbe(s.TLS10)
     },
     raw: String(raw || '')
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Pure grading & summary (unit-testable from Node, shared with app.js)
+// ---------------------------------------------------------------------------
+export function classifyKey(algo) {
+  const a = String(algo || '');
+  if (/ML-DSA|SLH-DSA|FN-DSA|Dilithium/i.test(a)) return { tier: 'pq', label: a };
+  const rsa = a.match(/RSA[\s-]*(\d+)/i);
+  if (rsa) return { tier: Number(rsa[1]) >= 3072 ? 'strong' : 'weak', label: a };
+  const ec = a.match(/P-?(\d{3})/i);
+  if (ec) return { tier: Number(ec[1]) >= 384 ? 'strong' : 'weak', label: a };
+  if (/25519|Ed448/i.test(a)) return { tier: 'weak', label: a };
+  return { tier: 'unknown', label: a || 'unknown' };
+}
+
+export function summarizeScan(scan, opts = {}) {
+  const p = scan.primary || {};
+  const probes = scan.probes || {};
+  const certs = Array.isArray(scan.certs) ? scan.certs : [];
+  const rawLeaf = certs[0] || null;
+  const leaf = rawLeaf ? { ...rawLeaf, key: rawLeaf.key || classifyKey(rawLeaf.keyAlgo) } : null;
+  const inters = certs.filter((c) => c.depth >= 1);
+  const p256Cas = inters.filter((c) => c.isP256Ca);
+  const hybridGroups = [];
+  if (probes.x25519mlkem768?.supported) hybridGroups.push('X25519MLKEM768');
+  if (probes.secp384r1mlkem1024?.supported) hybridGroups.push('SecP384r1MLKEM1024');
+  if (probes.secp256r1mlkem768?.supported) hybridGroups.push('SecP256r1MLKEM768');
+  const purePqGroups = probes.mlkem1024?.supported ? ['MLKEM1024'] : [];
+  const pqGroups = [...new Set([...hybridGroups, ...purePqGroups])];
+  const negotiatedPq = !!(p.pq || p.hybrid);
+  const pqSupported = pqGroups.length > 0 || negotiatedPq;
+  const pqForcedOnly = pqGroups.length > 0 && !negotiatedPq;
+  const pqClientHelloFailed = !!p.pqClientHelloFailed;
+  const nowMs = opts.nowMs ?? Date.now();
+  const notAfterMs = leaf && leaf.notAfter ? Date.parse(leaf.notAfter) : NaN;
+  const leafDaysRemaining = Number.isFinite(notAfterMs) ? Math.floor((notAfterMs - nowMs) / 86400000) : null;
+  const cutoffMs = Date.parse(`${opts.chromeCutoff || '2027-03-15'}T00:00:00Z`);
+  const leafPastCutoff = !!(leaf && (typeof leaf.pastCutoff === 'boolean' ? leaf.pastCutoff : (Number.isFinite(notAfterMs) && notAfterMs >= cutoffMs)));
+  const sha1Certs = certs.filter((c) => /sha1/i.test(c.sigAlgo || '') && c.subject !== c.issuer);
+  return {
+    leaf,
+    inters,
+    p256Cas,
+    hybridGroups,
+    purePqGroups,
+    pqGroups,
+    negotiatedPq,
+    pqSupported,
+    pqForcedOnly,
+    pqClientHelloFailed,
+    tls13: !!(probes.tls13?.supported || p.protocol === 'TLSv1.3'),
+    tls12: !!probes.tls12?.supported,
+    tls11: !!probes.tls11?.supported,
+    tls10: !!probes.tls10?.supported,
+    hsts: p.hsts || null,
+    hstsValid: !!(p.hsts && p.hsts.maxAge >= 15552000),
+    verifyOk: p.verifyCode === 0,
+    hostnameMismatch: p.verifyCode === 62 || /hostname mismatch/i.test(p.verifyMessage || ''),
+    leafDaysRemaining,
+    sha1Certs,
+    leafPastCutoff
+  };
+}
+
+export function buildFindings(scan, s, opts = {}) {
+  const chromeCutoff = opts.chromeCutoff || '2027-03-15';
+  const rolloverCliff = opts.rolloverCliff || '2026-12-15';
+  const p = scan.primary;
+  const f = [];
+  if (p.verifyCode !== null && p.verifyCode !== 0) {
+    f.push({
+      tone: 'bad',
+      sev: 'F',
+      title: s.hostnameMismatch ? 'Certificate hostname mismatch' : 'Certificate chain did not verify',
+      detail: `OpenSSL against the Mozilla CA bundle: ${p.verifyMessage || `code ${p.verifyCode}`}.`
+    });
+  }
+  if (s.tls10 || s.tls11) {
+    const vers = [s.tls10 && 'TLS 1.0', s.tls11 && 'TLS 1.1'].filter(Boolean).join(' and ');
+    f.push({
+      tone: 'bad',
+      sev: 'F',
+      title: `${vers} ${s.tls10 && s.tls11 ? 'are' : 'is'} still accepted`,
+      detail: 'TLS 1.0 and 1.1 are deprecated (RFC 8996). Require TLS 1.2 or newer.'
+    });
+  }
+  if (s.sha1Certs.length > 0) {
+    f.push({
+      tone: 'bad',
+      sev: 'F',
+      title: 'Weak SHA-1 signature in certificate chain',
+      detail: `${s.sha1Certs.map((c) => c.cn || c.subject).join(', ')} uses ${s.sha1Certs[0].sigAlgo}. SHA-1 signatures are distrusted by all major browsers.`
+    });
+  }
+  if (s.p256Cas.length && s.leafPastCutoff) {
+    const names = s.p256Cas.map((c) => c.cn || c.subject).join(', ');
+    f.push({
+      tone: 'bad',
+      sev: 'F',
+      title: `Chrome will distrust this chain on ${chromeCutoff}`,
+      detail: `The presented chain includes an issuing CA with an ECDSA P-256 key (${names}) and the leaf is valid past the cutoff.`
+    });
+  }
+  if (s.leafDaysRemaining !== null && s.leafDaysRemaining < 0) {
+    f.push({
+      tone: 'bad',
+      sev: 'F',
+      title: 'Leaf certificate is expired',
+      detail: `Expired ${Math.abs(s.leafDaysRemaining)} day${Math.abs(s.leafDaysRemaining) === 1 ? '' : 's'} ago (${String(s.leaf?.notAfter || '').slice(0, 10)}).`
+    });
+  }
+  if (s.p256Cas.length && !s.leafPastCutoff) {
+    const names = s.p256Cas.map((c) => c.cn || c.subject).join(', ');
+    f.push({
+      tone: 'warn',
+      sev: 'C',
+      title: 'Chains to a P-256 issuing CA',
+      detail: `${names} uses an ECDSA P-256 key. This leaf expires before ${chromeCutoff}, but any 90-day renewal after ${rolloverCliff} from the same CA will be distrusted by Chrome.`
+    });
+  } else if (!s.p256Cas.length && s.inters.length) {
+    f.push({
+      tone: 'ok',
+      title: 'No P-256 CA in the presented chain',
+      detail: 'None of the intermediates sent by the server use an ECDSA P-256 key.'
+    });
+  }
+  if (s.pqClientHelloFailed) {
+    f.push({
+      tone: 'bad',
+      sev: 'C',
+      title: 'Large ClientHello / PQ middlebox intolerance (tldr.fail)',
+      detail: `The TLS 1.3 handshake with ML-KEM key shares failed (${p.pqClientHelloError || 'connection failed'}), while a classical ClientHello succeeded.`
+    });
+  }
+  if (!s.tls13) {
+    f.push({ tone: 'warn', sev: 'C', title: 'TLS 1.3 not negotiated', detail: 'Hybrid post-quantum key exchange requires TLS 1.3.' });
+  }
+  if (s.tls13 && s.pqForcedOnly) {
+    f.push({
+      tone: 'warn',
+      sev: 'B',
+      title: 'Server prefers classical key exchange over ML-KEM',
+      detail: `Default handshake negotiated ${p.group || 'a classical group'}, while ${s.pqGroups.join(', ')} succeeded only when forced.`
+    });
+  } else if (s.tls13 && !s.pqSupported) {
+    f.push({
+      tone: 'warn',
+      sev: 'B',
+      title: 'No hybrid ML-KEM key exchange',
+      detail: 'The server negotiated a classical group only. Offer X25519MLKEM768 (and SecP384r1MLKEM1024 for CNSA 2.0).'
+    });
+  }
+  if (s.negotiatedPq) {
+    f.push({
+      tone: 'ok',
+      title: `Live post-quantum key exchange: ${p.group}`,
+      detail: 'A real ML-KEM handshake completed from inside the VM.'
+    });
+  }
+  if (s.leaf && s.leaf.key?.tier === 'weak') {
+    f.push({
+      tone: 'warn',
+      sev: 'A',
+      title: `Leaf key is ${s.leaf.keyAlgo}`,
+      detail: 'Mozilla considers P-256 and RSA-2048 the weaker tier. ECDSA P-384 or RSA-3072 is preferred.'
+    });
+  }
+  if (s.leafDaysRemaining !== null && s.leafDaysRemaining >= 0 && s.leafDaysRemaining <= 14) {
+    f.push({
+      tone: 'warn',
+      sev: 'A',
+      title: 'Leaf certificate expires soon',
+      detail: `Expires in ${s.leafDaysRemaining} day${s.leafDaysRemaining === 1 ? '' : 's'} (${String(s.leaf?.notAfter || '').slice(0, 10)}).`
+    });
+  }
+  if (s.leaf && s.leaf.validityDays > 200) {
+    f.push({
+      tone: 'warn',
+      sev: 'A',
+      title: 'Leaf validity exceeds 200 days (SC-081v3)',
+      detail: `Current validity is ${s.leaf.validityDays} days (CA/Browser Forum Ballot SC-081v3 caps public TLS leaf certificates at 200 days).`
+    });
+  }
+  if (!s.hsts) {
+    f.push({ tone: 'warn', sev: 'A', title: 'No Strict-Transport-Security header', detail: 'Add HSTS so browsers never downgrade to HTTP.' });
+  } else if (s.hsts.maxAge === 0) {
+    f.push({ tone: 'warn', sev: 'A', title: 'HSTS disabled (max-age=0)', detail: 'The server sent Strict-Transport-Security with max-age=0, which clears HSTS.' });
+  } else if (s.hsts.maxAge < 15552000) {
+    f.push({ tone: 'warn', sev: 'A', title: 'HSTS max-age is under 180 days', detail: `Current max-age=${s.hsts.maxAge}s is below the 15552000s (180-day) minimum.` });
+  } else {
+    f.push({
+      tone: 'ok',
+      title: 'HSTS enabled',
+      detail: `max-age=${s.hsts.maxAge}${s.hsts.includeSubDomains ? '; includeSubDomains' : ''}${s.hsts.preload ? '; preload' : ''}`
+    });
+  }
+  return f;
+}
+
+export function computeGrade(scan, opts = {}) {
+  const p = scan.primary;
+  if (!p || !p.connected) {
+    return {
+      grade: '?',
+      cls: 'grade-na',
+      headline: 'Could not complete a TLS handshake',
+      detail: (p && p.error) || 'The server did not answer on port 443 through the Wisp proxy.'
+    };
+  }
+  const s = summarizeScan(scan, opts);
+  const findings = buildFindings(scan, s, opts);
+  const worst = ['F', 'C', 'B', 'A'].find((sev) => findings.some((f) => f.sev === sev));
+  const lead = (sev) => findings.find((f) => f.sev === sev);
+  if (worst === 'F') return { grade: 'F', cls: 'grade-f', headline: lead('F').title, detail: lead('F').detail };
+  if (worst === 'C') return { grade: 'C', cls: 'grade-c', headline: lead('C').title, detail: lead('C').detail };
+  if (worst === 'B') return { grade: 'B', cls: 'grade-b', headline: lead('B').title, detail: lead('B').detail };
+  const strongLeaf = s.leaf && (s.leaf.key?.tier === 'strong' || s.leaf.key?.tier === 'pq');
+  if (worst !== 'A' && s.negotiatedPq && strongLeaf && s.hstsValid) {
+    return { grade: 'A+', cls: 'grade-a-plus', headline: 'Clean chain, strong leaf key, live ML-KEM and HSTS', detail: '' };
+  }
+  return {
+    grade: 'A',
+    cls: 'grade-a',
+    headline: 'No P-256 CA in the chain and live ML-KEM verified',
+    detail: worst === 'A' ? lead('A').detail : ''
   };
 }
 
@@ -432,7 +682,7 @@ export function scanHost(host, port = 443) {
   const p = validHostPort(host, port);
   return enqueue(async () => {
     await boot();
-    setState({ status: 'scanning', stage: 'scan', message: `Probing ${host}:${p} (ML-KEM, TLS 1.3/1.2/1.1, wire cert chain)…` });
+    setState({ status: 'scanning', stage: 'scan', message: `Probing ${host}:${p} (ML-KEM, TLS 1.3/1.2/1.1/1.0, wire cert chain)…` });
     const t0 = performance.now();
     try {
       const run = async () => {

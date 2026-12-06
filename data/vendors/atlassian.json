@@ -5,7 +5,7 @@
   "cryptoStack": "Cloudflare / AWS Edge · Java / OpenSSH (Data Center)",
   "posture": "Atlassian Cloud HTTPS & Bitbucket Cloud SSH (mlkem768x25519-sha256) are PQC-ready; self-hosted Data Center tracks BSERV-20202",
   "roadmapUrl": "https://jira.atlassian.com/browse/BCLOUD-23914",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "summary": "Atlassian Cloud (Jira, Confluence, Bitbucket) supports hybrid `X25519MLKEM768` HTTPS and Bitbucket Cloud SSH rolled out `mlkem768x25519-sha256` (`BCLOUD-23914`), while self-hosted Bitbucket Data Center tracks native PQC SSH (`BSERV-20202`) and requires a PQ-capable reverse proxy.",
   "products": [
     {
@@ -37,7 +37,7 @@
       "statusLabel": "Tracking BSERV-20202",
       "details": [
         "Bitbucket Data Center native `mlkem768x25519-sha256` SSH support is tracked under `BSERV-20202`.",
-        "Terminate HTTPS TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy and upgrade JVM runtimes to JDK `24+`."
+        "Terminate HTTPS TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy (or use Bouncy Castle BCJSSE on older LTS JVMs); native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK `27` (`JEP 527`), whereas JDK `24` (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only."
       ]
     }
   ],
@@ -53,6 +53,10 @@
     {
       "label": "Atlassian Cloud Security Architecture",
       "url": "https://www.atlassian.com/trust/security/data-management"
+    },
+    {
+      "label": "OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3",
+      "url": "https://openjdk.org/jeps/527"
     }
   ]
 }

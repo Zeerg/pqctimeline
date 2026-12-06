@@ -20,6 +20,8 @@ tools/                   # microunkernel scanner (microunkernel.js, vm-worker.js
 app.js, index.html, styles.css
 scripts/validate.py      # schema + security validator (runs in CI)
 scripts/generate-llms.py # regenerates llms.txt, llms-full.txt, robots.txt, sitemap.xml
+scripts/stage-site.sh    # stages public static site allowlist into _site/
+scripts/check-site.py    # verifies local links in staged index.html, sitemap.xml, llms.txt
 ```
 
 ## Sourcing rules (enforced by `scripts/validate.py`)
@@ -77,7 +79,11 @@ python3 scripts/validate.py
 node --check app.js
 node --check --input-type=module < tools/microunkernel.js
 node --check --input-type=module < tools/vm-worker.js
+bash scripts/stage-site.sh _site
+python3 scripts/check-site.py _site
 ```
+
+Any newly deployed root asset or JS module directory (such as `js/` or `lib/`) must be added to the canonical allowlist in `scripts/stage-site.sh`.
 
 CI fails if `llms.txt`, `llms-full.txt`, `robots.txt` or `sitemap.xml` are out of sync with `data/*.json`, so commit the regenerated files with your change. To preview locally: `python3 -m http.server 4173`.
 

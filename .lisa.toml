@@ -1,0 +1,26 @@
+# Lisa configuration for pqctimeline.com
+# Docs: https://github.com/turenlabs/lisa#configuration-lisatoml
+
+# Skip auto-generated outputs and binary assets
+ignore = [
+  "llms.txt",
+  "llms-full.txt",
+  "sitemap.xml",
+  "robots.txt",
+  "tools/alpine.erofs",
+  "tools/*.gz",
+]
+
+# Only maintainers may dismiss findings
+author_can_dismiss = false
+
+[[questions]]
+id = "pqc-primary-sources"
+title = "Primary PQC sources & accuracy"
+files = ["config"]
+question = "Does this diff introduce unverified PQC claims, generic root URLs, or known config mistakes (e.g. JDK 24 TLS 1.3 instead of JDK 27 JEP 527, or TLS 1.3 suites in NGINX ssl_ciphers)?"
+yes_if = "Adds a ready status without a primary vendor doc, cites a generic homepage/blog root, or introduces a known PQC config trap."
+no_if = "Claims are backed by specific official vendor docs, RFCs, or NIST/government publications."
+why = "pqctimeline.com is a copy-pasteable production reference; unverified claims or broken directives cause outages."
+fix = "Cite a specific primary HTTPS URL (vendor doc, release note, RFC, or NIST pub) and verify directives against AGENTS.md."
+threshold = 0.75

@@ -3,18 +3,18 @@
   "name": "Neo4j",
   "group": "os-linux",
   "cryptoStack": "Neo4j Bolt (7687) & HTTPS (7473) · JVM TLS · SSL Policies",
-  "posture": "Bolt and HTTPS TLS ride the JVM; hybrid ML-KEM needs JDK 24+ or a PQ-capable proxy",
+  "posture": "Bolt and HTTPS TLS ride the JVM; native SunJSSE hybrid ML-KEM needs JDK 27 (JEP 527), BCJSSE, or a PQ-capable proxy",
   "roadmapUrl": "https://neo4j.com/docs/operations-manual/current/security/ssl-framework/",
-  "summary": "Neo4j configures TLS per connector through SSL policies (Bolt, HTTPS, cluster, backup) on the JVM's TLS stack. Hybrid `X25519MLKEM768` depends on running a supported JDK `24+` with the right named groups or terminating client traffic through an OpenSSL `3.5+` load balancer.",
+  "summary": "Neo4j configures TLS per connector through SSL policies (Bolt, HTTPS, cluster, backup) on the JVM's TLS stack. JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only; native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`), or can be terminated on older LTS JVMs via Bouncy Castle BCJSSE or an OpenSSL `3.5+` load balancer.",
   "products": [
     {
       "name": "Neo4j Bolt & HTTPS Connectors",
       "type": "Graph Database Client Transport",
       "surface": "SSL Policies · TLS 1.3",
       "status": "in-progress",
-      "statusLabel": "JDK 24+ or PQ Proxy",
+      "statusLabel": "JDK 27+ (JEP 527) or PQ Proxy",
       "details": [
-        "Set `dbms.ssl.policy.<scope>.tls_versions=TLSv1.3` and verify the Neo4j-supported JDK version before enabling hybrid groups.",
+        "Set `dbms.ssl.policy.<scope>.tls_versions=TLSv1.3` and verify Neo4j supports JDK 27+ (`JEP 527`) before enabling `X25519MLKEM768` in SunJSSE (or use BCJSSE on older LTS JVMs).",
         "Use a PQ-capable load balancer in front of public Bolt endpoints in the meantime."
       ]
     },
@@ -37,7 +37,11 @@
     {
       "label": "Neo4j Source Repository (GitHub)",
       "url": "https://github.com/neo4j/neo4j"
+    },
+    {
+      "label": "OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3",
+      "url": "https://openjdk.org/jeps/527"
     }
   ],
-  "updated": "2026-12-05"
+  "updated": "2026-12-06"
 }
