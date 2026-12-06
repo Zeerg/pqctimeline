@@ -2,20 +2,20 @@
   "id": "clickhouse",
   "name": "ClickHouse",
   "group": "cloud-tech",
-  "cryptoStack": "BoringSSL / OpenSSL · ClickHouse Cloud (AWS / GCP / Azure)",
-  "posture": "Self-hosted ClickHouse supports hybrid ML-KEM TLS 1.3 on HTTPS/native ports; ClickHouse Cloud uses AES-256 + PrivateLink",
-  "roadmapUrl": "https://github.com/ClickHouse/ClickHouse",
-  "updated": "2026-12-04",
-  "summary": "ClickHouse powers real-time observability and analytical warehouses holding long-lived logs and telemetry. Self-managed ClickHouse builds on modern BoringSSL/OpenSSL `3.5+` negotiate hybrid `X25519MLKEM768` across ports `8443`/`9440`, while ClickHouse Cloud encrypts data at rest with `AES-256` and offers AWS/GCP/Azure PrivateLink.",
+  "cryptoStack": "OpenSSL (TLS 1.3) · ClickHouse Cloud (AWS / GCP / Azure)",
+  "posture": "Self-hosted ClickHouse supports X25519MLKEM768 when linked with OpenSSL 3.5+; ClickHouse Cloud uses AES-256 + PrivateLink",
+  "roadmapUrl": "https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/perfect-forward-secrecy",
+  "updated": "2026-12-05",
+  "summary": "ClickHouse powers real-time observability and analytical warehouses holding long-lived logs and telemetry. Self-managed ClickHouse running on OpenSSL `3.5+` negotiates hybrid `X25519MLKEM768` over TLS 1.3 on ports `8443`/`9440`, while ClickHouse Cloud encrypts data at rest with `AES-256` and offers AWS/GCP/Azure PrivateLink.",
   "products": [
     {
       "name": "ClickHouse Server (Self-Hosted Open-Source)",
       "type": "OLAP / Analytical Database",
       "surface": "HTTPS 8443 · Native TLS 9440 · Inter-Server Replication",
-      "status": "ready",
-      "statusLabel": "Modern Builds Ready",
+      "status": "in-progress",
+      "statusLabel": "OpenSSL 3.5+ Host Dependent",
       "details": [
-        "Supports TLS 1.3 and `<ecdhCurve>X25519MLKEM768</ecdhCurve>` on HTTPS (`8443`), native secure TCP (`9440`), and inter-server replication ports when built with modern BoringSSL/OpenSSL `3.5+`.",
+        "Negotiates hybrid `X25519MLKEM768` over TLS 1.3 on HTTPS (`8443`) and native secure TCP (`9440`) when running on OpenSSL `3.5+`; verify with `openssl s_client -connect host:9440 -brief </dev/null`.",
         "Encrypt local/S3 disks with `AES-256-GCM` for Grover-resistant at-rest security."
       ]
     },
@@ -32,8 +32,8 @@
   ],
   "references": [
     {
-      "label": "ClickHouse Official GitHub Repository",
-      "url": "https://github.com/ClickHouse/ClickHouse"
+      "label": "ClickHouse Docs: Perfect Forward Secrecy & Post-Quantum TLS (X25519MLKEM768)",
+      "url": "https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/perfect-forward-secrecy"
     },
     {
       "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
