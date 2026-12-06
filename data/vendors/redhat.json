@@ -3,10 +3,10 @@
   "name": "Red Hat & Fedora",
   "group": "os-linux",
   "cryptoStack": "OpenSSL 3.5 · crypto-policies · OpenSSH 10",
-  "posture": "RHEL 10.1+ and Fedora 42+ enable hybrid PQC in the system DEFAULT crypto-policy",
+  "posture": "RHEL 10.1+, OpenShift 4.22+, and Fedora 42+ enable hybrid ML-KEM by default across system crypto-policies and ingress",
   "roadmapUrl": "https://www.redhat.com/en/topics/security/post-quantum-cryptography",
-  "updated": "2026-12-03",
-  "summary": "Red Hat manages PQC centrally through system-wide crypto-policies across TLS, SSH, and IPsec in RHEL 10.1+ and Fedora. RHEL 9 and clones (Rocky/Alma 9) remain on OpenSSL 3.0–3.2.",
+  "updated": "2026-12-05",
+  "summary": "Red Hat manages PQC centrally through system-wide crypto-policies across TLS, SSH, and IPsec in RHEL 10.1+ and Fedora, and ships default hybrid `ML-KEM` (`X25519MLKEM768`) in OpenShift 4.22+. RHEL 9 and clones (Rocky/Alma 9) remain on OpenSSL 3.0–3.2.",
   "products": [
     {
       "name": "RHEL 10.1+, Fedora 42+ & FreeIPA / MIT Kerberos",
@@ -17,6 +17,16 @@
       "details": [
         "System-wide `DEFAULT` crypto-policy prefers hybrid ML-KEM across TLS, SSH, and strongSwan (`update-crypto-policies --show`).",
         "MIT Kerberos / FreeIPA supports quantum-safe symmetric `RFC 8009` (`aes256-cts-hmac-sha384-192`) + `FAST` armoring today, while Red Hat engineers co-author IETF `draft-ietf-kitten-pkinit-pqc` for `ML-KEM` smartcard PKINIT."
+      ]
+    },
+    {
+      "name": "Red Hat OpenShift 4.22+",
+      "type": "Enterprise Kubernetes Platform",
+      "surface": "Cluster Ingress · Go / OpenSSL 3.5 · Container Base Images",
+      "status": "ready",
+      "statusLabel": "Default On (4.22+)",
+      "details": [
+        "OpenShift `4.22` ships with `ML-KEM` enabled by default, automatically negotiating hybrid `X25519MLKEM768` over TLS 1.3 via aligned Go, RHEL, and container base images."
       ]
     },
     {
@@ -32,6 +42,14 @@
     }
   ],
   "references": [
+    {
+      "label": "Red Hat: Why Red Hat's Post-Quantum Strategy Is Already in Production (May 2026)",
+      "url": "https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production"
+    },
+    {
+      "label": "Red Hat: 2026 Update — Road to Quantum-Safe Cryptography in OpenShift",
+      "url": "https://www.redhat.com/en/blog/road-to-quantum-safe-cryptography-red-hat-openshift"
+    },
     {
       "label": "Red Hat Post-Quantum Cryptography Overview",
       "url": "https://www.redhat.com/en/topics/security/post-quantum-cryptography"

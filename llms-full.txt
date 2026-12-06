@@ -22,6 +22,10 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-12-03 · Cisco** — [AI Just Stress-Tested Post-Quantum Cryptography. Don't Pause. Accelerate.](https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate) (Vendor Guidance; Prioritize crypto-agility, CBOM & FIPS 203/204 rollout): Cisco confirms recent AI-driven cryptanalysis research does not weaken finalized NIST PQC standards (`ML-KEM`, `ML-DSA`) and urges enterprises to accelerate cryptographic inventory, crypto-agility, and network PQC upgrades rather than pausing.
 - **2026-12-02 · Amazon / AWS** — [Accelerating the Adoption of Post-Quantum Cryptography (AWS Security Blog)](https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/) (Accelerated Rollout; Majority of AWS APIs & edge PQC-enabled · Accelerated timeline): AWS details its decade-long PQC rollout powered by formally verified `AWS-LC` (`ML-KEM` and `ML-DSA` across CloudFront, ALB/NLB, KMS, Private CA, S3, and VPN) and announces accelerated migration timelines following the Dec 2 U.S. government guidance.
 - **2026-12-01 · Palo Alto Networks** — [The Mythos Moment Is Coming for Cryptography: Frontier-AI Accelerated Security Risk](https://www.paloaltonetworks.com/blog/2026/12/mythos-moment-coming-for-cryptography/) (Vendor Guidance; Enterprise crypto-agility & discovery priority): Palo Alto Networks (updated Dec 3 following NSA PR 4662430) highlights frontier-AI accelerated cryptanalysis risk to `RSA-2048` and outlines immediate steps for cryptographic visibility, inline PQC translation, and enterprise agility.
+- **2026-12-01 · UK NCSC** — [NCSC Statement on Recent Post-Quantum Cryptography Research](https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research) (Official Statement; Standardized ML-KEM & ML-DSA remain secure · Do not delay migration): The UK National Cyber Security Centre evaluates recent cryptanalytic research and confirms standardized NIST lattice-based algorithms (`ML-KEM`, `ML-DSA`) remain robust for production deployment, advising organizations to stay on track with PQC discovery and migration.
+- **2026-12-04 · F5** — [The NSA's Post-Quantum Advisory: What CISOs Should Do Now](https://www.f5.com/company/blog/the-nsa-post-quantum-advisory-what-cisos-should-do-now) (CISO Guidance; Edge hybrid TLS termination & CBOM priority): F5 breaks down immediate CISO actions following NSA PR 4662430: inventorying external TLS endpoints and certificates, enabling hybrid `X25519MLKEM768` at edge ADCs/proxies (BIG-IP 17.5+ / NGINX Plus) to stop HNDL immediately, and planning crypto-agile upgrades.
+- **2026-07-23 · Fortinet** — [From Awareness to Action: Helping Organizations Prepare for Post-Quantum Cryptography](https://www.fortinet.com/blog/industry-trends/from-awareness-to-action-helping-organizations-prepare-for-post-quantum-cryptography) (Vendor Guidance; FortiOS 7.6+ ML-KEM IKEv2 & SSL inspection readiness): Fortinet outlines enterprise transition steps from PQC awareness to operational deployment, covering FortiOS `7.6+` hybrid `ML-KEM` IPsec tunnels, deep SSL inspection compatibility for hybrid ClientHello packets, and federal compliance preparation.
+- **2026-05-20 · Red Hat** — [Building the Levee: Why Red Hat's Post-Quantum Strategy Is Already in Production](https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production) (Shipped GA; RHEL 10.1 & OpenShift 4.22 default hybrid ML-KEM): Red Hat details production-ready post-quantum cryptography across RHEL `10.1+` system-wide `crypto-policies` and OpenShift `4.22+`, enabling default hybrid `X25519MLKEM768` TLS 1.3 across Go, OpenSSL 3.5, and container base images.
 - **2026-10-20 · 1Password** — [Launching Post-Quantum Safe Passkeys (ML-DSA / RFC 9964)](https://1password.com/blog/post-quantum-passkeys) (Shipped GA; First enterprise password manager with ML-DSA passkeys): 1Password adds NIST `ML-DSA` (FIPS 204 / COSE RFC 9964) support for passkeys alongside hybrid post-quantum TLS deployed across its web app in March 2026.
 - **2026-12-03 · NIST** — [NIST Statement on Implications of Recent Research on Cryptographic Security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) (Urgent Statement; PQC standards intact · More aggressive deprecation timeline incoming): Following assessment of recent research reported by Anthropic and the NSA, NIST reaffirmed confidence in its finalized PQC standards (`FIPS 203`/`204`/`205`), urged organizations to aggressively accelerate PQC migration on high-risk systems, and announced a revised, more aggressive deprecation timeline for quantum-vulnerable classical algorithms.
 - **2026-12-03 · Google Chrome** — [Keeping HTTPS Connections Safe in Chrome (ECDSA P-256 CA Distrust & Early 2027 MTCs)](https://blog.google/security/keeping-https-connections-safe-in-chrome/) (Urgent Deadline; Mar 15, 2027 P-256 CA distrust · Early 2027 MTCs): Chrome will stop trusting CA keys using `ECDSA P-256` (`secp256r1`) on March 15, 2027 (showing a full-page interstitial on impacted sites), urges migrating server keys off P-256 and enabling `X25519MLKEM768`, and confirms CA interop testing for Merkle Tree Certificates (MTCs) targeting very early 2027.
@@ -4070,14 +4074,16 @@ _ = ct
 
 ### Red Hat & Fedora
 - Crypto Stack: OpenSSL 3.5 · crypto-policies · OpenSSH 10
-- Posture: RHEL 10.1+ and Fedora 42+ enable hybrid PQC in the system DEFAULT crypto-policy
-- Summary: Red Hat manages PQC centrally through system-wide crypto-policies across TLS, SSH, and IPsec in RHEL 10.1+ and Fedora. RHEL 9 and clones (Rocky/Alma 9) remain on OpenSSL 3.0–3.2.
+- Posture: RHEL 10.1+, OpenShift 4.22+, and Fedora 42+ enable hybrid ML-KEM by default across system crypto-policies and ingress
+- Summary: Red Hat manages PQC centrally through system-wide crypto-policies across TLS, SSH, and IPsec in RHEL 10.1+ and Fedora, and ships default hybrid `ML-KEM` (`X25519MLKEM768`) in OpenShift 4.22+. RHEL 9 and clones (Rocky/Alma 9) remain on OpenSSL 3.0–3.2.
 - Vendor Docs: https://www.redhat.com/en/topics/security/post-quantum-cryptography
-- References: [Red Hat Post-Quantum Cryptography Overview](https://www.redhat.com/en/topics/security/post-quantum-cryptography), [RHEL System-Wide Cryptographic Policies Docs](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10)
+- References: [Red Hat: Why Red Hat's Post-Quantum Strategy Is Already in Production (May 2026)](https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production), [Red Hat: 2026 Update — Road to Quantum-Safe Cryptography in OpenShift](https://www.redhat.com/en/blog/road-to-quantum-safe-cryptography-red-hat-openshift), [Red Hat Post-Quantum Cryptography Overview](https://www.redhat.com/en/topics/security/post-quantum-cryptography), [RHEL System-Wide Cryptographic Policies Docs](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10)
 
 - **RHEL 10.1+, Fedora 42+ & FreeIPA / MIT Kerberos** (Enterprise Linux OS & IdM · crypto-policies · OpenSSL 3.5 · OpenSSH · Kerberos) — **Default On**
   - System-wide `DEFAULT` crypto-policy prefers hybrid ML-KEM across TLS, SSH, and strongSwan (`update-crypto-policies --show`).
   - MIT Kerberos / FreeIPA supports quantum-safe symmetric `RFC 8009` (`aes256-cts-hmac-sha384-192`) + `FAST` armoring today, while Red Hat engineers co-author IETF `draft-ietf-kitten-pkinit-pqc` for `ML-KEM` smartcard PKINIT.
+- **Red Hat OpenShift 4.22+** (Enterprise Kubernetes Platform · Cluster Ingress · Go / OpenSSL 3.5 · Container Base Images) — **Default On (4.22+)**
+  - OpenShift `4.22` ships with `ML-KEM` enabled by default, automatically negotiating hybrid `X25519MLKEM768` over TLS 1.3 via aligned Go, RHEL, and container base images.
 - **RHEL 9 / Rocky 9 / AlmaLinux 9** (Enterprise Linux (Legacy OpenSSL 3.0/3.2) · System OpenSSL · FIPS Module) — **Upgrade Needed**
   - Pre-3.5 OpenSSL lacks native `ML-KEM` and `ML-DSA`.
   - Plan upgrades to RHEL 10.1+ or front workloads with PQC-capable ingress proxies (Go 1.24+ / `rustls` / OpenSSL 3.5).
@@ -4168,7 +4174,7 @@ _ = ct
 - Posture: ML-KEM hybrid IKEv2 in FortiOS 7.6+; verify SSL inspection for 1.4 KB ClientHello
 - Summary: FortiGate firewalls introduced hybrid ML-KEM IKEv2 support in recent FortiOS releases, while legacy branches and campus hardware require upgrade planning.
 - Vendor Docs: https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography
-- References: [Fortinet Post-Quantum Cryptography Resources](https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography), [Fortinet Document Library (FortiOS)](https://docs.fortinet.com/)
+- References: [Fortinet Blog: From Awareness to Action on Post-Quantum Cryptography (Jul 2026)](https://www.fortinet.com/blog/industry-trends/from-awareness-to-action-helping-organizations-prepare-for-post-quantum-cryptography), [Fortinet Post-Quantum Cryptography Resources](https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptography), [Fortinet Document Library (FortiOS)](https://docs.fortinet.com/)
 
 - **FortiGate / FortiOS (7.6+)** (NGFW / IPsec VPN · IKEv2 ML-KEM · SSL Inspection) — **IKEv2 PQ in 7.6+**
   - Supports hybrid `ML-KEM` key exchanges in IKEv2 (RFC 9370).
@@ -4285,8 +4291,8 @@ _ = ct
 - Crypto Stack: YubiKey Secure Element · PIV · FIDO2 / CTAP2
 - Posture: Public beta PQC-ready YubiKey supports ML-DSA & ML-KEM; deployed YubiKey 5 fleet requires hardware refresh
 - Summary: Yubico launched a public beta for its next-generation PQC-ready YubiKey with native ML-DSA and ML-KEM alongside Yubico Authenticator 7.5 PIV support, while existing YubiKey 5 hardware remains classical RSA/ECC.
-- Vendor Docs: https://www.yubico.com/blog/
-- References: [Yubico Engineering & Security Blog](https://www.yubico.com/blog/), [FIDO Alliance Specifications (CTAP2 / WebAuthn)](https://fidoalliance.org/specifications/)
+- Vendor Docs: https://www.yubico.com/blog/post-quantum-cryptography-is-now-a-federal-mandate-heres-what-it-means-and-what-your-agency-should-do-now/
+- References: [Yubico: Post-Quantum Cryptography Is Now a Federal Mandate](https://www.yubico.com/blog/post-quantum-cryptography-is-now-a-federal-mandate-heres-what-it-means-and-what-your-agency-should-do-now/), [FIDO Alliance Specifications (CTAP2 / WebAuthn)](https://fidoalliance.org/specifications/)
 
 - **PQC-Ready YubiKey (Beta) & Authenticator 7.5** (Hardware Security Key · PIV · ML-DSA · ML-KEM) — **Public Beta**
   - Next-generation crypto-agile secure element supports native `ML-DSA` signatures and `ML-KEM` key encapsulation.
@@ -4509,8 +4515,8 @@ _ = ct
 - Crypto Stack: BIG-IP TMOS 17.5+ · NGINX Plus (OpenSSL 3.5+)
 - Posture: BIG-IP 17.5+ supports X25519MLKEM768 hybrid TLS 1.3; older TMOS 15.x/16.x fleets require upgrade
 - Summary: F5 BIG-IP 17.5+ transitioned from draft X25519Kyber768 to standardized FIPS 203 X25519MLKEM768 for enterprise application delivery, alongside NGINX Plus OpenSSL 3.5+ support.
-- Vendor Docs: https://www.f5.com/labs
-- References: [F5 Post-Quantum Cryptography Overview](https://www.f5.com/labs), [MyF5 Knowledge Center (BIG-IP TLS)](https://my.f5.com/)
+- Vendor Docs: https://www.f5.com/company/blog/the-nsa-post-quantum-advisory-what-cisos-should-do-now
+- References: [F5: The NSA's Post-Quantum Advisory — What CISOs Should Do Now (Dec 2026)](https://www.f5.com/company/blog/the-nsa-post-quantum-advisory-what-cisos-should-do-now), [MyF5 Knowledge Center (BIG-IP TLS)](https://my.f5.com/)
 
 - **BIG-IP LTM / TMOS (17.5+)** (Enterprise Load Balancer / ADC · Client & Server TLS 1.3 (X25519MLKEM768)) — **Prod Ready (TMOS 17.5+)**
   - Supports standardized FIPS 203 `X25519MLKEM768` hybrid key exchange in Client SSL / Server SSL profiles.
@@ -5682,7 +5688,7 @@ _ = ct
 - Posture: Agentless cloud graph inventories TLS endpoints, ECDSA P-256 certs & outdated OS/OpenSSL workloads across AWS/Azure/GCP
 - Summary: Wiz provides agentless visibility across AWS, Azure, GCP, and Kubernetes workloads — helping security teams inventory public TLS certificates (including `ECDSA P-256` CAs ahead of Chrome's March 15, 2027 cutoff), un-upgraded OpenSSL packages, and unencrypted cloud data stores.
 - Vendor Docs: https://www.wiz.io/platform
-- References: [Wiz Cloud Security Platform Overview](https://www.wiz.io/platform), [Wiz Security Public Research & Tools (GitHub)](https://github.com/wiz-sec-public)
+- References: [Wiz Post-Quantum Cryptography Tester](https://www.wiz.io/pqc-tester), [Wiz Cloud Security Platform Overview](https://www.wiz.io/platform), [Wiz Security Public Research & Tools (GitHub)](https://github.com/wiz-sec-public)
 
 - **Wiz Cloud Security Platform (CNAPP / Attack Surface)** (Cloud Native Application Protection Platform · External TLS Inventory · Workload Package Audit · Cert Posture) — **Cloud Discovery Ready**
   - Maps internet-exposed cloud load balancers, certificates, and VM/container OS packages (e.g., flagging `OpenSSL < 3.5` or `ECDSA P-256` certs) into prioritized remediation queues.
