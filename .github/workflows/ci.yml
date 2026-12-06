@@ -17,10 +17,14 @@ jobs:
     steps:
       - name: Restrict deploy PRs to owner promoting main
         if: github.event_name == 'pull_request' && github.base_ref == 'deploy'
+        env:
+          PR_ACTOR: ${{ github.actor }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_HEAD_REF: ${{ github.head_ref }}
         run: |
-          if [ "${{ github.actor }}" != "Zeerg" ] || \
-             [ "${{ github.event.pull_request.head.repo.full_name }}" != "Zeerg/pqctimeline" ] || \
-             [ "${{ github.head_ref }}" != "main" ]; then
+          if [ "$PR_ACTOR" != "Zeerg" ] || \
+             [ "$PR_HEAD_REPO" != "Zeerg/pqctimeline" ] || \
+             [ "$PR_HEAD_REF" != "main" ]; then
             echo "::error::Only @Zeerg promoting Zeerg/pqctimeline:main may open release PRs targeting deploy."
             exit 1
           fi
@@ -32,9 +36,11 @@ jobs:
 
       - name: Flag sensitive non-data file changes on PRs
         if: github.event_name == 'pull_request'
+        env:
+          PR_BASE_REF: ${{ github.base_ref }}
         run: |
-          git fetch --no-tags origin "refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
-          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" 2>/dev/null || git diff --name-only "origin/${{ github.base_ref }}" HEAD)
+          git fetch --no-tags origin "refs/heads/${PR_BASE_REF}:refs/remotes/origin/${PR_BASE_REF}"
+          CHANGED=$(git diff --name-only "origin/${PR_BASE_REF}...HEAD" 2>/dev/null || git diff --name-only "origin/${PR_BASE_REF}" HEAD)
           SENSITIVE=$(echo "$CHANGED" | grep -E '^(\.github/|scripts/|index\.html$|app\.js$|styles\.css$|CNAME$)' || true)
           if [ -n "$SENSITIVE" ]; then
             {
