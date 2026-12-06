@@ -9,6 +9,78 @@ let ukPromise = null;
 let kernel = null;
 let queue = Promise.resolve();
 const bytesCache = new Map();
+const tokenCache = new Map(); // baseWispUrl -> { token, expiresAt }
+
+function hasLeadingZeroBits(bytes, bits) {
+  const fullBytes = Math.floor(bits / 8);
+  for (let i = 0; i < fullBytes; i++) {
+    if (bytes[i] !== 0) return false;
+  }
+  const rem = bits % 8;
+  if (rem > 0) {
+    const mask = 0xff << (8 - rem);
+    if ((bytes[fullBytes] & mask) !== 0) return false;
+  }
+  return true;
+}
+
+async function solvePow(nonce, difficulty) {
+  const enc = new TextEncoder();
+  const prefix = `${nonce}:`;
+  for (let counter = 0; counter < 50_000_000; counter++) {
+    const buf = await crypto.subtle.digest('SHA-256', enc.encode(prefix + counter));
+    if (hasLeadingZeroBits(new Uint8Array(buf), difficulty)) return counter;
+  }
+  throw new Error('Could not solve relay Proof-of-Work challenge');
+}
+
+async function resolveWispUrl(wispUrl) {
+  let u;
+  try {
+    u = new URL(wispUrl);
+  } catch {
+    return wispUrl;
+  }
+  if (u.searchParams.has('token')) return wispUrl;
+
+  const cached = tokenCache.get(wispUrl);
+  if (cached && cached.expiresAt - Date.now() > 5 * 60 * 1000) {
+    u.searchParams.set('token', cached.token);
+    return u.href;
+  }
+
+  const httpBase = `${u.protocol === 'wss:' ? 'https:' : 'http:'}//${u.host}`;
+  let chRes;
+  try {
+    chRes = await fetch(`${httpBase}/challenge`, { cache: 'no-store' });
+  } catch {
+    return wispUrl; // Custom relay without /challenge endpoint
+  }
+  if (!chRes.ok) return wispUrl;
+  let ch;
+  try {
+    ch = await chRes.json();
+  } catch {
+    return wispUrl;
+  }
+  if (!ch || !ch.nonce || !ch.difficulty) return wispUrl;
+
+  const counter = await solvePow(ch.nonce, Number(ch.difficulty));
+  const sessRes = await fetch(`${httpBase}/session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nonce: ch.nonce, counter })
+  });
+  if (!sessRes.ok) {
+    throw new Error(`Wisp relay session handshake failed (HTTP ${sessRes.status})`);
+  }
+  const sess = await sessRes.json();
+  if (!sess || !sess.token) throw new Error('Wisp relay returned no session token');
+
+  tokenCache.set(wispUrl, { token: sess.token, expiresAt: Number(sess.expiresAt || Date.now() + 30 * 60 * 1000) });
+  u.searchParams.set('token', sess.token);
+  return u.href;
+}
 
 function postState(patch) {
   self.postMessage({ type: 'state', patch });
@@ -175,7 +247,7 @@ async function doBoot({ wisp, distroUrl, distroFallbackUrl, opensslUrl, opensslF
     });
   };
   emitDownload(true);
-  const [alpine, opensslBin] = await Promise.all([
+  const [alpine, opensslBin, authedWisp] = await Promise.all([
     loadBytes(distroUrl, false, distroFallbackUrl, (l, t, cached) => {
       if (t) prog.aTotal = t;
       prog.aLoaded = l || prog.aTotal;
@@ -187,7 +259,8 @@ async function doBoot({ wisp, distroUrl, distroFallbackUrl, opensslUrl, opensslF
       prog.oLoaded = l || prog.oTotal;
       prog.oCached = cached;
       emitDownload(l >= prog.oTotal);
-    })
+    }),
+    resolveWispUrl(wisp)
   ]);
 
   const toolsFs = new uk.MemoryFs();
@@ -198,7 +271,7 @@ async function doBoot({ wisp, distroUrl, distroFallbackUrl, opensslUrl, opensslF
     worker: false,
     memoryMiB: 128,
     distro: memoryBlockDevice(alpine),
-    net: uk.wispBackend(wisp),
+    net: uk.wispBackend(authedWisp),
     mounts: { '/opt/pqc': { fs: toolsFs, readOnly: true } },
     onProgress: (p) => {
       const s = (p && p.stage) || 'loading';
