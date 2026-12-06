@@ -6048,23 +6048,23 @@ _ = ct
 
 ## 4. PQC Standards Pipeline (Blocked -> In Draft -> Spec Final -> Shipped)
 
-### Wi-Fi (IEEE 802.11 WPA3-SAE / EAP-TLS / OWE) — Blocked · No 802.11 Spec (Stage 1/4)
+### Wi-Fi (IEEE 802.11 WPA3-SAE / EAP-TLS / OWE) — Blocked · No Final 802.11 Spec (Stage 1/4)
 - Governing Body: IEEE 802.11 / Wi-Fi Alliance (Wireless & Layer 2)
-- Spec Reference: IEEE 802.11 / Wi-Fi Alliance Pending
+- Spec Reference: IEEE P802.11 PQC Study Group (PAR/CSD)
 - Target Window: 2028+ (AP & OS Refresh)
-- Primary Blocker: No finalized IEEE 802.11 PQ-SAE/OWE amendment; RADIUS servers and OS supplicants must handle EAP-TLS 1.3 hybrid ML-KEM packet fragmentation.
+- Primary Blocker: IEEE P802.11 PQC Study Group approved a PAR/CSD for PQ-SAE, PQ-OWE, and ML-KEM PASN, but no finalized 802.11 amendment exists yet; RADIUS servers and OS supplicants must also handle EAP-TLS 1.3 hybrid ML-KEM packet fragmentation.
 - Waiting On This: Cisco, Ubiquiti UniFi, HPE Aruba, Juniper Mist, Amazon Eero, FreeRADIUS, Windows/macOS/iOS/Android Wi-Fi Supplicants
 - Mitigation Today: Enforce WPA3-Enterprise 192-bit (`GCMP-256` symmetric AES-256 bulk encryption) where supported, and never rely on Layer-2 Wi-Fi alone for confidentiality: enforce Layer-3/7 hybrid `ML-KEM` TLS 1.3 and PQ VPNs (`Tailscale v1.106.3+`, `WireGuard + Rosenpass`, `IKEv2 RFC 9370`) over wireless networks.
-- References: [Wi-Fi Alliance Security Overview (WPA3)](https://www.wi-fi.org/discover-wi-fi/security), [IEEE 802.11 Working Group Status](https://www.ieee802.org/11/), [IETF RFC 9190 (EAP-TLS 1.3)](https://datatracker.ietf.org/doc/html/rfc9190)
+- References: [IEEE P802.11 Post-Quantum Cryptography Study Group](https://www.ieee802.org/11/Reports/pqc_update.htm), [Wi-Fi Alliance Security Overview (WPA3)](https://www.wi-fi.org/discover-wi-fi/security), [IETF RFC 9190 (EAP-TLS 1.3)](https://datatracker.ietf.org/doc/html/rfc9190)
 
 ### DNSSEC Post-Quantum Zone Signing — Blocked · 1,232 B UDP MTU (Stage 1/4)
 - Governing Body: IETF DNSOP (Internet Infrastructure)
-- Spec Reference: IETF DNSOP Pending (FN-DSA / ML-DSA)
+- Spec Reference: draft-westerbaan-dnssec-mldsa · draft-ietf-dnsop-multi-alg-rules · FIPS 206
 - Target Window: 2027-2029 (Awaits FIPS 206)
-- Primary Blocker: Standard `ML-DSA` signatures (2.4-4.6 KB) exceed safe 1,232-byte DNS UDP packet limits, risking fragmentation and DDoS amplification; awaits compact `FN-DSA` (FIPS 206) and IETF DNSOP codepoints.
+- Primary Blocker: Standard `ML-DSA` signatures (2.4-4.6 KB) exceed safe 1,232-byte DNS UDP packet limits, risking fragmentation and DDoS amplification; active drafts explore `ML-DSA-44`, Merkle Tree Ladders, and multi-algorithm rules while awaiting compact `FN-DSA` (FIPS 206).
 - Waiting On This: AWS Route 53, Cloudflare DNS, Google Cloud DNS, BIND, Unbound, PowerDNS, TLD Registries
 - Mitigation Today: Maintain automated DNSSEC key rollovers (`ECDSA P-256`) and protect recursive DNS transport in transit with `DoH` / `DoT` over hybrid `X25519MLKEM768` TLS 1.3.
-- References: [IETF DNSOP Working Group](https://datatracker.ietf.org/wg/dnsop/about/), [NIST PQC Standardization Project (FIPS 206 FN-DSA)](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- References: [IETF Draft: ML-DSA for DNSSEC (draft-westerbaan-dnssec-mldsa)](https://datatracker.ietf.org/doc/draft-westerbaan-dnssec-mldsa/), [IETF DNSOP Draft: Multiple Algorithm Rules in DNSSEC](https://datatracker.ietf.org/doc/draft-ietf-dnsop-multi-alg-rules/), [IETF Draft: ML-DSA with Merkle Tree Ladders for DNSSEC](https://datatracker.ietf.org/doc/draft-kaizer-dnsop-ml-dsa-mtl-dnssec/)
 
 ### UEFI Secure Boot Post-Quantum Roots — Blocked · OEM Firmware Cycle (Stage 1/4)
 - Governing Body: UEFI Forum / Silicon & OEMs (Hardware & Firmware)
@@ -6073,7 +6073,7 @@ _ = ct
 - Primary Blocker: Motherboard UEFI firmware trust stores, OS shims, and SPI flash NVRAM limits require UEFI Forum specification updates plus multi-year OEM BIOS and silicon refresh cycles.
 - Waiting On This: Windows 11 / Server, RHEL / Ubuntu / Debian Shim, Dell / HPE / Lenovo / Supermicro BIOS & BMCs, Microsoft Surface
 - Mitigation Today: Complete classical UEFI 2023 CA migrations cleanly, require `LMS`/`XMSS` (`NIST SP 800-208`) or `ML-DSA` firmware root-of-trust roadmaps in 2027+ server/endpoint RFPs, and inventory long-lived hardware lifecycles.
-- References: [UEFI Forum Specifications](https://uefi.org/specifications), [NIST SP 800-208 (LMS/XMSS Firmware Signing)](https://csrc.nist.gov/pubs/sp/800/208/final)
+- References: [Microsoft Learn: PQC UEFI Secure Boot Requirements for Windows Devices](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/pqc-uefi-secure-boot-requirements-windows-devices?view=windows-11), [UEFI Forum: Impact of PQC on UEFI BIOS](https://uefi.org/events/impact-post-quantum-cryptography-uefi-bios), [NIST SP 800-208 (LMS/XMSS Firmware Signing)](https://csrc.nist.gov/pubs/sp/800/208/final)
 
 ### Payment Networks & PCI / EMV PQC — Blocked · Card & HSM Specs (Stage 1/4)
 - Governing Body: PCI SSC / EMVCo / ANSI X9 (Financial & Cards)
@@ -6082,7 +6082,7 @@ _ = ct
 - Primary Blocker: Card-present EMV chips and POS terminals have tight smartcard memory and contactless latency budgets; TR-34 key block exchange and card network PQC profiles are not yet finalized.
 - Waiting On This: AWS Payment Cryptography, Stripe, Card Acquirers, Payment HSMs (Thales payShield), EMV Smartcards, POS Terminals
 - Mitigation Today: Enable hybrid `ML-KEM` PQ-TLS on all payment API endpoints (AWS Payment Cryptography, Stripe, issuer APIs) today and enforce `AES-256` / `TR-31` symmetric key blocks where supported.
-- References: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/), [EMVCo Specifications & Technical Resources](https://www.emvco.com/specifications/)
+- References: [ASC X9: Migrating to Post-Quantum Cryptography (Financial Readiness)](https://x9.org/new-x9-report-migrating-to-post-quantum-cryptography/), [EMVCo: Enabling Seamless and Secure Payments in 2026](https://www.emvco.com/news-publications/enabling-seamless-and-secure-payments-in-2026/), [PCI SSC Blog: Preparing for Post-Quantum Cryptography](https://blog.pcisecuritystandards.org/the-quantum-leap-preparing-for-post-quantum-cryptography-featuring-futurex)
 
 ### FIDO2 / WebAuthn / CTAP2 Post-Quantum Auth — In Draft · Needs W3C / CTAP2 (Stage 2/4)
 - Governing Body: W3C / FIDO Alliance / IETF COSE (Identity & Authentication)
@@ -6091,7 +6091,7 @@ _ = ct
 - Primary Blocker: IETF `RFC 9964` standardized `ML-DSA` in COSE, but W3C WebAuthn algorithm profiles, CTAP2 roaming key USB/NFC/BLE payload handling, and FIDO Metadata Service (MDS) attestation chains still need to ship.
 - Waiting On This: YubiKey, Okta FastPass, Apple/Google/Microsoft Passkeys, 1Password, Bitwarden, Enterprise FIDO2 Relying Parties
 - Mitigation Today: Continue rolling out phishing-resistant FIDO2/Passkeys today (short-lived auth challenges are NOT exposed to passive HNDL capture like TLS traffic), and ensure hardware key procurement cycles account for PQC-capable next-gen silicon.
-- References: [FIDO Alliance Specifications (FIDO2 / CTAP2)](https://fidoalliance.org/specifications/), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964), [W3C WebAuthn Specification](https://www.w3.org/TR/webauthn-3/)
+- References: [FIDO Authenticator Allowed Cryptography List](https://fidoalliance.org/specs/fido-security-requirements/fido-authenticator-allowed-cryptography-list-v1.5.1-fd-20251016.html), [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964), [W3C WebAuthn Level 3 Recommendation](https://www.w3.org/TR/webauthn-3/)
 
 ### WebPKI Merkle Tree Certificates (MTC) — Accelerating · Early 2027 GA (Stage 2/4)
 - Governing Body: IETF PLANTS / Chrome / Let's Encrypt (Public PKI & Browsers)
@@ -6100,7 +6100,7 @@ _ = ct
 - Primary Blocker: Chrome and CAs have active MTC interop testing underway, and Let's Encrypt is targeting early February 2027 GA for `ML-DSA` MTCs; remaining work centers on ACME client support (profiles, `ML-DSA`, landmark relative certificates) and multi-browser/root-program coordination. Certificate Transparency data shows the baseline: of 629.3M certificates logged in Nov 2026, `0` have a post-quantum key (Chrome's CT log policy accepts only RSA and ECDSA, and from Dec 15, 2026 those logs must reject anything else), and 64 `P-256` issuing CAs signed 27.5% (173.2M). Apple's Sept 21, 2026 Merkle Tree Certificate policy for server authentication requires `ML-DSA` and `ECDSA` cosignatures and at most 7 days of validity, with applications from late summer 2027.
 - Waiting On This: Let's Encrypt, Cloudflare, DigiCert, Entrust, AWS ACM, Google Trust Services, Chrome, Firefox, Safari, ACME Clients
 - Mitigation Today: Before Chrome's **March 15, 2027** `ECDSA P-256` CA distrust cutoff, check your certificate's Issuer: a 90-day cert signed by a `P-256` CA after **Dec 15, 2026** is still valid on March 15, 2027 and will hit Chrome's full-page interstitial. Top affected intermediates: `Google Trust Services WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4`, `Sectigo Public Server Authentication CA DV E36`, and `Amazon ECDSA 256` intermediates. Re-key to `ECDSA P-384` or `RSA-3072` (`certbot --key-type ecdsa --elliptic-curve secp384r1`, add `--new-key` if the key is reused; `acme.sh --keylength ec-384`; Caddy `key_type p384`) and upgrade ACME clients for `profiles`, `ML-DSA`, and landmark relative certificates ahead of Q1 2027 MTCs.
-- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Let's Encrypt: ML-DSA MTCs & Algorithm Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Cloudflare Project Quantum Leap (Q1 2027 Free MTCs)](https://blog.cloudflare.com/project-quantum-leap/), [IETF PLANTS Draft (Merkle Tree Certificates)](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [CA/Browser Forum Ballot SC081v3 (47-Day Certs)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry (629M Certs)](https://ctlogs.dev/blog/post-quantum-tls-certificates)
+- References: [Google Chrome: Keeping HTTPS Connections Safe (Dec 3, 2026)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [Let's Encrypt: ML-DSA MTCs & Algorithm Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Cloudflare Project Quantum Leap (Q1 2027 Free MTCs)](https://blog.cloudflare.com/project-quantum-leap/), [IETF PLANTS Draft (Merkle Tree Certificates)](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [IETF ACME Profiles Extension (draft-ietf-acme-profiles)](https://datatracker.ietf.org/doc/draft-ietf-acme-profiles/), [CA/Browser Forum Ballot SC081v3 (47-Day Certs)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/), [ctlogs.dev: Chrome P-256 CA Distrust & WebPKI CT Telemetry (629M Certs)](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
 ### TLS 1.3 Pure ML-KEM & ML-DSA Authentication — In Draft · Pure KEM Approved (Stage 2/4)
 - Governing Body: IETF TLS WG (Transport & Remote Access)
@@ -6149,12 +6149,21 @@ _ = ct
 
 ### TCG TPM 2.0 v185 PQC Silicon — Spec Final · Silicon Pending (Stage 3/4)
 - Governing Body: Trusted Computing Group (TCG) (Hardware & Firmware)
-- Spec Reference: TCG TPM 2.0 Library Spec Rev 1.85
+- Spec Reference: TCG TPM 2.0 Library Spec Rev 1.85 · PTP 1.07
 - Target Window: 2027-2028 (Discrete & fTPM)
-- Primary Blocker: TCG published TPM 2.0 Rev 1.85 adding `ML-DSA` attestation, `ML-KEM` endorsement, and sequenced signing commands, but commercial discrete TPMs, firmware TPMs, and OS disk-sealing stacks must still ship v185 silicon.
+- Primary Blocker: TCG published TPM 2.0 Rev 1.85 (`TPM2_Encapsulate`/`Decapsulate`, sequenced `ML-DSA` signing) and PC Client PTP 1.07, but commercial discrete TPMs, firmware TPMs, and OS disk-sealing stacks must still ship v185 silicon.
 - Waiting On This: Infineon OPTIGA TPM, Intel PTT, AMD fTPM, Microsoft Pluton, Windows BitLocker, Linux LUKS2 / systemd-cryptenroll
 - Mitigation Today: Enforce `AES-256-XTS` disk encryption (Grover-safe symmetric keys) in BitLocker, FileVault, and LUKS2 today, and require TPM 2.0 v185 PQC readiness in upcoming hardware procurement.
-- References: [TCG Trusted Platform Module Work Group](https://www.trustedcomputinggroup.org/work-groups/tpm), [TCG TPM 2.0 Library Specification](https://www.trustedcomputinggroup.org/resources/documents/tpm-library-specification)
+- References: [TCG Announcement: TPM 2.0 v1.85 PQC Measures](https://www.trustedcomputinggroup.org/news/new-computing-specification-implements-pqc-measures-to-protect-users-from-quantum-attacks), [TCG TPM 2.0 Library Specification](https://www.trustedcomputinggroup.org/resources/documents/tpm-library-specification)
+
+### OASIS PKCS #11 v3.2 (HSM & Cryptoki PQC API) — Spec Final · HSM Rollout (Stage 3/4)
+- Governing Body: OASIS PKCS 11 TC (Hardware & Firmware)
+- Spec Reference: OASIS Standard PKCS #11 v3.2 (Nov 2025)
+- Target Window: 2026-2027 (HSM Firmware & Middleware)
+- Primary Blocker: Approved as an OASIS Standard in November 2025; HSM vendors, smartcard middleware, OpenSSL `pkcs11-provider`, and enterprise PKI platforms are actively rolling out v3.2 firmware and client libraries.
+- Waiting On This: Thales Luna, Entrust nShield, Utimaco, Futurex, Securosys, YubiHSM, AWS CloudHSM, Keyfactor EJBCA, OpenSSL pkcs11-provider
+- Mitigation Today: Require OASIS PKCS #11 v3.2 support in HSM procurement and firmware upgrade roadmaps so internal CAs and signing services can adopt standardized `ML-KEM`, `ML-DSA`, and `SLH-DSA` mechanisms without vendor lock-in.
+- References: [OASIS PKCS #11 Specification Version 3.2 (Full Spec)](https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/pkcs11-spec-v3.2.html), [OASIS Open: PKCS #11 v3.2 Standard Announcement](https://www.oasis-open.org/standard/pkcs-11-specification-version-3-2/)
 
 ### JOSE / COSE / OIDC / SAML 2.0 Enterprise SSO PQC — Spec Final · IdP Rollout Pending (Stage 3/4)
 - Governing Body: IETF COSE & JOSE / OASIS (Identity & Authentication)
@@ -6237,23 +6246,41 @@ _ = ct
 - Mitigation Today: Adopt `X-Wing` (`ML-KEM-768` + `X25519`) where supported in modern libraries (`Apple CryptoKit`, `Bouncy Castle`, `Go`/`Rust` HPKE crates) for non-interactive envelope encryption and OHTTP relays, while tracking final IANA HPKE KEM IDs.
 - References: [IETF Draft: Post-Quantum KEMs for HPKE (draft-ietf-hpke-pq)](https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/), [CFRG Draft: X-Wing General-Purpose Hybrid KEM](https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/), [IETF Draft: Post-Quantum HPKE for JOSE](https://datatracker.ietf.org/doc/draft-ietf-jose-hpke-pq-pqt/), [IETF Draft: Post-Quantum HPKE for COSE](https://datatracker.ietf.org/doc/draft-ietf-cose-hpke-pq-pqt/)
 
-### MLS Post-Quantum Group Messaging Ciphersuites (RFC 9420) — In Draft · IETF MLS WG (Stage 2/4)
+### MLS Post-Quantum Group Messaging Ciphersuites (RFC 9420) — In Draft · IESG Review (Dec 2026) (Stage 2/4)
 - Governing Body: IETF MLS WG (Email & Messaging)
 - Spec Reference: draft-ietf-mls-pq-ciphersuites · RFC 9420
 - Target Window: 2027
-- Primary Blocker: Standardizing hybrid `ML-KEM` (`X-Wing` / `ML-KEM-768`) and `ML-DSA` cipher suites in `draft-ietf-mls-pq-ciphersuites` depends on finalized HPKE PQ KEM identifiers and bandwidth optimizations for large federated group chats (1,000+ members).
+- Primary Blocker: `draft-ietf-mls-pq-ciphersuites-08` completed IETF Last Call on Dec 3, 2026 (scheduled for Dec 17, 2026 IESG telechat); downstream deployment depends on finalized HPKE PQ KEM identifiers and client bandwidth optimizations for large federated groups.
 - Waiting On This: Apple iMessage, Google Messages / RCS MLS, Cisco Webex, Matrix / Element, Wire, Wickr, Federated E2EE Collaboration
 - Mitigation Today: Keep messaging transport layers wrapped in hybrid `X25519MLKEM768` TLS 1.3 and prefer apps already shipping bilateral hybrid PQC (`Signal PQXDH/SPQR`, `Apple PQ3`) while enterprise MLS clients prepare `draft-ietf-mls-pq-ciphersuites` upgrades.
 - References: [IETF Draft: Post-Quantum Ciphersuites for MLS](https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/), [IETF Draft: Post-Quantum KEMs for HPKE](https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/)
 
 ### 3GPP 5G / 6G Telecom Core & Subscriber Identity PQC (SA3) — In Draft · 3GPP Rel-19/20 (Stage 2/4)
 - Governing Body: 3GPP SA3 Security WG (Network & Transport)
-- Spec Reference: 3GPP TS 33.501 · Release 19/20 SA3 PQC Studies
+- Spec Reference: 3GPP TR 33.938 (Rel-19) · TR 33.703 (Rel-20) · TS 33.501
 - Target Window: 2027-2030 (Core -> SIM/UE)
-- Primary Blocker: 5G Service-Based Architecture (`SBA`) and roaming `SEPP` links can adopt `X25519MLKEM768` TLS 1.3 immediately, whereas subscriber identity concealment (`SUCI` ECIES) and SIM/eSIM `5G-AKA` upgrades require 3GPP Release 19/20 profiles plus next-gen UICC/eSIM silicon.
+- Primary Blocker: 3GPP SA3 completed `TR 33.938` (Rel-19 inventory) and `TR 33.703` (Rel-20 PQC transition study) feeding into `TS 33.210`/`33.310`; core `SBA`/`SEPP` links can adopt `X25519MLKEM768` TLS 1.3 now, while `SUCI` and SIM/eSIM `5G-AKA` upgrades require next-gen UICC/eSIM silicon.
 - Waiting On This: Ericsson, Nokia, Qualcomm 5G Modems, Samsung Networks, Mobile Network Operators (MNOs), Private 5G Cores, eSIM / UICC Vendors
 - Mitigation Today: Upgrade 5G Core `SBA` HTTP/2 meshes, `SEPP` roaming interconnects, and backhaul `IPsec`/`MACsec` links to hybrid `X25519MLKEM768` TLS 1.3 and `RFC 9370` IKEv2 PPK/PQ right now; do not wait for SIM-card SUCI changes.
-- References: [3GPP TS 33.501 (5G System Security Architecture & Procedures)](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169), [3GPP 5G System Overview & Releases](https://www.3gpp.org/technologies/5g-system-overview)
+- References: [3GPP TS 33.501 (5G System Security Architecture & Procedures)](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169), [ETSI TS 133 501 v19.6.0 (3GPP Release 19 5G Security PDF)](https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/19.06.00_60/ts_133501v190600p.pdf)
+
+### RPKI / BGP Routing Security Post-Quantum (IETF SIDROPS) — In Draft · SIDROPS Proposals (Stage 2/4)
+- Governing Body: IETF SIDROPS WG (Internet Infrastructure)
+- Spec Reference: draft-li-sidrops-pqrpki · IETF SIDROPS PQC Proposals
+- Target Window: 2028-2030 (RIRs & Relying Parties)
+- Primary Blocker: Global BGP Route Origin Validation (RPKI) relies on RSA-2048 across five RIRs and thousands of relying-party validators; IETF SIDROPS is evaluating Merkle Tree Ladder (`draft-li-sidrops-pqrpki`) and composite `ML-DSA` approaches to avoid repository bloat.
+- Waiting On This: ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC, Routinator, rpki-client, Cloudflare/ISP BGP Validators
+- Mitigation Today: Ensure RPKI ROA signing and validation are automated today and wrap RRDP repository fetches in hybrid `X25519MLKEM768` TLS 1.3 while tracking IETF SIDROPS PQC algorithm agility.
+- References: [IETF Draft: Post-Quantum Authentication for RPKI (draft-li-sidrops-pqrpki)](https://datatracker.ietf.org/doc/draft-li-sidrops-pqrpki/), [IETF 127 SIDROPS: Post-Quantum Cryptography for RPKI Slides](https://datatracker.ietf.org/meeting/127/materials/slides-127-sidrops-sessb-post-quantum-cryptography-for-the-rpki-01)
+
+### Signal PQXDH & SPQR (Post-Quantum Ratchet E2EE) — Shipped · Production E2EE (Stage 4/4)
+- Governing Body: Signal Technology Foundation (Email & Messaging)
+- Spec Reference: PQXDH (ML-KEM-1024 + X25519) · SPQR Triple Ratchet
+- Target Window: Shipped (2023 PQXDH · 2025 SPQR)
+- Primary Blocker: None — deployed in production across Signal clients worldwide; serves as a reference architecture for continuous post-quantum E2EE ratcheting.
+- Waiting On This: Signal Messenger, libsignal, E2EE Messaging Protocols
+- Mitigation Today: Keep Signal clients updated to negotiate both `PQXDH` initial handshakes and `SPQR` continuous post-quantum ratcheting automatically.
+- References: [Signal Specification: The PQXDH Key Agreement Protocol](https://signal.org/docs/specifications/pqxdh/), [Signal Engineering: Signal Protocol and Post-Quantum Ratchets (SPQR)](https://signal.org/blog/spqr/)
 
 ---
 
