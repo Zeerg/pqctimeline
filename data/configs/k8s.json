@@ -455,7 +455,7 @@
     "summary": "Verifies Go 1.24+ default `X25519MLKEM768` on `kube-apiserver`, `kubelet`, and `etcd`, and enforces `--tls-min-version=VersionTLS13` to prevent classical fallback.",
     "note": "VERSION SKEW TRAP: Kubernetes 1.32 used Go 1.23 (`X25519Kyber768Draft00`), while K8s 1.33+ uses Go 1.24+ (`X25519MLKEM768`). Mixing 1.32 and 1.33+ silently falls back to classical `X25519`!",
     "verify": {
-      "hybrid": "openssl s_client -connect {{domain}}:6443 -tls1_3 -brief 2>&1 | grep -iE 'protocol|group|key'",
+      "hybrid": "openssl s_client -connect {{domain}}:6443 -servername {{domain}} -tls1_3 -brief 2>&1 | grep -iE 'protocol|group|key'",
       "cnsa2": "kubectl version -o json | jq '{client: .clientVersion.goVersion, server: .serverVersion.goVersion}'",
       "compat": "kubectl version"
     },
