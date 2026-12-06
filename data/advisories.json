@@ -1,13 +1,13 @@
 {
   "summary": {
     "title": "Post-Quantum Cryptography Transition Overview",
-    "updated": "2026-12-05",
+    "updated": "2026-12-06",
     "lead": "On December 2, 2026, the NSA issued Press Release 4662430 urging immediate transition to Post-Quantum Cryptography (CNSA 2.0), followed on December 3 by NIST's statement reaffirming FIPS 203/204/205 while announcing a more aggressive classical deprecation timeline, Google Chrome's March 15, 2027 ECDSA P-256 CA distrust deadline, and Let's Encrypt's early-February 2027 ML-DSA Merkle Tree Certificate target.",
     "keyTakeaways": [
       "NSA Press Release `4662430` (Dec 2, 2026) and **NIST's Dec 3, 2026 Statement** followed separate discoveries by **Anthropic and OpenAI** while testing unreleased models (jointly disclosed Dec 5, 2026) uncovering pre-existing math weaknesses in some classical internet cryptography; both labs pulled their own migrations forward to **H1 2027** (critical systems earlier).",
-      "**NIST reaffirmed confidence in `FIPS 203` (ML-KEM), `FIPS 204` (ML-DSA), and `FIPS 205` (SLH-DSA)** after assessing Anthropic's research, while announcing a **revised, more aggressive deprecation timeline** for quantum-vulnerable classical algorithms (accelerating `NIST IR 8547`).",
-      "On Dec 3, 2026, **Google Chrome** announced it will stop trusting CA keys using `ECDSA P-256` on **March 15, 2027** (full-page interstitial), while **Let's Encrypt** accelerated `ML-DSA` Merkle Tree Certificates (MTCs) toward **early February 2027** GA.",
-      "The **January 1, 2027** NSA CNSA 2.0 procurement gate requires newly acquired National Security System (NSS) products to support quantum-resistant algorithms (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`)."
+      "**NIST (Dec 3), Germany BSI (Dec 3), and Singapore CSA (`AD-2026-020`, Dec 4) reaffirmed confidence in `FIPS 203` (ML-KEM), `FIPS 204` (ML-DSA), and `FIPS 205` (SLH-DSA)** after assessing Anthropic's research, while NIST announced a **revised, more aggressive deprecation timeline** accelerating finalized `NIST IR 8547`.",
+      "On Dec 3, 2026, **Google Chrome** (followed by **Microsoft Edge** Dec 4) announced it will stop trusting CA keys using `ECDSA P-256` on **March 15, 2027** (full-page interstitial), while **Let's Encrypt** accelerated `ML-DSA` Merkle Tree Certificates (MTCs) toward **early February 2027** GA.",
+      "Two immediate government gates arrive within weeks: the **December 31, 2026** EU Coordinated Roadmap / Germany BSI cryptographic inventory deadline, and the **January 1, 2027** NSA CNSA 2.0 NSS acquisition gate (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`)."
     ],
     "immediateActions": [
       "Audit public TLS certificate chains for `ECDSA P-256` CA keys before Chrome's **March 15, 2027** distrust cutoff, switch ACME clients to request `ECDSA P-384` or `RSA-3072`, and prepare ACME clients for `ML-DSA` Merkle Tree Certificates (early Feb 2027).",
@@ -273,7 +273,7 @@
       "title": "Accelerating Mozilla's Post-Quantum Cryptography Transition in Firefox",
       "milestone": "52% Firefox TLS handshakes PQ · P-384 fallback over P-256",
       "summary": "Following the Dec 2 NSA advisory, Mozilla accelerated Firefox's post-quantum roadmap, reporting 52% of Firefox-initiated TLS handshakes already use hybrid PQC and evaluating stronger classical baselines (`P-384` / `RSA-4096`) where hybrid `X25519MLKEM768` is unavailable on servers.",
-      "url": "https://blog.mozilla.org/security/"
+      "url": "https://blog.mozilla.org/en/mozilla/post-quantum-transition/"
     },
     {
       "id": "ctlogs-webpki-p256-mtc-status-2026",
@@ -741,7 +741,7 @@
       "title": "Cloudflare Post-Quantum Cryptography & Project Quantum Leap",
       "milestone": ">70% browser HTTPS already PQ hybrid",
       "summary": "Tracks global hybrid `X25519MLKEM768` adoption across browser traffic, edge-to-origin TLS, WARP tunnels, and accelerated full-stack PQC timelines.",
-      "url": "https://blog.cloudflare.com/tag/post-quantum/"
+      "url": "https://developers.cloudflare.com/ssl/post-quantum-cryptography/"
     },
     {
       "id": "aws-builder-mlkem-production",

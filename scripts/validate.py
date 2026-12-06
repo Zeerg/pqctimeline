@@ -25,7 +25,23 @@ DATA_DIR = (ROOT / "data").resolve()
 ERRORS: list[str] = []
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SAFE_URL_RE = re.compile(r"^https://[^\s\"'<>()\[\]]+$")
+
+# Banned redirect/shortener or overly generic root URLs that must never be committed
+BANNED_URL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("grounding/search redirect URL", re.compile(r"^https://(vertexaisearch\.cloud\.google\.com/grounding-api-redirect|www\.google\.com/url\?|t\.co/|bit\.ly/)", re.I)),
+    ("generic blog/docs root URL", re.compile(r"^https://(kubernetes\.io/blog|blog\.mozilla\.org/security|docs\.haproxy\.org|developer\.konghq\.com|docs\.sigstore\.dev|blog\.sigstore\.dev|blog\.cloudflare\.com/tag/post-quantum)/?$", re.I)),
+]
+
+# Known broken/obsolete config patterns caught during audits (prevent regressions)
+CONFIG_REGRESSION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("non-existent wolfSSL_CTX_UseKeyShare API (use wolfSSL_CTX_set1_groups_list)", re.compile(r"\bwolfSSL_CTX_UseKeyShare\b")),
+    ("removed Cloudflare Terraform v4 resource (use cloudflare_zone_setting)", re.compile(r"\bcloudflare_zone_settings_override\b")),
+    ("non-existent linkerd identity-check command (use linkerd check)", re.compile(r"\blinkerd\s+identity-check\b")),
+    ("NGINX ssl_ciphers with TLS 1.3 suite crashes OpenSSL SSL_CTX_set_cipher_list", re.compile(r"nginx\['ssl_ciphers'\]\s*=\s*['\"]TLS_AES_")),
+    ("legacy Dovecot 2.3 ssl_dh directive removed in Dovecot 2.4", re.compile(r"^\s*ssl_dh\s*=", re.M)),
+]
 
 # Prompt-injection & raw HTML smuggling patterns (case-insensitive)
 INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
@@ -77,16 +93,27 @@ def check_id(val, ctx: str):
         err(f"{ctx}: invalid id '{val}' (must match ^[a-z0-9][a-z0-9_-]{{0,63}}$)")
 
 
-def check_https_url(val, ctx: str, required: bool = True):
+def check_iso_date(val, ctx: str, field: str = "date"):
+    if not isinstance(val, str) or not DATE_RE.match(val):
+        err(f"{ctx}: invalid {field} '{val}' (must match YYYY-MM-DD)")
+
+
+def check_https_url(val, ctx: str, required: bool = True, allow_ietf_wg_about: bool = True):
     if not val:
         if required:
             err(f"{ctx}: missing required HTTPS url")
         return
     if not isinstance(val, str) or not SAFE_URL_RE.match(val):
         err(f"{ctx}: url '{val}' must be a valid https:// URL with no whitespace, quotes, or Markdown/HTML brackets")
+        return
+    for label, pat in BANNED_URL_PATTERNS:
+        if pat.search(val):
+            err(f"{ctx}: disallowed {label} '{val}'")
+    if not allow_ietf_wg_about and re.match(r"^https://datatracker\.ietf\.org/wg/[^/]+/about/?$", val, re.I):
+        err(f"{ctx}: generic IETF WG /about/ URL '{val}' — cite a specific RFC, draft, or charter")
 
 
-def check_references(obj: dict, ctx: str, min_items: int = 1):
+def check_references(obj: dict, ctx: str, min_items: int = 1, allow_ietf_wg_about: bool = True):
     refs = obj.get("references")
     if not isinstance(refs, list) or len(refs) < min_items:
         err(f"{ctx}: 'references' must be an array with at least {min_items} verified HTTPS source(s)")
@@ -101,7 +128,7 @@ def check_references(obj: dict, ctx: str, min_items: int = 1):
         url = ref.get("url")
         if not isinstance(label, str) or not label.strip():
             err(f"{rctx}: missing non-empty 'label'")
-        check_https_url(url, rctx, required=True)
+        check_https_url(url, rctx, required=True, allow_ietf_wg_about=allow_ietf_wg_about)
         if isinstance(url, str):
             if url in seen_urls:
                 err(f"{rctx}: duplicate reference url '{url}'")
@@ -137,6 +164,9 @@ def scan_json_security(obj, ctx: str, is_code_field: bool = False):
             for label, pat in DANGEROUS_SHELL_PATTERNS:
                 if pat.search(obj):
                     err(f"{ctx}: dangerous shell pattern ({label}) detected")
+            for label, pat in CONFIG_REGRESSION_PATTERNS:
+                if pat.search(obj):
+                    err(f"{ctx}: known config regression ({label}) detected")
     elif isinstance(obj, list):
         for i, item in enumerate(obj):
             scan_json_security(item, f"{ctx}[{i}]", is_code_field=is_code_field)
@@ -255,6 +285,7 @@ def validate_all():
                 ctx,
             )
             check_id(adv.get("id"), ctx)
+            check_iso_date(adv.get("date"), ctx, "date")
             if adv.get("id") in seen_aids:
                 err(f"{ctx}: duplicate advisory id")
             seen_aids.add(adv.get("id"))
@@ -298,6 +329,7 @@ def validate_all():
             ctx = f"{vf} ({v.get('id', '?')})"
             require_keys(v, ["id", "name", "group", "cryptoStack", "posture", "roadmapUrl", "updated", "summary", "products", "references"], ctx)
             check_id(v.get("id"), ctx)
+            check_iso_date(v.get("updated"), ctx, "updated")
             check_https_url(v.get("roadmapUrl"), f"{ctx}.roadmapUrl", required=True)
             check_references(v, ctx, min_items=2)
             if v.get("id") in seen_vids:
@@ -324,6 +356,7 @@ def validate_all():
     standards_doc = load_json("data/standards.json")
     if isinstance(standards_doc, dict):
         require_keys(standards_doc, ["updated", "stages", "standards"], "data/standards.json")
+        check_iso_date(standards_doc.get("updated"), "data/standards.json", "updated")
         stage_ids = set()
         for idx, st in enumerate(standards_doc.get("stages", [])):
             sctx = f"data/standards.json.stages[{idx}]"
@@ -367,8 +400,8 @@ def validate_all():
                 err(f"{ctx}: invalid status '{item.get('status')}' (expected blocked|in-draft|spec-final|shipped)")
             if not isinstance(item.get("stage"), int) or item.get("stage") not in (1, 2, 3, 4):
                 err(f"{ctx}: stage must be integer 1..4")
-            check_https_url(item.get("url"), ctx, required=True)
-            check_references(item, ctx, min_items=2)
+            check_https_url(item.get("url"), ctx, required=True, allow_ietf_wg_about=False)
+            check_references(item, ctx, min_items=2, allow_ietf_wg_about=False)
     else:
         err("data/standards.json: expected JSON object")
 
@@ -392,6 +425,7 @@ def validate_all():
     p256 = load_json("data/p256-cas.json")
     if isinstance(p256, dict):
         require_keys(p256, ["updated", "cutoffDate", "sourceUrl", "cas"], "data/p256-cas.json")
+        check_iso_date(p256.get("updated"), "data/p256-cas.json", "updated")
         check_https_url(p256.get("sourceUrl"), "data/p256-cas.json.sourceUrl", required=True)
         cas_list = p256.get("cas")
         if not isinstance(cas_list, list) or len(cas_list) < 60:
@@ -422,6 +456,7 @@ def validate_all():
     timeline = load_json("data/timeline.json")
     if isinstance(timeline, dict):
         require_keys(timeline, ["updated", "title", "lead", "milestones"], "data/timeline.json")
+        check_iso_date(timeline.get("updated"), "data/timeline.json", "updated")
         m_list = timeline.get("milestones")
         if not isinstance(m_list, list) or len(m_list) == 0:
             err("data/timeline.json: 'milestones' must be a non-empty array")

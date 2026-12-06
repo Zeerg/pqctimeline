@@ -3,19 +3,18 @@
   "name": "A10 Networks (Thunder ADC)",
   "group": "net-sec",
   "cryptoStack": "Thunder ADC / CFW · SSL Insight (TLS Inspection) · ACOS",
-  "posture": "TLS 1.3 offload and SSL Insight appliances must handle ~1.6 KB hybrid ClientHellos and support PQ groups before enforcement",
-  "roadmapUrl": "https://www.a10networks.com/products/thunder-adc/",
-  "summary": "A10 Thunder ADC and CFW appliances terminate and inspect TLS at the network edge. Their ACOS release determines whether hybrid `X25519MLKEM768` is negotiated or silently downgraded, and SSL Insight (TLS inspection) must correctly handle large hybrid ClientHellos or it can break or strip post-quantum protection.",
+  "posture": "ACOS 7.0.3 / 7.0.4 ship software-based hybrid ML-KEM in the SSL/TLS data plane; hardware-accelerated PQC planned for 2027",
+  "roadmapUrl": "https://www.a10networks.com/blog/post-quantum-cryptography-comes-to-a10-ssl-tls-data-plane/",
+  "summary": "A10 Networks introduced software-based hybrid ML-KEM post-quantum key exchange in the Thunder ADC SSL/TLS data plane starting with ACOS 7.0.3 and 7.0.4, with hardware-accelerated PQC planned for 2027.",
   "products": [
     {
       "name": "Thunder ADC (SSL Offload & Load Balancing)",
       "type": "Application Delivery Controller",
       "surface": "TLS 1.3 Termination · Client-Side TLS",
-      "status": "in-progress",
-      "statusLabel": "Verify ACOS PQ Support",
+      "status": "ready",
+      "statusLabel": "Software Hybrid ML-KEM (ACOS 7.0.3+)",
       "details": [
-        "Confirm the ACOS version supports hybrid groups; if not, place an OpenSSL `3.5+` proxy in front or terminate PQ on upstream CDN.",
-        "Test with `openssl s_client -groups X25519MLKEM768` from outside the network."
+        "ACOS 7.0.3 and 7.0.4 ship software-based hybrid ML-KEM in the SSL/TLS data plane; hardware-accelerated PQC is planned for 2027."
       ]
     },
     {
@@ -31,13 +30,13 @@
   ],
   "references": [
     {
-      "label": "A10 Networks Thunder ADC Product Page",
-      "url": "https://www.a10networks.com/products/thunder-adc/"
+      "label": "A10 Networks Blog: Post-Quantum Cryptography Comes to A10 SSL/TLS Data Plane",
+      "url": "https://www.a10networks.com/blog/post-quantum-cryptography-comes-to-a10-ssl-tls-data-plane/"
     },
     {
-      "label": "A10 Networks Open Source (GitHub)",
-      "url": "https://github.com/a10networks"
+      "label": "A10 Networks Press Release: Post-Quantum Readiness for Mission-Critical Applications",
+      "url": "https://www.a10networks.com/news/press-releases/a10-networks-supports-post-quantum-readiness-for-mission-critical-applications/"
     }
   ],
-  "updated": "2026-12-05"
+  "updated": "2026-12-06"
 }
