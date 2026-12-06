@@ -3,10 +3,10 @@
   "name": "FreeBSD & OPNsense",
   "group": "os-linux",
   "cryptoStack": "OpenSSL 3.5.4/3.5.6 · OpenSSH 10.0p2 · strongSwan 6.1 · WireGuard",
-  "posture": "FreeBSD 15.0/15.1 and OPNsense 26.7/26.10 ship native OpenSSL 3.5+, OpenSSH 10.0p2, and strongSwan 6.1 RFC 9370 ML-KEM IPsec",
+  "posture": "FreeBSD 15.0/15.1 and OPNsense 26.10 ship native OpenSSL 3.5.4–3.5.9 and OpenSSH 10.0p2; OPNsense IPsec PQ GUI tracked in core#10792",
   "roadmapUrl": "https://www.freebsd.org/releases/15.1R/relnotes/",
-  "updated": "2026-12-05",
-  "summary": "`FreeBSD 15.0` (OpenSSL `3.5.4`, OpenSSH `10.0p2`), `FreeBSD 15.1` (OpenSSL `3.5.6`), and `OPNsense 26.7`/`26.10` (`strongSwan 6.1` RFC 9370 hybrid `ML-KEM` IPsec GUI + `mldsa44-ed25519` SSH host keys) deliver native PQC to BSD servers and firewalls; FreeBSD 14.3 remains on OpenSSL `3.0.16` in base.",
+  "updated": "2026-12-06",
+  "summary": "`FreeBSD 15.0` (OpenSSL `3.5.4`, OpenSSH `10.0p2`), `FreeBSD 15.1` (OpenSSL `3.5.6`), and `OPNsense 26.10` (FreeBSD `15.1-RELEASE-p6` + OpenSSL `3.5.9`) deliver native PQC TLS/SSH to BSD servers and firewalls; OPNsense GUI strongSwan RFC 9370 IPsec PQ options are tracked in `opnsense/core#10792`, and FreeBSD 14.3 remains on OpenSSL `3.0.16` in base.",
   "products": [
     {
       "name": "FreeBSD 15.0 / 15.1-RELEASE",
@@ -20,14 +20,14 @@
       ]
     },
     {
-      "name": "OPNsense 26.7 / 26.10 Series (strongSwan 6.1)",
+      "name": "OPNsense 26.10 Series (Base OpenSSL 3.5.9 & strongSwan IPsec)",
       "type": "Open-Source Firewall / Router",
-      "surface": "IKEv2 RFC 9370 · OpenSSL 3.5 · PQ SSH",
-      "status": "ready",
-      "statusLabel": "ML-KEM IPsec Ready",
+      "surface": "OpenSSL 3.5.9 TLS · strongSwan RFC 9370",
+      "status": "in-progress",
+      "statusLabel": "OpenSSL 3.5.9 · IPsec GUI Tracking",
       "details": [
-        "OPNsense `26.7`/`26.10` integrates OpenSSL `3.5.8+`, `strongSwan 6.1` GUI options for `RFC 9370` hybrid `ML-KEM` (`ke1_mlkem768`/`ke1_mlkem1024`), and `mldsa44-ed25519` SSH host keys.",
-        "Supports interoperability with AWS Site-to-Site VPN Methods `36`/`37` and Linux `strongSwan 6+` peers."
+        "OPNsense `BE_26.10` ships FreeBSD `15.1-RELEASE-p6` with OpenSSL `3.5.9` in both base and ports, enabling native `X25519MLKEM768` TLS 1.3 and `mlkem768x25519-sha256` SSH key exchange.",
+        "Native OPNsense GUI selection for `strongSwan` RFC 9370 PQ IPsec key exchange (`ke1_mlkem768`/`ke1_mlkem1024`) is tracked in `opnsense/core#10792` (custom `/usr/local/etc/swanctl/conf.d/` files are required in the interim)."
       ]
     },
     {
@@ -54,6 +54,10 @@
     {
       "label": "OPNsense 26.10 Series Release Notes",
       "url": "https://docs.opnsense.org/releases/BE_26.10.html"
+    },
+    {
+      "label": "OPNsense Core Issue #10792: IPsec PQ Key Exchange Algorithms",
+      "url": "https://github.com/opnsense/core/issues/10792"
     },
     {
       "label": "OPNsense VPN & IPsec Documentation",

@@ -2,20 +2,20 @@
   "id": "f5",
   "name": "F5",
   "group": "net-sec",
-  "cryptoStack": "BIG-IP TMOS 17.5+ · NGINX Plus (OpenSSL 3.5+)",
-  "posture": "BIG-IP 17.5+ supports X25519MLKEM768 hybrid TLS 1.3; older TMOS 15.x/16.x fleets require upgrade",
+  "cryptoStack": "BIG-IP TMOS 17.5.1+ / 21.1+ · NGINX Plus (OpenSSL 3.5+)",
+  "posture": "BIG-IP 17.5.1+ supports X25519MLKEM768 and 21.1+ adds SecP256r1MLKEM768 / SecP384r1MLKEM1024; TMOS 15.x/16.x requires upgrade",
   "roadmapUrl": "https://www.f5.com/company/blog/the-nsa-post-quantum-advisory-what-cisos-should-do-now",
   "updated": "2026-12-06",
   "summary": "F5 BIG-IP 17.5+ transitioned from draft X25519Kyber768 to standardized FIPS 203 X25519MLKEM768 for enterprise application delivery, alongside NGINX Plus OpenSSL 3.5+ support.",
   "products": [
     {
-      "name": "BIG-IP LTM / TMOS (17.5+)",
+      "name": "BIG-IP LTM / TMOS (17.5.1+ / 21.1+)",
       "type": "Enterprise Load Balancer / ADC",
-      "surface": "Client & Server TLS 1.3 (X25519MLKEM768)",
+      "surface": "Client & Server TLS 1.3 (ML-KEM Hybrids)",
       "status": "ready",
-      "statusLabel": "Prod Ready (TMOS 17.5+)",
+      "statusLabel": "Prod Ready (17.5.1+ / 21.1+)",
       "details": [
-        "Supports standardized FIPS 203 `X25519MLKEM768` hybrid key exchange in Client SSL / Server SSL profiles.",
+        "BIG-IP `17.5.1+` supports standardized FIPS 203 `X25519MLKEM768` in Client SSL and Server SSL profiles via Cipher Rules/Groups (`X25519:X25519MLKEM768`); **BIG-IP `21.1+`** adds NIST-curve hybrids `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`.",
         "High-leverage control point: enabling hybrid ML-KEM on BIG-IP shields legacy backend pools from HNDL immediately."
       ]
     },
@@ -48,6 +48,14 @@
     {
       "label": "F5 Support KB K000149577: Enable Post-Quantum Cryptography in BIG-IP TMOS",
       "url": "https://my.f5.com/manage/s/article/K000149577"
+    },
+    {
+      "label": "F5 Support KB K000161408: BIG-IP Post-Quantum TLS Cipher Groups",
+      "url": "https://my.f5.com/manage/s/article/K000161408"
+    },
+    {
+      "label": "F5 DevCentral: What's New in BIG-IP v21.1 (SecP256r1/SecP384r1 ML-KEM)",
+      "url": "https://community.f5.com/t/whats-new-in-big-ip-v21-1/77161"
     }
   ]
 }
