@@ -11,8 +11,8 @@
       "name": "Nitrokey 3 (FIDO2, OpenPGP, PIV)",
       "type": "Hardware Security Key",
       "surface": "FIDO2 / OpenPGP Card / PIV",
-      "status": "in-progress",
-      "statusLabel": "Classical · Track Firmware",
+      "status": "impacted",
+      "statusLabel": "Classical Only · No PQC Firmware",
       "details": [
         "FIDO2/WebAuthn and OpenPGP card keys use classical Ed25519/ECDSA/RSA; use short-lived credentials and track firmware releases for post-quantum OpenPGP (`RFC 9980`) support.",
         "Protect authentication today with phishing-resistant FIDO2 while PQC-capable credentials mature."
@@ -22,10 +22,10 @@
       "name": "NetHSM",
       "type": "Open-Source Network HSM",
       "surface": "REST API Key Custody · TLS",
-      "status": "in-progress",
-      "statusLabel": "Classical Keys · TLS Edge",
+      "status": "impacted",
+      "statusLabel": "Classical Keys · PQC Unscheduled",
       "details": [
-        "Front the NetHSM REST API with an OpenSSL `3.5+` proxy for hybrid `X25519MLKEM768` and track upstream releases for `ML-DSA` key types."
+        "NetHSM cannot natively store or use PQC keys and `ML-DSA` support remains unscheduled (per maintainer update on `Nitrokey/nethsm#12`, Jan–Mar 2026); front the REST API with an OpenSSL `3.5+` proxy for hybrid `X25519MLKEM768` transport."
       ]
     }
   ],
@@ -39,5 +39,5 @@
       "url": "https://docs.nitrokey.com/nethsm/faq"
     }
   ],
-  "updated": "2026-12-05"
+  "updated": "2026-12-07"
 }
