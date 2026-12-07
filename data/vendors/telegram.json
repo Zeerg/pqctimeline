@@ -1,0 +1,47 @@
+{
+  "id": "telegram",
+  "name": "Telegram",
+  "group": "cloud-tech",
+  "cryptoStack": "MTProto 2.0 · DH-2048 · RSA-2048 · AES-256-IGE",
+  "posture": "MTProto 2.0 relies exclusively on classical DH-2048 and RSA-2048; no post-quantum key exchange announced",
+  "roadmapUrl": "https://core.telegram.org/mtproto/description",
+  "updated": "2026-12-07",
+  "summary": "Telegram's MTProto 2.0 protocol uses classical 2048-bit finite-field Diffie-Hellman (DH-2048) and RSA-2048 for both client-server authorization keys and Secret Chat end-to-end key exchange, with no published post-quantum cryptography (`ML-KEM` / hybrid DH) upgrade or roadmap.",
+  "products": [
+    {
+      "name": "Telegram Secret Chats (E2EE)",
+      "type": "End-to-End Encrypted Messaging",
+      "surface": "MTProto 2.0 DH-2048 Key Exchange",
+      "status": "impacted",
+      "statusLabel": "Classical DH-2048 Only",
+      "details": [
+        "Secret Chats establish shared keys via classical 2048-bit modular Diffie-Hellman (`core.telegram.org/api/end-to-end`), which is vulnerable to Shor's algorithm and harvest-now-decrypt-later attacks.",
+        "No hybrid `ML-KEM` key agreement (comparable to Signal PQXDH or Apple PQ3) has been implemented or announced."
+      ]
+    },
+    {
+      "name": "Telegram Cloud Chats & MTProto 2.0 Transport",
+      "type": "Cloud Messaging Protocol",
+      "surface": "Client-Server Auth Key (DH-2048 / RSA-2048)",
+      "status": "impacted",
+      "statusLabel": "Classical DH/RSA Only",
+      "details": [
+        "Client-server authorization key generation (`core.telegram.org/mtproto/auth_key`) relies on classical RSA-2048 and DH-2048 without post-quantum hybrid encapsulation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Telegram Core Docs: MTProto 2.0 Mobile Protocol Description",
+      "url": "https://core.telegram.org/mtproto/description"
+    },
+    {
+      "label": "Telegram Core Docs: End-to-End Encryption, Secret Chats",
+      "url": "https://core.telegram.org/api/end-to-end"
+    },
+    {
+      "label": "Telegram Core Docs: Creating an Authorization Key (DH-2048 / RSA)",
+      "url": "https://core.telegram.org/mtproto/auth_key"
+    }
+  ]
+}
