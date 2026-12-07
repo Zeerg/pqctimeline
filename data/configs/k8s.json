@@ -5,7 +5,7 @@
     "category": "k8s",
     "lang": "yaml",
     "filename": "eks-alb-nlb-pqc.yaml",
-    "minVersion": "AWS LB Controller v2.11+ · Amazon EKS",
+    "minVersion": "AWS LB Controller v2.11+ \u00b7 Amazon EKS",
     "support": "Opt-In Policy / Helm Default",
     "supportTone": "emerald",
     "tags": [
@@ -27,7 +27,7 @@
     },
     "templates": {
       "hybrid": [
-        "# eks-alb-nlb-pqc.yaml — Amazon EKS ALB Ingress + NLB Service (Hybrid Modern)",
+        "# eks-alb-nlb-pqc.yaml \u2014 Amazon EKS ALB Ingress + NLB Service (Hybrid Modern)",
         "# 1. Recommended: Override cluster-wide controller default via Helm so no Ingress falls back to 2016-08:",
         "# helm upgrade --install aws-load-balancer-controller eks/aws-load-balancer-controller \\",
         "#   -n kube-system --set clusterName=my-eks-cluster \\",
@@ -82,7 +82,7 @@
         "      targetPort: 8080"
       ],
       "cnsa2": [
-        "# eks-alb-nlb-pqc.yaml — Amazon EKS ALB/NLB (FIPS 140-3 PQ / CNSA 2.0)",
+        "# eks-alb-nlb-pqc.yaml \u2014 Amazon EKS ALB/NLB (FIPS 140-3 PQ / CNSA 2.0)",
         "# Cluster-wide Helm default for FIPS-validated hybrid ML-KEM:",
         "# helm upgrade --install aws-load-balancer-controller eks/aws-load-balancer-controller \\",
         "#   -n kube-system --set clusterName=my-eks-cluster \\",
@@ -114,7 +114,7 @@
         "                  number: 8080"
       ],
       "compat": [
-        "# eks-alb-nlb-pqc.yaml — Amazon EKS Transitional PQ Rollout + Audit",
+        "# eks-alb-nlb-pqc.yaml \u2014 Amazon EKS Transitional PQ Rollout + Audit",
         "apiVersion: networking.k8s.io/v1",
         "kind: Ingress",
         "metadata:",
@@ -158,7 +158,7 @@
     "category": "k8s",
     "lang": "yaml",
     "filename": "envoy-gateway-pqc.yaml",
-    "minVersion": "Envoy Gateway v1.3+ · Gateway API v1.2+",
+    "minVersion": "Envoy Gateway v1.3+ \u00b7 Gateway API v1.2+",
     "support": "Recommended Ingress Replacement",
     "supportTone": "emerald",
     "tags": [
@@ -169,7 +169,7 @@
       "X25519MLKEM768",
       "eks"
     ],
-    "summary": "Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) on Kubernetes Gateway API listeners using Envoy Gateway’s `ClientTrafficPolicy` CRD (the recommended successor to retired `ingress-nginx`).",
+    "summary": "Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) on Kubernetes Gateway API listeners using Envoy Gateway\u2019s `ClientTrafficPolicy` CRD (the recommended successor to retired `ingress-nginx`).",
     "note": "With community `ingress-nginx` archived read-only in March 2026, Envoy Gateway + Gateway API is the primary cloud-native path for BoringSSL-backed `X25519MLKEM768`.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
@@ -178,7 +178,7 @@
     },
     "templates": {
       "hybrid": [
-        "# envoy-gateway-pqc.yaml — Gateway API + Envoy Gateway (Hybrid Modern)",
+        "# envoy-gateway-pqc.yaml \u2014 Gateway API + Envoy Gateway (Hybrid Modern)",
         "apiVersion: gateway.networking.k8s.io/v1",
         "kind: Gateway",
         "metadata:",
@@ -215,7 +215,7 @@
         "      - P-256"
       ],
       "cnsa2": [
-        "# envoy-gateway-pqc.yaml — Envoy Gateway (CNSA 2.0 / Strict TLS 1.3)",
+        "# envoy-gateway-pqc.yaml \u2014 Envoy Gateway (CNSA 2.0 / Strict TLS 1.3)",
         "apiVersion: gateway.envoyproxy.io/v1alpha1",
         "kind: ClientTrafficPolicy",
         "metadata:",
@@ -233,7 +233,7 @@
         "      - X25519MLKEM768"
       ],
       "compat": [
-        "# envoy-gateway-pqc.yaml — Envoy Gateway (Transitional TLS 1.3 PQ + TLS 1.2)",
+        "# envoy-gateway-pqc.yaml \u2014 Envoy Gateway (Transitional TLS 1.3 PQ + TLS 1.2)",
         "apiVersion: gateway.envoyproxy.io/v1alpha1",
         "kind: ClientTrafficPolicy",
         "metadata:",
@@ -269,8 +269,8 @@
     "category": "k8s",
     "lang": "yaml",
     "filename": "ingress-nginx-pqc-configmap.yaml",
-    "minVersion": "OpenSSL 3.5+ Build · Community EOL Mar 2026",
-    "support": "Retired Mar 2026 — Migrate",
+    "minVersion": "OpenSSL 3.5+ Build \u00b7 Community EOL Mar 2026",
+    "support": "Retired Mar 2026 \u2014 Migrate",
     "supportTone": "amber",
     "tags": [
       "kubernetes",
@@ -281,7 +281,7 @@
       "X25519MLKEM768",
       "eol"
     ],
-    "summary": "Cluster-wide `ConfigMap` enabling `X25519MLKEM768` on OpenSSL 3.5+ NGINX Ingress builds — with urgent migration notice because community `ingress-nginx` was archived read-only in March 2026 (`v1.15.1`).",
+    "summary": "Cluster-wide `ConfigMap` enabling `X25519MLKEM768` on OpenSSL 3.5+ NGINX Ingress builds \u2014 with urgent migration notice because community `ingress-nginx` was archived read-only in March 2026 (`v1.15.1`).",
     "note": "WARNING: Community `ingress-nginx` reached EOL in March 2026 and stock builds lack OpenSSL 3.5+ updates. Verify `nginx -V` before applying `ssl-ecdh-curve`, and plan migration to Gateway API (Envoy Gateway / NGINX Gateway Fabric) or EKS AWS Load Balancer Controller.",
     "verify": {
       "hybrid": "kubectl -n ingress-nginx exec deploy/ingress-nginx-controller -- nginx -V 2>&1 | grep -i openssl && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
@@ -290,7 +290,7 @@
     },
     "templates": {
       "hybrid": [
-        "# ingress-nginx-pqc-configmap.yaml — Hybrid Modern (Requires OpenSSL 3.5+ Build)",
+        "# ingress-nginx-pqc-configmap.yaml \u2014 Hybrid Modern (Requires OpenSSL 3.5+ Build)",
         "# NOTE: Community ingress-nginx was archived read-only in March 2026 (v1.15.1).",
         "# Migrate to Gateway API (Envoy Gateway / NGINX Gateway Fabric) or AWS LB Controller.",
         "apiVersion: v1",
@@ -308,7 +308,7 @@
         "  hsts-preload: \"true\""
       ],
       "cnsa2": [
-        "# ingress-nginx-pqc-configmap.yaml — CNSA 2.0 Strict (Requires OpenSSL 3.5+ Build)",
+        "# ingress-nginx-pqc-configmap.yaml \u2014 CNSA 2.0 Strict (Requires OpenSSL 3.5+ Build)",
         "# Consider migrating to AWS ALB FIPS-PQ or Envoy Gateway for actively patched PQC.",
         "apiVersion: v1",
         "kind: ConfigMap",
@@ -325,7 +325,7 @@
         "  hsts-preload: \"true\""
       ],
       "compat": [
-        "# ingress-nginx-pqc-configmap.yaml — Transitional (TLS 1.3 PQ + TLS 1.2)",
+        "# ingress-nginx-pqc-configmap.yaml \u2014 Transitional (TLS 1.3 PQ + TLS 1.2)",
         "# On EKS, place an AWS ALB with ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 in front",
         "# if your legacy ingress-nginx container is still linked against OpenSSL 3.0/3.2.",
         "apiVersion: v1",
@@ -357,7 +357,7 @@
     "category": "k8s",
     "lang": "yaml",
     "filename": "istio-pqc-operator.yaml",
-    "minVersion": "Istio 1.27+ · Envoy BoringSSL PQ",
+    "minVersion": "Istio 1.27+ \u00b7 Envoy BoringSSL PQ",
     "support": "Native meshConfig Curves",
     "supportTone": "emerald",
     "tags": [
@@ -377,7 +377,7 @@
     },
     "templates": {
       "hybrid": [
-        "# istio-pqc-operator.yaml — Istio 1.27+ Hybrid Modern (Ingress/Egress Gateways & External TLS)",
+        "# istio-pqc-operator.yaml \u2014 Istio 1.27+ Hybrid Modern (Ingress/Egress Gateways & External TLS)",
         "apiVersion: install.istio.io/v1alpha1",
         "kind: IstioOperator",
         "spec:",
@@ -390,7 +390,7 @@
         "        - P-256"
       ],
       "cnsa2": [
-        "# istio-pqc-operator.yaml — Istio 1.27+ Strict PQC / Compliance Profile",
+        "# istio-pqc-operator.yaml \u2014 Istio 1.27+ Strict PQC / Compliance Profile",
         "apiVersion: install.istio.io/v1alpha1",
         "kind: IstioOperator",
         "spec:",
@@ -411,7 +411,7 @@
         "            value: \"fips-140-2\""
       ],
       "compat": [
-        "# istio-pqc-operator.yaml — Istio 1.27+ Transitional (TLS 1.3 PQ + TLS 1.2)",
+        "# istio-pqc-operator.yaml \u2014 Istio 1.27+ Transitional (TLS 1.3 PQ + TLS 1.2)",
         "apiVersion: install.istio.io/v1alpha1",
         "kind: IstioOperator",
         "spec:",
@@ -461,7 +461,7 @@
     },
     "templates": {
       "hybrid": [
-        "# k8s-control-plane-pqc.sh — Verify K8s v1.33+ (Go 1.24+) Control Plane Hybrid PQ-TLS",
+        "# k8s-control-plane-pqc.sh \u2014 Verify K8s v1.33+ (Go 1.24+) Control Plane Hybrid PQ-TLS",
         "# 1. Confirm both kubectl client and kube-apiserver are compiled with Go >= 1.24:",
         "kubectl version -o json | jq '{",
         "  kubectl_go: .clientVersion.goVersion,",
@@ -476,7 +476,7 @@
         "#   - --tls-min-version=VersionTLS13"
       ],
       "cnsa2": [
-        "# k8s-control-plane-pqc.sh — Enforce TLS 1.3 Only on kube-apiserver & etcd (Self-Managed)",
+        "# k8s-control-plane-pqc.sh \u2014 Enforce TLS 1.3 Only on kube-apiserver & etcd (Self-Managed)",
         "# /etc/kubernetes/manifests/kube-apiserver.yaml:",
         "#   - --tls-min-version=VersionTLS13",
         "#",
@@ -489,7 +489,7 @@
         "kubectl -n kube-system exec etcd-control-plane-1 -- etcd --version"
       ],
       "compat": [
-        "# k8s-control-plane-pqc.sh — Audit Cluster Components for Pre-Go-1.24 Skew",
+        "# k8s-control-plane-pqc.sh \u2014 Audit Cluster Components for Pre-Go-1.24 Skew",
         "kubectl version -o yaml",
         "kubectl get nodes -o custom-columns=NAME:.metadata.name,KUBELET:.status.nodeInfo.kubeletVersion,OS:.status.nodeInfo.osImage"
       ]
@@ -533,7 +533,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# docker-containerd-pqc.sh — Verify Go 1.24+ Hybrid ML-KEM on Docker & containerd",
+        "# docker-containerd-pqc.sh \u2014 Verify Go 1.24+ Hybrid ML-KEM on Docker & containerd",
         "set -euo pipefail",
         "",
         "# 1. Verify both Docker daemon/CLI and containerd are built with Go >= 1.24",
@@ -547,7 +547,7 @@
         "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null"
       ],
       "cnsa2": [
-        "# /etc/docker/daemon.json — Enforce Mutual TLS on Remote Docker API",
+        "# /etc/docker/daemon.json \u2014 Enforce Mutual TLS on Remote Docker API",
         "{",
         "  \"tls\": true,",
         "  \"tlsverify\": true,",
@@ -602,7 +602,7 @@
     },
     "templates": {
       "hybrid": [
-        "# cilium-pqc-values.yaml — Helm values for Cilium Transparent IPsec (AES-256-GCM)",
+        "# cilium-pqc-values.yaml \u2014 Helm values for Cilium Transparent IPsec (AES-256-GCM)",
         "# Symmetric 256-bit IPsec avoids classical Curve25519 KEX exposure on pod-to-pod traffic",
         "encryption:",
         "  enabled: true",
@@ -627,7 +627,7 @@
         "        enabled: true"
       ],
       "cnsa2": [
-        "# cilium-pqc-values.yaml — CNSA 2.0 Profile (AES-256-GCM IPsec + Strict Node Encryption)",
+        "# cilium-pqc-values.yaml \u2014 CNSA 2.0 Profile (AES-256-GCM IPsec + Strict Node Encryption)",
         "encryption:",
         "  enabled: true",
         "  type: ipsec",
@@ -641,7 +641,7 @@
         "    secretName: cilium-ipsec-keys"
       ],
       "compat": [
-        "# cilium-pqc-values.yaml — WireGuard Fallback (Note: Kernel WireGuard is Classical Curve25519)",
+        "# cilium-pqc-values.yaml \u2014 WireGuard Fallback (Note: Kernel WireGuard is Classical Curve25519)",
         "# Prefer IPsec AES-256-GCM above for immediate HNDL resistance until kernel PQ WireGuard ships",
         "encryption:",
         "  enabled: true",
@@ -687,7 +687,7 @@
     },
     "templates": {
       "hybrid": [
-        "# linkerd-pqc-values.yaml — Linkerd Control Plane (Short-Lived Identity + TLS 1.3 Mesh)",
+        "# linkerd-pqc-values.yaml \u2014 Linkerd Control Plane (Short-Lived Identity + TLS 1.3 Mesh)",
         "identity:",
         "  issuer:",
         "    issuanceLifetime: 24h0m0s",
@@ -702,7 +702,7 @@
         "# step certificate create root.linkerd.cluster.local ca.crt ca.key --profile root-ca --kty EC --curve P-384 --no-password --insecure"
       ],
       "cnsa2": [
-        "# linkerd-pqc-values.yaml — High-Assurance Zero-Trust Mesh (Deny Unauthenticated + 12h Leaf TTL)",
+        "# linkerd-pqc-values.yaml \u2014 High-Assurance Zero-Trust Mesh (Deny Unauthenticated + 12h Leaf TTL)",
         "identity:",
         "  issuer:",
         "    issuanceLifetime: 12h0m0s",
@@ -711,7 +711,7 @@
         "  defaultInboundPolicy: deny"
       ],
       "compat": [
-        "# linkerd-pqc-values.yaml — Transitional Audit Mode (Allow Unauthenticated While Migrating)",
+        "# linkerd-pqc-values.yaml \u2014 Transitional Audit Mode (Allow Unauthenticated While Migrating)",
         "identity:",
         "  issuer:",
         "    issuanceLifetime: 24h0m0s",
@@ -757,7 +757,7 @@
     },
     "templates": {
       "hybrid": [
-        "# Corefile — CoreDNS (Go 1.24+) Hybrid X25519MLKEM768 DoT Server & Upstream Forwarder",
+        "# Corefile \u2014 CoreDNS (Go 1.24+) Hybrid X25519MLKEM768 DoT Server & Upstream Forwarder",
         "tls://.:853 {",
         "    tls /etc/coredns/certs/{{domain}}-fullchain.pem /etc/coredns/certs/{{domain}}-privkey.pem",
         "    forward . tls://1.1.1.1 tls://1.0.0.1 {",
@@ -770,7 +770,7 @@
         "}"
       ],
       "cnsa2": [
-        "# Corefile — Strict Encrypted DoT Forwarding + Mutual TLS Client Verification",
+        "# Corefile \u2014 Strict Encrypted DoT Forwarding + Mutual TLS Client Verification",
         "tls://.:853 {",
         "    tls /etc/coredns/certs/{{domain}}-fullchain.pem /etc/coredns/certs/{{domain}}-privkey.pem /etc/coredns/certs/client-ca.pem",
         "    forward . tls://dns.{{domain}}:853 {",
@@ -782,7 +782,7 @@
         "}"
       ],
       "compat": [
-        "# Corefile — Standard K8s UDP/TCP 53 Inside Cluster + PQ DoT Egress to Upstream",
+        "# Corefile \u2014 Standard K8s UDP/TCP 53 Inside Cluster + PQ DoT Egress to Upstream",
         ".:53 {",
         "    kubernetes cluster.local in-addr.arpa ip6.arpa {",
         "        pods insecure",
@@ -833,7 +833,7 @@
     },
     "templates": {
       "hybrid": [
-        "# argocd-cmd-params-cm.yaml — Argo CD (Go 1.24+ Hybrid Modern TLS 1.3)",
+        "# argocd-cmd-params-cm.yaml \u2014 Argo CD (Go 1.24+ Hybrid Modern TLS 1.3)",
         "apiVersion: v1",
         "kind: ConfigMap",
         "metadata:",
@@ -847,7 +847,7 @@
         "  reposerver.tls.maxversion: \"1.3\""
       ],
       "cnsa2": [
-        "# argocd-cmd-params-cm.yaml — Strict TLS 1.3 + External OpenSSL 3.5+ Ingress for ML-KEM-1024",
+        "# argocd-cmd-params-cm.yaml \u2014 Strict TLS 1.3 + External OpenSSL 3.5+ Ingress for ML-KEM-1024",
         "# Note: Front argocd-server with OpenSSL 3.5+ NGINX/HAProxy if SecP384r1MLKEM1024 is mandated",
         "apiVersion: v1",
         "kind: ConfigMap",
@@ -861,7 +861,7 @@
         "  controller.repo.server.strict.tls: \"true\""
       ],
       "compat": [
-        "# argocd-cmd-params-cm.yaml — Transitional (TLS 1.3 X25519MLKEM768 + TLS 1.2 Legacy Webhooks)",
+        "# argocd-cmd-params-cm.yaml \u2014 Transitional (TLS 1.3 X25519MLKEM768 + TLS 1.2 Legacy Webhooks)",
         "apiVersion: v1",
         "kind: ConfigMap",
         "metadata:",
@@ -889,7 +889,7 @@
     "category": "k8s",
     "lang": "yaml",
     "filename": "cert-manager-p384-acme.yaml",
-    "minVersion": "cert-manager v1.18.0+ (spec.acme.profile) · v1.15+ (ECDSA P-384)",
+    "minVersion": "cert-manager v1.18.0+ (spec.acme.profile) \u00b7 v1.15+ (ECDSA P-384)",
     "support": "ECDSA P-384 + ACME Profiles (v1.18+)",
     "supportTone": "emerald",
     "tags": [
@@ -910,7 +910,7 @@
     },
     "templates": {
       "hybrid": [
-        "# cert-manager-p384-acme.yaml — Hybrid Modern (ECDSA P-384 + Let's Encrypt ACME Profile)",
+        "# cert-manager-p384-acme.yaml \u2014 Hybrid Modern (ECDSA P-384 + Let's Encrypt ACME Profile)",
         "apiVersion: cert-manager.io/v1",
         "kind: ClusterIssuer",
         "metadata:",
@@ -945,7 +945,7 @@
         "    rotationPolicy: Always"
       ],
       "cnsa2": [
-        "# cert-manager-p384-acme.yaml — CNSA 2.0 Transitional (Strict ECDSA P-384 + Short Lifetime)",
+        "# cert-manager-p384-acme.yaml \u2014 CNSA 2.0 Transitional (Strict ECDSA P-384 + Short Lifetime)",
         "apiVersion: cert-manager.io/v1",
         "kind: Certificate",
         "metadata:",
@@ -966,7 +966,7 @@
         "    rotationPolicy: Always"
       ],
       "compat": [
-        "# cert-manager-p384-acme.yaml — Transitional Fallback (RSA-3072 for Legacy Clients)",
+        "# cert-manager-p384-acme.yaml \u2014 Transitional Fallback (RSA-3072 for Legacy Clients)",
         "apiVersion: cert-manager.io/v1",
         "kind: Certificate",
         "metadata:",
@@ -1002,7 +1002,7 @@
     "category": "k8s",
     "lang": "bash",
     "filename": "openshift-rhel10-pqc.sh",
-    "minVersion": "OpenShift 4.22+ · RHEL 10.1+",
+    "minVersion": "OpenShift 4.22+ \u00b7 RHEL 10.1+",
     "support": "Default On (OCP 4.22 / RHEL 10.1+)",
     "supportTone": "emerald",
     "tags": [
@@ -1023,7 +1023,7 @@
     },
     "templates": {
       "hybrid": [
-        "# openshift-rhel10-pqc.sh — OpenShift 4.22+ Modern TLS 1.3 + RHEL 10.1+ DEFAULT Policy",
+        "# openshift-rhel10-pqc.sh \u2014 OpenShift 4.22+ Modern TLS 1.3 + RHEL 10.1+ DEFAULT Policy",
         "# 1. Enforce Modern (TLS 1.3 + default X25519MLKEM768) on OpenShift default IngressController",
         "oc patch ingresscontroller default -n openshift-ingress-operator \\",
         "  --type=merge -p '{\"spec\":{\"tlsSecurityProfile\":{\"type\":\"Modern\"}}}'",
@@ -1037,7 +1037,7 @@
         "update-crypto-policies --show"
       ],
       "cnsa2": [
-        "# openshift-rhel10-pqc.sh — CNSA 2.0 / FIPS Mode (SecP384r1MLKEM1024)",
+        "# openshift-rhel10-pqc.sh \u2014 CNSA 2.0 / FIPS Mode (SecP384r1MLKEM1024)",
         "oc patch ingresscontroller default -n openshift-ingress-operator \\",
         "  --type=merge -p '{\"spec\":{\"tlsSecurityProfile\":{\"type\":\"Modern\"}}}'",
         "",
@@ -1046,7 +1046,7 @@
         "update-crypto-policies --show"
       ],
       "compat": [
-        "# openshift-rhel10-pqc.sh — Transitional (OpenShift Intermediate: TLS 1.2 + TLS 1.3 Hybrid)",
+        "# openshift-rhel10-pqc.sh \u2014 Transitional (OpenShift Intermediate: TLS 1.2 + TLS 1.3 Hybrid)",
         "oc patch ingresscontroller default -n openshift-ingress-operator \\",
         "  --type=merge -p '{\"spec\":{\"tlsSecurityProfile\":{\"type\":\"Intermediate\"}}}'",
         "",
@@ -1070,7 +1070,7 @@
     "category": "k8s",
     "lang": "yaml",
     "filename": "gateway-api-e2e-pqc-tls.yaml",
-    "minVersion": "Gateway API v1.4+ (Standard Channel) · Envoy Gateway v1.5+",
+    "minVersion": "Gateway API v1.4+ (Standard Channel) \u00b7 Envoy Gateway v1.5+",
     "support": "GA BackendTLSPolicy v1 + PQ ClientTrafficPolicy",
     "supportTone": "emerald",
     "tags": [
@@ -1084,7 +1084,7 @@
       "X25519MLKEM768"
     ],
     "summary": "Secures both legs of Kubernetes Gateway API traffic: downstream TLS 1.3 hybrid `ML-KEM` (`ClientTrafficPolicy` with `minVersion`, `alpnProtocols`, and `ecdhCurves`) plus upstream Gateway-to-Service TLS re-encryption via GA `BackendTLSPolicy` (`gateway.networking.k8s.io/v1`).",
-    "note": "`BackendTLSPolicy` graduated to `gateway.networking.k8s.io/v1` (Standard Channel) in Gateway API `v1.4.0`. `spec.validation.caCertificateRefs` (referencing a same-namespace `ConfigMap` with a `ca.crt` key) and `wellKnownCACertificates` are mutually exclusive — setting both fails CEL validation.",
+    "note": "`BackendTLSPolicy` graduated to `gateway.networking.k8s.io/v1` (Standard Channel) in Gateway API `v1.4.0`. `spec.validation.caCertificateRefs` (referencing a same-namespace `ConfigMap` with a `ca.crt` key) and `wellKnownCACertificates` are mutually exclusive \u2014 setting both fails CEL validation.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -alpn h2 -brief </dev/null && kubectl get backendtlspolicy,clienttrafficpolicy -A",
       "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -alpn h2 -brief </dev/null && kubectl get backendtlspolicy -o wide",
@@ -1092,7 +1092,7 @@
     },
     "templates": {
       "hybrid": [
-        "# gateway-api-e2e-pqc-tls.yaml — End-to-End Gateway API TLS (Hybrid Modern)",
+        "# gateway-api-e2e-pqc-tls.yaml \u2014 End-to-End Gateway API TLS (Hybrid Modern)",
         "apiVersion: gateway.networking.k8s.io/v1",
         "kind: Gateway",
         "metadata:",
@@ -1152,7 +1152,7 @@
         "        name: internal-backend-ca"
       ],
       "cnsa2": [
-        "# gateway-api-e2e-pqc-tls.yaml — End-to-End Gateway API TLS (CNSA 2.0 Strict)",
+        "# gateway-api-e2e-pqc-tls.yaml \u2014 End-to-End Gateway API TLS (CNSA 2.0 Strict)",
         "apiVersion: gateway.envoyproxy.io/v1alpha1",
         "kind: ClientTrafficPolicy",
         "metadata:",
@@ -1192,7 +1192,7 @@
         "        name: cnsa2-internal-ca"
       ],
       "compat": [
-        "# gateway-api-e2e-pqc-tls.yaml — Transitional (TLS 1.2+ Downstream + System CA Upstream)",
+        "# gateway-api-e2e-pqc-tls.yaml \u2014 Transitional (TLS 1.2+ Downstream + System CA Upstream)",
         "apiVersion: gateway.envoyproxy.io/v1alpha1",
         "kind: ClientTrafficPolicy",
         "metadata:",
@@ -1243,6 +1243,425 @@
       {
         "label": "Envoy Gateway API Extension Types (ClientTrafficPolicy TLS)",
         "url": "https://gateway.envoyproxy.io/v1.9/api/extension_types/"
+      }
+    ]
+  },
+  {
+    "id": "keycloak-tls-pqc",
+    "name": "Keycloak 26+ on Kubernetes (Quarkus TLS 1.3 & JDK 27 JEP 527)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "keycloak-pqc-deployment.yaml",
+    "minVersion": "Keycloak 26+ \u00b7 JDK 27 (JEP 527) or OpenSSL 3.5+ / Envoy Edge",
+    "support": "JDK 27 JEP 527 / Edge TLS Offload",
+    "supportTone": "emerald",
+    "tags": [
+      "keycloak",
+      "kubernetes",
+      "quarkus",
+      "oidc",
+      "iam",
+      "jdk27",
+      "jep527",
+      "X25519MLKEM768"
+    ],
+    "summary": "Enforces TLS 1.3 (`KC_HTTPS_PROTOCOLS=TLSv1.3`) on Keycloak 26+ Quarkus pods with JDK 27 (`JEP 527`) hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` via `jdk.tls.namedGroups`, or edge-terminated PQ TLS behind an OpenSSL 3.5+ / Envoy Gateway proxy (`KC_PROXY_HEADERS=xforwarded`).",
+    "note": "JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only; TLS 1.3 hybrid key exchange landed in **JDK 27 (`JEP 527`)**. On JDK 27, `X25519MLKEM768` is default while `SecP384r1MLKEM1024` must be opted into via `-Djdk.tls.namedGroups`. If your Keycloak container runs JDK 21/25, terminate hybrid `X25519MLKEM768` at your Ingress/Gateway (`compat` profile).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
+      "compat": "kubectl -n iam exec deploy/keycloak -- java -version"
+    },
+    "templates": {
+      "hybrid": [
+        "# keycloak-pqc-deployment.yaml \u2014 Keycloak 26+ Direct TLS 1.3 + JDK 27 (JEP 527) Hybrid Modern",
+        "apiVersion: apps/v1",
+        "kind: Deployment",
+        "metadata:",
+        "  name: keycloak",
+        "  namespace: iam",
+        "spec:",
+        "  replicas: 2",
+        "  selector:",
+        "    matchLabels:",
+        "      app: keycloak",
+        "  template:",
+        "    metadata:",
+        "      labels:",
+        "        app: keycloak",
+        "    spec:",
+        "      containers:",
+        "        - name: keycloak",
+        "          image: quay.io/keycloak/keycloak:26.0",
+        "          args: [\"start\"]",
+        "          env:",
+        "            - name: KC_HOSTNAME",
+        "              value: \"https://{{domain}}\"",
+        "            - name: KC_HTTP_ENABLED",
+        "              value: \"false\"",
+        "            - name: KC_HTTPS_PORT",
+        "              value: \"8443\"",
+        "            - name: KC_HTTPS_PROTOCOLS",
+        "              value: \"TLSv1.3\"",
+        "            - name: KC_HTTPS_CERTIFICATE_FILE",
+        "              value: \"/etc/x509/https/tls.crt\"",
+        "            - name: KC_HTTPS_CERTIFICATE_KEY_FILE",
+        "              value: \"/etc/x509/https/tls.key\"",
+        "            # Requires JDK 27+ (JEP 527); X25519MLKEM768 is first in default namedGroups",
+        "            - name: JAVA_OPTS_APPEND",
+        "              value: \"-Djdk.tls.namedGroups=X25519MLKEM768,secp384r1,x25519\"",
+        "          ports:",
+        "            - name: https",
+        "              containerPort: 8443",
+        "          volumeMounts:",
+        "            - name: tls-certs",
+        "              mountPath: /etc/x509/https",
+        "              readOnly: true",
+        "      volumes:",
+        "        - name: tls-certs",
+        "          secret:",
+        "            secretName: {{domain_slug}}-tls"
+      ],
+      "cnsa2": [
+        "# keycloak-pqc-deployment.yaml \u2014 Keycloak 26+ Strict TLS 1.3 + JDK 27 SecP384r1MLKEM1024 (CNSA 2.0)",
+        "apiVersion: apps/v1",
+        "kind: Deployment",
+        "metadata:",
+        "  name: keycloak",
+        "  namespace: iam",
+        "spec:",
+        "  replicas: 2",
+        "  selector:",
+        "    matchLabels:",
+        "      app: keycloak",
+        "  template:",
+        "    metadata:",
+        "      labels:",
+        "        app: keycloak",
+        "    spec:",
+        "      containers:",
+        "        - name: keycloak",
+        "          image: quay.io/keycloak/keycloak:26.0",
+        "          args: [\"start\"]",
+        "          env:",
+        "            - name: KC_HOSTNAME",
+        "              value: \"https://{{domain}}\"",
+        "            - name: KC_HTTP_ENABLED",
+        "              value: \"false\"",
+        "            - name: KC_HTTPS_PORT",
+        "              value: \"8443\"",
+        "            - name: KC_HTTPS_PROTOCOLS",
+        "              value: \"TLSv1.3\"",
+        "            - name: KC_HTTPS_CERTIFICATE_FILE",
+        "              value: \"/etc/x509/https/tls.crt\"",
+        "            - name: KC_HTTPS_CERTIFICATE_KEY_FILE",
+        "              value: \"/etc/x509/https/tls.key\"",
+        "            # JEP 527: SecP384r1MLKEM1024 is opt-in via jdk.tls.namedGroups",
+        "            - name: JAVA_OPTS_APPEND",
+        "              value: \"-Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768\"",
+        "          ports:",
+        "            - name: https",
+        "              containerPort: 8443",
+        "          volumeMounts:",
+        "            - name: tls-certs",
+        "              mountPath: /etc/x509/https",
+        "              readOnly: true",
+        "      volumes:",
+        "        - name: tls-certs",
+        "          secret:",
+        "            secretName: {{domain_slug}}-tls"
+      ],
+      "compat": [
+        "# keycloak-pqc-deployment.yaml \u2014 Edge PQ TLS Offload (For JDK 21/25 Keycloak Behind Envoy/OpenSSL 3.5+ Gateway)",
+        "apiVersion: apps/v1",
+        "kind: Deployment",
+        "metadata:",
+        "  name: keycloak",
+        "  namespace: iam",
+        "spec:",
+        "  replicas: 2",
+        "  selector:",
+        "    matchLabels:",
+        "      app: keycloak",
+        "  template:",
+        "    metadata:",
+        "      labels:",
+        "        app: keycloak",
+        "    spec:",
+        "      containers:",
+        "        - name: keycloak",
+        "          image: quay.io/keycloak/keycloak:26.0",
+        "          args: [\"start\"]",
+        "          env:",
+        "            - name: KC_HOSTNAME",
+        "              value: \"https://{{domain}}\"",
+        "            # Terminate X25519MLKEM768 at Envoy Gateway / OpenSSL 3.5+ Ingress in front of Keycloak",
+        "            - name: KC_HTTP_ENABLED",
+        "              value: \"true\"",
+        "            - name: KC_PROXY_HEADERS",
+        "              value: \"xforwarded\"",
+        "          ports:",
+        "            - name: http",
+        "              containerPort: 8080"
+      ]
+    },
+    "references": [
+      {
+        "label": "Keycloak Server Guide: Configuring TLS",
+        "url": "https://www.keycloak.org/server/enabletls"
+      },
+      {
+        "label": "Keycloak Server Guide: Using a Reverse Proxy",
+        "url": "https://www.keycloak.org/server/reverseproxy"
+      },
+      {
+        "label": "OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3",
+        "url": "https://openjdk.org/jeps/527"
+      }
+    ]
+  },
+  {
+    "id": "traefik-v35-k8s-pqc",
+    "name": "Traefik Proxy v3.5+ Kubernetes TLSOption CRD",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "traefik-tlsoption-pqc.yaml",
+    "minVersion": "Traefik v3.5.0+ (PR #11731 X25519MLKEM768) \u00b7 v3.6+ (SecP384r1MLKEM1024)",
+    "support": "Native TLSOption CRD (v3.5+)",
+    "supportTone": "emerald",
+    "tags": [
+      "traefik",
+      "kubernetes",
+      "crd",
+      "TLSOption",
+      "IngressRoute",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Configures Traefik's Kubernetes `TLSOption` (`traefik.io/v1alpha1`) and `IngressRoute` CRDs to enforce TLS 1.3 with hybrid `X25519MLKEM768` (Traefik v3.5+, PR #11731) and `SecP384r1MLKEM1024` (Traefik v3.6+).",
+    "note": "Explicit `spec.curvePreferences` replaces Go's defaults (and Go applies its own preference order). Listing only classical curves disables PQ KEX and logs an HNDL warning. Naming a `TLSOption` `default` applies globally to routers without an explicit `tls.options` reference.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
+      "compat": "kubectl get tlsoption,ingressroute -A"
+    },
+    "templates": {
+      "hybrid": [
+        "# traefik-tlsoption-pqc.yaml \u2014 Traefik v3.5+ Kubernetes TLSOption + IngressRoute (Hybrid Modern)",
+        "apiVersion: traefik.io/v1alpha1",
+        "kind: TLSOption",
+        "metadata:",
+        "  name: pqc-hybrid",
+        "  namespace: default",
+        "spec:",
+        "  minVersion: VersionTLS13",
+        "  sniStrict: true",
+        "  alpnProtocols:",
+        "    - h2",
+        "    - http/1.1",
+        "  # Requires Traefik v3.5.0+ (PR #11731) for X25519MLKEM768",
+        "  curvePreferences:",
+        "    - X25519MLKEM768",
+        "    - CurveP384",
+        "    - X25519",
+        "---",
+        "apiVersion: traefik.io/v1alpha1",
+        "kind: IngressRoute",
+        "metadata:",
+        "  name: app-pqc-route",
+        "  namespace: default",
+        "spec:",
+        "  entryPoints:",
+        "    - websecure",
+        "  routes:",
+        "    - match: Host(`{{domain}}`)",
+        "      kind: Rule",
+        "      services:",
+        "        - name: app-svc",
+        "          port: 8080",
+        "  tls:",
+        "    secretName: {{domain_slug}}-tls",
+        "    options:",
+        "      name: pqc-hybrid",
+        "      namespace: default"
+      ],
+      "cnsa2": [
+        "# traefik-tlsoption-pqc.yaml \u2014 Traefik v3.6+ Strict Hybrid PQC Only (CNSA 2.0 / PQ-Only Clients)",
+        "# Note: SecP384r1MLKEM1024 & SecP256r1MLKEM768 require Traefik v3.6+ (Go 1.26+)",
+        "apiVersion: traefik.io/v1alpha1",
+        "kind: TLSOption",
+        "metadata:",
+        "  name: default",
+        "  namespace: default",
+        "spec:",
+        "  minVersion: VersionTLS13",
+        "  sniStrict: true",
+        "  alpnProtocols:",
+        "    - h2",
+        "  curvePreferences:",
+        "    - SecP384r1MLKEM1024",
+        "    - X25519MLKEM768"
+      ],
+      "compat": [
+        "# traefik-tlsoption-pqc.yaml \u2014 Traefik v3.5+ Transitional (TLS 1.3 PQ + TLS 1.2 Legacy)",
+        "apiVersion: traefik.io/v1alpha1",
+        "kind: TLSOption",
+        "metadata:",
+        "  name: pqc-compat",
+        "  namespace: default",
+        "spec:",
+        "  minVersion: VersionTLS12",
+        "  sniStrict: true",
+        "  alpnProtocols:",
+        "    - h2",
+        "    - http/1.1",
+        "  curvePreferences:",
+        "    - X25519MLKEM768",
+        "    - CurveP384",
+        "    - CurveP256",
+        "    - X25519",
+        "  cipherSuites:",
+        "    - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+        "    - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+        "    - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256"
+      ]
+    },
+    "references": [
+      {
+        "label": "Traefik Proxy Docs: TLS Options & Post-Quantum curvePreferences",
+        "url": "https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/tls-options/"
+      },
+      {
+        "label": "Traefik Proxy Docs: TLS Algorithms & Post-Quantum Key Exchange",
+        "url": "https://doc.traefik.io/traefik/security/tls-algorithms/"
+      },
+      {
+        "label": "Traefik PR #11731: Support X25519MLKEM768 in curvePreferences (v3.5+)",
+        "url": "https://github.com/traefik/traefik/pull/11731"
+      }
+    ]
+  },
+  {
+    "id": "harbor-registry-pqc",
+    "name": "Harbor OCI Container Registry on Kubernetes (Helm + PQ Edge)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "harbor-pqc-values.yaml",
+    "minVersion": "Harbor Helm Chart v1.16+ (Harbor v2.12+)",
+    "support": "PQ Edge TLS (Gateway/Ingress) + Internal TLS",
+    "supportTone": "emerald",
+    "tags": [
+      "harbor",
+      "oci",
+      "registry",
+      "kubernetes",
+      "helm",
+      "cosign",
+      "notation",
+      "X25519MLKEM768"
+    ],
+    "summary": "Configures Harbor's official Helm chart (`expose.tls`, Gateway API `expose.route`, or Ingress `expose.ingress` plus `internalTLS`) for hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` image push/pull transport and strong internal cluster TLS.",
+    "note": "Harbor stores OCI artifact signatures created by Cosign and Notation; both tools currently sign with classical keys (prefer ECDSA P-384 keys over P-256 while tracking FIPS 204 `ML-DSA` support). Pair `expose.type: route` with an Envoy Gateway `ClientTrafficPolicy` for actively maintained `X25519MLKEM768` termination.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
+      "compat": "helm get values harbor -n harbor"
+    },
+    "templates": {
+      "hybrid": [
+        "# harbor-pqc-values.yaml \u2014 Harbor Helm Chart (Ingress TLS + OpenSSL 3.5+ / Envoy Edge + Internal TLS)",
+        "# Install: helm upgrade --install harbor harbor/harbor -n harbor --create-namespace -f harbor-pqc-values.yaml",
+        "expose:",
+        "  type: ingress",
+        "  tls:",
+        "    enabled: true",
+        "    certSource: secret",
+        "    secret:",
+        "      # Provision with cert-manager using ECDSA P-384 privateKey",
+        "      secretName: {{domain_slug}}-tls",
+        "  ingress:",
+        "    hosts:",
+        "      core: \"{{domain}}\"",
+        "    controller: default",
+        "    className: \"nginx\"",
+        "    annotations:",
+        "      nginx.ingress.kubernetes.io/ssl-redirect: \"true\"",
+        "      nginx.ingress.kubernetes.io/proxy-body-size: \"0\"",
+        "",
+        "externalURL: \"https://{{domain}}\"",
+        "",
+        "internalTLS:",
+        "  enabled: true",
+        "  strong_ssl_ciphers: true",
+        "  certSource: \"auto\""
+      ],
+      "cnsa2": [
+        "# harbor-pqc-values.yaml \u2014 Harbor Helm Chart via Gateway API HTTPRoute (Envoy Gateway SecP384r1MLKEM1024)",
+        "# Attach an Envoy Gateway ClientTrafficPolicy with ecdhCurves: [SecP384r1MLKEM1024, X25519MLKEM768] to the Gateway",
+        "expose:",
+        "  type: route",
+        "  tls:",
+        "    enabled: true",
+        "    certSource: none",
+        "  route:",
+        "    parentRefs:",
+        "      - name: edge-pqc-gateway",
+        "        namespace: default",
+        "        sectionName: https",
+        "        group: gateway.networking.k8s.io",
+        "        kind: Gateway",
+        "    hosts:",
+        "      - \"{{domain}}\"",
+        "",
+        "externalURL: \"https://{{domain}}\"",
+        "",
+        "internalTLS:",
+        "  enabled: true",
+        "  strong_ssl_ciphers: true",
+        "  certSource: \"auto\"",
+        "",
+        "# Artifact signing note: Sign OCI images with Cosign or Notation using ECDSA P-384 keys",
+        "# until FIPS 204 (ML-DSA) OCI signature verification lands upstream."
+      ],
+      "compat": [
+        "# harbor-pqc-values.yaml \u2014 Harbor Helm Chart on EKS with AWS ALB PQ Policy",
+        "expose:",
+        "  type: ingress",
+        "  tls:",
+        "    enabled: true",
+        "    certSource: none",
+        "  ingress:",
+        "    hosts:",
+        "      core: \"{{domain}}\"",
+        "    controller: alb",
+        "    className: \"alb\"",
+        "    annotations:",
+        "      alb.ingress.kubernetes.io/scheme: \"internet-facing\"",
+        "      alb.ingress.kubernetes.io/target-type: \"ip\"",
+        "      alb.ingress.kubernetes.io/listen-ports: '[{\"HTTPS\": 443}]'",
+        "      alb.ingress.kubernetes.io/ssl-policy: \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"",
+        "      alb.ingress.kubernetes.io/certificate-arn: \"arn:aws:acm:us-east-1:123456789012:certificate/YOUR-CERT-UUID\"",
+        "",
+        "externalURL: \"https://{{domain}}\"",
+        "",
+        "internalTLS:",
+        "  enabled: true",
+        "  strong_ssl_ciphers: true",
+        "  certSource: \"auto\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Harbor Helm Chart values.yaml (expose.tls, ingress, route, internalTLS)",
+        "url": "https://github.com/goharbor/harbor-helm/blob/main/values.yaml"
+      },
+      {
+        "label": "Harbor Docs: High Availability Installation with Helm",
+        "url": "https://goharbor.io/docs/2.14.0/install-config/harbor-ha-helm/"
+      },
+      {
+        "label": "Harbor Docs: Sign Images (Cosign & Notation)",
+        "url": "https://goharbor.io/docs/2.14.0/working-with-projects/working-with-images/sign-images/"
       }
     ]
   }
