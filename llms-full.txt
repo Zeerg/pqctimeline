@@ -6634,6 +6634,19 @@ func runCNSA2PQC() throws {
 - **Hetzner Storage Boxes** (Managed Storage · SFTP/SCP (Port 22) · SSH (Port 23)) — **Classical SSH/SFTP**
   - Supports SFTP/SCP on port 22 (RFC4716 keys) and extended SSH on port 23 (OpenSSH keys for Borg/rsync/restic) with no documented PQ SSH key exchange (`mlkem768x25519-sha256`).
 
+### Honeywell
+- Crypto Stack: Honeywell Aerospace Q-STATE (Satellite QKD + Layered PQC) · Honeywell Forge OT Cybersecurity
+- Posture: Aerospace Q-STATE advancing satellite QKD and layered QKD+PQC trials for defense and critical infrastructure; Forge OT suite remains classical
+- Summary: Honeywell Aerospace is developing and trialing its `Q-STATE` quantum-safe communications platform combining satellite-based Quantum Key Distribution (`QKD`) with defense-in-depth layered `QKD` and `PQC` for government, defense, aviation, and critical infrastructure, while Honeywell Forge OT cybersecurity software remains on classical cryptography.
+- Vendor Docs: https://www.honeywellaerospace.com/us/en/insights/articles/leading-the-way-in-secure-communications
+- References: [Honeywell Aerospace — Leading the Way in Secure Communications: Honeywell's Quantum Solutions (Aug 2025)](https://www.honeywellaerospace.com/us/en/insights/articles/leading-the-way-in-secure-communications), [Honeywell Aerospace — Defense Aircraft Connectivity & Digital Aviation (Q-STATE)](https://www.honeywellaerospace.com/us/en/insights/articles/defense-aircraft-connectivity-digital-aviation), [Honeywell — Forge Cybersecurity Suite Brochure (PDF)](https://prod-edam.honeywell.com/content/dam/honeywell-edam/pmt/hps/products/software/cyber-security/smx/Honeywell-Forge-Cybersecurity-Brochure.pdf), [Honeywell — Forge Cyber Insights Product Information Notice (PDF)](https://process.honeywell.com/content/dam/forge/en/documents/cybersecurity/PIN_Cybersecurity_Cyber%20Insights.pdf)
+
+- **Honeywell Aerospace Q-STATE (Quantum Communications)** (Aerospace, Defense & Satellite Secure Communications · Satellite QKD · Layered QKD & PQC Defense-in-Depth) — **Field Trials · Layered QKD & PQC**
+  - Honeywell Aerospace `Q-STATE` combines satellite-based `QKD` optics and encryption software with defense-in-depth layered `QKD` and `PQC` for government, defense, aviation, telecom, and financial links.
+  - Active trials include space-based quantum encryption demonstrations with Colt and Nokia, alongside ecosystem testing with Numana.
+- **Honeywell Forge Cybersecurity Suite (Cyber Insights / Cyber Watch)** (Industrial OT & IIoT Cybersecurity Platform · OT Asset Discovery · Passive Network Monitoring · Multi-Site SOC/SIEM) — **Classical Transport & PKI Only**
+  - `Honeywell Forge Cybersecurity` provides vendor-agnostic OT asset inventory, vulnerability tracking, and multi-site compliance monitoring, with no primary Honeywell Forge documentation shipping hybrid `X25519MLKEM768` TLS or `ML-DSA`.
+
 ### HPE (ProLiant / iLO / GreenLake)
 - Crypto Stack: HPE Silicon Root of Trust (iLO 6/7) · GreenLake / Alletra Storage
 - Posture: Silicon Root of Trust & CNSA-aligned iLO hardening; PQC firmware/TLS roadmap across ProLiant & Alletra
@@ -7653,6 +7666,19 @@ func runCNSA2PQC() throws {
   - Supports HTTPS SSL offloading/termination (Let's Encrypt or custom PEM) and SSL bridging with no documented hybrid `X25519MLKEM768` support.
   - Use Layer 4 TCP SSL passthrough to terminate hybrid PQ TLS directly on backend servers.
 
+### Schneider Electric
+- Crypto Stack: EcoStruxure OPC UA / TLS · Modicon X.509 Controller PKI · Classical RSA/ECDSA
+- Posture: Published critical-infrastructure quantum-threat guidance; deployed EcoStruxure and Modicon OT controllers remain classical TLS/X.509
+- Summary: Schneider Electric has published critical-infrastructure and IoT quantum-threat guidance (`998-20980617`) addressing long-lifecycle OT cryptographic risks, while production `EcoStruxure` software and `Modicon` PLC/PAC controllers currently rely on classical `TLS` and `X.509` certificates without shipped `ML-KEM` or `ML-DSA` support.
+- Vendor Docs: https://www.se.com/us/en/download/document/998-20980617_Cybersecurity/
+- References: [Schneider Electric Whitepaper — Why Quantum Technologies Matter in Critical Infrastructures and IoT (998-20980617)](https://www.se.com/us/en/download/document/998-20980617_Cybersecurity/), [Schneider Electric — EcoStruxure Modicon Communication Server Security Deployment Guide (PDF)](https://download.se.com/doc/EIO0000004236/EcoStruxure-MCS-Security-Deployment-Guide-en-EIO0000004236-02.pdf), [Schneider Electric — Manage Certificates on Controller User Guide (PDF)](https://download.se.com/doc/EIO0000003897/Manage-Certificates-On-Controller-UG-EN-EIO0000003897-02.pdf)
+
+- **EcoStruxure & Modicon Controllers (M580 / Modicon Communication Server)** (Industrial Automation & OT Controllers · OPC UA TLS · Secure Engineering Links · Controller X.509 Certificates) — **Classical TLS & X.509 Only**
+  - `EcoStruxure Modicon Communication Server` and `Modicon` controllers use classical self-signed or CA-issued `X.509` certificates and classical `TLS` for OPC UA and secure engineering links; no native hybrid `ML-KEM` or `ML-DSA` firmware support is documented.
+  - Note: the legacy `Modicon Quantum` PLC brand name refers to an older automation hardware family, not post-quantum cryptography.
+- **Critical Infrastructure & IIoT Quantum-Readiness Guidance** (OT Security Architecture & Advisory · Long-Lifecycle OT & IoT Cryptographic Risk Mitigation) — **Threat Analysis & Migration Planning**
+  - Schneider Electric whitepaper `998-20980617` evaluates quantum computing attack vectors against IoT and critical-infrastructure cryptography and outlines risk-mitigation planning for multi-decade OT lifecycles.
+
 ### Sectigo
 - Crypto Stack: Sectigo Certificate Manager (SCM) · PQC Labs (ML-DSA)
 - Posture: Private PQC ML-DSA issuance & QSPM discovery available in SCM; public WebPKI & S/MIME roots await CA/B Forum approval
@@ -7724,6 +7750,20 @@ func runCNSA2PQC() throws {
 - **Shopify Payments & Partner App Integrations** (Payments & Merchant Ecosystem · PCI Card Rails · App OAuth / Origin TLS) — **PCI / Origin Audit**
   - Merchants running headless storefronts or custom Shopify apps must independently enable `X25519MLKEM768` on their own origin servers.
   - Card-network tokenization and settlement rails remain classical pending PCI SSC / EMVCo PQC standards.
+
+### Siemens
+- Crypto Stack: Siemens Open-Source CMP/PKI (gencmpclient · cmp-test-suite) · PROFINET / IEC 62351-8 · Xcelerator OT
+- Posture: Open-source CMP/X.509 tooling supports ML-DSA and PQ hybrid certificates; SIMATIC, SCALANCE & RUGGEDCOM OT fleets are on a crypto-agility migration track
+- Summary: Siemens is advancing post-quantum readiness across industrial automation and critical infrastructure through crypto-agility research for `Siemens Xcelerator`, `PROFINET`, and `IEC 62351-8`, while shipping `ML-DSA` and post-quantum hybrid X.509 certificate support in its open-source Certificate Management Protocol (`CMP`) tooling (`gencmpclient` and `cmp-test-suite`).
+- Vendor Docs: https://www.siemens.com/en-us/research/cybersecurity-trust/
+- References: [Siemens Research — Cybersecurity & Trust (Crypto-Agility & OT)](https://www.siemens.com/en-us/research/cybersecurity-trust/), [Siemens Blog — Post-Quantum Cryptography: Securing the Future Before It Arrives (Dec 2025)](https://blog.siemens.com/2025/12/post-quantum-cryptography-securing-the-future-before-it-arrives/), [Siemens GitHub — cmp-test-suite (CMP & Post-Quantum Hybrid X.509 Certificates)](https://github.com/siemens/cmp-test-suite), [Siemens GitHub — gencmpclient CLI Documentation (ML-DSA Enrollment)](https://github.com/siemens/gencmpclient/blob/master/doc/cmpClient.pod), [Siemens Software Blog — Cre8Ventures Partners with Xiphera on Automotive PQC Digital Twins (May 2025)](https://blogs.sw.siemens.com/cre8ventures/2025/05/12/siemens-cre8ventures-partners-with-xiphera/)
+
+- **Siemens Open-Source PKI & CMP Tooling (gencmpclient / cmp-test-suite)** (Industrial PKI & Certificate Management · RFC 4210 / RFC 9483 CMP · X.509 Enrollment · Hybrid PQ Certificates) — **ML-DSA & Hybrid PQ X.509 Support**
+  - `siemens/gencmpclient` explicitly documents `ML-DSA` certificate enrollment (`EC:|RSA-|ML-DSA-`) alongside classical algorithms.
+  - `siemens/cmp-test-suite` provides automated server-side `CMP` evaluation with support for post-quantum hybrid X.509 certificates.
+- **Siemens OT, Energy & Automotive Ecosystems (SIMATIC / SCALANCE / RUGGEDCOM / Xcelerator)** (Industrial Control, OT Networking & Digital Twin · PROFINET · IEC 62351-8 · OT Edge & V2X Digital Twins) — **Crypto-Agility Track · Classical OT Fleet**
+  - Siemens Cybersecurity & Trust research embeds crypto-agility across `Siemens Xcelerator`, `PROFINET`, and `IEC 62351-8` to prepare long-lifecycle OT environments for post-quantum transitions.
+  - Through Siemens Cre8Ventures, Siemens partnered with Xiphera (May 2025) to integrate `xQlave` PQC IP into automotive digital-twin models for early-stage V2X security validation; deployed field PLC/networking hardware remains classical today.
 
 ### Signal
 - Crypto Stack: PQXDH (ML-KEM-1024) · SPQR (Sparse Post-Quantum Ratchet)
