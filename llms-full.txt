@@ -2341,6 +2341,257 @@ spec:
 
 **References:** [Kubernetes Gateway API: TLS Configuration Guide](https://gateway-api.sigs.k8s.io/guides/user-guides/tls/), [Kubernetes Gateway API: BackendTLSPolicy v1 Reference](https://gateway-api.sigs.k8s.io/reference/api-types/policy/backendtlspolicy/), [Envoy Gateway API Extension Types (ClientTrafficPolicy TLS)](https://gateway.envoyproxy.io/v1.9/api/extension_types/)
 
+#### Keycloak 26+ on Kubernetes (Quarkus TLS 1.3 & JDK 27 JEP 527)
+- Minimum Version: Keycloak 26+ · JDK 27 (JEP 527) or OpenSSL 3.5+ / Envoy Edge
+- Support: JDK 27 JEP 527 / Edge TLS Offload
+- Summary: Enforces TLS 1.3 (`KC_HTTPS_PROTOCOLS=TLSv1.3`) on Keycloak 26+ Quarkus pods with JDK 27 (`JEP 527`) hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` via `jdk.tls.namedGroups`, or edge-terminated PQ TLS behind an OpenSSL 3.5+ / Envoy Gateway proxy (`KC_PROXY_HEADERS=xforwarded`).
+- Note: JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only; TLS 1.3 hybrid key exchange landed in **JDK 27 (`JEP 527`)**. On JDK 27, `X25519MLKEM768` is default while `SecP384r1MLKEM1024` must be opted into via `-Djdk.tls.namedGroups`. If your Keycloak container runs JDK 21/25, terminate hybrid `X25519MLKEM768` at your Ingress/Gateway (`compat` profile).
+
+**Hybrid Modern (Recommended):**
+```yaml
+# keycloak-pqc-deployment.yaml — Keycloak 26+ Direct TLS 1.3 + JDK 27 (JEP 527) Hybrid Modern
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: iam
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.0
+          args: ["start"]
+          env:
+            - name: KC_HOSTNAME
+              value: "https://example.com"
+            - name: KC_HTTP_ENABLED
+              value: "false"
+            - name: KC_HTTPS_PORT
+              value: "8443"
+            - name: KC_HTTPS_PROTOCOLS
+              value: "TLSv1.3"
+            - name: KC_HTTPS_CERTIFICATE_FILE
+              value: "/etc/x509/https/tls.crt"
+            - name: KC_HTTPS_CERTIFICATE_KEY_FILE
+              value: "/etc/x509/https/tls.key"
+            # Requires JDK 27+ (JEP 527); X25519MLKEM768 is first in default namedGroups
+            - name: JAVA_OPTS_APPEND
+              value: "-Djdk.tls.namedGroups=X25519MLKEM768,secp384r1,x25519"
+          ports:
+            - name: https
+              containerPort: 8443
+          volumeMounts:
+            - name: tls-certs
+              mountPath: /etc/x509/https
+              readOnly: true
+      volumes:
+        - name: tls-certs
+          secret:
+            secretName: example-com-tls
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# keycloak-pqc-deployment.yaml — Keycloak 26+ Strict TLS 1.3 + JDK 27 SecP384r1MLKEM1024 (CNSA 2.0)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: iam
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.0
+          args: ["start"]
+          env:
+            - name: KC_HOSTNAME
+              value: "https://example.com"
+            - name: KC_HTTP_ENABLED
+              value: "false"
+            - name: KC_HTTPS_PORT
+              value: "8443"
+            - name: KC_HTTPS_PROTOCOLS
+              value: "TLSv1.3"
+            - name: KC_HTTPS_CERTIFICATE_FILE
+              value: "/etc/x509/https/tls.crt"
+            - name: KC_HTTPS_CERTIFICATE_KEY_FILE
+              value: "/etc/x509/https/tls.key"
+            # JEP 527: SecP384r1MLKEM1024 is opt-in via jdk.tls.namedGroups
+            - name: JAVA_OPTS_APPEND
+              value: "-Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768"
+          ports:
+            - name: https
+              containerPort: 8443
+          volumeMounts:
+            - name: tls-certs
+              mountPath: /etc/x509/https
+              readOnly: true
+      volumes:
+        - name: tls-certs
+          secret:
+            secretName: example-com-tls
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Keycloak Server Guide: Configuring TLS](https://www.keycloak.org/server/enabletls), [Keycloak Server Guide: Using a Reverse Proxy](https://www.keycloak.org/server/reverseproxy), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
+
+#### Traefik Proxy v3.5+ Kubernetes TLSOption CRD
+- Minimum Version: Traefik v3.5.0+ (PR #11731 X25519MLKEM768) · v3.6+ (SecP384r1MLKEM1024)
+- Support: Native TLSOption CRD (v3.5+)
+- Summary: Configures Traefik's Kubernetes `TLSOption` (`traefik.io/v1alpha1`) and `IngressRoute` CRDs to enforce TLS 1.3 with hybrid `X25519MLKEM768` (Traefik v3.5+, PR #11731) and `SecP384r1MLKEM1024` (Traefik v3.6+).
+- Note: Explicit `spec.curvePreferences` replaces Go's defaults (and Go applies its own preference order). Listing only classical curves disables PQ KEX and logs an HNDL warning. Naming a `TLSOption` `default` applies globally to routers without an explicit `tls.options` reference.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# traefik-tlsoption-pqc.yaml — Traefik v3.5+ Kubernetes TLSOption + IngressRoute (Hybrid Modern)
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: pqc-hybrid
+  namespace: default
+spec:
+  minVersion: VersionTLS13
+  sniStrict: true
+  alpnProtocols:
+    - h2
+    - http/1.1
+  # Requires Traefik v3.5.0+ (PR #11731) for X25519MLKEM768
+  curvePreferences:
+    - X25519MLKEM768
+    - CurveP384
+    - X25519
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: app-pqc-route
+  namespace: default
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`example.com`)
+      kind: Rule
+      services:
+        - name: app-svc
+          port: 8080
+  tls:
+    secretName: example-com-tls
+    options:
+      name: pqc-hybrid
+      namespace: default
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# traefik-tlsoption-pqc.yaml — Traefik v3.6+ Strict Hybrid PQC Only (CNSA 2.0 / PQ-Only Clients)
+# Note: SecP384r1MLKEM1024 & SecP256r1MLKEM768 require Traefik v3.6+ (Go 1.26+)
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: default
+  namespace: default
+spec:
+  minVersion: VersionTLS13
+  sniStrict: true
+  alpnProtocols:
+    - h2
+  curvePreferences:
+    - SecP384r1MLKEM1024
+    - X25519MLKEM768
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Traefik Proxy Docs: TLS Options & Post-Quantum curvePreferences](https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/tls-options/), [Traefik Proxy Docs: TLS Algorithms & Post-Quantum Key Exchange](https://doc.traefik.io/traefik/security/tls-algorithms/), [Traefik PR #11731: Support X25519MLKEM768 in curvePreferences (v3.5+)](https://github.com/traefik/traefik/pull/11731)
+
+#### Harbor OCI Container Registry on Kubernetes (Helm + PQ Edge)
+- Minimum Version: Harbor Helm Chart v1.16+ (Harbor v2.12+)
+- Support: PQ Edge TLS (Gateway/Ingress) + Internal TLS
+- Summary: Configures Harbor's official Helm chart (`expose.tls`, Gateway API `expose.route`, or Ingress `expose.ingress` plus `internalTLS`) for hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` image push/pull transport and strong internal cluster TLS.
+- Note: Harbor stores OCI artifact signatures created by Cosign and Notation; both tools currently sign with classical keys (prefer ECDSA P-384 keys over P-256 while tracking FIPS 204 `ML-DSA` support). Pair `expose.type: route` with an Envoy Gateway `ClientTrafficPolicy` for actively maintained `X25519MLKEM768` termination.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# harbor-pqc-values.yaml — Harbor Helm Chart (Ingress TLS + OpenSSL 3.5+ / Envoy Edge + Internal TLS)
+# Install: helm upgrade --install harbor harbor/harbor -n harbor --create-namespace -f harbor-pqc-values.yaml
+expose:
+  type: ingress
+  tls:
+    enabled: true
+    certSource: secret
+    secret:
+      # Provision with cert-manager using ECDSA P-384 privateKey
+      secretName: example-com-tls
+  ingress:
+    hosts:
+      core: "example.com"
+    controller: default
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "0"
+
+externalURL: "https://example.com"
+
+internalTLS:
+  enabled: true
+  strong_ssl_ciphers: true
+  certSource: "auto"
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# harbor-pqc-values.yaml — Harbor Helm Chart via Gateway API HTTPRoute (Envoy Gateway SecP384r1MLKEM1024)
+# Attach an Envoy Gateway ClientTrafficPolicy with ecdhCurves: [SecP384r1MLKEM1024, X25519MLKEM768] to the Gateway
+expose:
+  type: route
+  tls:
+    enabled: true
+    certSource: none
+  route:
+    parentRefs:
+      - name: edge-pqc-gateway
+        namespace: default
+        sectionName: https
+        group: gateway.networking.k8s.io
+        kind: Gateway
+    hosts:
+      - "example.com"
+
+externalURL: "https://example.com"
+
+internalTLS:
+  enabled: true
+  strong_ssl_ciphers: true
+  certSource: "auto"
+
+# Artifact signing note: Sign OCI images with Cosign or Notation using ECDSA P-384 keys
+# until FIPS 204 (ML-DSA) OCI signature verification lands upstream.
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Harbor Helm Chart values.yaml (expose.tls, ingress, route, internalTLS)](https://github.com/goharbor/harbor-helm/blob/main/values.yaml), [Harbor Docs: High Availability Installation with Helm](https://goharbor.io/docs/2.14.0/install-config/harbor-ha-helm/), [Harbor Docs: Sign Images (Cosign & Notation)](https://goharbor.io/docs/2.14.0/working-with-projects/working-with-images/sign-images/)
+
 ### Category: SSH, VPN & Mail
 
 #### OpenSSH (Server & Client)
@@ -7512,6 +7763,23 @@ fn main() -> Result<(), Unspecified> {
 - **Ericsson Cloud RAN & Subscriber SUCI (3GPP Air Interface)** (Radio Access Network & Subscriber Identity · Backhaul IPsec · 5G-AKA / SUCI ECIES) — **Classical SUCI · 3GPP Rel-19/20**
   - Use `RFC 8784` / `RFC 9370` symmetric PPK IPsec on RAN-to-Core backhaul gateways where supported; 5G `SUCI` ECIES subscriber concealment awaits 3GPP Rel-19/20 and next-gen SIM/eSIM silicon.
 
+### ExpressVPN
+- Crypto Stack: wolfSSL · Lightway Hybrid ML-KEM (Level 5) · Post-Quantum WireGuard (ML-KEM)
+- Posture: Default-on hybrid ML-KEM key exchange in Lightway (UDP/TCP, wolfSSL, NIST Level 5) and ExpressVPN WireGuard across apps and routers; legacy OpenVPN/IKEv2 remain classical
+- Summary: ExpressVPN launched post-quantum protection in Lightway using Kyber/`liboqs` in October 2023 and upgraded Lightway on January 15, 2025 to NIST-standardized `ML-KEM` (`FIPS 203`) at NIST Security Level 5 via `wolfSSL` for both UDP and TCP. ExpressVPN also ships a custom post-quantum WireGuard implementation with hybrid `ML-KEM` handshakes enabled by default.
+- Vendor Docs: https://www.expressvpn.com/product-features/quantum-resistant-encryption
+- References: [ExpressVPN: Lightway upgrade — Integrating ML-KEM for post-quantum security (Jan 15, 2025)](https://www.expressvpn.com/news-pr/ml-kem-lightway-upgrade), [ExpressVPN Product Feature: Quantum-resistant encryption (Lightway & WireGuard)](https://www.expressvpn.com/product-features/quantum-resistant-encryption), [ExpressVPN: Post-quantum protection launch on Lightway (Oct 25, 2023)](https://www.expressvpn.com/news-pr/expressvpn-launches-post-quantum-protection-on-lightway)
+
+- **Lightway VPN Protocol (UDP & TCP)** (VPN Protocol (wolfSSL) · Hybrid ECDH + ML-KEM Key Exchange) — **Default On (ML-KEM Level 5)**
+  - Upgraded on Jan 15, 2025 from Kyber (`liboqs`) to NIST FIPS 203 `ML-KEM` with NIST Security Level 5 key sizes using `wolfSSL` across both UDP and TCP modes.
+  - Enabled by default with no manual toggle required on Windows, macOS, Linux, Android, iOS, and ExpressVPN routers; traffic data uses `AES-256` or `ChaCha20`.
+- **ExpressVPN Post-Quantum WireGuard** (VPN Protocol (Custom WireGuard) · Hybrid ML-KEM Session Handshake) — **Default On (Hybrid ML-KEM)**
+  - Custom WireGuard implementation that starts every session with a hybrid `ML-KEM` handshake and assigns a fresh encryption key and internal IP per session.
+  - Enabled by default across Windows, macOS, Linux, Android, iOS, and Apple TV.
+- **Legacy Protocols (OpenVPN / IKEv2) & Automatic Fallback** (Legacy VPN Protocols · Classical Key Exchange) — **Classical Only**
+  - Legacy protocols outside Lightway and ExpressVPN WireGuard do not include post-quantum key exchange.
+  - While `Automatic` protocol selection typically chooses Lightway, ExpressVPN advises explicitly selecting `Lightway – UDP`, `Lightway – TCP`, or `WireGuard` to prevent fallback to a non-PQ protocol.
+
 ### F5
 - Crypto Stack: BIG-IP TMOS 17.5.1+ / 21.1+ · NGINX Plus (OpenSSL 3.5+)
 - Posture: BIG-IP 17.5.1+ supports X25519MLKEM768 and 21.1+ adds SecP256r1MLKEM768 / SecP384r1MLKEM1024; TMOS 15.x/16.x requires upgrade
@@ -7940,6 +8208,22 @@ fn main() -> Result<(), Unspecified> {
 - **Juniper Mist AI (EX Switches / APs)** (Campus Switching & Wi-Fi · Cloud Management Plane · Firmware Signing) — **Tracking Hardware Lifecycle**
   - Long-lived campus switches and access points rely on classical firmware verification and device TLS certificates.
 
+### Keeper Security
+- Crypto Stack: AES-256-GCM Zero-Knowledge Vault · Hybrid ECDH-P256 + ML-KEM-1024 (HKDF-SHA256) Transport
+- Posture: Hybrid ML-KEM + ECIES transmission-key wrapping shipped across Keeper Vault clients, infrastructure, and Commander CLI (ECDH-P256 + ML-KEM-1024); vault sharing & SSO/Passwordless device keys remain classical ECC
+- Summary: Keeper Security encrypts vault records client-side with `AES-256-GCM` and wraps client-to-server AES-256 transmission keys using hybrid `ECIES` + NIST FIPS 203 `ML-KEM` across vault clients, backend infrastructure, and Keeper Commander CLI (`ECDH-P256` + `ML-KEM-1024` via `HKDF-SHA256`). Record sharing between users and device-level SSO/Passwordless key wrapping still use classical ECC.
+- Vendor Docs: https://www.keepersecurity.com/features/quantum-resistant-cryptography/
+- References: [Keeper Security: Quantum-Resistant Cryptography (QRC)](https://www.keepersecurity.com/features/quantum-resistant-cryptography/), [Keeper Docs: Commander CLI Quantum Resistant Cryptography (ML-KEM-1024)](https://docs.keeper.io/keeperpam/commander-cli/commander-installation-setup/quantum-resistant-cryptography-qrc), [Keeper Docs: Encryption and Security Model Details](https://docs.keeper.io/enterprise-guide/keeper-encryption-model)
+
+- **Keeper Cloud Security Vault & Client-Server Transport** (Enterprise Password Manager / PAM Vault · Client-Side AES-256-GCM · Hybrid ML-KEM Transmission Key) — **Hybrid ML-KEM + ECIES**
+  - Every vault record is encrypted locally on the client device with a unique `AES-256-GCM` key (zero-knowledge architecture).
+  - All encrypted payloads sent to Keeper servers are wrapped with a 256-bit AES transmission key encrypted via hybrid `ECIES` + `ML-KEM` (`FIPS 203`), rolled out across Keeper vault clients and infrastructure.
+- **Keeper Commander CLI & API (keeper-mlkem)** (CLI / PAM & Secrets Automation · API Request Transmission Key (ECDH-P256 + ML-KEM-1024)) — **Auto-Enabled (Python 3.11+)**
+  - Combines ephemeral `ECDH-P256` with `ML-KEM-1024` encapsulation via `HKDF-SHA256` to derive an `AES-256-GCM` key wrapping the API transmission key.
+  - Automatically enabled when running Python `3.11+` with the `keeper-mlkem` package; transparently falls back to classical EC encryption on older Python versions or if `keeper-mlkem` is unavailable.
+- **Vault Sharing, SSO & Passwordless Device Keys** (Key Distribution & Authentication · User-to-User Sharing · Device ECC Keys) — **Classical ECC**
+  - Per Keeper's Encryption Model documentation, sharing secrets between users and device-level SSO / Passwordless login key wrapping still rely on classical Elliptic Curve Cryptography (`ECC`).
+
 ### Keycloak (CNCF)
 - Crypto Stack: OpenJDK (JDK 24 JEP 496/497 JCA · JDK 27 JEP 527 TLS) · Quarkus · OIDC / SAML
 - Posture: Active PQC readiness epic (#43690) tracking JDK 27 (JEP 527) hybrid TLS, OIDC ML-DSA tokens, and WebAuthn ML-DSA (#50084)
@@ -8324,6 +8608,21 @@ fn main() -> Result<(), Unspecified> {
   - Carrier SR OS routers support high-assurance symmetric key rotation independent of classical asymmetric key exchange.
 - **Nokia Cloud-Native 5G Core & AirScale RAN** (Telecom 5G Core & RAN · 5G SBA TLS 1.3 · SEPP Roaming · 3GPP TS 33.501) — **Tracking 3GPP Rel-19/20**
   - Transitioning 5G Core SBA/SEPP TLS links toward hybrid `X25519MLKEM768` while tracking 3GPP Release 19/20 for post-quantum `SUCI` and `ML-DSA` network-function certificates.
+
+### NordVPN
+- Crypto Stack: NordLynx (WireGuard) · NIST Post-Quantum Key Exchange (Opt-In Toggle)
+- Posture: NIST-compliant post-quantum encryption shipped across all desktop, mobile, and TV apps for NordLynx (May 2025); OpenVPN, Dedicated IPs, Obfuscated servers, and Meshnet remain classical
+- Summary: NordVPN launched NIST-compliant post-quantum encryption (`PQE`) for its WireGuard-based NordLynx protocol on Linux in September 2024 and expanded it across Windows, macOS, Android, iOS, tvOS, and Android TV by May 22, 2025. PQE is enabled via an in-app toggle (or Linux CLI `nordvpn set pq on`) and applies strictly to NordLynx—OpenVPN, Dedicated IPs, Obfuscated servers, and Meshnet do not support it.
+- Vendor Docs: https://support.nordvpn.com/hc/en-us/articles/30046321712529-NordVPN-Post-quantum-encryption-explained
+- References: [NordVPN Support: Post-quantum encryption explained](https://support.nordvpn.com/hc/en-us/articles/30046321712529-NordVPN-Post-quantum-encryption-explained), [Nord Security Press Release: NordVPN launches post-quantum encryption across all its applications (May 22, 2025)](https://nordsecurity.com/press-area/nordvpn-launches-post-quantum-encryption-across-all-its-applications/)
+
+- **NordLynx (WireGuard) VPN Apps (Desktop, Mobile & TV)** (Consumer VPN Client · NordLynx Tunnel Key Exchange) — **Opt-In Toggle (All Apps)**
+  - Shipped first on Linux (Sept 2024) and rolled out across Windows, macOS, Linux (CLI and GUI), Android, iOS, tvOS, and Android TV on May 22, 2025.
+  - Activate via app Settings (`Connections` -> `Post-quantum encryption`, or `General` on macOS) or Linux CLI (`nordvpn set pq on` / `nordvpn set post-quantum on`).
+- **OpenVPN Protocol** (Legacy VPN Protocol · TLS Control Channel & Data Tunnel) — **Classical Only**
+  - Post-quantum encryption is explicitly unavailable on OpenVPN; clients prompt users to switch to NordLynx to activate post-quantum protection.
+- **Dedicated IPs, Obfuscated Servers & Meshnet** (Specialized VPN & Mesh Features · Tunnel Key Exchange) — **PQE Disabled**
+  - NordVPN documents that post-quantum encryption is automatically disabled when connecting via Dedicated IPs, Obfuscated servers, or Meshnet.
 
 ### Notion
 - Crypto Stack: Notion Workspace (AWS / Cloudflare Edge TLS) · AES-256 At Rest · SAML SSO
@@ -9217,6 +9516,26 @@ fn main() -> Result<(), Unspecified> {
 - **Appliance & Embedded Builds (Synology, pfSense, GL.iNet, tvOS)** (Third-Party / Embedded Devices · Lagging Package Versions · MTU) — **Impacted / Version Lag**
   - NAS, router, and appliance packages frequently lag behind `v1.106.3`, silently forcing classical `Noise IK` fallback.
   - Watch low-MTU WANs: `ML-KEM-768` adds ~1.1 KB to initial handshake packets.
+
+### Teleport
+- Crypto Stack: Go crypto · Hybrid ML-KEM (TLS & SSH) · ML-DSA CA Roadmap
+- Posture: Hybrid ML-KEM TLS & SSH key establishment default on in non-FIPS (2025+) and FIPS v19.0.0+ (Q4 2026); ML-DSA CA signatures in progress for Q1 2027
+- Summary: Teleport enables hybrid `ML-KEM` post-quantum key establishment by default for TLS and SSH connections across all supported non-FIPS releases (completed 2025) and in FIPS mode starting with `v19.0.0` (Q4 2026, with a `v18` backport in progress). Teleport-managed CA signatures remain classical today, with `ML-DSA` suites (`pqc-v1` and `balanced-v2`) and strict PQ-enforcement controls scheduled for Q1 2027.
+- Vendor Docs: https://goteleport.com/blog/post-quantum-cryptography-support/
+- References: [Teleport Blog: Update on Post-Quantum Cryptography Support in Teleport (Dec 3, 2026)](https://goteleport.com/blog/post-quantum-cryptography-support/), [Teleport Product Roadmap](https://goteleport.com/roadmap/), [Teleport Release Changelog](https://goteleport.com/docs/changelog/)
+
+- **Teleport TLS & SSH Key Establishment (Non-FIPS)** (Zero-Trust Infrastructure Access · TLS 1.3 · SSH Session Key Exchange) — **Default On (2025+)**
+  - Hybrid `ML-KEM` post-quantum key establishment is enabled by default for TLS and SSH connections across all supported non-FIPS Teleport versions (completed 2025).
+  - Protects SSH, Kubernetes, database, and application proxy traffic against harvest-now, decrypt-later (HNDL) attacks.
+- **Teleport FIPS Mode TLS & SSH Key Establishment (v19.0.0+)** (FIPS-Compliant Zero-Trust Access · FIPS TLS & SSH Key Exchange) — **Default On (v19.0.0+)**
+  - Released in Teleport `v19.0.0` (Q4 2026) with hybrid `ML-KEM` post-quantum key establishment enabled by default for TLS and SSH in FIPS mode.
+  - Backport to Teleport `v18` FIPS builds is in progress.
+- **Teleport-Managed Certificate Authorities (pqc-v1 / balanced-v2)** (Internal PKI / Short-Lived Certificates · SSH & X.509 CA Signatures) — **ML-DSA Q1 2027**
+  - Internal Teleport CAs currently issue classical signatures; an `ML-DSA`-based `pqc-v1` signature suite for all Teleport-managed CAs (standard and FIPS modes) is in progress for Q1 2027.
+  - A strengthened `balanced-v2` suite (`ML-DSA` where supported by TLS/SSH peers, `ECDSA P-384` / `RSA-4096` otherwise) and strict configuration options to disable classical fallback are also targeted for Q1 2027.
+- **Teleport Cloud Public Web Certificates** (Managed SaaS Ingress · Public WebPKI Certificates) — **2027 (Web CA Dependent)**
+  - Teleport Cloud public web endpoints currently rely on classical WebPKI certificates.
+  - Switching Teleport Cloud to post-quantum web certificates is targeted for 2027, contingent on public Web CA partner ETAs.
 
 ### Tenable (Exposure Management & CBOM)
 - Crypto Stack: Tenable One · Nessus TLS/SSH Crypto Auditing
