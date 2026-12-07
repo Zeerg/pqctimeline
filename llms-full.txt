@@ -1412,6 +1412,179 @@ resource "oci_load_balancer_listener" "example-com_https" {
 
 **References:** [OCI API Gateway Docs: Supported TLS Versions, Cipher Suites & PQC Groups](https://docs.oracle.com/en-us/iaas/Content/APIGateway/Tasks/apigatewaysupportedtlsversionsciphers.htm), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 Key Exchange)](https://datatracker.ietf.org/doc/html/rfc10024)
 
+#### AWS ALB & NLB (Terraform PQ Policies)
+- Minimum Version: AWS ELB PQ Policies (2025-09+ / CNSA2 2026-07)
+- Support: ALB + NLB ML-KEM GA
+- Summary: Terraform `aws_lb_listener` configurations pinning official AWS hybrid ML-KEM TLS 1.3 security policies on both Application Load Balancers (`HTTPS`) and Network Load Balancers (`TLS`).
+- Note: Terraform, CDK, and CloudFormation still default ALB/NLB listeners to legacy `ELBSecurityPolicy-2016-08` unless `ssl_policy` is explicitly set. `ELBSecurityPolicy-TLS13-1-3-PQ-2025-09`, `ELBSecurityPolicy-TLS13-1-3-FIPS-PQ-2025-09`, and `ELBSecurityPolicy-TLS13-1-2-PQ-2025-09` are supported on both ALB and NLB; the CNSA 2.0 `ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07` policy (TLS 1.3 + `TLS_AES_256_GCM_SHA384` only) is available on ALB.
+
+**Hybrid Modern (Recommended):**
+```hcl
+# aws-alb-nlb-pqc.tf — AWS ALB & NLB Strict TLS 1.3 Hybrid PQ
+# Supports X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024
+resource "aws_lb_listener" "example-com_alb_https" {
+  load_balancer_arn = aws_lb.alb.arn
+  port              = 443
+  protocol          = "HTTPS"
+  certificate_arn   = aws_acm_certificate.main.arn
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-3-PQ-2025-09"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
+  }
+}
+
+resource "aws_lb_listener" "example-com_nlb_tls" {
+  load_balancer_arn = aws_lb.nlb.arn
+  port              = 443
+  protocol          = "TLS"
+  certificate_arn   = aws_acm_certificate.main.arn
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-3-PQ-2025-09"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.tcp_backend.arn
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```hcl
+# aws-alb-nlb-pqc.tf — AWS ALB (CNSA 2.0 FIPS PQ) & NLB (FIPS TLS 1.3 PQ)
+# ALB: TLS 1.3 only, TLS_AES_256_GCM_SHA384 only, FIPS + CNSA 2.0 PQ
+resource "aws_lb_listener" "example-com_alb_https" {
+  load_balancer_arn = aws_lb.alb.arn
+  port              = 443
+  protocol          = "HTTPS"
+  certificate_arn   = aws_acm_certificate.main.arn
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
+  }
+}
+
+# NLB: Strict TLS 1.3 FIPS PQ policy (CNSA2-INTEROP1 is ALB-only)
+resource "aws_lb_listener" "example-com_nlb_tls" {
+  load_balancer_arn = aws_lb.nlb.arn
+  port              = 443
+  protocol          = "TLS"
+  certificate_arn   = aws_acm_certificate.main.arn
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-3-FIPS-PQ-2025-09"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.tcp_backend.arn
+  }
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [AWS ALB TLS Security Policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html), [AWS NLB TLS Security Policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html), [Terraform Registry: aws_lb_listener Resource](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener)
+
+#### Google Cloud Application LB (Terraform SSL Policy)
+- Minimum Version: GCP Global / Regional App LB · Terraform Google Provider
+- Support: GFE X25519MLKEM768 Default
+- Summary: Terraform `google_compute_ssl_policy` and `google_compute_target_https_proxy` configuration explicitly enabling hybrid `X25519MLKEM768` post-quantum key exchange at Google Front Ends (GFEs).
+- Note: Since October 2026, Google Cloud Load Balancers negotiate hybrid `X25519MLKEM768` by default on frontend TLS 1.3 connections (`post_quantum_key_exchange = "DEFAULT"` or no SSL policy). Setting `post_quantum_key_exchange = "ENABLED"` pins PQC explicitly in IaC; `DEFERRED` is a temporary opt-out grace period that expires after October 2027. `SecP384r1MLKEM1024` is not currently selectable on GCP SSL policies.
+
+**Hybrid Modern (Recommended):**
+```hcl
+# gcp-cloud-lb-pqc.tf — GCP Application Load Balancer (Hybrid Modern TLS 1.3 + X25519MLKEM768)
+resource "google_compute_ssl_policy" "example-com_pqc" {
+  name                      = "example-com-pqc-tls13"
+  profile                   = "MODERN"
+  min_tls_version           = "TLS_1_3"
+  post_quantum_key_exchange = "ENABLED"
+}
+
+resource "google_compute_target_https_proxy" "example-com_https" {
+  name             = "example-com-https-proxy"
+  url_map          = google_compute_url_map.default.id
+  ssl_certificates = [google_compute_managed_ssl_certificate.default.id]
+  ssl_policy       = google_compute_ssl_policy.example-com_pqc.id
+}
+
+# gcloud CLI equivalent:
+# gcloud compute ssl-policies create example-com-pqc-tls13 \
+#   --profile=MODERN --min-tls-version=1.3 --post-quantum-key-exchange=ENABLED --global
+```
+
+**CNSA 2.0 Strict:**
+```hcl
+# gcp-cloud-lb-pqc.tf — GCP Application Load Balancer (Strict RESTRICTED + TLS 1.3)
+# Note: GFE negotiates X25519MLKEM768 (NIST Cat 3); SecP384r1MLKEM1024 is not yet exposed.
+resource "google_compute_ssl_policy" "example-com_pqc" {
+  name                      = "example-com-pqc-restricted"
+  profile                   = "RESTRICTED"
+  min_tls_version           = "TLS_1_3"
+  post_quantum_key_exchange = "ENABLED"
+}
+
+resource "google_compute_target_https_proxy" "example-com_https" {
+  name             = "example-com-https-proxy"
+  url_map          = google_compute_url_map.default.id
+  ssl_certificates = [google_compute_managed_ssl_certificate.default.id]
+  ssl_policy       = google_compute_ssl_policy.example-com_pqc.id
+}
+
+# gcloud CLI equivalent:
+# gcloud compute ssl-policies create example-com-pqc-restricted \
+#   --profile=RESTRICTED --min-tls-version=1.3 --post-quantum-key-exchange=ENABLED --global
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Google Cloud Load Balancing: Post-Quantum TLS](https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls), [Google Cloud Load Balancing: Use SSL Policies](https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies), [Terraform Registry: google_compute_ssl_policy Resource](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_ssl_policy)
+
+#### Fastly CDN (Edge & Origin VCL PQC)
+- Minimum Version: Fastly CDN / VCL Services
+- Support: Default Edge · Opt-In Origin VCL
+- Summary: Enables hybrid `X25519MLKEM768` post-quantum TLS 1.3 key exchange from Fastly edge servers to your origin via custom VCL (`.ssl_enable_pq_kex = yes`), complementing Fastly's automatic client-to-edge PQ TLS.
+- Note: Client-to-edge `X25519MLKEM768` is enabled automatically on Fastly TLS 1.3 connections. For edge-to-origin connections on VCL/Delivery services, `.ssl_enable_pq_kex` is a VCL-only backend property (no REST API equivalent) accepting `yes`, `no`, or `default` (currently off). Always set `.ssl_sni_hostname`, `.ssl_cert_hostname`, and `.ssl_check_cert = always` for strict origin TLS validation.
+
+**Hybrid Modern (Recommended):**
+```vcl
+# fastly-origin-pqc.vcl — Fastly Edge-to-Origin TLS 1.3 + Hybrid ML-KEM
+# Client-to-edge X25519MLKEM768 is enabled automatically on Fastly TLS 1.3.
+backend F_example-com_origin {
+  .host              = "origin.example.com";
+  .port              = "443";
+  .ssl               = true;
+  .min_tls_version   = "1.3";
+  .max_tls_version   = "1.3";
+  .ssl_check_cert    = always;
+  .ssl_cert_hostname = "origin.example.com";
+  .ssl_sni_hostname  = "origin.example.com";
+  .ssl_enable_pq_kex = yes;
+}
+```
+
+**CNSA 2.0 Strict:**
+```vcl
+# fastly-origin-pqc.vcl — Fastly Origin Strict TLS 1.3 + ML-KEM
+# Note: Fastly currently negotiates X25519MLKEM768 (ML-KEM-768, NIST Cat 3).
+# SecP384r1MLKEM1024 (CNSA 2.0 ML-KEM-1024) is not yet selectable in Fastly VCL.
+backend F_example-com_origin {
+  .host              = "origin.example.com";
+  .port              = "443";
+  .ssl               = true;
+  .min_tls_version   = "1.3";
+  .max_tls_version   = "1.3";
+  .ssl_check_cert    = always;
+  .ssl_cert_hostname = "origin.example.com";
+  .ssl_sni_hostname  = "origin.example.com";
+  .ssl_enable_pq_kex = yes;
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Fastly Blog: Future-Proofing TLS Encryption Against Quantum Threats](https://www.fastly.com/blog/future-proofing-tls-encryption-against-quantum-threats), [Fastly VCL Reference: backend Declaration (.ssl_enable_pq_kex)](https://www.fastly.com/documentation/reference/vcl/declarations/backend/), [Fastly API Reference: Backend TLS Properties](https://www.fastly.com/documentation/reference/api/services/backend/)
+
 ### Category: Kubernetes & EKS
 
 #### EKS AWS Load Balancer Controller (ALB & NLB)
