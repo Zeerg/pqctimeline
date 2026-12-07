@@ -429,13 +429,51 @@
     return 'tag-info';
   }
 
+  function getBrowserTimezone() {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function getLocalTodayParts(now = new Date()) {
+    const tz = getBrowserTimezone();
+    let year = now.getFullYear();
+    let month = now.getMonth() + 1;
+    let day = now.getDate();
+    if (tz) {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: tz,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(now);
+        const byType = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+        if (byType.year && byType.month && byType.day) {
+          year = Number(byType.year);
+          month = Number(byType.month);
+          day = Number(byType.day);
+        }
+      } catch (_) {
+        // Fall back to local Date getters
+      }
+    }
+    const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const labelOpts = { month: 'short', day: 'numeric', year: 'numeric' };
+    if (tz) labelOpts.timeZone = tz;
+    const label = now.toLocaleDateString('en-US', labelOpts).toUpperCase();
+    return { year, month, day, iso, label, tz };
+  }
+
   function daysUntil(isoDate) {
-    const now = new Date();
-    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const today = getLocalTodayParts();
+    const todayMidnight = Date.UTC(today.year, today.month - 1, today.day);
     const parts = String(isoDate).split('-').map(Number);
     if (parts.length !== 3) return '';
-    const targetUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
-    const diffDays = Math.ceil((targetUtc - todayUtc) / 86400000);
+    const targetMidnight = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+    const diffDays = Math.round((targetMidnight - todayMidnight) / 86400000);
     if (diffDays <= 0) return 'ACTIVE';
     return `T-${diffDays}D`;
   }
@@ -537,8 +575,10 @@
     const sShipped = allStandards.filter((s) => s.status === 'shipped').length;
     const sPending = allStandards.length - sShipped;
 
-    const nowIso = new Date().toISOString().slice(0, 10);
-    const todayLabel = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
+    const today = getLocalTodayParts();
+    const nowIso = today.iso;
+    const todayLabel = today.label;
+    const todayTitle = today.tz ? `Local date (${today.tz})` : 'Local browser date';
     const cutoffButtonsHtml = renderCutoffButtonsHtml();
 
     el.timelineRail.innerHTML = `
@@ -592,7 +632,7 @@
         insertedToday = true;
         rows.push(`
           <div class="timeline-today">
-            <span class="timeline-today-pill mono">TODAY · ${escapeHtml(todayLabel)}</span>
+            <span class="timeline-today-pill mono" title="${escapeHtml(todayTitle)}">TODAY · ${escapeHtml(todayLabel)}</span>
             <span class="timeline-today-line" aria-hidden="true"></span>
           </div>
         `);
