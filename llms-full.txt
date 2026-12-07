@@ -3726,6 +3726,173 @@ output.elasticsearch:
 
 **References:** [Elastic Docs: Filebeat SSL Configuration (ssl.curve_types PQC Groups)](https://www.elastic.co/docs/reference/beats/filebeat/configuration-ssl), [elastic/beats Issue #52798: SSL Curves and Ciphers Documentation](https://github.com/elastic/beats/issues/52798)
 
+#### Exim MTA (4.98+ / OpenSSL 3.5+)
+- Minimum Version: Exim 4.98+ + OpenSSL 3.5+
+- Support: Native via OpenSSL 3.5+
+- Summary: Enables hybrid ML-KEM TLS 1.3 key exchange for both inbound SMTP (main config) and outbound SMTP deliveries (smtp transport) on Exim 4.98+ built against OpenSSL 3.5+.
+- Note: Check `exim -bV` to confirm OpenSSL 3.5+ (GnuTLS builds ignore `tls_eccurve` and `openssl_options`). Never put TLS 1.3 cipher suites (`TLS_AES_*`) in `tls_require_ciphers`: Exim passes it to OpenSSL's pre-TLS 1.3 cipher list API only.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/exim/exim.conf — Hybrid Modern (Exim 4.98+ / OpenSSL 3.5+)
+# Main configuration (inbound SMTP / submission):
+tls_advertise_hosts = *
+tls_certificate = /etc/letsencrypt/live/example.com/fullchain.pem
+tls_privatekey = /etc/letsencrypt/live/example.com/privkey.pem
+openssl_options = +no_sslv2 +no_sslv3 +no_tlsv1 +no_tlsv1_1 +single_dh_use +no_ticket +no_renegotiation
+# OpenSSL 3.5+ accepts full SSL_CTX_set1_groups_list() syntax in tls_eccurve:
+tls_eccurve = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1
+# Applies to TLS 1.2 fallback only (do NOT put TLS_AES_* here):
+tls_require_ciphers = ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305
+
+# Outbound remote_smtp transport:
+# remote_smtp:
+#   driver = smtp
+#   tls_eccurve = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/exim/exim.conf — CNSA 2.0 / Strict PQ TLS 1.3 Only (Exim 4.98+ / OpenSSL 3.5+)
+# WARNING: Strict TLS 1.3 + PQ-only will reject legacy SMTP peers; use on dedicated MSA/internal relays.
+tls_advertise_hosts = *
+tls_certificate = /etc/letsencrypt/live/example.com/fullchain.pem
+tls_privatekey = /etc/letsencrypt/live/example.com/privkey.pem
+openssl_options = +no_sslv2 +no_sslv3 +no_tlsv1 +no_tlsv1_1 +no_tlsv1_2 +single_dh_use +no_ticket +no_renegotiation
+tls_eccurve = SecP384r1MLKEM1024:X25519MLKEM768
+
+# Outbound remote_smtp transport (CNSA 2.0 / PQ relay):
+# remote_smtp:
+#   driver = smtp
+#   tls_eccurve = SecP384r1MLKEM1024:X25519MLKEM768
+```
+
+**Verify:** `exim -bV | grep -i openssl && echo | openssl s_client -starttls smtp -connect example.com:587 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+
+**References:** [Exim Specification — Main Configuration (tls_eccurve, openssl_options)](https://www.exim.org/exim-html-current/doc/html/spec_html/ch-main_configuration.html), [Exim Specification — The smtp Transport (tls_eccurve)](https://www.exim.org/exim-html-current/doc/html/spec_html/ch-the_smtp_transport.html), [Exim Specification — Encrypted SMTP Connections Using TLS/SSL](https://www.exim.org/exim-html-current/doc/html/spec_html/ch-encrypted_smtp_connections_using_tlsssl.html)
+
+#### OpenLDAP slapd (OpenSSL 3.5+)
+- Minimum Version: OpenLDAP 2.6+ + OpenSSL 3.5+
+- Support: Native via OpenSSL 3.5+
+- Summary: Configures OpenLDAP slapd (cn=config) for hybrid ML-KEM TLS 1.3 key exchange via olcTLSECName, olcTLSProtocolMin, and optional OPENSSL_CONF policy on OpenSSL 3.5+.
+- Note: Verify slapd is linked against OpenSSL (`ldd $(which slapd) | grep libssl`) — GnuTLS builds (e.g. default Debian/Ubuntu packages) ignore `olcTLSECName` and `olcTLSProtocolMin`. In OpenSSL 3.5+, `olcTLSECName` maps to `SSL_CTX_set1_curves_list()` (alias of `SSL_CTX_set1_groups_list()`).
+
+**Hybrid Modern (Recommended):**
+```bash
+# openldap-tls-pqc.ldif — Hybrid Modern (OpenLDAP 2.6+ / OpenSSL 3.5+)
+# Apply via: sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f openldap-tls-pqc.ldif
+dn: cn=config
+changetype: modify
+replace: olcTLSCACertificateFile
+olcTLSCACertificateFile: /etc/ssl/certs/ca-certificates.crt
+-
+replace: olcTLSCertificateFile
+olcTLSCertificateFile: /etc/letsencrypt/live/example.com/fullchain.pem
+-
+replace: olcTLSCertificateKeyFile
+olcTLSCertificateKeyFile: /etc/letsencrypt/live/example.com/privkey.pem
+-
+# 3.3 = TLS 1.2+, 3.4 = TLS 1.3 only (slapd-config formula: 3.(x+1))
+replace: olcTLSProtocolMin
+olcTLSProtocolMin: 3.3
+-
+replace: olcTLSECName
+olcTLSECName: X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1
+-
+# OpenLDAP tls_o.c splits TLS 1.3 suites (SSL_CTX_set_ciphersuites) from TLS 1.2 suites automatically:
+replace: olcTLSCipherSuite
+olcTLSCipherSuite: TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384
+
+# Optional OPENSSL_CONF override (/etc/ldap/openssl-pqc.cnf + systemd Environment=OPENSSL_CONF=...):
+# [system_default_sect]
+# MinProtocol = TLSv1.2
+# Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# openldap-tls-pqc.ldif — CNSA 2.0 / Strict PQ TLS 1.3 Only (OpenLDAP 2.6+ / OpenSSL 3.5+)
+# Apply via: sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f openldap-tls-pqc.ldif
+dn: cn=config
+changetype: modify
+replace: olcTLSCACertificateFile
+olcTLSCACertificateFile: /etc/ssl/certs/ca-certificates.crt
+-
+replace: olcTLSCertificateFile
+olcTLSCertificateFile: /etc/letsencrypt/live/example.com/fullchain.pem
+-
+replace: olcTLSCertificateKeyFile
+olcTLSCertificateKeyFile: /etc/letsencrypt/live/example.com/privkey.pem
+-
+# 3.4 = TLS 1.3 minimum (disables TLS 1.2 via SSL_OP_NO_TLSv1_2)
+replace: olcTLSProtocolMin
+olcTLSProtocolMin: 3.4
+-
+replace: olcTLSECName
+olcTLSECName: SecP384r1MLKEM1024:X25519MLKEM768
+-
+replace: olcTLSCipherSuite
+olcTLSCipherSuite: TLS_AES_256_GCM_SHA384
+
+# Optional OPENSSL_CONF override (/etc/ldap/openssl-pqc.cnf):
+# [system_default_sect]
+# MinProtocol = TLSv1.3
+# Groups = SecP384r1MLKEM1024:X25519MLKEM768
+```
+
+**Verify:** `echo | openssl s_client -connect example.com:636 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+
+**References:** [OpenLDAP 2.6 slapd-config(5) Manual Page (olcTLSECName, olcTLSProtocolMin)](https://www.openldap.org/software/man.cgi?query=slapd-config&sektion=5&apropos=0&manpath=OpenLDAP+2.6-Release), [OpenLDAP 2.6 Administrator's Guide — Using TLS](https://www.openldap.org/doc/admin26/tls.html), [OpenLDAP Source — libraries/libldap/tls_o.c (OpenSSL Backend)](https://git.openldap.org/openldap/openldap/-/blob/master/libraries/libldap/tls_o.c), [OpenSSL 3.5 SSL_CTX_set1_curves / SSL_CTX_set1_groups_list Manual](https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/), [OpenSSL 3.5 config(5) Manual (OPENSSL_CONF System Defaults)](https://docs.openssl.org/3.5/man5/config/)
+
+#### MikroTik RouterOS (v7.21+ IPsec PPK & WireGuard)
+- Minimum Version: RouterOS v7.21+
+- Support: IPsec PPK (RFC 8784/9867) + WG PSK
+- Summary: Configures MikroTik RouterOS v7.21+ IKEv2 IPsec Post-Quantum Pre-shared Keys (PPK via one-time PSK or QKD KME) and WireGuard 256-bit preshared-key mixing for post-quantum tunnel resistance.
+- Note: RouterOS v7.21+ implements symmetric PQ protection via IKEv2 PPK (`ppk=psk`, `ppk=psk-ike-initial`, `ppk=qkd` with >=256-bit keys) and WireGuard `preshared-key` rather than RFC 9370 ML-KEM IKEv2. One-time PSK/QKD keys are consumed after use and require synchronization between peers.
+
+**Hybrid Modern (Recommended):**
+```bash
+# mikrotik-routeros-pqc.rsc — Hybrid PQ Tunneling (RouterOS v7.21+)
+# Part 1: IKEv2 IPsec with one-time 256-bit Post-Quantum Pre-shared Keys (PPK)
+/ip ipsec key psk generate count=10 key-size=32
+/ip ipsec profile add name=pqc-profile ppk=psk
+/ip ipsec proposal add name=pqc-proposal auth-algorithms=sha256 enc-algorithms=aes-256-gcm pfs-group=modp2048
+/ip ipsec peer add address=example.com exchange-mode=ike2 name=peer-pqc profile=pqc-profile proposal-check=obey
+/ip ipsec identity add peer=peer-pqc profile=pqc-profile
+/ip ipsec policy add src-address=10.1.0.0/24 dst-address=10.2.0.0/24 peer=peer-pqc proposal=pqc-proposal tunnel=yes
+
+# Part 2: WireGuard with 256-bit symmetric preshared-key (PQ Noise IK resistance)
+/interface/wireguard add listen-port=13231 name=wireguard1
+/interface/wireguard/peers add interface=wireguard1 public-key="REPLACE_WITH_PEER_PUBLIC_KEY" preshared-key="REPLACE_WITH_BASE64_256BIT_PSK" allowed-address=10.1.101.0/24,10.255.255.2/32 endpoint-address=example.com endpoint-port=13231 persistent-keepalive=25s
+```
+
+**CNSA 2.0 Strict:**
+```bash
+# mikrotik-routeros-pqc.rsc — Dynamic QKD IPsec PPK (RouterOS v7.21+)
+# Note: RouterOS uses RFC 8784/9867 PPK (QKD/PSK) rather than RFC 9370 ML-KEM-1024.
+# 1. Import CA and SAE client certificates for the QKD Key Management Entity (KME)
+/certificate import file-name=ca.crt.pem
+/certificate import file-name=sae-server.crt.pem
+/certificate import file-name=sae-server.key.pem
+
+# 2. Configure QKD KME client (32 bytes = 256-bit symmetric keys)
+/ip ipsec key qkd set address=10.2.3.4:8020 cache-size=1 certificate=sae-server key-size=32 kme-id=server-kme-id peer-sae-id=client-sae-id
+
+# 3. Bind QKD PPK to IKEv2 IPsec profile, proposal, peer, identity, and policy
+/ip ipsec profile add name=qkd-profile ppk=qkd
+/ip ipsec proposal add name=qkd-proposal auth-algorithms=sha256 enc-algorithms=aes-256-gcm pfs-group=modp2048
+/ip ipsec peer add address=example.com exchange-mode=ike2 name=peer-client profile=qkd-profile proposal-check=obey
+/ip ipsec identity add peer=peer-client profile=qkd-profile
+/ip ipsec policy add src-address=10.1.0.0/24 dst-address=10.2.0.0/24 peer=peer-client proposal=qkd-proposal tunnel=yes
+
+# 4. Enable IPsec debug logging to verify KME key retrieval
+/system logging add topics=ipsec,debug action=memory
+```
+
+**Verify:** `/ip ipsec active-peers print detail; /ip ipsec key psk print; /interface/wireguard/peers print detail`
+
+**References:** [MikroTik RouterOS Documentation — QKD Integration in RouterOS IPsec (PPK)](https://help.mikrotik.com/docs/spaces/ROS/pages/341770268/QKD+Integration+in+RouterOS+IPsec+PPK), [MikroTik RouterOS Documentation — WireGuard (preshared-key)](https://help.mikrotik.com/docs/spaces/ROS/pages/69664792/WireGuard), [RFC 8784 — Mixing Preshared Keys in IKEv2 for Post-quantum Security](https://www.rfc-editor.org/rfc/rfc8784)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
