@@ -21,7 +21,7 @@
       "Microsoft Software Key Storage Provider"
     ],
     "summary": "Prioritizes hybrid ML-KEM curves in Windows Schannel TLS 1.3 via PowerShell and audits Active Directory Certificate Services (AD CS) for parallel ML-DSA CNG hierarchy readiness.",
-    "note": "Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`); Domain GPO (`ECC Curve Order` under `SSL Configuration Settings`) overrides local PowerShell. You cannot in-place migrate an AD CS CA to `ML-DSA` — stand up a parallel hierarchy on Windows Server 2025 with the 2026-05 security update (`KB5087539`) and a CNG provider like `ML-DSA:87 Microsoft Software Key Storage Provider` (legacy CSPs unsupported). Full protection only counts if every certificate in the chain uses `ML-DSA`.",
+    "note": "Windows Schannel uses underscore curve names (`X25519_MLKEM768`, `SecP384r1_MLKEM1024`); Domain GPO (`ECC Curve Order` under `SSL Configuration Settings`) overrides local PowerShell. You cannot in-place migrate an AD CS CA to `ML-DSA` \u2014 stand up a parallel hierarchy on Windows Server 2025 with the 2026-05 security update (`KB5087539`) and a CNG provider like `ML-DSA:87 Microsoft Software Key Storage Provider` (legacy CSPs unsupported). Full protection only counts if every certificate in the chain uses `ML-DSA`.",
     "verify": {
       "hybrid": "Get-TlsEccCurve",
       "cnsa2": "Get-TlsEccCurve",
@@ -29,7 +29,7 @@
     },
     "templates": {
       "hybrid": [
-        "# windows-schannel-pqc.ps1 — Hybrid Modern (Run as Administrator)",
+        "# windows-schannel-pqc.ps1 \u2014 Hybrid Modern (Run as Administrator)",
         "# Requires: Windows Server 2025 or Windows 11 24H2/25H2 with PQC updates",
         "",
         "# 1. Enable and prioritize FIPS 203 hybrid ML-KEM groups in Schannel",
@@ -41,7 +41,7 @@
         "Get-TlsEccCurve",
         "",
         "# 3. Verify AD CS prerequisites (2026-05 update KB5087539) & audit CA provider",
-        "# Note: No in-place CA migration — deploy a parallel ML-DSA CNG hierarchy",
+        "# Note: No in-place CA migration \u2014 deploy a parallel ML-DSA CNG hierarchy",
         "# using a KSP such as 'ML-DSA:87 Microsoft Software Key Storage Provider'",
         "# (legacy CSPs are unsupported; every cert in the chain must be ML-DSA).",
         "Get-HotFix -Id KB5087539 -ErrorAction SilentlyContinue",
@@ -49,7 +49,7 @@
         "certutil -CATemplates"
       ],
       "cnsa2": [
-        "# windows-schannel-pqc.ps1 — CNSA 2.0 Strict (NSS / Level 5)",
+        "# windows-schannel-pqc.ps1 \u2014 CNSA 2.0 Strict (NSS / Level 5)",
         "# Prioritize ML-KEM-1024 hybrid group and disable TLS 1.2 on Server/Client",
         "",
         "Enable-TlsEccCurve -Name \"SecP384r1_MLKEM1024\" -Position 0",
@@ -69,7 +69,7 @@
         "certutil -csplist | Select-String -Pattern \"Software Key Storage|HSM|ML-DSA\""
       ],
       "compat": [
-        "# windows-schannel-pqc.ps1 — Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
+        "# windows-schannel-pqc.ps1 \u2014 Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
         "Enable-TlsEccCurve -Name \"X25519_MLKEM768\" -Position 0",
         "Enable-TlsEccCurve -Name \"curve25519\" -Position 1",
         "Enable-TlsEccCurve -Name \"NistP256\" -Position 2",
@@ -119,7 +119,7 @@
     },
     "templates": {
       "hybrid": [
-        "# bitlocker-pqc-hardening.ps1 — Enforce XTS-AES-256 + Audit Protectors",
+        "# bitlocker-pqc-hardening.ps1 \u2014 Enforce XTS-AES-256 + Audit Protectors",
         "# 1. Audit all volumes for weak XTS-AES-128 or unencrypted drives",
         "Get-BitLockerVolume | Select-Object MountPoint, EncryptionMethod, ProtectionStatus, @{",
         "    Name='Protectors'; Expression={ ($_.KeyProtector.KeyProtectorType) -join ', ' }",
@@ -133,7 +133,7 @@
         "Get-Tpm | Select-Object TpmPresent, TpmReady, ManufacturerIdTxt, ManufacturerVersion"
       ],
       "cnsa2": [
-        "# bitlocker-pqc-hardening.ps1 — CNSA 2.0 Symmetric Disk Hardening (XTS-AES-256 + TPM + PIN)",
+        "# bitlocker-pqc-hardening.ps1 \u2014 CNSA 2.0 Symmetric Disk Hardening (XTS-AES-256 + TPM + PIN)",
         "# Configure Group Policy / Registry defaults for XTS-AES-256 across all drive types",
         "$fve = \"HKLM:\\SOFTWARE\\Policies\\Microsoft\\FVE\"",
         "New-Item -Path $fve -Force | Out-Null",
@@ -147,7 +147,7 @@
         "Get-BitLockerVolume -MountPoint \"C:\" | Format-List *"
       ],
       "compat": [
-        "# bitlocker-pqc-hardening.ps1 — Audit Fleet Before Re-Encryption",
+        "# bitlocker-pqc-hardening.ps1 \u2014 Audit Fleet Before Re-Encryption",
         "# Changing from XtsAes128 to XtsAes256 requires decrypting and re-encrypting the volume",
         "Get-BitLockerVolume | Where-Object { $_.EncryptionMethod -ne 'XtsAes256' } |",
         "    Select-Object MountPoint, EncryptionMethod, EncryptionPercentage, VolumeStatus"
@@ -170,7 +170,7 @@
     "category": "pki-disk",
     "lang": "bash",
     "filename": "luks2-pqc-disk.sh",
-    "minVersion": "cryptsetup 2.4+ · Linux Kernel 5.15+",
+    "minVersion": "cryptsetup 2.4+ \u00b7 Linux Kernel 5.15+",
     "support": "AES-256-XTS Quantum-Safe",
     "supportTone": "emerald",
     "tags": [
@@ -191,7 +191,7 @@
     },
     "templates": {
       "hybrid": [
-        "# luks2-pqc-disk.sh — LUKS2 AES-256-XTS + Argon2id (Grover-Resistant Bulk Storage)",
+        "# luks2-pqc-disk.sh \u2014 LUKS2 AES-256-XTS + Argon2id (Grover-Resistant Bulk Storage)",
         "# WARNING: luksFormat erases the target block device! Replace /dev/sdX with your target.",
         "",
         "sudo cryptsetup luksFormat \\",
@@ -207,7 +207,7 @@
         "sudo cryptsetup luksDump /dev/sdX | grep -E 'Version:|Cipher:|Key:|PBKDF:|Tokens:'"
       ],
       "cnsa2": [
-        "# luks2-pqc-disk.sh — CNSA 2.0 Symmetric Strength (AES-256-XTS + SHA-384 + FIPS PBKDF2)",
+        "# luks2-pqc-disk.sh \u2014 CNSA 2.0 Symmetric Strength (AES-256-XTS + SHA-384 + FIPS PBKDF2)",
         "# Note: FIPS 140-3 validated kernels require pbkdf2 + sha384/sha512 instead of Argon2id",
         "",
         "sudo cryptsetup luksFormat \\",
@@ -224,7 +224,7 @@
         "sudo cryptsetup luksDump /dev/sdX"
       ],
       "compat": [
-        "# luks2-pqc-disk.sh — Upgrade Existing LUKS1 Header to LUKS2 In-Place (Offline)",
+        "# luks2-pqc-disk.sh \u2014 Upgrade Existing LUKS1 Header to LUKS2 In-Place (Offline)",
         "# Always back up the LUKS header before converting!",
         "sudo cryptsetup luksHeaderBackup /dev/sdX --header-backup-file /root/luks-header.bak",
         "sudo cryptsetup convert --type luks2 /dev/sdX",
@@ -249,7 +249,7 @@
     "category": "pki-disk",
     "lang": "bash",
     "filename": "aws-kms-mldsa.sh",
-    "minVersion": "AWS CLI v2.27+ · AWS KMS",
+    "minVersion": "AWS CLI v2.27+ \u00b7 AWS KMS",
     "support": "GA (FIPS 140-3 L3 HSM)",
     "supportTone": "emerald",
     "tags": [
@@ -270,7 +270,7 @@
     },
     "templates": {
       "hybrid": [
-        "# aws-kms-mldsa.sh — AWS KMS FIPS 204 ML-DSA-65 (NIST Level 3)",
+        "# aws-kms-mldsa.sh \u2014 AWS KMS FIPS 204 ML-DSA-65 (NIST Level 3)",
         "# 1. Create hardware-backed ML-DSA-65 signing key",
         "KEY_ID=$(aws kms create-key \\",
         "  --key-spec ML_DSA_65 \\",
@@ -290,7 +290,7 @@
         "  --query Signature --output text | base64 --decode > release.sha256.mldsa.sig"
       ],
       "cnsa2": [
-        "# aws-kms-mldsa.sh — AWS KMS CNSA 2.0 Level 5 (ML-DSA-87)",
+        "# aws-kms-mldsa.sh \u2014 AWS KMS CNSA 2.0 Level 5 (ML-DSA-87)",
         "# 1. Create CNSA 2.0 compliant ML-DSA-87 signing key inside FIPS 140-3 L3 HSMs",
         "KEY_ID=$(aws kms create-key \\",
         "  --key-spec ML_DSA_87 \\",
@@ -317,7 +317,7 @@
         "  --signature fileb://firmware.manifest.sig"
       ],
       "compat": [
-        "# aws-kms-mldsa.sh — Dual-Sign Transitional Workflow (ML-DSA-65 + ECDSA P-384)",
+        "# aws-kms-mldsa.sh \u2014 Dual-Sign Transitional Workflow (ML-DSA-65 + ECDSA P-384)",
         "# Emit both a classical ECDSA signature and a FIPS 204 ML-DSA-65 signature during verifier migration",
         "aws kms sign --key-id alias/legacy-ecdsa-p384 \\",
         "  --message fileb://release.sha256 --message-type RAW \\",
@@ -358,7 +358,7 @@
       "X25519MLKEM768"
     ],
     "summary": "Enforces TLS 1.3 hybrid X25519MLKEM768 on Vault listeners via Go 1.24+ crypto/tls and configures quantum-safe AES-256-GCM96 Transit encryption keys.",
-    "note": "Check `vault version` build Go toolchain is `>= go1.24`. Vault PKI engine currently issues classical RSA/ECDSA certs — use short TTLs (`<= 24h`) to maintain crypto-agility.",
+    "note": "Check `vault version` build Go toolchain is `>= go1.24`. Vault PKI engine currently issues classical RSA/ECDSA certs \u2014 use short TTLs (`<= 24h`) to maintain crypto-agility.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "cnsa2": "openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
@@ -366,7 +366,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/vault.d/vault.hcl — Hybrid Modern (Go 1.24+ Native X25519MLKEM768)",
+        "# /etc/vault.d/vault.hcl \u2014 Hybrid Modern (Go 1.24+ Native X25519MLKEM768)",
         "listener \"tcp\" {",
         "  address            = \"0.0.0.0:8200\"",
         "  cluster_address    = \"0.0.0.0:8201\"",
@@ -381,7 +381,7 @@
         "# vault write -f transit/keys/app-data type=aes256-gcm96 auto_rotate_period=30d"
       ],
       "cnsa2": [
-        "# /etc/vault.d/vault.hcl — Strict TLS 1.3 + HSM Auto-Unseal + AES-256 Transit",
+        "# /etc/vault.d/vault.hcl \u2014 Strict TLS 1.3 + HSM Auto-Unseal + AES-256 Transit",
         "# Note: For strict ML-KEM-1024 on external API traffic, front Vault with OpenSSL 3.5+ NGINX/HAProxy",
         "listener \"tcp\" {",
         "  address                  = \"0.0.0.0:8200\"",
@@ -397,7 +397,7 @@
         "# vault write pki_int/roles/services max_ttl=24h key_type=ec key_bits=384"
       ],
       "compat": [
-        "# /etc/vault.d/vault.hcl — Transitional (TLS 1.3 PQ + TLS 1.2 Fallback)",
+        "# /etc/vault.d/vault.hcl \u2014 Transitional (TLS 1.3 PQ + TLS 1.2 Fallback)",
         "listener \"tcp\" {",
         "  address         = \"0.0.0.0:8200\"",
         "  tls_cert_file   = \"/etc/vault.d/certs/{{domain}}-fullchain.pem\"",
@@ -424,7 +424,7 @@
     "category": "pki-disk",
     "lang": "ini",
     "filename": "postgresql-pqc.conf",
-    "minVersion": "PostgreSQL 18+ · OpenSSL 3.5+",
+    "minVersion": "PostgreSQL 18+ \u00b7 OpenSSL 3.5+",
     "support": "Native OpenSSL 3.5+",
     "supportTone": "emerald",
     "tags": [
@@ -436,7 +436,7 @@
       "scram-sha-256"
     ],
     "summary": "Enforces TLS 1.3 with hybrid ML-KEM key exchange and SCRAM-SHA-256 authentication on PostgreSQL 18+ linked against OpenSSL 3.5+.",
-    "note": "IMPORTANT: PostgreSQL 18 defaults `ssl_groups` to `'X25519:prime256v1'` (does NOT enable ML-KEM automatically — you MUST set `ssl_groups` explicitly). PostgreSQL 16/17 only support single-curve `ssl_ecdh_curve` and fail startup on `ssl_groups`. Verify OpenSSL 3.5+ via `ldd $(which postgres) | grep libssl`.",
+    "note": "IMPORTANT: PostgreSQL 18 defaults `ssl_groups` to `'X25519:prime256v1'` (does NOT enable ML-KEM automatically \u2014 you MUST set `ssl_groups` explicitly). PostgreSQL 16/17 only support single-curve `ssl_ecdh_curve` and fail startup on `ssl_groups`. Verify OpenSSL 3.5+ via `ldd $(which postgres) | grep libssl`.",
     "verify": {
       "hybrid": "openssl s_client -starttls postgres -connect {{domain}}:5432 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "cnsa2": "openssl s_client -starttls postgres -connect {{domain}}:5432 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
@@ -444,14 +444,14 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/postgresql/18/main/conf.d/99-pqc.conf — Hybrid Modern",
+        "# /etc/postgresql/18/main/conf.d/99-pqc.conf \u2014 Hybrid Modern",
         "# Requires PostgreSQL 18+ linked against OpenSSL 3.5+",
         "ssl = on",
         "ssl_cert_file = '/etc/ssl/certs/{{domain}}-fullchain.pem'",
         "ssl_key_file  = '/etc/ssl/private/{{domain}}-privkey.pem'",
         "ssl_min_protocol_version = 'TLSv1.3'",
         "",
-        "# PG 18 defaults ssl_groups to 'X25519:prime256v1' — MUST set explicitly for ML-KEM:",
+        "# PG 18 defaults ssl_groups to 'X25519:prime256v1' \u2014 MUST set explicitly for ML-KEM:",
         "ssl_groups = 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1'",
         "",
         "# Eliminate legacy MD5 password hashes",
@@ -461,7 +461,7 @@
         "# hostssl all all 0.0.0.0/0 scram-sha-256"
       ],
       "cnsa2": [
-        "# /etc/postgresql/18/main/conf.d/99-pqc.conf — CNSA 2.0 Strict",
+        "# /etc/postgresql/18/main/conf.d/99-pqc.conf \u2014 CNSA 2.0 Strict",
         "ssl = on",
         "ssl_cert_file = '/etc/ssl/certs/{{domain}}-fullchain.pem'",
         "ssl_key_file  = '/etc/ssl/private/{{domain}}-privkey.pem'",
@@ -474,7 +474,7 @@
         "# hostssl all all 0.0.0.0/0 scram-sha-256 clientcert=verify-full"
       ],
       "compat": [
-        "# /etc/postgresql/18/main/conf.d/99-pqc.conf — Transitional (TLS 1.3 PQ + TLS 1.2)",
+        "# /etc/postgresql/18/main/conf.d/99-pqc.conf \u2014 Transitional (TLS 1.3 PQ + TLS 1.2)",
         "ssl = on",
         "ssl_cert_file = '/etc/ssl/certs/{{domain}}-fullchain.pem'",
         "ssl_key_file  = '/etc/ssl/private/{{domain}}-privkey.pem'",
@@ -515,7 +515,7 @@
       "database",
       "api"
     ],
-    "summary": "Audits BOTH surfaces of modern hosted databases — the HTTPS Data API (`443`) and direct SQL/Redis wire endpoints (`5432`, `6543`, `3306`, `26257`, `6379`) — to catch silent classical fallback.",
+    "summary": "Audits BOTH surfaces of modern hosted databases \u2014 the HTTPS Data API (`443`) and direct SQL/Redis wire endpoints (`5432`, `6543`, `3306`, `26257`, `6379`) \u2014 to catch silent classical fallback.",
     "note": "CRITICAL GOTCHA: Many hosted databases (like Supabase) negotiate `X25519MLKEM768` on their HTTPS REST/Auth API via Cloudflare, while direct wire-protocol ports (`5432`/`6543`) run a separate TLS stack. Always probe BOTH.",
     "verify": {
       "hybrid": "openssl version && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
@@ -524,7 +524,7 @@
     },
     "templates": {
       "hybrid": [
-        "# audit-hosted-db-pqc.sh — Verify Hosted DB HTTPS APIs & Wire Protocols (OpenSSL 3.5+)",
+        "# audit-hosted-db-pqc.sh \u2014 Verify Hosted DB HTTPS APIs & Wire Protocols (OpenSSL 3.5+)",
         "# Replace hostnames with your actual regional project endpoints",
         "",
         "# 1. HTTPS Data APIs (Supabase PostgREST, PlanetScale HTTP, Neon WSS, Upstash REST, Turso, Snowflake)",
@@ -539,7 +539,7 @@
         "openssl s_client -connect redis.{{domain}}:6379 -servername redis.{{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null"
       ],
       "cnsa2": [
-        "# audit-hosted-db-pqc.sh — Probe CNSA 2.0 Level 5 (SecP384r1MLKEM1024) on Hosted DBs",
+        "# audit-hosted-db-pqc.sh \u2014 Probe CNSA 2.0 Level 5 (SecP384r1MLKEM1024) on Hosted DBs",
         "# CockroachDB Cloud supports SecP384r1MLKEM1024 natively; test each endpoint explicitly:",
         "openssl s_client -starttls postgres -connect {{domain}}:26257 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
         "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
@@ -547,7 +547,7 @@
         "# Pair with AWS/Azure/GCP PrivateLink + Customer-Managed Keys (AES-256 CMEK / Tri-Secret Secure)."
       ],
       "compat": [
-        "# audit-hosted-db-pqc.sh — Check Effective TLS Group Without Forcing PQ (Detects Fallback)",
+        "# audit-hosted-db-pqc.sh \u2014 Check Effective TLS Group Without Forcing PQ (Detects Fallback)",
         "for port in 443 6379; do",
         "  echo \"=== {{domain}}:$port ===\"",
         "  openssl s_client -connect {{domain}}:$port -servername {{domain}} -tls1_3 -brief </dev/null 2>&1 | grep -iE 'Protocol|Ciphersuite|Temp Key|Peer signature'",
@@ -575,7 +575,7 @@
     "category": "pki-disk",
     "lang": "conf",
     "filename": "redis-valkey-pqc-tls.conf",
-    "minVersion": "Redis 8+ / Valkey 8+ · OpenSSL 3.5+",
+    "minVersion": "Redis 8+ / Valkey 8+ \u00b7 OpenSSL 3.5+",
     "support": "Native via OpenSSL 3.5+",
     "supportTone": "emerald",
     "tags": [
@@ -595,7 +595,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/valkey/valkey.conf (or /etc/redis/redis.conf) — Hybrid Modern",
+        "# /etc/valkey/valkey.conf (or /etc/redis/redis.conf) \u2014 Hybrid Modern",
         "# Requires: Redis 8+ or Valkey 8+ linked against OpenSSL 3.5+",
         "port 0",
         "tls-port 6379",
@@ -616,7 +616,7 @@
         "tls-cluster yes"
       ],
       "cnsa2": [
-        "# /etc/valkey/valkey.conf — CNSA 2.0 Strict (Pair with OPENSSL_CONF)",
+        "# /etc/valkey/valkey.conf \u2014 CNSA 2.0 Strict (Pair with OPENSSL_CONF)",
         "# Set OPENSSL_CONF=/etc/ssl/openssl-cnsa2.cnf (Groups = SecP384r1MLKEM1024:MLKEM1024)",
         "port 0",
         "tls-port 6379",
@@ -634,7 +634,7 @@
         "tls-cluster yes"
       ],
       "compat": [
-        "# /etc/valkey/valkey.conf — Transitional (TLS 1.2 + TLS 1.3 PQ Hybrid)",
+        "# /etc/valkey/valkey.conf \u2014 Transitional (TLS 1.2 + TLS 1.3 PQ Hybrid)",
         "port 0",
         "tls-port 6379",
         "",
@@ -670,7 +670,7 @@
     "category": "pki-disk",
     "lang": "bash",
     "filename": "sign-oci-mldsa.sh",
-    "minVersion": "OpenSSL 3.5+ · AWS CLI 2.34+ · Cosign 2.4+",
+    "minVersion": "OpenSSL 3.5+ \u00b7 AWS CLI 2.34+ \u00b7 Cosign 2.4+",
     "support": "FIPS 204 ML-DSA + KMS / Dual-Signing",
     "supportTone": "emerald",
     "tags": [
@@ -692,7 +692,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# Hybrid OCI Artifact Signing — FIPS 204 ML-DSA-65 (OpenSSL 3.5+) + Cosign",
+        "# Hybrid OCI Artifact Signing \u2014 FIPS 204 ML-DSA-65 (OpenSSL 3.5+) + Cosign",
         "set -euo pipefail",
         "",
         "IMAGE=\"ghcr.io/{{domain_slug}}/app@sha256:REPLACE_WITH_DIGEST\"",
@@ -708,7 +708,7 @@
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
-        "# CNSA 2.0 Hardware-Backed OCI Signing — AWS KMS FIPS 204 ML-DSA-87",
+        "# CNSA 2.0 Hardware-Backed OCI Signing \u2014 AWS KMS FIPS 204 ML-DSA-87",
         "set -euo pipefail",
         "",
         "IMAGE=\"ghcr.io/{{domain_slug}}/app@sha256:REPLACE_WITH_DIGEST\"",
@@ -731,7 +731,7 @@
       ],
       "compat": [
         "#!/usr/bin/env bash",
-        "# Dual-Sign Transitional Pipeline — Classical Cosign + Post-Quantum ML-DSA-65",
+        "# Dual-Sign Transitional Pipeline \u2014 Classical Cosign + Post-Quantum ML-DSA-65",
         "set -euo pipefail",
         "",
         "IMAGE=\"ghcr.io/{{domain_slug}}/app@sha256:REPLACE_WITH_DIGEST\"",
@@ -766,7 +766,7 @@
     "lang": "bash",
     "filename": "acme-p384-mtc-prep.sh",
     "minVersion": "Certbot 2.11+ / acme.sh 3.0+",
-    "support": "P-384 Today · MTCs Q1 2027",
+    "support": "P-384 Today \u00b7 MTCs Q1 2027",
     "supportTone": "amber",
     "tags": [
       "certbot",
@@ -789,7 +789,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# acme-p384-mtc-prep.sh — Migrate off P-256 & Prep for Early 2027 ML-DSA MTCs",
+        "# acme-p384-mtc-prep.sh \u2014 Migrate off P-256 & Prep for Early 2027 ML-DSA MTCs",
         "set -euo pipefail",
         "",
         "# 1. Audit live certificate chain for ECDSA P-256 (prime256v1) CA or leaf keys",
@@ -816,7 +816,7 @@
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
-        "# acme-p384-mtc-prep.sh — CNSA 2.0 Prep (P-384 / RSA-3072 + Short-Lived Automation)",
+        "# acme-p384-mtc-prep.sh \u2014 CNSA 2.0 Prep (P-384 / RSA-3072 + Short-Lived Automation)",
         "set -euo pipefail",
         "",
         "# Request ECDSA P-384 certificate using Let's Encrypt shortlived profile where supported",
@@ -830,7 +830,7 @@
       ],
       "compat": [
         "#!/usr/bin/env bash",
-        "# acme-p384-mtc-prep.sh — Broad Legacy Compatibility (RSA-3072 Default)",
+        "# acme-p384-mtc-prep.sh \u2014 Broad Legacy Compatibility (RSA-3072 Default)",
         "set -euo pipefail",
         "",
         "# Let's Encrypt recommends RSA-3072 where clients cannot consume ECDSA P-384",
@@ -889,7 +889,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# age-sops-pqc.sh — age v1.3+ Hybrid ML-KEM-768 + X25519 File & Secrets Encryption",
+        "# age-sops-pqc.sh \u2014 age v1.3+ Hybrid ML-KEM-768 + X25519 File & Secrets Encryption",
         "set -euo pipefail",
         "",
         "# 1. Generate a hybrid ML-KEM-768 + X25519 key pair (recipient begins with age1pq1...)",
@@ -906,7 +906,7 @@
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
-        "# age-sops-pqc.sh — High-Assurance Secrets Workflow (age PQ + Passphrase / KMS)",
+        "# age-sops-pqc.sh \u2014 High-Assurance Secrets Workflow (age PQ + Passphrase / KMS)",
         "# Note: age v1.3 uses ML-KEM-768 (NIST Level 3) + X25519 (mlkem768x25519).",
         "# For strict CNSA 2.0 Level 5 (ML-KEM-1024), pair with AWS KMS ML_KEM_1024 or AES-256 symmetric scrypt.",
         "set -euo pipefail",
@@ -927,7 +927,7 @@
       ],
       "compat": [
         "#!/usr/bin/env bash",
-        "# age-sops-pqc.sh — Transitional Re-Encryption from Classical X25519 to age1pq1",
+        "# age-sops-pqc.sh \u2014 Transitional Re-Encryption from Classical X25519 to age1pq1",
         "set -euo pipefail",
         "",
         "# Decrypt classical X25519 archive and re-encrypt to hybrid mlkem768x25519",
@@ -979,7 +979,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/mysql/conf.d/mysql-pqc-tls.cnf — Hybrid Modern (OpenSSL 3.5+)",
+        "# /etc/mysql/conf.d/mysql-pqc-tls.cnf \u2014 Hybrid Modern (OpenSSL 3.5+)",
         "[mysqld]",
         "require_secure_transport = ON",
         "tls_version = TLSv1.3",
@@ -997,7 +997,7 @@
         "# mysql --host={{domain}} --ssl-mode=VERIFY_IDENTITY --tls-version=TLSv1.3 -e \"SHOW SESSION STATUS LIKE 'Ssl_%';\""
       ],
       "cnsa2": [
-        "# /etc/mysql/conf.d/mysql-pqc-tls.cnf — CNSA 2.0 Strict (ML-KEM-1024)",
+        "# /etc/mysql/conf.d/mysql-pqc-tls.cnf \u2014 CNSA 2.0 Strict (ML-KEM-1024)",
         "[mysqld]",
         "require_secure_transport = ON",
         "tls_version = TLSv1.3",
@@ -1013,7 +1013,7 @@
         "# Ciphersuites = TLS_AES_256_GCM_SHA384"
       ],
       "compat": [
-        "# /etc/mysql/conf.d/mysql-pqc-tls.cnf — Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
+        "# /etc/mysql/conf.d/mysql-pqc-tls.cnf \u2014 Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
         "[mysqld]",
         "require_secure_transport = ON",
         "tls_version = TLSv1.2,TLSv1.3",
@@ -1046,7 +1046,7 @@
     "lang": "bash",
     "filename": "openpgp-pqc-audit.sh",
     "minVersion": "GnuPG 2.5+ / Sequoia sq 1.3+ (RFC 9980)",
-    "support": "RFC 9980 Final · Audit Keys",
+    "support": "RFC 9980 Final \u00b7 Audit Keys",
     "supportTone": "amber",
     "tags": [
       "gnupg",
@@ -1069,7 +1069,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# openpgp-pqc-audit.sh — Audit GPG Keyring & Prep for RFC 9980 Hybrid ML-KEM",
+        "# openpgp-pqc-audit.sh \u2014 Audit GPG Keyring & Prep for RFC 9980 Hybrid ML-KEM",
         "set -euo pipefail",
         "",
         "# 1. Check GnuPG / Sequoia versions & supported public-key algorithms",
@@ -1085,7 +1085,7 @@
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
-        "# openpgp-pqc-audit.sh — Harden Symmetric AES-256 / SHA-512 Preferences in ~/.gnupg/gpg.conf",
+        "# openpgp-pqc-audit.sh \u2014 Harden Symmetric AES-256 / SHA-512 Preferences in ~/.gnupg/gpg.conf",
         "cat >> ~/.gnupg/gpg.conf <<'EOF'",
         "personal-cipher-preferences AES256",
         "personal-digest-preferences SHA512 SHA384",
@@ -1145,7 +1145,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/clickhouse-server/config.d/pqc-tls.yaml — Hybrid Modern TLS 1.3",
+        "# /etc/clickhouse-server/config.d/pqc-tls.yaml \u2014 Hybrid Modern TLS 1.3",
         "https_port: 8443",
         "tcp_port_secure: 9440",
         "interserver_https_port: 9010",
@@ -1159,7 +1159,7 @@
         "    preferServerCiphers: false"
       ],
       "cnsa2": [
-        "# /etc/clickhouse-server/config.d/pqc-tls.yaml — CNSA 2.0 Strict (ML-KEM-1024)",
+        "# /etc/clickhouse-server/config.d/pqc-tls.yaml \u2014 CNSA 2.0 Strict (ML-KEM-1024)",
         "https_port: 8443",
         "tcp_port_secure: 9440",
         "openSSL:",
@@ -1171,7 +1171,7 @@
         "    cipherSuites: TLS_AES_256_GCM_SHA384"
       ],
       "compat": [
-        "# /etc/clickhouse-server/config.d/pqc-tls.yaml — Transitional (TLS 1.3 Hybrid + TLS 1.2)",
+        "# /etc/clickhouse-server/config.d/pqc-tls.yaml \u2014 Transitional (TLS 1.3 Hybrid + TLS 1.2)",
         "https_port: 8443",
         "tcp_port_secure: 9440",
         "openSSL:",
@@ -1218,7 +1218,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/default/minio — MinIO S3 Object Store (Go 1.24+ Hybrid Modern)",
+        "# /etc/default/minio \u2014 MinIO S3 Object Store (Go 1.24+ Hybrid Modern)",
         "MINIO_VOLUMES=\"/mnt/data{1...4}\"",
         "MINIO_OPTS=\"--address :9000 --console-address :9001 --certs-dir /etc/minio/certs\"",
         "",
@@ -1231,7 +1231,7 @@
         "MINIO_KMS_AUTO_ENCRYPTION=\"on\""
       ],
       "cnsa2": [
-        "# /etc/default/minio — High-Assurance TLS 1.3 + External OpenSSL 3.5+ Edge for ML-KEM-1024",
+        "# /etc/default/minio \u2014 High-Assurance TLS 1.3 + External OpenSSL 3.5+ Edge for ML-KEM-1024",
         "# Note: Go 1.24+ ships X25519MLKEM768; terminate SecP384r1MLKEM1024 at an OpenSSL 3.5+ NGINX/HAProxy front-end if CNSA 2.0 Level-5 is mandatory",
         "MINIO_VOLUMES=\"/mnt/data{1...4}\"",
         "MINIO_OPTS=\"--address 127.0.0.1:9000 --console-address 127.0.0.1:9001 --certs-dir /etc/minio/certs\"",
@@ -1240,7 +1240,7 @@
         "MINIO_KMS_KES_KEY_NAME=\"cnsa-aes256-master-key\""
       ],
       "compat": [
-        "# /etc/default/minio — Transitional (TLS 1.3 X25519MLKEM768 + TLS 1.2 Legacy S3 SDKs)",
+        "# /etc/default/minio \u2014 Transitional (TLS 1.3 X25519MLKEM768 + TLS 1.2 Legacy S3 SDKs)",
         "MINIO_VOLUMES=\"/mnt/data{1...4}\"",
         "MINIO_OPTS=\"--address :9000 --console-address :9001 --certs-dir /etc/minio/certs\"",
         "MINIO_API_TLS_MIN_VERSION=\"1.2\"",
@@ -1286,7 +1286,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/opensearch/opensearch.yml — TLS 1.3 for REST and transport",
+        "# /etc/opensearch/opensearch.yml \u2014 TLS 1.3 for REST and transport",
         "plugins.security.ssl.http.enabled: true",
         "plugins.security.ssl.http.pemcert_filepath: certs/{{domain}}-fullchain.pem",
         "plugins.security.ssl.http.pemkey_filepath: certs/{{domain}}-privkey.pem",
@@ -1297,11 +1297,11 @@
         "plugins.security.ssl.transport.enabled_protocols: [\"TLSv1.3\"]",
         "plugins.security.ssl.transport.enforce_hostname_verification: true",
         "",
-        "# /etc/opensearch/jvm.options.d/pqc.options — JDK 27+ (JEP 527) hybrid ML-KEM",
+        "# /etc/opensearch/jvm.options.d/pqc.options \u2014 JDK 27+ (JEP 527) hybrid ML-KEM",
         "# -Djdk.tls.namedGroups=X25519MLKEM768,SecP256r1MLKEM768,x25519,secp256r1"
       ],
       "cnsa2": [
-        "# /etc/opensearch/opensearch.yml — strict mutual TLS 1.3",
+        "# /etc/opensearch/opensearch.yml \u2014 strict mutual TLS 1.3",
         "plugins.security.ssl.http.enabled: true",
         "plugins.security.ssl.http.clientauth_mode: REQUIRE",
         "plugins.security.ssl.http.enabled_protocols: [\"TLSv1.3\"]",
@@ -1310,7 +1310,7 @@
         "# In jvm.options.d/pqc.options on JDK 27+ (JEP 527): -Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768"
       ],
       "compat": [
-        "# /etc/opensearch/opensearch.yml — transitional (TLS 1.3 preferred, TLS 1.2 allowed)",
+        "# /etc/opensearch/opensearch.yml \u2014 transitional (TLS 1.3 preferred, TLS 1.2 allowed)",
         "plugins.security.ssl.http.enabled: true",
         "plugins.security.ssl.http.enabled_protocols: [\"TLSv1.3\", \"TLSv1.2\"]",
         "plugins.security.ssl.transport.enabled_protocols: [\"TLSv1.3\", \"TLSv1.2\"]"
@@ -1428,7 +1428,7 @@
     "category": "pki-disk",
     "lang": "ini",
     "filename": "openssl-pqc.cnf",
-    "minVersion": "Ubuntu 26.04 LTS / Debian 13 (Trixie) — OpenSSL 3.5+",
+    "minVersion": "Ubuntu 26.04 LTS / Debian 13 (Trixie) \u2014 OpenSSL 3.5+",
     "support": "Default On (OpenSSL 3.5 LTS)",
     "supportTone": "emerald",
     "tags": [
@@ -1451,7 +1451,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/ssl/openssl.cnf — Ubuntu 26.04 LTS / Debian 13 (Trixie) Hybrid Modern",
+        "# /etc/ssl/openssl.cnf \u2014 Ubuntu 26.04 LTS / Debian 13 (Trixie) Hybrid Modern",
         "# Requires: OpenSSL 3.5+ (native FIPS 203 ML-KEM / FIPS 204 ML-DSA / FIPS 205 SLH-DSA)",
         "openssl_conf = openssl_init",
         "",
@@ -1467,7 +1467,7 @@
         "CipherString = DEFAULT:@SECLEVEL=2"
       ],
       "cnsa2": [
-        "# /etc/ssl/openssl.cnf — CNSA 2.0 Strict (NIST Level 5 / TLS 1.3 Only)",
+        "# /etc/ssl/openssl.cnf \u2014 CNSA 2.0 Strict (NIST Level 5 / TLS 1.3 Only)",
         "# Prioritizes SecP384r1MLKEM1024 & pure MLKEM1024; disables TLS 1.2 system-wide.",
         "openssl_conf = openssl_init",
         "",
@@ -1484,7 +1484,7 @@
         "CipherString = DEFAULT:@SECLEVEL=3"
       ],
       "compat": [
-        "# /etc/ssl/openssl.cnf — Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)",
+        "# /etc/ssl/openssl.cnf \u2014 Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)",
         "openssl_conf = openssl_init",
         "",
         "[openssl_init]",
@@ -1537,7 +1537,7 @@
       "signing"
     ],
     "summary": "Generates native FIPS 204 `ML-DSA-65` / `ML-DSA-87` and FIPS 205 `SLH-DSA-SHA2-256f` keys, issues self-signed X.509 certificates, and signs/verifies raw artifacts and CMS envelopes with OpenSSL `3.5+`.",
-    "note": "Pure `ML-DSA` and `SLH-DSA` hash the message internally per FIPS 204 / FIPS 205 — pass `-rawin` to `openssl pkeyutl -sign` / `-verify` (optional `-pkeyopt context-string:<value>` up to 255 bytes). For `openssl cms -sign`, omit `-md` so OpenSSL selects the `RFC 9882` / `RFC 9814` scheme-suggested digest automatically.",
+    "note": "Pure `ML-DSA` and `SLH-DSA` hash the message internally per FIPS 204 / FIPS 205 \u2014 pass `-rawin` to `openssl pkeyutl -sign` / `-verify` (optional `-pkeyopt context-string:<value>` up to 255 bytes). For `openssl cms -sign`, omit `-md` so OpenSSL selects the `RFC 9882` / `RFC 9814` scheme-suggested digest automatically.",
     "verify": {
       "hybrid": "openssl version && openssl pkeyutl -verify -pubin -inkey {{domain_slug}}-mldsa65.pub -rawin -in artifact.bin -sigfile artifact.bin.mldsa65.sig",
       "cnsa2": "openssl pkeyutl -verify -pubin -inkey {{domain_slug}}-mldsa87.pub -rawin -in firmware.bin -sigfile firmware.bin.mldsa87.sig",
@@ -1546,7 +1546,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# openssl-pqc-signing.sh — OpenSSL 3.5+ FIPS 204 ML-DSA-65 (NIST Level 3)",
+        "# openssl-pqc-signing.sh \u2014 OpenSSL 3.5+ FIPS 204 ML-DSA-65 (NIST Level 3)",
         "set -euo pipefail",
         "",
         "# 1. Generate ML-DSA-65 key pair and self-signed X.509 certificate",
@@ -1568,7 +1568,7 @@
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
-        "# openssl-pqc-signing.sh — CNSA 2.0 Level 5 (ML-DSA-87) + FIPS 205 Hash-Based (SLH-DSA-SHA2-256f)",
+        "# openssl-pqc-signing.sh \u2014 CNSA 2.0 Level 5 (ML-DSA-87) + FIPS 205 Hash-Based (SLH-DSA-SHA2-256f)",
         "set -euo pipefail",
         "",
         "# 1. ML-DSA-87 (CNSA 2.0 Level 5) keygen, X.509 cert, and raw firmware signing",
@@ -1591,7 +1591,7 @@
       ],
       "compat": [
         "#!/usr/bin/env bash",
-        "# openssl-pqc-signing.sh — Transitional Dual-Sign (ECDSA P-384 + ML-DSA-65 with Context)",
+        "# openssl-pqc-signing.sh \u2014 Transitional Dual-Sign (ECDSA P-384 + ML-DSA-65 with Context)",
         "set -euo pipefail",
         "",
         "# Classical ECDSA P-384 signature for legacy verifiers",
@@ -1628,7 +1628,7 @@
     "category": "pki-disk",
     "lang": "bash",
     "filename": "ejbca-signserver-pqc.sh",
-    "minVersion": "EJBCA 9.3+ · SignServer 7.3+",
+    "minVersion": "EJBCA 9.3+ \u00b7 SignServer 7.3+",
     "support": "Prod Ready (Pure, Chimera & Composite)",
     "supportTone": "emerald",
     "tags": [
@@ -1655,7 +1655,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# ejbca-signserver-pqc.sh — EJBCA 9.3+ & SignServer 7.3+ (ML-DSA-65)",
+        "# ejbca-signserver-pqc.sh \u2014 EJBCA 9.3+ & SignServer 7.3+ (ML-DSA-65)",
         "set -euo pipefail",
         "",
         "# 1. EJBCA Client CLI: Generate a pure FIPS 204 ML-DSA-65 CSR",
@@ -1675,7 +1675,7 @@
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
-        "# ejbca-signserver-pqc.sh — CNSA 2.0 Level 5 (ML-DSA-87) & SLH-DSA-SHA2-256F",
+        "# ejbca-signserver-pqc.sh \u2014 CNSA 2.0 Level 5 (ML-DSA-87) & SLH-DSA-SHA2-256F",
         "set -euo pipefail",
         "",
         "# 1. EJBCA Client CLI: Generate a Level 5 ML-DSA-87 CSR",
@@ -1697,7 +1697,7 @@
       ],
       "compat": [
         "#!/usr/bin/env bash",
-        "# ejbca-signserver-pqc.sh — Transitional Chimera (Dual-Algorithm) & Composite CSRs",
+        "# ejbca-signserver-pqc.sh \u2014 Transitional Chimera (Dual-Algorithm) & Composite CSRs",
         "set -euo pipefail",
         "",
         "# 1. EJBCA Chimera CSR (ITU-T X.509 alt key/sig: ECDSA P-384 primary + ML-DSA-65 alt)",
@@ -1734,7 +1734,7 @@
     "category": "pki-disk",
     "lang": "c",
     "filename": "pkcs11-v32-pqc-hsm.c",
-    "minVersion": "OASIS PKCS #11 v3.2 · OpenSC 0.27.0+",
+    "minVersion": "OASIS PKCS #11 v3.2 \u00b7 OpenSC 0.27.0+",
     "support": "Standardized (PKCS #11 v3.2)",
     "supportTone": "emerald",
     "tags": [
@@ -1759,7 +1759,7 @@
     },
     "templates": {
       "hybrid": [
-        "/* pkcs11-v32-pqc-hsm.c — OASIS PKCS #11 v3.2 ML-DSA-65 & ML-KEM-768 HSM Templates */",
+        "/* pkcs11-v32-pqc-hsm.c \u2014 OASIS PKCS #11 v3.2 ML-DSA-65 & ML-KEM-768 HSM Templates */",
         "/* Requires: PKCS #11 v3.2 headers (pkcs11t.h) & v3.2-capable HSM firmware */",
         "",
         "/* 1. ML-DSA-65 (FIPS 204 Level 3) Key Pair Generation via C_GenerateKeyPair */",
@@ -1792,7 +1792,7 @@
         "CK_MECHANISM mlkem_mech = { CKM_ML_KEM, NULL_PTR, 0 };"
       ],
       "cnsa2": [
-        "/* pkcs11-v32-pqc-hsm.c — CNSA 2.0 Level 5 (ML-DSA-87 & ML-KEM-1024) */",
+        "/* pkcs11-v32-pqc-hsm.c \u2014 CNSA 2.0 Level 5 (ML-DSA-87 & ML-KEM-1024) */",
         "CK_MECHANISM mldsa_keygen_mech = { CKM_ML_DSA_KEY_PAIR_GEN, NULL_PTR, 0 };",
         "CK_ML_DSA_PARAMETER_SET_TYPE mldsa87_param = CKP_ML_DSA_87;",
         "CK_MECHANISM mldsa_sign_mech   = { CKM_ML_DSA, NULL_PTR, 0 };",
@@ -1834,7 +1834,7 @@
     "category": "pki-disk",
     "lang": "bash",
     "filename": "cbom-discovery.sh",
-    "minVersion": "cbomkit-theia (PQCA) · CycloneDX 1.6 · jq 1.6+",
+    "minVersion": "cbomkit-theia (PQCA) \u00b7 CycloneDX 1.6 \u00b7 jq 1.6+",
     "support": "Native CycloneDX 1.6 CBOM",
     "supportTone": "emerald",
     "tags": [
@@ -1858,7 +1858,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# cbom-discovery.sh — CycloneDX 1.6 CBOM Generation via PQCA cbomkit-theia",
+        "# cbom-discovery.sh \u2014 CycloneDX 1.6 CBOM Generation via PQCA cbomkit-theia",
         "set -euo pipefail",
         "",
         "# 1. Scan a local project/config directory (outputs CycloneDX 1.6 CBOM to stdout)",
@@ -1879,7 +1879,7 @@
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
-        "# cbom-discovery.sh — CNSA 2.0 / PQC Compliance Gate on CycloneDX 1.6 CBOM",
+        "# cbom-discovery.sh \u2014 CNSA 2.0 / PQC Compliance Gate on CycloneDX 1.6 CBOM",
         "set -euo pipefail",
         "",
         "cbomkit-theia dir . > cbom-dir.json",
@@ -1897,7 +1897,7 @@
       ],
       "compat": [
         "#!/usr/bin/env bash",
-        "# cbom-discovery.sh — Zero-Install Containerized CBOM Inventory (Docker / OCI)",
+        "# cbom-discovery.sh \u2014 Zero-Install Containerized CBOM Inventory (Docker / OCI)",
         "set -euo pipefail",
         "",
         "# Scan current working directory without installing Go locally",
@@ -1929,7 +1929,7 @@
     "category": "pki-disk",
     "lang": "yaml",
     "filename": "mongod-pqc.conf",
-    "minVersion": "MongoDB 8.0+ · Host OpenSSL 3.5+",
+    "minVersion": "MongoDB 8.0+ \u00b7 Host OpenSSL 3.5+",
     "support": "Host OpenSSL 3.5+ Linkage",
     "supportTone": "amber",
     "tags": [
@@ -1950,7 +1950,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/mongod.conf — Hybrid Modern (TLS 1.3 + mTLS via Host OpenSSL 3.5+)",
+        "# /etc/mongod.conf \u2014 Hybrid Modern (TLS 1.3 + mTLS via Host OpenSSL 3.5+)",
         "# Prerequisite: set Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1",
         "# in /etc/ssl/openssl.cnf ([system_default_sect]) on an OpenSSL 3.5+ host.",
         "net:",
@@ -1967,7 +1967,7 @@
         "  opensslCipherSuiteConfig: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\""
       ],
       "cnsa2": [
-        "# /etc/mongod.conf — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + mTLS)",
+        "# /etc/mongod.conf \u2014 CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + mTLS)",
         "# Prerequisite: set Groups = SecP384r1MLKEM1024:MLKEM1024 in /etc/ssl/openssl.cnf on OpenSSL 3.5+.",
         "net:",
         "  port: 27017",
@@ -1983,7 +1983,7 @@
         "  opensslCipherSuiteConfig: \"TLS_AES_256_GCM_SHA384\""
       ],
       "compat": [
-        "# /etc/mongod.conf — Transitional (TLS 1.3 Hybrid + Hardened TLS 1.2 Fallback)",
+        "# /etc/mongod.conf \u2014 Transitional (TLS 1.3 Hybrid + Hardened TLS 1.2 Fallback)",
         "net:",
         "  port: 27017",
         "  bindIp: 127.0.0.1,{{domain}}",
@@ -2042,7 +2042,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# cockroachdb-pqc-start.sh — Hybrid Modern (TLS 1.3 + Native X25519MLKEM768)",
+        "# cockroachdb-pqc-start.sh \u2014 Hybrid Modern (TLS 1.3 + Native X25519MLKEM768)",
         "exec cockroach start \\",
         "  --certs-dir=/etc/cockroach/certs \\",
         "  --advertise-addr={{domain}} \\",
@@ -2052,7 +2052,7 @@
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
-        "# cockroachdb-pqc-start.sh — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + FIPS-Ready Build)",
+        "# cockroachdb-pqc-start.sh \u2014 CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + FIPS-Ready Build)",
         "# Note: FIPS-ready builds omit standalone X25519 and offer SecP384r1MLKEM1024.",
         "export COCKROACH_TLS_HANDSHAKE_TIMEOUT=10s",
         "exec cockroach start \\",
@@ -2064,7 +2064,7 @@
       ],
       "compat": [
         "#!/usr/bin/env bash",
-        "# cockroachdb-pqc-start.sh — Transitional (TLS 1.3 Hybrid + Hardened TLS 1.2 Clients)",
+        "# cockroachdb-pqc-start.sh \u2014 Transitional (TLS 1.3 Hybrid + Hardened TLS 1.2 Clients)",
         "exec cockroach start \\",
         "  --certs-dir=/etc/cockroach/certs \\",
         "  --advertise-addr={{domain}} \\",
@@ -2111,7 +2111,7 @@
     },
     "templates": {
       "hybrid": [
-        "// SnowflakePqcJdbc.java — Snowflake JDBC 5.x Hybrid PQ TLS (X25519MLKEM768 First)",
+        "// SnowflakePqcJdbc.java \u2014 Snowflake JDBC 5.x Hybrid PQ TLS (X25519MLKEM768 First)",
         "import java.sql.Connection;",
         "import java.sql.DriverManager;",
         "import java.util.Properties;",
@@ -2129,7 +2129,7 @@
         "}"
       ],
       "cnsa2": [
-        "// SnowflakePqcJdbc.java — High-Assurance / PrivateLink + Hybrid PQ TLS + Tri-Secret Secure",
+        "// SnowflakePqcJdbc.java \u2014 High-Assurance / PrivateLink + Hybrid PQ TLS + Tri-Secret Secure",
         "// Note: Pair tls_prefer_post_quantum=true with PrivateLink and AWS/Azure/GCP KMS AES-256 Tri-Secret Secure.",
         "import java.sql.Connection;",
         "import java.sql.DriverManager;",
@@ -2149,7 +2149,7 @@
         "}"
       ],
       "compat": [
-        "// SnowflakePqcJdbc.java — JDBC URL Form (Transitional / Single-Packet ClientHello Option)",
+        "// SnowflakePqcJdbc.java \u2014 JDBC URL Form (Transitional / Single-Packet ClientHello Option)",
         "// Use tls_prefer_post_quantum=true where network middleboxes allow ~1.6 KB ClientHello packets;",
         "// omit (defaults false) if legacy corporate DPI proxies drop fragmented ClientHellos.",
         "String url = \"jdbc:snowflake://{{domain_slug}}.snowflakecomputing.com/?tls_prefer_post_quantum=true\";"
@@ -2163,6 +2163,518 @@
       {
         "label": "Snowflake Docs: Migrating to JDBC Driver 5.x",
         "url": "https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-migrate-5x"
+      }
+    ]
+  },
+  {
+    "id": "openssl-fips359-pqc",
+    "name": "OpenSSL FIPS Provider 3.5.9 (Cert #5586)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "openssl-fips359-pqc.sh",
+    "minVersion": "OpenSSL 3.5 LTS + FIPS Provider 3.5.9 (NIST #5586)",
+    "support": "NIST FIPS 140-3 #5586 PQC",
+    "supportTone": "emerald",
+    "tags": [
+      "openssl",
+      "fips-140-3",
+      "cert-5586",
+      "fipsinstall",
+      "ml-kem",
+      "ml-dsa",
+      "slh-dsa",
+      "propquery",
+      "pqc"
+    ],
+    "summary": "Installs and verifies OpenSSL FIPS Provider 3.5.9 (NIST FIPS 140-3 Certificate #5586, Nov 2026) via openssl fipsinstall, activates fips + base providers with default_properties = fips=yes, and runs ML-KEM, ML-DSA, and SLH-DSA operations inside the validated FIPS boundary.",
+    "note": "NIST FIPS 140-3 Certificate #5586 (issued Nov 13, 2026; sunset Nov 12, 2031) specifically validates OpenSSL FIPS Provider 3.5.9 (earlier 3.5.x builds are not covered) with ML-KEM, ML-DSA, and SLH-DSA inside the module boundary. Always pair the `fips` provider with the non-crypto `base` provider for PEM/DER encoders/decoders, enable `config_diagnostics = 1` to fail closed on misconfiguration, and note that FIPS 140-3 requires self-tests on startup. Use `openssl pkeyutl -sign -rawin` for ML-DSA/SLH-DSA signing.",
+    "verify": {
+      "hybrid": "OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -kem-algorithms -propquery fips=yes && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -signature-algorithms -propquery fips=yes | grep -E 'ML-DSA|SLH-DSA'",
+      "cnsa2": "OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -kem-algorithms -propquery fips=yes | grep ML-KEM-1024 && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -signature-algorithms -propquery fips=yes | grep -E 'ML-DSA-87|SLH-DSA-SHA2-256s'",
+      "compat": "OPENSSL_CONF=/etc/ssl/openssl-fips-compat.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/openssl-fips-compat.cnf openssl list -signature-algorithms -propquery fips=yes | grep -E 'ML-DSA|SLH-DSA'"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# openssl-fips359-pqc.sh \u2014 Hybrid Modern (NIST FIPS 140-3 Cert #5586)",
+        "# Requires: OpenSSL 3.5 LTS + validated OpenSSL FIPS Provider 3.5.9 (fips.so)",
+        "set -euo pipefail",
+        "",
+        "FIPS_MODULE=\"/usr/local/lib64/ossl-modules/fips.so\"",
+        "FIPS_CNF=\"/usr/local/ssl/fipsmodule.cnf\"",
+        "OPENSSL_FIPS_CNF=\"/etc/ssl/openssl-fips.cnf\"",
+        "",
+        "# 1. Compute FIPS module integrity MAC & run KATs via openssl fipsinstall",
+        "openssl fipsinstall -module \"$FIPS_MODULE\" -out \"$FIPS_CNF\" -provider_name fips -pedantic",
+        "openssl fipsinstall -module \"$FIPS_MODULE\" -in \"$FIPS_CNF\" -provider_name fips -verify",
+        "",
+        "# 2. Write FIPS-only OpenSSL configuration (fips + base providers, default fips=yes)",
+        "cat > \"$OPENSSL_FIPS_CNF\" <<EOF",
+        "config_diagnostics = 1",
+        "openssl_conf = openssl_init",
+        "",
+        ".include ${FIPS_CNF}",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "alg_section = algorithm_sect",
+        "",
+        "[provider_sect]",
+        "fips = fips_sect",
+        "base = base_sect",
+        "",
+        "[base_sect]",
+        "activate = 1",
+        "",
+        "[algorithm_sect]",
+        "default_properties = fips=yes",
+        "EOF",
+        "",
+        "export OPENSSL_CONF=\"$OPENSSL_FIPS_CNF\"",
+        "",
+        "# 3. Run FIPS-bounded ML-KEM-768, ML-DSA-65, and SLH-DSA-SHA2-128s operations",
+        "openssl genpkey -propquery fips=yes -algorithm ML-KEM-768 -out {{domain_slug}}-mlkem768.key.pem",
+        "openssl pkey -propquery fips=yes -in {{domain_slug}}-mlkem768.key.pem -pubout -out {{domain_slug}}-mlkem768.pub.pem",
+        "openssl pkeyutl -propquery fips=yes -encap -pubin -inkey {{domain_slug}}-mlkem768.pub.pem -out {{domain_slug}}.ct -secret {{domain_slug}}.encap.bin",
+        "openssl pkeyutl -propquery fips=yes -decap -inkey {{domain_slug}}-mlkem768.key.pem -in {{domain_slug}}.ct -secret {{domain_slug}}.decap.bin",
+        "",
+        "openssl genpkey -propquery fips=yes -algorithm ML-DSA-65 -out {{domain_slug}}-mldsa65.key.pem",
+        "openssl pkeyutl -propquery fips=yes -sign -rawin -inkey {{domain_slug}}-mldsa65.key.pem -in artifact.bin -out artifact.mldsa65.sig",
+        "",
+        "openssl genpkey -propquery fips=yes -algorithm SLH-DSA-SHA2-128s -out {{domain_slug}}-slhdsa128s.key.pem",
+        "openssl pkeyutl -propquery fips=yes -sign -rawin -inkey {{domain_slug}}-slhdsa128s.key.pem -in artifact.bin -out artifact.slhdsa128s.sig"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# openssl-fips359-pqc.sh \u2014 CNSA 2.0 Strict (NIST Level 5 inside FIPS #5586)",
+        "# Requires: OpenSSL 3.5 LTS + validated OpenSSL FIPS Provider 3.5.9 (fips.so)",
+        "set -euo pipefail",
+        "",
+        "FIPS_MODULE=\"/usr/local/lib64/ossl-modules/fips.so\"",
+        "FIPS_CNF=\"/usr/local/ssl/fipsmodule.cnf\"",
+        "OPENSSL_FIPS_CNF=\"/etc/ssl/openssl-fips.cnf\"",
+        "",
+        "# 1. Install and verify FIPS 3.5.9 module with pedantic FIPS 140-3 checks",
+        "openssl fipsinstall -module \"$FIPS_MODULE\" -out \"$FIPS_CNF\" -provider_name fips -pedantic",
+        "openssl fipsinstall -module \"$FIPS_MODULE\" -in \"$FIPS_CNF\" -provider_name fips -verify",
+        "",
+        "# 2. Enforce FIPS-only boundary globally for the process via OPENSSL_CONF",
+        "cat > \"$OPENSSL_FIPS_CNF\" <<EOF",
+        "config_diagnostics = 1",
+        "openssl_conf = openssl_init",
+        "",
+        ".include ${FIPS_CNF}",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "alg_section = algorithm_sect",
+        "",
+        "[provider_sect]",
+        "fips = fips_sect",
+        "base = base_sect",
+        "",
+        "[base_sect]",
+        "activate = 1",
+        "",
+        "[algorithm_sect]",
+        "default_properties = fips=yes",
+        "EOF",
+        "",
+        "export OPENSSL_CONF=\"$OPENSSL_FIPS_CNF\"",
+        "",
+        "# 3. CNSA 2.0 Level 5 keys: ML-KEM-1024, ML-DSA-87, and SLH-DSA-SHA2-256s",
+        "openssl genpkey -propquery fips=yes -algorithm ML-KEM-1024 -out {{domain_slug}}-mlkem1024.key.pem",
+        "openssl pkey -propquery fips=yes -in {{domain_slug}}-mlkem1024.key.pem -pubout -out {{domain_slug}}-mlkem1024.pub.pem",
+        "openssl pkeyutl -propquery fips=yes -encap -pubin -inkey {{domain_slug}}-mlkem1024.pub.pem -out {{domain_slug}}.ct -secret {{domain_slug}}.encap.bin",
+        "openssl pkeyutl -propquery fips=yes -decap -inkey {{domain_slug}}-mlkem1024.key.pem -in {{domain_slug}}.ct -secret {{domain_slug}}.decap.bin",
+        "",
+        "openssl genpkey -propquery fips=yes -algorithm ML-DSA-87 -out {{domain_slug}}-mldsa87.key.pem",
+        "openssl pkeyutl -propquery fips=yes -sign -rawin -inkey {{domain_slug}}-mldsa87.key.pem -in release.tar.gz -out release.tar.gz.mldsa87.sig",
+        "",
+        "openssl genpkey -propquery fips=yes -algorithm SLH-DSA-SHA2-256s -out {{domain_slug}}-slhdsa256s.key.pem",
+        "openssl pkeyutl -propquery fips=yes -sign -rawin -inkey {{domain_slug}}-slhdsa256s.key.pem -in release.tar.gz -out release.tar.gz.slhdsa256s.sig"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# openssl-fips359-pqc.sh \u2014 Transitional (Co-load fips + default; opt-in via -propquery fips=yes)",
+        "# Allows legacy apps to keep using default provider while PQC/FIPS jobs bind explicitly to FIPS #5586",
+        "set -euo pipefail",
+        "",
+        "FIPS_MODULE=\"/usr/local/lib64/ossl-modules/fips.so\"",
+        "FIPS_CNF=\"/usr/local/ssl/fipsmodule.cnf\"",
+        "OPENSSL_FIPS_COMPAT_CNF=\"/etc/ssl/openssl-fips-compat.cnf\"",
+        "",
+        "openssl fipsinstall -module \"$FIPS_MODULE\" -out \"$FIPS_CNF\" -provider_name fips -pedantic",
+        "openssl fipsinstall -module \"$FIPS_MODULE\" -in \"$FIPS_CNF\" -provider_name fips -verify",
+        "",
+        "cat > \"$OPENSSL_FIPS_COMPAT_CNF\" <<EOF",
+        "config_diagnostics = 1",
+        "openssl_conf = openssl_init",
+        "",
+        ".include ${FIPS_CNF}",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "",
+        "[provider_sect]",
+        "fips = fips_sect",
+        "default = default_sect",
+        "base = base_sect",
+        "",
+        "[default_sect]",
+        "activate = 1",
+        "",
+        "[base_sect]",
+        "activate = 1",
+        "EOF",
+        "",
+        "export OPENSSL_CONF=\"$OPENSSL_FIPS_COMPAT_CNF\"",
+        "",
+        "# Explicitly route PQC keygen/signing into the validated FIPS 3.5.9 provider",
+        "openssl genpkey -propquery fips=yes -algorithm ML-KEM-768 -out {{domain_slug}}-mlkem768.key.pem",
+        "openssl genpkey -propquery fips=yes -algorithm ML-DSA-65 -out {{domain_slug}}-mldsa65.key.pem",
+        "openssl pkeyutl -propquery fips=yes -sign -rawin -inkey {{domain_slug}}-mldsa65.key.pem -in artifact.bin -out artifact.mldsa65.sig"
+      ]
+    },
+    "references": [
+      {
+        "label": "OpenSSL Corporation: FIPS Provider 3.5.9 Validated (Cert #5586) \u2014 Post-Quantum Included",
+        "url": "https://openssl-corporation.org/blog/fips-provider-3-5-9-validated-post-quantum-included.html"
+      },
+      {
+        "label": "NIST CMVP: FIPS 140-3 Certificate #5586 (OpenSSL FIPS Provider 3.5.9)",
+        "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5586"
+      },
+      {
+        "label": "OpenSSL 3.5 Docs: openssl-fipsinstall(1)",
+        "url": "https://docs.openssl.org/3.5/man1/openssl-fipsinstall/"
+      },
+      {
+        "label": "OpenSSL 3.5 Docs: fips_module(7)",
+        "url": "https://docs.openssl.org/3.5/man7/fips_module/"
+      },
+      {
+        "label": "OpenSSL 3.5 Docs: OSSL_PROVIDER-FIPS(7) Approved PQC Algorithms",
+        "url": "https://docs.openssl.org/3.5/man7/OSSL_PROVIDER-FIPS/"
+      }
+    ]
+  },
+  {
+    "id": "securosys-primus-hsm-pqc",
+    "name": "Securosys Primus HSM (OpenSSL pkcs11-provider)",
+    "category": "pki-disk",
+    "lang": "ini",
+    "filename": "primus-pqc.cnf",
+    "minVersion": "OpenSSL 3.5+ \u00b7 pkcs11-provider 1.1+ \u00b7 Primus PKCS#11 2.8.0+ \u00b7 HSM FW 3.0+ (3.2.13+ ML-KEM)",
+    "support": "Hardware ML-DSA / ML-KEM (PKCS#11 v3.2)",
+    "supportTone": "emerald",
+    "tags": [
+      "securosys",
+      "primus-hsm",
+      "cloudhsm",
+      "hsm",
+      "pkcs11-provider",
+      "openssl-3.5",
+      "ml-dsa",
+      "ml-kem",
+      "slh-dsa"
+    ],
+    "summary": "Configures OpenSSL 3.5+ pkcs11-provider against Securosys Primus HSM / CloudHSM (libprimusP11.so) for hardware-backed ML-DSA-65/87 key generation, CSR creation, and signing via PKCS#11 URIs.",
+    "note": "Securosys recommends isolating `primus.cnf` (invoked via `export OPENSSL_CONF=/etc/ssl/primus.cnf`) rather than modifying the system global `openssl.cnf`, so HSM connectivity issues cannot block unrelated OS processes. OpenSSL `pkcs11-provider` `1.1+` with OpenSSL `3.5+` exposes `ML-DSA-44`/`65`/`87` `@ pkcs11` (requires HSM firmware `3.0+` and Primus PKCS#11 Provider `2.6.2+`; `2.8.0+` / `2.8.16+` with HSM `3.2.13+` adds native `ML-KEM` mechanisms at the PKCS#11 v3.2 layer). The `pkcs11_uri:` prefix is only used with `openssl genpkey -pkeyopt`; pass bare `pkcs11:...` URIs to `-inkey` and `-key`.",
+    "verify": {
+      "hybrid": "OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -signature-algorithms | grep -E 'ML-DSA.*@ pkcs11'",
+      "cnsa2": "OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -signature-algorithms | grep -E 'ML-DSA-87.*@ pkcs11'",
+      "compat": "OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -signature-algorithms | grep -E '(ML-DSA|ECDSA).*@ pkcs11'"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/ssl/primus.cnf \u2014 Hybrid Modern (Securosys Primus HSM + OpenSSL 3.5 pkcs11-provider)",
+        "# Minimums: OpenSSL 3.5+, pkcs11-provider 1.1+, Primus PKCS#11 2.8.0+ (2.6.2+ ML-DSA), HSM FW 3.0+",
+        "HOME = .",
+        "openssl_conf = openssl_init",
+        "config_diagnostics = 1",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "",
+        "[provider_sect]",
+        "default = default_sect",
+        "base = base_sect",
+        "pkcs11 = pkcs11_sect",
+        "",
+        "[base_sect]",
+        "activate = 1",
+        "",
+        "[default_sect]",
+        "activate = 1",
+        "",
+        "[pkcs11_sect]",
+        "module = /usr/lib/x86_64-linux-gnu/ossl-modules/pkcs11.so",
+        "pkcs11-module-path = /usr/local/primus/lib/libprimusP11.so",
+        "# pkcs11-module-token-pin = file:/etc/ssl/primus.pin",
+        "pkcs11-module-encode-provider-uri-to-pem = true",
+        "pkcs11-module-load-behavior = early",
+        "pkcs11-module-quirks = no-deinit no-operation-state",
+        "activate = 1",
+        "",
+        "# Usage (ML-DSA-65 hardware keygen, CSR, and signing on Primus HSM):",
+        "# export OPENSSL_CONF=/etc/ssl/primus.cnf",
+        "# export P11_TOKEN=\"<HSM_PARTITION>\" P11_PIN=\"<PKCS11_PIN>\" P11_LABEL=\"{{domain_slug}}-mldsa65\"",
+        "# openssl genpkey -propquery \"provider=pkcs11\" -algorithm ML-DSA-65 \\",
+        "#   -pkeyopt \"pkcs11_uri:pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}\"",
+        "# openssl req -propquery \"provider=pkcs11\" -new -subj \"/CN={{domain}}\" \\",
+        "#   -key \"pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}\" \\",
+        "#   -out \"${P11_LABEL}.csr.pem\"",
+        "# openssl pkeyutl -propquery \"provider=pkcs11\" -sign -rawin \\",
+        "#   -inkey \"pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}\" \\",
+        "#   -in data.txt -out data.txt.sig"
+      ],
+      "cnsa2": [
+        "# /etc/ssl/primus.cnf \u2014 CNSA 2.0 Strict (ML-DSA-87 on Securosys Primus HSM)",
+        "# Minimums: OpenSSL 3.5+, pkcs11-provider 1.1+, Primus PKCS#11 2.8.0+ (2.8.16+ for PKCS#11 ML-KEM), HSM FW 3.2.13+",
+        "HOME = .",
+        "openssl_conf = openssl_init",
+        "config_diagnostics = 1",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "",
+        "[provider_sect]",
+        "default = default_sect",
+        "base = base_sect",
+        "pkcs11 = pkcs11_sect",
+        "",
+        "[base_sect]",
+        "activate = 1",
+        "",
+        "[default_sect]",
+        "activate = 1",
+        "",
+        "[pkcs11_sect]",
+        "module = /usr/lib/x86_64-linux-gnu/ossl-modules/pkcs11.so",
+        "pkcs11-module-path = /usr/local/primus/lib/libprimusP11.so",
+        "# pkcs11-module-token-pin = file:/etc/ssl/primus.pin",
+        "pkcs11-module-encode-provider-uri-to-pem = true",
+        "pkcs11-module-load-behavior = early",
+        "pkcs11-module-quirks = no-deinit no-operation-state",
+        "activate = 1",
+        "",
+        "# Usage (CNSA 2.0 ML-DSA-87 keygen, public key export, and rawin signing):",
+        "# export OPENSSL_CONF=/etc/ssl/primus.cnf",
+        "# export P11_TOKEN=\"<HSM_PARTITION>\" P11_PIN=\"<PKCS11_PIN>\" P11_LABEL=\"{{domain_slug}}-mldsa87\"",
+        "# openssl genpkey -propquery \"provider=pkcs11\" -algorithm ML-DSA-87 \\",
+        "#   -pkeyopt \"pkcs11_uri:pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}\"",
+        "# openssl pkey -propquery \"provider=pkcs11\" -pubin \\",
+        "#   -in \"pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}\" \\",
+        "#   -outform PEM -out \"${P11_LABEL}.pub.pem\"",
+        "# openssl pkeyutl -propquery \"provider=pkcs11\" -sign -rawin \\",
+        "#   -inkey \"pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}\" \\",
+        "#   -in firmware.bin -out firmware.bin.sig",
+        "# openssl pkeyutl -verify -pubin -inkey \"${P11_LABEL}.pub.pem\" -rawin -in firmware.bin -sigfile firmware.bin.sig"
+      ],
+      "compat": [
+        "# /etc/ssl/primus.cnf \u2014 Transitional (Dual ECDSA P-384 + ML-DSA-65 keys on Primus HSM)",
+        "HOME = .",
+        "openssl_conf = openssl_init",
+        "config_diagnostics = 1",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "",
+        "[provider_sect]",
+        "default = default_sect",
+        "base = base_sect",
+        "pkcs11 = pkcs11_sect",
+        "",
+        "[base_sect]",
+        "activate = 1",
+        "",
+        "[default_sect]",
+        "activate = 1",
+        "",
+        "[pkcs11_sect]",
+        "module = /usr/lib/x86_64-linux-gnu/ossl-modules/pkcs11.so",
+        "pkcs11-module-path = /usr/local/primus/lib/libprimusP11.so",
+        "pkcs11-module-encode-provider-uri-to-pem = true",
+        "pkcs11-module-load-behavior = early",
+        "pkcs11-module-quirks = no-deinit no-operation-state",
+        "activate = 1",
+        "",
+        "# Parallel transition keys on the same Primus HSM partition:",
+        "# export OPENSSL_CONF=/etc/ssl/primus.cnf",
+        "# export P11_TOKEN=\"<HSM_PARTITION>\" P11_PIN=\"<PKCS11_PIN>\"",
+        "# openssl genpkey -propquery \"provider=pkcs11\" -algorithm EC -pkeyopt ec_paramgen_curve:secp384r1 \\",
+        "#   -pkeyopt \"pkcs11_uri:pkcs11:token=${P11_TOKEN};object={{domain_slug}}-p384?pin-value=${P11_PIN}\"",
+        "# openssl genpkey -propquery \"provider=pkcs11\" -algorithm ML-DSA-65 \\",
+        "#   -pkeyopt \"pkcs11_uri:pkcs11:token=${P11_TOKEN};object={{domain_slug}}-mldsa65?pin-value=${P11_PIN}\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Securosys Docs: Post-Quantum Support in OpenSSL with Primus HSM",
+        "url": "https://docs.securosys.com/openssl/Tutorials/post-quantum/"
+      },
+      {
+        "label": "Securosys Docs: Configuring the OpenSSL 3.x/4.x PKCS#11 Provider",
+        "url": "https://docs.securosys.com/openssl/osslv3/Installation/configuration/"
+      },
+      {
+        "label": "Securosys Docs: OpenSSL CLI Tutorial (Keygen, CSR, Sign, Verify)",
+        "url": "https://docs.securosys.com/openssl/Tutorials/cli/"
+      },
+      {
+        "label": "Securosys Docs: Primus PKCS#11 Provider PQC Specifications (PKCS#11 v3.2)",
+        "url": "https://docs.securosys.com/pkcs/Concepts/specifications/"
+      }
+    ]
+  },
+  {
+    "id": "openssl-cmp-mldsa-pqc",
+    "name": "OpenSSL CMP Automated ML-DSA Enrollment",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "openssl-cmp-mldsa-pqc.sh",
+    "minVersion": "OpenSSL 3.5+",
+    "support": "RFC 9810 / RFC 9483 CMP",
+    "supportTone": "emerald",
+    "tags": [
+      "openssl",
+      "cmp",
+      "rfc-4210",
+      "rfc-9483",
+      "rfc-9810",
+      "ml-dsa",
+      "ml-dsa-65",
+      "ml-dsa-87",
+      "pki",
+      "enrollment"
+    ],
+    "summary": "Automates ML-DSA-65 and ML-DSA-87 certificate enrollment (-cmd ir / -cmd cr) and key rotation (-cmd kur) against CMPv2/CMPv3 CAs (RFC 4210 / RFC 9810 / RFC 9483) using native OpenSSL 3.5+ openssl cmp.",
+    "note": "OpenSSL `3.5+` natively generates `ML-DSA-65`/`87` key pairs and embeds them in CMP Initial Registration (`-cmd ir`), Certification Request (`-cmd cr`), and Key Update Request (`-cmd kur`) messages with automatic proof-of-possession (POPO). Pass pre-shared secrets via `-secret env:CMP_SECRET` (avoid hardcoding secrets in CLI args), always protect transport with `-tls_used -tls_trusted`, and use signature-based protection (`-cert`/`-key`) rather than MAC protection for `-cmd kur` renewals per RFC 9483.",
+    "verify": {
+      "hybrid": "openssl x509 -in {{domain_slug}}-mldsa65.crt.pem -noout -subject -issuer -text | grep -E 'Public Key Algorithm|Signature Algorithm|DNS:'",
+      "cnsa2": "openssl x509 -in {{domain_slug}}-mldsa87.crt.pem -noout -subject -issuer -text | grep -E 'Public Key Algorithm|Signature Algorithm|DNS:'",
+      "compat": "openssl x509 -in {{domain_slug}}-mldsa65.crt.pem -noout -subject -text | grep -E 'Public Key Algorithm|Signature Algorithm' && openssl x509 -in {{domain_slug}}-p384.crt.pem -noout -subject -text | grep -E 'Public Key Algorithm|Signature Algorithm'"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# openssl-cmp-mldsa-pqc.sh \u2014 Hybrid Modern (ML-DSA-65 Automated CMP Enrollment)",
+        "# Requires: OpenSSL 3.5+ and a CMPv2/CMPv3 CA (RFC 4210 / RFC 9810 / RFC 9483) supporting ML-DSA",
+        "set -euo pipefail",
+        "",
+        "CMP_SERVER=\"cmp.{{domain}}:443\"",
+        "CMP_PATH=\"pkix/\"",
+        "CMP_TLS_CA=\"/etc/pki/cmp/cmp-tls-ca.pem\"",
+        ": \"${CMP_REF:?Set CMP_REF to your CMP reference identifier}\"",
+        ": \"${CMP_SECRET:?Set CMP_SECRET to your CMP pre-shared secret}\"",
+        "",
+        "# 1. Generate ML-DSA-65 private key locally",
+        "openssl genpkey -algorithm ML-DSA-65 -out {{domain_slug}}-mldsa65.key.pem",
+        "chmod 600 {{domain_slug}}-mldsa65.key.pem",
+        "",
+        "# 2. Initial Registration (-cmd ir) over TLS using pre-shared MAC credentials",
+        "openssl cmp -cmd ir \\",
+        "  -server \"$CMP_SERVER\" -path \"$CMP_PATH\" \\",
+        "  -tls_used -tls_trusted \"$CMP_TLS_CA\" \\",
+        "  -recipient \"/CN=CMP-CA\" -ref \"$CMP_REF\" -secret \"env:CMP_SECRET\" \\",
+        "  -newkey {{domain_slug}}-mldsa65.key.pem \\",
+        "  -subject \"/CN={{domain}}\" -sans \"{{domain}}\" \\",
+        "  -implicit_confirm \\",
+        "  -cacertsout ca-bundle.pem \\",
+        "  -certout {{domain_slug}}-mldsa65.crt.pem \\",
+        "  -chainout {{domain_slug}}-mldsa65-chain.pem",
+        "",
+        "# 3. Subsequent Certification Request (-cmd cr) using signature-based authentication",
+        "# openssl cmp -cmd cr \\",
+        "#   -server \"$CMP_SERVER\" -path \"$CMP_PATH\" -tls_used -tls_trusted \"$CMP_TLS_CA\" \\",
+        "#   -trusted ca-bundle.pem -cert {{domain_slug}}-mldsa65.crt.pem -key {{domain_slug}}-mldsa65.key.pem \\",
+        "#   -newkey {{domain_slug}}-mldsa65-next.key.pem -subject \"/CN={{domain}}\" -sans \"{{domain}}\" \\",
+        "#   -implicit_confirm -certout {{domain_slug}}-mldsa65-next.crt.pem"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# openssl-cmp-mldsa-pqc.sh \u2014 CNSA 2.0 Strict (ML-DSA-87 + FIPS #5586 Boundary)",
+        "# Requires: OpenSSL 3.5+ (with FIPS Provider 3.5.9 #5586 if enforcing -propquery fips=yes)",
+        "set -euo pipefail",
+        "",
+        "CMP_SERVER=\"cmp.{{domain}}:443\"",
+        "CMP_PATH=\"pkix/\"",
+        "CMP_TLS_CA=\"/etc/pki/cmp/cmp-tls-ca.pem\"",
+        ": \"${CMP_REF:?Set CMP_REF to your CMP reference identifier}\"",
+        ": \"${CMP_SECRET:?Set CMP_SECRET to your CMP pre-shared secret}\"",
+        "",
+        "# 1. Generate CNSA 2.0 ML-DSA-87 private key",
+        "openssl genpkey -propquery fips=yes -algorithm ML-DSA-87 -out {{domain_slug}}-mldsa87.key.pem",
+        "chmod 600 {{domain_slug}}-mldsa87.key.pem",
+        "",
+        "# 2. Initial Registration (-cmd ir) for ML-DSA-87 certificate",
+        "openssl cmp -cmd ir -propquery fips=yes \\",
+        "  -server \"$CMP_SERVER\" -path \"$CMP_PATH\" \\",
+        "  -tls_used -tls_trusted \"$CMP_TLS_CA\" \\",
+        "  -recipient \"/CN=CMP-CA\" -ref \"$CMP_REF\" -secret \"env:CMP_SECRET\" \\",
+        "  -newkey {{domain_slug}}-mldsa87.key.pem \\",
+        "  -subject \"/CN={{domain}}\" -sans \"{{domain}}\" \\",
+        "  -implicit_confirm \\",
+        "  -cacertsout ca-bundle.pem \\",
+        "  -certout {{domain_slug}}-mldsa87.crt.pem \\",
+        "  -chainout {{domain_slug}}-mldsa87-chain.pem",
+        "",
+        "# 3. Automated Key Update Request (-cmd kur) with signature-based protection",
+        "# openssl genpkey -propquery fips=yes -algorithm ML-DSA-87 -out {{domain_slug}}-mldsa87-new.key.pem",
+        "# openssl cmp -cmd kur -propquery fips=yes \\",
+        "#   -server \"$CMP_SERVER\" -path \"$CMP_PATH\" -tls_used -tls_trusted \"$CMP_TLS_CA\" \\",
+        "#   -trusted ca-bundle.pem -cert {{domain_slug}}-mldsa87.crt.pem -key {{domain_slug}}-mldsa87.key.pem \\",
+        "#   -newkey {{domain_slug}}-mldsa87-new.key.pem -implicit_confirm \\",
+        "#   -certout {{domain_slug}}-mldsa87-new.crt.pem"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# openssl-cmp-mldsa-pqc.sh \u2014 Transitional (Parallel ECDSA P-384 + ML-DSA-65 CMP Enrollment)",
+        "set -euo pipefail",
+        "",
+        "CMP_SERVER=\"cmp.{{domain}}:443\"",
+        "CMP_PATH=\"pkix/\"",
+        "CMP_TLS_CA=\"/etc/pki/cmp/cmp-tls-ca.pem\"",
+        "CLIENT_AUTH_CERT=\"/etc/pki/cmp/client-auth.crt.pem\"",
+        "CLIENT_AUTH_KEY=\"/etc/pki/cmp/client-auth.key.pem\"",
+        "CA_BUNDLE=\"/etc/pki/cmp/ca-bundle.pem\"",
+        "",
+        "# 1. Enroll classical ECDSA P-384 leaf certificate (-cmd cr)",
+        "openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:secp384r1 -out {{domain_slug}}-p384.key.pem",
+        "chmod 600 {{domain_slug}}-p384.key.pem",
+        "openssl cmp -cmd cr \\",
+        "  -server \"$CMP_SERVER\" -path \"$CMP_PATH\" -tls_used -tls_trusted \"$CMP_TLS_CA\" \\",
+        "  -trusted \"$CA_BUNDLE\" -cert \"$CLIENT_AUTH_CERT\" -key \"$CLIENT_AUTH_KEY\" \\",
+        "  -newkey {{domain_slug}}-p384.key.pem -subject \"/CN={{domain}}\" -sans \"{{domain}}\" \\",
+        "  -implicit_confirm -certout {{domain_slug}}-p384.crt.pem",
+        "",
+        "# 2. Enroll parallel ML-DSA-65 leaf certificate (-cmd cr) for PQC-capable peers",
+        "openssl genpkey -algorithm ML-DSA-65 -out {{domain_slug}}-mldsa65.key.pem",
+        "chmod 600 {{domain_slug}}-mldsa65.key.pem",
+        "openssl cmp -cmd cr \\",
+        "  -server \"$CMP_SERVER\" -path \"$CMP_PATH\" -tls_used -tls_trusted \"$CMP_TLS_CA\" \\",
+        "  -trusted \"$CA_BUNDLE\" -cert \"$CLIENT_AUTH_CERT\" -key \"$CLIENT_AUTH_KEY\" \\",
+        "  -newkey {{domain_slug}}-mldsa65.key.pem -subject \"/CN={{domain}}\" -sans \"{{domain}}\" \\",
+        "  -implicit_confirm -certout {{domain_slug}}-mldsa65.crt.pem"
+      ]
+    },
+    "references": [
+      {
+        "label": "OpenSSL 3.5 Docs: openssl-cmp(1) Certificate Management Protocol Client",
+        "url": "https://docs.openssl.org/3.5/man1/openssl-cmp/"
+      },
+      {
+        "label": "IETF RFC 9810: Internet X.509 Public Key Infrastructure \u2014 Certificate Management Protocol (CMP)",
+        "url": "https://www.rfc-editor.org/rfc/rfc9810"
+      },
+      {
+        "label": "IETF RFC 9483: Lightweight Certificate Management Protocol (CMP) Profile",
+        "url": "https://www.rfc-editor.org/rfc/rfc9483"
+      },
+      {
+        "label": "IETF RFC 4210: Internet X.509 Public Key Infrastructure Certificate Management Protocol (CMPv2)",
+        "url": "https://www.rfc-editor.org/rfc/rfc4210"
       }
     ]
   }

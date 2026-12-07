@@ -5283,6 +5283,304 @@ public class SnowflakePqcJdbc {
 
 **References:** [Snowflake Docs: JDBC Driver 5.x Connection Parameters (tls_prefer_post_quantum)](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-parameters), [Snowflake Docs: Migrating to JDBC Driver 5.x](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-migrate-5x)
 
+#### OpenSSL FIPS Provider 3.5.9 (Cert #5586)
+- Minimum Version: OpenSSL 3.5 LTS + FIPS Provider 3.5.9 (NIST #5586)
+- Support: NIST FIPS 140-3 #5586 PQC
+- Summary: Installs and verifies OpenSSL FIPS Provider 3.5.9 (NIST FIPS 140-3 Certificate #5586, Nov 2026) via openssl fipsinstall, activates fips + base providers with default_properties = fips=yes, and runs ML-KEM, ML-DSA, and SLH-DSA operations inside the validated FIPS boundary.
+- Note: NIST FIPS 140-3 Certificate #5586 (issued Nov 13, 2026; sunset Nov 12, 2031) specifically validates OpenSSL FIPS Provider 3.5.9 (earlier 3.5.x builds are not covered) with ML-KEM, ML-DSA, and SLH-DSA inside the module boundary. Always pair the `fips` provider with the non-crypto `base` provider for PEM/DER encoders/decoders, enable `config_diagnostics = 1` to fail closed on misconfiguration, and note that FIPS 140-3 requires self-tests on startup. Use `openssl pkeyutl -sign -rawin` for ML-DSA/SLH-DSA signing.
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# openssl-fips359-pqc.sh — Hybrid Modern (NIST FIPS 140-3 Cert #5586)
+# Requires: OpenSSL 3.5 LTS + validated OpenSSL FIPS Provider 3.5.9 (fips.so)
+set -euo pipefail
+
+FIPS_MODULE="/usr/local/lib64/ossl-modules/fips.so"
+FIPS_CNF="/usr/local/ssl/fipsmodule.cnf"
+OPENSSL_FIPS_CNF="/etc/ssl/openssl-fips.cnf"
+
+# 1. Compute FIPS module integrity MAC & run KATs via openssl fipsinstall
+openssl fipsinstall -module "$FIPS_MODULE" -out "$FIPS_CNF" -provider_name fips -pedantic
+openssl fipsinstall -module "$FIPS_MODULE" -in "$FIPS_CNF" -provider_name fips -verify
+
+# 2. Write FIPS-only OpenSSL configuration (fips + base providers, default fips=yes)
+cat > "$OPENSSL_FIPS_CNF" <<EOF
+config_diagnostics = 1
+openssl_conf = openssl_init
+
+.include ${FIPS_CNF}
+
+[openssl_init]
+providers = provider_sect
+alg_section = algorithm_sect
+
+[provider_sect]
+fips = fips_sect
+base = base_sect
+
+[base_sect]
+activate = 1
+
+[algorithm_sect]
+default_properties = fips=yes
+EOF
+
+export OPENSSL_CONF="$OPENSSL_FIPS_CNF"
+
+# 3. Run FIPS-bounded ML-KEM-768, ML-DSA-65, and SLH-DSA-SHA2-128s operations
+openssl genpkey -propquery fips=yes -algorithm ML-KEM-768 -out example-com-mlkem768.key.pem
+openssl pkey -propquery fips=yes -in example-com-mlkem768.key.pem -pubout -out example-com-mlkem768.pub.pem
+openssl pkeyutl -propquery fips=yes -encap -pubin -inkey example-com-mlkem768.pub.pem -out example-com.ct -secret example-com.encap.bin
+openssl pkeyutl -propquery fips=yes -decap -inkey example-com-mlkem768.key.pem -in example-com.ct -secret example-com.decap.bin
+
+openssl genpkey -propquery fips=yes -algorithm ML-DSA-65 -out example-com-mldsa65.key.pem
+openssl pkeyutl -propquery fips=yes -sign -rawin -inkey example-com-mldsa65.key.pem -in artifact.bin -out artifact.mldsa65.sig
+
+openssl genpkey -propquery fips=yes -algorithm SLH-DSA-SHA2-128s -out example-com-slhdsa128s.key.pem
+openssl pkeyutl -propquery fips=yes -sign -rawin -inkey example-com-slhdsa128s.key.pem -in artifact.bin -out artifact.slhdsa128s.sig
+```
+
+**CNSA 2.0 Strict:**
+```bash
+#!/usr/bin/env bash
+# openssl-fips359-pqc.sh — CNSA 2.0 Strict (NIST Level 5 inside FIPS #5586)
+# Requires: OpenSSL 3.5 LTS + validated OpenSSL FIPS Provider 3.5.9 (fips.so)
+set -euo pipefail
+
+FIPS_MODULE="/usr/local/lib64/ossl-modules/fips.so"
+FIPS_CNF="/usr/local/ssl/fipsmodule.cnf"
+OPENSSL_FIPS_CNF="/etc/ssl/openssl-fips.cnf"
+
+# 1. Install and verify FIPS 3.5.9 module with pedantic FIPS 140-3 checks
+openssl fipsinstall -module "$FIPS_MODULE" -out "$FIPS_CNF" -provider_name fips -pedantic
+openssl fipsinstall -module "$FIPS_MODULE" -in "$FIPS_CNF" -provider_name fips -verify
+
+# 2. Enforce FIPS-only boundary globally for the process via OPENSSL_CONF
+cat > "$OPENSSL_FIPS_CNF" <<EOF
+config_diagnostics = 1
+openssl_conf = openssl_init
+
+.include ${FIPS_CNF}
+
+[openssl_init]
+providers = provider_sect
+alg_section = algorithm_sect
+
+[provider_sect]
+fips = fips_sect
+base = base_sect
+
+[base_sect]
+activate = 1
+
+[algorithm_sect]
+default_properties = fips=yes
+EOF
+
+export OPENSSL_CONF="$OPENSSL_FIPS_CNF"
+
+# 3. CNSA 2.0 Level 5 keys: ML-KEM-1024, ML-DSA-87, and SLH-DSA-SHA2-256s
+openssl genpkey -propquery fips=yes -algorithm ML-KEM-1024 -out example-com-mlkem1024.key.pem
+openssl pkey -propquery fips=yes -in example-com-mlkem1024.key.pem -pubout -out example-com-mlkem1024.pub.pem
+openssl pkeyutl -propquery fips=yes -encap -pubin -inkey example-com-mlkem1024.pub.pem -out example-com.ct -secret example-com.encap.bin
+openssl pkeyutl -propquery fips=yes -decap -inkey example-com-mlkem1024.key.pem -in example-com.ct -secret example-com.decap.bin
+
+openssl genpkey -propquery fips=yes -algorithm ML-DSA-87 -out example-com-mldsa87.key.pem
+openssl pkeyutl -propquery fips=yes -sign -rawin -inkey example-com-mldsa87.key.pem -in release.tar.gz -out release.tar.gz.mldsa87.sig
+
+openssl genpkey -propquery fips=yes -algorithm SLH-DSA-SHA2-256s -out example-com-slhdsa256s.key.pem
+openssl pkeyutl -propquery fips=yes -sign -rawin -inkey example-com-slhdsa256s.key.pem -in release.tar.gz -out release.tar.gz.slhdsa256s.sig
+```
+
+**Verify:** `OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -kem-algorithms -propquery fips=yes && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -signature-algorithms -propquery fips=yes | grep -E 'ML-DSA|SLH-DSA'`
+
+**References:** [OpenSSL Corporation: FIPS Provider 3.5.9 Validated (Cert #5586) — Post-Quantum Included](https://openssl-corporation.org/blog/fips-provider-3-5-9-validated-post-quantum-included.html), [NIST CMVP: FIPS 140-3 Certificate #5586 (OpenSSL FIPS Provider 3.5.9)](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5586), [OpenSSL 3.5 Docs: openssl-fipsinstall(1)](https://docs.openssl.org/3.5/man1/openssl-fipsinstall/), [OpenSSL 3.5 Docs: fips_module(7)](https://docs.openssl.org/3.5/man7/fips_module/), [OpenSSL 3.5 Docs: OSSL_PROVIDER-FIPS(7) Approved PQC Algorithms](https://docs.openssl.org/3.5/man7/OSSL_PROVIDER-FIPS/)
+
+#### Securosys Primus HSM (OpenSSL pkcs11-provider)
+- Minimum Version: OpenSSL 3.5+ · pkcs11-provider 1.1+ · Primus PKCS#11 2.8.0+ · HSM FW 3.0+ (3.2.13+ ML-KEM)
+- Support: Hardware ML-DSA / ML-KEM (PKCS#11 v3.2)
+- Summary: Configures OpenSSL 3.5+ pkcs11-provider against Securosys Primus HSM / CloudHSM (libprimusP11.so) for hardware-backed ML-DSA-65/87 key generation, CSR creation, and signing via PKCS#11 URIs.
+- Note: Securosys recommends isolating `primus.cnf` (invoked via `export OPENSSL_CONF=/etc/ssl/primus.cnf`) rather than modifying the system global `openssl.cnf`, so HSM connectivity issues cannot block unrelated OS processes. OpenSSL `pkcs11-provider` `1.1+` with OpenSSL `3.5+` exposes `ML-DSA-44`/`65`/`87` `@ pkcs11` (requires HSM firmware `3.0+` and Primus PKCS#11 Provider `2.6.2+`; `2.8.0+` / `2.8.16+` with HSM `3.2.13+` adds native `ML-KEM` mechanisms at the PKCS#11 v3.2 layer). The `pkcs11_uri:` prefix is only used with `openssl genpkey -pkeyopt`; pass bare `pkcs11:...` URIs to `-inkey` and `-key`.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/ssl/primus.cnf — Hybrid Modern (Securosys Primus HSM + OpenSSL 3.5 pkcs11-provider)
+# Minimums: OpenSSL 3.5+, pkcs11-provider 1.1+, Primus PKCS#11 2.8.0+ (2.6.2+ ML-DSA), HSM FW 3.0+
+HOME = .
+openssl_conf = openssl_init
+config_diagnostics = 1
+
+[openssl_init]
+providers = provider_sect
+
+[provider_sect]
+default = default_sect
+base = base_sect
+pkcs11 = pkcs11_sect
+
+[base_sect]
+activate = 1
+
+[default_sect]
+activate = 1
+
+[pkcs11_sect]
+module = /usr/lib/x86_64-linux-gnu/ossl-modules/pkcs11.so
+pkcs11-module-path = /usr/local/primus/lib/libprimusP11.so
+# pkcs11-module-token-pin = file:/etc/ssl/primus.pin
+pkcs11-module-encode-provider-uri-to-pem = true
+pkcs11-module-load-behavior = early
+pkcs11-module-quirks = no-deinit no-operation-state
+activate = 1
+
+# Usage (ML-DSA-65 hardware keygen, CSR, and signing on Primus HSM):
+# export OPENSSL_CONF=/etc/ssl/primus.cnf
+# export P11_TOKEN="<HSM_PARTITION>" P11_PIN="<PKCS11_PIN>" P11_LABEL="example-com-mldsa65"
+# openssl genpkey -propquery "provider=pkcs11" -algorithm ML-DSA-65 \
+#   -pkeyopt "pkcs11_uri:pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}"
+# openssl req -propquery "provider=pkcs11" -new -subj "/CN=example.com" \
+#   -key "pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}" \
+#   -out "${P11_LABEL}.csr.pem"
+# openssl pkeyutl -propquery "provider=pkcs11" -sign -rawin \
+#   -inkey "pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}" \
+#   -in data.txt -out data.txt.sig
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/ssl/primus.cnf — CNSA 2.0 Strict (ML-DSA-87 on Securosys Primus HSM)
+# Minimums: OpenSSL 3.5+, pkcs11-provider 1.1+, Primus PKCS#11 2.8.0+ (2.8.16+ for PKCS#11 ML-KEM), HSM FW 3.2.13+
+HOME = .
+openssl_conf = openssl_init
+config_diagnostics = 1
+
+[openssl_init]
+providers = provider_sect
+
+[provider_sect]
+default = default_sect
+base = base_sect
+pkcs11 = pkcs11_sect
+
+[base_sect]
+activate = 1
+
+[default_sect]
+activate = 1
+
+[pkcs11_sect]
+module = /usr/lib/x86_64-linux-gnu/ossl-modules/pkcs11.so
+pkcs11-module-path = /usr/local/primus/lib/libprimusP11.so
+# pkcs11-module-token-pin = file:/etc/ssl/primus.pin
+pkcs11-module-encode-provider-uri-to-pem = true
+pkcs11-module-load-behavior = early
+pkcs11-module-quirks = no-deinit no-operation-state
+activate = 1
+
+# Usage (CNSA 2.0 ML-DSA-87 keygen, public key export, and rawin signing):
+# export OPENSSL_CONF=/etc/ssl/primus.cnf
+# export P11_TOKEN="<HSM_PARTITION>" P11_PIN="<PKCS11_PIN>" P11_LABEL="example-com-mldsa87"
+# openssl genpkey -propquery "provider=pkcs11" -algorithm ML-DSA-87 \
+#   -pkeyopt "pkcs11_uri:pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}"
+# openssl pkey -propquery "provider=pkcs11" -pubin \
+#   -in "pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}" \
+#   -outform PEM -out "${P11_LABEL}.pub.pem"
+# openssl pkeyutl -propquery "provider=pkcs11" -sign -rawin \
+#   -inkey "pkcs11:token=${P11_TOKEN};object=${P11_LABEL}?pin-value=${P11_PIN}" \
+#   -in firmware.bin -out firmware.bin.sig
+# openssl pkeyutl -verify -pubin -inkey "${P11_LABEL}.pub.pem" -rawin -in firmware.bin -sigfile firmware.bin.sig
+```
+
+**Verify:** `OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -signature-algorithms | grep -E 'ML-DSA.*@ pkcs11'`
+
+**References:** [Securosys Docs: Post-Quantum Support in OpenSSL with Primus HSM](https://docs.securosys.com/openssl/Tutorials/post-quantum/), [Securosys Docs: Configuring the OpenSSL 3.x/4.x PKCS#11 Provider](https://docs.securosys.com/openssl/osslv3/Installation/configuration/), [Securosys Docs: OpenSSL CLI Tutorial (Keygen, CSR, Sign, Verify)](https://docs.securosys.com/openssl/Tutorials/cli/), [Securosys Docs: Primus PKCS#11 Provider PQC Specifications (PKCS#11 v3.2)](https://docs.securosys.com/pkcs/Concepts/specifications/)
+
+#### OpenSSL CMP Automated ML-DSA Enrollment
+- Minimum Version: OpenSSL 3.5+
+- Support: RFC 9810 / RFC 9483 CMP
+- Summary: Automates ML-DSA-65 and ML-DSA-87 certificate enrollment (-cmd ir / -cmd cr) and key rotation (-cmd kur) against CMPv2/CMPv3 CAs (RFC 4210 / RFC 9810 / RFC 9483) using native OpenSSL 3.5+ openssl cmp.
+- Note: OpenSSL `3.5+` natively generates `ML-DSA-65`/`87` key pairs and embeds them in CMP Initial Registration (`-cmd ir`), Certification Request (`-cmd cr`), and Key Update Request (`-cmd kur`) messages with automatic proof-of-possession (POPO). Pass pre-shared secrets via `-secret env:CMP_SECRET` (avoid hardcoding secrets in CLI args), always protect transport with `-tls_used -tls_trusted`, and use signature-based protection (`-cert`/`-key`) rather than MAC protection for `-cmd kur` renewals per RFC 9483.
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# openssl-cmp-mldsa-pqc.sh — Hybrid Modern (ML-DSA-65 Automated CMP Enrollment)
+# Requires: OpenSSL 3.5+ and a CMPv2/CMPv3 CA (RFC 4210 / RFC 9810 / RFC 9483) supporting ML-DSA
+set -euo pipefail
+
+CMP_SERVER="cmp.example.com:443"
+CMP_PATH="pkix/"
+CMP_TLS_CA="/etc/pki/cmp/cmp-tls-ca.pem"
+: "${CMP_REF:?Set CMP_REF to your CMP reference identifier}"
+: "${CMP_SECRET:?Set CMP_SECRET to your CMP pre-shared secret}"
+
+# 1. Generate ML-DSA-65 private key locally
+openssl genpkey -algorithm ML-DSA-65 -out example-com-mldsa65.key.pem
+chmod 600 example-com-mldsa65.key.pem
+
+# 2. Initial Registration (-cmd ir) over TLS using pre-shared MAC credentials
+openssl cmp -cmd ir \
+  -server "$CMP_SERVER" -path "$CMP_PATH" \
+  -tls_used -tls_trusted "$CMP_TLS_CA" \
+  -recipient "/CN=CMP-CA" -ref "$CMP_REF" -secret "env:CMP_SECRET" \
+  -newkey example-com-mldsa65.key.pem \
+  -subject "/CN=example.com" -sans "example.com" \
+  -implicit_confirm \
+  -cacertsout ca-bundle.pem \
+  -certout example-com-mldsa65.crt.pem \
+  -chainout example-com-mldsa65-chain.pem
+
+# 3. Subsequent Certification Request (-cmd cr) using signature-based authentication
+# openssl cmp -cmd cr \
+#   -server "$CMP_SERVER" -path "$CMP_PATH" -tls_used -tls_trusted "$CMP_TLS_CA" \
+#   -trusted ca-bundle.pem -cert example-com-mldsa65.crt.pem -key example-com-mldsa65.key.pem \
+#   -newkey example-com-mldsa65-next.key.pem -subject "/CN=example.com" -sans "example.com" \
+#   -implicit_confirm -certout example-com-mldsa65-next.crt.pem
+```
+
+**CNSA 2.0 Strict:**
+```bash
+#!/usr/bin/env bash
+# openssl-cmp-mldsa-pqc.sh — CNSA 2.0 Strict (ML-DSA-87 + FIPS #5586 Boundary)
+# Requires: OpenSSL 3.5+ (with FIPS Provider 3.5.9 #5586 if enforcing -propquery fips=yes)
+set -euo pipefail
+
+CMP_SERVER="cmp.example.com:443"
+CMP_PATH="pkix/"
+CMP_TLS_CA="/etc/pki/cmp/cmp-tls-ca.pem"
+: "${CMP_REF:?Set CMP_REF to your CMP reference identifier}"
+: "${CMP_SECRET:?Set CMP_SECRET to your CMP pre-shared secret}"
+
+# 1. Generate CNSA 2.0 ML-DSA-87 private key
+openssl genpkey -propquery fips=yes -algorithm ML-DSA-87 -out example-com-mldsa87.key.pem
+chmod 600 example-com-mldsa87.key.pem
+
+# 2. Initial Registration (-cmd ir) for ML-DSA-87 certificate
+openssl cmp -cmd ir -propquery fips=yes \
+  -server "$CMP_SERVER" -path "$CMP_PATH" \
+  -tls_used -tls_trusted "$CMP_TLS_CA" \
+  -recipient "/CN=CMP-CA" -ref "$CMP_REF" -secret "env:CMP_SECRET" \
+  -newkey example-com-mldsa87.key.pem \
+  -subject "/CN=example.com" -sans "example.com" \
+  -implicit_confirm \
+  -cacertsout ca-bundle.pem \
+  -certout example-com-mldsa87.crt.pem \
+  -chainout example-com-mldsa87-chain.pem
+
+# 3. Automated Key Update Request (-cmd kur) with signature-based protection
+# openssl genpkey -propquery fips=yes -algorithm ML-DSA-87 -out example-com-mldsa87-new.key.pem
+# openssl cmp -cmd kur -propquery fips=yes \
+#   -server "$CMP_SERVER" -path "$CMP_PATH" -tls_used -tls_trusted "$CMP_TLS_CA" \
+#   -trusted ca-bundle.pem -cert example-com-mldsa87.crt.pem -key example-com-mldsa87.key.pem \
+#   -newkey example-com-mldsa87-new.key.pem -implicit_confirm \
+#   -certout example-com-mldsa87-new.crt.pem
+```
+
+**Verify:** `openssl x509 -in {{domain_slug}}-mldsa65.crt.pem -noout -subject -issuer -text | grep -E 'Public Key Algorithm|Signature Algorithm|DNS:'`
+
+**References:** [OpenSSL 3.5 Docs: openssl-cmp(1) Certificate Management Protocol Client](https://docs.openssl.org/3.5/man1/openssl-cmp/), [IETF RFC 9810: Internet X.509 Public Key Infrastructure — Certificate Management Protocol (CMP)](https://www.rfc-editor.org/rfc/rfc9810), [IETF RFC 9483: Lightweight Certificate Management Protocol (CMP) Profile](https://www.rfc-editor.org/rfc/rfc9483), [IETF RFC 4210: Internet X.509 Public Key Infrastructure Certificate Management Protocol (CMPv2)](https://www.rfc-editor.org/rfc/rfc4210)
+
 ### Category: Languages & SDKs
 
 #### Go (crypto/tls & mlkem)
