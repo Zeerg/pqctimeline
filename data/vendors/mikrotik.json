@@ -1,0 +1,59 @@
+{
+  "id": "mikrotik",
+  "name": "MikroTik (RouterOS)",
+  "group": "net-sec",
+  "cryptoStack": "RouterOS v7 · IPsec PPK (RFC 8784 / RFC 9867) & QKD · WireGuard PSK · Classical TLS",
+  "posture": "RouterOS v7.21+ ships IPsec Post-Quantum Pre-shared Keys (PPK) with static, one-time PSK, and QKD key sources; WireGuard offers optional PSK; no hybrid ML-KEM TLS",
+  "roadmapUrl": "https://help.mikrotik.com/docs/spaces/ROS/pages/341770268/QKD",
+  "updated": "2026-12-07",
+  "summary": "MikroTik added IPsec Post-Quantum Pre-shared Key (`PPK`, aligned with `RFC 8784` and `RFC 9867`) support with Quantum Key Distribution (`QKD`) integration in RouterOS `v7.21` (CLI), supporting static PPK, one-time PSK, and dynamic KME/QKD keys. WireGuard supports an optional symmetric `preshared-key` for quantum resistance, while RouterOS TLS management services remain classical-only.",
+  "products": [
+    {
+      "name": "RouterOS v7 IPsec (PPK & QKD)",
+      "type": "IPsec VPN",
+      "surface": "IKEv2 / IPsec Tunnels · RFC 8784 / RFC 9867 PPK",
+      "status": "ready",
+      "statusLabel": "PPK & QKD Shipped (v7.21+)",
+      "details": [
+        "RouterOS `v7.21` introduced IPsec Post-Quantum Pre-shared Key (`PPK`) support with QKD integration via CLI.",
+        "Supports three PPK sources—static per-peer PPK, one-time generated PSK (`psk-ike-initial`), and dynamic keys pulled from a QKD Key Management Entity (`KME`)—with `RFC 8784`-aligned >=256-bit key entropy recommendations.",
+        "Does not yet document native IKEv2 `ML-KEM` (`RFC 9370`) key exchange."
+      ]
+    },
+    {
+      "name": "RouterOS v7 WireGuard",
+      "type": "VPN Tunnel",
+      "surface": "X25519 Key Exchange · Optional Symmetric PSK",
+      "status": "impacted",
+      "statusLabel": "Classical X25519 (Optional PSK)",
+      "details": [
+        "Supports WireGuard's optional `preshared-key` parameter to mix an extra layer of symmetric-key cryptography into the handshake for post-quantum resistance.",
+        "No native `ML-KEM` or Rosenpass-style automated post-quantum key exchange is built into RouterOS WireGuard."
+      ]
+    },
+    {
+      "name": "RouterOS Management & Services TLS (WebFig / REST API / SSTP)",
+      "type": "Router Management & TLS",
+      "surface": "HTTPS Management · TLS Termination",
+      "status": "impacted",
+      "statusLabel": "Classical TLS Only",
+      "details": [
+        "No hybrid `ML-KEM` (`X25519MLKEM768`) TLS 1.3 key exchange is documented for RouterOS HTTPS/WebFig, REST API, or SSTP services."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "MikroTik RouterOS Docs: QKD Integration in RouterOS IPsec (PPK)",
+      "url": "https://help.mikrotik.com/docs/spaces/ROS/pages/341770268/QKD"
+    },
+    {
+      "label": "MikroTik RouterOS v7.21 Stable Release Changelog (IPsec PPK/QKD)",
+      "url": "https://forum.mikrotik.com/t/v7-21-stable-is-released/267773"
+    },
+    {
+      "label": "MikroTik RouterOS Docs: WireGuard (preshared-key)",
+      "url": "https://help.mikrotik.com/docs/spaces/ROS/pages/69664792/WireGuard"
+    }
+  ]
+}
