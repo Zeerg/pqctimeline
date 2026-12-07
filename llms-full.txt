@@ -597,6 +597,230 @@ alpn-protos = "h2,http/1.1"
 
 **References:** [Varnish Hitch Documentation (hitch.conf manual)](https://github.com/varnish/hitch/blob/master/hitch.conf.man.rst), [Varnish Hitch Changelog (v1.6.0+ ciphersuites & ecdh-curve)](https://github.com/varnish/hitch/blob/master/CHANGES.rst)
 
+#### Apache Tomcat
+- Minimum Version: Tomcat 10.1 / 11.0 · OpenSSL 3.5+ (FFM/Native) or JDK 27 (JEP 527)
+- Support: OpenSSL 3.5+ FFM/Native or JDK 27
+- Summary: Configures Apache Tomcat 10.1/11 <SSLHostConfig> for hybrid ML-KEM TLS 1.3 using comma-separated named groups with OpenSSL 3.5+ (FFM/Panama or Tomcat Native) or JDK 27 JEP 527.
+- Note: Tomcat's <SSLHostConfig groups="..."> attribute is case-sensitive and comma-separated (unlike OpenSSL's colon-separated syntax). Use org.apache.tomcat.util.net.openssl.panama.OpenSSLImplementation (FFM on Java 22+ with OpenSSL 3.5+) or org.apache.tomcat.util.net.openssl.OpenSSLImplementation (Tomcat Native); on JDK 27+ (JEP 527), omit sslImplementationName and <OpenSSLConf> to use native JSSE hybrid ML-KEM. Configure HSTS in conf/web.xml via org.apache.catalina.filters.HttpHeaderSecurityFilter.
+
+**Hybrid Modern (Recommended):**
+```xml
+<Connector port="443"
+           protocol="org.apache.coyote.http11.Http11NioProtocol"
+           SSLEnabled="true"
+           sslImplementationName="org.apache.tomcat.util.net.openssl.panama.OpenSSLImplementation">
+    <UpgradeProtocol className="org.apache.coyote.http2.Http2Protocol" />
+    <SSLHostConfig hostName="example.com"
+                   protocols="TLSv1.3"
+                   groups="X25519MLKEM768,SecP256r1MLKEM768,X25519,secp256r1"
+                   honorCipherOrder="false">
+        <Certificate certificateKeyFile="/etc/ssl/private/example.com-privkey.pem"
+                     certificateFile="/etc/ssl/certs/example.com-cert.pem"
+                     certificateChainFile="/etc/ssl/certs/example.com-chain.pem"
+                     type="EC" />
+        <OpenSSLConf>
+            <OpenSSLConfCmd name="Ciphersuites" value="TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256" />
+            <OpenSSLConfCmd name="Options" value="-SessionTicket" />
+        </OpenSSLConf>
+    </SSLHostConfig>
+</Connector>
+```
+
+**CNSA 2.0 Strict:**
+```xml
+<Connector port="443"
+           protocol="org.apache.coyote.http11.Http11NioProtocol"
+           SSLEnabled="true"
+           sslImplementationName="org.apache.tomcat.util.net.openssl.panama.OpenSSLImplementation">
+    <UpgradeProtocol className="org.apache.coyote.http2.Http2Protocol" />
+    <SSLHostConfig hostName="example.com"
+                   protocols="TLSv1.3"
+                   groups="SecP384r1MLKEM1024,MLKEM1024"
+                   honorCipherOrder="true">
+        <Certificate certificateKeyFile="/etc/ssl/private/example.com-privkey.pem"
+                     certificateFile="/etc/ssl/certs/example.com-cert.pem"
+                     certificateChainFile="/etc/ssl/certs/example.com-chain.pem"
+                     type="EC" />
+        <OpenSSLConf>
+            <OpenSSLConfCmd name="Ciphersuites" value="TLS_AES_256_GCM_SHA384" />
+            <OpenSSLConfCmd name="Options" value="-SessionTicket" />
+        </OpenSSLConf>
+    </SSLHostConfig>
+</Connector>
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Apache Tomcat 11.0 HTTP Connector & SSLHostConfig Docs](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html), [Apache Tomcat 10.1 HTTP Connector & SSLHostConfig Docs](https://tomcat.apache.org/tomcat-10.1-doc/config/http.html), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527), [OpenSSL 3.5 SSL_CONF_cmd(3) Manual](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/)
+
+#### OpenLiteSpeed / LiteSpeed
+- Minimum Version: OpenLiteSpeed 1.8.3+ · LSWS 6.3.6+ (BoringSSL)
+- Support: Native BoringSSL X25519MLKEM768
+- Summary: Enables TLS 1.3 with BoringSSL's built-in X25519MLKEM768 hybrid key exchange in OpenLiteSpeed and LiteSpeed Web Server virtual host configuration.
+- Note: OpenLiteSpeed and LiteSpeed Web Server (6.3.6+) negotiate X25519MLKEM768 automatically via their bundled BoringSSL stack when TLS 1.3 is enabled (sslProtocol bitmask: 16 = TLS 1.3 only, 24 = TLS 1.2 + TLS 1.3). OpenLiteSpeed does not yet expose a per-vhost named-groups directive (tracked in openlitespeed#547), so CNSA 2.0 Level 5 (SecP384r1MLKEM1024) enforcement currently requires terminating TLS at an OpenSSL 3.5+ front proxy.
+
+**Hybrid Modern (Recommended):**
+```conf
+# /usr/local/lsws/conf/vhosts/example-com/vhconf.conf — Hybrid Modern (Recommended)
+# Requires: OpenLiteSpeed 1.8.3+ or LiteSpeed Web Server 6.3.6+ (bundled BoringSSL)
+vhssl {
+  keyFile                 /etc/ssl/private/example.com-privkey.pem
+  certFile                /etc/ssl/certs/example.com-fullchain.pem
+  certChain               1
+  # Bitmask: 16 = TLS 1.3 only (BoringSSL negotiates X25519MLKEM768 automatically)
+  sslProtocol             16
+  enableECDHE             1
+  sslSessionTickets       0
+}
+
+context / {
+  extraHeaders            <<<END_extraHeaders
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff
+  END_extraHeaders
+}
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /usr/local/lsws/conf/vhosts/example-com/vhconf.conf — CNSA 2.0 Hardened TLS 1.3
+# Note: Bundled BoringSSL negotiates X25519MLKEM768; OpenLiteSpeed has no groups directive yet.
+# For strict CNSA 2.0 Level 5 (SecP384r1MLKEM1024 + AES-256-GCM only), terminate TLS at an OpenSSL 3.5+ proxy.
+vhssl {
+  keyFile                 /etc/ssl/private/example.com-privkey.pem
+  certFile                /etc/ssl/certs/example.com-fullchain.pem
+  certChain               1
+  sslProtocol             16
+  enableECDHE             1
+  sslSessionTickets       0
+}
+
+context / {
+  extraHeaders            <<<END_extraHeaders
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+  END_extraHeaders
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [OpenLiteSpeed Release Log](https://openlitespeed.org/release-log/), [OpenLiteSpeed SSL/TLS Configuration Docs](https://docs.openlitespeed.org/config/ssl/basic/), [LiteSpeed Web Server Release Log (6.3.6+ PQC Support)](https://www.litespeedtech.com/products/litespeed-web-server/release-log), [OpenLiteSpeed Issue #547: Post-Quantum Curve Configuration Tracking](https://github.com/litespeedtech/openlitespeed/issues/547)
+
+#### ASP.NET Core Kestrel / YARP
+- Minimum Version: .NET 8+ (YARP 2.2+) · OpenSSL 3.5+ on Linux
+- Support: Linux OpenSSL 3.5+ via OPENSSL_CONF
+- Summary: Hardens ASP.NET Core Kestrel + YARP Reverse Proxy to TLS 1.3 with CipherSuitesPolicy in Program.cs and delegates hybrid ML-KEM named groups to OpenSSL 3.5+ via OPENSSL_CONF on Linux.
+- Note: On Linux, .NET SslStream/Kestrel inherits TLS 1.3 key-exchange groups from system OpenSSL (set OPENSSL_CONF=/etc/ssl/{{domain_slug}}-openssl.cnf in the service environment with OpenSSL 3.5+). CipherSuitesPolicy is supported on Linux/OpenSSL and macOS only (Windows Schannel throws PlatformNotSupportedException, so it is guarded with !OperatingSystem.IsWindows()).
+
+**Hybrid Modern (Recommended):**
+```csharp
+// Program.cs — ASP.NET Core Kestrel + YARP Reverse Proxy (Hybrid Modern)
+// Linux systemd/container env: OPENSSL_CONF=/etc/ssl/example-com-openssl.cnf
+// /etc/ssl/example-com-openssl.cnf (OpenSSL 3.5+):
+//   openssl_conf = openssl_init
+//   [openssl_init]
+//   ssl_conf = ssl_sect
+//   [ssl_sect]
+//   system_default = system_default_sect
+//   [system_default_sect]
+//   MinProtocol = TLSv1.3
+//   Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
+
+using System.Net.Security;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.WebHost.ConfigureKestrel(serverOptions =>
+{
+    serverOptions.ConfigureHttpsDefaults(httpsOptions =>
+    {
+        httpsOptions.ServerCertificate = X509Certificate2.CreateFromPemFile(
+            "/etc/ssl/certs/example.com-fullchain.pem",
+            "/etc/ssl/private/example.com-privkey.pem");
+        httpsOptions.SslProtocols = SslProtocols.Tls13;
+        if (!OperatingSystem.IsWindows())
+        {
+            httpsOptions.OnAuthenticate = (_, sslOptions) =>
+            {
+                sslOptions.CipherSuitesPolicy = new CipherSuitesPolicy(
+                [
+                    TlsCipherSuite.TLS_AES_256_GCM_SHA384,
+                    TlsCipherSuite.TLS_CHACHA20_POLY1305_SHA256,
+                    TlsCipherSuite.TLS_AES_128_GCM_SHA256
+                ]);
+            };
+        }
+    });
+});
+
+builder.Services.AddReverseProxy()
+    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+
+var app = builder.Build();
+app.UseHsts();
+app.MapReverseProxy();
+app.Run();
+```
+
+**CNSA 2.0 Strict:**
+```csharp
+// Program.cs — ASP.NET Core Kestrel + YARP Reverse Proxy (CNSA 2.0 Strict)
+// Linux systemd/container env: OPENSSL_CONF=/etc/ssl/example-com-openssl.cnf
+// /etc/ssl/example-com-openssl.cnf (OpenSSL 3.5+):
+//   openssl_conf = openssl_init
+//   [openssl_init]
+//   ssl_conf = ssl_sect
+//   [ssl_sect]
+//   system_default = system_default_sect
+//   [system_default_sect]
+//   MinProtocol = TLSv1.3
+//   Groups = SecP384r1MLKEM1024:MLKEM1024
+//   Options = -SessionTicket
+
+using System.Net.Security;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.WebHost.ConfigureKestrel(serverOptions =>
+{
+    serverOptions.ConfigureHttpsDefaults(httpsOptions =>
+    {
+        httpsOptions.ServerCertificate = X509Certificate2.CreateFromPemFile(
+            "/etc/ssl/certs/example.com-fullchain.pem",
+            "/etc/ssl/private/example.com-privkey.pem");
+        httpsOptions.SslProtocols = SslProtocols.Tls13;
+        if (!OperatingSystem.IsWindows())
+        {
+            httpsOptions.OnAuthenticate = (_, sslOptions) =>
+            {
+                sslOptions.CipherSuitesPolicy = new CipherSuitesPolicy(
+                [
+                    TlsCipherSuite.TLS_AES_256_GCM_SHA384
+                ]);
+            };
+        }
+    });
+});
+
+builder.Services.AddReverseProxy()
+    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+
+var app = builder.Build();
+app.UseHsts();
+app.MapReverseProxy();
+app.Run();
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Microsoft Learn: Configure Endpoints for Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints), [Microsoft Learn: YARP Getting Started](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/getting-started), [Microsoft Learn: CipherSuitesPolicy Class (.NET)](https://learn.microsoft.com/en-us/dotnet/api/system.net.security.ciphersuitespolicy), [OpenSSL 3.5 config(5) SSL Configuration Module](https://docs.openssl.org/3.5/man5/config/)
+
 ### Category: Cloud & Edge
 
 #### AWS (ALB / CloudFront)
