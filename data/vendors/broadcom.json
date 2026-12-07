@@ -1,0 +1,61 @@
+{
+  "id": "broadcom",
+  "name": "Broadcom",
+  "group": "hw-pki",
+  "cryptoStack": "Emulex SecureHBA · Brocade Gen 8 SAN · Symantec SWG",
+  "posture": "Emulex SecureHBA and Brocade Gen 8 ship hardware-offloaded ML-KEM-1024/ML-DSA-87/LMS SAN encryption; Symantec SWG supports X25519MLKEM768",
+  "roadmapUrl": "https://www.broadcom.com/company/news/product-releases/64111",
+  "updated": "2026-12-07",
+  "summary": "Broadcom ships end-to-end hardware-offloaded post-quantum storage networking via `Emulex SecureHBA` and `Brocade Gen 8` Fibre Channel fabrics (`ML-KEM-1024`, `ML-DSA-87`, `LMS` Silicon Root of Trust, `SPDM 1.4`, `AES-GCM-256`), and added `X25519MLKEM768` hybrid TLS key exchange to `Symantec Secure Web Gateway`. (`VMware NSX` / `Avi` are tracked separately under `vmware`.)",
+  "products": [
+    {
+      "name": "Emulex SecureHBA & Brocade Gen 8 Fibre Channel SAN",
+      "type": "Storage Networking Silicon & SAN Switches",
+      "surface": "ML-KEM-1024 · ML-DSA-87 · LMS Silicon RoT · SPDM 1.4",
+      "status": "ready",
+      "statusLabel": "PQC SAN Encryption GA",
+      "details": [
+        "Delivers hardware-offloaded, end-to-end PQC-safe in-flight `AES-GCM-256` network encryption between servers and storage arrays with zero host CPU overhead.",
+        "Authenticates and negotiates keys using `ML-DSA-87`, `ML-KEM-1024`, `SPDM 1.4`, and an `LMS`-backed Silicon Root of Trust across `Brocade Gen 8` 128G SAN fabrics and `Emulex SecureHBA` adapters."
+      ]
+    },
+    {
+      "name": "Symantec Secure Web Gateway (SWG)",
+      "type": "Enterprise Web Proxy / Edge Security",
+      "surface": "TLS 1.3 Hybrid X25519MLKEM768",
+      "status": "ready",
+      "statusLabel": "Hybrid ML-KEM GA",
+      "details": [
+        "Supports hybrid `ML-KEM` TLS key exchange (`X25519MLKEM768`) at the network edge to protect inspected enterprise web traffic against harvest-now, decrypt-later (HNDL) interception while preserving backward compatibility."
+      ]
+    },
+    {
+      "name": "Legacy Brocade Gen 6/7 SAN & Classical Networking Silicon",
+      "type": "Deployed SAN & Networking Hardware",
+      "surface": "Classical Fabric Auth · Legacy HBAs",
+      "status": "impacted",
+      "statusLabel": "Hardware Refresh Needed",
+      "details": [
+        "Earlier-generation `Brocade Gen 6`/`Gen 7` Fibre Channel switches and non-SecureHBA adapters lack hardware `ML-KEM-1024`/`ML-DSA-87` and `LMS` Silicon Root of Trust support; upgrade to `Gen 8` and `SecureHBA` for quantum-safe SAN fabrics."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Broadcom Product Release: End-to-End PQC-Safe In-Flight Network Encryption (Emulex SecureHBA & Brocade)",
+      "url": "https://www.broadcom.com/company/news/product-releases/64111"
+    },
+    {
+      "label": "Broadcom Solution Brief: Emulex SecureHBA PQC In-Flight Encryption (ML-DSA-87 / ML-KEM-1024)",
+      "url": "https://docs.broadcom.com/docs/securehba-encryption-sb"
+    },
+    {
+      "label": "Broadcom Brief: Quantum-Safe Storage Fabric (Brocade Gen 8)",
+      "url": "https://docs.broadcom.com/docs/ai-threat-secure-quantum-safe-storage-fabric"
+    },
+    {
+      "label": "Symantec / Broadcom Security.com: Post-Quantum Security at the Edge (Symantec SWG X25519MLKEM768)",
+      "url": "https://www.security.com/product-insights/post-quantum-security-edge"
+    }
+  ]
+}

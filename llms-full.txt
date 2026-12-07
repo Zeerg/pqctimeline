@@ -5966,6 +5966,21 @@ func runCNSA2PQC() throws {
 - **Box Platform JWT / OAuth Server Apps & Box Sign** (Enterprise API Auth & e-Signature · RSA-2048 JWT Assertions · PDF Digital Signatures) — **Classical JWT & e-Sign Keys**
   - Server-to-server JWT apps rely on classical RSA key pairs — enforce short token lifetimes and rotate signing keys regularly while awaiting `RFC 9964` (`ML-DSA`) JWT adoption.
 
+### Broadcom
+- Crypto Stack: Emulex SecureHBA · Brocade Gen 8 SAN · Symantec SWG
+- Posture: Emulex SecureHBA and Brocade Gen 8 ship hardware-offloaded ML-KEM-1024/ML-DSA-87/LMS SAN encryption; Symantec SWG supports X25519MLKEM768
+- Summary: Broadcom ships end-to-end hardware-offloaded post-quantum storage networking via `Emulex SecureHBA` and `Brocade Gen 8` Fibre Channel fabrics (`ML-KEM-1024`, `ML-DSA-87`, `LMS` Silicon Root of Trust, `SPDM 1.4`, `AES-GCM-256`), and added `X25519MLKEM768` hybrid TLS key exchange to `Symantec Secure Web Gateway`. (`VMware NSX` / `Avi` are tracked separately under `vmware`.)
+- Vendor Docs: https://www.broadcom.com/company/news/product-releases/64111
+- References: [Broadcom Product Release: End-to-End PQC-Safe In-Flight Network Encryption (Emulex SecureHBA & Brocade)](https://www.broadcom.com/company/news/product-releases/64111), [Broadcom Solution Brief: Emulex SecureHBA PQC In-Flight Encryption (ML-DSA-87 / ML-KEM-1024)](https://docs.broadcom.com/docs/securehba-encryption-sb), [Broadcom Brief: Quantum-Safe Storage Fabric (Brocade Gen 8)](https://docs.broadcom.com/docs/ai-threat-secure-quantum-safe-storage-fabric), [Symantec / Broadcom Security.com: Post-Quantum Security at the Edge (Symantec SWG X25519MLKEM768)](https://www.security.com/product-insights/post-quantum-security-edge)
+
+- **Emulex SecureHBA & Brocade Gen 8 Fibre Channel SAN** (Storage Networking Silicon & SAN Switches · ML-KEM-1024 · ML-DSA-87 · LMS Silicon RoT · SPDM 1.4) — **PQC SAN Encryption GA**
+  - Delivers hardware-offloaded, end-to-end PQC-safe in-flight `AES-GCM-256` network encryption between servers and storage arrays with zero host CPU overhead.
+  - Authenticates and negotiates keys using `ML-DSA-87`, `ML-KEM-1024`, `SPDM 1.4`, and an `LMS`-backed Silicon Root of Trust across `Brocade Gen 8` 128G SAN fabrics and `Emulex SecureHBA` adapters.
+- **Symantec Secure Web Gateway (SWG)** (Enterprise Web Proxy / Edge Security · TLS 1.3 Hybrid X25519MLKEM768) — **Hybrid ML-KEM GA**
+  - Supports hybrid `ML-KEM` TLS key exchange (`X25519MLKEM768`) at the network edge to protect inspected enterprise web traffic against harvest-now, decrypt-later (HNDL) interception while preserving backward compatibility.
+- **Legacy Brocade Gen 6/7 SAN & Classical Networking Silicon** (Deployed SAN & Networking Hardware · Classical Fabric Auth · Legacy HBAs) — **Hardware Refresh Needed**
+  - Earlier-generation `Brocade Gen 6`/`Gen 7` Fibre Channel switches and non-SecureHBA adapters lack hardware `ML-KEM-1024`/`ML-DSA-87` and `LMS` Silicon Root of Trust support; upgrade to `Gen 8` and `SecureHBA` for quantum-safe SAN fabrics.
+
 ### Canonical (Ubuntu)
 - Crypto Stack: OpenSSL 3.5+ · OpenSSH 10.2 (26.04 LTS)
 - Posture: Ubuntu 26.04 LTS ships default-on hybrid PQC; 24.04/22.04 LTS lack native OpenSSL ML-KEM
@@ -6890,6 +6905,22 @@ func runCNSA2PQC() throws {
   - Relies on classical `Curve25519` X3DH/Double Ratchet rather than Signal’s `PQXDH` + `SPQR` post-quantum extensions.
   - Cloud-encrypted backups use symmetric `AES-256` (Grover-safe) when strong passphrases or 64-digit keys are enabled.
 
+### Microchip Technology
+- Crypto Stack: MEC175xB · Trust Shield TS1800 / TS50x PRoT · CryptoAuthentication
+- Posture: MEC175xB and Trust Shield TS1800/TS50x bring immutable hardware ML-DSA, LMS, and ML-KEM; legacy CEC/CryptoAuthentication chips remain classical
+- Summary: Microchip Technology delivers immutable hardware post-quantum cryptography (`ML-DSA`, `LMS` verification, `ML-KEM`) in its `MEC175xB` embedded controllers and expanded its `Trust Shield` portfolio in April 2026 with the `TS1800` Platform Root of Trust and `TS50x` secure boot controllers targeting CNSA 2.0 and EU CRA.
+- Vendor Docs: https://ir.microchip.com/news-events/press-releases/detail/1384/microchip-expands-its-family-of-post-quantumready-root-of-trust-controllers-for-nextgeneration-systems
+- References: [Microchip IR Press Release: Trust Shield TS1800 PRoT & TS50x PQC-Ready Controllers (April 2026)](https://ir.microchip.com/news-events/press-releases/detail/1384/microchip-expands-its-family-of-post-quantumready-root-of-trust-controllers-for-nextgeneration-systems), [Microchip IR Press Release: MEC175xB Embedded Controllers with Immutable Hardware PQC (May 2025)](https://ir.microchip.com/news-events/press-releases/detail/1312/microchip-brings-hardware-quantum-resistance-to-embedded-controllers), [Microchip OnlineDocs: Code Signing Public Key Revocation & PQC Key Sizing (ML-DSA-87)](https://onlinedocs.microchip.com/oxy/GUID-F7A1A05A-9C11-4FE4-8ED6-6240D8D83886-en-US-1/GUID-765C02B3-6C91-41EF-9A30-C05E2A869E67.html)
+
+- **MEC175xB Embedded Controllers** (Platform Root of Trust / Embedded Controller · Immutable Hardware ML-DSA · LMS · ML-KEM) — **Hardware PQC Shipped**
+  - Implements CNSA 2.0-compliant `ML-DSA`, stateful hash-based `LMS` verification, and `ML-KEM` in immutable hardware on an Arm Cortex-M4F core.
+  - Supports configurable CNSA 1.0, CNSA 2.0, or hybrid secure boot and firmware update verification alongside `ML-DSA` attestation.
+- **Trust Shield TS1800 PRoT & TS50x Secure Boot Controllers** (External Platform Root of Trust Silicon · OCP Secure Boot · Attestation · ML-DSA / LMS / ML-KEM) — **Expanded Portfolio (2026)**
+  - Announced April 2026 as next-generation external Platform Root of Trust (`TS1800`, 192 MHz Cortex-M4F) and secure boot (`TS50x`) controllers with hardware-accelerated `ML-DSA`, `LMS` verification, and `ML-KEM`.
+  - Targets Open Compute Project (OCP)-compliant data center, telecom, defense, and infrastructure platforms complying with CNSA 2.0 and EU CRA.
+- **Legacy CEC173x / CryptoAuthentication (ATECC608) Silicon** (Deployed Secure Elements & RoT · Classical ECC / RSA Boot & Device Identity) — **Hardware Refresh Needed**
+  - Deployed classical `CryptoAuthentication` devices and older `CEC` controllers lack hardware `ML-DSA`/`LMS` silicon acceleration and require migration to `MEC175xB` or `Trust Shield` controllers on new designs.
+
 ### Microsoft / Azure
 - Crypto Stack: SymCrypt · CNG · Schannel · .NET 10
 - Posture: Unified SymCrypt rollout across Windows 11, Server 2025/AD CS, .NET 10 & Azure Front Door; Key Vault, VPN & Entra ID migrating
@@ -7449,6 +7480,22 @@ func runCNSA2PQC() throws {
 - **Federal / DoD High-Impact Authorizations** (Government Compliance · DoD IL2 Active · DoD IL6 In Progress) — **IL6 In Progress**
   - Operates at DoD Impact Level 2 (aligned with FedRAMP Moderate baseline); higher-level authorizations such as DoD Impact Level 6 are in progress.
 
+### Rambus
+- Crypto Stack: CryptoManager RT-6xx v3 RoT IP · Quantum Safe Core Library
+- Posture: Shipping Quantum Safe Root of Trust IP (RT-6xx v3 with Caliptra RoTM) and FIPS 203/204/205 + LMS/XMSS Core Library for SoC designers
+- Summary: Rambus licenses quantum-safe silicon security IP and software for data center, AI, automotive, and government SoCs, combining its programmable `CryptoManager RT-6xx v3` Root of Trust family (with OCP Caliptra RoTM emulation and DPA/FIA protections) with the `Quantum Safe Core Library` implementing `ML-KEM`, `ML-DSA`, `SLH-DSA`, `LMS`, and `XMSS`.
+- Vendor Docs: https://www.rambus.com/security/quantum-safe-cryptography/
+- References: [Rambus Security IP: Quantum Safe Cryptography Solutions](https://www.rambus.com/security/quantum-safe-cryptography/), [Rambus Security IP: CryptoManager RT-6xx v3 Root of Trust Family](https://www.rambus.com/security/root-of-trust/rt-6xx/), [Rambus Security IP: Quantum Safe Core Library (ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS)](https://www.rambus.com/security/software-protocols/quantum-safe-core-library/)
+
+- **CryptoManager RT-6xx v3 Root of Trust IP** (Programmable Silicon Root of Trust IP · Quantum-Safe Secure Boot · Caliptra RoTM · DPA/FIA) — **Quantum-Safe RoT IP**
+  - Programmable hardware Root of Trust IP built with Quantum Safe Cryptography, OCP Caliptra Root of Trust for Measurement (`RoTM`) emulation, and side-channel (`DPA`/`FIA`) countermeasures.
+  - Enables crypto-agile secure boot, firmware verification, and device attestation across data center, AI accelerator, and automotive ASICs.
+- **Quantum Safe Core Library** (Embedded PQC Software Library · FIPS 203 (ML-KEM) · FIPS 204 (ML-DSA) · FIPS 205 (SLH-DSA) · LMS / XMSS) — **FIPS 203/204/205 Shipped**
+  - Portable C library (~46 KB footprint on 32-bit Arm) implementing NIST `FIPS 203` (`ML-KEM`), `FIPS 204` (`ML-DSA`), `FIPS 205` (`SLH-DSA`), and stateful hash-based `LMS` and `XMSS` (`RFC 8391`).
+  - Designed for embedded firmware, hardware Roots of Trust, and resource-constrained controllers migrating to CNSA 2.0.
+- **Legacy Classical-Only SoC RoT Deployments** (Deployed ASICs / SoCs · Immutable Classical Boot ROMs) — **Next-Gen Silicon Refresh**
+  - Previously taped-out SoCs with fixed classical RSA/ECC Roots of Trust cannot upgrade in-place to hardware PQC and require migration to crypto-agile `RT-6xx` IP in next-generation silicon.
+
 ### Red Hat & Fedora
 - Crypto Stack: OpenSSL 3.5 · crypto-policies · OpenSSH 10
 - Posture: RHEL 10.1+, OpenShift 4.22+, and Fedora 42+ enable hybrid ML-KEM by default across system crypto-policies and ingress
@@ -7481,6 +7528,22 @@ func runCNSA2PQC() throws {
 - **Legacy Redis Clients (hiredis / Older OpenSSL 3.0 SDKs)** (Client Drivers · Client-Side TLS Negotiation) — **Classical Fallback Risk**
   - Application containers shipping older `hiredis`, `redis-py`, or `ioredis` linked against OpenSSL `< 3.5` silently fall back to classical `X25519`.
   - Upgrade application base images to Node `22.20+`/`24.7+`, Go `1.24+`, or Python on OpenSSL `3.5+`.
+
+### Renesas Electronics
+- Crypto Stack: RA Flexible Software Package (FSP 6.2+) · RSIP Security Engine · RX74M/RX74N
+- Posture: FSP 6.2.0+ ships ML-DSA and ML-KEM-1024 in software for RA MCUs; RSIP hardware engines add SHA-3 and expanded crypto anticipating PQC
+- Summary: Renesas shipped software post-quantum cryptography in its `RA` Flexible Software Package (`FSP v6.2.0` added `ML-DSA-44`/`ML-DSA-65`; `FSP v6.3.0` updated `PQC-Lib v2.00` with `ML-KEM-1024` and `ML-DSA-87`), while next-generation `RSIP` security engines on `RA8` and 22nm `RX74M`/`RX74N` MCUs expand hash and public-key hardware primitives for EU CRA and PQC readiness.
+- Vendor Docs: https://github.com/renesas/fsp/releases/tag/v6.3.0
+- References: [Renesas FSP v6.3.0 Release Notes (PQC-Lib v2.00: ML-KEM-1024 & ML-DSA-87)](https://github.com/renesas/fsp/releases/tag/v6.3.0), [Renesas FSP v6.2.0 Release Notes (ML-DSA-44 & ML-DSA-65 Support)](https://github.com/renesas/fsp/releases/tag/v6.2.0), [Renesas Newsroom: RX74M and RX74N Flagship 32-bit MCUs with RSIP for CRA and PQC](https://www.renesas.com/en/about/newsroom/renesas-launches-rx74m-and-rx74n-flagship-32-bit-mcus-first-rx-family-built-22nm-process-and), [Renesas White Paper: Latest Trends in Post-Quantum Cryptography (PDF)](https://www.renesas.com/en/document/whp/latest-trends-post-quantum-cryptography)
+
+- **RA Microcontrollers & Flexible Software Package (FSP 6.2.0+)** (Embedded MCU Software Stack · ML-KEM-1024 · ML-DSA-44 / 65 / 87) — **FSP PQC-Lib Shipped**
+  - `FSP v6.2.0` added Post-Quantum Cryptography (`PQC`) `ML-DSA-44` and `ML-DSA-65` key generation, signing, and verification for `RA` Arm Cortex-M microcontrollers.
+  - `FSP v6.3.0` updated `PQC-Lib` to `v2.00`, adding `ML-KEM-1024` and `ML-DSA-87` support for CNSA 2.0 parameter sets.
+- **RX74M / RX74N & RSIP Hardware Security Engine** (32-bit MCU Silicon Security Engine · RSIP · SHA-3 · CRA / PQC Readiness) — **RSIP Transition**
+  - Next-generation Renesas Secure IP (`RSIP`) on flagship 22nm `RX74M`/`RX74N` and `RA8` MCUs extends public-key cryptography, authenticated encryption, and `SHA-3` hash support beyond legacy `TSIP` to anticipate EU CRA and PQC implementations.
+  - Current `RSIP` hardware drivers expose classical RSA/ECC and `SHA-3` acceleration while lattice PQC algorithms execute via software `PQC-Lib`.
+- **Legacy RX / RL78 & Deployed TSIP Microcontrollers** (Deployed Embedded MCUs · Classical Secure Boot · Field IoT / Industrial) — **Classical TSIP Silicon**
+  - Deployed `RX` and `RL78` microcontrollers built on legacy `TSIP` rely on classical RSA/ECC cryptography and lack native PQC hardware acceleration.
 
 ### Ribbon Communications
 - Crypto Stack: Apollo Layer 1 Optical Encryption (AES-256 · PQC · QKD) · SBC Classical TLS / SRTP
@@ -7788,6 +7851,24 @@ func runCNSA2PQC() throws {
   - The `Cloudflare TLS Issuing ECC CA 4` (12.9M) and `CA 3` (1.8M) intermediates operated under SSL.com signed 14.7M Nov 2026 certificates and are among the 64 `P-256` issuing CAs affected by Chrome's March 15, 2027 distrust.
 - **eSigner Cloud Code & Document Signing** (Cloud Signing Service · RSA / ECDSA Signatures) — **Classical Only**
   - Live `eSigner` code and document signing remains classical RSA/ECDSA only (while SSL.com CP/CPS v1.35+ defines `ML-DSA-44`/`65`/`87` policy OIDs for future adoption); request a dated migration roadmap and dual-signing options.
+
+### STMicroelectronics
+- Crypto Stack: STM32 X-CUBE-PQC · ST54M Secure Element · Stellar SHA-3
+- Posture: X-CUBE-PQC shipped for STM32 (ML-KEM, ML-DSA, XMSS/LMS); ST54M PQC hardware accelerator unveiled; deployed STSAFE/ST33 silicon remains classical
+- Summary: STMicroelectronics ships the `X-CUBE-PQC` software library (`ML-KEM`, `ML-DSA`, `XMSS`/`LMS`) for `STM32` microcontrollers, unveiled the `ST54M` single-die secure mobile chip with a dedicated `ML-KEM`/`ML-DSA` hardware accelerator (June 2026), and equips `Stellar` automotive MCUs with `SHA-3` hardware acceleration.
+- Vendor Docs: https://newsroom.st.com/media-center/press-item.html/n4680.html
+- References: [ST Newsroom: STMicroelectronics Reveals Solutions for Post-Quantum Cryptography (X-CUBE-PQC, Stellar, Secure MCUs)](https://newsroom.st.com/media-center/press-item.html/n4680.html), [ST Newsroom: ST54M Secure Mobile Chip with Post-Quantum Cryptography Hardware Accelerator (June 2026)](https://newsroom.st.com/media-center/press-item.html/p4784.html), [STMicroelectronics Data Brief: X-CUBE-PQC Post-Quantum Cryptography Expansion for STM32Cube (PDF)](https://www.st.com/resource/en/data_brief/x-cube-pqc.pdf)
+
+- **STM32 Microcontrollers (X-CUBE-PQC)** (General-Purpose MCU Software Library · ML-KEM · ML-DSA · XMSS / LMS Verification) — **X-CUBE-PQC Shipped**
+  - `X-CUBE-PQC` expansion package for `STM32Cube` (targeting families such as `STM32H5`) provides `ML-KEM`, `ML-DSA`, and stateful hash-based `XMSS`/`LMS` implementations for embedded devices.
+  - Enables quantum-resistant secure boot verification and key establishment on general-purpose Arm Cortex-M microcontrollers.
+- **ST54M Secure Mobile Chip & Next-Gen Secure MCUs** (Secure Element / eSIM / NFC Silicon · PQC Hardware Accelerator · Common Criteria / FIPS 140-3) — **ST54M Unveiled (2026)**
+  - Unveiled June 2026 as a single-die NFC/eSIM/secure element solution integrating a dedicated hardware accelerator for `ML-KEM` and `ML-DSA` with side-channel and fault-injection protections.
+  - Companion software libraries and hardware IPs for ST secure microcontrollers target Common Criteria and FIPS 140-3 certification for `ML-KEM`, `ML-DSA`, and `XMSS`/`LMS`.
+- **Stellar Automotive Microcontrollers** (Automotive MCU · SHA-3 (Keccak) Hardware Acceleration) — **SHA-3 Accelerator**
+  - Integrates hardware `SHA-3` (Keccak) accelerators designed to offload hash-intensive primitives required by NIST post-quantum algorithms in automotive platforms.
+- **Legacy STSAFE / ST33 TPM & Older STM32 Silicon** (Deployed Secure Elements & MCUs · Hardware Root of Trust · Field Devices) — **Classical Silicon Fleet**
+  - Deployed classical `STSAFE` secure elements, legacy `ST33` TPM 2.0 parts, and older `STM32` devices lack native hardware PQC acceleration and require firmware migration or silicon refresh.
 
 ### Stripe
 - Crypto Stack: TLS 1.3 API Edge · HMAC-SHA256 Webhooks
