@@ -238,3 +238,49 @@ test('7. Pure MLKEM1024 probe supported + SHA-1 intermediate signature -> mlkem1
   assert.equal(grade.grade, 'F');
   assert.ok(findings.some((f) => f.sev === 'F' && f.title === 'Weak SHA-1 signature in certificate chain'));
 });
+
+test('8. CNSA 2.0 hybrid SecP384r1MLKEM1024 negotiated on PRIMARY -> Grade A+ with SecP384r1MLKEM1024', () => {
+  const scan = parseScan(
+    makeTranscript({
+      primary: makePrimary({ group: 'SecP384r1MLKEM1024' }),
+      x25519mlkem768: makeProbe({ supported: false }),
+      secp384r1mlkem1024: makeProbe({ supported: true, group: 'SecP384r1MLKEM1024' })
+    })
+  );
+  const s = summarizeScan(scan, OPTS);
+  const grade = computeGrade(scan, OPTS);
+
+  assert.equal(scan.primary.pq, true);
+  assert.equal(scan.primary.hybrid, true);
+  assert.equal(s.negotiatedPq, true);
+  assert.ok(s.hybridGroups.includes('SecP384r1MLKEM1024'));
+  assert.equal(grade.grade, 'A+');
+});
+
+test('9. Chrome-distrusted P-256 intermediate CA with leaf expiring past cutoff is flagged', () => {
+  const scan = parseScan(
+    makeTranscript({
+      certs: [
+        makeCert({ depth: 0, notAfter: 'Jun  1 00:00:00 2027 GMT' }),
+        makeCert({
+          depth: 1,
+          cn: 'Legacy P-256 Intermediate',
+          subject: 'C = US, O = Example Trust, CN = Legacy P-256 Intermediate',
+          issuer: 'C = US, O = Example Trust, CN = Example Root',
+          sigAlgo: 'ecdsa-with-SHA256',
+          bits: 256,
+          oid: 'prime256v1',
+          curve: 'P-256'
+        })
+      ]
+    })
+  );
+  const s = summarizeScan(scan, OPTS);
+  const findings = buildFindings(scan, s, OPTS);
+  const grade = computeGrade(scan, OPTS);
+
+  assert.equal(s.p256Cas.length, 1);
+  assert.equal(s.leafPastCutoff, true);
+  assert.equal(grade.grade, 'F');
+  assert.ok(findings.some((f) => f.sev === 'F' && /Chrome will distrust/i.test(f.title)));
+});
