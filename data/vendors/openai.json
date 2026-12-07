@@ -3,19 +3,19 @@
   "name": "OpenAI (ChatGPT & API)",
   "group": "cloud-tech",
   "cryptoStack": "Cloudflare / Azure Front Door PQ-TLS · AES-256 EKM",
-  "posture": "Dec 5, 2026 joint statement with Anthropic pulling internal PQC migration forward to H1 2027 (critical systems earlier); ChatGPT & API edges negotiate X25519MLKEM768",
+  "posture": "Dec 5, 2026 joint statement with Anthropic pulling internal PQC migration forward to H1 2027 (critical systems earlier); endpoint PQ TLS depends on underlying Cloudflare/Azure edge",
   "roadmapUrl": "https://openai.com/index/joint-statement-recent-advances-cryptography/",
-  "updated": "2026-12-05",
-  "summary": "On Dec 5, 2026, OpenAI and Anthropic jointly disclosed that separate testing of unreleased models uncovered pre-existing weaknesses in some classical internet cryptography (referenced in the Dec 2 U.S. government announcement), reaffirmed NIST PQC standards (`FIPS 203`/`204`/`205`) are unaffected, and pulled internal PQC migration forward from several years out to H1 2027 (critical systems earlier). ChatGPT and OpenAI API front doors negotiate hybrid `X25519MLKEM768` TLS 1.3.",
+  "updated": "2026-12-07",
+  "summary": "On Dec 5, 2026, OpenAI and Anthropic jointly disclosed that separate testing of unreleased models uncovered pre-existing weaknesses in some classical internet cryptography (referenced in the Dec 2 U.S. government announcement), reaffirmed NIST PQC standards (`FIPS 203`/`204`/`205`) are unaffected, and pulled internal PQC migration forward from several years out to H1 2027 (critical systems earlier). OpenAI has not yet published endpoint-level PQ TLS documentation beyond underlying Cloudflare/Azure edge behavior.",
   "products": [
     {
       "name": "ChatGPT & OpenAI API (`api.openai.com`)",
       "type": "AI Platform & Inference API",
       "surface": "Client-to-Edge TLS 1.3 · AES-256",
-      "status": "ready",
-      "statusLabel": "Edge PQ TLS On",
+      "status": "in-progress",
+      "statusLabel": "H1 2027 Migration · Edge Dependent",
       "details": [
-        "Fronted by Cloudflare and Azure edge infrastructure negotiating hybrid `X25519MLKEM768` TLS 1.3 with modern browsers and upgraded API SDK runtimes.",
+        "OpenAI targets H1 2027 for internal PQC migration (critical systems earlier) and has not published primary endpoint-level `X25519MLKEM768` GA documentation beyond underlying Cloudflare/Azure edge behavior.",
         "Customer data at rest uses `AES-256` encryption (Grover-resistant symmetric strength)."
       ]
     },
@@ -24,7 +24,7 @@
       "type": "Enterprise AI Governance",
       "surface": "EKM KMS · SAML / OIDC Tokens",
       "status": "in-progress",
-      "statusLabel": "TLS Ready · SSO Classical",
+      "statusLabel": "AES-256 EKM · SSO Classical",
       "details": [
         "Enterprise Key Management (EKM) integrates with customer cloud KMS (`AES-256`); Azure OpenAI inherits Azure Front Door hybrid `ML-KEM` edge TLS.",
         "Enterprise SAML/OIDC federation tokens remain classical RSA/ECDSA until identity PQC standards ship."
@@ -37,12 +37,12 @@
       "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/"
     },
     {
-      "label": "OpenAI Security & Privacy Portal",
-      "url": "https://openai.com/security-and-privacy/"
+      "label": "OpenAI: Joint Statement on Post-Quantum Cryptography Transition (Dec 2, 2026)",
+      "url": "https://openai.com/index/joint-statement-post-quantum-cryptography/"
     },
     {
-      "label": "Dec 2, 2026 Joint Statement on PQC Transition (OpenAI Signer)",
-      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+      "label": "OpenAI Security & Privacy Portal",
+      "url": "https://openai.com/security-and-privacy/"
     }
   ]
 }

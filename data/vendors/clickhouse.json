@@ -3,20 +3,20 @@
   "name": "ClickHouse",
   "group": "cloud-tech",
   "cryptoStack": "OpenSSL (TLS 1.3) · ClickHouse Cloud (AWS / GCP / Azure)",
-  "posture": "Self-hosted ClickHouse supports X25519MLKEM768 when linked with OpenSSL 3.5+; ClickHouse Cloud uses AES-256 + PrivateLink",
-  "roadmapUrl": "https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/perfect-forward-secrecy",
-  "updated": "2026-12-05",
-  "summary": "ClickHouse powers real-time observability and analytical warehouses holding long-lived logs and telemetry. Self-managed ClickHouse running on OpenSSL `3.5+` negotiates hybrid `X25519MLKEM768` over TLS 1.3 on ports `8443`/`9440`, while ClickHouse Cloud encrypts data at rest with `AES-256` and offers AWS/GCP/Azure PrivateLink.",
+  "posture": "ClickHouse 25.11+ & 25.8.23+ LTS bundle OpenSSL 3.5+ and negotiate X25519MLKEM768 by default across all TLS ports; ClickHouse Cloud uses AES-256 + PrivateLink",
+  "roadmapUrl": "https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/post-quantum-cryptography",
+  "updated": "2026-12-07",
+  "summary": "ClickHouse powers real-time observability and analytical warehouses holding long-lived logs and telemetry. ClickHouse `25.11+` and `25.8.23+ LTS` bundle OpenSSL `3.5+` and negotiate hybrid `X25519MLKEM768` by default across all TLS ports (`8443`, `9440`, interserver replication, MySQL/PostgreSQL wire, gRPC, Keeper/Raft) and outbound clients, while ClickHouse Cloud encrypts data at rest with `AES-256` and offers AWS/GCP/Azure PrivateLink.",
   "products": [
     {
       "name": "ClickHouse Server (Self-Hosted Open-Source)",
       "type": "OLAP / Analytical Database",
-      "surface": "HTTPS 8443 · Native TLS 9440 · Inter-Server Replication",
-      "status": "in-progress",
-      "statusLabel": "OpenSSL 3.5+ Host Dependent",
+      "surface": "HTTPS 8443 · Native TLS 9440 · Inter-Server & Keeper",
+      "status": "ready",
+      "statusLabel": "Default On (25.11+ / 25.8.23+ LTS)",
       "details": [
-        "Negotiates hybrid `X25519MLKEM768` over TLS 1.3 on HTTPS (`8443`) and native secure TCP (`9440`) when running on OpenSSL `3.5+`; verify with `openssl s_client -connect host:9440 -brief </dev/null`.",
-        "Encrypt local/S3 disks with `AES-256-GCM` for Grover-resistant at-rest security."
+        "ClickHouse `25.11+` and `25.8.23+ LTS` bundle OpenSSL `3.5+` and negotiate hybrid `X25519MLKEM768` by default on all TLS ports (HTTPS `8443`, native `9440`, interserver replication, MySQL/PostgreSQL wire, gRPC, Keeper client & Raft), outbound clients (`clickhouse-client`, distributed queries, `url`/`s3`), and hybrid PQ key exchange on the SSH interface.",
+        "Enforce strict PQ-only groups via `OPENSSL_CONF` (`Groups = X25519MLKEM768`), and encrypt local/S3 disks with `AES-256-GCM` for Grover-resistant at-rest security."
       ]
     },
     {
@@ -26,18 +26,18 @@
       "status": "in-progress",
       "statusLabel": "AES-256 / Audit Edge TLS",
       "details": [
-        "Protects cloud object storage with `AES-256` (including customer-managed KMS keys); probe service ingress endpoints with `openssl s_client -groups X25519MLKEM768` and route sensitive ingestion over PrivateLink."
+        "Protects cloud object storage with `AES-256` (including customer-managed KMS keys); TLS through a terminating proxy or load balancer depends on that component — probe ingress endpoints with `openssl s_client -groups X25519MLKEM768` and route sensitive ingestion over PrivateLink."
       ]
     }
   ],
   "references": [
     {
-      "label": "ClickHouse Docs: Perfect Forward Secrecy & Post-Quantum TLS (X25519MLKEM768)",
-      "url": "https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/perfect-forward-secrecy"
+      "label": "ClickHouse Docs: Post-Quantum Cryptography FAQ (25.11+ / 25.8.23+ LTS)",
+      "url": "https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/post-quantum-cryptography"
     },
     {
-      "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
-      "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      "label": "ClickHouse Docs: Perfect Forward Secrecy & TLS Security",
+      "url": "https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/perfect-forward-secrecy"
     }
   ]
 }

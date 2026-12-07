@@ -5,7 +5,7 @@
   "cryptoStack": "Go crypto/tls (ML-KEM) · step-ca · ACME · TPM 2.0",
   "posture": "step-ca & step CLI negotiate hybrid X25519MLKEM768 TLS 1.3; short-lived automated certs bridge the ML-DSA & TPM 2.0 transition",
   "roadmapUrl": "https://smallstep.com/blog/post-quantum-cryptography-at-smallstep/",
-  "updated": "2026-12-05",
+  "updated": "2026-12-07",
   "summary": "Smallstep's open-source `step-ca` and commercial Device Identity platform run on modern Go (`X25519MLKEM768` transport TLS) and emphasize short-lived, automated X.509/SSH lifecycles to achieve crypto-agility while X.509 `ML-DSA` and hardware TPM 2.0 PQC specs mature.",
   "products": [
     {
@@ -13,18 +13,18 @@
       "type": "Open-Source Internal CA",
       "surface": "TLS 1.3 Transport · ACME Automation",
       "status": "ready",
-      "statusLabel": "PQ TLS / Crypto-Agile",
+      "statusLabel": "PQ TLS Only (No ML-DSA Certs)",
       "details": [
         "Built on Go `1.24+` (`step-ca` v0.28.3+ / `step-cli` v0.28.6+) with hybrid `X25519MLKEM768` TLS 1.3 enabled by default on CA API and ACME endpoints.",
-        "Automating short-lived (24-hour) internal certificates makes future root/leaf migration to `ML-DSA` a zero-downtime rollover."
+        "X.509 `ML-DSA` certificate issuance and key generation are not yet shipped (tracked in `smallstep/certificates#2717`, targeting Go `1.27` `crypto/mldsa`); automating 24-hour certs prepares zero-downtime rollover."
       ]
     },
     {
       "name": "Smallstep Device Identity (TPM 2.0 / Secure Enclave Attestation)",
       "type": "Hardware-Backed Device Identity",
       "surface": "TPM 2.0 EK/AK · X.509 Leaf Signatures",
-      "status": "in-progress",
-      "statusLabel": "Hardware TPM Bound",
+      "status": "impacted",
+      "statusLabel": "Classical TPM 2.0 Bound",
       "details": [
         "Existing enterprise TPM 2.0 hardware roots are strictly classical RSA/ECC until TCG TPM 2.0 v1.85+ PQC silicon ships.",
         "Short-lived mTLS certs combined with hybrid `ML-KEM` TLS protect active transport against HNDL today."
@@ -37,8 +37,8 @@
       "url": "https://smallstep.com/blog/post-quantum-cryptography-at-smallstep/"
     },
     {
-      "label": "Smallstep step-ca Documentation",
-      "url": "https://smallstep.com/docs/step-ca/"
+      "label": "Smallstep Issue #2717: ML-DSA Certificate Issuance & Key Generation (Go 1.27)",
+      "url": "https://github.com/smallstep/certificates/issues/2717"
     }
   ]
 }
