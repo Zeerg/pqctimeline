@@ -6422,6 +6422,20 @@ func runCNSA2PQC() throws {
   - `ML-DSA-65` public keys (`1,952 B`) and signatures (`3,309 B`) exceed legacy CTAP2/NFC buffer budgets on older tokens.
   - FIDO Alliance PQC working groups are defining hybrid/PQC COSE algorithm IDs for next-generation authenticators.
 
+### Fly.io
+- Crypto Stack: fly-proxy Anycast TLS 1.3 · 6PN WireGuard Mesh · Fly Machines
+- Posture: No published PQC roadmap; fly-proxy terminates classical TLS 1.2/1.3 only (X25519MLKEM768 handshakes fail) and 6PN/developer tunnels rely on classical WireGuard
+- Summary: Fly.io terminates public TLS at its global anycast `fly-proxy` using classical TLS 1.2/1.3 key exchange and operates an internal `6PN` WireGuard mesh; no hybrid `X25519MLKEM768` edge support or post-quantum roadmap has been published.
+- Vendor Docs: https://docs.fly.io/networking/tls
+- References: [Fly.io Docs: TLS Support](https://docs.fly.io/networking/tls), [Fly.io Docs: Fly Proxy Reference](https://docs.fly.io/reference/fly-proxy), [Fly.io Docs: Private Networking (6PN & WireGuard)](https://docs.fly.io/networking/private-networking), [Fly.io Changelog: Taking Wireguard out of the Hot Path (Jan 2026)](https://fly.io/changelog/fly-proxy-tls-instead-of-wireguard/), [Fly.io Community: Post-quantum TLS (X25519MLKEM768) on fly-proxy](https://community.fly.io/t/post-quantum-tls-x25519mlkem768-on-fly-proxy/29240)
+
+- **fly-proxy (Anycast Edge & TLS Termination)** (Edge Proxy & Load Balancer · Public TLS 1.2/1.3 · Anycast Termination) — **Classical TLS 1.3 Only**
+  - `fly-proxy` accepts TLS 1.2 and TLS 1.3 with classical key exchange (`X25519`/P-256) and `AES-GCM`/`ChaCha20-Poly1305` ciphers; no hybrid `X25519MLKEM768` support is documented.
+  - Live customer probes forcing `-groups X25519MLKEM768` against `fly-proxy` fail handshake (Dec 2026 community reports); use TCP passthrough with a self-managed OpenSSL `3.5+` / Go `1.24+` proxy if hybrid PQ TLS is required today.
+- **6PN Private Networking & WireGuard Mesh** (Private Mesh & Developer Tunnels · WireGuard (Curve25519) · Internal TLS 1.3) — **Classical WireGuard & TLS**
+  - Organization `6PN` private IPv6 networking and developer tunnels (`fly wireguard create`) use standard WireGuard (classical Curve25519 / `Noise_IKpsk2`) without documented post-quantum KEM/PSK protection.
+  - Jan 2026 `fly-proxy` hot-path transport moved internal forwarding from WireGuard to TLS 1.3, which remains classical without published `ML-KEM` hybrid support.
+
 ### Fortinet
 - Crypto Stack: FortiOS Crypto / SPU
 - Posture: FortiOS 7.6.1+ ships RFC 9370 ML-KEM IKEv2 and 7.6.5+ adds proxy/agentless VPN PQC (FIPS-CC caveat applies)
@@ -6660,6 +6674,20 @@ func runCNSA2PQC() throws {
 - **HPE Alletra / GreenLake Block & File Storage** (Enterprise Storage & Private Cloud · AES-256 Data-at-Rest · Cloud Management TLS) — **AES-256 Safe · Mgmt TLS Classical**
   - Storage volumes use Grover-resistant `AES-256` data-at-rest encryption; audit GreenLake cloud telemetry and inter-array replication links for hybrid TLS 1.3 upgrades.
   - Note: HPE Aruba Networking campus/branch gear is tracked separately under HPE Aruba Networking.
+
+### Hugging Face
+- Crypto Stack: Hub HTTPS/TLS · Git over SSH · Inference Endpoints (TLS / PrivateLink)
+- Posture: No published PQC roadmap; Hub HTTPS, Git over SSH, and dedicated Inference Endpoints rely on classical TLS and SSH cryptography
+- Summary: Hugging Face secures model repositories, Git over SSH, and dedicated Inference Endpoints with classical TLS/SSL, SSH public keys, and AWS/Azure PrivateLink, without a published post-quantum cryptography roadmap.
+- Vendor Docs: https://huggingface.co/docs/hub/en/security
+- References: [Hugging Face Docs: Inference Endpoints Security & Compliance](https://huggingface.co/docs/inference-endpoints/en/security), [Hugging Face Docs: Git over SSH](https://huggingface.co/docs/hub/en/security-git-ssh), [Hugging Face Docs: Hub Security](https://huggingface.co/docs/hub/en/security)
+
+- **Hugging Face Hub & Git over SSH** (AI Model Hub & Git Hosting · Web/API TLS · Git over SSH) — **Classical TLS & SSH**
+  - Hub repository transfers over HTTPS and Git over SSH (`ed25519`/`rsa` user keys) rely on classical TLS and SSH transport security.
+  - No documented hybrid `X25519MLKEM768` TLS guarantee or post-quantum SSH (`mlkem768x25519-sha256`) support/roadmap has been published.
+- **Inference Endpoints (Dedicated)** (Managed AI Inference · Endpoint TLS/SSL · AWS/Azure PrivateLink) — **Classical TLS · PrivateLink**
+  - All dedicated Inference Endpoints enforce TLS/SSL for data in transit across Public and Protected access tiers, with Private endpoints isolated over intra-region AWS or Azure PrivateLink.
+  - No hybrid `ML-KEM` TLS key exchange or post-quantum endpoint encryption controls are documented.
 
 ### IBM
 - Crypto Stack: Crypto Express 8S (IBM z17 / LinuxONE 5 / Power11) · IBM Quantum Safe
@@ -7542,6 +7570,20 @@ func runCNSA2PQC() throws {
   - Application containers shipping older `hiredis`, `redis-py`, or `ioredis` linked against OpenSSL `< 3.5` silently fall back to classical `X25519`.
   - Upgrade application base images to Node `22.20+`/`24.7+`, Go `1.24+`, or Python on OpenSSL `3.5+`.
 
+### Render
+- Crypto Stack: Managed Edge TLS (Let's Encrypt / GTS) · Render Postgres (PG 18) · AES-256
+- Posture: No published PQC roadmap; managed edge TLS and Render Postgres connections use classical TLS (placing Cloudflare in front only protects the visitor-to-Cloudflare leg)
+- Summary: Render automates classical TLS certificates via Let's Encrypt and Google Trust Services and encrypts Render Postgres at rest with `AES-256`, but has not published hybrid `X25519MLKEM768` support or a post-quantum migration roadmap.
+- Vendor Docs: https://render.com/docs/tls
+- References: [Render Docs: Fully Managed TLS Certificates](https://render.com/docs/tls), [Render Docs: Configuring Cloudflare DNS](https://render.com/docs/configure-cloudflare-dns), [Render Docs: Create and Connect to Render Postgres](https://render.com/docs/postgresql-creating-connecting), [Render Docs: Shared Responsibility Model](https://render.com/docs/shared-responsibility-model)
+
+- **Render Managed Edge & Custom Domain TLS** (Managed PaaS Edge · Managed HTTPS · Custom Domains) — **Classical Managed TLS**
+  - Automatically provisions and renews TLS certificates via Let's Encrypt and Google Trust Services with HTTPS redirection, but exposes no documented hybrid `X25519MLKEM768` or PQC TLS policy controls.
+  - Fronting a Render service with Cloudflare DNS proxy provides hybrid `X25519MLKEM768` only on the visitor-to-Cloudflare edge leg; origin connections to Render remain governed by Render's classical TLS stack.
+- **Render Managed PostgreSQL** (Managed Database · PostgreSQL 13–18 · External TLS · AES-256) — **AES-256 · Classical TLS**
+  - Defaults to PostgreSQL `18` (supporting major versions `13`–`18`) with `AES-256` encryption at rest and mandatory Render-managed TLS (`sslmode=require`) for external connections.
+  - PostgreSQL `18` defaults `ssl_groups` to classical `'X25519:prime256v1'`; Render does not document customer-configurable `ssl_groups` to enable `X25519MLKEM768` on managed database listeners.
+
 ### Renesas Electronics
 - Crypto Stack: RA Flexible Software Package (FSP 6.2+) · RSIP Security Engine · RX74M/RX74N
 - Posture: FSP 6.2.0+ ships ML-DSA and ML-KEM-1024 in software for RA MCUs; RSIP hardware engines add SHA-3 and expanded crypto anticipating PQC
@@ -8007,6 +8049,20 @@ func runCNSA2PQC() throws {
 - **Tenable Cloud SaaS & Nessus Agent Transport** (SaaS Control Plane & Endpoint Agents · Agent-to-Cloud TLS · API Auth) — **Classical / Tracking**
   - Audit Nessus Agent linked OpenSSL builds and Tenable Cloud ingress endpoints for hybrid `X25519MLKEM768` transport protection.
 
+### Tencent Cloud
+- Crypto Stack: EdgeOne · Cloud Load Balancer (CLB) · KMS PQC APIs · CloudHSM · SSL
+- Posture: Published 2026–2029 PQC Migration Roadmap (Nov 2026): KMS/CloudHSM agility in 2026, hybrid TLS 1.3 (X25519MLKEM768 / RFC 10024) on EdgeOne & CLB in 2027, hybrid certs in 2028, broad coverage by 2029
+- Summary: Tencent Cloud published its 2026–2029 Post-Quantum Cryptography Migration Roadmap in November 2026, targeting KMS/CloudHSM cryptographic agility in 2026, hybrid TLS 1.3 (`X25519MLKEM768`) on EdgeOne and CLB in 2027, and full service coverage by 2029.
+- Vendor Docs: https://pqc.tencent.com/en/articles/tencent-cloud-pqc-migration-roadmap/
+- References: [Tencent Cloud PQC InfoHub: Post-Quantum Cryptography Migration Roadmap (Nov 2026)](https://pqc.tencent.com/en/articles/tencent-cloud-pqc-migration-roadmap/), [Tencent Cloud PQC InfoHub: TLS 1.3 Post-Quantum Protocol Identifiers](https://pqc.tencent.com/en/protocols/tls/), [GitHub: TencentCloud/tencentcloud-sdk-go KMS PostQuantumCrypto APIs](https://github.com/TencentCloud/tencentcloud-sdk-go/blob/master/tencentcloud/kms/v20190118/client.go)
+
+- **Tencent Cloud EdgeOne & Cloud Load Balancer (CLB)** (Edge CDN/WAF & Cloud Load Balancer · TLS 1.3 Hybrid Key Exchange · Ingress) — **Hybrid TLS 1.3 Planned 2027**
+  - Nov 18, 2026 PQC Migration Roadmap schedules hybrid TLS 1.3 key agreement (`X25519MLKEM768`, `RFC 10024`) across management-plane endpoints, EdgeOne, and CLB in `2027`.
+  - Hybrid post-quantum server certificates at public-facing endpoints are scheduled to begin in `2028` alongside CA/Browser Forum Baseline Requirements and mainstream client adoption.
+- **Tencent Cloud KMS, CloudHSM & SSL Certificates** (Key Management, HSM & PKI · PQC Encrypt/Sign APIs · ML-KEM / ML-DSA / SLH-DSA) — **PQC APIs · ML-KEM/ML-DSA Agility 2026**
+  - Tencent Cloud KMS already exposes `PostQuantumCryptoEncrypt`, `PostQuantumCryptoDecrypt`, `PostQuantumCryptoSign`, and `PostQuantumCryptoVerify` APIs in its official SDK.
+  - The `2026` roadmap milestone builds cryptographic agility, algorithm replacement, and asset inventory across KMS and CloudHSM, aligning with NIST `ML-KEM`, `ML-DSA`, and `SLH-DSA` (plus Chinese commercial hybrid designs) through `2029`.
+
 ### Thales
 - Crypto Stack: Luna HSM Firmware 7.9+ / Luna 8 · CipherTrust
 - Posture: Luna 7/T-Series achieves FIPS 140-3 Level 3 (#5450) with ML-KEM/ML-DSA/LMS; CipherTrust 2.24.0 adds X25519MLKEM768 KMIP/NAE-XML
@@ -8153,6 +8209,20 @@ func runCNSA2PQC() throws {
 - **Legacy vSphere / ESXi 7.x & Older Virtual Appliances** (Hypervisor Infrastructure · vMotion · ESXi Host TLS · vTPM) — **Classical Crypto Fleet**
   - Older `ESXi 7.x` hosts lack OpenSSL `3.5+` hybrid `ML-KEM` TLS and rely on classical RSA host certificates and `vTPM` 2.0 emulation.
   - Plan upgrades to current `VCF` / `vSphere` baselines and enforce `AES-256` VM encryption at rest.
+
+### Vultr
+- Crypto Stack: Managed Load Balancers · Vultr Kubernetes Engine (VKE) · Cloud Compute
+- Posture: No published PQC roadmap or managed PQC KMS; managed Load Balancers and VKE use classical TLS, requiring customer-managed Ingress/OS stacks (OpenSSL 3.5+ / Go 1.24+) for hybrid X25519MLKEM768
+- Summary: Vultr provides Cloud Compute, Vultr Kubernetes Engine (`VKE`), and managed Load Balancers with classical SSL/TLS termination, with no published post-quantum cryptography roadmap or native `ML-KEM` support.
+- Vendor Docs: https://docs.vultr.com/products/network/load-balancer/configuration/networking/ssl-certification
+- References: [Vultr Docs: Apply a Custom SSL Certificate to a Vultr Load Balancer](https://docs.vultr.com/products/network/load-balancer/configuration/networking/ssl-certification), [Vultr Docs: How to Configure Vultr Load Balancer with VKE](https://docs.vultr.com/how-to-use-a-vultr-load-balancer-with-vke), [GitHub: vultr/vultr-cloud-controller-manager Load Balancers Documentation](https://github.com/vultr/vultr-cloud-controller-manager/blob/master/docs/load-balancers.md)
+
+- **Vultr Load Balancers** (Managed Load Balancer · HTTPS/SSL Termination · TCP Passthrough) — **Classical TLS Only**
+  - Supports custom SSL/TLS certificate termination and TCP forwarding, with no documented hybrid `X25519MLKEM768` or post-quantum TLS group configuration.
+  - To serve hybrid PQ TLS on Vultr today, configure TCP passthrough on the Load Balancer and terminate TLS on backend instances or a VKE Ingress controller (NGINX/Traefik/Envoy) built with OpenSSL `3.5+` or Go `1.24+`.
+- **Vultr Kubernetes Engine (VKE) & Cloud Compute** (Managed Kubernetes & IaaS · Cluster TLS · Customer OS & Ingress) — **Classical Platform · Customer OS Path**
+  - VKE integrates with Vultr Load Balancers via `vultr-cloud-controller-manager` and uses classical TLS for cluster control-plane and workload networking; Vultr does not offer a managed PQC KMS service.
+  - Customers running Ubuntu `26.04` / Debian `13` or modern Ingress controllers on Cloud Compute and VKE nodes can enable hybrid `X25519MLKEM768` and OpenSSH `10+` at the workload layer.
 
 ### WatchGuard (Firebox / Fireware)
 - Crypto Stack: Fireware OS · Classical IPSec (MODP/ECP DH) · Classical TLS 1.3 Proxy Inspection

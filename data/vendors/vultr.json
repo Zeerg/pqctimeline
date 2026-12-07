@@ -1,0 +1,48 @@
+{
+  "id": "vultr",
+  "name": "Vultr",
+  "group": "cloud-tech",
+  "cryptoStack": "Managed Load Balancers · Vultr Kubernetes Engine (VKE) · Cloud Compute",
+  "posture": "No published PQC roadmap or managed PQC KMS; managed Load Balancers and VKE use classical TLS, requiring customer-managed Ingress/OS stacks (OpenSSL 3.5+ / Go 1.24+) for hybrid X25519MLKEM768",
+  "roadmapUrl": "https://docs.vultr.com/products/network/load-balancer/configuration/networking/ssl-certification",
+  "updated": "2026-12-07",
+  "summary": "Vultr provides Cloud Compute, Vultr Kubernetes Engine (`VKE`), and managed Load Balancers with classical SSL/TLS termination, with no published post-quantum cryptography roadmap or native `ML-KEM` support.",
+  "products": [
+    {
+      "name": "Vultr Load Balancers",
+      "type": "Managed Load Balancer",
+      "surface": "HTTPS/SSL Termination · TCP Passthrough",
+      "status": "impacted",
+      "statusLabel": "Classical TLS Only",
+      "details": [
+        "Supports custom SSL/TLS certificate termination and TCP forwarding, with no documented hybrid `X25519MLKEM768` or post-quantum TLS group configuration.",
+        "To serve hybrid PQ TLS on Vultr today, configure TCP passthrough on the Load Balancer and terminate TLS on backend instances or a VKE Ingress controller (NGINX/Traefik/Envoy) built with OpenSSL `3.5+` or Go `1.24+`."
+      ]
+    },
+    {
+      "name": "Vultr Kubernetes Engine (VKE) & Cloud Compute",
+      "type": "Managed Kubernetes & IaaS",
+      "surface": "Cluster TLS · Customer OS & Ingress",
+      "status": "impacted",
+      "statusLabel": "Classical Platform · Customer OS Path",
+      "details": [
+        "VKE integrates with Vultr Load Balancers via `vultr-cloud-controller-manager` and uses classical TLS for cluster control-plane and workload networking; Vultr does not offer a managed PQC KMS service.",
+        "Customers running Ubuntu `26.04` / Debian `13` or modern Ingress controllers on Cloud Compute and VKE nodes can enable hybrid `X25519MLKEM768` and OpenSSH `10+` at the workload layer."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Vultr Docs: Apply a Custom SSL Certificate to a Vultr Load Balancer",
+      "url": "https://docs.vultr.com/products/network/load-balancer/configuration/networking/ssl-certification"
+    },
+    {
+      "label": "Vultr Docs: How to Configure Vultr Load Balancer with VKE",
+      "url": "https://docs.vultr.com/how-to-use-a-vultr-load-balancer-with-vke"
+    },
+    {
+      "label": "GitHub: vultr/vultr-cloud-controller-manager Load Balancers Documentation",
+      "url": "https://github.com/vultr/vultr-cloud-controller-manager/blob/master/docs/load-balancers.md"
+    }
+  ]
+}
