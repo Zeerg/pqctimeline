@@ -1,0 +1,59 @@
+{
+  "id": "expressvpn",
+  "name": "ExpressVPN",
+  "group": "net-sec",
+  "cryptoStack": "wolfSSL · Lightway Hybrid ML-KEM (Level 5) · Post-Quantum WireGuard (ML-KEM)",
+  "posture": "Default-on hybrid ML-KEM key exchange in Lightway (UDP/TCP, wolfSSL, NIST Level 5) and ExpressVPN WireGuard across apps and routers; legacy OpenVPN/IKEv2 remain classical",
+  "roadmapUrl": "https://www.expressvpn.com/product-features/quantum-resistant-encryption",
+  "updated": "2026-12-07",
+  "summary": "ExpressVPN launched post-quantum protection in Lightway using Kyber/`liboqs` in October 2023 and upgraded Lightway on January 15, 2025 to NIST-standardized `ML-KEM` (`FIPS 203`) at NIST Security Level 5 via `wolfSSL` for both UDP and TCP. ExpressVPN also ships a custom post-quantum WireGuard implementation with hybrid `ML-KEM` handshakes enabled by default.",
+  "products": [
+    {
+      "name": "Lightway VPN Protocol (UDP & TCP)",
+      "type": "VPN Protocol (wolfSSL)",
+      "surface": "Hybrid ECDH + ML-KEM Key Exchange",
+      "status": "ready",
+      "statusLabel": "Default On (ML-KEM Level 5)",
+      "details": [
+        "Upgraded on Jan 15, 2025 from Kyber (`liboqs`) to NIST FIPS 203 `ML-KEM` with NIST Security Level 5 key sizes using `wolfSSL` across both UDP and TCP modes.",
+        "Enabled by default with no manual toggle required on Windows, macOS, Linux, Android, iOS, and ExpressVPN routers; traffic data uses `AES-256` or `ChaCha20`."
+      ]
+    },
+    {
+      "name": "ExpressVPN Post-Quantum WireGuard",
+      "type": "VPN Protocol (Custom WireGuard)",
+      "surface": "Hybrid ML-KEM Session Handshake",
+      "status": "ready",
+      "statusLabel": "Default On (Hybrid ML-KEM)",
+      "details": [
+        "Custom WireGuard implementation that starts every session with a hybrid `ML-KEM` handshake and assigns a fresh encryption key and internal IP per session.",
+        "Enabled by default across Windows, macOS, Linux, Android, iOS, and Apple TV."
+      ]
+    },
+    {
+      "name": "Legacy Protocols (OpenVPN / IKEv2) & Automatic Fallback",
+      "type": "Legacy VPN Protocols",
+      "surface": "Classical Key Exchange",
+      "status": "impacted",
+      "statusLabel": "Classical Only",
+      "details": [
+        "Legacy protocols outside Lightway and ExpressVPN WireGuard do not include post-quantum key exchange.",
+        "While `Automatic` protocol selection typically chooses Lightway, ExpressVPN advises explicitly selecting `Lightway – UDP`, `Lightway – TCP`, or `WireGuard` to prevent fallback to a non-PQ protocol."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "ExpressVPN: Lightway upgrade — Integrating ML-KEM for post-quantum security (Jan 15, 2025)",
+      "url": "https://www.expressvpn.com/news-pr/ml-kem-lightway-upgrade"
+    },
+    {
+      "label": "ExpressVPN Product Feature: Quantum-resistant encryption (Lightway & WireGuard)",
+      "url": "https://www.expressvpn.com/product-features/quantum-resistant-encryption"
+    },
+    {
+      "label": "ExpressVPN: Post-quantum protection launch on Lightway (Oct 25, 2023)",
+      "url": "https://www.expressvpn.com/news-pr/expressvpn-launches-post-quantum-protection-on-lightway"
+    }
+  ]
+}

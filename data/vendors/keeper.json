@@ -1,0 +1,58 @@
+{
+  "id": "keeper",
+  "name": "Keeper Security",
+  "group": "net-sec",
+  "cryptoStack": "AES-256-GCM Zero-Knowledge Vault · Hybrid ECDH-P256 + ML-KEM-1024 (HKDF-SHA256) Transport",
+  "posture": "Hybrid ML-KEM + ECIES transmission-key wrapping shipped across Keeper Vault clients, infrastructure, and Commander CLI (ECDH-P256 + ML-KEM-1024); vault sharing & SSO/Passwordless device keys remain classical ECC",
+  "roadmapUrl": "https://www.keepersecurity.com/features/quantum-resistant-cryptography/",
+  "updated": "2026-12-07",
+  "summary": "Keeper Security encrypts vault records client-side with `AES-256-GCM` and wraps client-to-server AES-256 transmission keys using hybrid `ECIES` + NIST FIPS 203 `ML-KEM` across vault clients, backend infrastructure, and Keeper Commander CLI (`ECDH-P256` + `ML-KEM-1024` via `HKDF-SHA256`). Record sharing between users and device-level SSO/Passwordless key wrapping still use classical ECC.",
+  "products": [
+    {
+      "name": "Keeper Cloud Security Vault & Client-Server Transport",
+      "type": "Enterprise Password Manager / PAM Vault",
+      "surface": "Client-Side AES-256-GCM · Hybrid ML-KEM Transmission Key",
+      "status": "ready",
+      "statusLabel": "Hybrid ML-KEM + ECIES",
+      "details": [
+        "Every vault record is encrypted locally on the client device with a unique `AES-256-GCM` key (zero-knowledge architecture).",
+        "All encrypted payloads sent to Keeper servers are wrapped with a 256-bit AES transmission key encrypted via hybrid `ECIES` + `ML-KEM` (`FIPS 203`), rolled out across Keeper vault clients and infrastructure."
+      ]
+    },
+    {
+      "name": "Keeper Commander CLI & API (keeper-mlkem)",
+      "type": "CLI / PAM & Secrets Automation",
+      "surface": "API Request Transmission Key (ECDH-P256 + ML-KEM-1024)",
+      "status": "ready",
+      "statusLabel": "Auto-Enabled (Python 3.11+)",
+      "details": [
+        "Combines ephemeral `ECDH-P256` with `ML-KEM-1024` encapsulation via `HKDF-SHA256` to derive an `AES-256-GCM` key wrapping the API transmission key.",
+        "Automatically enabled when running Python `3.11+` with the `keeper-mlkem` package; transparently falls back to classical EC encryption on older Python versions or if `keeper-mlkem` is unavailable."
+      ]
+    },
+    {
+      "name": "Vault Sharing, SSO & Passwordless Device Keys",
+      "type": "Key Distribution & Authentication",
+      "surface": "User-to-User Sharing · Device ECC Keys",
+      "status": "impacted",
+      "statusLabel": "Classical ECC",
+      "details": [
+        "Per Keeper's Encryption Model documentation, sharing secrets between users and device-level SSO / Passwordless login key wrapping still rely on classical Elliptic Curve Cryptography (`ECC`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Keeper Security: Quantum-Resistant Cryptography (QRC)",
+      "url": "https://www.keepersecurity.com/features/quantum-resistant-cryptography/"
+    },
+    {
+      "label": "Keeper Docs: Commander CLI Quantum Resistant Cryptography (ML-KEM-1024)",
+      "url": "https://docs.keeper.io/keeperpam/commander-cli/commander-installation-setup/quantum-resistant-cryptography-qrc"
+    },
+    {
+      "label": "Keeper Docs: Encryption and Security Model Details",
+      "url": "https://docs.keeper.io/enterprise-guide/keeper-encryption-model"
+    }
+  ]
+}

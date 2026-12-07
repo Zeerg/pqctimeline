@@ -1,0 +1,70 @@
+{
+  "id": "teleport",
+  "name": "Teleport",
+  "group": "net-sec",
+  "cryptoStack": "Go crypto · Hybrid ML-KEM (TLS & SSH) · ML-DSA CA Roadmap",
+  "posture": "Hybrid ML-KEM TLS & SSH key establishment default on in non-FIPS (2025+) and FIPS v19.0.0+ (Q4 2026); ML-DSA CA signatures in progress for Q1 2027",
+  "roadmapUrl": "https://goteleport.com/blog/post-quantum-cryptography-support/",
+  "updated": "2026-12-07",
+  "summary": "Teleport enables hybrid `ML-KEM` post-quantum key establishment by default for TLS and SSH connections across all supported non-FIPS releases (completed 2025) and in FIPS mode starting with `v19.0.0` (Q4 2026, with a `v18` backport in progress). Teleport-managed CA signatures remain classical today, with `ML-DSA` suites (`pqc-v1` and `balanced-v2`) and strict PQ-enforcement controls scheduled for Q1 2027.",
+  "products": [
+    {
+      "name": "Teleport TLS & SSH Key Establishment (Non-FIPS)",
+      "type": "Zero-Trust Infrastructure Access",
+      "surface": "TLS 1.3 · SSH Session Key Exchange",
+      "status": "ready",
+      "statusLabel": "Default On (2025+)",
+      "details": [
+        "Hybrid `ML-KEM` post-quantum key establishment is enabled by default for TLS and SSH connections across all supported non-FIPS Teleport versions (completed 2025).",
+        "Protects SSH, Kubernetes, database, and application proxy traffic against harvest-now, decrypt-later (HNDL) attacks."
+      ]
+    },
+    {
+      "name": "Teleport FIPS Mode TLS & SSH Key Establishment (v19.0.0+)",
+      "type": "FIPS-Compliant Zero-Trust Access",
+      "surface": "FIPS TLS & SSH Key Exchange",
+      "status": "ready",
+      "statusLabel": "Default On (v19.0.0+)",
+      "details": [
+        "Released in Teleport `v19.0.0` (Q4 2026) with hybrid `ML-KEM` post-quantum key establishment enabled by default for TLS and SSH in FIPS mode.",
+        "Backport to Teleport `v18` FIPS builds is in progress."
+      ]
+    },
+    {
+      "name": "Teleport-Managed Certificate Authorities (pqc-v1 / balanced-v2)",
+      "type": "Internal PKI / Short-Lived Certificates",
+      "surface": "SSH & X.509 CA Signatures",
+      "status": "in-progress",
+      "statusLabel": "ML-DSA Q1 2027",
+      "details": [
+        "Internal Teleport CAs currently issue classical signatures; an `ML-DSA`-based `pqc-v1` signature suite for all Teleport-managed CAs (standard and FIPS modes) is in progress for Q1 2027.",
+        "A strengthened `balanced-v2` suite (`ML-DSA` where supported by TLS/SSH peers, `ECDSA P-384` / `RSA-4096` otherwise) and strict configuration options to disable classical fallback are also targeted for Q1 2027."
+      ]
+    },
+    {
+      "name": "Teleport Cloud Public Web Certificates",
+      "type": "Managed SaaS Ingress",
+      "surface": "Public WebPKI Certificates",
+      "status": "in-progress",
+      "statusLabel": "2027 (Web CA Dependent)",
+      "details": [
+        "Teleport Cloud public web endpoints currently rely on classical WebPKI certificates.",
+        "Switching Teleport Cloud to post-quantum web certificates is targeted for 2027, contingent on public Web CA partner ETAs."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Teleport Blog: Update on Post-Quantum Cryptography Support in Teleport (Dec 3, 2026)",
+      "url": "https://goteleport.com/blog/post-quantum-cryptography-support/"
+    },
+    {
+      "label": "Teleport Product Roadmap",
+      "url": "https://goteleport.com/roadmap/"
+    },
+    {
+      "label": "Teleport Release Changelog",
+      "url": "https://goteleport.com/docs/changelog/"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "nordvpn",
+  "name": "NordVPN",
+  "group": "net-sec",
+  "cryptoStack": "NordLynx (WireGuard) · NIST Post-Quantum Key Exchange (Opt-In Toggle)",
+  "posture": "NIST-compliant post-quantum encryption shipped across all desktop, mobile, and TV apps for NordLynx (May 2025); OpenVPN, Dedicated IPs, Obfuscated servers, and Meshnet remain classical",
+  "roadmapUrl": "https://support.nordvpn.com/hc/en-us/articles/30046321712529-NordVPN-Post-quantum-encryption-explained",
+  "updated": "2026-12-07",
+  "summary": "NordVPN launched NIST-compliant post-quantum encryption (`PQE`) for its WireGuard-based NordLynx protocol on Linux in September 2024 and expanded it across Windows, macOS, Android, iOS, tvOS, and Android TV by May 22, 2025. PQE is enabled via an in-app toggle (or Linux CLI `nordvpn set pq on`) and applies strictly to NordLynx—OpenVPN, Dedicated IPs, Obfuscated servers, and Meshnet do not support it.",
+  "products": [
+    {
+      "name": "NordLynx (WireGuard) VPN Apps (Desktop, Mobile & TV)",
+      "type": "Consumer VPN Client",
+      "surface": "NordLynx Tunnel Key Exchange",
+      "status": "ready",
+      "statusLabel": "Opt-In Toggle (All Apps)",
+      "details": [
+        "Shipped first on Linux (Sept 2024) and rolled out across Windows, macOS, Linux (CLI and GUI), Android, iOS, tvOS, and Android TV on May 22, 2025.",
+        "Activate via app Settings (`Connections` -> `Post-quantum encryption`, or `General` on macOS) or Linux CLI (`nordvpn set pq on` / `nordvpn set post-quantum on`)."
+      ]
+    },
+    {
+      "name": "OpenVPN Protocol",
+      "type": "Legacy VPN Protocol",
+      "surface": "TLS Control Channel & Data Tunnel",
+      "status": "impacted",
+      "statusLabel": "Classical Only",
+      "details": [
+        "Post-quantum encryption is explicitly unavailable on OpenVPN; clients prompt users to switch to NordLynx to activate post-quantum protection."
+      ]
+    },
+    {
+      "name": "Dedicated IPs, Obfuscated Servers & Meshnet",
+      "type": "Specialized VPN & Mesh Features",
+      "surface": "Tunnel Key Exchange",
+      "status": "impacted",
+      "statusLabel": "PQE Disabled",
+      "details": [
+        "NordVPN documents that post-quantum encryption is automatically disabled when connecting via Dedicated IPs, Obfuscated servers, or Meshnet."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "NordVPN Support: Post-quantum encryption explained",
+      "url": "https://support.nordvpn.com/hc/en-us/articles/30046321712529-NordVPN-Post-quantum-encryption-explained"
+    },
+    {
+      "label": "Nord Security Press Release: NordVPN launches post-quantum encryption across all its applications (May 22, 2025)",
+      "url": "https://nordsecurity.com/press-area/nordvpn-launches-post-quantum-encryption-across-all-its-applications/"
+    }
+  ]
+}
