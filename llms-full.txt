@@ -6324,6 +6324,21 @@ func runCNSA2PQC() throws {
 - **Dropbox Sign & Enterprise SSO** (eSignature & Federation · PDF Digital Signatures · SAML SSO) — **Classical Signatures / SSO**
   - Signed PDF audit seals and enterprise SAML/OIDC SSO rely on classical RSA/ECDSA certificates until document-signing and SAML PQC ecosystems ship.
 
+### Cisco Duo (MFA, SSO & Access Gateway)
+- Crypto Stack: CiscoSSL FIPS 140-3 (Cert #5430) · OpenSSL · WebAuthn / FIDO2
+- Posture: Duo Access Gateway 3.1.0 ships ML-KEM hybrid TLS 1.3 (X25519MLKEM768, SecP256r1MLKEM768); Auth Proxy & WebAuthn/SSO remain classical
+- Summary: Cisco Duo shipped post-quantum `ML-KEM` hybrid TLS 1.3 key exchange in Duo Access Gateway (`DAG`) `3.1.0` (Sept 2026) backed by the CiscoSSL FIPS 140-3 provider (NIST Certificate `#5430`), while Duo Authentication Proxy and WebAuthn/FIDO2 passwordless authentication remain on classical cryptography.
+- Vendor Docs: https://duo.com/docs/dag-notes
+- References: [Duo Docs: Duo Access Gateway Release Notes (3.1.0 ML-KEM & FIPS 140-3)](https://duo.com/docs/dag-notes), [Duo Docs: Duo Access Gateway for Linux (DAG_FIPS_MODE & ML-KEM)](https://duo.com/docs/dag-linux), [Duo Docs: Duo Authentication Proxy Release Notes](https://duo.com/docs/authproxy-notes), [Duo Blog: WebAuthn, Passwordless and FIDO2 Architecture](https://duo.com/blog/webauthn-passwordless-fido2-explained-componens-passwordless-architecture)
+
+- **Duo Access Gateway (DAG 3.1.0+)** (On-Premises SAML Identity Provider · TLS 1.3 Ingress & Federation) — **ML-KEM Hybrid Shipped**
+  - `DAG 3.1.0` (Sept 28, 2026) ships `ML-KEM` hybrid TLS 1.3 key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`) enabled by default in Standard mode (`DAG_FIPS_MODE=0`) and in `FIPS + PQC` mode (`DAG_FIPS_MODE=1`, combining CiscoSSL FIPS 140-3 NIST Certificate `#5430` with the default provider).
+  - Setting `DAG_FIPS_MODE=strict` enforces Strict FIPS 140-3 mode, which disables `ML-KEM` hybrid key exchange.
+- **Duo Authentication Proxy** (On-Premises RADIUS / LDAP Auth Bridge · Proxy-to-Cloud TLS · LDAPS / RADIUS) — **FIPS 140-3 / Classical**
+  - Authentication Proxy `6.7.0` (May 26, 2026) enabled FIPS 140-3 compliant OpenSSL settings (`fips_mode=true`) enforcing the Extended Master Secret (EMS) TLS extension, with no documented `ML-KEM` hybrid key exchange yet.
+- **Duo Cloud MFA, SSO & WebAuthn (FIDO2)** (Cloud IAM & Passwordless Auth · WebAuthn / FIDO2 Signatures · Cloud TLS) — **Classical / Tracking**
+  - Duo WebAuthn/FIDO2 passwordless authenticators and Duo SSO rely on classical ECDSA/RSA public-key assertions pending FIDO2/WebAuthn post-quantum signature (`ML-DSA`) standardization.
+
 ### Dynatrace
 - Crypto Stack: Dynatrace Cryptographic Module v1.1 (FIPS 140-3 #4988) · OneAgent · ActiveGate · TLS 1.2/1.3 · AES-256
 - Posture: AES-256 encryption at rest across Grail/SaaS; OneAgent and ActiveGate embed FIPS 140-3 Level 1 module (#4988) over classical TLS 1.2/1.3 with no documented PQC telemetry support yet
@@ -7020,6 +7035,18 @@ func runCNSA2PQC() throws {
 - **RouterOS Management & Services TLS (WebFig / REST API / SSTP)** (Router Management & TLS · HTTPS Management · TLS Termination) — **Classical TLS Only**
   - No hybrid `ML-KEM` (`X25519MLKEM768`) TLS 1.3 key exchange is documented for RouterOS HTTPS/WebFig, REST API, or SSTP services.
 
+### Mimecast (Email Security & Secure Messaging)
+- Crypto Stack: Classical SMTP TLS 1.2/1.3 · Pull-Encryption Portal · 3rd-Party S/MIME
+- Posture: Email Security Cloud Gateway & Secure Messaging use classical TLS 1.2/1.3 and classical S/MIME integrations; no PQC ML-KEM documented
+- Summary: Mimecast's Email Security Cloud Gateway and Secure Messaging protect enterprise email using classical TLS 1.2/1.3 transport policies, cloud pull-encryption portals, and third-party S/MIME partner integrations (such as SEPPmail), with no primary documentation of hybrid `ML-KEM` SMTP TLS or post-quantum S/MIME support.
+- Vendor Docs: https://www.mimecast.com/products/email-and-collaboration-security/
+- References: [Mimecast: Email & Collaboration Security Platform](https://www.mimecast.com/products/email-and-collaboration-security/), [Mimecast: Secure Messaging Overview](https://www.mimecast.com/content/secure-messaging/), [Mimecast Technology Partner: SEPPmail S/MIME Encryption Integration](https://www.mimecast.com/platform/integrations/tech-partners/seppmail/)
+
+- **Mimecast Email Security Cloud Gateway** (Secure Email Gateway (SEG) · SMTP STARTTLS · Secure Receipt / Delivery) — **Classical TLS Only**
+  - Enforces classical TLS 1.2/1.3 with forward-secrecy cipher suites for inbound and outbound mail transit; no primary Mimecast documentation confirms hybrid `ML-KEM` key exchange on gateway SMTP connections yet.
+- **Mimecast Secure Messaging & S/MIME Integrations** (Encrypted Messaging Portal & S/MIME Relay · Web Portal TLS · Partner S/MIME Certificates) — **Classical / Tracking**
+  - Mimecast Secure Messaging delivers sensitive mail via an authenticated cloud web portal over classical TLS; S/MIME signing and encryption are handled via third-party gateway integrations (e.g., SEPPmail) using classical X.509 RSA/ECC keys.
+
 ### MinIO & Ceph Object Storage
 - Crypto Stack: MinIO (Go 1.24+ crypto/tls · AES-256-GCM SSE) · Ceph RGW (OpenSSL 3.5+ · LUKS2)
 - Posture: MinIO explicitly added X25519MLKEM768 hybrid TLS (PR #21435, Go 1.24+); Ceph msgr2 remains classical with no native PQC roadmap
@@ -7452,6 +7479,18 @@ func runCNSA2PQC() throws {
 - **PQPlatform Hardware IP (Lattice / TrustSys)** (Silicon PQC IP Cores · Hardware ML-KEM · ML-DSA · SCA/FIA Countermeasures) — **Silicon IP Ready**
   - Low-area hardware PQC engines (`PQPlatform-Lattice`, `PQPlatform-TrustSys`) implement native `ML-KEM` and `ML-DSA` acceleration with side-channel analysis (SCA) and fault injection attack (FIA) countermeasures for chipmakers and secure MCUs.
 
+### Proofpoint (Email Security & Encryption)
+- Crypto Stack: Classical SMTP TLS 1.2/1.3 · MTA-STS · S/MIME · Policy Encryption
+- Posture: Email Protection MTAs, MTA-STS & Email Encryption/S/MIME rely on classical TLS and RSA/ECC; no hybrid ML-KEM documented
+- Summary: Proofpoint Email Protection and Proofpoint Encryption secure enterprise mail transit with classical TLS 1.2/1.3 STARTTLS, MTA-STS (`RFC 8461`), and policy-driven/S/MIME encryption. Proofpoint's threat reference flags quantum risks to RSA/ECC, but no hybrid `ML-KEM` SMTP TLS or post-quantum S/MIME support is documented.
+- Vendor Docs: https://www.proofpoint.com/us/threat-reference/quantum-computing
+- References: [Proofpoint Threat Reference: What Is Quantum Computing & Cybersecurity Risks](https://www.proofpoint.com/us/threat-reference/quantum-computing), [Proofpoint: Core Email Protection](https://www.proofpoint.com/us/products/email-protection), [Proofpoint Datasheet: Proofpoint Email Encryption (PDF)](https://www.proofpoint.com/sites/default/files/pfpt-us-ds-encryption.pdf), [Proofpoint Threat Reference: Email Authentication & MTA-STS](https://www.proofpoint.com/us/threat-reference/email-authentication)
+
+- **Proofpoint Email Protection (MTA TLS & MTA-STS)** (Secure Email Gateway (SEG) · SMTP STARTTLS · MTA-STS · Gateway Ingress) — **Classical TLS Only**
+  - Secures inbound and outbound mail transfer via classical TLS 1.2/1.3 and MTA-STS (`RFC 8461`) enforcement; no primary Proofpoint documentation confirms hybrid `X25519MLKEM768` on SMTP MTA connections yet.
+- **Proofpoint Email Encryption & S/MIME** (Message-Level Email Encryption · S/MIME X.509 · Secure Web Portal) — **Classical / HNDL Risk**
+  - Policy-driven encryption, web-portal delivery, and S/MIME rely on classical RSA/ECC certificates and key exchange, leaving archived S/MIME payloads exposed to Harvest-Now-Decrypt-Later until `ML-KEM`/`ML-DSA` CMS standards ship.
+
 ### Proton
 - Crypto Stack: OpenPGP PQC (ML-KEM / ML-DSA) · Proton VPN
 - Posture: Post-quantum OpenPGP (RFC 9980) rolled out to all Proton Mail accounts; Proton VPN PQC tunnel upgrades active
@@ -7506,6 +7545,19 @@ func runCNSA2PQC() throws {
 - **Snapdragon SPU / QTEE & Secure Boot** (Mobile Hardware Root of Trust · Hardware Keymaster · Bootloader Signing) — **Hardware Refresh Cycle**
   - Android OS TLS stacks on Snapdragon devices negotiate `X25519MLKEM768` in software (`BoringSSL`/`Conscrypt`), while hardware-backed Keymaster/StrongBox and secure boot signatures await next-gen PQC silicon.
 
+### Qualys (Certificate View & SSL Labs)
+- Crypto Stack: Qualys QID 38994 PQC Scanner · Certificate View · SSL Labs
+- Posture: Certificate View tracks PQC key exchange via QID 38994, multi-KEM algorithms & Quantum Readiness widgets; platform ingress remains classical
+- Summary: Qualys Certificate View ships native Post-Quantum Cryptography (`PQC`) discovery powered by `QID 38994`, multi-KEM algorithm reporting (Release `4.8`), and a Quantum Readiness / PQC Asset Readiness dashboard widget (Release `4.8.1`) to inventory TLS 1.3 PQC adoption across internal and external assets.
+- Vendor Docs: https://docs.qualys.com/en/certview/latest/assets_certificates/pqc_details.htm
+- References: [Qualys Docs: Certificate View — View PQC Support Details (QID 38994)](https://docs.qualys.com/en/certview/latest/assets_certificates/pqc_details.htm), [Qualys Docs: Certificate View Release 4.7 Notes (PQC Support)](https://docs.qualys.com/en/certview/release-notes/certview/release_4_7.htm), [Qualys Docs: Certificate View Release 4.8 Notes (Multiple KEM Visibility)](https://docs.qualys.com/en/certview/release-notes/certview/release_4_8.htm), [Qualys Docs: Certificate View Release 4.8.1 Notes (PQC Asset Readiness Widget)](https://docs.qualys.com/en/certview/release-notes/certview/release_4_8_1.htm), [Qualys SSL Labs: SSL Server Test](https://www.ssllabs.com/ssltest/)
+
+- **Qualys Certificate View (PQC & KEM Discovery)** (Certificate Inventory & CBOM Scanner · TLS 1.3 KEM Discovery · X.509 Inventory) — **PQC Discovery Shipped**
+  - Release `4.7` (Nov 12, 2025) introduced PQC support detection via `QID 38994`, classifying monitored certificates and host instances as Supported, Partial Support, or Not Supported.
+  - Release `4.8` (Feb 9, 2026) added multi-KEM algorithm visibility across the Certificates and Assets tabs; Release `4.8.1` (June 18, 2026) added the Quantum Readiness custom dashboard widget distinguishing TLS 1.3 assets with and without PQC support.
+- **Qualys SSL Labs & Cloud Platform** (Public TLS Diagnostic & SaaS Control Plane · Public SSL Server Test · Platform Ingress) — **Classical / Tracking**
+  - Qualys SSL Labs provides public TLS cipher suite and certificate chain auditing; Qualys SaaS control plane and scanning sensors do not yet publish primary documentation for hybrid `ML-KEM` on their own platform ingress.
+
 ### QuSecure (QuProtect)
 - Crypto Stack: QuProtect R3 · Agile Encryptor Mesh · ML-KEM / ML-DSA · CycloneDX CBOM
 - Posture: QuProtect R3 ships software-only cryptographic discovery, CycloneDX CBOM reporting, and network-layer ML-KEM/ML-DSA orchestration with FIPS 140-3 mode
@@ -7536,6 +7588,19 @@ func runCNSA2PQC() throws {
   - Designed for embedded firmware, hardware Roots of Trust, and resource-constrained controllers migrating to CNSA 2.0.
 - **Legacy Classical-Only SoC RoT Deployments** (Deployed ASICs / SoCs · Immutable Classical Boot ROMs) — **Next-Gen Silicon Refresh**
   - Previously taped-out SoCs with fixed classical RSA/ECC Roots of Trust cannot upgrade in-place to hardware PQC and require migration to crypto-agile `RT-6xx` IP in next-generation silicon.
+
+### Rapid7 (InsightVM & InsightIDR)
+- Crypto Stack: InsightVM Scan Engine TLS 1.3 Discovery · FIPS Mode · Classical TLS
+- Posture: InsightVM Scan Engine detects TLS 1.3 named groups including PQC hybrid groups (June 2026); InsightVM console & InsightIDR transport remain classical
+- Summary: Rapid7 updated the InsightVM Scan Engine in June 2026 to fingerprint TLS 1.3 named groups—including Post-Quantum Cryptography (`PQC`) hybrid key exchange groups—alongside cipher suite details in asset views, while InsightVM console/engine communications and InsightIDR log collectors remain on classical TLS.
+- Vendor Docs: https://docs.rapid7.com/insight/release-notes-2026-june/
+- References: [Rapid7 Docs: Insight Platform Release Notes — June 2026 (PQC Hybrid Groups)](https://docs.rapid7.com/insight/release-notes-2026-june/), [Rapid7 Docs: InsightVM Enabling FIPS Mode](https://docs.rapid7.com/insightvm/enabling-fips-mode/), [Rapid7 Docs: InsightVM Application Encryption Types](https://docs.rapid7.com/insightvm/application-encryption-types/), [Rapid7 Docs: InsightIDR Syslog & Secure Syslog TLS Logging](https://docs.rapid7.com/insightidr/syslog-logging/)
+
+- **Rapid7 InsightVM (TLS 1.3 & PQC Discovery)** (Vulnerability & Cryptographic Scanner · TLS 1.3 Named Groups · Endpoint Inventory) — **Discovery Ready**
+  - June 2026 Insight Platform release updated the InsightVM Scan Engine to report TLS 1.3 named groups (key exchange groups) supported by scanned endpoints, including Post-Quantum Cryptography (`PQC`) hybrid groups.
+  - Discovered named groups are displayed alongside existing cipher suite inventory in asset service details to aid enterprise CBOM and PQC readiness tracking.
+- **InsightVM Console & InsightIDR Platform Transport** (SIEM / VM Control Plane & Collectors · Console-Engine TLS · Secure Syslog · Agent Auth) — **Classical TLS / FIPS**
+  - InsightVM supports TLS 1.3 and FIPS mode for Security Console and Scan Engine links, and InsightIDR supports TLS 1.2/1.3 Secure Syslog and TLS 1.2+ Insight Agent transport, with no documented hybrid `ML-KEM` support on Rapid7's own platform ingress or collectors.
 
 ### Red Hat & Fedora
 - Crypto Stack: OpenSSL 3.5 · crypto-policies · OpenSSH 10
