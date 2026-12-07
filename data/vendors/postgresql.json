@@ -5,17 +5,17 @@
   "cryptoStack": "System OpenSSL (3.5+) · SCRAM-SHA-256 · pgcrypto",
   "posture": "PostgreSQL 18+ on OpenSSL 3.5+ supports X25519MLKEM768 via explicit ssl_groups config (not enabled by default)",
   "roadmapUrl": "https://www.postgresql.org/docs/current/runtime-config-connection.html",
-  "updated": "2026-12-05",
-  "summary": "PostgreSQL 18 renamed `ssl_ecdh_curve` to `ssl_groups` with a classical default (`X25519:prime256v1`); admins running on OpenSSL `3.5+` must explicitly set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'` to negotiate hybrid post-quantum TLS 1.3.",
+  "updated": "2026-12-07",
+  "summary": "PostgreSQL `18` and `19` renamed `ssl_ecdh_curve` to `ssl_groups` with a classical default (`X25519:prime256v1`); admins running on OpenSSL `3.5+` must explicitly set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'` to negotiate hybrid post-quantum TLS 1.3.",
   "products": [
     {
-      "name": "PostgreSQL 18+ Server & libpq TLS (ssl_groups)",
+      "name": "PostgreSQL 18 / 19+ Server & libpq TLS (ssl_groups)",
       "type": "Relational Database",
       "surface": "Client-to-DB & Replication TLS 1.3",
       "status": "ready",
-      "statusLabel": "PG 18+ + OpenSSL 3.5+ (Opt-In)",
+      "statusLabel": "PG 18/19+ + OpenSSL 3.5+ (Opt-In)",
       "details": [
-        "PostgreSQL `18` renamed `ssl_ecdh_curve` to `ssl_groups` with default `'X25519:prime256v1'` — `X25519MLKEM768` is NOT automatic by default.",
+        "PostgreSQL `18` and `19` default `ssl_groups` to `'X25519:prime256v1'` — `X25519MLKEM768` is NOT automatic by default.",
         "Explicitly set `ssl_min_protocol_version = 'TLSv1.3'` and `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'` in `postgresql.conf` on OpenSSL `3.5+` hosts (omit `X25519` in FIPS mode)."
       ]
     },
@@ -35,6 +35,10 @@
     {
       "label": "PostgreSQL Docs: Connections and Authentication (ssl_groups)",
       "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    },
+    {
+      "label": "PostgreSQL 19 Release Announcement (Fall 2026)",
+      "url": "https://www.postgresql.org/about/news/postgresql-19-released-3449/"
     },
     {
       "label": "PostgreSQL Secure TCP/IP Connections with SSL",

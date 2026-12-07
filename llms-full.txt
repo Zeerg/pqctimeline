@@ -5845,14 +5845,14 @@ func runCNSA2PQC() throws {
 
 ### Alpine Linux
 - Crypto Stack: OpenSSL 3.5 · OpenSSH 10 · musl
-- Posture: Alpine 3.22–3.24+ ship native OpenSSL 3.5 LTS and OpenSSH 10 for minimal container workloads
-- Summary: Alpine 3.22 (released May 2025) adopted OpenSSL 3.5 LTS, and current stable branches 3.23 and 3.24 continue shipping native OpenSSL 3.5 (X25519MLKEM768, ML-DSA, SLH-DSA) and OpenSSH 10 in a minimal container footprint.
-- Vendor Docs: https://alpinelinux.org/posts/alpine-3.24.0-released/
-- References: [Alpine Linux 3.24.0 Release Announcement](https://alpinelinux.org/posts/alpine-3.24.0-released/), [Alpine Linux 3.22.0 Release Announcement (OpenSSL 3.5 Adoption)](https://alpinelinux.org/posts/alpine-3.22.0-released/), [OpenSSL 3.5 Post-Quantum Support](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+- Posture: Alpine 3.22–3.25+ ship native OpenSSL 3.5 LTS and OpenSSH 10 for minimal container workloads
+- Summary: Alpine 3.22 (released May 2025) adopted OpenSSL 3.5 LTS, and current stable branches through `3.25.0` (released Dec 3, 2026) continue shipping native OpenSSL 3.5 LTS (`3.5.10`, `X25519MLKEM768`, `ML-DSA`, `SLH-DSA`) and OpenSSH 10 in a minimal container footprint.
+- Vendor Docs: https://alpinelinux.org/posts/alpine-3.25.0-released/
+- References: [Alpine Linux 3.25.0 Release Announcement (Dec 3, 2026)](https://alpinelinux.org/posts/alpine-3.25.0-released/), [Alpine Linux 3.22.0 Release Announcement (OpenSSL 3.5 Adoption)](https://alpinelinux.org/posts/alpine-3.22.0-released/), [Alpine Wiki: Release Notes for Alpine 3.25.0](https://wiki.alpinelinux.org/wiki/Release_Notes_for_Alpine_3.25.0)
 
-- **Alpine Linux 3.22 – 3.24+** (Container / Minimal Linux OS · OpenSSL 3.5 TLS · OpenSSH 10) — **Default On**
-  - Ships native OpenSSL 3.5 LTS (`X25519MLKEM768`) and OpenSSH 10 across `3.22`, `3.23`, and `3.24`.
-  - Bump container base images to `alpine:3.24` (or patched `3.22.8+`/`3.23.8+`/`3.24.4+`) for automatic hybrid ML-KEM TLS.
+- **Alpine Linux 3.22 – 3.25+** (Container / Minimal Linux OS · OpenSSL 3.5 TLS · OpenSSH 10) — **Default On**
+  - Ships native OpenSSL 3.5 LTS (`X25519MLKEM768`) and OpenSSH 10 across `3.22`, `3.23`, `3.24`, and `3.25`.
+  - Bump container base images to `alpine:3.25` (or patched `3.22+`/`3.23+`/`3.24+`) for automatic hybrid ML-KEM TLS.
 - **Alpine Linux 3.21 & older** (Container OS (Legacy OpenSSL) · OpenSSL 3.1 / 3.3) — **Upgrade Needed**
   - Pre-3.5 OpenSSL lacks native FIPS 203/204/205 support.
   - Audit Dockerfiles pinned to older Alpine base tags.
@@ -6241,7 +6241,7 @@ func runCNSA2PQC() throws {
 - Posture: EOS 4.36.2F+ ships native ML-KEM TLS 1.3 SSL profiles & hardware MACsec AES-256-GCM; SSH, IPsec & firmware signing tracked
 - Summary: Arista data-center switches already protect high-speed L2/L3 links with AES-256-GCM MACsec (Grover-resistant), while management-plane SSH/gNMI/TLS and IPsec tunnels track OpenSSL 3.5 / OpenSSH 10 / RFC 9370 adoption.
 - Vendor Docs: https://www.arista.com/en/um-eos/eos-control-plane-security
-- References: [Arista EOS User Manual: Control Plane Security (ML-KEM SSL Profiles)](https://www.arista.com/en/um-eos/eos-control-plane-security), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final)
+- References: [Arista EOS User Manual: Control Plane Security (ML-KEM SSL Profiles)](https://www.arista.com/en/um-eos/eos-control-plane-security), [Arista EOS User Manual: MACsec (AES-256-GCM-XPN)](https://www.arista.com/en/um-eos/eos-macsec), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final)
 
 - **Arista EOS MACsec (AES-256-GCM-XPN)** (Data Center Link Encryption · Symmetric L2 Encryption · MKA Key Agreement) — **AES-256 Safe · Audit MKA**
   - Line-rate `AES-256-GCM-XPN` symmetric link encryption is already quantum-resistant.
@@ -6352,12 +6352,12 @@ func runCNSA2PQC() throws {
 ### PostgreSQL
 - Crypto Stack: System OpenSSL (3.5+) · SCRAM-SHA-256 · pgcrypto
 - Posture: PostgreSQL 18+ on OpenSSL 3.5+ supports X25519MLKEM768 via explicit ssl_groups config (not enabled by default)
-- Summary: PostgreSQL 18 renamed `ssl_ecdh_curve` to `ssl_groups` with a classical default (`X25519:prime256v1`); admins running on OpenSSL `3.5+` must explicitly set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'` to negotiate hybrid post-quantum TLS 1.3.
+- Summary: PostgreSQL `18` and `19` renamed `ssl_ecdh_curve` to `ssl_groups` with a classical default (`X25519:prime256v1`); admins running on OpenSSL `3.5+` must explicitly set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'` to negotiate hybrid post-quantum TLS 1.3.
 - Vendor Docs: https://www.postgresql.org/docs/current/runtime-config-connection.html
-- References: [PostgreSQL Docs: Connections and Authentication (ssl_groups)](https://www.postgresql.org/docs/current/runtime-config-connection.html), [PostgreSQL Secure TCP/IP Connections with SSL](https://www.postgresql.org/docs/current/ssl-tcp.html)
+- References: [PostgreSQL Docs: Connections and Authentication (ssl_groups)](https://www.postgresql.org/docs/current/runtime-config-connection.html), [PostgreSQL 19 Release Announcement (Fall 2026)](https://www.postgresql.org/about/news/postgresql-19-released-3449/), [PostgreSQL Secure TCP/IP Connections with SSL](https://www.postgresql.org/docs/current/ssl-tcp.html)
 
-- **PostgreSQL 18+ Server & libpq TLS (ssl_groups)** (Relational Database · Client-to-DB & Replication TLS 1.3) — **PG 18+ + OpenSSL 3.5+ (Opt-In)**
-  - PostgreSQL `18` renamed `ssl_ecdh_curve` to `ssl_groups` with default `'X25519:prime256v1'` — `X25519MLKEM768` is NOT automatic by default.
+- **PostgreSQL 18 / 19+ Server & libpq TLS (ssl_groups)** (Relational Database · Client-to-DB & Replication TLS 1.3) — **PG 18/19+ + OpenSSL 3.5+ (Opt-In)**
+  - PostgreSQL `18` and `19` default `ssl_groups` to `'X25519:prime256v1'` — `X25519MLKEM768` is NOT automatic by default.
   - Explicitly set `ssl_min_protocol_version = 'TLSv1.3'` and `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'` in `postgresql.conf` on OpenSSL `3.5+` hosts (omit `X25519` in FIPS mode).
 - **PostgreSQL Auth (`scram-sha-256`) & At-Rest Encryption** (Auth & Storage · SCRAM-SHA-256 · OS Full Disk Encryption) — **Symmetric / Hash Strong**
   - `scram-sha-256` password auth and OS-level `LUKS2` / cloud `AES-256` volume encryption resist Grover’s algorithm.
@@ -6422,15 +6422,15 @@ func runCNSA2PQC() throws {
   - Native `ML-DSA` X.509 certificate issuance is tracked alongside Go’s `crypto/mldsa` standard library evolution.
 
 ### GitLab (Self-Hosted & Cloud)
-- Crypto Stack: Omnibus OpenSSL 3 · Go 1.24+ (gitlab-sshd / Runner) · Ruby OpenSSL
-- Posture: gitlab-sshd 18.2.4+ ships ML-KEM SSH KEX; web TLS depends on OpenSSL 3.5+ or external PQ proxy
-- Summary: Self-hosted GitLab combines a Ruby/Rails application core, bundled NGINX (OpenSSL 3), and Go-based `gitlab-sshd` / GitLab Runner. GitLab `18.2.4+` added hybrid `mlkem768x25519-sha256` SSH KEX in `gitlab-sshd`, while HTTPS PQ-TLS requires either an OpenSSL `3.5+` bundled NGINX build or an external PQ-capable reverse proxy.
+- Crypto Stack: Omnibus OpenSSL 3.6.x (18.11+) · Go 1.24+ (gitlab-sshd / Runner) · Ruby OpenSSL
+- Posture: Omnibus 18.11+ bundles OpenSSL 3.6.x for native X25519MLKEM768 web TLS; gitlab-sshd 18.2.4+ ships ML-KEM SSH KEX
+- Summary: Self-hosted GitLab combines a Ruby/Rails application core, bundled NGINX, and Go-based `gitlab-sshd` / GitLab Runner. Omnibus GitLab `18.11+` upgraded bundled OpenSSL to `3.6.1`/`3.6.3` for native `X25519MLKEM768` HTTPS TLS, and `gitlab-sshd` `18.2.4+` ships hybrid `mlkem768x25519-sha256` SSH KEX.
 - Vendor Docs: https://docs.gitlab.com/omnibus/settings/ssl/
-- References: [GitLab Issue #568265: OpenSSH 10.1 Post-Quantum Key Agreement](https://gitlab.com/gitlab-org/gitlab/-/work_items/568265), [GitLab Omnibus SSL / NGINX Docs](https://docs.gitlab.com/omnibus/settings/ssl/), [GitLab SSH (gitlab-sshd) Docs](https://docs.gitlab.com/administration/operations/gitlab_sshd/)
+- References: [GitLab Issue #568265: OpenSSH 10.1 Post-Quantum Key Agreement](https://gitlab.com/gitlab-org/gitlab/-/work_items/568265), [Omnibus GitLab: Update Bundled OpenSSL to v3.6.3 (Commit)](https://gitlab.com/gitlab-org/omnibus-gitlab/-/commit/5c4742f0b022a88d58e00d20049d4e7ccca482bf), [GitLab Omnibus SSL / NGINX Docs](https://docs.gitlab.com/omnibus/settings/ssl/), [GitLab SSH (gitlab-sshd) Docs](https://docs.gitlab.com/administration/operations/gitlab_sshd/)
 
-- **Self-Hosted GitLab (Omnibus & Helm)** (DevSecOps Platform · HTTPS TLS · Container Registry · Pages) — **OpenSSL 3.5+ / External Proxy**
-  - Set `nginx['ssl_protocols'] = "TLSv1.3"` and `nginx['ssl_ecdh_curve'] = "X25519MLKEM768:..."` (plus `registry_nginx` and `pages_nginx`) in `/etc/gitlab/gitlab.rb` once bundled NGINX links OpenSSL `3.5+`.
-  - Verify bundled version with `/opt/gitlab/embedded/sbin/gitlab-nginx -V 2>&1 | grep -i openssl`; if `< 3.5`, terminate PQ-TLS on an external OpenSSL `3.5+` NGINX, HAProxy, or AWS ALB PQ proxy.
+- **Self-Hosted GitLab (Omnibus & Helm)** (DevSecOps Platform · HTTPS TLS · Container Registry · Pages) — **OpenSSL 3.6+ (18.11+)**
+  - Omnibus GitLab `18.11+` bundles OpenSSL `3.6.1`/`3.6.3`, enabling native `X25519MLKEM768` in bundled NGINX (`nginx['ssl_protocols'] = "TLSv1.3"`, `nginx['ssl_ecdh_curve'] = "X25519MLKEM768:..."`; never put TLS 1.3 `TLS_AES_*` ciphers in `nginx['ssl_ciphers']`).
+  - Verify bundled version with `/opt/gitlab/embedded/sbin/gitlab-nginx -V 2>&1 | grep -i openssl`; instances on `< 18.11` still need an external OpenSSL `3.5+` NGINX, HAProxy, or AWS ALB PQ proxy.
 - **GitLab Shell (gitlab-sshd & Host OpenSSH)** (Git-over-SSH Transport · SSH Key Exchange) — **ML-KEM in 18.2.4+**
   - Go-based `gitlab-sshd` supports hybrid `mlkem768x25519-sha256` starting in GitLab `18.2.4+`, resolving OpenSSH `10.1+` `WarnWeakCrypto` client warnings.
   - Configure `gitlab_sshd['kex_algorithms'] = %w(mlkem768x25519-sha256 curve25519-sha256)` inside `/etc/gitlab/gitlab.rb` (`gitlab-sshd` ignores `/etc/ssh/sshd_config`).
@@ -6689,7 +6689,7 @@ func runCNSA2PQC() throws {
 - **Quantum Security Gateways (R82+ IPsec VPN)** (Enterprise Firewall & VPN · IKEv2 RFC 9370 · Hybrid ML-KEM) — **R82 QSKE GA**
   - `R82` introduces Post-Quantum Hybrid Key Exchange (`QSKE`) combining classical ECDH with `FIPS 203 ML-KEM` over `RFC 9370` / `RFC 9242`.
   - Protects site-to-site and remote-access IPsec VPN tunnels against Harvest-Now-Decrypt-Later interception.
-  - Requires both VPN peers to run `R82+` or an interoperable `RFC 9370` gateway (`AWS Site-to-Site VPN`, `strongSwan 6+`).
+  - Requires both VPN peers to run `R82+` or an interoperable `RFC 9370` gateway (`AWS Site-to-Site VPN`, `strongSwan 6+`); `R82` JHF Take 41+ and `R82.10+` add strict `ML-KEM` enforcement options.
 - **Harmony SASE & CloudGuard Network Security** (SASE / Cloud Firewall · TLS Inspection · Hybrid VPN) — **R82 / TLS Inspection Audit**
   - CloudGuard gateways inherit `R82` hybrid `ML-KEM` IPsec capabilities once upgraded from `R81.x`.
   - Verify HTTPS Inspection engines do not strip or drop `~1.6 KB` hybrid `X25519MLKEM768` `ClientHello` packets on egress TLS.
@@ -6718,15 +6718,15 @@ func runCNSA2PQC() throws {
 - Crypto Stack: AOS-8 / AOS-10 · IKEv2 PPK (RFC 8784) · ClearPass RADIUS
 - Posture: IKEv2 Post-Quantum Pre-Shared Keys (PPK) shipped in AOS gateways; Wi-Fi WPA3-SAE and 802.1X EAP-TLS await IEEE 802.11 PQC specs
 - Summary: HPE Aruba Networking supports `RFC 8784` Post-Quantum Pre-Shared Keys (`PPK`) for branch/controller IPsec tunnels in `AOS-8`/`AOS-10`, while enterprise Wi-Fi access points (`WPA3-SAE`) and `ClearPass` 802.1X `EAP-TLS` remain exposed to Layer-2 RF HNDL until IEEE 802.11 PQC specs ship.
-- Vendor Docs: https://arubanetworking.hpe.com/techdocs/
-- References: [HPE Aruba Networking TechDocs Portal](https://arubanetworking.hpe.com/techdocs/), [IETF RFC 8784 (Mixing Preshared Keys in IKEv2 for PQC)](https://datatracker.ietf.org/doc/html/rfc8784), [Wi-Fi Alliance Security Overview (WPA3)](https://www.wi-fi.org/discover-wi-fi/security)
+- Vendor Docs: https://support.hpe.com/hpesc/public/docDisplay?docId=sd00007099en_us&page=GUID-DF196C3A-9D96-486A-B306-880AB9EDB167.html&docLocale=en_US
+- References: [HPE ArubaOS 8: Post-Quantum Preshared Keys (PPK / RFC 8784)](https://support.hpe.com/hpesc/public/docDisplay?docId=sd00007099en_us&page=GUID-DF196C3A-9D96-486A-B306-880AB9EDB167.html&docLocale=en_US), [HPE Aruba ClearPass Policy Manager 6.14 Release Notes (PQC Readiness)](https://support.hpe.com/hpesc/public/docDisplay?docId=sd00007015en_us&page=GUID-20B6192A-608F-4634-9208-9D09C31BD809.html&docLocale=en_US), [IETF RFC 8784 (Mixing Preshared Keys in IKEv2 for PQC)](https://datatracker.ietf.org/doc/html/rfc8784), [Wi-Fi Alliance Security Overview (WPA3)](https://www.wi-fi.org/discover-wi-fi/security)
 
 - **Aruba Mobility Gateways (AOS-8.11.1.0+)** (Branch Gateway / Controller · IKEv2 PPK (RFC 8784) · IPsec) — **IKEv2 PPK Ready (AOS-8)**
   - `AOS-8.11.1.0+` / `8.13+` supports `RFC 8784` Post-Quantum Pre-Shared Keys (`PPK`) inside `IKEv2` IPsec tunnels (including `crypto-local isakmp ppk-mandatory`).
   - Track HPE Aruba firmware releases for `RFC 9370` dynamic `ML-KEM` additional key exchanges and `AOS-10` / EdgeConnect PQC parity.
-- **Aruba ClearPass Policy Manager (RADIUS / 802.1X)** (NAC / RADIUS Authentication · EAP-TLS 1.3 · Management TLS) — **EAP-TLS Classical**
+- **Aruba ClearPass Policy Manager (RADIUS / 802.1X)** (NAC / RADIUS Authentication · EAP-TLS 1.3 · Management TLS) — **CPPM 6.14 HTTPS PQC · EAP-TLS Track**
+  - ClearPass Policy Manager `6.14` introduced a PQC-ready architecture (upgraded OpenSSL, OpenSSH, strongSwan, and Bouncy Castle) with initial PQC confidentiality enabled for HTTPS while EAP-TLS and other protocols undergo compatibility testing.
   - Supports `WPA3-Enterprise 192-bit` (`GCMP-256` symmetric bulk encryption) with `EAP-TLS`, protecting bulk Wi-Fi frames against Grover's algorithm.
-  - Hybrid `ML-KEM` inside `EAP-TLS 1.3` requires OpenSSL `3.5+` RADIUS support, EAP MTU fragmentation tuning, and OS supplicant updates.
 - **Aruba Instant / Central Wi-Fi Access Points (WPA3-SAE)** (Enterprise Wireless APs · 802.11 WPA3-SAE · Firmware) — **Layer-2 802.11 Gap**
   - WPA3-Personal (`SAE Dragonfly`) and `OWE` rely on classical P-256 ECDH vulnerable to passive RF recording and HNDL.
   - Enforce Layer-3/7 hybrid `ML-KEM` TLS 1.3 and PQ VPNs across wireless VLANs until IEEE 802.11 PQC amendments ship.
@@ -7415,12 +7415,12 @@ func runCNSA2PQC() throws {
 - Posture: JFrog Advanced Security / Xray exports CycloneDX CBOMs; Release Bundle signing & registry TLS remain classical
 - Summary: JFrog Advanced Security and Xray ship CycloneDX Cryptography Bill of Materials (CBOM) export (JSON/XML) for detected certificates, keys, and secrets across binaries and containers, while Artifactory Release Bundle GPG/RSA signing and self-hosted HTTPS frontends need staged migration to `ML-DSA` and hybrid `X25519MLKEM768`.
 - Vendor Docs: https://docs.jfrog.com/security/docs/cbom-export
-- References: [JFrog Docs: CBOM (Cryptography Bill of Materials) Export](https://docs.jfrog.com/security/docs/cbom-export), [JFrog Trust & Security Center](https://jfrog.com/trust/)
+- References: [JFrog Docs: CBOM (Cryptography Bill of Materials) Export](https://docs.jfrog.com/security/docs/cbom-export), [JFrog Docs: Understanding Release Bundles v2 & Signing](https://docs.jfrog.com/governance/docs/understanding-release-bundles-v2), [JFrog Docs: Establish TLS in Artifactory & JFrog Platform](https://docs.jfrog.com/installation/docs/establish-tls-in-artifactory-and-jfrog-platform)
 
 - **JFrog Advanced Security & Xray (CycloneDX CBOM Export)** (Software Supply Chain & SCA · CycloneDX CBOM · Container / Binary Crypto Discovery) — **CBOM Export Ready**
   - Exports Cryptography Bills of Materials (CBOM) in CycloneDX JSON/XML (`cryptographic-asset` components with file paths) for certificates, keys, and tokens.
   - Scans container images, OS packages, and JAR/wheel/Go binaries in Artifactory to locate pre-PQC `OpenSSL 3.0`, `JDK < 24`, and legacy cryptographic SDKs.
-- **JFrog Artifactory Release Bundle Signing & Transport TLS** (Artifact Registry & Code Signing · GPG / RSA Release Signatures · Registry TLS 1.3) — **Classical Signing · Front with PQ Proxy**
+- **JFrog Artifactory Release Bundle Signing & Transport TLS** (Artifact Registry & Code Signing · GPG / RSA Release Signatures · Registry TLS 1.3) — **Classical Signing · External PQ Proxy**
   - Self-hosted Artifactory deployments should terminate ingress TLS on an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB with `X25519MLKEM768` today.
   - Track `RFC 9980` OpenPGP PQC and `FIPS 204 ML-DSA` support for long-lived Release Bundle and OCI artifact attestations.
 
@@ -7548,8 +7548,8 @@ func runCNSA2PQC() throws {
 - **Ericsson Dual-Mode 5G Core (SBA / SEPP / NRF)** (Mobile Core Network Infrastructure · Inter-NF TLS 1.3 · Roaming SEPP · OAuth2 NRF Tokens) — **Hybrid TLS 1.3 Track · 3GPP SA3**
   - 5G Core Network Functions (`NF`) communicate over HTTP/2 TLS 1.3 and `SEPP` roaming edges — enabling staged `X25519MLKEM768` adoption ahead of SIM-level changes.
   - NRF OAuth2 access tokens and NF certificates remain classical until `RFC 9964`/`RFC 9881` (`ML-DSA`) roll into 3GPP `TS 33.501` profiles.
-- **Ericsson Cloud RAN & Subscriber SUCI (3GPP Air Interface)** (Radio Access Network & Subscriber Identity · Backhaul IPsec · 5G-AKA / SUCI ECIES) — **Backhaul PPK Ready · SUCI Rel-19/20**
-  - Protect RAN-to-Core backhaul with `RFC 8784` / `RFC 9370` symmetric PPK IPsec today; 5G `SUCI` ECIES subscriber concealment awaits 3GPP Rel-19/20 and next-gen SIM/eSIM silicon.
+- **Ericsson Cloud RAN & Subscriber SUCI (3GPP Air Interface)** (Radio Access Network & Subscriber Identity · Backhaul IPsec · 5G-AKA / SUCI ECIES) — **Classical SUCI · 3GPP Rel-19/20**
+  - Use `RFC 8784` / `RFC 9370` symmetric PPK IPsec on RAN-to-Core backhaul gateways where supported; 5G `SUCI` ECIES subscriber concealment awaits 3GPP Rel-19/20 and next-gen SIM/eSIM silicon.
 
 ### Nokia
 - Crypto Stack: Nokia Quantum-Safe Networks (QSN) · 1830 PSS Optical · 7750 SR IPsec/MACsec · 5G Core

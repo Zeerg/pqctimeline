@@ -2,21 +2,21 @@
   "id": "gitlab",
   "name": "GitLab (Self-Hosted & Cloud)",
   "group": "os-linux",
-  "cryptoStack": "Omnibus OpenSSL 3 · Go 1.24+ (gitlab-sshd / Runner) · Ruby OpenSSL",
-  "posture": "gitlab-sshd 18.2.4+ ships ML-KEM SSH KEX; web TLS depends on OpenSSL 3.5+ or external PQ proxy",
+  "cryptoStack": "Omnibus OpenSSL 3.6.x (18.11+) · Go 1.24+ (gitlab-sshd / Runner) · Ruby OpenSSL",
+  "posture": "Omnibus 18.11+ bundles OpenSSL 3.6.x for native X25519MLKEM768 web TLS; gitlab-sshd 18.2.4+ ships ML-KEM SSH KEX",
   "roadmapUrl": "https://docs.gitlab.com/omnibus/settings/ssl/",
-  "updated": "2026-12-05",
-  "summary": "Self-hosted GitLab combines a Ruby/Rails application core, bundled NGINX (OpenSSL 3), and Go-based `gitlab-sshd` / GitLab Runner. GitLab `18.2.4+` added hybrid `mlkem768x25519-sha256` SSH KEX in `gitlab-sshd`, while HTTPS PQ-TLS requires either an OpenSSL `3.5+` bundled NGINX build or an external PQ-capable reverse proxy.",
+  "updated": "2026-12-07",
+  "summary": "Self-hosted GitLab combines a Ruby/Rails application core, bundled NGINX, and Go-based `gitlab-sshd` / GitLab Runner. Omnibus GitLab `18.11+` upgraded bundled OpenSSL to `3.6.1`/`3.6.3` for native `X25519MLKEM768` HTTPS TLS, and `gitlab-sshd` `18.2.4+` ships hybrid `mlkem768x25519-sha256` SSH KEX.",
   "products": [
     {
       "name": "Self-Hosted GitLab (Omnibus & Helm)",
       "type": "DevSecOps Platform",
       "surface": "HTTPS TLS · Container Registry · Pages",
-      "status": "in-progress",
-      "statusLabel": "OpenSSL 3.5+ / External Proxy",
+      "status": "ready",
+      "statusLabel": "OpenSSL 3.6+ (18.11+)",
       "details": [
-        "Set `nginx['ssl_protocols'] = \"TLSv1.3\"` and `nginx['ssl_ecdh_curve'] = \"X25519MLKEM768:...\"` (plus `registry_nginx` and `pages_nginx`) in `/etc/gitlab/gitlab.rb` once bundled NGINX links OpenSSL `3.5+`.",
-        "Verify bundled version with `/opt/gitlab/embedded/sbin/gitlab-nginx -V 2>&1 | grep -i openssl`; if `< 3.5`, terminate PQ-TLS on an external OpenSSL `3.5+` NGINX, HAProxy, or AWS ALB PQ proxy."
+        "Omnibus GitLab `18.11+` bundles OpenSSL `3.6.1`/`3.6.3`, enabling native `X25519MLKEM768` in bundled NGINX (`nginx['ssl_protocols'] = \"TLSv1.3\"`, `nginx['ssl_ecdh_curve'] = \"X25519MLKEM768:...\"`; never put TLS 1.3 `TLS_AES_*` ciphers in `nginx['ssl_ciphers']`).",
+        "Verify bundled version with `/opt/gitlab/embedded/sbin/gitlab-nginx -V 2>&1 | grep -i openssl`; instances on `< 18.11` still need an external OpenSSL `3.5+` NGINX, HAProxy, or AWS ALB PQ proxy."
       ]
     },
     {
@@ -58,6 +58,10 @@
     {
       "label": "GitLab Issue #568265: OpenSSH 10.1 Post-Quantum Key Agreement",
       "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/568265"
+    },
+    {
+      "label": "Omnibus GitLab: Update Bundled OpenSSL to v3.6.3 (Commit)",
+      "url": "https://gitlab.com/gitlab-org/omnibus-gitlab/-/commit/5c4742f0b022a88d58e00d20049d4e7ccca482bf"
     },
     {
       "label": "GitLab Omnibus SSL / NGINX Docs",
