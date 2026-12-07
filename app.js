@@ -429,41 +429,13 @@
     return 'tag-info';
   }
 
-  function getBrowserTimezone() {
-    try {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    } catch (_) {
-      return '';
-    }
-  }
-
   function getLocalTodayParts(now = new Date()) {
-    const tz = getBrowserTimezone();
-    let year = now.getFullYear();
-    let month = now.getMonth() + 1;
-    let day = now.getDate();
-    if (tz) {
-      try {
-        const parts = new Intl.DateTimeFormat('en-CA', {
-          timeZone: tz,
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit'
-        }).formatToParts(now);
-        const byType = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-        if (byType.year && byType.month && byType.day) {
-          year = Number(byType.year);
-          month = Number(byType.month);
-          day = Number(byType.day);
-        }
-      } catch (_) {
-        // Fall back to local Date getters
-      }
-    }
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
     const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    const labelOpts = { month: 'short', day: 'numeric', year: 'numeric' };
-    if (tz) labelOpts.timeZone = tz;
-    const label = now.toLocaleDateString('en-US', labelOpts).toUpperCase();
+    const label = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
     return { year, month, day, iso, label, tz };
   }
 
