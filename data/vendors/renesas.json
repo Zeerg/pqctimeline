@@ -1,0 +1,62 @@
+{
+  "id": "renesas",
+  "name": "Renesas Electronics",
+  "group": "hw-pki",
+  "cryptoStack": "RA Flexible Software Package (FSP 6.2+) · RSIP Security Engine · RX74M/RX74N",
+  "posture": "FSP 6.2.0+ ships ML-DSA and ML-KEM-1024 in software for RA MCUs; RSIP hardware engines add SHA-3 and expanded crypto anticipating PQC",
+  "roadmapUrl": "https://github.com/renesas/fsp/releases/tag/v6.3.0",
+  "updated": "2026-12-07",
+  "summary": "Renesas shipped software post-quantum cryptography in its `RA` Flexible Software Package (`FSP v6.2.0` added `ML-DSA-44`/`ML-DSA-65`; `FSP v6.3.0` updated `PQC-Lib v2.00` with `ML-KEM-1024` and `ML-DSA-87`), while next-generation `RSIP` security engines on `RA8` and 22nm `RX74M`/`RX74N` MCUs expand hash and public-key hardware primitives for EU CRA and PQC readiness.",
+  "products": [
+    {
+      "name": "RA Microcontrollers & Flexible Software Package (FSP 6.2.0+)",
+      "type": "Embedded MCU Software Stack",
+      "surface": "ML-KEM-1024 · ML-DSA-44 / 65 / 87",
+      "status": "ready",
+      "statusLabel": "FSP PQC-Lib Shipped",
+      "details": [
+        "`FSP v6.2.0` added Post-Quantum Cryptography (`PQC`) `ML-DSA-44` and `ML-DSA-65` key generation, signing, and verification for `RA` Arm Cortex-M microcontrollers.",
+        "`FSP v6.3.0` updated `PQC-Lib` to `v2.00`, adding `ML-KEM-1024` and `ML-DSA-87` support for CNSA 2.0 parameter sets."
+      ]
+    },
+    {
+      "name": "RX74M / RX74N & RSIP Hardware Security Engine",
+      "type": "32-bit MCU Silicon Security Engine",
+      "surface": "RSIP · SHA-3 · CRA / PQC Readiness",
+      "status": "in-progress",
+      "statusLabel": "RSIP Transition",
+      "details": [
+        "Next-generation Renesas Secure IP (`RSIP`) on flagship 22nm `RX74M`/`RX74N` and `RA8` MCUs extends public-key cryptography, authenticated encryption, and `SHA-3` hash support beyond legacy `TSIP` to anticipate EU CRA and PQC implementations.",
+        "Current `RSIP` hardware drivers expose classical RSA/ECC and `SHA-3` acceleration while lattice PQC algorithms execute via software `PQC-Lib`."
+      ]
+    },
+    {
+      "name": "Legacy RX / RL78 & Deployed TSIP Microcontrollers",
+      "type": "Deployed Embedded MCUs",
+      "surface": "Classical Secure Boot · Field IoT / Industrial",
+      "status": "impacted",
+      "statusLabel": "Classical TSIP Silicon",
+      "details": [
+        "Deployed `RX` and `RL78` microcontrollers built on legacy `TSIP` rely on classical RSA/ECC cryptography and lack native PQC hardware acceleration."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Renesas FSP v6.3.0 Release Notes (PQC-Lib v2.00: ML-KEM-1024 & ML-DSA-87)",
+      "url": "https://github.com/renesas/fsp/releases/tag/v6.3.0"
+    },
+    {
+      "label": "Renesas FSP v6.2.0 Release Notes (ML-DSA-44 & ML-DSA-65 Support)",
+      "url": "https://github.com/renesas/fsp/releases/tag/v6.2.0"
+    },
+    {
+      "label": "Renesas Newsroom: RX74M and RX74N Flagship 32-bit MCUs with RSIP for CRA and PQC",
+      "url": "https://www.renesas.com/en/about/newsroom/renesas-launches-rx74m-and-rx74n-flagship-32-bit-mcus-first-rx-family-built-22nm-process-and"
+    },
+    {
+      "label": "Renesas White Paper: Latest Trends in Post-Quantum Cryptography (PDF)",
+      "url": "https://www.renesas.com/en/document/whp/latest-trends-post-quantum-cryptography"
+    }
+  ]
+}
