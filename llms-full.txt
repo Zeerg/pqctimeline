@@ -6445,7 +6445,7 @@ func runCNSA2PQC() throws {
 - Posture: Default-on hybrid X25519MLKEM768 TLS 1.3 in CockroachDB 26.4+ across client-to-node and node-to-node traffic
 - Summary: CockroachDB `26.4+` (built on Go `1.24+`) enables hybrid post-quantum `X25519MLKEM768` TLS 1.3 key exchange by default across client-to-node and node-to-node connections with automatic classical fallback.
 - Vendor Docs: https://www.cockroachlabs.com/blog/cockroachdb-26-4/
-- References: [CockroachDB 26.4 Release Blog (Default Hybrid ML-KEM TLS 1.3)](https://www.cockroachlabs.com/blog/cockroachdb-26-4/), [CockroachDB Cloud Security Overview](https://www.cockroachlabs.com/docs/cockroachcloud/security-overview)
+- References: [CockroachDB 26.4 Release Blog (Default Hybrid ML-KEM TLS 1.3)](https://www.cockroachlabs.com/blog/cockroachdb-26-4/), [CockroachDB Docs: Transport Layer Security (Post-Quantum Cryptography Support)](https://docs.cockroachlabs.com/docs/stable/security-reference/transport-layer-security#post-quantum-cryptography-support-in-cockroachdb), [CockroachDB Cloud Security Overview](https://www.cockroachlabs.com/docs/cockroachcloud/security-overview)
 
 - **CockroachDB 26.4+ & Cloud (SQL & Inter-Node TLS)** (Distributed SQL · TLS 1.3 Hybrid ML-KEM (X25519MLKEM768)) — **Default On (26.4+)**
   - Negotiates hybrid `X25519MLKEM768` by default over TLS 1.3 with automatic fallback to classical key exchange for older clients.
@@ -6567,7 +6567,7 @@ func runCNSA2PQC() throws {
 - Posture: Datadog Agent explicitly disables Go ML-KEM by default (tlsmlkem=0, Issue #34323); Cloud Security ships OOTB PQC compliance rules
 - Summary: Datadog Cloud Security ships out-of-the-box PQC compliance rules and CloudTrail TLS analytics, while `DataDog/datadog-agent` explicitly sets `godebug tlsmlkem=0` (Issue `#34323`) to avoid AWS Network Firewall/Suricata drops on oversized PQ ClientHellos.
 - Vendor Docs: https://github.com/DataDog/datadog-agent/issues/34323
-- References: [DataDog/datadog-agent Issue #34323: PQ TLS ClientHello & tlsmlkem=0](https://github.com/DataDog/datadog-agent/issues/34323), [Datadog Cloud Security Default Rule: Post-Quantum TLS Policy](https://docs.datadoghq.com/security/default_rules/def-000-zu1/), [Datadog Data Security Documentation](https://docs.datadoghq.com/data_security/)
+- References: [DataDog/datadog-agent Issue #34323: PQ TLS ClientHello & tlsmlkem=0](https://github.com/DataDog/datadog-agent/issues/34323), [Datadog Cloud Security Default Rule: Post-Quantum TLS Policy](https://docs.datadoghq.com/security/default_rules/def-000-zu1/), [DataDog/datadog-agent go.work (godebug tlsmlkem=0)](https://github.com/DataDog/datadog-agent/blob/main/go.work)
 
 - **Datadog Agent & Telemetry Intake APIs** (Observability / SIEM · Agent-to-Cloud TLS 1.3) — **tlsmlkem=0 Default (Issue #34323)**
   - `DataDog/datadog-agent` explicitly sets `godebug tlsmlkem=0` (Issue `#34323`) to prevent middlebox/AWS Network Firewall drops, so Agents do not negotiate `X25519MLKEM768` by default.
@@ -6999,15 +6999,15 @@ func runCNSA2PQC() throws {
 
 ### OpenAI (ChatGPT & API)
 - Crypto Stack: Cloudflare / Azure Front Door PQ-TLS · AES-256 EKM
-- Posture: Dec 5, 2026 joint statement with Anthropic pulling internal PQC migration forward to H1 2027 (critical systems earlier); ChatGPT & API edges negotiate X25519MLKEM768
-- Summary: On Dec 5, 2026, OpenAI and Anthropic jointly disclosed that separate testing of unreleased models uncovered pre-existing weaknesses in some classical internet cryptography (referenced in the Dec 2 U.S. government announcement), reaffirmed NIST PQC standards (`FIPS 203`/`204`/`205`) are unaffected, and pulled internal PQC migration forward from several years out to H1 2027 (critical systems earlier). ChatGPT and OpenAI API front doors negotiate hybrid `X25519MLKEM768` TLS 1.3.
+- Posture: Dec 5, 2026 joint statement with Anthropic pulling internal PQC migration forward to H1 2027 (critical systems earlier); endpoint PQ TLS depends on underlying Cloudflare/Azure edge
+- Summary: On Dec 5, 2026, OpenAI and Anthropic jointly disclosed that separate testing of unreleased models uncovered pre-existing weaknesses in some classical internet cryptography (referenced in the Dec 2 U.S. government announcement), reaffirmed NIST PQC standards (`FIPS 203`/`204`/`205`) are unaffected, and pulled internal PQC migration forward from several years out to H1 2027 (critical systems earlier). OpenAI has not yet published endpoint-level PQ TLS documentation beyond underlying Cloudflare/Azure edge behavior.
 - Vendor Docs: https://openai.com/index/joint-statement-recent-advances-cryptography/
-- References: [OpenAI & Anthropic: Joint Statement on Recent Advances in Cryptography (Dec 5, 2026)](https://openai.com/index/joint-statement-recent-advances-cryptography/), [OpenAI Security & Privacy Portal](https://openai.com/security-and-privacy/), [Dec 2, 2026 Joint Statement on PQC Transition (OpenAI Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
+- References: [OpenAI & Anthropic: Joint Statement on Recent Advances in Cryptography (Dec 5, 2026)](https://openai.com/index/joint-statement-recent-advances-cryptography/), [OpenAI: Joint Statement on Post-Quantum Cryptography Transition (Dec 2, 2026)](https://openai.com/index/joint-statement-post-quantum-cryptography/), [OpenAI Security & Privacy Portal](https://openai.com/security-and-privacy/)
 
-- **ChatGPT & OpenAI API (`api.openai.com`)** (AI Platform & Inference API · Client-to-Edge TLS 1.3 · AES-256) — **Edge PQ TLS On**
-  - Fronted by Cloudflare and Azure edge infrastructure negotiating hybrid `X25519MLKEM768` TLS 1.3 with modern browsers and upgraded API SDK runtimes.
+- **ChatGPT & OpenAI API (`api.openai.com`)** (AI Platform & Inference API · Client-to-Edge TLS 1.3 · AES-256) — **H1 2027 Migration · Edge Dependent**
+  - OpenAI targets H1 2027 for internal PQC migration (critical systems earlier) and has not published primary endpoint-level `X25519MLKEM768` GA documentation beyond underlying Cloudflare/Azure edge behavior.
   - Customer data at rest uses `AES-256` encryption (Grover-resistant symmetric strength).
-- **ChatGPT Enterprise EKM, Azure OpenAI & SSO** (Enterprise AI Governance · EKM KMS · SAML / OIDC Tokens) — **TLS Ready · SSO Classical**
+- **ChatGPT Enterprise EKM, Azure OpenAI & SSO** (Enterprise AI Governance · EKM KMS · SAML / OIDC Tokens) — **AES-256 EKM · SSO Classical**
   - Enterprise Key Management (EKM) integrates with customer cloud KMS (`AES-256`); Azure OpenAI inherits Azure Front Door hybrid `ML-KEM` edge TLS.
   - Enterprise SAML/OIDC federation tokens remain classical RSA/ECDSA until identity PQC standards ship.
 
@@ -7238,16 +7238,16 @@ func runCNSA2PQC() throws {
 
 ### ClickHouse
 - Crypto Stack: OpenSSL (TLS 1.3) · ClickHouse Cloud (AWS / GCP / Azure)
-- Posture: Self-hosted ClickHouse supports X25519MLKEM768 when linked with OpenSSL 3.5+; ClickHouse Cloud uses AES-256 + PrivateLink
-- Summary: ClickHouse powers real-time observability and analytical warehouses holding long-lived logs and telemetry. Self-managed ClickHouse running on OpenSSL `3.5+` negotiates hybrid `X25519MLKEM768` over TLS 1.3 on ports `8443`/`9440`, while ClickHouse Cloud encrypts data at rest with `AES-256` and offers AWS/GCP/Azure PrivateLink.
-- Vendor Docs: https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/perfect-forward-secrecy
-- References: [ClickHouse Docs: Perfect Forward Secrecy & Post-Quantum TLS (X25519MLKEM768)](https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/perfect-forward-secrecy), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
+- Posture: ClickHouse 25.11+ & 25.8.23+ LTS bundle OpenSSL 3.5+ and negotiate X25519MLKEM768 by default across all TLS ports; ClickHouse Cloud uses AES-256 + PrivateLink
+- Summary: ClickHouse powers real-time observability and analytical warehouses holding long-lived logs and telemetry. ClickHouse `25.11+` and `25.8.23+ LTS` bundle OpenSSL `3.5+` and negotiate hybrid `X25519MLKEM768` by default across all TLS ports (`8443`, `9440`, interserver replication, MySQL/PostgreSQL wire, gRPC, Keeper/Raft) and outbound clients, while ClickHouse Cloud encrypts data at rest with `AES-256` and offers AWS/GCP/Azure PrivateLink.
+- Vendor Docs: https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/post-quantum-cryptography
+- References: [ClickHouse Docs: Post-Quantum Cryptography FAQ (25.11+ / 25.8.23+ LTS)](https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/post-quantum-cryptography), [ClickHouse Docs: Perfect Forward Secrecy & TLS Security](https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/perfect-forward-secrecy)
 
-- **ClickHouse Server (Self-Hosted Open-Source)** (OLAP / Analytical Database · HTTPS 8443 · Native TLS 9440 · Inter-Server Replication) — **OpenSSL 3.5+ Host Dependent**
-  - Negotiates hybrid `X25519MLKEM768` over TLS 1.3 on HTTPS (`8443`) and native secure TCP (`9440`) when running on OpenSSL `3.5+`; verify with `openssl s_client -connect host:9440 -brief </dev/null`.
-  - Encrypt local/S3 disks with `AES-256-GCM` for Grover-resistant at-rest security.
+- **ClickHouse Server (Self-Hosted Open-Source)** (OLAP / Analytical Database · HTTPS 8443 · Native TLS 9440 · Inter-Server & Keeper) — **Default On (25.11+ / 25.8.23+ LTS)**
+  - ClickHouse `25.11+` and `25.8.23+ LTS` bundle OpenSSL `3.5+` and negotiate hybrid `X25519MLKEM768` by default on all TLS ports (HTTPS `8443`, native `9440`, interserver replication, MySQL/PostgreSQL wire, gRPC, Keeper client & Raft), outbound clients (`clickhouse-client`, distributed queries, `url`/`s3`), and hybrid PQ key exchange on the SSH interface.
+  - Enforce strict PQ-only groups via `OPENSSL_CONF` (`Groups = X25519MLKEM768`), and encrypt local/S3 disks with `AES-256-GCM` for Grover-resistant at-rest security.
 - **ClickHouse Cloud** (Managed Cloud Analytics · Cloud Edge TLS · BYOK AES-256 · PrivateLink) — **AES-256 / Audit Edge TLS**
-  - Protects cloud object storage with `AES-256` (including customer-managed KMS keys); probe service ingress endpoints with `openssl s_client -groups X25519MLKEM768` and route sensitive ingestion over PrivateLink.
+  - Protects cloud object storage with `AES-256` (including customer-managed KMS keys); TLS through a terminating proxy or load balancer depends on that component — probe ingress endpoints with `openssl s_client -groups X25519MLKEM768` and route sensitive ingestion over PrivateLink.
 
 ### Tenable (Exposure Management & CBOM)
 - Crypto Stack: Tenable One · Nessus TLS/SSH Crypto Auditing
@@ -7518,7 +7518,7 @@ func runCNSA2PQC() throws {
 - Vendor Docs: https://www.workday.com/en-us/why-workday/trust/security.html
 - References: [Workday Trust & Security Architecture (AES-256, TLS, PGP)](https://www.workday.com/en-us/why-workday/trust/security.html), [IETF RFC 9980 (OpenPGP Post-Quantum Cryptography)](https://datatracker.ietf.org/doc/html/rfc9980)
 
-- **Workday HCM & Financial Management Cloud** (Enterprise HR & Finance SaaS · Web/API TLS 1.3 · AES-256 Tenant Encryption · SAML SSO) — **AES-256 Safe · Track Edge TLS**
+- **Workday HCM & Financial Management Cloud** (Enterprise HR & Finance SaaS · Web/API TLS 1.3 · AES-256 Tenant Encryption · SAML SSO) — **No Public PQC TLS Roadmap**
   - Long-lived HR and financial records carry multi-decade confidentiality requirements — request formal vendor PQC timelines for `X25519MLKEM768` web/API TLS and SAML/OIDC certificate agility.
 - **Workday Studio / Payroll SFTP & PGP File Integrations** (B2B Payroll & Banking Transfers · SSH/SFTP Key Exchange · OpenPGP File Encryption) — **Classical SFTP & PGP**
   - Automated payroll and benefits feeds over classical SFTP and RSA OpenPGP are prime Harvest-Now-Decrypt-Later targets — track OpenSSH `10+` (`mlkem768x25519-sha256`) SFTP endpoints and `RFC 9980` OpenPGP PQC support.
@@ -7740,7 +7740,7 @@ func runCNSA2PQC() throws {
 - Vendor Docs: https://docs.pagerduty.com/developer/rest-api-overview
 - References: [PagerDuty Docs: REST API Overview (TLS 1.2 / 1.3)](https://docs.pagerduty.com/developer/rest-api-overview), [PagerDuty Docs: Webhooks Mutual TLS (mTLS)](https://docs.pagerduty.com/developer/mutual-tls)
 
-- **PagerDuty Platform (Events API, REST API, Web UI)** (Incident Response SaaS · HTTPS TLS 1.3 · API Tokens) — **Edge Dependent**
+- **PagerDuty Platform (Events API, REST API, Web UI)** (Incident Response SaaS · HTTPS TLS 1.3 · API Tokens) — **No Public PQC Roadmap**
   - Confirm hybrid `X25519MLKEM768` negotiation from your monitoring agents and proxies and rotate API tokens regularly.
 - **Webhooks & SAML/OIDC SSO Integrations** (Customer-Side Endpoints · Webhook Receivers · IdP Federation) — **Harden Your Endpoints**
   - Terminate webhook receivers behind an OpenSSL `3.5+` proxy and keep SSO sessions short while IdPs await `RFC 9964` (`ML-DSA`) token support.
