@@ -1,0 +1,48 @@
+{
+  "id": "watchguard",
+  "name": "WatchGuard (Firebox / Fireware)",
+  "group": "net-sec",
+  "cryptoStack": "Fireware OS · Classical IPSec (MODP/ECP DH) · Classical TLS 1.3 Proxy Inspection",
+  "posture": "Fireware IPSec VPN and HTTPS-Proxy TLS inspection remain classical-only; no hybrid ML-KEM or RFC 8784 PPK documented",
+  "roadmapUrl": "https://www.watchguard.com/help/docs/help-center/en-us/content/en-us/Fireware/bovpn/manual/diffie_hellman_c.html",
+  "updated": "2026-12-07",
+  "summary": "WatchGuard Firebox appliances running Fireware OS document classical cryptography across both IPSec VPNs (`AES-128/192/256` with MODP DH Groups 1–15 and ECP Groups 19–21) and proxy TLS content inspection (`TLS 1.3` with PFS-capable classical ciphers). No post-quantum hybrid key exchange (`ML-KEM`) or IPSec `PPK` support is documented in Fireware.",
+  "products": [
+    {
+      "name": "Firebox / Fireware IPSec VPN (BOVPN & Mobile VPN)",
+      "type": "NGFW / IPSec VPN",
+      "surface": "IKEv2 / IPSec Tunnels · DH Key Exchange",
+      "status": "impacted",
+      "statusLabel": "Classical DH Only",
+      "details": [
+        "Fireware IPSec supports classical MODP (DH Groups 1, 2, 5, 14, 15) and ECP (DH Groups 19, 20, and 21 in Fireware `v12.10+`) with `AES-128`/`192`/`256`.",
+        "No `RFC 8784` Post-Quantum Pre-shared Key (`PPK`) or IKEv2 `ML-KEM` (`RFC 9370`) key exchange is documented."
+      ]
+    },
+    {
+      "name": "Firebox / Fireware TLS Inspection (HTTPS-Proxy)",
+      "type": "Decrypting Firewall / TLS Proxy",
+      "surface": "TLS 1.3 Content Inspection · ClientHello Handling",
+      "status": "impacted",
+      "statusLabel": "Middlebox Risk (Classical TLS)",
+      "details": [
+        "Fireware TLS Profiles support TLS 1.3 proxy content inspection when Perfect Forward Secrecy (PFS) ciphers are enabled, using classical key exchange only.",
+        "No hybrid `ML-KEM` (`X25519MLKEM768`) TLS key exchange is documented; decrypting proxies without hybrid key-share support can force classical fallback or break PQ-preferring clients."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "WatchGuard Fireware Docs: About Diffie-Hellman Groups",
+      "url": "https://www.watchguard.com/help/docs/help-center/en-us/content/en-us/Fireware/bovpn/manual/diffie_hellman_c.html"
+    },
+    {
+      "label": "WatchGuard Fireware Docs: About IPSec Algorithms and Protocols",
+      "url": "https://www.watchguard.com/help/docs/help-center/en-us/content/en-us/Fireware/mvpn/general/ipsec_algorithms_protocols_c.html"
+    },
+    {
+      "label": "WatchGuard Fireware Docs: About Transport Layer Security (TLS)",
+      "url": "https://www.watchguard.com/help/docs/help-center/en-us/content/en-us/Fireware/proxies/general/tls_about_c.html"
+    }
+  ]
+}

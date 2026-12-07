@@ -1,0 +1,50 @@
+{
+  "id": "proofpoint",
+  "name": "Proofpoint (Email Security & Encryption)",
+  "group": "net-sec",
+  "cryptoStack": "Classical SMTP TLS 1.2/1.3 · MTA-STS · S/MIME · Policy Encryption",
+  "posture": "Email Protection MTAs, MTA-STS & Email Encryption/S/MIME rely on classical TLS and RSA/ECC; no hybrid ML-KEM documented",
+  "roadmapUrl": "https://www.proofpoint.com/us/threat-reference/quantum-computing",
+  "updated": "2026-12-07",
+  "summary": "Proofpoint Email Protection and Proofpoint Encryption secure enterprise mail transit with classical TLS 1.2/1.3 STARTTLS, MTA-STS (`RFC 8461`), and policy-driven/S/MIME encryption. Proofpoint's threat reference flags quantum risks to RSA/ECC, but no hybrid `ML-KEM` SMTP TLS or post-quantum S/MIME support is documented.",
+  "products": [
+    {
+      "name": "Proofpoint Email Protection (MTA TLS & MTA-STS)",
+      "type": "Secure Email Gateway (SEG)",
+      "surface": "SMTP STARTTLS · MTA-STS · Gateway Ingress",
+      "status": "impacted",
+      "statusLabel": "Classical TLS Only",
+      "details": [
+        "Secures inbound and outbound mail transfer via classical TLS 1.2/1.3 and MTA-STS (`RFC 8461`) enforcement; no primary Proofpoint documentation confirms hybrid `X25519MLKEM768` on SMTP MTA connections yet."
+      ]
+    },
+    {
+      "name": "Proofpoint Email Encryption & S/MIME",
+      "type": "Message-Level Email Encryption",
+      "surface": "S/MIME X.509 · Secure Web Portal",
+      "status": "impacted",
+      "statusLabel": "Classical / HNDL Risk",
+      "details": [
+        "Policy-driven encryption, web-portal delivery, and S/MIME rely on classical RSA/ECC certificates and key exchange, leaving archived S/MIME payloads exposed to Harvest-Now-Decrypt-Later until `ML-KEM`/`ML-DSA` CMS standards ship."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Proofpoint Threat Reference: What Is Quantum Computing & Cybersecurity Risks",
+      "url": "https://www.proofpoint.com/us/threat-reference/quantum-computing"
+    },
+    {
+      "label": "Proofpoint: Core Email Protection",
+      "url": "https://www.proofpoint.com/us/products/email-protection"
+    },
+    {
+      "label": "Proofpoint Datasheet: Proofpoint Email Encryption (PDF)",
+      "url": "https://www.proofpoint.com/sites/default/files/pfpt-us-ds-encryption.pdf"
+    },
+    {
+      "label": "Proofpoint Threat Reference: Email Authentication & MTA-STS",
+      "url": "https://www.proofpoint.com/us/threat-reference/email-authentication"
+    }
+  ]
+}

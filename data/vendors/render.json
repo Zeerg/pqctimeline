@@ -1,0 +1,52 @@
+{
+  "id": "render",
+  "name": "Render",
+  "group": "cloud-tech",
+  "cryptoStack": "Managed Edge TLS (Let's Encrypt / GTS) · Render Postgres (PG 18) · AES-256",
+  "posture": "No published PQC roadmap; managed edge TLS and Render Postgres connections use classical TLS (placing Cloudflare in front only protects the visitor-to-Cloudflare leg)",
+  "roadmapUrl": "https://render.com/docs/tls",
+  "updated": "2026-12-07",
+  "summary": "Render automates classical TLS certificates via Let's Encrypt and Google Trust Services and encrypts Render Postgres at rest with `AES-256`, but has not published hybrid `X25519MLKEM768` support or a post-quantum migration roadmap.",
+  "products": [
+    {
+      "name": "Render Managed Edge & Custom Domain TLS",
+      "type": "Managed PaaS Edge",
+      "surface": "Managed HTTPS · Custom Domains",
+      "status": "impacted",
+      "statusLabel": "Classical Managed TLS",
+      "details": [
+        "Automatically provisions and renews TLS certificates via Let's Encrypt and Google Trust Services with HTTPS redirection, but exposes no documented hybrid `X25519MLKEM768` or PQC TLS policy controls.",
+        "Fronting a Render service with Cloudflare DNS proxy provides hybrid `X25519MLKEM768` only on the visitor-to-Cloudflare edge leg; origin connections to Render remain governed by Render's classical TLS stack."
+      ]
+    },
+    {
+      "name": "Render Managed PostgreSQL",
+      "type": "Managed Database",
+      "surface": "PostgreSQL 13–18 · External TLS · AES-256",
+      "status": "impacted",
+      "statusLabel": "AES-256 · Classical TLS",
+      "details": [
+        "Defaults to PostgreSQL `18` (supporting major versions `13`–`18`) with `AES-256` encryption at rest and mandatory Render-managed TLS (`sslmode=require`) for external connections.",
+        "PostgreSQL `18` defaults `ssl_groups` to classical `'X25519:prime256v1'`; Render does not document customer-configurable `ssl_groups` to enable `X25519MLKEM768` on managed database listeners."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Render Docs: Fully Managed TLS Certificates",
+      "url": "https://render.com/docs/tls"
+    },
+    {
+      "label": "Render Docs: Configuring Cloudflare DNS",
+      "url": "https://render.com/docs/configure-cloudflare-dns"
+    },
+    {
+      "label": "Render Docs: Create and Connect to Render Postgres",
+      "url": "https://render.com/docs/postgresql-creating-connecting"
+    },
+    {
+      "label": "Render Docs: Shared Responsibility Model",
+      "url": "https://render.com/docs/shared-responsibility-model"
+    }
+  ]
+}
