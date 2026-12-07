@@ -38,7 +38,11 @@ BANNED_URL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         r"docs\.beyondtrust\.com|www\.fastly\.com/documentation|developer\.hashicorp\.com/vault/docs|"
         r"docs\.paloaltonetworks\.com/pan-os|www\.paloaltonetworks\.com/network-security|"
         r"www\.ibm\.com/quantum/blog|docs\.redhat\.com/en/documentation/red_hat_enterprise_linux/10|"
-        r"firefox-source-docs\.mozilla\.org/security/nss/index\.html"
+        r"firefox-source-docs\.mozilla\.org/security/nss/index\.html|"
+        r"docs\.datadoghq\.com/data_security|www\.aqtiveguard\.com|"
+        r"www\.sonicwall\.com/support/technical-documentation|arubanetworking\.hpe\.com/techdocs|"
+        r"jfrog\.com/trust|smallstep\.com/docs/step-ca|fidoalliance\.org/specifications|"
+        r"github\.com/MarvellEmbeddedProcessors"
         r")/?$",
         re.I,
     )),
@@ -51,6 +55,8 @@ CONFIG_REGRESSION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("removed Cloudflare Terraform v4 resource (use cloudflare_zone_setting)", re.compile(r"\bcloudflare_zone_settings_override\b")),
     ("non-existent linkerd identity-check command (use linkerd check)", re.compile(r"\blinkerd\s+identity-check\b")),
     ("NGINX ssl_ciphers with TLS 1.3 suite crashes OpenSSL SSL_CTX_set_cipher_list", re.compile(r"nginx\['ssl_ciphers'\]\s*=\s*['\"]TLS_AES_")),
+    ("Exim tls_require_ciphers with TLS 1.3 suite breaks TLS 1.2 cipher list", re.compile(r"^\s*tls_require_ciphers\s*=\s*TLS_AES_", re.M)),
+    ("Fastly REST API JSON field ssl_enable_pq_kex does not exist (VCL backend attribute only)", re.compile(r'"ssl_enable_pq_kex"\s*:')),
     ("legacy Dovecot 2.3 ssl_dh directive removed in Dovecot 2.4", re.compile(r"^\s*ssl_dh\s*=", re.M)),
     ("non-existent CockroachDB --min-tls-version / COCKROACH_MIN_TLS_VERSION flag", re.compile(r"(cockroach\s+start[^\n]*--min-tls-version|\bCOCKROACH_MIN_TLS_VERSION\b)")),
     ("CloudFront TLS policy typo TLS1.3_2025 (use TLSv1.3_2025)", re.compile(r"\bTLS1\.3_2025\b")),
