@@ -1,0 +1,61 @@
+{
+  "id": "duo",
+  "name": "Cisco Duo (MFA, SSO & Access Gateway)",
+  "group": "net-sec",
+  "cryptoStack": "CiscoSSL FIPS 140-3 (Cert #5430) · OpenSSL · WebAuthn / FIDO2",
+  "posture": "Duo Access Gateway 3.1.0 ships ML-KEM hybrid TLS 1.3 (X25519MLKEM768, SecP256r1MLKEM768); Auth Proxy & WebAuthn/SSO remain classical",
+  "roadmapUrl": "https://duo.com/docs/dag-notes",
+  "updated": "2026-12-07",
+  "summary": "Cisco Duo shipped post-quantum `ML-KEM` hybrid TLS 1.3 key exchange in Duo Access Gateway (`DAG`) `3.1.0` (Sept 2026) backed by the CiscoSSL FIPS 140-3 provider (NIST Certificate `#5430`), while Duo Authentication Proxy and WebAuthn/FIDO2 passwordless authentication remain on classical cryptography.",
+  "products": [
+    {
+      "name": "Duo Access Gateway (DAG 3.1.0+)",
+      "type": "On-Premises SAML Identity Provider",
+      "surface": "TLS 1.3 Ingress & Federation",
+      "status": "ready",
+      "statusLabel": "ML-KEM Hybrid Shipped",
+      "details": [
+        "`DAG 3.1.0` (Sept 28, 2026) ships `ML-KEM` hybrid TLS 1.3 key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`) enabled by default in Standard mode (`DAG_FIPS_MODE=0`) and in `FIPS + PQC` mode (`DAG_FIPS_MODE=1`, combining CiscoSSL FIPS 140-3 NIST Certificate `#5430` with the default provider).",
+        "Setting `DAG_FIPS_MODE=strict` enforces Strict FIPS 140-3 mode, which disables `ML-KEM` hybrid key exchange."
+      ]
+    },
+    {
+      "name": "Duo Authentication Proxy",
+      "type": "On-Premises RADIUS / LDAP Auth Bridge",
+      "surface": "Proxy-to-Cloud TLS · LDAPS / RADIUS",
+      "status": "impacted",
+      "statusLabel": "FIPS 140-3 / Classical",
+      "details": [
+        "Authentication Proxy `6.7.0` (May 26, 2026) enabled FIPS 140-3 compliant OpenSSL settings (`fips_mode=true`) enforcing the Extended Master Secret (EMS) TLS extension, with no documented `ML-KEM` hybrid key exchange yet."
+      ]
+    },
+    {
+      "name": "Duo Cloud MFA, SSO & WebAuthn (FIDO2)",
+      "type": "Cloud IAM & Passwordless Auth",
+      "surface": "WebAuthn / FIDO2 Signatures · Cloud TLS",
+      "status": "impacted",
+      "statusLabel": "Classical / Tracking",
+      "details": [
+        "Duo WebAuthn/FIDO2 passwordless authenticators and Duo SSO rely on classical ECDSA/RSA public-key assertions pending FIDO2/WebAuthn post-quantum signature (`ML-DSA`) standardization."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Duo Docs: Duo Access Gateway Release Notes (3.1.0 ML-KEM & FIPS 140-3)",
+      "url": "https://duo.com/docs/dag-notes"
+    },
+    {
+      "label": "Duo Docs: Duo Access Gateway for Linux (DAG_FIPS_MODE & ML-KEM)",
+      "url": "https://duo.com/docs/dag-linux"
+    },
+    {
+      "label": "Duo Docs: Duo Authentication Proxy Release Notes",
+      "url": "https://duo.com/docs/authproxy-notes"
+    },
+    {
+      "label": "Duo Blog: WebAuthn, Passwordless and FIDO2 Architecture",
+      "url": "https://duo.com/blog/webauthn-passwordless-fido2-explained-componens-passwordless-architecture"
+    }
+  ]
+}

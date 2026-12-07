@@ -1,0 +1,51 @@
+{
+  "id": "rapid7",
+  "name": "Rapid7 (InsightVM & InsightIDR)",
+  "group": "net-sec",
+  "cryptoStack": "InsightVM Scan Engine TLS 1.3 Discovery · FIPS Mode · Classical TLS",
+  "posture": "InsightVM Scan Engine detects TLS 1.3 named groups including PQC hybrid groups (June 2026); InsightVM console & InsightIDR transport remain classical",
+  "roadmapUrl": "https://docs.rapid7.com/insight/release-notes-2026-june/",
+  "updated": "2026-12-07",
+  "summary": "Rapid7 updated the InsightVM Scan Engine in June 2026 to fingerprint TLS 1.3 named groups—including Post-Quantum Cryptography (`PQC`) hybrid key exchange groups—alongside cipher suite details in asset views, while InsightVM console/engine communications and InsightIDR log collectors remain on classical TLS.",
+  "products": [
+    {
+      "name": "Rapid7 InsightVM (TLS 1.3 & PQC Discovery)",
+      "type": "Vulnerability & Cryptographic Scanner",
+      "surface": "TLS 1.3 Named Groups · Endpoint Inventory",
+      "status": "ready",
+      "statusLabel": "Discovery Ready",
+      "details": [
+        "June 2026 Insight Platform release updated the InsightVM Scan Engine to report TLS 1.3 named groups (key exchange groups) supported by scanned endpoints, including Post-Quantum Cryptography (`PQC`) hybrid groups.",
+        "Discovered named groups are displayed alongside existing cipher suite inventory in asset service details to aid enterprise CBOM and PQC readiness tracking."
+      ]
+    },
+    {
+      "name": "InsightVM Console & InsightIDR Platform Transport",
+      "type": "SIEM / VM Control Plane & Collectors",
+      "surface": "Console-Engine TLS · Secure Syslog · Agent Auth",
+      "status": "impacted",
+      "statusLabel": "Classical TLS / FIPS",
+      "details": [
+        "InsightVM supports TLS 1.3 and FIPS mode for Security Console and Scan Engine links, and InsightIDR supports TLS 1.2/1.3 Secure Syslog and TLS 1.2+ Insight Agent transport, with no documented hybrid `ML-KEM` support on Rapid7's own platform ingress or collectors."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Rapid7 Docs: Insight Platform Release Notes — June 2026 (PQC Hybrid Groups)",
+      "url": "https://docs.rapid7.com/insight/release-notes-2026-june/"
+    },
+    {
+      "label": "Rapid7 Docs: InsightVM Enabling FIPS Mode",
+      "url": "https://docs.rapid7.com/insightvm/enabling-fips-mode/"
+    },
+    {
+      "label": "Rapid7 Docs: InsightVM Application Encryption Types",
+      "url": "https://docs.rapid7.com/insightvm/application-encryption-types/"
+    },
+    {
+      "label": "Rapid7 Docs: InsightIDR Syslog & Secure Syslog TLS Logging",
+      "url": "https://docs.rapid7.com/insightidr/syslog-logging/"
+    }
+  ]
+}
