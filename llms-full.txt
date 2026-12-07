@@ -2341,6 +2341,257 @@ spec:
 
 **References:** [Kubernetes Gateway API: TLS Configuration Guide](https://gateway-api.sigs.k8s.io/guides/user-guides/tls/), [Kubernetes Gateway API: BackendTLSPolicy v1 Reference](https://gateway-api.sigs.k8s.io/reference/api-types/policy/backendtlspolicy/), [Envoy Gateway API Extension Types (ClientTrafficPolicy TLS)](https://gateway.envoyproxy.io/v1.9/api/extension_types/)
 
+#### Keycloak 26+ on Kubernetes (Quarkus TLS 1.3 & JDK 27 JEP 527)
+- Minimum Version: Keycloak 26+ · JDK 27 (JEP 527) or OpenSSL 3.5+ / Envoy Edge
+- Support: JDK 27 JEP 527 / Edge TLS Offload
+- Summary: Enforces TLS 1.3 (`KC_HTTPS_PROTOCOLS=TLSv1.3`) on Keycloak 26+ Quarkus pods with JDK 27 (`JEP 527`) hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` via `jdk.tls.namedGroups`, or edge-terminated PQ TLS behind an OpenSSL 3.5+ / Envoy Gateway proxy (`KC_PROXY_HEADERS=xforwarded`).
+- Note: JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only; TLS 1.3 hybrid key exchange landed in **JDK 27 (`JEP 527`)**. On JDK 27, `X25519MLKEM768` is default while `SecP384r1MLKEM1024` must be opted into via `-Djdk.tls.namedGroups`. If your Keycloak container runs JDK 21/25, terminate hybrid `X25519MLKEM768` at your Ingress/Gateway (`compat` profile).
+
+**Hybrid Modern (Recommended):**
+```yaml
+# keycloak-pqc-deployment.yaml — Keycloak 26+ Direct TLS 1.3 + JDK 27 (JEP 527) Hybrid Modern
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: iam
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.0
+          args: ["start"]
+          env:
+            - name: KC_HOSTNAME
+              value: "https://example.com"
+            - name: KC_HTTP_ENABLED
+              value: "false"
+            - name: KC_HTTPS_PORT
+              value: "8443"
+            - name: KC_HTTPS_PROTOCOLS
+              value: "TLSv1.3"
+            - name: KC_HTTPS_CERTIFICATE_FILE
+              value: "/etc/x509/https/tls.crt"
+            - name: KC_HTTPS_CERTIFICATE_KEY_FILE
+              value: "/etc/x509/https/tls.key"
+            # Requires JDK 27+ (JEP 527); X25519MLKEM768 is first in default namedGroups
+            - name: JAVA_OPTS_APPEND
+              value: "-Djdk.tls.namedGroups=X25519MLKEM768,secp384r1,x25519"
+          ports:
+            - name: https
+              containerPort: 8443
+          volumeMounts:
+            - name: tls-certs
+              mountPath: /etc/x509/https
+              readOnly: true
+      volumes:
+        - name: tls-certs
+          secret:
+            secretName: example-com-tls
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# keycloak-pqc-deployment.yaml — Keycloak 26+ Strict TLS 1.3 + JDK 27 SecP384r1MLKEM1024 (CNSA 2.0)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: iam
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.0
+          args: ["start"]
+          env:
+            - name: KC_HOSTNAME
+              value: "https://example.com"
+            - name: KC_HTTP_ENABLED
+              value: "false"
+            - name: KC_HTTPS_PORT
+              value: "8443"
+            - name: KC_HTTPS_PROTOCOLS
+              value: "TLSv1.3"
+            - name: KC_HTTPS_CERTIFICATE_FILE
+              value: "/etc/x509/https/tls.crt"
+            - name: KC_HTTPS_CERTIFICATE_KEY_FILE
+              value: "/etc/x509/https/tls.key"
+            # JEP 527: SecP384r1MLKEM1024 is opt-in via jdk.tls.namedGroups
+            - name: JAVA_OPTS_APPEND
+              value: "-Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768"
+          ports:
+            - name: https
+              containerPort: 8443
+          volumeMounts:
+            - name: tls-certs
+              mountPath: /etc/x509/https
+              readOnly: true
+      volumes:
+        - name: tls-certs
+          secret:
+            secretName: example-com-tls
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Keycloak Server Guide: Configuring TLS](https://www.keycloak.org/server/enabletls), [Keycloak Server Guide: Using a Reverse Proxy](https://www.keycloak.org/server/reverseproxy), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
+
+#### Traefik Proxy v3.5+ Kubernetes TLSOption CRD
+- Minimum Version: Traefik v3.5.0+ (PR #11731 X25519MLKEM768) · v3.6+ (SecP384r1MLKEM1024)
+- Support: Native TLSOption CRD (v3.5+)
+- Summary: Configures Traefik's Kubernetes `TLSOption` (`traefik.io/v1alpha1`) and `IngressRoute` CRDs to enforce TLS 1.3 with hybrid `X25519MLKEM768` (Traefik v3.5+, PR #11731) and `SecP384r1MLKEM1024` (Traefik v3.6+).
+- Note: Explicit `spec.curvePreferences` replaces Go's defaults (and Go applies its own preference order). Listing only classical curves disables PQ KEX and logs an HNDL warning. Naming a `TLSOption` `default` applies globally to routers without an explicit `tls.options` reference.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# traefik-tlsoption-pqc.yaml — Traefik v3.5+ Kubernetes TLSOption + IngressRoute (Hybrid Modern)
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: pqc-hybrid
+  namespace: default
+spec:
+  minVersion: VersionTLS13
+  sniStrict: true
+  alpnProtocols:
+    - h2
+    - http/1.1
+  # Requires Traefik v3.5.0+ (PR #11731) for X25519MLKEM768
+  curvePreferences:
+    - X25519MLKEM768
+    - CurveP384
+    - X25519
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: app-pqc-route
+  namespace: default
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`example.com`)
+      kind: Rule
+      services:
+        - name: app-svc
+          port: 8080
+  tls:
+    secretName: example-com-tls
+    options:
+      name: pqc-hybrid
+      namespace: default
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# traefik-tlsoption-pqc.yaml — Traefik v3.6+ Strict Hybrid PQC Only (CNSA 2.0 / PQ-Only Clients)
+# Note: SecP384r1MLKEM1024 & SecP256r1MLKEM768 require Traefik v3.6+ (Go 1.26+)
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: default
+  namespace: default
+spec:
+  minVersion: VersionTLS13
+  sniStrict: true
+  alpnProtocols:
+    - h2
+  curvePreferences:
+    - SecP384r1MLKEM1024
+    - X25519MLKEM768
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Traefik Proxy Docs: TLS Options & Post-Quantum curvePreferences](https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/tls-options/), [Traefik Proxy Docs: TLS Algorithms & Post-Quantum Key Exchange](https://doc.traefik.io/traefik/security/tls-algorithms/), [Traefik PR #11731: Support X25519MLKEM768 in curvePreferences (v3.5+)](https://github.com/traefik/traefik/pull/11731)
+
+#### Harbor OCI Container Registry on Kubernetes (Helm + PQ Edge)
+- Minimum Version: Harbor Helm Chart v1.16+ (Harbor v2.12+)
+- Support: PQ Edge TLS (Gateway/Ingress) + Internal TLS
+- Summary: Configures Harbor's official Helm chart (`expose.tls`, Gateway API `expose.route`, or Ingress `expose.ingress` plus `internalTLS`) for hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` image push/pull transport and strong internal cluster TLS.
+- Note: Harbor stores OCI artifact signatures created by Cosign and Notation; both tools currently sign with classical keys (prefer ECDSA P-384 keys over P-256 while tracking FIPS 204 `ML-DSA` support). Pair `expose.type: route` with an Envoy Gateway `ClientTrafficPolicy` for actively maintained `X25519MLKEM768` termination.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# harbor-pqc-values.yaml — Harbor Helm Chart (Ingress TLS + OpenSSL 3.5+ / Envoy Edge + Internal TLS)
+# Install: helm upgrade --install harbor harbor/harbor -n harbor --create-namespace -f harbor-pqc-values.yaml
+expose:
+  type: ingress
+  tls:
+    enabled: true
+    certSource: secret
+    secret:
+      # Provision with cert-manager using ECDSA P-384 privateKey
+      secretName: example-com-tls
+  ingress:
+    hosts:
+      core: "example.com"
+    controller: default
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "0"
+
+externalURL: "https://example.com"
+
+internalTLS:
+  enabled: true
+  strong_ssl_ciphers: true
+  certSource: "auto"
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# harbor-pqc-values.yaml — Harbor Helm Chart via Gateway API HTTPRoute (Envoy Gateway SecP384r1MLKEM1024)
+# Attach an Envoy Gateway ClientTrafficPolicy with ecdhCurves: [SecP384r1MLKEM1024, X25519MLKEM768] to the Gateway
+expose:
+  type: route
+  tls:
+    enabled: true
+    certSource: none
+  route:
+    parentRefs:
+      - name: edge-pqc-gateway
+        namespace: default
+        sectionName: https
+        group: gateway.networking.k8s.io
+        kind: Gateway
+    hosts:
+      - "example.com"
+
+externalURL: "https://example.com"
+
+internalTLS:
+  enabled: true
+  strong_ssl_ciphers: true
+  certSource: "auto"
+
+# Artifact signing note: Sign OCI images with Cosign or Notation using ECDSA P-384 keys
+# until FIPS 204 (ML-DSA) OCI signature verification lands upstream.
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Harbor Helm Chart values.yaml (expose.tls, ingress, route, internalTLS)](https://github.com/goharbor/harbor-helm/blob/main/values.yaml), [Harbor Docs: High Availability Installation with Helm](https://goharbor.io/docs/2.14.0/install-config/harbor-ha-helm/), [Harbor Docs: Sign Images (Cosign & Notation)](https://goharbor.io/docs/2.14.0/working-with-projects/working-with-images/sign-images/)
+
 ### Category: SSH, VPN & Mail
 
 #### OpenSSH (Server & Client)
