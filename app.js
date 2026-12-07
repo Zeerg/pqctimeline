@@ -429,13 +429,23 @@
     return 'tag-info';
   }
 
+  function getLocalTodayParts(now = new Date()) {
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
+    const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const label = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return { year, month, day, iso, label, tz };
+  }
+
   function daysUntil(isoDate) {
-    const now = new Date();
-    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const today = getLocalTodayParts();
+    const todayMidnight = Date.UTC(today.year, today.month - 1, today.day);
     const parts = String(isoDate).split('-').map(Number);
     if (parts.length !== 3) return '';
-    const targetUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
-    const diffDays = Math.ceil((targetUtc - todayUtc) / 86400000);
+    const targetMidnight = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+    const diffDays = Math.round((targetMidnight - todayMidnight) / 86400000);
     if (diffDays <= 0) return 'ACTIVE';
     return `T-${diffDays}D`;
   }
@@ -537,8 +547,10 @@
     const sShipped = allStandards.filter((s) => s.status === 'shipped').length;
     const sPending = allStandards.length - sShipped;
 
-    const nowIso = new Date().toISOString().slice(0, 10);
-    const todayLabel = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
+    const today = getLocalTodayParts();
+    const nowIso = today.iso;
+    const todayLabel = today.label;
+    const todayTitle = today.tz ? `Local date (${today.tz})` : 'Local browser date';
     const cutoffButtonsHtml = renderCutoffButtonsHtml();
 
     el.timelineRail.innerHTML = `
@@ -592,7 +604,7 @@
         insertedToday = true;
         rows.push(`
           <div class="timeline-today">
-            <span class="timeline-today-pill mono">TODAY · ${escapeHtml(todayLabel)}</span>
+            <span class="timeline-today-pill mono" title="${escapeHtml(todayTitle)}">TODAY · ${escapeHtml(todayLabel)}</span>
             <span class="timeline-today-line" aria-hidden="true"></span>
           </div>
         `);
