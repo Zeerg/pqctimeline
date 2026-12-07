@@ -52,6 +52,11 @@ Common accuracy traps caught across audits (do not reintroduce these):
 - **Scaleway Key Manager**: CLI subcommand is `scw keymanager` (no hyphen), while the REST API path is `/key-manager/v1alpha1/...`.
 - **OpenSSL 3.5 docs & signing**: `docs.openssl.org/3.5/man1/` and `man3/` URLs use trailing slashes (`.html` returns 404); `ML-DSA`/`SLH-DSA` signing uses `openssl pkeyutl -sign -rawin`.
 - **Oracle OCI API Gateway vs Flexible LB**: `oci_apigateway_gateway` manages TLS 1.3 and hybrid `ML-KEM` automatically in the OCI service plane (no `protocols`/`groups` HCL attributes); `oci_load_balancer_listener` with `TLSv1.3` requires a TLS 1.3-compatible `cipher_suite_name`.
+- **Apache Tomcat**: `<SSLHostConfig groups="...">` takes a **comma-separated** list (e.g., `X25519MLKEM768,SecP384r1MLKEM1024,x25519`), not colon-separated.
+- **Exim**: do not place TLS 1.3 cipher suites (`TLS_AES_*`) inside `tls_require_ciphers`; configure OpenSSL groups via `openssl_options` / `tls_eccurve` or system OpenSSL `crypto-policies`.
+- **Fastly**: `.ssl_enable_pq_kex = true;` is a VCL backend attribute (not a REST API JSON field); client-to-Fastly edge PQ TLS is enabled automatically.
+- **OpenLDAP**: `olcTLSProtocolMin: 3.4` enforces TLS 1.3 (wire version `0x0304`), whereas `3.3` is TLS 1.2.
+- **AWS ELB PQ policies**: `ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07` is ALB-only (NLB uses `ELBSecurityPolicy-TLS13-1-3-PQ-2025-09` or `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`).
 - **Config `verify` commands**: every `openssl s_client -connect` command must include `-servername` for SNI, and template placeholders are restricted to `{{domain}}`, `{{domain_slug}}`, and `{{hsts_line}}` (enforced by `scripts/validate.py`).
 
 ## Dataset schemas
