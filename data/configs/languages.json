@@ -24,7 +24,7 @@
     },
     "templates": {
       "hybrid": [
-        "// pqc_tls.go — Go 1.24+ Native PQC TLS & ML-KEM-768",
+        "// pqc_tls.go \u2014 Go 1.24+ Native PQC TLS & ML-KEM-768",
         "package main",
         "",
         "import (",
@@ -58,7 +58,7 @@
         "}"
       ],
       "cnsa2": [
-        "// pqc_tls.go — Go 1.24+ ML-KEM-1024 (CNSA 2.0 Level 5 KEM)",
+        "// pqc_tls.go \u2014 Go 1.24+ ML-KEM-1024 (CNSA 2.0 Level 5 KEM)",
         "package main",
         "",
         "import (",
@@ -86,7 +86,7 @@
         "}"
       ],
       "compat": [
-        "// pqc_tls.go — Go 1.24+ Transitional (TLS 1.3 PQ + TLS 1.2)",
+        "// pqc_tls.go \u2014 Go 1.24+ Transitional (TLS 1.3 PQ + TLS 1.2)",
         "tlsCfg := &tls.Config{",
         "    MinVersion: tls.VersionTLS12,",
         "    CurvePreferences: []tls.CurveID{",
@@ -118,7 +118,7 @@
     "category": "lang",
     "lang": "javascript",
     "filename": "pqc-server.mjs",
-    "minVersion": "Node.js v24.7+ · OpenSSL 3.5+",
+    "minVersion": "Node.js v24.7+ \u00b7 OpenSSL 3.5+",
     "support": "Native node:crypto",
     "supportTone": "emerald",
     "tags": [
@@ -130,7 +130,7 @@
       "ml-dsa"
     ],
     "summary": "Enforces hybrid ML-KEM TLS 1.3 in node:https and demonstrates native ML-KEM / ML-DSA primitives in node:crypto.",
-    "note": "Check `node -p process.versions.openssl` — must be 3.5.0+ for native X25519MLKEM768, crypto.encapsulate(), and ML-DSA.",
+    "note": "Check `node -p process.versions.openssl` \u2014 must be 3.5.0+ for native X25519MLKEM768, crypto.encapsulate(), and ML-DSA.",
     "verify": {
       "hybrid": "node -p \"'Node ' + process.version + ' / OpenSSL ' + process.versions.openssl\"",
       "cnsa2": "node -p \"'Node ' + process.version + ' / OpenSSL ' + process.versions.openssl\"",
@@ -138,7 +138,7 @@
     },
     "templates": {
       "hybrid": [
-        "// pqc-server.mjs — Node.js v24.7+ Hybrid Modern",
+        "// pqc-server.mjs \u2014 Node.js v24.7+ Hybrid Modern",
         "import https from 'node:https';",
         "import fs from 'node:fs';",
         "import crypto from 'node:crypto';",
@@ -161,7 +161,7 @@
         "}, (req, res) => res.end(JSON.stringify({ ok, kemMatch: sharedKey.equals(recovered) }))).listen(443);"
       ],
       "cnsa2": [
-        "// pqc-server.mjs — Node.js v24.7+ CNSA 2.0 Strict (ML-KEM-1024 + ML-DSA-87)",
+        "// pqc-server.mjs \u2014 Node.js v24.7+ CNSA 2.0 Strict (ML-KEM-1024 + ML-DSA-87)",
         "import https from 'node:https';",
         "import fs from 'node:fs';",
         "import crypto from 'node:crypto';",
@@ -183,7 +183,7 @@
         "}, (req, res) => res.end(JSON.stringify({ ok, kemMatch: sharedKey.equals(recovered) }))).listen(443);"
       ],
       "compat": [
-        "// pqc-server.mjs — Node.js v24.7+ Transitional",
+        "// pqc-server.mjs \u2014 Node.js v24.7+ Transitional",
         "import https from 'node:https';",
         "import fs from 'node:fs';",
         "",
@@ -212,7 +212,7 @@
     "category": "lang",
     "lang": "rust",
     "filename": "pqc_tls.rs",
-    "minVersion": "rustls 0.23.25+ · aws-lc-rs",
+    "minVersion": "rustls 0.23.25+ \u00b7 aws-lc-rs",
     "support": "Memory-Safe Native PQ",
     "supportTone": "emerald",
     "tags": [
@@ -308,7 +308,7 @@
     "category": "lang",
     "lang": "python",
     "filename": "pqc_tls.py",
-    "minVersion": "Python 3.13+ · OpenSSL 3.5+",
+    "minVersion": "Python 3.13+ \u00b7 OpenSSL 3.5+",
     "support": "OpenSSL 3.5+ Linked",
     "supportTone": "emerald",
     "tags": [
@@ -319,7 +319,7 @@
       "uvicorn",
       "django"
     ],
-    "summary": "Configures Python’s ssl.SSLContext for TLS 1.3 hybrid ML-KEM and guards against older OpenSSL builds at startup.",
+    "summary": "Configures Python\u2019s ssl.SSLContext for TLS 1.3 hybrid ML-KEM and guards against older OpenSSL builds at startup.",
     "note": "Python inherits the OpenSSL library it was compiled against. Verify with `python3 -c \"import ssl; print(ssl.OPENSSL_VERSION)\"`.",
     "verify": {
       "hybrid": "python3 -c \"import ssl; print(ssl.OPENSSL_VERSION)\"",
@@ -328,7 +328,7 @@
     },
     "templates": {
       "hybrid": [
-        "# pqc_tls.py — Python Post-Quantum TLS 1.3 Context (Hybrid Modern)",
+        "# pqc_tls.py \u2014 Python Post-Quantum TLS 1.3 Context (Hybrid Modern)",
         "import ssl, socket",
         "",
         "def create_pqc_server_context(certfile: str, keyfile: str) -> ssl.SSLContext:",
@@ -349,7 +349,7 @@
         "        print(tls.version(), tls.cipher())"
       ],
       "cnsa2": [
-        "# pqc_tls.py — Python CNSA 2.0 Strict (pin Groups in /etc/ssl/openssl.cnf)",
+        "# pqc_tls.py \u2014 Python CNSA 2.0 Strict (pin Groups in /etc/ssl/openssl.cnf)",
         "import ssl",
         "",
         "def create_cnsa2_context(certfile: str, keyfile: str) -> ssl.SSLContext:",
@@ -362,7 +362,7 @@
         "    return ctx"
       ],
       "compat": [
-        "# pqc_tls.py — Python Transitional Context",
+        "# pqc_tls.py \u2014 Python Transitional Context",
         "import ssl",
         "",
         "def create_compat_context(certfile: str, keyfile: str) -> ssl.SSLContext:",
@@ -385,11 +385,11 @@
   },
   {
     "id": "java",
-    "name": "Java (JDK 24+ JEP 496/497 · JDK 27 JEP 527)",
+    "name": "Java (JDK 24+ JEP 496/497 \u00b7 JDK 27 JEP 527)",
     "category": "lang",
     "lang": "java",
     "filename": "PqcCryptoDemo.java",
-    "minVersion": "OpenJDK 24+ (JCA ML-KEM/ML-DSA) · JDK 27+ (JEP 527 TLS 1.3)",
+    "minVersion": "OpenJDK 24+ (JCA ML-KEM/ML-DSA) \u00b7 JDK 27+ (JEP 527 TLS 1.3)",
     "support": "Native JEP 496/497/527",
     "supportTone": "emerald",
     "tags": [
@@ -418,7 +418,7 @@
         "",
         "public class PqcCryptoDemo {",
         "    public static void main(String[] args) throws Exception {",
-        "        // JEP 496 — FIPS 203 ML-KEM-768",
+        "        // JEP 496 \u2014 FIPS 203 ML-KEM-768",
         "        KeyPairGenerator kemKpg = KeyPairGenerator.getInstance(\"ML-KEM\");",
         "        kemKpg.initialize(NamedParameterSpec.ML_KEM_768);",
         "        KeyPair kp = kemKpg.generateKeyPair();",
@@ -427,7 +427,7 @@
         "        KEM.Encapsulated enc = kem.newEncapsulator(kp.getPublic()).encapsulate();",
         "        var secret = kem.newDecapsulator(kp.getPrivate()).decapsulate(enc.encapsulation());",
         "",
-        "        // JEP 497 — FIPS 204 ML-DSA-65",
+        "        // JEP 497 \u2014 FIPS 204 ML-DSA-65",
         "        KeyPairGenerator dsaKpg = KeyPairGenerator.getInstance(\"ML-DSA\");",
         "        dsaKpg.initialize(NamedParameterSpec.ML_DSA_65);",
         "        KeyPair sigKp = dsaKpg.generateKeyPair();",
@@ -515,7 +515,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/ssl/openssl-pqc.cnf — System-Wide OpenSSL 3.5+ (Hybrid Modern)",
+        "# /etc/ssl/openssl-pqc.cnf \u2014 System-Wide OpenSSL 3.5+ (Hybrid Modern)",
         "openssl_conf = openssl_init",
         "",
         "[openssl_init]",
@@ -533,7 +533,7 @@
         "# openssl genpkey -algorithm SLH-DSA-SHA2-256f -out root-ca-slhdsa.key"
       ],
       "cnsa2": [
-        "# /etc/ssl/openssl-pqc.cnf — System-Wide OpenSSL 3.5+ (CNSA 2.0 Strict)",
+        "# /etc/ssl/openssl-pqc.cnf \u2014 System-Wide OpenSSL 3.5+ (CNSA 2.0 Strict)",
         "openssl_conf = openssl_init",
         "",
         "[openssl_init]",
@@ -552,7 +552,7 @@
         "# openssl req -new -x509 -key {{domain}}-mldsa87.key -out {{domain}}-mldsa87.crt -days 90 -subj \"/CN={{domain}}\""
       ],
       "compat": [
-        "# /etc/ssl/openssl-pqc.cnf — System-Wide OpenSSL 3.5+ (Transitional)",
+        "# /etc/ssl/openssl-pqc.cnf \u2014 System-Wide OpenSSL 3.5+ (Transitional)",
         "openssl_conf = openssl_init",
         "",
         "[openssl_init]",
@@ -591,7 +591,7 @@
     "category": "lang",
     "lang": "ruby",
     "filename": "pqc_tls.rb",
-    "minVersion": "Ruby 3.3 / 3.4+ · OpenSSL 3.5+",
+    "minVersion": "Ruby 3.3 / 3.4+ \u00b7 OpenSSL 3.5+",
     "support": "System OpenSSL 3.5+",
     "supportTone": "emerald",
     "tags": [
@@ -611,7 +611,7 @@
     },
     "templates": {
       "hybrid": [
-        "# pqc_tls.rb — Ruby 3.3/3.4+ with OpenSSL 3.5+ (Hybrid Modern)",
+        "# pqc_tls.rb \u2014 Ruby 3.3/3.4+ with OpenSSL 3.5+ (Hybrid Modern)",
         "require 'net/http'",
         "require 'openssl'",
         "require 'uri'",
@@ -637,7 +637,7 @@
         "# }"
       ],
       "cnsa2": [
-        "# pqc_tls.rb — Ruby with OpenSSL 3.5+ (CNSA 2.0 Level 5)",
+        "# pqc_tls.rb \u2014 Ruby with OpenSSL 3.5+ (CNSA 2.0 Level 5)",
         "require 'openssl'",
         "",
         "ctx = OpenSSL::SSL::SSLContext.new",
@@ -650,7 +650,7 @@
         "# so Net::HTTP, Sidekiq/Redis TLS, and pg (libpq) inherit CNSA 2.0 curves globally."
       ],
       "compat": [
-        "# pqc_tls.rb — Ruby Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)",
+        "# pqc_tls.rb \u2014 Ruby Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)",
         "require 'openssl'",
         "",
         "ctx = OpenSSL::SSL::SSLContext.new",
@@ -676,7 +676,7 @@
     "category": "lang",
     "lang": "csharp",
     "filename": "PqcCrypto.cs",
-    "minVersion": ".NET 10 / .NET 11 · Windows CNG or OpenSSL 3.5+",
+    "minVersion": ".NET 10 / .NET 11 \u00b7 Windows CNG or OpenSSL 3.5+",
     "support": "Native BCL (MLKem/MLDsa/SlhDsa)",
     "supportTone": "emerald",
     "tags": [
@@ -690,7 +690,7 @@
       "symcrypt"
     ],
     "summary": "Uses the built-in `System.Security.Cryptography.MLKem`, `MLDsa`, `SlhDsa`, and `CompositeMLDsa` classes backed by Windows CNG/SymCrypt or Linux OpenSSL 3.5+ alongside Kestrel TLS 1.3.",
-    "note": "Always check `MLKem.IsSupported` / `MLDsa.IsSupported` at startup — Linux containers require OpenSSL 3.5+ (or SymCrypt-OpenSSL on Azure Linux) and Windows requires Server 2025 / Windows 11 24H2+. The PQC APIs intentionally do not derive from `AsymmetricAlgorithm`, and secret-key members were renamed to `PrivateKey` (for example `ImportMLDsaPrivateKey`) from earlier previews.",
+    "note": "Always check `MLKem.IsSupported` / `MLDsa.IsSupported` at startup \u2014 Linux containers require OpenSSL 3.5+ (or SymCrypt-OpenSSL on Azure Linux) and Windows requires Server 2025 / Windows 11 24H2+. The PQC APIs intentionally do not derive from `AsymmetricAlgorithm`, and secret-key members were renamed to `PrivateKey` (for example `ImportMLDsaPrivateKey`) from earlier previews.",
     "verify": {
       "hybrid": "dotnet --info && openssl list -tls-groups 2>/dev/null | grep -i mlkem",
       "cnsa2": "dotnet --info",
@@ -698,7 +698,7 @@
     },
     "templates": {
       "hybrid": [
-        "// PqcCrypto.cs — .NET 10 Native FIPS 203 (ML-KEM-768) & FIPS 204 (ML-DSA-65)",
+        "// PqcCrypto.cs \u2014 .NET 10 Native FIPS 203 (ML-KEM-768) & FIPS 204 (ML-DSA-65)",
         "using System.Security.Cryptography;",
         "using System.Text;",
         "",
@@ -719,7 +719,7 @@
         "bool ok = dsaKey.VerifyData(msg, sig);"
       ],
       "cnsa2": [
-        "// PqcCrypto.cs — .NET 10 CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 + Kestrel TLS 1.3)",
+        "// PqcCrypto.cs \u2014 .NET 10 CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 + Kestrel TLS 1.3)",
         "using System.Security.Authentication;",
         "using System.Security.Cryptography;",
         "",
@@ -735,7 +735,7 @@
         "// });"
       ],
       "compat": [
-        "// PqcCrypto.cs — .NET 10 Runtime Feature Detection & Safe Fallback",
+        "// PqcCrypto.cs \u2014 .NET 10 Runtime Feature Detection & Safe Fallback",
         "using System.Security.Cryptography;",
         "",
         "Console.WriteLine($\"ML-KEM supported:  {MLKem.IsSupported}\");",
@@ -772,7 +772,7 @@
     "category": "lang",
     "lang": "bash",
     "filename": "pqc-tls-fleet-audit.sh",
-    "minVersion": "OpenSSL 3.5+ · cURL 8.13+",
+    "minVersion": "OpenSSL 3.5+ \u00b7 cURL 8.13+",
     "support": "Active CBOM & DPI Firewall Scanner",
     "supportTone": "emerald",
     "tags": [
@@ -881,7 +881,7 @@
     },
     "templates": {
       "hybrid": [
-        "/* wolfssl-pqc-tls.c — Hybrid Modern TLS 1.3 (X25519MLKEM768) */",
+        "/* wolfssl-pqc-tls.c \u2014 Hybrid Modern TLS 1.3 (X25519MLKEM768) */",
         "/* Build: ./configure --enable-tls13 --enable-mlkem --enable-pqc-hybrids --enable-dilithium */",
         "#include <wolfssl/options.h>",
         "#include <wolfssl/ssl.h>",
@@ -900,7 +900,7 @@
         "}"
       ],
       "cnsa2": [
-        "/* wolfssl-pqc-tls.c — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM) */",
+        "/* wolfssl-pqc-tls.c \u2014 CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM) */",
         "/* Build with --enable-pqc-hybrids --enable-tls-mlkem-standalone */",
         "#include <wolfssl/options.h>",
         "#include <wolfssl/ssl.h>",
@@ -917,7 +917,7 @@
         "}"
       ],
       "compat": [
-        "/* wolfssl-pqc-tls.c — Transitional (TLS 1.3 Hybrid + Classical Fallback) */",
+        "/* wolfssl-pqc-tls.c \u2014 Transitional (TLS 1.3 Hybrid + Classical Fallback) */",
         "WOLFSSL_CTX* ctx = wolfSSL_CTX_new(wolfTLS_client_method());",
         "wolfSSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION);",
         "wolfSSL_CTX_set1_groups_list(ctx, \"X25519MLKEM768:X25519:P-256\");"
@@ -954,7 +954,7 @@
       "X25519MLKEM768"
     ],
     "summary": "Enables finalized FIPS 203 ML-KEM, FIPS 204 ML-DSA, and BCJSSE hybrid TLS 1.3 on Java 17/21/25 via Bouncy Castle 1.87+ without waiting for a full JVM upgrade.",
-    "note": "Bouncy Castle `v1.87+` uses finalized NIST algorithm names (`ML-KEM`, `ML-DSA`, `SLH-DSA`) — remove deprecated pre-standard `Kyber`/`Dilithium` names to guarantee interop.",
+    "note": "Bouncy Castle `v1.87+` uses finalized NIST algorithm names (`ML-KEM`, `ML-DSA`, `SLH-DSA`) \u2014 remove deprecated pre-standard `Kyber`/`Dilithium` names to guarantee interop.",
     "verify": {
       "hybrid": "java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample",
       "cnsa2": "java -Djdk.tls.namedGroups=SecP384r1MLKEM1024 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample",
@@ -962,7 +962,7 @@
     },
     "templates": {
       "hybrid": [
-        "// BouncyCastlePqcExample.java — Bouncy Castle 1.87+ (ML-KEM-768, ML-DSA-65 & BCJSSE)",
+        "// BouncyCastlePqcExample.java \u2014 Bouncy Castle 1.87+ (ML-KEM-768, ML-DSA-65 & BCJSSE)",
         "import java.security.*;",
         "import org.bouncycastle.jce.provider.BouncyCastleProvider;",
         "import org.bouncycastle.jcajce.spec.MLDSAParameterSpec;",
@@ -988,7 +988,7 @@
         "}"
       ],
       "cnsa2": [
-        "// BouncyCastlePqcExample.java — CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
+        "// BouncyCastlePqcExample.java \u2014 CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
         "Security.insertProviderAt(new BouncyCastleProvider(), 1);",
         "KeyPairGenerator kemKpg = KeyPairGenerator.getInstance(\"ML-KEM\", \"BC\");",
         "kemKpg.initialize(MLKEMParameterSpec.ml_kem_1024, new SecureRandom());",
@@ -1036,7 +1036,7 @@
       "SecP384r1MLKEM1024"
     ],
     "summary": "Audits PHP's linked OpenSSL & libcurl versions and enforces TLS 1.3 with hybrid X25519MLKEM768 / SecP384r1MLKEM1024 on outbound PHP curl and SSL stream clients.",
-    "note": "Check `php -r 'echo OPENSSL_VERSION_TEXT;'` and `curl_version()['ssl_version']` — PHP inherits hybrid `ML-KEM` directly from OpenSSL `3.5+` and `libcurl` `8.13+`.",
+    "note": "Check `php -r 'echo OPENSSL_VERSION_TEXT;'` and `curl_version()['ssl_version']` \u2014 PHP inherits hybrid `ML-KEM` directly from OpenSSL `3.5+` and `libcurl` `8.13+`.",
     "verify": {
       "hybrid": "php -r 'echo OPENSSL_VERSION_TEXT . PHP_EOL; print_r(curl_version()[\"ssl_version\"]);'",
       "cnsa2": "php -r 'echo OPENSSL_VERSION_TEXT . PHP_EOL;'",
@@ -1045,7 +1045,7 @@
     "templates": {
       "hybrid": [
         "<?php",
-        "// php-pqc-tls.php — Hybrid Modern TLS 1.3 via PHP cURL + OpenSSL 3.5+",
+        "// php-pqc-tls.php \u2014 Hybrid Modern TLS 1.3 via PHP cURL + OpenSSL 3.5+",
         "echo 'OpenSSL: ' . OPENSSL_VERSION_TEXT . PHP_EOL;",
         "",
         "$ch = curl_init('https://{{domain}}/');",
@@ -1062,7 +1062,7 @@
       ],
       "cnsa2": [
         "<?php",
-        "// php-pqc-tls.php — CNSA 2.0 Strict (ML-KEM-1024 + TLS 1.3)",
+        "// php-pqc-tls.php \u2014 CNSA 2.0 Strict (ML-KEM-1024 + TLS 1.3)",
         "$ch = curl_init('https://{{domain}}/');",
         "curl_setopt_array($ch, [",
         "    CURLOPT_RETURNTRANSFER    => true,",
@@ -1075,7 +1075,7 @@
       ],
       "compat": [
         "<?php",
-        "// php-pqc-tls.php — Stream Context Fallback (Inherits OpenSSL 3.5+ System Defaults)",
+        "// php-pqc-tls.php \u2014 Stream Context Fallback (Inherits OpenSSL 3.5+ System Defaults)",
         "$ctx = stream_context_create([",
         "    'ssl' => [",
         "        'verify_peer'      => true,",
@@ -1123,7 +1123,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/gnutls/config — GnuTLS 3.8.9+ Hybrid Modern System Priority Override",
+        "# /etc/gnutls/config \u2014 GnuTLS 3.8.9+ Hybrid Modern System Priority Override",
         "[priorities]",
         "SYSTEM = NORMAL:-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-X25519-MLKEM768:+GROUP-SECP256R1-MLKEM768:+GROUP-X25519:+GROUP-SECP256R1",
         "",
@@ -1131,7 +1131,7 @@
         "# gnutls-cli --priority='@SYSTEM' -p 443 {{domain}} </dev/null"
       ],
       "cnsa2": [
-        "# /etc/gnutls/config — GnuTLS 3.8.9+ CNSA 2.0 Level-5 Priority",
+        "# /etc/gnutls/config \u2014 GnuTLS 3.8.9+ CNSA 2.0 Level-5 Priority",
         "[priorities]",
         "SYSTEM = NONE:+VERS-TLS1.3:+AES-256-GCM:+AEAD:+SHA384:+GROUP-SECP384R1-MLKEM1024:+SIGN-ECDSA-SECP384R1-SHA384:+SIGN-RSA-PSS-RSAE-SHA384",
         "",
@@ -1139,7 +1139,7 @@
         "# gnutls-cli --priority='@SYSTEM' -p 443 {{domain}} </dev/null"
       ],
       "compat": [
-        "# /etc/gnutls/config — Transitional (TLS 1.3 Hybrid ML-KEM + TLS 1.2 Fallback)",
+        "# /etc/gnutls/config \u2014 Transitional (TLS 1.3 Hybrid ML-KEM + TLS 1.2 Fallback)",
         "[priorities]",
         "SYSTEM = NORMAL:-VERS-ALL:+VERS-TLS1.3:+VERS-TLS1.2:+GROUP-X25519-MLKEM768:+GROUP-SECP256R1-MLKEM768"
       ]
@@ -1182,7 +1182,7 @@
     },
     "templates": {
       "hybrid": [
-        "// botan_pqc.cpp — Botan 3.6+ Native FIPS 203 ML-KEM-768 & FIPS 204 ML-DSA-65",
+        "// botan_pqc.cpp \u2014 Botan 3.6+ Native FIPS 203 ML-KEM-768 & FIPS 204 ML-DSA-65",
         "#include <botan/auto_rng.h>",
         "#include <botan/ml_dsa.h>",
         "#include <botan/ml_kem.h>",
@@ -1207,7 +1207,7 @@
         "}"
       ],
       "cnsa2": [
-        "// botan_pqc.cpp — CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
+        "// botan_pqc.cpp \u2014 CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
         "Botan::AutoSeeded_RNG rng;",
         "Botan::ML_KEM_PrivateKey kem_sk(rng, Botan::ML_KEM_Mode::ML_KEM_1024);",
         "Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);"
@@ -1257,7 +1257,7 @@
     },
     "templates": {
       "hybrid": [
-        "// hpke_xwing.go — Go 1.26+ HPKE with hybrid ML-KEM-768 + X25519",
+        "// hpke_xwing.go \u2014 Go 1.26+ HPKE with hybrid ML-KEM-768 + X25519",
         "package main",
         "",
         "import (",
@@ -1283,7 +1283,7 @@
         "}"
       ],
       "cnsa2": [
-        "// hpke_xwing.go — Go 1.26+ HPKE CNSA 2.0 Level 5 (ML-KEM-1024)",
+        "// hpke_xwing.go \u2014 Go 1.26+ HPKE CNSA 2.0 Level 5 (ML-KEM-1024)",
         "kem, kdf, aead := hpke.MLKEM1024(), hpke.HKDFSHA384(), hpke.AES256GCM()",
         "priv, err := kem.GenerateKey()",
         "if err != nil { log.Fatal(err) }",
@@ -1292,7 +1292,7 @@
         "_ = ct"
       ],
       "compat": [
-        "// hpke_xwing.go — Go 1.26+ HPKE hybrid ML-KEM-768 + P-256 (FIPS-friendly classical component)",
+        "// hpke_xwing.go \u2014 Go 1.26+ HPKE hybrid ML-KEM-768 + P-256 (FIPS-friendly classical component)",
         "kem, kdf, aead := hpke.MLKEM768P256(), hpke.HKDFSHA256(), hpke.AES256GCM()",
         "priv, err := kem.GenerateKey()",
         "if err != nil { log.Fatal(err) }",
@@ -1343,7 +1343,7 @@
     },
     "templates": {
       "hybrid": [
-        "// AppleCryptoKitPQC.swift — iOS 26 / macOS 26 Hybrid Modern (X-Wing + ML-DSA-65)",
+        "// AppleCryptoKitPQC.swift \u2014 iOS 26 / macOS 26 Hybrid Modern (X-Wing + ML-DSA-65)",
         "import CryptoKit",
         "import Foundation",
         "",
@@ -1371,7 +1371,7 @@
         "}"
       ],
       "cnsa2": [
-        "// AppleCryptoKitPQC.swift — CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)",
+        "// AppleCryptoKitPQC.swift \u2014 CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)",
         "import CryptoKit",
         "import Foundation",
         "",
@@ -1391,7 +1391,7 @@
         "}"
       ],
       "compat": [
-        "// AppleCryptoKitPQC.swift — Transitional (iOS 26 / macOS 26 PQC with Classical Fallback)",
+        "// AppleCryptoKitPQC.swift \u2014 Transitional (iOS 26 / macOS 26 PQC with Classical Fallback)",
         "import CryptoKit",
         "import Foundation",
         "",
@@ -1434,6 +1434,402 @@
       {
         "label": "Apple Support: Prepare Your Network for Quantum-Secure Encryption in TLS",
         "url": "https://support.apple.com/en-us/122756"
+      }
+    ]
+  },
+  {
+    "id": "elixir-erlang-otp-pqc",
+    "name": "Elixir / Erlang/OTP 28.3+ (:ssl Hybrid TLS 1.3)",
+    "category": "lang",
+    "lang": "elixir",
+    "filename": "pqc_ssl.exs",
+    "minVersion": "Erlang/OTP 28.3+ (29.0+ default) + OpenSSL 3.5+",
+    "support": "Stdlib Native",
+    "supportTone": "emerald",
+    "tags": [
+      "elixir",
+      "erlang",
+      "otp",
+      "beam",
+      "ssl",
+      "x25519mlkem768",
+      "secp384r1mlkem1024"
+    ],
+    "summary": "Native Erlang/OTP :ssl TLS 1.3 hybrid post-quantum key exchange (x25519mlkem768, secp384r1mlkem1024) for Elixir, Phoenix, Bandit, and Cowboy.",
+    "note": "Erlang/OTP 28.3 (ssl 11.5, PR-10262) added x25519mlkem768, secp256r1mlkem768, and secp384r1mlkem1024 to supported_groups when :crypto is linked against OpenSSL 3.5+. Erlang/OTP 29.0 (ssl 11.7, PR-10949) makes x25519mlkem768 the most preferred default group and also supports pure mlkem1024/mlkem768/mlkem512 when explicitly configured.",
+    "verify": {
+      "hybrid": "erl -noshell -eval 'application:ensure_all_started(ssl), io:format(\"~p~n\", [ssl:groups()]), halt().' && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 < /dev/null 2>&1 | grep -E 'Protocol|Peer Temp Key|Server Temp Key'",
+      "cnsa2": "erl -noshell -eval 'application:ensure_all_started(ssl), io:format(\"~p~n\", [ssl:groups()]), halt().' && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 < /dev/null 2>&1 | grep -E 'Protocol|Peer Temp Key|Server Temp Key'",
+      "compat": "erl -noshell -eval 'application:ensure_all_started(ssl), io:format(\"~p~n\", [ssl:groups(default)]), halt().'"
+    },
+    "templates": {
+      "hybrid": [
+        "# pqc_ssl.exs \u2014 Elixir / Erlang/OTP 28.3+ Hybrid PQC TLS 1.3 (:ssl)",
+        "# Requires BEAM :crypto linked against OpenSSL 3.5+",
+        "ssl_opts = [",
+        "  certfile: \"/etc/ssl/certs/fullchain.pem\",",
+        "  keyfile: \"/etc/ssl/private/privkey.pem\",",
+        "  versions: [:\"tlsv1.3\"],",
+        "  supported_groups: [",
+        "    :x25519mlkem768,",
+        "    :secp256r1mlkem768,",
+        "    :x25519,",
+        "    :secp256r1",
+        "  ]",
+        "]",
+        "",
+        "# Direct :ssl listener (or pass cipher_suite/transport_options to Bandit/Cowboy)",
+        "{:ok, listen_socket} = :ssl.listen(443, ssl_opts)",
+        "IO.puts(\"Listening on https://{{domain}} (x25519mlkem768)\")",
+        ":ssl.close(listen_socket)"
+      ],
+      "cnsa2": [
+        "# pqc_ssl.exs \u2014 Elixir / Erlang/OTP 28.3+ CNSA 2.0 Level 5 TLS 1.3 (:ssl)",
+        "ssl_opts = [",
+        "  certfile: \"/etc/ssl/certs/fullchain.pem\",",
+        "  keyfile: \"/etc/ssl/private/privkey.pem\",",
+        "  versions: [:\"tlsv1.3\"],",
+        "  supported_groups: [",
+        "    :secp384r1mlkem1024,",
+        "    :mlkem1024",
+        "  ]",
+        "]",
+        "",
+        "{:ok, listen_socket} = :ssl.listen(443, ssl_opts)",
+        "IO.puts(\"Listening on https://{{domain}} (secp384r1mlkem1024)\")",
+        ":ssl.close(listen_socket)"
+      ],
+      "compat": [
+        "# pqc_ssl.exs \u2014 Elixir / Erlang/OTP 28.3+ Transitional (TLS 1.3 PQ + TLS 1.2)",
+        "ssl_opts = [",
+        "  certfile: \"/etc/ssl/certs/fullchain.pem\",",
+        "  keyfile: \"/etc/ssl/private/privkey.pem\",",
+        "  versions: [:\"tlsv1.3\", :\"tlsv1.2\"],",
+        "  supported_groups: [",
+        "    :x25519mlkem768,",
+        "    :x25519,",
+        "    :secp256r1,",
+        "    :secp384r1",
+        "  ]",
+        "]",
+        "",
+        "{:ok, listen_socket} = :ssl.listen(443, ssl_opts)",
+        "IO.puts(\"Listening on https://{{domain}} (hybrid + TLS 1.2 fallback)\")",
+        ":ssl.close(listen_socket)"
+      ]
+    },
+    "references": [
+      {
+        "label": "Erlang/OTP ssl Module Documentation (group/0 & supported_groups)",
+        "url": "https://www.erlang.org/doc/apps/ssl/ssl.html"
+      },
+      {
+        "label": "Erlang/OTP SSL Release Notes (SSL 11.5 / 11.7 ML-KEM Support)",
+        "url": "https://www.erlang.org/doc/apps/ssl/notes.html"
+      },
+      {
+        "label": "Erlang/OTP PR #10262 \u2014 Add ML-KEM Hybrid Groups in TLS 1.3",
+        "url": "https://github.com/erlang/otp/pull/10262"
+      },
+      {
+        "label": "Erlang/OTP PR #10949 \u2014 Prefer x25519mlkem768 by Default in OTP 29",
+        "url": "https://github.com/erlang/otp/pull/10949"
+      }
+    ]
+  },
+  {
+    "id": "liboqs-c-pqc",
+    "name": "Open Quantum Safe liboqs (C API: ML-KEM & ML-DSA)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "pqc_liboqs.c",
+    "minVersion": "liboqs 0.12+ (0.16.0 current)",
+    "support": "Native C API",
+    "supportTone": "emerald",
+    "tags": [
+      "c",
+      "liboqs",
+      "oqs",
+      "ml-kem",
+      "ml-dsa",
+      "fips-203",
+      "fips-204"
+    ],
+    "summary": "Portable C API from Open Quantum Safe (liboqs) for NIST FIPS 203 ML-KEM-768/1024 key encapsulation and FIPS 204 ML-DSA-65/87 digital signatures.",
+    "note": "Always call OQS_init() before cryptographic operations, check OQS_KEM_new()/OQS_SIG_new() for NULL in case an algorithm was disabled at build time, and zeroize secrets with OQS_MEM_secure_free(). Link with -loqs (or pkg-config --cflags --libs liboqs).",
+    "verify": {
+      "hybrid": "cc -O2 pqc_liboqs.c $(pkg-config --cflags --libs liboqs) -o pqc_liboqs && ./pqc_liboqs",
+      "cnsa2": "cc -O2 pqc_liboqs.c $(pkg-config --cflags --libs liboqs) -o pqc_liboqs && ./pqc_liboqs",
+      "compat": "pkg-config --modversion liboqs && cc -O2 pqc_liboqs.c $(pkg-config --cflags --libs liboqs) -o pqc_liboqs && ./pqc_liboqs"
+    },
+    "templates": {
+      "hybrid": [
+        "/* pqc_liboqs.c \u2014 liboqs C API: FIPS 203 ML-KEM-768 + FIPS 204 ML-DSA-65 */",
+        "#include <stdio.h>",
+        "#include <stdlib.h>",
+        "#include <string.h>",
+        "#include <oqs/oqs.h>",
+        "",
+        "int main(void) {",
+        "    OQS_init();",
+        "",
+        "    /* 1. ML-KEM-768 key encapsulation */",
+        "    OQS_KEM *kem = OQS_KEM_new(OQS_KEM_alg_ml_kem_768);",
+        "    if (kem == NULL) { OQS_destroy(); return EXIT_FAILURE; }",
+        "    uint8_t *pk = OQS_MEM_malloc(kem->length_public_key);",
+        "    uint8_t *sk = OQS_MEM_malloc(kem->length_secret_key);",
+        "    uint8_t *ct = OQS_MEM_malloc(kem->length_ciphertext);",
+        "    uint8_t *ss_e = OQS_MEM_malloc(kem->length_shared_secret);",
+        "    uint8_t *ss_d = OQS_MEM_malloc(kem->length_shared_secret);",
+        "    if (OQS_KEM_keypair(kem, pk, sk) != OQS_SUCCESS ||",
+        "        OQS_KEM_encaps(kem, ct, ss_e, pk) != OQS_SUCCESS ||",
+        "        OQS_KEM_decaps(kem, ss_d, ct, sk) != OQS_SUCCESS ||",
+        "        memcmp(ss_e, ss_d, kem->length_shared_secret) != 0) {",
+        "        return EXIT_FAILURE;",
+        "    }",
+        "    OQS_MEM_secure_free(sk, kem->length_secret_key);",
+        "    OQS_MEM_secure_free(ss_e, kem->length_shared_secret);",
+        "    OQS_MEM_secure_free(ss_d, kem->length_shared_secret);",
+        "    OQS_MEM_insecure_free(pk);",
+        "    OQS_MEM_insecure_free(ct);",
+        "    OQS_KEM_free(kem);",
+        "",
+        "    /* 2. ML-DSA-65 digital signature */",
+        "    OQS_SIG *sig = OQS_SIG_new(OQS_SIG_alg_ml_dsa_65);",
+        "    if (sig == NULL) { OQS_destroy(); return EXIT_FAILURE; }",
+        "    const uint8_t msg[] = \"pqc-attestation:{{domain}}\";",
+        "    uint8_t *spk = OQS_MEM_malloc(sig->length_public_key);",
+        "    uint8_t *ssk = OQS_MEM_malloc(sig->length_secret_key);",
+        "    uint8_t *signature = OQS_MEM_malloc(sig->length_signature);",
+        "    size_t sig_len = 0;",
+        "    if (OQS_SIG_keypair(sig, spk, ssk) != OQS_SUCCESS ||",
+        "        OQS_SIG_sign(sig, signature, &sig_len, msg, sizeof(msg) - 1, ssk) != OQS_SUCCESS ||",
+        "        OQS_SIG_verify(sig, msg, sizeof(msg) - 1, signature, sig_len, spk) != OQS_SUCCESS) {",
+        "        return EXIT_FAILURE;",
+        "    }",
+        "    printf(\"liboqs OK: ML-KEM-768 + ML-DSA-65 (%zu-byte sig)\\n\", sig_len);",
+        "    OQS_MEM_secure_free(ssk, sig->length_secret_key);",
+        "    OQS_MEM_insecure_free(spk);",
+        "    OQS_MEM_insecure_free(signature);",
+        "    OQS_SIG_free(sig);",
+        "    OQS_destroy();",
+        "    return EXIT_SUCCESS;",
+        "}"
+      ],
+      "cnsa2": [
+        "/* pqc_liboqs.c \u2014 liboqs C API: CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87) */",
+        "#include <stdio.h>",
+        "#include <stdlib.h>",
+        "#include <string.h>",
+        "#include <oqs/oqs.h>",
+        "",
+        "int main(void) {",
+        "    OQS_init();",
+        "",
+        "    OQS_KEM *kem = OQS_KEM_new(OQS_KEM_alg_ml_kem_1024);",
+        "    if (kem == NULL) { OQS_destroy(); return EXIT_FAILURE; }",
+        "    uint8_t *pk = OQS_MEM_malloc(kem->length_public_key);",
+        "    uint8_t *sk = OQS_MEM_malloc(kem->length_secret_key);",
+        "    uint8_t *ct = OQS_MEM_malloc(kem->length_ciphertext);",
+        "    uint8_t *ss_e = OQS_MEM_malloc(kem->length_shared_secret);",
+        "    uint8_t *ss_d = OQS_MEM_malloc(kem->length_shared_secret);",
+        "    if (OQS_KEM_keypair(kem, pk, sk) != OQS_SUCCESS ||",
+        "        OQS_KEM_encaps(kem, ct, ss_e, pk) != OQS_SUCCESS ||",
+        "        OQS_KEM_decaps(kem, ss_d, ct, sk) != OQS_SUCCESS ||",
+        "        memcmp(ss_e, ss_d, kem->length_shared_secret) != 0) {",
+        "        return EXIT_FAILURE;",
+        "    }",
+        "    OQS_MEM_secure_free(sk, kem->length_secret_key);",
+        "    OQS_MEM_secure_free(ss_e, kem->length_shared_secret);",
+        "    OQS_MEM_secure_free(ss_d, kem->length_shared_secret);",
+        "    OQS_MEM_insecure_free(pk);",
+        "    OQS_MEM_insecure_free(ct);",
+        "    OQS_KEM_free(kem);",
+        "",
+        "    OQS_SIG *sig = OQS_SIG_new(OQS_SIG_alg_ml_dsa_87);",
+        "    if (sig == NULL) { OQS_destroy(); return EXIT_FAILURE; }",
+        "    const uint8_t msg[] = \"cnsa2-attestation:{{domain}}\";",
+        "    uint8_t *spk = OQS_MEM_malloc(sig->length_public_key);",
+        "    uint8_t *ssk = OQS_MEM_malloc(sig->length_secret_key);",
+        "    uint8_t *signature = OQS_MEM_malloc(sig->length_signature);",
+        "    size_t sig_len = 0;",
+        "    if (OQS_SIG_keypair(sig, spk, ssk) != OQS_SUCCESS ||",
+        "        OQS_SIG_sign(sig, signature, &sig_len, msg, sizeof(msg) - 1, ssk) != OQS_SUCCESS ||",
+        "        OQS_SIG_verify(sig, msg, sizeof(msg) - 1, signature, sig_len, spk) != OQS_SUCCESS) {",
+        "        return EXIT_FAILURE;",
+        "    }",
+        "    printf(\"liboqs CNSA 2.0 OK: ML-KEM-1024 + ML-DSA-87 (%zu-byte sig)\\n\", sig_len);",
+        "    OQS_MEM_secure_free(ssk, sig->length_secret_key);",
+        "    OQS_MEM_insecure_free(spk);",
+        "    OQS_MEM_insecure_free(signature);",
+        "    OQS_SIG_free(sig);",
+        "    OQS_destroy();",
+        "    return EXIT_SUCCESS;",
+        "}"
+      ],
+      "compat": [
+        "/* pqc_liboqs.c \u2014 liboqs C API: Runtime Algorithm Capability Probe */",
+        "#include <stdio.h>",
+        "#include <stdlib.h>",
+        "#include <oqs/oqs.h>",
+        "",
+        "int main(void) {",
+        "    OQS_init();",
+        "    printf(\"ML-KEM-768  enabled: %d\\n\", OQS_KEM_alg_is_enabled(OQS_KEM_alg_ml_kem_768));",
+        "    printf(\"ML-KEM-1024 enabled: %d\\n\", OQS_KEM_alg_is_enabled(OQS_KEM_alg_ml_kem_1024));",
+        "    printf(\"ML-DSA-65   enabled: %d\\n\", OQS_SIG_alg_is_enabled(OQS_SIG_alg_ml_dsa_65));",
+        "    printf(\"ML-DSA-87   enabled: %d\\n\", OQS_SIG_alg_is_enabled(OQS_SIG_alg_ml_dsa_87));",
+        "    OQS_destroy();",
+        "    return EXIT_SUCCESS;",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "liboqs KEM Header (OQS_KEM_alg_ml_kem_768 / 1024)",
+        "url": "https://github.com/open-quantum-safe/liboqs/blob/main/src/kem/kem.h"
+      },
+      {
+        "label": "liboqs Signature Header (OQS_SIG_alg_ml_dsa_65 / 87)",
+        "url": "https://github.com/open-quantum-safe/liboqs/blob/main/src/sig/sig.h"
+      },
+      {
+        "label": "liboqs Official KEM C Example (example_kem.c)",
+        "url": "https://github.com/open-quantum-safe/liboqs/blob/main/tests/example_kem.c"
+      },
+      {
+        "label": "liboqs Official Signature C Example (example_sig.c)",
+        "url": "https://github.com/open-quantum-safe/liboqs/blob/main/tests/example_sig.c"
+      }
+    ]
+  },
+  {
+    "id": "aws-lc-rs-rust-pqc",
+    "name": "Rust aws-lc-rs (ML-KEM & ML-DSA Primitives)",
+    "category": "lang",
+    "lang": "rust",
+    "filename": "pqc_aws_lc_rs.rs",
+    "minVersion": "aws-lc-rs 1.18+ (1.19.0 current)",
+    "support": "Native Crate",
+    "supportTone": "emerald",
+    "tags": [
+      "rust",
+      "aws-lc-rs",
+      "ml-kem",
+      "ml-dsa",
+      "fips-203",
+      "fips-204",
+      "fips-140-3"
+    ],
+    "summary": "Direct Rust FIPS 203 ML-KEM-768/1024 and FIPS 204 ML-DSA-65/87 primitives via AWS-LC (aws-lc-rs), stabilized without requiring the unstable feature.",
+    "note": "As of aws-lc-rs 1.18+, both aws_lc_rs::kem (ML_KEM_512/768/1024) and aws_lc_rs::signature (PqdsaKeyPair, ML_DSA_44/65/87) are stable APIs (aws_lc_rs::unstable::signature is deprecated). Enable the `fips` Cargo feature when FIPS 140-3 validated AWS-LC builds are required; for TLS 1.3 hybrid X25519MLKEM768 see the Rust (rustls) config.",
+    "verify": {
+      "hybrid": "cargo run --release",
+      "cnsa2": "cargo run --release",
+      "compat": "cargo tree -p aws-lc-rs && cargo test --release"
+    },
+    "templates": {
+      "hybrid": [
+        "// pqc_aws_lc_rs.rs \u2014 aws-lc-rs 1.18+ Stable ML-KEM-768 & ML-DSA-65",
+        "// Cargo.toml: aws-lc-rs = \"1.19\"",
+        "use aws_lc_rs::error::Unspecified;",
+        "use aws_lc_rs::kem::{Ciphertext, DecapsulationKey, EncapsulationKey, ML_KEM_768};",
+        "use aws_lc_rs::signature::{",
+        "    KeyPair, PqdsaKeyPair, UnparsedPublicKey, ML_DSA_65, ML_DSA_65_SIGNING,",
+        "};",
+        "",
+        "fn main() -> Result<(), Unspecified> {",
+        "    // 1. FIPS 203 ML-KEM-768 key encapsulation",
+        "    let dk = DecapsulationKey::generate(&ML_KEM_768)?;",
+        "    let ek = dk.encapsulation_key()?;",
+        "    let ek_bytes = ek.key_bytes()?;",
+        "    let peer_ek = EncapsulationKey::new(&ML_KEM_768, ek_bytes.as_ref())?;",
+        "    let (ct, sender_secret) = peer_ek.encapsulate()?;",
+        "    let receiver_secret = dk.decapsulate(Ciphertext::from(ct.as_ref()))?;",
+        "    assert_eq!(sender_secret.as_ref(), receiver_secret.as_ref());",
+        "",
+        "    // 2. FIPS 204 ML-DSA-65 sign & verify",
+        "    let msg = b\"pqc-attestation:{{domain}}\";",
+        "    let kp = PqdsaKeyPair::generate(&ML_DSA_65_SIGNING)?;",
+        "    let mut sig = vec![0u8; kp.algorithm().signature_len()];",
+        "    let sig_len = kp.sign(msg, &mut sig)?;",
+        "    UnparsedPublicKey::new(&ML_DSA_65, kp.public_key().as_ref())",
+        "        .verify(msg, &sig[..sig_len])?;",
+        "",
+        "    println!(\"aws-lc-rs OK: ML-KEM-768 + ML-DSA-65 ({sig_len}-byte sig)\");",
+        "    Ok(())",
+        "}"
+      ],
+      "cnsa2": [
+        "// pqc_aws_lc_rs.rs \u2014 aws-lc-rs 1.18+ CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
+        "// Cargo.toml: aws-lc-rs = { version = \"1.19\", features = [\"fips\"] }",
+        "use aws_lc_rs::error::Unspecified;",
+        "use aws_lc_rs::kem::{Ciphertext, DecapsulationKey, EncapsulationKey, ML_KEM_1024};",
+        "use aws_lc_rs::signature::{",
+        "    KeyPair, PqdsaKeyPair, UnparsedPublicKey, ML_DSA_87, ML_DSA_87_SIGNING,",
+        "};",
+        "",
+        "fn main() -> Result<(), Unspecified> {",
+        "    let dk = DecapsulationKey::generate(&ML_KEM_1024)?;",
+        "    let ek = dk.encapsulation_key()?;",
+        "    let ek_bytes = ek.key_bytes()?;",
+        "    let peer_ek = EncapsulationKey::new(&ML_KEM_1024, ek_bytes.as_ref())?;",
+        "    let (ct, sender_secret) = peer_ek.encapsulate()?;",
+        "    let receiver_secret = dk.decapsulate(Ciphertext::from(ct.as_ref()))?;",
+        "    assert_eq!(sender_secret.as_ref(), receiver_secret.as_ref());",
+        "",
+        "    let msg = b\"cnsa2-attestation:{{domain}}\";",
+        "    let kp = PqdsaKeyPair::generate(&ML_DSA_87_SIGNING)?;",
+        "    let mut sig = vec![0u8; kp.algorithm().signature_len()];",
+        "    let sig_len = kp.sign(msg, &mut sig)?;",
+        "    UnparsedPublicKey::new(&ML_DSA_87, kp.public_key().as_ref())",
+        "        .verify(msg, &sig[..sig_len])?;",
+        "",
+        "    println!(\"aws-lc-rs CNSA 2.0 OK: ML-KEM-1024 + ML-DSA-87 ({sig_len}-byte sig)\");",
+        "    Ok(())",
+        "}"
+      ],
+      "compat": [
+        "// pqc_aws_lc_rs.rs \u2014 aws-lc-rs 1.18+ Seed/Raw Key Interop (ML-KEM-768 + ML-DSA-65)",
+        "// Serializes raw public/private keys for migration alongside classical services",
+        "use aws_lc_rs::encoding::AsRawBytes;",
+        "use aws_lc_rs::error::Unspecified;",
+        "use aws_lc_rs::signature::{",
+        "    KeyPair, ParsedPublicKey, PqdsaKeyPair, ML_DSA_65, ML_DSA_65_SIGNING,",
+        "};",
+        "",
+        "fn main() -> Result<(), Unspecified> {",
+        "    let kp = PqdsaKeyPair::generate(&ML_DSA_65_SIGNING)?;",
+        "    let raw_priv = kp.private_key().as_raw_bytes()?;",
+        "    let reloaded = PqdsaKeyPair::from_raw_private_key(&ML_DSA_65_SIGNING, raw_priv.as_ref())?;",
+        "",
+        "    let msg = b\"compat-check:{{domain}}\";",
+        "    let mut sig = vec![0u8; reloaded.algorithm().signature_len()];",
+        "    let sig_len = reloaded.sign(msg, &mut sig)?;",
+        "",
+        "    let parsed_pk = ParsedPublicKey::new(&ML_DSA_65, reloaded.public_key().as_ref())?;",
+        "    parsed_pk.verify_sig(msg, &sig[..sig_len])?;",
+        "    println!(\"aws-lc-rs key reload & verify OK ({sig_len}-byte sig)\");",
+        "    Ok(())",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "aws-lc-rs docs.rs \u2014 kem Module (ML_KEM_512 / 768 / 1024)",
+        "url": "https://docs.rs/aws-lc-rs/latest/aws_lc_rs/kem/index.html"
+      },
+      {
+        "label": "aws-lc-rs docs.rs \u2014 PqdsaKeyPair (ML-DSA-44 / 65 / 87)",
+        "url": "https://docs.rs/aws-lc-rs/latest/aws_lc_rs/signature/struct.PqdsaKeyPair.html"
+      },
+      {
+        "label": "aws-lc-rs Source \u2014 kem.rs",
+        "url": "https://github.com/aws/aws-lc-rs/blob/main/aws-lc-rs/src/kem.rs"
+      },
+      {
+        "label": "aws-lc-rs Source \u2014 pqdsa/key_pair.rs",
+        "url": "https://github.com/aws/aws-lc-rs/blob/main/aws-lc-rs/src/pqdsa/key_pair.rs"
       }
     ]
   }
