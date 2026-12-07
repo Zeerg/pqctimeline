@@ -1,0 +1,47 @@
+{
+  "id": "tyk",
+  "name": "Tyk (API Gateway)",
+  "group": "net-sec",
+  "cryptoStack": "Go 1.26 crypto/tls · Tyk Gateway & Dashboard · mTLS",
+  "posture": "Upstream Go 1.26.5 crypto/tls enables X25519MLKEM768 by default; no explicit Tyk PQC docs or curve config controls yet",
+  "roadmapUrl": "https://tyk.io/docs/api-management/certificates",
+  "updated": "2026-12-07",
+  "summary": "Tyk API Gateway is written in Go (`go 1.26.5` in `TykTechnologies/tyk/go.mod`, without `tlsmlkem=0` in its `godebug` block), meaning modern Go builds inherit `crypto/tls` `X25519MLKEM768` on TLS 1.3; however, Tyk has not yet published formal PQC release documentation or explicit `tyk.conf` curve-preference controls.",
+  "products": [
+    {
+      "name": "Tyk Open Source & Self-Managed Gateway",
+      "type": "API Gateway",
+      "surface": "Client-to-Gateway & Upstream TLS 1.3 · mTLS",
+      "status": "in-progress",
+      "statusLabel": "Go 1.26 Inherited",
+      "details": [
+        "Upstream `TykTechnologies/tyk` targets `go 1.26.5` in `go.mod` without disabling `tlsmlkem` in `godebug`, so TLS 1.3 listeners inherit Go `crypto/tls` `X25519MLKEM768`.",
+        "Marked in-progress (not ready) because Tyk has not yet published explicit PQC documentation, `SecP384r1MLKEM1024` support, or `tyk.conf` key-exchange group controls."
+      ]
+    },
+    {
+      "name": "Tyk Dashboard, Pump & Cloud Control Plane",
+      "type": "API Management & Analytics",
+      "surface": "Control Plane TLS · X.509 Certificates",
+      "status": "impacted",
+      "statusLabel": "Classical PKI / Unannounced",
+      "details": [
+        "Certificate management, mTLS client authentication, and control-plane PKI remain classical RSA/ECDSA with no published `ML-DSA` or CNSA 2.0 roadmap."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Tyk Documentation: Certificates & TLS Security",
+      "url": "https://tyk.io/docs/api-management/certificates"
+    },
+    {
+      "label": "Tyk Gateway Releases (GitHub)",
+      "url": "https://github.com/TykTechnologies/tyk/releases"
+    },
+    {
+      "label": "Tyk Gateway go.mod (Go 1.26.5 & godebug settings)",
+      "url": "https://raw.githubusercontent.com/TykTechnologies/tyk/master/go.mod"
+    }
+  ]
+}

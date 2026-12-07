@@ -7166,6 +7166,20 @@ fn main() -> Result<(), Unspecified> {
   - Amazon Bedrock and Google Cloud Vertex AI deployments inherit hyperscaler hybrid `ML-KEM` API TLS and `AES-256` KMS at rest.
   - Enterprise SAML/OIDC SSO assertions remain classical RSA/ECDSA pending IETF JOSE/SAML PQC standards.
 
+### Apache APISIX / API7
+- Crypto Stack: OpenResty / NGINX · apisix-runtime (OpenSSL 3.5.9+) · TLS 1.3
+- Posture: Apache APISIX 3.20.0+ and API7 Enterprise 3.10.9+ ship native hybrid X25519MLKEM768 TLS 1.3 via OpenSSL 3.5.9
+- Summary: Apache APISIX (3.20.0+, released Nov 2026) and API7 Enterprise (3.10.9+) natively support hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`, NIST FIPS 203) via `apisix-runtime` 1.4.2+ bundling OpenSSL `3.5.9`, with automatic classical fallback for legacy clients and upstreams.
+- Vendor Docs: https://docs.api7.ai/apisix/production/security/post-quantum-cryptography
+- References: [API7 Docs: Post-Quantum Cryptography in Apache APISIX](https://docs.api7.ai/apisix/production/security/post-quantum-cryptography), [API7 Enterprise Docs: Post-Quantum Cryptography](https://docs.api7.ai/api7-gateway/security-and-compliance/post-quantum-cryptography), [Apache APISIX v3.20.0 Release](https://github.com/apache/apisix/releases/tag/3.20.0)
+
+- **Apache APISIX Gateway (v3.20.0+)** (Open-Source API & AI Gateway · Client-to-Gateway & Upstream TLS 1.3) — **X25519MLKEM768 Ready**
+  - Ships native `X25519MLKEM768` hybrid TLS 1.3 key exchange starting in Apache APISIX `3.20.0` (bundled `apisix-runtime` `1.4.2+` with OpenSSL `3.5.9`).
+  - Negotiates `X25519MLKEM768` by default with modern TLS 1.3 clients and falls back automatically to classical `X25519`/ECDHE for older clients and upstreams.
+- **API7 Enterprise Gateway (v3.10.9+)** (Enterprise API Management · Data Plane TLS 1.3 · Control Plane mTLS) — **X25519MLKEM768 Ready**
+  - Documents native `X25519MLKEM768` hybrid post-quantum TLS 1.3 support in API7 Enterprise `3.10.9+` backed by OpenSSL `3.5.9`.
+  - X.509 server and mTLS certificates remain classical RSA/ECDSA pending broad CA/client `ML-DSA` adoption.
+
 ### Apple
 - Crypto Stack: corecrypto · CryptoKit · Network.framework
 - Posture: Default PQ TLS on macOS 26/27 & iOS 26/27 and PQ3 in iMessage; older OSes & accessories lag
@@ -7678,6 +7692,19 @@ fn main() -> Result<(), Unspecified> {
   - DOKS `1.33+` control planes inherit Go `1.24+` default `X25519MLKEM768` TLS 1.3.
 - **DigitalOcean Load Balancers, Spaces & Managed Databases** (Managed PaaS & Storage · Edge TLS · Database TLS · AES-256) — **Audit Edge / AES-256**
   - Spaces and Managed Databases encrypt storage at rest with `AES-256`; probe managed Load Balancer and DB endpoints with `openssl s_client -groups X25519MLKEM768` or terminate via Cloudflare / self-managed Envoy.
+
+### Discord
+- Crypto Stack: DAVE (MLS RFC 9420) · libdave · WebRTC / TLS 1.3
+- Posture: DAVE ships open-source MLS E2EE for audio/video using classical cipher suites; no PQ-MLS or ML-KEM E2EE announced
+- Summary: Discord rolled out DAVE (Discord Audio & Video End-to-End Encryption) built on IETF MLS (RFC 9420) with open-source `libdave` and Trail of Bits audits, but DAVE currently uses classical MLS cipher suites and standard text messages are not end-to-end encrypted with post-quantum primitives.
+- Vendor Docs: https://daveprotocol.com/
+- References: [Discord Blog: Meet DAVE — Discord's E2EE for Audio & Video](https://discord.com/blog/meet-dave-e2ee-for-audio-video), [DAVE Protocol Specification (daveprotocol.com)](https://daveprotocol.com/), [Discord DAVE Protocol Repository (GitHub)](https://github.com/discord/dave-protocol), [Discord libdave Open-Source Implementation (GitHub)](https://github.com/discord/libdave)
+
+- **Discord Voice & Video (DAVE E2EE)** (Real-Time Audio / Video E2EE · MLS RFC 9420 Group Key Exchange · Media Frame Encryption) — **Classical MLS Only**
+  - DAVE (`discord/dave-protocol`, `discord/libdave`) secures voice, video, and Go Live streams with audited IETF MLS (RFC 9420) group key exchange.
+  - Uses classical MLS elliptic-curve cipher suites today; no post-quantum MLS (`ML-KEM` hybrid HPKE) cipher suite has been shipped or scheduled.
+- **Discord Text Messaging, DMs & Gateway** (Messaging Platform · Client-to-Server TLS · Server-Stored Messages) — **No PQ E2EE**
+  - Text channels and DMs rely on client-to-server transport encryption rather than post-quantum E2EE (unlike Signal PQXDH or Apple PQ3).
 
 ### Dropbox
 - Crypto Stack: Edge TLS 1.3 · AES-256 At-Rest · Enterprise E2EE
@@ -8322,6 +8349,19 @@ fn main() -> Result<(), Unspecified> {
   - Prefer `LMS`/`XMSS` (NIST SP 800-208) firmware signing for long-lived HSM firmware until lattice signing is validated.
 - **Legacy Classical HSM Cards** (Hardware Refresh · RSA / ECDSA Accelerators) — **Refresh Planning**
   - Older adapter generations only accelerate classical public-key operations; schedule refresh ahead of the 2030/2033 CNSA 2.0 exclusivity dates.
+
+### Mastercard
+- Crypto Stack: Enhanced Contactless (Ecos) · EMVCo Contactless · OAuth 1.0a / mTLS APIs
+- Posture: Enhanced Contactless (Ecos) ships quantum-resistant symmetric contactless protection; API & legacy EMV asymmetric PKI remain classical
+- Summary: Mastercard introduced Enhanced Contactless (Ecos) specifications with EMVCo alignment to add quantum-resistant symmetric cryptographic protection to contactless card-to-terminal exchanges, while Mastercard Developers API authentication (RSA/OAuth/mTLS) and legacy EMV offline data authentication still rely on classical asymmetric PKI.
+- Vendor Docs: https://developer.mastercard.com/blog/next-generation-contactless-payments-ecos/
+- References: [Mastercard Developers Blog: Next-Generation Contactless Payments with Ecos](https://developer.mastercard.com/blog/next-generation-contactless-payments-ecos/), [Mastercard Developers: Security and Authentication Documentation](https://developer.mastercard.com/platform/documentation/security-and-authentication/)
+
+- **Enhanced Contactless (Ecos) Payment Specifications** (Contactless Payment Cryptography · Card / Device-to-Terminal Contactless Exchange) — **Issuer Rollout (Symmetric PQC)**
+  - Mastercard Ecos upgrades contactless card-to-terminal protocols with stronger symmetric cryptography and privacy protections designed to resist quantum attacks within sub-500ms tap times.
+  - Ecosystem-wide replacement of legacy RSA/ECC EMV offline data authentication (ODA) certificates remains an ongoing multi-year EMVCo transition.
+- **Mastercard Developers APIs & Network PKI** (Payment Network APIs · API Signing (OAuth 1.0a RSA) · mTLS · Payment HSMs) — **Classical RSA / ECDSA**
+  - Mastercard Developers API request signing and mTLS client authentication use classical RSA/ECDSA certificates; no public `ML-DSA` or `X25519MLKEM768` API endpoint timeline is published in developer docs.
 
 ### Matrix & Element
 - Crypto Stack: vodozemac (Olm / Megolm Rust) · IETF MLS Roadmap · Homeserver TLS 1.3
@@ -9517,6 +9557,19 @@ fn main() -> Result<(), Unspecified> {
   - NAS, router, and appliance packages frequently lag behind `v1.106.3`, silently forcing classical `Noise IK` fallback.
   - Watch low-MTU WANs: `ML-KEM-768` adds ~1.1 KB to initial handshake packets.
 
+### Telegram
+- Crypto Stack: MTProto 2.0 · DH-2048 · RSA-2048 · AES-256-IGE
+- Posture: MTProto 2.0 relies exclusively on classical DH-2048 and RSA-2048; no post-quantum key exchange announced
+- Summary: Telegram's MTProto 2.0 protocol uses classical 2048-bit finite-field Diffie-Hellman (DH-2048) and RSA-2048 for both client-server authorization keys and Secret Chat end-to-end key exchange, with no published post-quantum cryptography (`ML-KEM` / hybrid DH) upgrade or roadmap.
+- Vendor Docs: https://core.telegram.org/mtproto/description
+- References: [Telegram Core Docs: MTProto 2.0 Mobile Protocol Description](https://core.telegram.org/mtproto/description), [Telegram Core Docs: End-to-End Encryption, Secret Chats](https://core.telegram.org/api/end-to-end), [Telegram Core Docs: Creating an Authorization Key (DH-2048 / RSA)](https://core.telegram.org/mtproto/auth_key)
+
+- **Telegram Secret Chats (E2EE)** (End-to-End Encrypted Messaging · MTProto 2.0 DH-2048 Key Exchange) — **Classical DH-2048 Only**
+  - Secret Chats establish shared keys via classical 2048-bit modular Diffie-Hellman (`core.telegram.org/api/end-to-end`), which is vulnerable to Shor's algorithm and harvest-now-decrypt-later attacks.
+  - No hybrid `ML-KEM` key agreement (comparable to Signal PQXDH or Apple PQ3) has been implemented or announced.
+- **Telegram Cloud Chats & MTProto 2.0 Transport** (Cloud Messaging Protocol · Client-Server Auth Key (DH-2048 / RSA-2048)) — **Classical DH/RSA Only**
+  - Client-server authorization key generation (`core.telegram.org/mtproto/auth_key`) relies on classical RSA-2048 and DH-2048 without post-quantum hybrid encapsulation.
+
 ### Teleport
 - Crypto Stack: Go crypto · Hybrid ML-KEM (TLS & SSH) · ML-DSA CA Roadmap
 - Posture: Hybrid ML-KEM TLS & SSH key establishment default on in non-FIPS (2025+) and FIPS v19.0.0+ (Q4 2026); ML-DSA CA signatures in progress for Q1 2027
@@ -9608,6 +9661,19 @@ fn main() -> Result<(), Unspecified> {
   - Twilio webhook signatures (`X-Twilio-Signature`) use symmetric `HMAC-SHA1`/`HMAC-SHA256` rather than RSA/ECDSA.
 - **Twilio Elastic SIP Trunking, Programmable Voice & SendGrid** (Telephony & Transactional Email · SIP TLS / SRTP · SMTP STARTTLS · DKIM) — **Classical SIP / DKIM**
   - SIP TLS/SRTP media negotiation and SendGrid DKIM email signing rely on classical RSA/ECDSA pending telecom and DNS/DKIM PQC standards.
+
+### Tyk (API Gateway)
+- Crypto Stack: Go 1.26 crypto/tls · Tyk Gateway & Dashboard · mTLS
+- Posture: Upstream Go 1.26.5 crypto/tls enables X25519MLKEM768 by default; no explicit Tyk PQC docs or curve config controls yet
+- Summary: Tyk API Gateway is written in Go (`go 1.26.5` in `TykTechnologies/tyk/go.mod`, without `tlsmlkem=0` in its `godebug` block), meaning modern Go builds inherit `crypto/tls` `X25519MLKEM768` on TLS 1.3; however, Tyk has not yet published formal PQC release documentation or explicit `tyk.conf` curve-preference controls.
+- Vendor Docs: https://tyk.io/docs/api-management/certificates
+- References: [Tyk Documentation: Certificates & TLS Security](https://tyk.io/docs/api-management/certificates), [Tyk Gateway Releases (GitHub)](https://github.com/TykTechnologies/tyk/releases), [Tyk Gateway go.mod (Go 1.26.5 & godebug settings)](https://raw.githubusercontent.com/TykTechnologies/tyk/master/go.mod)
+
+- **Tyk Open Source & Self-Managed Gateway** (API Gateway · Client-to-Gateway & Upstream TLS 1.3 · mTLS) — **Go 1.26 Inherited**
+  - Upstream `TykTechnologies/tyk` targets `go 1.26.5` in `go.mod` without disabling `tlsmlkem` in `godebug`, so TLS 1.3 listeners inherit Go `crypto/tls` `X25519MLKEM768`.
+  - Marked in-progress (not ready) because Tyk has not yet published explicit PQC documentation, `SecP384r1MLKEM1024` support, or `tyk.conf` key-exchange group controls.
+- **Tyk Dashboard, Pump & Cloud Control Plane** (API Management & Analytics · Control Plane TLS · X.509 Certificates) — **Classical PKI / Unannounced**
+  - Certificate management, mTLS client authentication, and control-plane PKI remain classical RSA/ECDSA with no published `ML-DSA` or CNSA 2.0 roadmap.
 
 ### Ubiquiti (UniFi)
 - Crypto Stack: OpenSSL / WireGuard / Linux

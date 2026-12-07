@@ -1,0 +1,48 @@
+{
+  "id": "apisix",
+  "name": "Apache APISIX / API7",
+  "group": "net-sec",
+  "cryptoStack": "OpenResty / NGINX · apisix-runtime (OpenSSL 3.5.9+) · TLS 1.3",
+  "posture": "Apache APISIX 3.20.0+ and API7 Enterprise 3.10.9+ ship native hybrid X25519MLKEM768 TLS 1.3 via OpenSSL 3.5.9",
+  "roadmapUrl": "https://docs.api7.ai/apisix/production/security/post-quantum-cryptography",
+  "updated": "2026-12-07",
+  "summary": "Apache APISIX (3.20.0+, released Nov 2026) and API7 Enterprise (3.10.9+) natively support hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`, NIST FIPS 203) via `apisix-runtime` 1.4.2+ bundling OpenSSL `3.5.9`, with automatic classical fallback for legacy clients and upstreams.",
+  "products": [
+    {
+      "name": "Apache APISIX Gateway (v3.20.0+)",
+      "type": "Open-Source API & AI Gateway",
+      "surface": "Client-to-Gateway & Upstream TLS 1.3",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Ready",
+      "details": [
+        "Ships native `X25519MLKEM768` hybrid TLS 1.3 key exchange starting in Apache APISIX `3.20.0` (bundled `apisix-runtime` `1.4.2+` with OpenSSL `3.5.9`).",
+        "Negotiates `X25519MLKEM768` by default with modern TLS 1.3 clients and falls back automatically to classical `X25519`/ECDHE for older clients and upstreams."
+      ]
+    },
+    {
+      "name": "API7 Enterprise Gateway (v3.10.9+)",
+      "type": "Enterprise API Management",
+      "surface": "Data Plane TLS 1.3 · Control Plane mTLS",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Ready",
+      "details": [
+        "Documents native `X25519MLKEM768` hybrid post-quantum TLS 1.3 support in API7 Enterprise `3.10.9+` backed by OpenSSL `3.5.9`.",
+        "X.509 server and mTLS certificates remain classical RSA/ECDSA pending broad CA/client `ML-DSA` adoption."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "API7 Docs: Post-Quantum Cryptography in Apache APISIX",
+      "url": "https://docs.api7.ai/apisix/production/security/post-quantum-cryptography"
+    },
+    {
+      "label": "API7 Enterprise Docs: Post-Quantum Cryptography",
+      "url": "https://docs.api7.ai/api7-gateway/security-and-compliance/post-quantum-cryptography"
+    },
+    {
+      "label": "Apache APISIX v3.20.0 Release",
+      "url": "https://github.com/apache/apisix/releases/tag/3.20.0"
+    }
+  ]
+}
