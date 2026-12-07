@@ -1,0 +1,56 @@
+{
+  "id": "flyio",
+  "name": "Fly.io",
+  "group": "cloud-tech",
+  "cryptoStack": "fly-proxy Anycast TLS 1.3 · 6PN WireGuard Mesh · Fly Machines",
+  "posture": "No published PQC roadmap; fly-proxy terminates classical TLS 1.2/1.3 only (X25519MLKEM768 handshakes fail) and 6PN/developer tunnels rely on classical WireGuard",
+  "roadmapUrl": "https://docs.fly.io/networking/tls",
+  "updated": "2026-12-07",
+  "summary": "Fly.io terminates public TLS at its global anycast `fly-proxy` using classical TLS 1.2/1.3 key exchange and operates an internal `6PN` WireGuard mesh; no hybrid `X25519MLKEM768` edge support or post-quantum roadmap has been published.",
+  "products": [
+    {
+      "name": "fly-proxy (Anycast Edge & TLS Termination)",
+      "type": "Edge Proxy & Load Balancer",
+      "surface": "Public TLS 1.2/1.3 · Anycast Termination",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.3 Only",
+      "details": [
+        "`fly-proxy` accepts TLS 1.2 and TLS 1.3 with classical key exchange (`X25519`/P-256) and `AES-GCM`/`ChaCha20-Poly1305` ciphers; no hybrid `X25519MLKEM768` support is documented.",
+        "Live customer probes forcing `-groups X25519MLKEM768` against `fly-proxy` fail handshake (Dec 2026 community reports); use TCP passthrough with a self-managed OpenSSL `3.5+` / Go `1.24+` proxy if hybrid PQ TLS is required today."
+      ]
+    },
+    {
+      "name": "6PN Private Networking & WireGuard Mesh",
+      "type": "Private Mesh & Developer Tunnels",
+      "surface": "WireGuard (Curve25519) · Internal TLS 1.3",
+      "status": "impacted",
+      "statusLabel": "Classical WireGuard & TLS",
+      "details": [
+        "Organization `6PN` private IPv6 networking and developer tunnels (`fly wireguard create`) use standard WireGuard (classical Curve25519 / `Noise_IKpsk2`) without documented post-quantum KEM/PSK protection.",
+        "Jan 2026 `fly-proxy` hot-path transport moved internal forwarding from WireGuard to TLS 1.3, which remains classical without published `ML-KEM` hybrid support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Fly.io Docs: TLS Support",
+      "url": "https://docs.fly.io/networking/tls"
+    },
+    {
+      "label": "Fly.io Docs: Fly Proxy Reference",
+      "url": "https://docs.fly.io/reference/fly-proxy"
+    },
+    {
+      "label": "Fly.io Docs: Private Networking (6PN & WireGuard)",
+      "url": "https://docs.fly.io/networking/private-networking"
+    },
+    {
+      "label": "Fly.io Changelog: Taking Wireguard out of the Hot Path (Jan 2026)",
+      "url": "https://fly.io/changelog/fly-proxy-tls-instead-of-wireguard/"
+    },
+    {
+      "label": "Fly.io Community: Post-quantum TLS (X25519MLKEM768) on fly-proxy",
+      "url": "https://community.fly.io/t/post-quantum-tls-x25519mlkem768-on-fly-proxy/29240"
+    }
+  ]
+}

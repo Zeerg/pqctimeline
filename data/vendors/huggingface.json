@@ -1,0 +1,48 @@
+{
+  "id": "huggingface",
+  "name": "Hugging Face",
+  "group": "cloud-tech",
+  "cryptoStack": "Hub HTTPS/TLS · Git over SSH · Inference Endpoints (TLS / PrivateLink)",
+  "posture": "No published PQC roadmap; Hub HTTPS, Git over SSH, and dedicated Inference Endpoints rely on classical TLS and SSH cryptography",
+  "roadmapUrl": "https://huggingface.co/docs/hub/en/security",
+  "updated": "2026-12-07",
+  "summary": "Hugging Face secures model repositories, Git over SSH, and dedicated Inference Endpoints with classical TLS/SSL, SSH public keys, and AWS/Azure PrivateLink, without a published post-quantum cryptography roadmap.",
+  "products": [
+    {
+      "name": "Hugging Face Hub & Git over SSH",
+      "type": "AI Model Hub & Git Hosting",
+      "surface": "Web/API TLS · Git over SSH",
+      "status": "impacted",
+      "statusLabel": "Classical TLS & SSH",
+      "details": [
+        "Hub repository transfers over HTTPS and Git over SSH (`ed25519`/`rsa` user keys) rely on classical TLS and SSH transport security.",
+        "No documented hybrid `X25519MLKEM768` TLS guarantee or post-quantum SSH (`mlkem768x25519-sha256`) support/roadmap has been published."
+      ]
+    },
+    {
+      "name": "Inference Endpoints (Dedicated)",
+      "type": "Managed AI Inference",
+      "surface": "Endpoint TLS/SSL · AWS/Azure PrivateLink",
+      "status": "impacted",
+      "statusLabel": "Classical TLS · PrivateLink",
+      "details": [
+        "All dedicated Inference Endpoints enforce TLS/SSL for data in transit across Public and Protected access tiers, with Private endpoints isolated over intra-region AWS or Azure PrivateLink.",
+        "No hybrid `ML-KEM` TLS key exchange or post-quantum endpoint encryption controls are documented."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Hugging Face Docs: Inference Endpoints Security & Compliance",
+      "url": "https://huggingface.co/docs/inference-endpoints/en/security"
+    },
+    {
+      "label": "Hugging Face Docs: Git over SSH",
+      "url": "https://huggingface.co/docs/hub/en/security-git-ssh"
+    },
+    {
+      "label": "Hugging Face Docs: Hub Security",
+      "url": "https://huggingface.co/docs/hub/en/security"
+    }
+  ]
+}
