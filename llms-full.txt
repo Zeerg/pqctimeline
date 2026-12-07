@@ -6279,12 +6279,14 @@ func runCNSA2PQC() throws {
   - Fastly supports hybrid `X25519MLKEM768` key exchange on edge-to-origin TLS 1.3 connections (Dec 3, 2026), providing end-to-end post-quantum transport when paired with a PQC-capable origin.
 
 ### Juniper Networks (HPE)
-- Crypto Stack: Junos OS · SRX IPsec (RFC 8784 PPK / RFC 9370)
-- Posture: RFC 8784 PPK available on SRX; RFC 9370 ML-KEM IKEv2 and campus Mist hardware lifecycles in transition
-- Summary: Juniper SRX firewalls and MX/PTX routers support RFC 8784 Post-Quantum Pre-Shared Keys (PPK) as a bridge while extending IKEv2 toward RFC 9370 ML-KEM ahead of CNSA 2.0 networking milestones.
-- Vendor Docs: https://apps.juniper.net/feature-explorer/feature/7502
-- References: [Juniper Feature Explorer: RFC 8784 Post-Quantum Pre-Shared Keys (Junos 22.4R1+)](https://apps.juniper.net/feature-explorer/feature/7502), [IETF RFC 8784 (Mixing Preshared Keys in IKEv2 for PQC)](https://datatracker.ietf.org/doc/html/rfc8784), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
+- Crypto Stack: Junos OS · Junos OS Evolved 25.4R1 (ML-DSA-87 / PQ SSH) · SRX IPsec (RFC 8784 PPK)
+- Posture: Junos OS Evolved 25.4R1 ships ML-DSA-87 software signing & sntrup761x25519-sha512 SSH; SRX ships RFC 8784 PPK with RFC 9370 ML-KEM on roadmap
+- Summary: Junos OS Evolved `25.4R1` shipped CNSA 2.0 `ML-DSA-87` + `SHA-512` software image signing and hybrid `sntrup761x25519-sha512` SSH key exchange on ACX, PTX, and QFX Series, while Juniper SRX firewalls support RFC 8784 Post-Quantum Pre-Shared Keys (`PPK`) ahead of RFC 9370 `ML-KEM` IKEv2.
+- Vendor Docs: https://networkingdocs.hpe.com/documentation/us/en/software/junos/release-notes/25.4/junos-evo-release-notes-25.4r1/topics/new-features/feature-descriptions/Post-Quantum-Cryptography.html
+- References: [HPE / Juniper Junos OS Evolved 25.4R1 Release Notes: Post-Quantum Cryptography](https://networkingdocs.hpe.com/documentation/us/en/software/junos/release-notes/25.4/junos-evo-release-notes-25.4r1/topics/new-features/feature-descriptions/Post-Quantum-Cryptography.html), [Juniper Feature Explorer: RFC 8784 Post-Quantum Pre-Shared Keys (Junos 22.4R1+)](https://apps.juniper.net/feature-explorer/feature/7502), [IETF RFC 8784 (Mixing Preshared Keys in IKEv2 for PQC)](https://datatracker.ietf.org/doc/html/rfc8784), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
 
+- **Junos OS Evolved (ACX / PTX / QFX Series)** (Carrier & Data Center Routing / Switching · ML-DSA-87 Image Signing · Hybrid PQ SSH) — **25.4R1 ML-DSA-87 & PQ SSH**
+  - Junos OS Evolved `25.4R1` ships CNSA 2.0 `ML-DSA-87` + `SHA-512` post-quantum software image signatures (off-box verification) and hybrid `sntrup761x25519-sha512` SSH key exchange alongside Quantum Buffer (`qbufd`).
 - **Juniper SRX Firewalls & Junos OS IPsec** (Enterprise Firewall / VPN · IKEv2 PPK · RFC 9370 ML-KEM · TLS Inspection) — **PPK Now · ML-KEM Roadmap**
   - Supports RFC 8784 Post-Quantum Pre-Shared Keys (`PPK`) via Junos Key Manager starting in Junos OS `22.4R1+` for immediate site-to-site IPsec HNDL protection.
   - Test SRX SSL Proxy against 1.4 KB `X25519MLKEM768` ClientHello packets from Chrome and Firefox.
@@ -6301,8 +6303,8 @@ func runCNSA2PQC() throws {
 - **Zscaler Internet Access (ZIA) SSL Inspection** (Cloud SWG / TLS Inspection Proxy · X25519MLKEM768 Decryption & Inspection) — **Prod Ready**
   - Supports full TLS 1.3 decryption and deep inspection on `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` traffic with independent per-leg negotiation.
   - Includes a built-in Post-Quantum Cryptography Visibility Report and IPsec PPK support for branch-to-cloud tunnels.
-- **Zscaler Private Access (ZPA) & Client Connector** (ZTNA / Remote Access · Microtunnel TLS · Endpoint Connector) — **Hybrid PQC Rolling Out**
-  - Keep Zscaler Client Connector updated across Windows, macOS, and Linux fleets to negotiate hybrid `ML-KEM` microtunnels.
+- **Zscaler Private Access (ZPA) & Client Connector** (ZTNA / Remote Access · Microtunnel TLS · Endpoint Connector) — **Classical Microtunnels / Tracking**
+  - Client Connector forwards browser PQC traffic through ZIA inspection, while ZPA microtunnels remain classical pending a primary Zscaler ZPA hybrid `ML-KEM` announcement.
 
 ### GitHub
 - Crypto Stack: Edge TLS 1.3 · Custom SSH (git@github.com) · GPG / SSH Commit Signing
@@ -6960,9 +6962,9 @@ func runCNSA2PQC() throws {
 - References: [NetScaler 14.1 Docs: Hybrid Post-Quantum Cryptography on the Front End](https://docs.netscaler.com/us/en/citrix-adc/current-release/ssl/hybrid-pqc.html), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final)
 
 - **NetScaler ADC (VPX / MPX / BLX / CPX)** (Application Delivery Controller / Load Balancer · Frontend TLS 1.3 Hybrid KEX · SSL Offload) — **NetScaler 14.1 Ready**
-  - NetScaler `14.1` supports frontend hybrid post-quantum TLS 1.3 key exchange (`X25519_MLKEM768`) via ECC curve bindings to shield legacy backend enterprise apps against HNDL.
+  - NetScaler `14.1` supports frontend hybrid post-quantum TLS 1.3 key exchange (`X25519_MLKEM768` / `0x11EC`) via ECC curve bindings (requires **Enhanced SSL Profile**) to shield legacy backend enterprise apps against HNDL.
   - Audit SSL profiles across all vServers to ensure TLS 1.3 and `X25519_MLKEM768` (or `ALL` with fallback) are bound.
-- **NetScaler Gateway (ICA Proxy / VPN) & Legacy Hardware FIPS** (Remote Access / Hardware Crypto · Client Endpoints · FIPS 140-2 HSM Cards) — **Audit Appliances & Clients**
+- **NetScaler Gateway (ICA Proxy / VPN) & Legacy Hardware FIPS** (Remote Access / Hardware Crypto · Client Endpoints · FIPS 140-2 HSM Cards) — **Classical / Audit Appliances**
   - Older MPX FIPS cards and legacy Citrix Workspace/VPN clients may lack hybrid `ML-KEM` support and fall back to classical TLS 1.2/1.3.
   - Verify management interfaces (`NSIP`) and backend server-to-ADC TLS profiles separately.
 
@@ -7088,7 +7090,7 @@ func runCNSA2PQC() throws {
 - **Netskope Next Gen Secure Web Gateway (NG-SWG)** (Cloud SWG / TLS Inspection Proxy · Client-to-Proxy & Proxy-to-Origin TLS 1.3) — **Hybrid PQC (Feature Flag)**
   - Supports bidirectional hybrid `X25519MLKEM768` TLS 1.3 negotiation on both client-to-proxy and proxy-to-server connections (enabled via tenant feature flag).
   - Prevents corporate TLS decryption proxies from silently stripping browser post-quantum protection when inspecting SaaS and web traffic.
-- **Netskope Private Access (ZTNA) & IPsec Tunnels** (ZTNA / SASE Tunnels · Publisher Tunnels · IKEv2 · Signing Certs) — **Tracking**
+- **Netskope Private Access (ZTNA) & IPsec Tunnels** (ZTNA / SASE Tunnels · Publisher Tunnels · IKEv2 · Signing Certs) — **Classical / Tracking**
   - Audit Netskope Client versions and IPsec/GRE branch tunnels for PQC key-exchange upgrades; tenant inspection CA signing certificates remain classical RSA/ECDSA.
 
 ### Sophos (Firewall & Endpoint)
@@ -7108,10 +7110,10 @@ func runCNSA2PQC() throws {
 - Crypto Stack: SonicOS · DPI-SSL · IKEv2 / SSL VPN
 - Posture: Perimeter DPI-SSL & VPN appliances require auditing for ~1.6 KB hybrid ClientHello compatibility and RFC 9370 IPsec roadmap
 - Summary: SonicWall firewalls and Secure Mobile Access (SMA) VPN appliances sit directly in the path of browser hybrid `X25519MLKEM768` TLS traffic and enterprise IPsec tunnels. Audit DPI-SSL firmware compatibility and monitor SonicOS updates for native `ML-KEM` TLS and RFC 9370 IKEv2 support.
-- Vendor Docs: https://www.sonicwall.com/support/technical-documentation
-- References: [SonicWall Technical Documentation](https://www.sonicwall.com/support/technical-documentation), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
+- Vendor Docs: https://www.sonicwall.com/blog/quantum-safe-encryption-how-sonicwall-is-preparing-your-network
+- References: [SonicWall Blog: Quantum-Safe Encryption — How SonicWall Is Preparing Your Network](https://www.sonicwall.com/blog/quantum-safe-encryption-how-sonicwall-is-preparing-your-network), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
 
-- **SonicWall TZ / NSa / NSsp Firewalls (SonicOS DPI-SSL)** (Next-Gen Firewall / DPI · DPI-SSL TLS 1.3 · Perimeter Inspection) — **Audit DPI-SSL / Tracking**
+- **SonicWall TZ / NSa / NSsp Firewalls (SonicOS DPI-SSL)** (Next-Gen Firewall / DPI · DPI-SSL TLS 1.3 · Perimeter Inspection) — **Classical / Audit DPI-SSL**
   - Verify SonicOS firmware builds handle ~1.6 KB hybrid `X25519MLKEM768` TLS 1.3 `ClientHello` packets cleanly without breaking or stripping PQC key shares.
   - Track SonicOS roadmap updates for native hybrid PQC TLS inspection and RFC 9370 IKEv2 `ADDKE`.
 - **SonicWall Site-to-Site IPsec & SMA Remote Access VPN** (Enterprise VPN · IKEv2 DH Groups · SSL VPN TLS) — **Classical VPN / Audit**
@@ -7254,12 +7256,12 @@ func runCNSA2PQC() throws {
 - Posture: Nessus & Tenable One audit TLS 1.3/SSH cipher suites & legacy certificates for CBOM discovery; SaaS platform & scanner agents tracking PQC
 - Summary: Tenable's Nessus scanners and Tenable One Exposure Management help enterprises inventory quantum-vulnerable RSA/ECDSA certificates, TLS 1.2/1.3 groups, and legacy SSH key exchanges across fleets — an essential foundation for EU end-2026 and US NSM-10 CBOM mandates.
 - Vendor Docs: https://www.tenable.com/blog/assess-your-post-quantum-readiness-with-tenable-one
-- References: [Tenable Blog: Assess Your Post-Quantum Readiness with Tenable One](https://www.tenable.com/blog/assess-your-post-quantum-readiness-with-tenable-one), [Tenable Blog: Anthropic Lattice Papers — What They Mean for Post-Quantum Security](https://www.tenable.com/blog/anthropics-lattice-cryptography-papers-what-they-mean-for-post-quantum-security)
+- References: [Tenable Blog: Assess Your Post-Quantum Readiness with Tenable One](https://www.tenable.com/blog/assess-your-post-quantum-readiness-with-tenable-one), [Tenable: Post-Quantum Cipher Analysis Dashboard](https://www.tenable.com/vulnerability-management-dashboards/post-quantum-cipher-analysis), [Tenable Nessus Plugin 277653: Remote Services Using Post-Quantum Ciphers](https://www.tenable.com/plugins/nessus/277653), [Tenable Blog: Anthropic Lattice Papers — What They Mean for Post-Quantum Security](https://www.tenable.com/blog/anthropics-lattice-cryptography-papers-what-they-mean-for-post-quantum-security)
 
 - **Tenable Nessus & Tenable One (Cryptographic Discovery)** (Vulnerability & Crypto Posture Scanner · TLS / SSH / X.509 CBOM Auditing) — **Discovery Ready**
-  - Identifies classical TLS 1.2/1.3 endpoints, `ECDSA P-256` certificate chains ahead of Chrome's March 15, 2027 cutoff, and outdated OpenSSH / OpenSSL builds across hybrid infrastructure.
+  - Ships dedicated Nessus PQC plugins (`277653` Remote Services Using Post-Quantum Ciphers, `277650` Not Using Post-Quantum Ciphers, `277652` Target Cipher Inventory) and the Post-Quantum Cipher Analysis dashboard to identify classical TLS endpoints, `ECDSA P-256` chains ahead of Chrome's March 15, 2027 cutoff, and outdated OpenSSH / OpenSSL builds.
   - In Dec 2026 guidance, Tenable reinforced continuing hybrid `ML-KEM` deployments without pausing over theoretical lattice math papers.
-- **Tenable Cloud SaaS & Nessus Agent Transport** (SaaS Control Plane & Endpoint Agents · Agent-to-Cloud TLS · API Auth) — **Tracking Agent PQ TLS**
+- **Tenable Cloud SaaS & Nessus Agent Transport** (SaaS Control Plane & Endpoint Agents · Agent-to-Cloud TLS · API Auth) — **Classical / Tracking**
   - Audit Nessus Agent linked OpenSSL builds and Tenable Cloud ingress endpoints for hybrid `X25519MLKEM768` transport protection.
 
 ### Dell Technologies
@@ -7400,12 +7402,12 @@ func runCNSA2PQC() throws {
 - Posture: Snyk API & Web flags missing X25519MLKEM768 TLS, Snyk Code flags quantum-vulnerable crypto, and Snyk Labs ships CBOM tooling
 - Summary: Snyk ships external PQC TLS detection in Snyk API & Web (flagging endpoints missing hybrid `X25519MLKEM768`), quantum-vulnerable crypto SAST rules in Snyk Code, and CBOM inventory guidance/tooling following the Dec 2026 NSA advisory.
 - Vendor Docs: https://updates.snyk.io/snyk-api-and-web-now-flags-targets-that-dont-use-post-quantum-tls-key-exchange/
-- References: [Snyk: API & Web Now Flags Targets Without Post-Quantum TLS Key Exchange](https://updates.snyk.io/snyk-api-and-web-now-flags-targets-that-dont-use-post-quantum-tls-key-exchange/), [Snyk Blog: NSA Post-Quantum Advisory — Start Your CBOM Today (Dec 2026)](https://snyk.io/blog/nsa-post-quantum-cryptography-inventory-cbom/)
+- References: [Snyk: API & Web Now Flags Targets Without Post-Quantum TLS Key Exchange](https://updates.snyk.io/snyk-api-and-web-now-flags-targets-that-dont-use-post-quantum-tls-key-exchange/), [Snyk Code: Reports Cryptography Needing a Post-Quantum Migration Plan (21 Languages)](https://updates.snyk.io/snyk-code-now-reports-cryptography-that-needs-a-post-quantum-migration-plan/), [Snyk Blog: NSA Post-Quantum Advisory — Start Your CBOM Today (Dec 2026)](https://snyk.io/blog/nsa-post-quantum-cryptography-inventory-cbom/)
 
 - **Snyk API & Web (Post-Quantum TLS Check)** (DAST / External TLS Scanner · X25519MLKEM768 Handshake Verification) — **Shipped (Dec 2026)**
   - Simulates modern browser handshakes and flags web/API endpoints that fail to negotiate hybrid `X25519MLKEM768` or fall back to TLS 1.2.
 - **Snyk Code, Open Source & CBOM Tooling** (SAST / SCA / CBOM Inventory · Quantum-Vulnerable Crypto Rules · SBOM / CBOM) — **Discovery & Rules Ready**
-  - Flags quantum-vulnerable RSA/DH/ECC patterns in source code and identifies outdated `OpenSSL < 3.5`, `Bouncy Castle`, `Go`, and `PyCA` dependencies across repos and containers.
+  - Snyk Code's *Use of non-post-quantum cryptography* SAST rule flags quantum-vulnerable RSA/DH/ECC patterns across 21 programming languages, and Snyk Open Source identifies outdated `OpenSSL < 3.5`, `Bouncy Castle`, `Go`, and `PyCA` dependencies across repos and containers.
   - Exports CycloneDX/SPDX SBOMs and pairs with Snyk's CBOM workflow for NSA advisory inventory.
 
 ### JFrog (Artifactory & Xray)
@@ -7553,13 +7555,13 @@ func runCNSA2PQC() throws {
 - Crypto Stack: Nokia Quantum-Safe Networks (QSN) · 1830 PSS Optical · 7750 SR IPsec/MACsec · 5G Core
 - Posture: Shipping symmetric L1/L2/L3 Quantum-Safe Networks (optical/MACsec/IPsec PPK) today; 5G Core PQC aligned with 3GPP SA3
 - Summary: Nokia's Quantum-Safe Networks (`QSN`) architecture delivers immediate Harvest-Now-Decrypt-Later defense across carrier optical (`1830 PSS` Layer 1 AES-256), Layer 2 `MACsec`, and Layer 3 `IPsec` (`RFC 8784` PPK / hybrid key exchange on `7750 SR` routers) alongside 3GPP SA3 5G Core modernization.
-- Vendor Docs: https://www.nokia.com/industries/quantum-safe-networks/
-- References: [Nokia: Quantum-Safe Networks (1830 PSS / 7750 SR)](https://www.nokia.com/industries/quantum-safe-networks/), [IETF RFC 8784 (Mixing Preshared Keys in IKEv2 for PQC)](https://datatracker.ietf.org/doc/html/rfc8784)
+- Vendor Docs: https://documentation.nokia.com/sr/25-10/7750-sr/books/common/dita_standards-12.html
+- References: [Nokia 7750 SR (SR OS 25.10) Standards & Protocol Support (RFC 8784 PPK)](https://documentation.nokia.com/sr/25-10/7750-sr/books/common/dita_standards-12.html), [IETF RFC 8784 (Mixing Preshared Keys in IKEv2 for PQC)](https://datatracker.ietf.org/doc/html/rfc8784)
 
 - **Nokia Quantum-Safe Networks (1830 PSS Optical & 7750 SR Routers)** (Carrier Optical & IP Transport · L1 Optical AES-256 · L2 MACsec · L3 IPsec PPK / PQC) — **Quantum-Safe Transport GA**
   - Combines line-rate symmetric `AES-256` optical/MACsec encryption with out-of-band/symmetric pre-shared key distribution (`QKD`/KMS/`RFC 8784` PPK) to shield high-capacity backbone fibers against HNDL today.
   - Carrier SR OS routers support high-assurance symmetric key rotation independent of classical asymmetric key exchange.
-- **Nokia Cloud-Native 5G Core & AirScale RAN** (Telecom 5G Core & RAN · 5G SBA TLS 1.3 · SEPP Roaming · 3GPP TS 33.501) — **3GPP SA3 Core PQC Roadmap**
+- **Nokia Cloud-Native 5G Core & AirScale RAN** (Telecom 5G Core & RAN · 5G SBA TLS 1.3 · SEPP Roaming · 3GPP TS 33.501) — **Tracking 3GPP Rel-19/20**
   - Transitioning 5G Core SBA/SEPP TLS links toward hybrid `X25519MLKEM768` while tracking 3GPP Release 19/20 for post-quantum `SUCI` and `ML-DSA` network-function certificates.
 
 ### Samsung (Knox & Galaxy)
@@ -7605,8 +7607,8 @@ func runCNSA2PQC() throws {
 - Crypto Stack: AQtive Guard · Cryptographic Discovery & CBOM · PQC Posture
 - Posture: Enterprise cryptographic inventory and posture management to locate RSA/ECC exposure across networks, apps and files
 - Summary: SandboxAQ's AQtive Guard platform provides cryptographic discovery, CBOM generation, and posture management by scanning networks, applications, and filesystems for quantum-vulnerable algorithms, supporting the inventory-first actions in NSA `PP-26-4956` and EO 14412 migration programs.
-- Vendor Docs: https://www.aqtiveguard.com/
-- References: [AQtive Guard Platform Overview](https://www.aqtiveguard.com/), [AQtive Guard Platform Details](https://www.aqtiveguard.com/platform)
+- Vendor Docs: https://www.aqtiveguard.com/platform
+- References: [AQtive Guard Platform Details](https://www.aqtiveguard.com/platform), [AQtive Guard Blog: PQC Executive Order & CBOM Readiness](https://www.aqtiveguard.com/blogs/pqc-executive-order), [SandboxAQ Press: Supporting White House Executive Order on PQC Implementation](https://www.sandboxaq.com/press/sandboxaq-supports-white-house-executive-order-as-post-quantum-cryptography-moves-to-implementation-for-national-security)
 
 - **AQtive Guard Discovery & Analyzer** (Cryptographic Inventory / CBOM · Network, Code, Filesystem Scanning) — **Discovery Ready**
   - Inventories certificates, protocols, and libraries to produce a prioritized CBOM of RSA/ECC and legacy TLS exposure.
