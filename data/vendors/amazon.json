@@ -2,11 +2,11 @@
   "id": "amazon",
   "name": "Amazon / AWS",
   "group": "cloud-tech",
-  "cryptoStack": "AWS-LC (FIPS 140-3) · s2n-tls · s2n-quic",
+  "cryptoStack": "AWS-LC (FIPS 140-3) \u00b7 s2n-tls \u00b7 s2n-quic",
   "posture": "Industry leader across AWS cloud edge, KMS/Private CA/CloudHSM, S3, and VPN; consumer IoT/camera lines largely unannounced",
   "roadmapUrl": "https://aws.amazon.com/security/post-quantum-cryptography/",
-  "updated": "2026-12-06",
-  "summary": "AWS anchors its entire cloud PQC rollout in formally verified `AWS-LC` (`mlkem-native`/`mldsa-native`) and `s2n-tls`, shipping production `ML-KEM` and `ML-DSA` across KMS, Private CA, CloudHSM `hsm2m.medium`, S3, CloudFront, ALB/NLB, API Gateway, Site-to-Site VPN, Transfer Family, Aurora PostgreSQL 18+, and IAM Roles Anywhere — while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV, Eero) represents long-lived embedded firmware & TLS exposure.",
+  "updated": "2026-12-08",
+  "summary": "AWS anchors its entire cloud PQC rollout in formally verified `AWS-LC` (`mlkem-native`/`mldsa-native`) and `s2n-tls`, shipping production `ML-KEM` and `ML-DSA` across KMS, Private CA, CloudHSM `hsm2m.medium`, S3, CloudFront, ALB/NLB, API Gateway, Site-to-Site VPN, Transfer Family, Aurora PostgreSQL 18+, and IAM Roles Anywhere \u2014 while Amazon\u2019s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV, Eero) represents long-lived embedded firmware & TLS exposure.",
   "products": [
     {
       "name": "Amazon CloudFront",
@@ -47,19 +47,20 @@
     {
       "name": "AWS KMS",
       "type": "Key Management / HSM",
-      "surface": "ML-KEM · ML-DSA · TLS",
+      "surface": "ML-KEM \u00b7 ML-DSA \u00b7 TLS",
       "status": "ready",
       "statusLabel": "Full PQC GA",
       "details": [
         "Supports native FIPS 204 signing keys (`ML_DSA_44`, `ML_DSA_65`, `ML_DSA_87` with `ML_DSA_SHAKE_256`) inside FIPS 140-3 Level 3 HSMs.",
         "Supports native FIPS 203 key encapsulation (`ML_KEM_512`, `ML_KEM_768`, `ML_KEM_1024` with `--key-usage ENCAPSULATE_DECAPSULATE`) via `Encapsulate`, `Decapsulate`, and `GetPublicKey`.",
-        "Service API endpoints negotiate hybrid `X25519MLKEM768` PQ-TLS by default; symmetric `AES-256-GCM` keys are Grover-resistant."
+        "Service API endpoints negotiate hybrid `X25519MLKEM768` PQ-TLS by default; symmetric `AES-256-GCM` keys are Grover-resistant.",
+        "Dec 7, 2026 AWS Security Blog published guidance replacing RSA key transport with PQ-HPKE (RFC 9180) using KMS `GetPublicKey`, `Encapsulate`/`Decapsulate`, HKDF, and `AES-256-GCM`."
       ]
     },
     {
       "name": "AWS Private CA (ACM PCA)",
       "type": "Enterprise PKI",
-      "surface": "ML-DSA Certificates · CRL · OCSP",
+      "surface": "ML-DSA Certificates \u00b7 CRL \u00b7 OCSP",
       "status": "ready",
       "statusLabel": "ML-DSA GA",
       "details": [
@@ -76,13 +77,13 @@
       "statusLabel": "ML-DSA on hsm2m",
       "details": [
         "Launched FIPS-mode `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` on `hsm2m.medium` clusters starting September 1, 2026 (`key generate-asymmetric-pair ml-dsa`).",
-        "Legacy `hsm1.medium` clusters lack `ML-DSA` support — migrate dedicated HSM workloads to `hsm2m.medium`."
+        "Legacy `hsm1.medium` clusters lack `ML-DSA` support \u2014 migrate dedicated HSM workloads to `hsm2m.medium`."
       ]
     },
     {
       "name": "AWS Certificate Manager (ACM) & Secrets Manager",
       "type": "Public PKI & Secrets",
-      "surface": "TLS Endpoints · WebPKI Certs",
+      "surface": "TLS Endpoints \u00b7 WebPKI Certs",
       "status": "in-progress",
       "statusLabel": "PQ TLS / Classical Certs",
       "details": [
@@ -94,7 +95,7 @@
     {
       "name": "AWS Payment Cryptography",
       "type": "Financial HSM Service",
-      "surface": "API TLS · Payment Keys",
+      "surface": "API TLS \u00b7 Payment Keys",
       "status": "in-progress",
       "statusLabel": "PQ TLS API",
       "details": [
@@ -105,7 +106,7 @@
     {
       "name": "AWS IAM & IAM Roles Anywhere",
       "type": "Cloud Identity & Federation",
-      "surface": "TLS · ML-DSA X.509 · SigV4",
+      "surface": "TLS \u00b7 ML-DSA X.509 \u00b7 SigV4",
       "status": "ready",
       "statusLabel": "PQ TLS + ML-DSA",
       "details": [
@@ -116,7 +117,7 @@
     {
       "name": "Amazon Cognito & IAM Identity Center",
       "type": "Workforce & Customer Auth",
-      "surface": "OIDC / SAML Tokens · TLS",
+      "surface": "OIDC / SAML Tokens \u00b7 TLS",
       "status": "in-progress",
       "statusLabel": "PQ TLS / Classical JWT",
       "details": [
@@ -132,13 +133,13 @@
       "statusLabel": "KMS/PCA ML-DSA Path",
       "details": [
         "Quantum-resistant binary and OCI container signing pipelines can be built today using AWS KMS `ML-DSA` + AWS Private CA `ML-DSA` with Notation/Sigstore workflows.",
-        "Legacy managed AWS Signer platform profiles (Lambda/IoT) still issue classical RSA/ECDSA signatures — plan dual-signing."
+        "Legacy managed AWS Signer platform profiles (Lambda/IoT) still issue classical RSA/ECDSA signatures \u2014 plan dual-signing."
       ]
     },
     {
       "name": "AWS CloudTrail & AWS Config (PQC Auditing)",
       "type": "Observability & Compliance",
-      "surface": "CBOM · TLS Telemetry",
+      "surface": "CBOM \u00b7 TLS Telemetry",
       "status": "ready",
       "statusLabel": "Audit Ready",
       "details": [
@@ -149,7 +150,7 @@
     {
       "name": "Amazon S3",
       "type": "Object Storage",
-      "surface": "TLS Key Exchange · At-Rest AES-256",
+      "surface": "TLS Key Exchange \u00b7 At-Rest AES-256",
       "status": "ready",
       "statusLabel": "Default On",
       "details": [
@@ -160,18 +161,18 @@
     {
       "name": "Amazon EBS & Amazon EFS",
       "type": "Block & File Storage",
-      "surface": "At-Rest AES-256 · In-Transit TLS",
+      "surface": "At-Rest AES-256 \u00b7 In-Transit TLS",
       "status": "ready",
       "statusLabel": "AES-256 / PQ Transfer",
       "details": [
-        "EBS and EFS encrypt data at rest with `AES-256` (`XTS`/`GCM`) managed via AWS KMS — inherently resistant to Shor’s algorithm.",
+        "EBS and EFS encrypt data at rest with `AES-256` (`XTS`/`GCM`) managed via AWS KMS \u2014 inherently resistant to Shor\u2019s algorithm.",
         "EFS access over AWS Transfer Family SFTP negotiates hybrid `ML-KEM` KEX; audit `efs-utils` / OpenSSL `3.5+` on EC2 mounts for in-transit PQ TLS."
       ]
     },
     {
       "name": "Amazon Aurora & Amazon RDS",
       "type": "Managed Relational Databases",
-      "surface": "Database TLS · CA Roots",
+      "surface": "Database TLS \u00b7 CA Roots",
       "status": "in-progress",
       "statusLabel": "Aurora PG 18+ PQ TLS",
       "details": [
@@ -182,23 +183,23 @@
     {
       "name": "Amazon DynamoDB, SQS, SNS, ElastiCache & MSK",
       "type": "NoSQL, Caching & Streaming",
-      "surface": "API TLS · SSE-KMS",
+      "surface": "API TLS \u00b7 SSE-KMS",
       "status": "in-progress",
       "statusLabel": "PQ TLS Rolling Out",
       "details": [
-        "Public HTTPS service APIs are transitioning under AWS’s global hybrid `ML-KEM` TLS rollout; requires updated client SDKs/OpenSSL `3.5+` to negotiate.",
+        "Public HTTPS service APIs are transitioning under AWS\u2019s global hybrid `ML-KEM` TLS rollout; requires updated client SDKs/OpenSSL `3.5+` to negotiate.",
         "Encryption at rest via SSE-KMS (`AES-256`) is quantum-safe; MSK Kafka broker mTLS relies on cluster TLS/ACM PCA configuration."
       ]
     },
     {
       "name": "AWS Site-to-Site VPN & Direct Connect",
       "type": "Hybrid Cloud Networking",
-      "surface": "IKEv2 RFC 9370 · MACsec",
+      "surface": "IKEv2 RFC 9370 \u00b7 MACsec",
       "status": "ready",
       "statusLabel": "ML-KEM IKEv2 GA",
       "details": [
         "AWS Site-to-Site VPN supports RFC 9370 IKEv2 additional key exchanges (`Phase1AdditionalKeyExchanges` / `Phase2AdditionalKeyExchanges` via `CreateVpnConnection` / `ModifyVpnTunnelOptions`) for IANA Method `35` (`ML-KEM-512`), Method `36` (`ML-KEM-768`), and Method `37` (`ML-KEM-1024`).",
-        "Starting March 1, 2027, new Site-to-Site VPN connections default to AWS’s modernized cryptographic baseline; existing tunnels require explicit reconfiguration.",
+        "Starting March 1, 2027, new Site-to-Site VPN connections default to AWS\u2019s modernized cryptographic baseline; existing tunnels require explicit reconfiguration.",
         "AWS Direct Connect supports `MACsec` (`AES-256-GCM-XPN`, Grover-safe) and can layer Site-to-Site VPN (`ML-KEM`) or PQ-TLS over VIFs."
       ]
     },
@@ -216,7 +217,7 @@
     {
       "name": "Amazon Route 53 (DNSSEC) & VPC Lattice",
       "type": "DNS & Service Mesh",
-      "surface": "DNSSEC Signing · Service TLS",
+      "surface": "DNSSEC Signing \u00b7 Service TLS",
       "status": "in-progress",
       "statusLabel": "DNSSEC Classical",
       "details": [
@@ -227,7 +228,7 @@
     {
       "name": "AWS-LC, s2n-tls, Amazon Linux 2023 & Corretto",
       "type": "Core Crypto, OS & Runtimes",
-      "surface": "FIPS 140-3 · System Crypto",
+      "surface": "FIPS 140-3 \u00b7 System Crypto",
       "status": "ready",
       "statusLabel": "FIPS 140-3 PQC",
       "details": [
@@ -239,7 +240,7 @@
     {
       "name": "AWS CLI, AWS SDKs & EC2 Nitro",
       "type": "Developer Tooling & Compute",
-      "surface": "Client PQ-TLS · VPC Backbone",
+      "surface": "Client PQ-TLS \u00b7 VPC Backbone",
       "status": "ready",
       "statusLabel": "Default in Latest SDKs",
       "details": [
@@ -251,7 +252,7 @@
     {
       "name": "Amazon SES & AWS Wickr",
       "type": "Email & Encrypted Messaging",
-      "surface": "SMTP STARTTLS · E2EE",
+      "surface": "SMTP STARTTLS \u00b7 E2EE",
       "status": "in-progress",
       "statusLabel": "API PQ / Classical E2EE",
       "details": [
@@ -262,7 +263,7 @@
     {
       "name": "AWS IoT Core & FreeRTOS",
       "type": "IoT Fleet Management",
-      "surface": "Device X.509 · MQTT TLS",
+      "surface": "Device X.509 \u00b7 MQTT TLS",
       "status": "impacted",
       "statusLabel": "Long-Lived Fleet Risk",
       "details": [
@@ -273,7 +274,7 @@
     {
       "name": "Blink Cameras & Sync Module",
       "type": "Consumer IoT / Video",
-      "surface": "Firmware · Cloud TLS",
+      "surface": "Firmware \u00b7 Cloud TLS",
       "status": "impacted",
       "statusLabel": "Impacted / Unknown",
       "details": [
@@ -284,7 +285,7 @@
     {
       "name": "Ring Cameras & Doorbells",
       "type": "Consumer IoT / Video",
-      "surface": "Firmware · Video E2EE",
+      "surface": "Firmware \u00b7 Video E2EE",
       "status": "impacted",
       "statusLabel": "Impacted / Unknown",
       "details": [
@@ -295,7 +296,7 @@
     {
       "name": "Amazon Echo / Alexa, Kindle & Fire TV",
       "type": "Consumer IoT / Media",
-      "surface": "TLS · DRM · Firmware",
+      "surface": "TLS \u00b7 DRM \u00b7 Firmware",
       "status": "in-progress",
       "statusLabel": "Tracking",
       "details": [
@@ -306,7 +307,7 @@
     {
       "name": "Amazon Eero Routers",
       "type": "Consumer Networking",
-      "surface": "Firmware · Management TLS",
+      "surface": "Firmware \u00b7 Management TLS",
       "status": "impacted",
       "statusLabel": "Impacted / Unknown",
       "details": [
@@ -341,8 +342,8 @@
       "url": "https://docs.aws.amazon.com/pdfs/vpn/latest/s2svpn/s2s-vpn-user-guide.pdf"
     },
     {
-      "label": "Dec 2, 2026 Joint Statement on PQC Transition (Amazon Signer)",
-      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+      "label": "AWS Security Blog: Using ML-KEM Keys in AWS KMS to Replace RSA Encryption (Dec 7, 2026)",
+      "url": "https://aws.amazon.com/blogs/security/using-ml-kem-keys-in-aws-kms-to-replace-rsa-encryption/"
     }
   ]
 }
