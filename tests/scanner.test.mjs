@@ -284,3 +284,26 @@ test('9. Chrome-distrusted P-256 intermediate CA with leaf expiring past cutoff 
   assert.equal(grade.grade, 'F');
   assert.ok(findings.some((f) => f.sev === 'F' && /Chrome will distrust/i.test(f.title)));
 });
+
+test('10. Expired leaf certificate triggers Grade F finding', () => {
+  const scan = parseScan(
+    makeTranscript({
+      certs: [
+        makeCert({ depth: 0, notBefore: 'Jan  1 00:00:00 2026 GMT', notAfter: 'May  1 00:00:00 2026 GMT' }),
+        makeCert({
+          depth: 1,
+          cn: 'Example P384 CA',
+          subject: 'C = US, O = Example Trust, CN = Example P384 CA',
+          issuer: 'C = US, O = Example Root, CN = Example Root'
+        })
+      ]
+    })
+  );
+  const s = summarizeScan(scan, OPTS);
+  const findings = buildFindings(scan, s, OPTS);
+  const grade = computeGrade(scan, OPTS);
+
+  assert.ok(s.leafDaysRemaining < 0);
+  assert.equal(grade.grade, 'F');
+  assert.ok(findings.some((f) => f.sev === 'F' && /expired/i.test(f.title)));
+});
