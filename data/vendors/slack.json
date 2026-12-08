@@ -1,0 +1,53 @@
+{
+  "id": "slack",
+  "name": "Slack (Salesforce)",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.2/1.3 · DTLS-SRTP (Huddles) · AES-256 · AWS KMS (EKM)",
+  "posture": "TLS 1.2/1.3 in transit and Huddles DTLS-SRTP remain classical; data at rest uses AES-256 with optional AWS KMS EKM",
+  "roadmapUrl": "https://slack.com/security-practices",
+  "updated": "2026-12-08",
+  "summary": "Slack encrypts customer traffic in transit with classical TLS 1.2/1.3 and protects messages, files, and backups at rest with FIPS 140-2+ AES-256 (plus optional AWS KMS customer-managed keys via Enterprise Key Management), with no Slack-specific hybrid `X25519MLKEM768` rollout published yet.",
+  "products": [
+    {
+      "name": "Slack Messaging & Web/API Transport",
+      "type": "Enterprise Messaging SaaS",
+      "surface": "Client-to-Slack TLS 1.2/1.3 · WebSockets",
+      "status": "impacted",
+      "statusLabel": "Classical TLS Only",
+      "details": [
+        "Data in transit uses `TLS 1.2+` with classical key exchange; Slack endpoints have no published hybrid `X25519MLKEM768` rollout.",
+        "Monitor parent Salesforce's Post-Quantum Cryptography program for future Enterprise Grid / GovSlack transport upgrades."
+      ]
+    },
+    {
+      "name": "Slack Huddles (Real-Time Audio/Video)",
+      "type": "Real-Time Collaboration",
+      "surface": "DTLS-SRTP Media · HTTPS/WSS Signaling",
+      "status": "impacted",
+      "statusLabel": "Classical DTLS-SRTP",
+      "details": [
+        "Huddles real-time media relies on classical `DTLS-SRTP` key agreement without post-quantum hybrid encapsulation."
+      ]
+    },
+    {
+      "name": "Slack At-Rest Encryption & Enterprise Key Management (EKM)",
+      "type": "At-Rest Encryption & BYOK",
+      "surface": "AES-256 · AWS KMS",
+      "status": "in-progress",
+      "statusLabel": "AES-256 Symmetric · Classical KMS Auth",
+      "details": [
+        "Messages, files, and backups at rest use symmetric `AES-256` (Grover-resistant), with Enterprise Grid/GovSlack BYOK via `AWS KMS`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Slack Legal: Security Practices",
+      "url": "https://slack.com/security-practices"
+    },
+    {
+      "label": "Salesforce Compliance: Post-Quantum Cryptography White Paper",
+      "url": "https://compliance.salesforce.com/en/documents/a00Kd00000z7HMjIAM"
+    }
+  ]
+}

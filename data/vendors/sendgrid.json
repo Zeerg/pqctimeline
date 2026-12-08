@@ -1,0 +1,51 @@
+{
+  "id": "sendgrid",
+  "name": "Twilio SendGrid",
+  "group": "cloud-tech",
+  "cryptoStack": "SMTP STARTTLS (TLS 1.2/1.3) · Enforced TLS · DKIM RSA-2048 · REST API TLS",
+  "posture": "Supports TLS 1.3 Enforced TLS and 2048-bit RSA DKIM; no published Twilio SendGrid post-quantum TLS or PQC DKIM support",
+  "roadmapUrl": "https://www.twilio.com/docs/sendgrid/glossary/tls",
+  "updated": "2026-12-08",
+  "summary": "Twilio SendGrid supports opportunistic `STARTTLS`, configurable `Enforced TLS` up to `TLS 1.3`, and `2048-bit` `RSA` DKIM domain signing, with no published post-quantum cryptography (`X25519MLKEM768` or PQ DKIM) documentation for its SMTP relays or REST APIs.",
+  "products": [
+    {
+      "name": "SendGrid Outbound SMTP & Enforced TLS",
+      "type": "Transactional Email Relay",
+      "surface": "SMTP STARTTLS · MTA-STS",
+      "status": "impacted",
+      "statusLabel": "Classical TLS Only",
+      "details": [
+        "Outbound mail defaults to opportunistic `STARTTLS`; operators can enable `Enforced TLS` with certificate verification and pair `MTA-STS` to prevent downgrade attacks.",
+        "No official Twilio SendGrid documentation confirms hybrid `X25519MLKEM768` on `smtp.sendgrid.net` or outbound relays."
+      ]
+    },
+    {
+      "name": "SendGrid DKIM Domain Authentication",
+      "type": "Email Message Integrity",
+      "surface": "DKIM (RSA-1024 / RSA-2048)",
+      "status": "impacted",
+      "statusLabel": "Classical RSA DKIM",
+      "details": [
+        "SendGrid signs outbound messages with classical `RSA` DKIM keys (supports migrating legacy 1024-bit keys to 2048-bit `RSA`); post-quantum DKIM awaits IETF standards."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Twilio SendGrid Docs: TLS Encryption Overview",
+      "url": "https://www.twilio.com/docs/sendgrid/glossary/tls"
+    },
+    {
+      "label": "Twilio SendGrid Docs: Migrating to 2048-Bit DKIM",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/migrating-to-2048-bit-domainkeys-identified-mail-dkim"
+    },
+    {
+      "label": "Twilio SendGrid Docs: Mail Settings & Enforced TLS",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/mail"
+    },
+    {
+      "label": "Twilio SendGrid Glossary: SMTP Server & MTA-STS",
+      "url": "https://www.twilio.com/docs/sendgrid/glossary/smtp-server"
+    }
+  ]
+}

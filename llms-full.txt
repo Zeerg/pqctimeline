@@ -7285,6 +7285,19 @@ fn main() -> Result<(), Unspecified> {
   - Bitbucket Data Center native `mlkem768x25519-sha256` SSH support is tracked under `BSERV-20202`.
   - Terminate HTTPS TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy (or use Bouncy Castle BCJSSE on older LTS JVMs); native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK `27` (`JEP 527`), whereas JDK `24` (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only.
 
+### Auth0 (Okta Customer Identity)
+- Crypto Stack: OIDC / OAuth 2.0 (RS256 / PS256 / HS256) · WebAuthn Passkeys · Custom Domain TLS
+- Posture: Tenant JWT signing (RS256/PS256/HS256), Passkeys, and Custom Domains remain classical; jwt.io parses ML-DSA headers
+- Summary: Auth0 tenant OIDC/OAuth 2.0 JWT signing (`RS256`, `PS256`, `HS256`), Custom Domain TLS, and WebAuthn Passkeys remain classical pending `RFC 9964` (`ML-DSA` JOSE) and FIDO2 PQC rollout, while Auth0's `jwt.io` developer debugger already decodes `ML-DSA` JWT headers.
+- Vendor Docs: https://auth0.com/docs/get-started/applications/signing-algorithms
+- References: [Auth0 Docs: Signing Algorithms (RS256 / PS256 / HS256)](https://auth0.com/docs/get-started/applications/signing-algorithms), [Auth0 Docs: JSON Web Tokens Overview](https://auth0.com/docs/secure/tokens/json-web-tokens), [Auth0 Docs: Custom Domains](https://auth0.com/docs/customize/custom-domains), [Auth0 Docs: Passkey Authentication](https://auth0.com/docs/authenticate/database-connections/passkeys), [JWT.io Debugger (Auth0)](https://www.jwt.io/)
+
+- **Auth0 Tenant OIDC / OAuth 2.0 Token Signing** (Customer Identity Provider (CIAM) · JWT Signing (RS256 / PS256 / HS256) · JWKS) — **Classical Signing Only**
+  - Auth0 tenants issue tokens signed with classical `RS256`, `PS256`, or symmetric `HS256`; `ML-DSA` (`RFC 9964`) tenant signing is not yet shipped.
+  - Keep access tokens short-lived, consume `/.well-known/jwks.json` dynamically, and plan HTTP header budgets for larger `ML-DSA` JWTs.
+- **Auth0 Custom Domains & Passkeys (WebAuthn)** (Branded Login & MFA · HTTPS TLS 1.2/1.3 · WebAuthn ECDSA P-256) — **Classical TLS & WebAuthn**
+  - Custom Domains support TLS 1.3 policies with no published tenant-level hybrid `X25519MLKEM768` commitment; Passkeys rely on classical `ECDSA` (`P-256`) pending FIDO2 PQC standards.
+
 ### BeyondTrust
 - Crypto Stack: Password Safe · Privileged Remote Access (PRA) · SSH/RDP Session Proxy
 - Posture: High-value PAM SSH/RDP jump sessions require hybrid ML-KEM upgrade to mitigate HNDL credential exposure
@@ -7297,6 +7310,22 @@ fn main() -> Result<(), Unspecified> {
   - Track SSH session proxy upgrades for `mlkem768x25519-sha256` support when brokering connections to OpenSSH `10+` Linux targets.
 - **BeyondTrust Password Safe (Credential Vault)** (Enterprise Credential Vault · AES-256 Vault Storage · API & Managed-Account Rotation) — **AES-256 Vault Safe · API TLS Tracked**
   - Stored vault secrets use Grover-resistant `AES-256`, while automated SSH key rotation should move toward ephemeral certificates and `ECDSA P-384` / `Ed25519` baselines.
+
+### Atlassian Bitbucket
+- Crypto Stack: OpenSSH / Apache SSHD (Data Center 10.2+) · TLS 1.3
+- Posture: Bitbucket Cloud SSH (BCLOUD-23914) and Bitbucket Data Center 10.2+ SSH (BSERV-20202) ship mlkem768x25519-sha256
+- Summary: Atlassian shipped hybrid `mlkem768x25519-sha256` SSH key exchange on both Bitbucket Cloud (`BCLOUD-23914`) and Bitbucket Data Center `10.2.0` LTS (`BSERV-20202`, released Mar 2026), resolving OpenSSH `10.1+` `WarnWeakCrypto` warnings on Git-over-SSH, while self-hosted Data Center HTTPS depends on a PQ reverse proxy or JDK 27+.
+- Vendor Docs: https://jira.atlassian.com/browse/BCLOUD-23914
+- References: [Atlassian Jira BCLOUD-23914: Bitbucket Cloud PQC SSH (Fixed)](https://jira.atlassian.com/browse/BCLOUD-23914), [Atlassian Jira BSERV-20202: Bitbucket Data Center 10.2.0 mlkem768x25519-sha256 SSH (Fixed)](https://jira.atlassian.com/browse/BSERV-20202), [Atlassian Confluence: Bitbucket Data Center 10.2 Release Notes](https://confluence.atlassian.com/bitbucketserver/bitbucket-data-center-10-2-release-notes-1738146526.html), [Atlassian Support: Configure SSH and Two-Step Verification (Bitbucket Cloud)](https://support.atlassian.com/bitbucket-cloud/docs/configure-ssh-and-two-step-verification/)
+
+- **Bitbucket Cloud SSH (git@bitbucket.org)** (Git-over-SSH Transport · SSH Key Exchange (mlkem768x25519-sha256)) — **Shipped (BCLOUD-23914)**
+  - Atlassian resolved `BCLOUD-23914` and enabled `mlkem768x25519-sha256` SSH key exchange on Bitbucket Cloud.
+  - Client SSH authentication keys remain classical (`Ed25519`, `ECDSA`, `RSA`).
+- **Bitbucket Data Center 10.2+ SSH** (Self-Hosted Git Server · SSH Key Exchange (mlkem768x25519-sha256)) — **Shipped in 10.2.0 (BSERV-20202)**
+  - Bitbucket Data Center `10.2.0` LTS (released March 3, 2026) resolved `BSERV-20202`, adding native `mlkem768x25519-sha256` SSH key exchange.
+  - Versions prior to `10.2.0` remain classical-only for SSH.
+- **Bitbucket Data Center HTTPS (Self-Hosted)** (Self-Hosted Web & Git HTTPS · JVM TLS / Reverse Proxy TLS 1.3) — **Requires PQ Reverse Proxy**
+  - Terminate HTTPS on an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB reverse proxy with `X25519MLKEM768` until running on JDK `27+` (`JEP 527`).
 
 ### Bitwarden
 - Crypto Stack: Bitwarden 2026.11.0+ v2 Accounts (ML-DSA-44 · XAES-GCM) · Legacy AES-256-CBC · RSA-2048 Org Sharing
@@ -9272,6 +9301,19 @@ fn main() -> Result<(), Unspecified> {
 - **Securosys Smart Key Attributes (SKA) & Blockchain Custody** (Digital Asset & Approval Custody · ECDSA / EdDSA Custody Signatures) — **SKA PQC GA / L1 Chains Classical**
   - Smart Key Attributes (`SKA`) natively support `ML-DSA`, `SLH-DSA`, `HSS-LMS`, and `XMSS` from HSM `3.1.0+` (`ML-KEM` and `ML-DSA`/`SLH-DSA` approver keys from `3.2.13`/`3.3.6+`), while L1 digital-asset custody remains chain-dependent (`secp256k1`/`Ed25519`).
 
+### Twilio SendGrid
+- Crypto Stack: SMTP STARTTLS (TLS 1.2/1.3) · Enforced TLS · DKIM RSA-2048 · REST API TLS
+- Posture: Supports TLS 1.3 Enforced TLS and 2048-bit RSA DKIM; no published Twilio SendGrid post-quantum TLS or PQC DKIM support
+- Summary: Twilio SendGrid supports opportunistic `STARTTLS`, configurable `Enforced TLS` up to `TLS 1.3`, and `2048-bit` `RSA` DKIM domain signing, with no published post-quantum cryptography (`X25519MLKEM768` or PQ DKIM) documentation for its SMTP relays or REST APIs.
+- Vendor Docs: https://www.twilio.com/docs/sendgrid/glossary/tls
+- References: [Twilio SendGrid Docs: TLS Encryption Overview](https://www.twilio.com/docs/sendgrid/glossary/tls), [Twilio SendGrid Docs: Migrating to 2048-Bit DKIM](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/migrating-to-2048-bit-domainkeys-identified-mail-dkim), [Twilio SendGrid Docs: Mail Settings & Enforced TLS](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/mail), [Twilio SendGrid Glossary: SMTP Server & MTA-STS](https://www.twilio.com/docs/sendgrid/glossary/smtp-server)
+
+- **SendGrid Outbound SMTP & Enforced TLS** (Transactional Email Relay · SMTP STARTTLS · MTA-STS) — **Classical TLS Only**
+  - Outbound mail defaults to opportunistic `STARTTLS`; operators can enable `Enforced TLS` with certificate verification and pair `MTA-STS` to prevent downgrade attacks.
+  - No official Twilio SendGrid documentation confirms hybrid `X25519MLKEM768` on `smtp.sendgrid.net` or outbound relays.
+- **SendGrid DKIM Domain Authentication** (Email Message Integrity · DKIM (RSA-1024 / RSA-2048)) — **Classical RSA DKIM**
+  - SendGrid signs outbound messages with classical `RSA` DKIM keys (supports migrating legacy 1024-bit keys to 2048-bit `RSA`); post-quantum DKIM awaits IETF standards.
+
 ### SentinelOne
 - Crypto Stack: Singularity EDR/XDR Agent · Cloud Telemetry TLS · Code-Signed Sensors
 - Posture: Singularity Cryptography Exposure & PQC Readiness dashboard shipped; agent-to-cloud TLS & sensor signing remain classical
@@ -9357,6 +9399,21 @@ fn main() -> Result<(), Unspecified> {
 - **Legacy Docker Content Trust (Notary v1)** (Legacy Image Signing · RSA / ECDSA Image Trust) — **Deprecated Classical**
   - Legacy Notary v1 (`DOCKER_CONTENT_TRUST`) relies strictly on classical ECDSA/RSA keys and has no PQC migration path.
   - Migrate container verification pipelines to Notation / Sigstore with crypto-agile KMS-backed key management.
+
+### Slack (Salesforce)
+- Crypto Stack: TLS 1.2/1.3 · DTLS-SRTP (Huddles) · AES-256 · AWS KMS (EKM)
+- Posture: TLS 1.2/1.3 in transit and Huddles DTLS-SRTP remain classical; data at rest uses AES-256 with optional AWS KMS EKM
+- Summary: Slack encrypts customer traffic in transit with classical TLS 1.2/1.3 and protects messages, files, and backups at rest with FIPS 140-2+ AES-256 (plus optional AWS KMS customer-managed keys via Enterprise Key Management), with no Slack-specific hybrid `X25519MLKEM768` rollout published yet.
+- Vendor Docs: https://slack.com/security-practices
+- References: [Slack Legal: Security Practices](https://slack.com/security-practices), [Salesforce Compliance: Post-Quantum Cryptography White Paper](https://compliance.salesforce.com/en/documents/a00Kd00000z7HMjIAM)
+
+- **Slack Messaging & Web/API Transport** (Enterprise Messaging SaaS · Client-to-Slack TLS 1.2/1.3 · WebSockets) — **Classical TLS Only**
+  - Data in transit uses `TLS 1.2+` with classical key exchange; Slack endpoints have no published hybrid `X25519MLKEM768` rollout.
+  - Monitor parent Salesforce's Post-Quantum Cryptography program for future Enterprise Grid / GovSlack transport upgrades.
+- **Slack Huddles (Real-Time Audio/Video)** (Real-Time Collaboration · DTLS-SRTP Media · HTTPS/WSS Signaling) — **Classical DTLS-SRTP**
+  - Huddles real-time media relies on classical `DTLS-SRTP` key agreement without post-quantum hybrid encapsulation.
+- **Slack At-Rest Encryption & Enterprise Key Management (EKM)** (At-Rest Encryption & BYOK · AES-256 · AWS KMS) — **AES-256 Symmetric · Classical KMS Auth**
+  - Messages, files, and backups at rest use symmetric `AES-256` (Grover-resistant), with Enterprise Grid/GovSlack BYOK via `AWS KMS`.
 
 ### Smallstep (step-ca)
 - Crypto Stack: Go crypto/tls (ML-KEM) · step-ca · ACME · TPM 2.0
@@ -9804,6 +9861,21 @@ fn main() -> Result<(), Unspecified> {
 - **Firebox / Fireware TLS Inspection (HTTPS-Proxy)** (Decrypting Firewall / TLS Proxy · TLS 1.3 Content Inspection · ClientHello Handling) — **Middlebox Risk (Classical TLS)**
   - Fireware TLS Profiles support TLS 1.3 proxy content inspection when Perfect Forward Secrecy (PFS) ciphers are enabled, using classical key exchange only.
   - No hybrid `ML-KEM` (`X25519MLKEM768`) TLS key exchange is documented; decrypting proxies without hybrid key-share support can force classical fallback or break PQ-preferring clients.
+
+### WhatsApp (Meta)
+- Crypto Stack: Signal Protocol (Curve25519 X3DH / Double Ratchet) · Fizz TLS 1.3 · AES-256
+- Posture: Meta Fizz edge TLS uses hybrid X25519MLKEM768; WhatsApp E2EE handshake remains classical Curve25519 X3DH (no PQXDH)
+- Summary: WhatsApp's web and mobile API edge transport runs on Meta's `Fizz` hybrid `X25519MLKEM768` TLS 1.3 stack, while its end-to-end encrypted messaging and call protocol remains classical `Curve25519` Signal Protocol (`X3DH` + `Double Ratchet`) without `PQXDH` or `SPQR`.
+- Vendor Docs: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+- References: [WhatsApp Security Whitepaper (Encryption Overview PDF)](https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf), [WhatsApp Help Center: About End-to-End Encrypted Backup](https://faq.whatsapp.com/general/chats/about-end-to-end-encrypted-backup), [Engineering at Meta: Deploying Key Transparency at WhatsApp](https://engineering.fb.com/2023/04/13/security/whatsapp-key-transparency/), [Engineering at Meta: Post-Quantum Readiness for TLS at Meta (Fizz)](https://engineering.fb.com/2024/05/22/security/post-quantum-readiness-tls-pqr-meta/)
+
+- **WhatsApp E2EE Messaging & Calls (Signal Protocol)** (End-to-End Encrypted Messaging · X3DH Session Setup · Double Ratchet · SRTP) — **Classical Curve25519 X3DH**
+  - WhatsApp's Encryption Overview whitepaper specifies classical `Curve25519` `X3DH` key agreement, `Double Ratchet`, `AES-256`, and `HMAC-SHA256`.
+  - Has not documented or shipped Signal's post-quantum `PQXDH` (`ML-KEM-1024`) or `SPQR` extensions.
+- **WhatsApp Edge & Mobile APIs (Meta Fizz TLS 1.3)** (Edge Transport · Client-to-Meta TLS 1.3) — **Hybrid ML-KEM Edge (Fizz)**
+  - Meta's open-source `Fizz` TLS 1.3 stack deploys hybrid `X25519MLKEM768` across Meta/WhatsApp frontend edges to mitigate passive transport harvesting.
+- **WhatsApp End-to-End Encrypted Backups & Key Transparency** (Cloud Backup Encryption & Key Auditing · AES-256 · HSM OPAQUE Backup Key Vault) — **AES-256 Backups · Classical Auth**
+  - Encrypted iCloud/Google Drive backups use Grover-resistant `AES-256`, while Key Transparency identity keys remain classical elliptic-curve keys.
 
 ### Wiz
 - Crypto Stack: Wiz CNAPP (Agentless Cloud TLS, Certificate & Workload Crypto Posture)

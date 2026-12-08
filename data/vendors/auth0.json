@@ -1,0 +1,55 @@
+{
+  "id": "auth0",
+  "name": "Auth0 (Okta Customer Identity)",
+  "group": "hw-pki",
+  "cryptoStack": "OIDC / OAuth 2.0 (RS256 / PS256 / HS256) · WebAuthn Passkeys · Custom Domain TLS",
+  "posture": "Tenant JWT signing (RS256/PS256/HS256), Passkeys, and Custom Domains remain classical; jwt.io parses ML-DSA headers",
+  "roadmapUrl": "https://auth0.com/docs/get-started/applications/signing-algorithms",
+  "updated": "2026-12-08",
+  "summary": "Auth0 tenant OIDC/OAuth 2.0 JWT signing (`RS256`, `PS256`, `HS256`), Custom Domain TLS, and WebAuthn Passkeys remain classical pending `RFC 9964` (`ML-DSA` JOSE) and FIDO2 PQC rollout, while Auth0's `jwt.io` developer debugger already decodes `ML-DSA` JWT headers.",
+  "products": [
+    {
+      "name": "Auth0 Tenant OIDC / OAuth 2.0 Token Signing",
+      "type": "Customer Identity Provider (CIAM)",
+      "surface": "JWT Signing (RS256 / PS256 / HS256) · JWKS",
+      "status": "impacted",
+      "statusLabel": "Classical Signing Only",
+      "details": [
+        "Auth0 tenants issue tokens signed with classical `RS256`, `PS256`, or symmetric `HS256`; `ML-DSA` (`RFC 9964`) tenant signing is not yet shipped.",
+        "Keep access tokens short-lived, consume `/.well-known/jwks.json` dynamically, and plan HTTP header budgets for larger `ML-DSA` JWTs."
+      ]
+    },
+    {
+      "name": "Auth0 Custom Domains & Passkeys (WebAuthn)",
+      "type": "Branded Login & MFA",
+      "surface": "HTTPS TLS 1.2/1.3 · WebAuthn ECDSA P-256",
+      "status": "impacted",
+      "statusLabel": "Classical TLS & WebAuthn",
+      "details": [
+        "Custom Domains support TLS 1.3 policies with no published tenant-level hybrid `X25519MLKEM768` commitment; Passkeys rely on classical `ECDSA` (`P-256`) pending FIDO2 PQC standards."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Auth0 Docs: Signing Algorithms (RS256 / PS256 / HS256)",
+      "url": "https://auth0.com/docs/get-started/applications/signing-algorithms"
+    },
+    {
+      "label": "Auth0 Docs: JSON Web Tokens Overview",
+      "url": "https://auth0.com/docs/secure/tokens/json-web-tokens"
+    },
+    {
+      "label": "Auth0 Docs: Custom Domains",
+      "url": "https://auth0.com/docs/customize/custom-domains"
+    },
+    {
+      "label": "Auth0 Docs: Passkey Authentication",
+      "url": "https://auth0.com/docs/authenticate/database-connections/passkeys"
+    },
+    {
+      "label": "JWT.io Debugger (Auth0)",
+      "url": "https://www.jwt.io/"
+    }
+  ]
+}

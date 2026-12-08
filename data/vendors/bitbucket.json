@@ -1,0 +1,62 @@
+{
+  "id": "bitbucket",
+  "name": "Atlassian Bitbucket",
+  "group": "cloud-tech",
+  "cryptoStack": "OpenSSH / Apache SSHD (Data Center 10.2+) · TLS 1.3",
+  "posture": "Bitbucket Cloud SSH (BCLOUD-23914) and Bitbucket Data Center 10.2+ SSH (BSERV-20202) ship mlkem768x25519-sha256",
+  "roadmapUrl": "https://jira.atlassian.com/browse/BCLOUD-23914",
+  "updated": "2026-12-08",
+  "summary": "Atlassian shipped hybrid `mlkem768x25519-sha256` SSH key exchange on both Bitbucket Cloud (`BCLOUD-23914`) and Bitbucket Data Center `10.2.0` LTS (`BSERV-20202`, released Mar 2026), resolving OpenSSH `10.1+` `WarnWeakCrypto` warnings on Git-over-SSH, while self-hosted Data Center HTTPS depends on a PQ reverse proxy or JDK 27+.",
+  "products": [
+    {
+      "name": "Bitbucket Cloud SSH (git@bitbucket.org)",
+      "type": "Git-over-SSH Transport",
+      "surface": "SSH Key Exchange (mlkem768x25519-sha256)",
+      "status": "ready",
+      "statusLabel": "Shipped (BCLOUD-23914)",
+      "details": [
+        "Atlassian resolved `BCLOUD-23914` and enabled `mlkem768x25519-sha256` SSH key exchange on Bitbucket Cloud.",
+        "Client SSH authentication keys remain classical (`Ed25519`, `ECDSA`, `RSA`)."
+      ]
+    },
+    {
+      "name": "Bitbucket Data Center 10.2+ SSH",
+      "type": "Self-Hosted Git Server",
+      "surface": "SSH Key Exchange (mlkem768x25519-sha256)",
+      "status": "ready",
+      "statusLabel": "Shipped in 10.2.0 (BSERV-20202)",
+      "details": [
+        "Bitbucket Data Center `10.2.0` LTS (released March 3, 2026) resolved `BSERV-20202`, adding native `mlkem768x25519-sha256` SSH key exchange.",
+        "Versions prior to `10.2.0` remain classical-only for SSH."
+      ]
+    },
+    {
+      "name": "Bitbucket Data Center HTTPS (Self-Hosted)",
+      "type": "Self-Hosted Web & Git HTTPS",
+      "surface": "JVM TLS / Reverse Proxy TLS 1.3",
+      "status": "in-progress",
+      "statusLabel": "Requires PQ Reverse Proxy",
+      "details": [
+        "Terminate HTTPS on an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB reverse proxy with `X25519MLKEM768` until running on JDK `27+` (`JEP 527`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Atlassian Jira BCLOUD-23914: Bitbucket Cloud PQC SSH (Fixed)",
+      "url": "https://jira.atlassian.com/browse/BCLOUD-23914"
+    },
+    {
+      "label": "Atlassian Jira BSERV-20202: Bitbucket Data Center 10.2.0 mlkem768x25519-sha256 SSH (Fixed)",
+      "url": "https://jira.atlassian.com/browse/BSERV-20202"
+    },
+    {
+      "label": "Atlassian Confluence: Bitbucket Data Center 10.2 Release Notes",
+      "url": "https://confluence.atlassian.com/bitbucketserver/bitbucket-data-center-10-2-release-notes-1738146526.html"
+    },
+    {
+      "label": "Atlassian Support: Configure SSH and Two-Step Verification (Bitbucket Cloud)",
+      "url": "https://support.atlassian.com/bitbucket-cloud/docs/configure-ssh-and-two-step-verification/"
+    }
+  ]
+}
