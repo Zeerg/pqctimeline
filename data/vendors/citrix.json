@@ -1,0 +1,42 @@
+{
+  "id": "citrix",
+  "name": "Citrix (Virtual Apps & Desktops / Workspace)",
+  "group": "net-sec",
+  "cryptoStack": "TLS 1.2/1.3 · DTLS (EDT) · NetScaler 14.1 Edge PQC",
+  "posture": "CVAD, Citrix DaaS, and Workspace app use classical TLS/DTLS; hybrid X25519MLKEM768 requires NetScaler 14.1.51+ gateway termination",
+  "roadmapUrl": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/secure/tls",
+  "updated": "2026-12-08",
+  "summary": "While sibling NetScaler ADC (`14.1.51+`) ships hybrid `X25519MLKEM768` frontend TLS offloading, Citrix Virtual Apps and Desktops (`CVAD`), Citrix DaaS, and Citrix Workspace app have no documented native PQC key exchange and rely on classical `TLS 1.2/1.3` or `DTLS`.",
+  "products": [
+    {
+      "name": "Citrix Virtual Apps & Desktops / DaaS",
+      "type": "VDI & Application Delivery",
+      "surface": "TLS 1.2/1.3 · DTLS (Adaptive Transport)",
+      "status": "impacted",
+      "statusLabel": "Classical TLS / DTLS",
+      "details": [
+        "Transport between Delivery Controllers, VDAs, and Workspace clients uses classical `TLS 1.2/1.3` (TCP) or `DTLS` (UDP Adaptive Transport) without native `ML-KEM` key exchange."
+      ]
+    },
+    {
+      "name": "Citrix Workspace App",
+      "type": "Endpoint VDI Client",
+      "surface": "Endpoint TLS · Gateway Sessions",
+      "status": "impacted",
+      "statusLabel": "Requires NetScaler 14.1 Edge",
+      "details": [
+        "Direct VDA connections lack documented native `X25519MLKEM768`; terminate external Workspace sessions behind NetScaler `14.1.51+` for frontend hybrid PQ TLS."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Citrix Docs: Transport Layer Security (TLS) in Virtual Apps and Desktops",
+      "url": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/secure/tls"
+    },
+    {
+      "label": "Citrix Docs: Citrix Workspace App for Windows Secure Communications",
+      "url": "https://docs.citrix.com/en-us/citrix-workspace-app/win/secure-communications.html"
+    }
+  ]
+}

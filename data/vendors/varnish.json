@@ -1,0 +1,58 @@
+{
+  "id": "varnish",
+  "name": "Varnish Software (Varnish Cache & Hitch)",
+  "group": "net-sec",
+  "cryptoStack": "System OpenSSL · Varnish Enterprise In-Process TLS (vmod-tls) · Hitch TLS Proxy",
+  "posture": "Open-source Varnish Cache has no native TLS; Hitch (v1.8.1) and Varnish Enterprise TLS depend on system OpenSSL with no explicit PQC docs",
+  "roadmapUrl": "https://docs.varnish-software.com/varnish-enterprise/vmods/tls/",
+  "updated": "2026-12-08",
+  "summary": "Open-source Varnish Cache is an HTTP-only accelerator that delegates TLS termination to a frontend proxy such as Hitch, NGINX, or HAProxy. Hitch `v1.8.1` makes OpenSSL `ENGINE` support optional for modern OpenSSL builds, while Varnish Enterprise provides in-process TLS (`vmod-tls`) linked against system OpenSSL without explicit `X25519MLKEM768` documentation.",
+  "products": [
+    {
+      "name": "Varnish Enterprise (In-Process TLS & vmod-tls)",
+      "type": "Commercial HTTP Accelerator & TLS Termination",
+      "surface": "Client & Backend TLS · VCL vmod-tls",
+      "status": "in-progress",
+      "statusLabel": "OpenSSL-Dependent / Unannounced",
+      "details": [
+        "Terminates client and backend TLS inside `varnishd` using system OpenSSL and exposes `tls.version()` and `tls.cipher()` inspection via `vmod-tls`.",
+        "No explicit `X25519MLKEM768` or `ML-DSA` documentation is published; deployments linked against OpenSSL `3.5+` inherit underlying library defaults unless restricted."
+      ]
+    },
+    {
+      "name": "Hitch TLS Proxy (Open Source)",
+      "type": "TLS Termination Proxy",
+      "surface": "TLS 1.2 / 1.3 · PROXYv2 to Varnish",
+      "status": "in-progress",
+      "statusLabel": "OpenSSL-Dependent (v1.8.1)",
+      "details": [
+        "Hitch `1.8.1` makes OpenSSL `ENGINE` support optional for modern OpenSSL builds and exposes `ciphersuites` and `ecdh-curve` directives in `hitch.conf`.",
+        "Avoid hardcoding classical-only curves in `ecdh-curve` on OpenSSL `3.5+`, or front Varnish Cache with `NGINX` / `HAProxy` / `Caddy`."
+      ]
+    },
+    {
+      "name": "Varnish Cache (Open Source)",
+      "type": "Open-Source HTTP Cache",
+      "surface": "HTTP Plaintext · PROXY Protocol",
+      "status": "impacted",
+      "statusLabel": "No Native TLS · Proxy Required",
+      "details": [
+        "Open-source Varnish Cache does not terminate TLS natively and must sit behind a PQ-capable TLS terminator."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Varnish Enterprise Docs: vmod-tls Reference",
+      "url": "https://docs.varnish-software.com/varnish-enterprise/vmods/tls/"
+    },
+    {
+      "label": "Varnish Docs: Hitch 1.8.1 Release Notes",
+      "url": "https://docs.varnish-software.com/releases/hitch-1.8.1/"
+    },
+    {
+      "label": "GitHub (varnish/hitch): CHANGES.rst",
+      "url": "https://github.com/varnish/hitch/blob/master/CHANGES.rst"
+    }
+  ]
+}

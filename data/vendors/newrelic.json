@@ -1,0 +1,47 @@
+{
+  "id": "newrelic",
+  "name": "New Relic",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.2/1.3 Ingest · NRDOT (Go / BoringCrypto FIPS) · Go & Java Agents",
+  "posture": "No public PQC ingest announcement; NRDOT -fips builds pin to BoringCrypto classical FIPS suites while standard agents depend on upstream runtimes",
+  "roadmapUrl": "https://github.com/newrelic/nrdot-collector-releases",
+  "updated": "2026-12-08",
+  "summary": "New Relic has not published a post-quantum cryptography roadmap or documented hybrid `X25519MLKEM768` support on its telemetry ingest endpoints. Standard Go and Java APM agents inherit their host runtime TLS stacks, while Linux `-fips` builds of the New Relic Distribution of OpenTelemetry (`NRDOT`) compile with `BoringCrypto` classical FIPS suites.",
+  "products": [
+    {
+      "name": "New Relic Telemetry Ingest & OTLP Endpoints",
+      "type": "Observability Platform",
+      "surface": "HTTPS / OTLP TLS 1.2/1.3",
+      "status": "impacted",
+      "statusLabel": "No PQC Documented",
+      "details": [
+        "No official New Relic documentation confirms hybrid `X25519MLKEM768` termination on New Relic OTLP or APM ingest endpoints."
+      ]
+    },
+    {
+      "name": "New Relic APM Agents & NRDOT OpenTelemetry Collector",
+      "type": "Telemetry Agents & Collectors",
+      "surface": "Go Agent · Java Agent · NRDOT -fips",
+      "status": "in-progress",
+      "statusLabel": "Runtime / FIPS Dependent",
+      "details": [
+        "Standard `newrelic/go-agent` and `newrelic/newrelic-java-agent` deployments inherit their Go or JVM TLS stack capabilities.",
+        "Linux `nrdot-collector` `-fips` builds use `BoringCrypto`, restricting outbound TLS to FIPS-approved classical cipher suites."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub: newrelic/nrdot-collector-releases (NRDOT & FIPS Builds)",
+      "url": "https://github.com/newrelic/nrdot-collector-releases"
+    },
+    {
+      "label": "GitHub: newrelic/go-agent (New Relic Go Agent)",
+      "url": "https://github.com/newrelic/go-agent"
+    },
+    {
+      "label": "GitHub: newrelic/newrelic-java-agent (New Relic Java Agent)",
+      "url": "https://github.com/newrelic/newrelic-java-agent"
+    }
+  ]
+}

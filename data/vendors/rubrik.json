@@ -1,0 +1,33 @@
+{
+  "id": "rubrik",
+  "name": "Rubrik (Security Cloud & CDM)",
+  "group": "net-sec",
+  "cryptoStack": "AES-256 Envelope Encryption · TLS 1.2+ · KMIP / Cloud KMS",
+  "posture": "No public PQC or ML-KEM roadmap published; backups at rest use AES-256 while API, replication, and KMIP channels use classical TLS",
+  "roadmapUrl": "https://github.com/rubrikinc/terraform-provider-polaris",
+  "updated": "2026-12-08",
+  "summary": "Rubrik Security Cloud (RSC / Polaris) and Rubrik CDM have no published NIST post-quantum (`ML-KEM` / `ML-DSA`) implementation or roadmap. Backup payloads at rest use Grover-resistant `AES-256` envelope encryption, while RSC APIs, cluster replication, and external `KMIP` integrations rely on classical `TLS 1.2+`.",
+  "products": [
+    {
+      "name": "Rubrik Security Cloud (RSC) & CDM Transport / KMIP",
+      "type": "Backup & Cyber Resilience Platform",
+      "surface": "TLS 1.2+ API & Replication · KMIP mTLS",
+      "status": "impacted",
+      "statusLabel": "Classical TLS Only",
+      "details": [
+        "RSC web/API channels, cluster replication, and external `KMIP` key-manager links rely on classical `TLS 1.2+` and `X.509` authentication.",
+        "Wrap replication and KMIP traffic inside PQC-capable network tunnels until vendor hybrid `ML-KEM` support is published."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub: rubrikinc/terraform-provider-polaris (Rubrik Security Cloud Provider)",
+      "url": "https://github.com/rubrikinc/terraform-provider-polaris"
+    },
+    {
+      "label": "GitHub: rubrikinc/rubrik-sdk-for-python (Rubrik CDM SDK)",
+      "url": "https://github.com/rubrikinc/rubrik-sdk-for-python"
+    }
+  ]
+}
