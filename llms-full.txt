@@ -8435,6 +8435,23 @@ fn main() -> Result<(), Unspecified> {
   - `ML-DSA-65` public keys (`1,952 B`) and signatures (`3,309 B`) exceed legacy CTAP2/NFC buffer budgets on older tokens.
   - FIDO Alliance PQC working groups are defining hybrid/PQC COSE algorithm IDs for next-generation authenticators.
 
+### Firewalla
+- Crypto Stack: Ubuntu 22.04 LTS Base (OpenSSL 3.0 / OpenSSH 8.9) · WireGuard · OpenVPN 2.5 · Libreswan 3.32 · WPA3 (AP7)
+- Posture: No official PQC support or roadmap across Gold, Purple, Orange, AP7, or MSP; appliances run an Ubuntu 22.04 LTS base with OpenSSL 3.0 and classical VPN/Wi-Fi crypto
+- Summary: Firewalla security gateways (`Gold Pro`, `Gold Plus`, `Gold SE`, `Gold`, `Purple`, `Purple SE`, `Orange`), `AP7` Wi-Fi 7 access points, and `Firewalla MSP` have no published NIST post-quantum cryptography (`ML-KEM`, `ML-DSA`, `RFC 9370`) support or roadmap. Modern Gold-series appliances run a customized `Ubuntu 22.04 LTS` image shipping `OpenSSL 3.0`, `OpenSSH 8.9` (`sntrup761x25519-sha512@openssh.com` only, no `mlkem768x25519-sha256`), `OpenVPN 2.5`, `Libreswan 3.32`, and app-managed `WireGuard` without exposed per-peer pre-shared keys (PSKs).
+- Vendor Docs: https://github.com/firewalla/firewalla
+- References: [Firewalla Gold Pro Product Specifications](https://firewalla.com/products/firewalla-gold-pro), [Firewalla Gold SE Product Specifications](https://firewalla.com/products/firewalla-gold-se-firewall), [Firewalla Orange (Wi-Fi 7 Travel Firewall) Specifications](https://firewalla.com/products/firewalla-orange), [Firewalla AP7 (Wi-Fi 7 Access Point) Specifications](https://firewalla.com/products/firewalla-ap7), [Firewalla Open-Source Repository (GitHub)](https://github.com/firewalla/firewalla)
+
+- **Firewalla Gold Series (Gold Pro / Gold Plus / Gold SE / Gold)** (Multi-Gigabit Security Gateway / Firewall · WireGuard · OpenVPN · Libreswan IPsec · OpenSSH · OpenSSL 3.0) — **Classical (Ubuntu 22.04 / OpenSSL 3.0)**
+  - Runs a customized `Ubuntu 22.04 LTS` base with `OpenSSL 3.0`, `OpenVPN 2.5`, `Libreswan 3.32` (classical IKEv2 only, pre-Libreswan 5.x `RFC 9370`), and `OpenSSH 8.9` (supports non-NIST `sntrup761x25519-sha512@openssh.com` but lacks `mlkem768x25519-sha256`).
+  - App-managed WireGuard Server does not expose manual per-peer 32-byte `PresharedKey` (PSK) configuration; Gold appliances pass client-originated `X25519MLKEM768` TLS 1.3 traffic transparently and include Docker for optional user-managed PQC sidecars.
+- **Firewalla Orange & Purple Series (Orange / Purple / Purple SE)** (Compact & Travel Security Gateways · WireGuard · OpenVPN · Wi-Fi 7 / WPA3) — **Classical Only**
+  - Provides app-managed WireGuard, OpenVPN, and Wi-Fi WPA3 using classical cryptography with no published `ML-KEM` or WireGuard PSK UI support.
+- **Firewalla AP7 (Wi-Fi 7 Access Point) & Firewalla MSP** (Managed Wi-Fi 7 AP & Cloud Management · WPA3-Enterprise (Local RADIUS) · Site-to-Site IPsec · Cloud Control) — **Classical Wi-Fi & IPsec**
+  - Firewalla AP7 supports WPA3-Personal and WPA3-Enterprise with local RADIUS, while IEEE 802.11 / WPA3 and MSP Site-to-Site IPsec remain classical pending standards and OS-base upgrades.
+- **Firewalla Red, Blue & Blue Plus (End of Life)** (Legacy Security Appliances · Legacy Embedded Linux · OpenVPN) — **End of Life (No PQC)**
+  - Red, Blue, and Blue Plus have reached End of Life and will not receive post-quantum cryptographic updates.
+
 ### Fly.io
 - Crypto Stack: fly-proxy Anycast TLS 1.3 · 6PN WireGuard Mesh · Fly Machines
 - Posture: No published PQC roadmap; fly-proxy terminates classical TLS 1.2/1.3 only (X25519MLKEM768 handshakes fail) and 6PN/developer tunnels rely on classical WireGuard
