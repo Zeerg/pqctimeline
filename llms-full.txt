@@ -7285,6 +7285,19 @@ fn main() -> Result<(), Unspecified> {
   - Bitbucket Data Center native `mlkem768x25519-sha256` SSH support is tracked under `BSERV-20202`.
   - Terminate HTTPS TLS 1.3 `X25519MLKEM768` on an OpenSSL `3.5+` NGINX/HAProxy/ALB reverse proxy (or use Bouncy Castle BCJSSE on older LTS JVMs); native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK `27` (`JEP 527`), whereas JDK `24` (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only.
 
+### Auth0 (Okta Customer Identity)
+- Crypto Stack: OIDC / OAuth 2.0 (RS256 / PS256 / HS256) · WebAuthn Passkeys · Custom Domain TLS
+- Posture: Tenant JWT signing (RS256/PS256/HS256), Passkeys, and Custom Domains remain classical; jwt.io parses ML-DSA headers
+- Summary: Auth0 tenant OIDC/OAuth 2.0 JWT signing (`RS256`, `PS256`, `HS256`), Custom Domain TLS, and WebAuthn Passkeys remain classical pending `RFC 9964` (`ML-DSA` JOSE) and FIDO2 PQC rollout, while Auth0's `jwt.io` developer debugger already decodes `ML-DSA` JWT headers.
+- Vendor Docs: https://auth0.com/docs/get-started/applications/signing-algorithms
+- References: [Auth0 Docs: Signing Algorithms (RS256 / PS256 / HS256)](https://auth0.com/docs/get-started/applications/signing-algorithms), [Auth0 Docs: JSON Web Tokens Overview](https://auth0.com/docs/secure/tokens/json-web-tokens), [Auth0 Docs: Custom Domains](https://auth0.com/docs/customize/custom-domains), [Auth0 Docs: Passkey Authentication](https://auth0.com/docs/authenticate/database-connections/passkeys), [JWT.io Debugger (Auth0)](https://www.jwt.io/)
+
+- **Auth0 Tenant OIDC / OAuth 2.0 Token Signing** (Customer Identity Provider (CIAM) · JWT Signing (RS256 / PS256 / HS256) · JWKS) — **Classical Signing Only**
+  - Auth0 tenants issue tokens signed with classical `RS256`, `PS256`, or symmetric `HS256`; `ML-DSA` (`RFC 9964`) tenant signing is not yet shipped.
+  - Keep access tokens short-lived, consume `/.well-known/jwks.json` dynamically, and plan HTTP header budgets for larger `ML-DSA` JWTs.
+- **Auth0 Custom Domains & Passkeys (WebAuthn)** (Branded Login & MFA · HTTPS TLS 1.2/1.3 · WebAuthn ECDSA P-256) — **Classical TLS & WebAuthn**
+  - Custom Domains support TLS 1.3 policies with no published tenant-level hybrid `X25519MLKEM768` commitment; Passkeys rely on classical `ECDSA` (`P-256`) pending FIDO2 PQC standards.
+
 ### BeyondTrust
 - Crypto Stack: Password Safe · Privileged Remote Access (PRA) · SSH/RDP Session Proxy
 - Posture: High-value PAM SSH/RDP jump sessions require hybrid ML-KEM upgrade to mitigate HNDL credential exposure
@@ -7297,6 +7310,22 @@ fn main() -> Result<(), Unspecified> {
   - Track SSH session proxy upgrades for `mlkem768x25519-sha256` support when brokering connections to OpenSSH `10+` Linux targets.
 - **BeyondTrust Password Safe (Credential Vault)** (Enterprise Credential Vault · AES-256 Vault Storage · API & Managed-Account Rotation) — **AES-256 Vault Safe · API TLS Tracked**
   - Stored vault secrets use Grover-resistant `AES-256`, while automated SSH key rotation should move toward ephemeral certificates and `ECDSA P-384` / `Ed25519` baselines.
+
+### Atlassian Bitbucket
+- Crypto Stack: OpenSSH / Apache SSHD (Data Center 10.2+) · TLS 1.3
+- Posture: Bitbucket Cloud SSH (BCLOUD-23914) and Bitbucket Data Center 10.2+ SSH (BSERV-20202) ship mlkem768x25519-sha256
+- Summary: Atlassian shipped hybrid `mlkem768x25519-sha256` SSH key exchange on both Bitbucket Cloud (`BCLOUD-23914`) and Bitbucket Data Center `10.2.0` LTS (`BSERV-20202`, released Mar 2026), resolving OpenSSH `10.1+` `WarnWeakCrypto` warnings on Git-over-SSH, while self-hosted Data Center HTTPS depends on a PQ reverse proxy or JDK 27+.
+- Vendor Docs: https://jira.atlassian.com/browse/BCLOUD-23914
+- References: [Atlassian Jira BCLOUD-23914: Bitbucket Cloud PQC SSH (Fixed)](https://jira.atlassian.com/browse/BCLOUD-23914), [Atlassian Jira BSERV-20202: Bitbucket Data Center 10.2.0 mlkem768x25519-sha256 SSH (Fixed)](https://jira.atlassian.com/browse/BSERV-20202), [Atlassian Confluence: Bitbucket Data Center 10.2 Release Notes](https://confluence.atlassian.com/bitbucketserver/bitbucket-data-center-10-2-release-notes-1738146526.html), [Atlassian Support: Configure SSH and Two-Step Verification (Bitbucket Cloud)](https://support.atlassian.com/bitbucket-cloud/docs/configure-ssh-and-two-step-verification/)
+
+- **Bitbucket Cloud SSH (git@bitbucket.org)** (Git-over-SSH Transport · SSH Key Exchange (mlkem768x25519-sha256)) — **Shipped (BCLOUD-23914)**
+  - Atlassian resolved `BCLOUD-23914` and enabled `mlkem768x25519-sha256` SSH key exchange on Bitbucket Cloud.
+  - Client SSH authentication keys remain classical (`Ed25519`, `ECDSA`, `RSA`).
+- **Bitbucket Data Center 10.2+ SSH** (Self-Hosted Git Server · SSH Key Exchange (mlkem768x25519-sha256)) — **Shipped in 10.2.0 (BSERV-20202)**
+  - Bitbucket Data Center `10.2.0` LTS (released March 3, 2026) resolved `BSERV-20202`, adding native `mlkem768x25519-sha256` SSH key exchange.
+  - Versions prior to `10.2.0` remain classical-only for SSH.
+- **Bitbucket Data Center HTTPS (Self-Hosted)** (Self-Hosted Web & Git HTTPS · JVM TLS / Reverse Proxy TLS 1.3) — **Requires PQ Reverse Proxy**
+  - Terminate HTTPS on an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB reverse proxy with `X25519MLKEM768` until running on JDK `27+` (`JEP 527`).
 
 ### Bitwarden
 - Crypto Stack: Bitwarden 2026.11.0+ v2 Accounts (ML-DSA-44 · XAES-GCM) · Legacy AES-256-CBC · RSA-2048 Org Sharing
@@ -7460,6 +7489,18 @@ fn main() -> Result<(), Unspecified> {
   - Web endpoints benefit from modern TLS.
   - SAML/OIDC assertion signing and mobile push keys remain classical RSA/ECDSA.
 
+### Citrix (Virtual Apps & Desktops / Workspace)
+- Crypto Stack: TLS 1.2/1.3 · DTLS (EDT) · NetScaler 14.1 Edge PQC
+- Posture: CVAD, Citrix DaaS, and Workspace app use classical TLS/DTLS; hybrid X25519MLKEM768 requires NetScaler 14.1.51+ gateway termination
+- Summary: While sibling NetScaler ADC (`14.1.51+`) ships hybrid `X25519MLKEM768` frontend TLS offloading, Citrix Virtual Apps and Desktops (`CVAD`), Citrix DaaS, and Citrix Workspace app have no documented native PQC key exchange and rely on classical `TLS 1.2/1.3` or `DTLS`.
+- Vendor Docs: https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/secure/tls
+- References: [Citrix Docs: Transport Layer Security (TLS) in Virtual Apps and Desktops](https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/secure/tls), [Citrix Docs: Citrix Workspace App for Windows Secure Communications](https://docs.citrix.com/en-us/citrix-workspace-app/win/secure-communications.html)
+
+- **Citrix Virtual Apps & Desktops / DaaS** (VDI & Application Delivery · TLS 1.2/1.3 · DTLS (Adaptive Transport)) — **Classical TLS / DTLS**
+  - Transport between Delivery Controllers, VDAs, and Workspace clients uses classical `TLS 1.2/1.3` (TCP) or `DTLS` (UDP Adaptive Transport) without native `ML-KEM` key exchange.
+- **Citrix Workspace App** (Endpoint VDI Client · Endpoint TLS · Gateway Sessions) — **Requires NetScaler 14.1 Edge**
+  - Direct VDA connections lack documented native `X25519MLKEM768`; terminate external Workspace sessions behind NetScaler `14.1.51+` for frontend hybrid PQ TLS.
+
 ### ClickHouse
 - Crypto Stack: OpenSSL (TLS 1.3) · ClickHouse Cloud (AWS / GCP / Azure)
 - Posture: ClickHouse 25.11+ & 25.8.23+ LTS bundle OpenSSL 3.5+ and negotiate X25519MLKEM768 by default across all TLS ports; ClickHouse Cloud uses AES-256 + PrivateLink
@@ -7607,6 +7648,19 @@ fn main() -> Result<(), Unspecified> {
 - **CyberArk PAM / Privilege Cloud / PSM SSH** (Privileged Access & Session Proxy · Privileged Vaults · SSH Bastion KEX) — **Host OS OpenSSH Dependent**
   - Privileged session recordings and vault backups are high-value HNDL targets; PSM/PSMP SSH KEX depends on the underlying host OS OpenSSH version.
   - Verify SSH proxy/bastion hosts upgrade to OpenSSH `10+` (`mlkem768x25519-sha256`) and maintain AES-256 vault storage.
+
+### Dashlane
+- Crypto Stack: Zero-Knowledge AES-256 Vaults · Argon2 · pqc.js (WASM Testbed)
+- Posture: Zero-knowledge vaults use Grover-resistant AES-256; open-source pqc.js prototypes NIST PQC while sharing and passkeys remain classical
+- Summary: Dashlane encrypts client-side zero-knowledge vaults with Grover-resistant `AES-256` and `Argon2` key derivation and maintains the open-source `Dashlane/pqc.js` WebAssembly PQC testbed, while asymmetric credential sharing and WebAuthn passkeys remain classical.
+- Vendor Docs: https://www.dashlane.com/blog/preparing-for-the-quantum-world
+- References: [Dashlane Blog: Preparing for the Quantum World](https://www.dashlane.com/blog/preparing-for-the-quantum-world), [GitHub: Dashlane/pqc.js (Post-Quantum Cryptography WASM Bindings)](https://github.com/Dashlane/pqc.js)
+
+- **Dashlane Zero-Knowledge Vault & Credential Sharing** (Password Manager · Local AES-256 · Argon2 · Asymmetric Sharing) — **AES-256 Vault · pqc.js Prototype**
+  - Client-side vaults use symmetric `AES-256` with `Argon2` key derivation.
+  - Dashlane publishes open-source `Dashlane/pqc.js` WASM bindings for NIST PQC experimentation while production asymmetric sharing remains classical.
+- **Dashlane Passkeys (FIDO2 / WebAuthn)** (Passwordless Authentication · WebAuthn ECDSA Signatures) — **Classical WebAuthn**
+  - WebAuthn passkey signatures remain classical `ECDSA` pending FIDO2/COSE `ML-DSA` (`RFC 9964`) adoption.
 
 ### Databricks
 - Crypto Stack: Data Intelligence Platform · Unity Catalog · Cloud KMS Customer-Managed Keys · Spark/JVM
@@ -7986,6 +8040,18 @@ fn main() -> Result<(), Unspecified> {
 - **GnuTLS ML-DSA Certificate & PKCS#11 Support** (X.509 & PKCS#11 v3.2 · ML-DSA Certificates · Smartcard / HSM PKCS#11) — **ML-DSA & PKCS#11 v3.2 Maturing**
   - Expanding pure `FIPS 204 ML-DSA` (`RFC 9881`) X.509 certificate verification and PKCS#11 v3.2 hardware token bindings across 3.8.x/3.9 releases.
 
+### GoDaddy
+- Crypto Stack: GoDaddy & Starfield CA (RSA / ECDSA) · DNSSEC · Managed Hosting TLS
+- Posture: Classical WebPKI certificates (GoDaddy/Starfield CAs), classical DNSSEC, and Managed Hosting TLS; no published PQC roadmap
+- Summary: GoDaddy operates domain registration, DNS/DNSSEC, managed hosting, and its own GoDaddy/Starfield Certificate Authority hierarchies. Public SSL/TLS certificates, DNSSEC zone signing, and hosting services remain classical RSA/ECDSA with no published GoDaddy post-quantum cryptography (`ML-KEM` or `ML-DSA`) roadmap.
+- Vendor Docs: https://certs.godaddy.com/repository
+- References: [GoDaddy & Starfield Certificate Repository](https://certs.godaddy.com/repository), [GoDaddy Help: Turn DNSSEC On or Off](https://www.godaddy.com/help/turn-dnssec-on-or-off-6420)
+
+- **GoDaddy & Starfield SSL/TLS Certificate Authority** (Public WebPKI CA · Public X.509 RSA / ECDSA Certificates) — **Classical WebPKI Only**
+  - GoDaddy and subsidiary Starfield certificate hierarchies issue classical RSA and ECDSA WebPKI certificates pending CA/Browser Forum PQC / Merkle Tree Certificate standards.
+- **GoDaddy Domain Registrar & DNSSEC** (Domain Registrar & Managed DNS · DNSSEC Zone Signing · External DS Records) — **Classical DNSSEC Only**
+  - Supports automated DNSSEC on GoDaddy nameservers and manual `DS` records for external DNS providers using classical RSA/ECDSA DNSSEC algorithms.
+
 ### Google / GCP
 - Crypto Stack: BoringSSL · Tink · Conscrypt
 - Posture: Industry leader across Chrome, Cloud KMS (ML-KEM/X-Wing/ML-DSA/SLH-DSA), and Cloud Load Balancing with a published 2029 GCP roadmap
@@ -8102,6 +8168,19 @@ fn main() -> Result<(), Unspecified> {
   - Storage volumes use Grover-resistant `AES-256` data-at-rest encryption; audit GreenLake cloud telemetry and inter-array replication links for hybrid TLS 1.3 upgrades.
   - Note: HPE Aruba Networking campus/branch gear is tracked separately under HPE Aruba Networking.
 
+### HSBC
+- Crypto Stack: HSBC Orion (PQC Pilot) · BT/Toshiba UK QSMN (QKD) · Enterprise PKI/TLS
+- Posture: Completed PQC tokenised gold pilot with Quantinuum and UK QKD metro network trials for FX trading; production banking TLS and PKI remain classical
+- Summary: HSBC piloted Post-Quantum Cryptography algorithms, PQC VPNs, and Quantinuum Quantum Origin entropy to protect tokenised physical gold on HSBC Orion (Sep 2024), following its 2023 entry into BT and Toshiba's UK Quantum-Secure Metro Network for FX trading, while production retail and institutional banking channels remain classical.
+- Vendor Docs: https://www.hsbc.com/news-and-views/news/media-releases/2024/hsbc-pilots-quantum-safe-technology-for-tokenised-gold
+- References: [HSBC Media Release: HSBC Pilots Quantum-Safe Technology for Tokenised Gold (Quantinuum)](https://www.hsbc.com/news-and-views/news/media-releases/2024/hsbc-pilots-quantum-safe-technology-for-tokenised-gold), [HSBC Media Release: First Bank to Join UK Commercial Quantum-Secure Metro Network (BT/Toshiba)](https://www.hsbc.com/news-and-views/news/media-releases/2023/hsbc-becomes-first-bank-to-join-the-uks-pioneering-commercial-quantum-secure-metro-network)
+
+- **HSBC Orion PQC Pilot & UK Quantum-Secure Metro Network** (Digital Assets & Quantum Communications Pilots · PQC VPNs · QKD Metro Fiber · Cross-Ledger ERC-20) — **PQC & QKD Pilots Tested**
+  - Trialled PQC algorithms, PQC VPNs, and Quantinuum Quantum Origin randomness (Sep 2024) to protect tokenised physical gold on HSBC Orion against harvest-now-decrypt-later threats.
+  - Joined BT and Toshiba's commercial UK Quantum-Secure Metro Network (Jul 2023) to test QKD protection for AI-powered FX trading operations.
+- **Core Banking Web, Mobile & Corporate API Infrastructure** (Retail & Institutional Banking · Public TLS · mTLS APIs · Internal PKI) — **Classical Production Cryptography**
+  - Customer-facing banking endpoints and corporate APIs continue to operate on classical RSA/ECC certificates and key exchange during multi-year NCSC-aligned migration.
+
 ### Hugging Face
 - Crypto Stack: Hub HTTPS/TLS · Git over SSH · Inference Endpoints (TLS / PrivateLink)
 - Posture: No published PQC roadmap; Hub HTTPS, Git over SSH, and dedicated Inference Endpoints rely on classical TLS and SSH cryptography
@@ -8206,6 +8285,19 @@ fn main() -> Result<(), Unspecified> {
 - **JFrog Artifactory Release Bundle Signing & Transport TLS** (Artifact Registry & Code Signing · GPG / RSA Release Signatures · Registry TLS 1.3) — **Classical Signing · External PQ Proxy**
   - Self-hosted Artifactory deployments should terminate ingress TLS on an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB with `X25519MLKEM768` today.
   - Track `RFC 9980` OpenPGP PQC and `FIPS 204 ML-DSA` support for long-lived Release Bundle and OCI artifact attestations.
+
+### JPMorgan Chase
+- Crypto Stack: Q-CAN (QKD + PQC) · Quorus Threshold ML-DSA · Kinexys (formerly Onyx)
+- Posture: Operates Q-CAN QKD data-center testbed and publishes Quorus threshold ML-DSA research; production Kinexys rails and banking APIs remain classical
+- Summary: JPMorgan Chase's Global Technology Applied Research (GTAR) group runs a dual PQC and Quantum Key Distribution (QKD) program—deploying its Quantum-Secured Crypto-Agile Network (Q-CAN) across data centers and publishing Quorus threshold `ML-DSA` multi-party signature research (`ePrint 2025/1163`)—while production Kinexys blockchain rails and institutional banking APIs still rely on classical cryptography.
+- Vendor Docs: https://www.jpmorgan.com/technology/news/firm-establishes-quantum-secured-crypto-agile-network
+- References: [JPMorgan: Firm Establishes Quantum-Secured Crypto-Agile Network (Q-CAN)](https://www.jpmorgan.com/technology/news/firm-establishes-quantum-secured-crypto-agile-network), [IACR ePrint 2025/1163: Quorus Threshold ML-DSA (JPMorgan GTAR)](https://eprint.iacr.org/2025/1163), [J.P. Morgan Kinexys Enterprise Blockchain Platform](https://www.jpmorgan.com/kinexys)
+
+- **Quantum-Secured Crypto-Agile Network (Q-CAN) & GTAR PQC Research** (Financial Network & Cryptography Research · Data-Center 100 Gbps VPNs · Threshold ML-DSA (Quorus)) — **QKD Pilot & Threshold ML-DSA**
+  - Established Q-CAN across data centers and a quantum testing node combining QKD and crypto-agile VPN links.
+  - Published Quorus threshold `ML-DSA` multi-party signature research (`IACR ePrint 2025/1163`) for post-quantum institutional custody and blockchains.
+- **Kinexys by J.P. Morgan (formerly Onyx) & Banking APIs** (Enterprise Blockchain & Payments Rails · EVM Ledgers · Institutional TLS / APIs) — **Classical Production Cryptography**
+  - Production Kinexys Digital Assets, Blockchain Deposit Accounts, and client banking APIs rely on classical ECC/RSA and standard EVM primitives without published customer-facing PQC migration dates.
 
 ### JumpCloud
 - Crypto Stack: JumpCloud Cloud Directory · SAML / OIDC · Cloud RADIUS / LDAPS · Device Agent
@@ -8389,6 +8481,17 @@ fn main() -> Result<(), Unspecified> {
 - **Mbed TLS 4.x & TF-PSA-Crypto Architecture** (Next-Gen Embedded Crypto Stack · PSA Crypto API · PQC Driver Pluggability) — **PSA PQC Architecture Active**
   - Separating `TF-PSA-Crypto` enables Arm TrustZone / MCU hardware accelerators and post-quantum KEM/signature algorithms to be added without rewriting application TLS code.
 
+### MediaTek (Dimensity & IoT Silicon)
+- Crypto Stack: BootROM RoT · Arm TrustZone / OP-TEE · 5G & Wi-Fi Silicon
+- Posture: No public PQC silicon roadmap published; BootROM secure boot and TrustZone/OP-TEE hardware roots of trust remain classical
+- Summary: MediaTek secures its Dimensity mobile SoCs, Wi-Fi/broadband silicon, and IoT platforms using hardware-rooted BootROM verification and Arm TrustZone / OP-TEE isolation. No post-quantum cryptography (`ML-KEM`, `ML-DSA`, `LMS`/`XMSS`) hardware acceleration or PQC secure-boot roadmap is publicly documented; current silicon uses classical RSA/ECC asymmetric primitives.
+- Vendor Docs: https://corp.mediatek.com/product-security-bulletin
+- References: [MediaTek Product Security Bulletin (PSIRT Advisories)](https://corp.mediatek.com/product-security-bulletin), [MediaTek Dimensity 9400 Flagship 5G Mobile Platform](https://www.mediatek.com/products/smartphones-2/mediatek-dimensity-9400)
+
+- **MediaTek Dimensity Mobile SoCs (Dimensity 9400)** (Mobile 5G SoC & Hardware RoT · BootROM Secure Boot · Arm TrustZone TEE · 5G Baseband) — **Classical Hardware RoT**
+  - Hardware BootROM secure boot, TEE key storage, and 5G baseband security rely on classical RSA/ECC cryptography.
+  - Android devices on Dimensity SoCs inherit OS-level software `X25519MLKEM768` TLS via BoringSSL/Conscrypt, but MediaTek has not published a PQC silicon or firmware-signing roadmap.
+
 ### Meta (WhatsApp & Messenger)
 - Crypto Stack: Fizz TLS 1.3 · Noise / Signal Protocol
 - Posture: Meta edge TLS uses Fizz hybrid ML-KEM; WhatsApp & Messenger E2EE protocols trail Signal's PQXDH/SPQR
@@ -8543,6 +8646,19 @@ fn main() -> Result<(), Unspecified> {
 - **Raw WireGuard Config Exports (Router / Third-Party Clients)** (Manual Router / CLI WireGuard · Standard WireGuard Noise IK · wgephemeralpeer) — **Classical Unless Paired**
   - Static `.conf` WireGuard files imported into third-party routers (OpenWrt, pfSense, GL.iNet) rely on classical `Curve25519` unless paired with Mullvad's open-source `wgephemeralpeer` / `mullvad-upgrade-tunnel` CLI (`-kem cme-mlkem`).
 
+### Namecheap
+- Crypto Stack: DNSSEC (BasicDNS / PremiumDNS) · SSL.com / Legacy Sectigo Reseller · FastVPN
+- Posture: Classical DNSSEC, resold WebPKI certificates (switched from Sectigo to SSL.com in Jul 2026), and classical FastVPN; no PQC announcements
+- Summary: Namecheap provides domain registration, DNSSEC, resold SSL/TLS certificates (transitioned from Sectigo PositiveSSL to SSL.com in July 2026), and FastVPN (`WireGuard`, `OpenVPN`, `IKEv2`). All customer-facing services remain classical with no published post-quantum cryptography announcements.
+- Vendor Docs: https://www.namecheap.com/support/knowledgebase/article.aspx/10328/69/ssl-provider-change/
+- References: [Namecheap KB: SSL Provider Change (Sectigo to SSL.com, Jul 2026)](https://www.namecheap.com/support/knowledgebase/article.aspx/10328/69/ssl-provider-change/), [Namecheap KB: Managing DNSSEC for BasicDNS & PremiumDNS](https://www.namecheap.com/support/knowledgebase/article.aspx/10243/2218/managing-dnssec-for-domains-pointed-to-premium-or-basicdns/), [Namecheap KB: Managing DNSSEC for Custom DNS](https://www.namecheap.com/support/knowledgebase/article.aspx/10244/2218/managing-dnssec-for-domains-pointed-to-custom-dns/), [Namecheap KB: FastVPN — Which Protocol to Choose?](https://www.namecheap.com/support/knowledgebase/article.aspx/10183/2242/which-protocol-to-choose/)
+
+- **Namecheap Domain Registrar & DNSSEC** (Domain Registrar & Managed DNS · DNSSEC Zone Signing · DS Records) — **Classical DNSSEC Only**
+  - Automates classical DNSSEC signing on BasicDNS/PremiumDNS and supports manual `DS` records for Custom DNS without post-quantum DNSSEC algorithms.
+- **Namecheap SSL Certificates (SSL.com / Legacy Sectigo) & FastVPN** (SSL/TLS Reseller & Consumer VPN · Public WebPKI X.509 · WireGuard / OpenVPN / IKEv2) — **Classical WebPKI & VPN**
+  - Switched new resold SSL issuance from Sectigo to `SSL.com` in July 2026; both remain classical RSA/ECDSA WebPKI.
+  - FastVPN supports WireGuard, OpenVPN, and IKEv2 without documented `ML-KEM` post-quantum key exchange.
+
 ### Neo4j
 - Crypto Stack: Neo4j Bolt (7687) & HTTPS (7473) · JVM TLS · SSL Policies
 - Posture: Bolt and HTTPS TLS ride the JVM; native SunJSSE hybrid ML-KEM needs JDK 27 (JEP 527), BCJSSE, or a PQ-capable proxy
@@ -8584,6 +8700,18 @@ fn main() -> Result<(), Unspecified> {
   - **ONTAP 9.18.1** adds OpenSSL PQC algorithms for bidirectional SSL/TLS connections (management, SnapMirror/cluster peering, FPolicy, KMIP) when peers support PQC.
   - **Important caveat:** ONTAP 9.18.1 PQC SSL/TLS requires **SSL FIPS mode to be disabled**; FIPS-mode PQC TLS, SSH KEX, and `ML-DSA` certificates remain in progress.
 
+### NETGEAR (Insight / Orbi / Nighthawk)
+- Crypto Stack: Embedded Linux · WPA3 · OpenVPN / WireGuard / IPsec · Insight VPN
+- Posture: Classical WPA3, WireGuard, OpenVPN, IPsec, and firmware signing across Insight, Orbi, Nighthawk, and Pro routers; no public PQC roadmap
+- Summary: NETGEAR Insight cloud-managed networking, Orbi mesh systems, Nighthawk routers, and Pro routers (`PR60X`/`PR460X`) rely exclusively on classical cryptography across WPA3, WireGuard, OpenVPN, IPsec, and firmware signing, with no published post-quantum cryptography roadmap.
+- Vendor Docs: https://www.netgear.com/about/security/
+- References: [NETGEAR Product Security & Vulnerability Reporting](https://www.netgear.com/about/security/), [NETGEAR KB: How to Enable WPA3 Security](https://kb.netgear.com/000060425/How-do-I-enable-WPA3-security-on-my-NETGEAR-router), [NETGEAR KB: How to Configure WireGuard on Local Router UI](https://kb.netgear.com/000066351/How-do-I-configure-Wireguard-on-the-local-UI-of-my-router), [NETGEAR KB: How to Configure OpenVPN Client-to-Site](https://kb.netgear.com/000066224/How-to-configure-OpenVPN-Client-to-Site)
+
+- **NETGEAR Pro Routers & Insight Business VPN** (SMB Router & Cloud VPN · WireGuard · OpenVPN · IPsec IKEv2) — **Classical Only**
+  - Supports WireGuard, OpenVPN client-to-site, and site-to-site IPsec using classical key exchange without documented `RFC 9370` `ML-KEM` or hybrid TLS 1.3.
+- **NETGEAR Orbi & Nighthawk (Wi-Fi & Firmware)** (Consumer / Prosumer Wi-Fi & VPN · WPA3-Personal · OpenVPN · Signed Firmware) — **Classical Only**
+  - WPA3-SAE, built-in OpenVPN servers, and firmware verification rely on classical cryptography with no published `ML-KEM` or `ML-DSA` upgrade schedule.
+
 ### Netlify
 - Crypto Stack: Netlify Edge · Deno / Node.js · ACME
 - Posture: Default-on hybrid X25519MLKEM768 (TLS 1.3) across Netlify Standard Edge, High-Performance Edge, and api.netlify.com
@@ -8622,6 +8750,19 @@ fn main() -> Result<(), Unspecified> {
   - Prevents corporate TLS decryption proxies from silently stripping browser post-quantum protection when inspecting SaaS and web traffic.
 - **Netskope Private Access (ZTNA) & IPsec Tunnels** (ZTNA / SASE Tunnels · Publisher Tunnels · IKEv2 · Signing Certs) — **Classical / Tracking**
   - Audit Netskope Client versions and IPsec/GRE branch tunnels for PQC key-exchange upgrades; tenant inspection CA signing certificates remain classical RSA/ECDSA.
+
+### New Relic
+- Crypto Stack: TLS 1.2/1.3 Ingest · NRDOT (Go / BoringCrypto FIPS) · Go & Java Agents
+- Posture: No public PQC ingest announcement; NRDOT -fips builds pin to BoringCrypto classical FIPS suites while standard agents depend on upstream runtimes
+- Summary: New Relic has not published a post-quantum cryptography roadmap or documented hybrid `X25519MLKEM768` support on its telemetry ingest endpoints. Standard Go and Java APM agents inherit their host runtime TLS stacks, while Linux `-fips` builds of the New Relic Distribution of OpenTelemetry (`NRDOT`) compile with `BoringCrypto` classical FIPS suites.
+- Vendor Docs: https://github.com/newrelic/nrdot-collector-releases
+- References: [GitHub: newrelic/nrdot-collector-releases (NRDOT & FIPS Builds)](https://github.com/newrelic/nrdot-collector-releases), [GitHub: newrelic/go-agent (New Relic Go Agent)](https://github.com/newrelic/go-agent), [GitHub: newrelic/newrelic-java-agent (New Relic Java Agent)](https://github.com/newrelic/newrelic-java-agent)
+
+- **New Relic Telemetry Ingest & OTLP Endpoints** (Observability Platform · HTTPS / OTLP TLS 1.2/1.3) — **No PQC Documented**
+  - No official New Relic documentation confirms hybrid `X25519MLKEM768` termination on New Relic OTLP or APM ingest endpoints.
+- **New Relic APM Agents & NRDOT OpenTelemetry Collector** (Telemetry Agents & Collectors · Go Agent · Java Agent · NRDOT -fips) — **Runtime / FIPS Dependent**
+  - Standard `newrelic/go-agent` and `newrelic/newrelic-java-agent` deployments inherit their Go or JVM TLS stack capabilities.
+  - Linux `nrdot-collector` `-fips` builds use `BoringCrypto`, restricting outbound TLS to FIPS-approved classical cipher suites.
 
 ### Nitrokey (Nitrokey 3 & NetHSM)
 - Crypto Stack: Nitrokey 3 (FIDO2 · OpenPGP · PIV) · NetHSM Open-Source HSM
@@ -9147,6 +9288,17 @@ fn main() -> Result<(), Unspecified> {
 - **Kernel WireGuard Without Rosenpass** (Classical VPN Baseline · Curve25519 Handshake) — **Classical Key Exchange**
   - Plain WireGuard is vulnerable to harvest-now-decrypt-later on the handshake; add Rosenpass or a hybrid-PQ overlay (for example Tailscale `v1.106+`) for sensitive tunnels.
 
+### Rubrik (Security Cloud & CDM)
+- Crypto Stack: AES-256 Envelope Encryption · TLS 1.2+ · KMIP / Cloud KMS
+- Posture: No public PQC or ML-KEM roadmap published; backups at rest use AES-256 while API, replication, and KMIP channels use classical TLS
+- Summary: Rubrik Security Cloud (RSC / Polaris) and Rubrik CDM have no published NIST post-quantum (`ML-KEM` / `ML-DSA`) implementation or roadmap. Backup payloads at rest use Grover-resistant `AES-256` envelope encryption, while RSC APIs, cluster replication, and external `KMIP` integrations rely on classical `TLS 1.2+`.
+- Vendor Docs: https://github.com/rubrikinc/terraform-provider-polaris
+- References: [GitHub: rubrikinc/terraform-provider-polaris (Rubrik Security Cloud Provider)](https://github.com/rubrikinc/terraform-provider-polaris), [GitHub: rubrikinc/rubrik-sdk-for-python (Rubrik CDM SDK)](https://github.com/rubrikinc/rubrik-sdk-for-python)
+
+- **Rubrik Security Cloud (RSC) & CDM Transport / KMIP** (Backup & Cyber Resilience Platform · TLS 1.2+ API & Replication · KMIP mTLS) — **Classical TLS Only**
+  - RSC web/API channels, cluster replication, and external `KMIP` key-manager links rely on classical `TLS 1.2+` and `X.509` authentication.
+  - Wrap replication and KMIP traffic inside PQC-capable network tunnels until vendor hybrid `ML-KEM` support is published.
+
 ### SailPoint
 - Crypto Stack: Identity Security Cloud · IdentityIQ (Java) · Virtual Appliances · SAML/OIDC
 - Posture: SaaS edge inherits cloud TLS upgrades; Virtual Appliance connectors & SAML/OIDC federation remain classical
@@ -9272,6 +9424,19 @@ fn main() -> Result<(), Unspecified> {
 - **Securosys Smart Key Attributes (SKA) & Blockchain Custody** (Digital Asset & Approval Custody · ECDSA / EdDSA Custody Signatures) — **SKA PQC GA / L1 Chains Classical**
   - Smart Key Attributes (`SKA`) natively support `ML-DSA`, `SLH-DSA`, `HSS-LMS`, and `XMSS` from HSM `3.1.0+` (`ML-KEM` and `ML-DSA`/`SLH-DSA` approver keys from `3.2.13`/`3.3.6+`), while L1 digital-asset custody remains chain-dependent (`secp256k1`/`Ed25519`).
 
+### Twilio SendGrid
+- Crypto Stack: SMTP STARTTLS (TLS 1.2/1.3) · Enforced TLS · DKIM RSA-2048 · REST API TLS
+- Posture: Supports TLS 1.3 Enforced TLS and 2048-bit RSA DKIM; no published Twilio SendGrid post-quantum TLS or PQC DKIM support
+- Summary: Twilio SendGrid supports opportunistic `STARTTLS`, configurable `Enforced TLS` up to `TLS 1.3`, and `2048-bit` `RSA` DKIM domain signing, with no published post-quantum cryptography (`X25519MLKEM768` or PQ DKIM) documentation for its SMTP relays or REST APIs.
+- Vendor Docs: https://www.twilio.com/docs/sendgrid/glossary/tls
+- References: [Twilio SendGrid Docs: TLS Encryption Overview](https://www.twilio.com/docs/sendgrid/glossary/tls), [Twilio SendGrid Docs: Migrating to 2048-Bit DKIM](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/migrating-to-2048-bit-domainkeys-identified-mail-dkim), [Twilio SendGrid Docs: Mail Settings & Enforced TLS](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/mail), [Twilio SendGrid Glossary: SMTP Server & MTA-STS](https://www.twilio.com/docs/sendgrid/glossary/smtp-server)
+
+- **SendGrid Outbound SMTP & Enforced TLS** (Transactional Email Relay · SMTP STARTTLS · MTA-STS) — **Classical TLS Only**
+  - Outbound mail defaults to opportunistic `STARTTLS`; operators can enable `Enforced TLS` with certificate verification and pair `MTA-STS` to prevent downgrade attacks.
+  - No official Twilio SendGrid documentation confirms hybrid `X25519MLKEM768` on `smtp.sendgrid.net` or outbound relays.
+- **SendGrid DKIM Domain Authentication** (Email Message Integrity · DKIM (RSA-1024 / RSA-2048)) — **Classical RSA DKIM**
+  - SendGrid signs outbound messages with classical `RSA` DKIM keys (supports migrating legacy 1024-bit keys to 2048-bit `RSA`); post-quantum DKIM awaits IETF standards.
+
 ### SentinelOne
 - Crypto Stack: Singularity EDR/XDR Agent · Cloud Telemetry TLS · Code-Signed Sensors
 - Posture: Singularity Cryptography Exposure & PQC Readiness dashboard shipped; agent-to-cloud TLS & sensor signing remain classical
@@ -9358,6 +9523,21 @@ fn main() -> Result<(), Unspecified> {
   - Legacy Notary v1 (`DOCKER_CONTENT_TRUST`) relies strictly on classical ECDSA/RSA keys and has no PQC migration path.
   - Migrate container verification pipelines to Notation / Sigstore with crypto-agile KMS-backed key management.
 
+### Slack (Salesforce)
+- Crypto Stack: TLS 1.2/1.3 · DTLS-SRTP (Huddles) · AES-256 · AWS KMS (EKM)
+- Posture: TLS 1.2/1.3 in transit and Huddles DTLS-SRTP remain classical; data at rest uses AES-256 with optional AWS KMS EKM
+- Summary: Slack encrypts customer traffic in transit with classical TLS 1.2/1.3 and protects messages, files, and backups at rest with FIPS 140-2+ AES-256 (plus optional AWS KMS customer-managed keys via Enterprise Key Management), with no Slack-specific hybrid `X25519MLKEM768` rollout published yet.
+- Vendor Docs: https://slack.com/security-practices
+- References: [Slack Legal: Security Practices](https://slack.com/security-practices), [Salesforce Compliance: Post-Quantum Cryptography White Paper](https://compliance.salesforce.com/en/documents/a00Kd00000z7HMjIAM)
+
+- **Slack Messaging & Web/API Transport** (Enterprise Messaging SaaS · Client-to-Slack TLS 1.2/1.3 · WebSockets) — **Classical TLS Only**
+  - Data in transit uses `TLS 1.2+` with classical key exchange; Slack endpoints have no published hybrid `X25519MLKEM768` rollout.
+  - Monitor parent Salesforce's Post-Quantum Cryptography program for future Enterprise Grid / GovSlack transport upgrades.
+- **Slack Huddles (Real-Time Audio/Video)** (Real-Time Collaboration · DTLS-SRTP Media · HTTPS/WSS Signaling) — **Classical DTLS-SRTP**
+  - Huddles real-time media relies on classical `DTLS-SRTP` key agreement without post-quantum hybrid encapsulation.
+- **Slack At-Rest Encryption & Enterprise Key Management (EKM)** (At-Rest Encryption & BYOK · AES-256 · AWS KMS) — **AES-256 Symmetric · Classical KMS Auth**
+  - Messages, files, and backups at rest use symmetric `AES-256` (Grover-resistant), with Enterprise Grid/GovSlack BYOK via `AWS KMS`.
+
 ### Smallstep (step-ca)
 - Crypto Stack: Go crypto/tls (ML-KEM) · step-ca · ACME · TPM 2.0
 - Posture: step-ca & step CLI negotiate hybrid X25519MLKEM768 TLS 1.3; short-lived automated certs bridge the ML-DSA & TPM 2.0 transition
@@ -9440,6 +9620,18 @@ fn main() -> Result<(), Unspecified> {
   - Older Splunk `< 10.4` and Universal Forwarder fleets on OpenSSL `3.0.x` should upgrade or terminate HEC behind an OpenSSL `3.5+` proxy.
 - **Splunk Enterprise Security / SIEM PQC Telemetry** (SIEM & Security Analytics · TLS Group / SSH KEX / Certificate Migration Dashboards) — **Via Add-Ons / Custom Ingestion**
   - No native built-in Splunk ES PQC dashboard ships by default; PQC/CBOM tracking relies on Splunkbase add-ons (e.g., QuantumGenie) or custom ingestion of Zeek/Suricata TLS `supported_groups`, OpenSSH `kex` logs, and CA certificate inventories.
+
+### Squarespace
+- Crypto Stack: Managed TLS 1.2+ (Let's Encrypt DV) · HSTS · DNSSEC (ECDSA P-256)
+- Posture: Platform docs specify classical TLS 1.2+ with Let's Encrypt DV certificates and ECDSA P-256 DNSSEC; no PQC TLS or ML-DSA roadmap published
+- Summary: Squarespace provides managed web hosting, domain registration, automatic Let's Encrypt DV SSL/TLS certificates (`TLS 1.2+` with optional HSTS), and automatic DNSSEC signing (`ECDSA P-256` / Algorithm 13), with no official documentation announcing native hybrid `X25519MLKEM768` or post-quantum certificates.
+- Vendor Docs: https://support.squarespace.com/hc/en-us/articles/205815898-Understanding-SSL-certificates
+- References: [Squarespace Help Center: Understanding SSL Certificates](https://support.squarespace.com/hc/en-us/articles/205815898-Understanding-SSL-certificates), [Squarespace Help Center: DNSSEC for Squarespace Domains](https://support.squarespace.com/hc/en-us/articles/31094668921229-DNSSEC-for-Squarespace-domains)
+
+- **Squarespace Web Hosting & Managed SSL/TLS** (Managed Web Platform · Visitor HTTPS (TLS 1.2+) · Let's Encrypt DV · HSTS) — **Classical TLS 1.2+ / Let's Encrypt**
+  - Automatically provisions 90-day Let's Encrypt DV certificates enforcing TLS 1.2+ with optional HSTS; no hybrid `X25519MLKEM768` edge guarantee is published.
+- **Squarespace Domains & DNSSEC** (Domain Registrar & Managed DNS · DNSSEC Zone Signing (Algorithm 13 ECDSA P-256)) — **Classical ECDSA P-256 DNSSEC**
+  - Automatically enables classical `ECDSA P-256` (Algorithm 13) DNSSEC for supported TLDs; post-quantum DNSSEC awaits IETF standardization.
 
 ### SSL.com
 - Crypto Stack: Public WebPKI CA · eSigner Cloud Signing · S/MIME & Code Signing
@@ -9718,6 +9910,22 @@ fn main() -> Result<(), Unspecified> {
   - Embeds `ML-DSA` support inside the Atalla payment HSM platform for future-ready signing and key management.
   - Card-network EMV, PIN block, and TR-31/TR-34 payment rails remain classical pending PCI SSC / EMVCo PQC specifications.
 
+### Varnish Software (Varnish Cache & Hitch)
+- Crypto Stack: System OpenSSL · Varnish Enterprise In-Process TLS (vmod-tls) · Hitch TLS Proxy
+- Posture: Open-source Varnish Cache has no native TLS; Hitch (v1.8.1) and Varnish Enterprise TLS depend on system OpenSSL with no explicit PQC docs
+- Summary: Open-source Varnish Cache is an HTTP-only accelerator that delegates TLS termination to a frontend proxy such as Hitch, NGINX, or HAProxy. Hitch `v1.8.1` makes OpenSSL `ENGINE` support optional for modern OpenSSL builds, while Varnish Enterprise provides in-process TLS (`vmod-tls`) linked against system OpenSSL without explicit `X25519MLKEM768` documentation.
+- Vendor Docs: https://docs.varnish-software.com/varnish-enterprise/vmods/tls/
+- References: [Varnish Enterprise Docs: vmod-tls Reference](https://docs.varnish-software.com/varnish-enterprise/vmods/tls/), [Varnish Docs: Hitch 1.8.1 Release Notes](https://docs.varnish-software.com/releases/hitch-1.8.1/), [GitHub (varnish/hitch): CHANGES.rst](https://github.com/varnish/hitch/blob/master/CHANGES.rst)
+
+- **Varnish Enterprise (In-Process TLS & vmod-tls)** (Commercial HTTP Accelerator & TLS Termination · Client & Backend TLS · VCL vmod-tls) — **OpenSSL-Dependent / Unannounced**
+  - Terminates client and backend TLS inside `varnishd` using system OpenSSL and exposes `tls.version()` and `tls.cipher()` inspection via `vmod-tls`.
+  - No explicit `X25519MLKEM768` or `ML-DSA` documentation is published; deployments linked against OpenSSL `3.5+` inherit underlying library defaults unless restricted.
+- **Hitch TLS Proxy (Open Source)** (TLS Termination Proxy · TLS 1.2 / 1.3 · PROXYv2 to Varnish) — **OpenSSL-Dependent (v1.8.1)**
+  - Hitch `1.8.1` makes OpenSSL `ENGINE` support optional for modern OpenSSL builds and exposes `ciphersuites` and `ecdh-curve` directives in `hitch.conf`.
+  - Avoid hardcoding classical-only curves in `ecdh-curve` on OpenSSL `3.5+`, or front Varnish Cache with `NGINX` / `HAProxy` / `Caddy`.
+- **Varnish Cache (Open Source)** (Open-Source HTTP Cache · HTTP Plaintext · PROXY Protocol) — **No Native TLS · Proxy Required**
+  - Open-source Varnish Cache does not terminate TLS natively and must sit behind a PQ-capable TLS terminator.
+
 ### Veeam
 - Crypto Stack: Veeam Data Platform 13.1+ · Hybrid ECC + ML-KEM Data Movers · AES-256
 - Posture: Hybrid NIST FIPS 203 (ML-KEM) key exchange for Veeam Data Mover network traffic; AES-256 data-at-rest; PQC auto-disabled in strict FIPS mode
@@ -9804,6 +10012,21 @@ fn main() -> Result<(), Unspecified> {
 - **Firebox / Fireware TLS Inspection (HTTPS-Proxy)** (Decrypting Firewall / TLS Proxy · TLS 1.3 Content Inspection · ClientHello Handling) — **Middlebox Risk (Classical TLS)**
   - Fireware TLS Profiles support TLS 1.3 proxy content inspection when Perfect Forward Secrecy (PFS) ciphers are enabled, using classical key exchange only.
   - No hybrid `ML-KEM` (`X25519MLKEM768`) TLS key exchange is documented; decrypting proxies without hybrid key-share support can force classical fallback or break PQ-preferring clients.
+
+### WhatsApp (Meta)
+- Crypto Stack: Signal Protocol (Curve25519 X3DH / Double Ratchet) · Fizz TLS 1.3 · AES-256
+- Posture: Meta Fizz edge TLS uses hybrid X25519MLKEM768; WhatsApp E2EE handshake remains classical Curve25519 X3DH (no PQXDH)
+- Summary: WhatsApp's web and mobile API edge transport runs on Meta's `Fizz` hybrid `X25519MLKEM768` TLS 1.3 stack, while its end-to-end encrypted messaging and call protocol remains classical `Curve25519` Signal Protocol (`X3DH` + `Double Ratchet`) without `PQXDH` or `SPQR`.
+- Vendor Docs: https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf
+- References: [WhatsApp Security Whitepaper (Encryption Overview PDF)](https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf), [WhatsApp Help Center: About End-to-End Encrypted Backup](https://faq.whatsapp.com/general/chats/about-end-to-end-encrypted-backup), [Engineering at Meta: Deploying Key Transparency at WhatsApp](https://engineering.fb.com/2023/04/13/security/whatsapp-key-transparency/), [Engineering at Meta: Post-Quantum Readiness for TLS at Meta (Fizz)](https://engineering.fb.com/2024/05/22/security/post-quantum-readiness-tls-pqr-meta/)
+
+- **WhatsApp E2EE Messaging & Calls (Signal Protocol)** (End-to-End Encrypted Messaging · X3DH Session Setup · Double Ratchet · SRTP) — **Classical Curve25519 X3DH**
+  - WhatsApp's Encryption Overview whitepaper specifies classical `Curve25519` `X3DH` key agreement, `Double Ratchet`, `AES-256`, and `HMAC-SHA256`.
+  - Has not documented or shipped Signal's post-quantum `PQXDH` (`ML-KEM-1024`) or `SPQR` extensions.
+- **WhatsApp Edge & Mobile APIs (Meta Fizz TLS 1.3)** (Edge Transport · Client-to-Meta TLS 1.3) — **Hybrid ML-KEM Edge (Fizz)**
+  - Meta's open-source `Fizz` TLS 1.3 stack deploys hybrid `X25519MLKEM768` across Meta/WhatsApp frontend edges to mitigate passive transport harvesting.
+- **WhatsApp End-to-End Encrypted Backups & Key Transparency** (Cloud Backup Encryption & Key Auditing · AES-256 · HSM OPAQUE Backup Key Vault) — **AES-256 Backups · Classical Auth**
+  - Encrypted iCloud/Google Drive backups use Grover-resistant `AES-256`, while Key Transparency identity keys remain classical elliptic-curve keys.
 
 ### Wiz
 - Crypto Stack: Wiz CNAPP (Agentless Cloud TLS, Certificate & Workload Crypto Posture)
@@ -10088,12 +10311,12 @@ fn main() -> Result<(), Unspecified> {
 - Mitigation Today: Adopt `X-Wing` (`ML-KEM-768` + `X25519`) where supported in modern libraries (`Apple CryptoKit`, `Bouncy Castle`, `Go`/`Rust` HPKE crates) for non-interactive envelope encryption and OHTTP relays, while tracking final IANA HPKE KEM IDs.
 - References: [IETF Draft: Post-Quantum KEMs for HPKE (draft-ietf-hpke-pq)](https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/), [CFRG Draft: X-Wing General-Purpose Hybrid KEM](https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/), [IETF Draft: Post-Quantum HPKE for JOSE](https://datatracker.ietf.org/doc/draft-ietf-jose-hpke-pq-pqt/), [IETF Draft: Post-Quantum HPKE for COSE](https://datatracker.ietf.org/doc/draft-ietf-cose-hpke-pq-pqt/)
 
-### MLS Post-Quantum Group Messaging Ciphersuites (RFC 9420) — In Draft · IESG Review (Dec 2026) (Stage 2/4)
+### MLS Post-Quantum Group Messaging Ciphersuites (RFC 9420) — In Draft · IESG Evaluation (Dec 2026) (Stage 2/4)
 - Governing Body: IETF MLS WG (Email & Messaging)
 - Spec Reference: draft-ietf-mls-pq-ciphersuites · RFC 9420
 - Target Window: 2027
-- Primary Blocker: `draft-ietf-mls-pq-ciphersuites-08` completed IETF Last Call on Dec 3, 2026 (scheduled for Dec 17, 2026 IESG telechat); downstream deployment depends on finalized HPKE PQ KEM identifiers and client bandwidth optimizations for large federated groups.
-- Waiting On This: Apple iMessage, Google Messages / RCS MLS, Cisco Webex, Matrix / Element, Wire, Wickr, Federated E2EE Collaboration
+- Primary Blocker: `draft-ietf-mls-pq-ciphersuites-08` moved into active IESG Evaluation in Dec 2026 (scheduled for Dec 17, 2026 IESG telechat); downstream deployment depends on finalized HPKE PQ KEM identifiers and client bandwidth optimizations for large federated groups.
+- Waiting On This: Apple iMessage, Google Messages / RCS MLS, Cisco Webex, Discord DAVE, Matrix / Element, Wire, Wickr, Federated E2EE Collaboration
 - Mitigation Today: Keep messaging transport layers wrapped in hybrid `X25519MLKEM768` TLS 1.3 and prefer apps already shipping bilateral hybrid PQC (`Signal PQXDH/SPQR`, `Apple PQ3`) while enterprise MLS clients prepare `draft-ietf-mls-pq-ciphersuites` upgrades.
 - References: [IETF Draft: Post-Quantum Ciphersuites for MLS](https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/), [IETF Draft: Post-Quantum KEMs for HPKE](https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/)
 
