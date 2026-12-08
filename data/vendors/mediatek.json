@@ -1,0 +1,33 @@
+{
+  "id": "mediatek",
+  "name": "MediaTek (Dimensity & IoT Silicon)",
+  "group": "hw-pki",
+  "cryptoStack": "BootROM RoT · Arm TrustZone / OP-TEE · 5G & Wi-Fi Silicon",
+  "posture": "No public PQC silicon roadmap published; BootROM secure boot and TrustZone/OP-TEE hardware roots of trust remain classical",
+  "roadmapUrl": "https://corp.mediatek.com/product-security-bulletin",
+  "updated": "2026-12-08",
+  "summary": "MediaTek secures its Dimensity mobile SoCs, Wi-Fi/broadband silicon, and IoT platforms using hardware-rooted BootROM verification and Arm TrustZone / OP-TEE isolation. No post-quantum cryptography (`ML-KEM`, `ML-DSA`, `LMS`/`XMSS`) hardware acceleration or PQC secure-boot roadmap is publicly documented; current silicon uses classical RSA/ECC asymmetric primitives.",
+  "products": [
+    {
+      "name": "MediaTek Dimensity Mobile SoCs (Dimensity 9400)",
+      "type": "Mobile 5G SoC & Hardware RoT",
+      "surface": "BootROM Secure Boot · Arm TrustZone TEE · 5G Baseband",
+      "status": "impacted",
+      "statusLabel": "Classical Hardware RoT",
+      "details": [
+        "Hardware BootROM secure boot, TEE key storage, and 5G baseband security rely on classical RSA/ECC cryptography.",
+        "Android devices on Dimensity SoCs inherit OS-level software `X25519MLKEM768` TLS via BoringSSL/Conscrypt, but MediaTek has not published a PQC silicon or firmware-signing roadmap."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "MediaTek Product Security Bulletin (PSIRT Advisories)",
+      "url": "https://corp.mediatek.com/product-security-bulletin"
+    },
+    {
+      "label": "MediaTek Dimensity 9400 Flagship 5G Mobile Platform",
+      "url": "https://www.mediatek.com/products/smartphones-2/mediatek-dimensity-9400"
+    }
+  ]
+}

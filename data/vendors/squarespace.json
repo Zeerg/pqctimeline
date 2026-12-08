@@ -1,0 +1,42 @@
+{
+  "id": "squarespace",
+  "name": "Squarespace",
+  "group": "cloud-tech",
+  "cryptoStack": "Managed TLS 1.2+ (Let's Encrypt DV) · HSTS · DNSSEC (ECDSA P-256)",
+  "posture": "Platform docs specify classical TLS 1.2+ with Let's Encrypt DV certificates and ECDSA P-256 DNSSEC; no PQC TLS or ML-DSA roadmap published",
+  "roadmapUrl": "https://support.squarespace.com/hc/en-us/articles/205815898-Understanding-SSL-certificates",
+  "updated": "2026-12-08",
+  "summary": "Squarespace provides managed web hosting, domain registration, automatic Let's Encrypt DV SSL/TLS certificates (`TLS 1.2+` with optional HSTS), and automatic DNSSEC signing (`ECDSA P-256` / Algorithm 13), with no official documentation announcing native hybrid `X25519MLKEM768` or post-quantum certificates.",
+  "products": [
+    {
+      "name": "Squarespace Web Hosting & Managed SSL/TLS",
+      "type": "Managed Web Platform",
+      "surface": "Visitor HTTPS (TLS 1.2+) · Let's Encrypt DV · HSTS",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2+ / Let's Encrypt",
+      "details": [
+        "Automatically provisions 90-day Let's Encrypt DV certificates enforcing TLS 1.2+ with optional HSTS; no hybrid `X25519MLKEM768` edge guarantee is published."
+      ]
+    },
+    {
+      "name": "Squarespace Domains & DNSSEC",
+      "type": "Domain Registrar & Managed DNS",
+      "surface": "DNSSEC Zone Signing (Algorithm 13 ECDSA P-256)",
+      "status": "impacted",
+      "statusLabel": "Classical ECDSA P-256 DNSSEC",
+      "details": [
+        "Automatically enables classical `ECDSA P-256` (Algorithm 13) DNSSEC for supported TLDs; post-quantum DNSSEC awaits IETF standardization."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Squarespace Help Center: Understanding SSL Certificates",
+      "url": "https://support.squarespace.com/hc/en-us/articles/205815898-Understanding-SSL-certificates"
+    },
+    {
+      "label": "Squarespace Help Center: DNSSEC for Squarespace Domains",
+      "url": "https://support.squarespace.com/hc/en-us/articles/31094668921229-DNSSEC-for-Squarespace-domains"
+    }
+  ]
+}

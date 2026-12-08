@@ -8168,6 +8168,19 @@ fn main() -> Result<(), Unspecified> {
   - Storage volumes use Grover-resistant `AES-256` data-at-rest encryption; audit GreenLake cloud telemetry and inter-array replication links for hybrid TLS 1.3 upgrades.
   - Note: HPE Aruba Networking campus/branch gear is tracked separately under HPE Aruba Networking.
 
+### HSBC
+- Crypto Stack: HSBC Orion (PQC Pilot) · BT/Toshiba UK QSMN (QKD) · Enterprise PKI/TLS
+- Posture: Completed PQC tokenised gold pilot with Quantinuum and UK QKD metro network trials for FX trading; production banking TLS and PKI remain classical
+- Summary: HSBC piloted Post-Quantum Cryptography algorithms, PQC VPNs, and Quantinuum Quantum Origin entropy to protect tokenised physical gold on HSBC Orion (Sep 2024), following its 2023 entry into BT and Toshiba's UK Quantum-Secure Metro Network for FX trading, while production retail and institutional banking channels remain classical.
+- Vendor Docs: https://www.hsbc.com/news-and-views/news/media-releases/2024/hsbc-pilots-quantum-safe-technology-for-tokenised-gold
+- References: [HSBC Media Release: HSBC Pilots Quantum-Safe Technology for Tokenised Gold (Quantinuum)](https://www.hsbc.com/news-and-views/news/media-releases/2024/hsbc-pilots-quantum-safe-technology-for-tokenised-gold), [HSBC Media Release: First Bank to Join UK Commercial Quantum-Secure Metro Network (BT/Toshiba)](https://www.hsbc.com/news-and-views/news/media-releases/2023/hsbc-becomes-first-bank-to-join-the-uks-pioneering-commercial-quantum-secure-metro-network)
+
+- **HSBC Orion PQC Pilot & UK Quantum-Secure Metro Network** (Digital Assets & Quantum Communications Pilots · PQC VPNs · QKD Metro Fiber · Cross-Ledger ERC-20) — **PQC & QKD Pilots Tested**
+  - Trialled PQC algorithms, PQC VPNs, and Quantinuum Quantum Origin randomness (Sep 2024) to protect tokenised physical gold on HSBC Orion against harvest-now-decrypt-later threats.
+  - Joined BT and Toshiba's commercial UK Quantum-Secure Metro Network (Jul 2023) to test QKD protection for AI-powered FX trading operations.
+- **Core Banking Web, Mobile & Corporate API Infrastructure** (Retail & Institutional Banking · Public TLS · mTLS APIs · Internal PKI) — **Classical Production Cryptography**
+  - Customer-facing banking endpoints and corporate APIs continue to operate on classical RSA/ECC certificates and key exchange during multi-year NCSC-aligned migration.
+
 ### Hugging Face
 - Crypto Stack: Hub HTTPS/TLS · Git over SSH · Inference Endpoints (TLS / PrivateLink)
 - Posture: No published PQC roadmap; Hub HTTPS, Git over SSH, and dedicated Inference Endpoints rely on classical TLS and SSH cryptography
@@ -8272,6 +8285,19 @@ fn main() -> Result<(), Unspecified> {
 - **JFrog Artifactory Release Bundle Signing & Transport TLS** (Artifact Registry & Code Signing · GPG / RSA Release Signatures · Registry TLS 1.3) — **Classical Signing · External PQ Proxy**
   - Self-hosted Artifactory deployments should terminate ingress TLS on an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB with `X25519MLKEM768` today.
   - Track `RFC 9980` OpenPGP PQC and `FIPS 204 ML-DSA` support for long-lived Release Bundle and OCI artifact attestations.
+
+### JPMorgan Chase
+- Crypto Stack: Q-CAN (QKD + PQC) · Quorus Threshold ML-DSA · Kinexys (formerly Onyx)
+- Posture: Operates Q-CAN QKD data-center testbed and publishes Quorus threshold ML-DSA research; production Kinexys rails and banking APIs remain classical
+- Summary: JPMorgan Chase's Global Technology Applied Research (GTAR) group runs a dual PQC and Quantum Key Distribution (QKD) program—deploying its Quantum-Secured Crypto-Agile Network (Q-CAN) across data centers and publishing Quorus threshold `ML-DSA` multi-party signature research (`ePrint 2025/1163`)—while production Kinexys blockchain rails and institutional banking APIs still rely on classical cryptography.
+- Vendor Docs: https://www.jpmorgan.com/technology/news/firm-establishes-quantum-secured-crypto-agile-network
+- References: [JPMorgan: Firm Establishes Quantum-Secured Crypto-Agile Network (Q-CAN)](https://www.jpmorgan.com/technology/news/firm-establishes-quantum-secured-crypto-agile-network), [IACR ePrint 2025/1163: Quorus Threshold ML-DSA (JPMorgan GTAR)](https://eprint.iacr.org/2025/1163), [J.P. Morgan Kinexys Enterprise Blockchain Platform](https://www.jpmorgan.com/kinexys)
+
+- **Quantum-Secured Crypto-Agile Network (Q-CAN) & GTAR PQC Research** (Financial Network & Cryptography Research · Data-Center 100 Gbps VPNs · Threshold ML-DSA (Quorus)) — **QKD Pilot & Threshold ML-DSA**
+  - Established Q-CAN across data centers and a quantum testing node combining QKD and crypto-agile VPN links.
+  - Published Quorus threshold `ML-DSA` multi-party signature research (`IACR ePrint 2025/1163`) for post-quantum institutional custody and blockchains.
+- **Kinexys by J.P. Morgan (formerly Onyx) & Banking APIs** (Enterprise Blockchain & Payments Rails · EVM Ledgers · Institutional TLS / APIs) — **Classical Production Cryptography**
+  - Production Kinexys Digital Assets, Blockchain Deposit Accounts, and client banking APIs rely on classical ECC/RSA and standard EVM primitives without published customer-facing PQC migration dates.
 
 ### JumpCloud
 - Crypto Stack: JumpCloud Cloud Directory · SAML / OIDC · Cloud RADIUS / LDAPS · Device Agent
@@ -8454,6 +8480,17 @@ fn main() -> Result<(), Unspecified> {
   - For IoT devices requiring immediate PQ TLS 1.3 today, evaluate `wolfSSL` or terminate device telemetry inside a local PQ-capable gateway/edge proxy.
 - **Mbed TLS 4.x & TF-PSA-Crypto Architecture** (Next-Gen Embedded Crypto Stack · PSA Crypto API · PQC Driver Pluggability) — **PSA PQC Architecture Active**
   - Separating `TF-PSA-Crypto` enables Arm TrustZone / MCU hardware accelerators and post-quantum KEM/signature algorithms to be added without rewriting application TLS code.
+
+### MediaTek (Dimensity & IoT Silicon)
+- Crypto Stack: BootROM RoT · Arm TrustZone / OP-TEE · 5G & Wi-Fi Silicon
+- Posture: No public PQC silicon roadmap published; BootROM secure boot and TrustZone/OP-TEE hardware roots of trust remain classical
+- Summary: MediaTek secures its Dimensity mobile SoCs, Wi-Fi/broadband silicon, and IoT platforms using hardware-rooted BootROM verification and Arm TrustZone / OP-TEE isolation. No post-quantum cryptography (`ML-KEM`, `ML-DSA`, `LMS`/`XMSS`) hardware acceleration or PQC secure-boot roadmap is publicly documented; current silicon uses classical RSA/ECC asymmetric primitives.
+- Vendor Docs: https://corp.mediatek.com/product-security-bulletin
+- References: [MediaTek Product Security Bulletin (PSIRT Advisories)](https://corp.mediatek.com/product-security-bulletin), [MediaTek Dimensity 9400 Flagship 5G Mobile Platform](https://www.mediatek.com/products/smartphones-2/mediatek-dimensity-9400)
+
+- **MediaTek Dimensity Mobile SoCs (Dimensity 9400)** (Mobile 5G SoC & Hardware RoT · BootROM Secure Boot · Arm TrustZone TEE · 5G Baseband) — **Classical Hardware RoT**
+  - Hardware BootROM secure boot, TEE key storage, and 5G baseband security rely on classical RSA/ECC cryptography.
+  - Android devices on Dimensity SoCs inherit OS-level software `X25519MLKEM768` TLS via BoringSSL/Conscrypt, but MediaTek has not published a PQC silicon or firmware-signing roadmap.
 
 ### Meta (WhatsApp & Messenger)
 - Crypto Stack: Fizz TLS 1.3 · Noise / Signal Protocol
@@ -9583,6 +9620,18 @@ fn main() -> Result<(), Unspecified> {
   - Older Splunk `< 10.4` and Universal Forwarder fleets on OpenSSL `3.0.x` should upgrade or terminate HEC behind an OpenSSL `3.5+` proxy.
 - **Splunk Enterprise Security / SIEM PQC Telemetry** (SIEM & Security Analytics · TLS Group / SSH KEX / Certificate Migration Dashboards) — **Via Add-Ons / Custom Ingestion**
   - No native built-in Splunk ES PQC dashboard ships by default; PQC/CBOM tracking relies on Splunkbase add-ons (e.g., QuantumGenie) or custom ingestion of Zeek/Suricata TLS `supported_groups`, OpenSSH `kex` logs, and CA certificate inventories.
+
+### Squarespace
+- Crypto Stack: Managed TLS 1.2+ (Let's Encrypt DV) · HSTS · DNSSEC (ECDSA P-256)
+- Posture: Platform docs specify classical TLS 1.2+ with Let's Encrypt DV certificates and ECDSA P-256 DNSSEC; no PQC TLS or ML-DSA roadmap published
+- Summary: Squarespace provides managed web hosting, domain registration, automatic Let's Encrypt DV SSL/TLS certificates (`TLS 1.2+` with optional HSTS), and automatic DNSSEC signing (`ECDSA P-256` / Algorithm 13), with no official documentation announcing native hybrid `X25519MLKEM768` or post-quantum certificates.
+- Vendor Docs: https://support.squarespace.com/hc/en-us/articles/205815898-Understanding-SSL-certificates
+- References: [Squarespace Help Center: Understanding SSL Certificates](https://support.squarespace.com/hc/en-us/articles/205815898-Understanding-SSL-certificates), [Squarespace Help Center: DNSSEC for Squarespace Domains](https://support.squarespace.com/hc/en-us/articles/31094668921229-DNSSEC-for-Squarespace-domains)
+
+- **Squarespace Web Hosting & Managed SSL/TLS** (Managed Web Platform · Visitor HTTPS (TLS 1.2+) · Let's Encrypt DV · HSTS) — **Classical TLS 1.2+ / Let's Encrypt**
+  - Automatically provisions 90-day Let's Encrypt DV certificates enforcing TLS 1.2+ with optional HSTS; no hybrid `X25519MLKEM768` edge guarantee is published.
+- **Squarespace Domains & DNSSEC** (Domain Registrar & Managed DNS · DNSSEC Zone Signing (Algorithm 13 ECDSA P-256)) — **Classical ECDSA P-256 DNSSEC**
+  - Automatically enables classical `ECDSA P-256` (Algorithm 13) DNSSEC for supported TLDs; post-quantum DNSSEC awaits IETF standardization.
 
 ### SSL.com
 - Crypto Stack: Public WebPKI CA · eSigner Cloud Signing · S/MIME & Code Signing
