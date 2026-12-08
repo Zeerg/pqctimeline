@@ -7406,7 +7406,7 @@ fn main() -> Result<(), Unspecified> {
 - Posture: Industry leader across AWS cloud edge, KMS/Private CA/CloudHSM, S3, and VPN; consumer IoT/camera lines largely unannounced
 - Summary: AWS anchors its entire cloud PQC rollout in formally verified `AWS-LC` (`mlkem-native`/`mldsa-native`) and `s2n-tls`, shipping production `ML-KEM` and `ML-DSA` across KMS, Private CA, CloudHSM `hsm2m.medium`, S3, CloudFront, ALB/NLB, API Gateway, Site-to-Site VPN, Transfer Family, Aurora PostgreSQL 18+, and IAM Roles Anywhere — while Amazon’s consumer hardware ecosystem (Blink, Ring, Echo, Fire TV, Eero) represents long-lived embedded firmware & TLS exposure.
 - Vendor Docs: https://aws.amazon.com/security/post-quantum-cryptography/
-- References: [AWS Security Blog: Accelerating the Adoption of Post-Quantum Cryptography (Dec 2026)](https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/), [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks), [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [AWS What's New: Amazon CloudFront TLSv1.3_2025 Post-Quantum Policy](https://aws.amazon.com/about-aws/whats-new/2025/09/amazon-cloudfront-TLS-policy-post-quantum-support/), [AWS Site-to-Site VPN User Guide (RFC 9370 ML-KEM Tunnel Options)](https://docs.aws.amazon.com/pdfs/vpn/latest/s2svpn/s2s-vpn-user-guide.pdf), [Dec 2, 2026 Joint Statement on PQC Transition (Amazon Signer)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)
+- References: [AWS Security Blog: Accelerating the Adoption of Post-Quantum Cryptography (Dec 2026)](https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/), [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks), [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [AWS What's New: Amazon CloudFront TLSv1.3_2025 Post-Quantum Policy](https://aws.amazon.com/about-aws/whats-new/2025/09/amazon-cloudfront-TLS-policy-post-quantum-support/), [AWS Site-to-Site VPN User Guide (RFC 9370 ML-KEM Tunnel Options)](https://docs.aws.amazon.com/pdfs/vpn/latest/s2svpn/s2s-vpn-user-guide.pdf), [AWS Security Blog: Using ML-KEM Keys in AWS KMS to Replace RSA Encryption (Dec 7, 2026)](https://aws.amazon.com/blogs/security/using-ml-kem-keys-in-aws-kms-to-replace-rsa-encryption/)
 
 - **Amazon CloudFront** (CDN / Edge · TLS Key Exchange) — **Default On**
   - Hybrid `ML-KEM` (`X25519MLKEM768`) enabled by default across viewer TLS 1.3 security policies.
@@ -7424,6 +7424,7 @@ fn main() -> Result<(), Unspecified> {
   - Supports native FIPS 204 signing keys (`ML_DSA_44`, `ML_DSA_65`, `ML_DSA_87` with `ML_DSA_SHAKE_256`) inside FIPS 140-3 Level 3 HSMs.
   - Supports native FIPS 203 key encapsulation (`ML_KEM_512`, `ML_KEM_768`, `ML_KEM_1024` with `--key-usage ENCAPSULATE_DECAPSULATE`) via `Encapsulate`, `Decapsulate`, and `GetPublicKey`.
   - Service API endpoints negotiate hybrid `X25519MLKEM768` PQ-TLS by default; symmetric `AES-256-GCM` keys are Grover-resistant.
+  - Dec 7, 2026 AWS Security Blog published guidance replacing RSA key transport with PQ-HPKE (RFC 9180) using KMS `GetPublicKey`, `Encapsulate`/`Decapsulate`, HKDF, and `AES-256-GCM`.
 - **AWS Private CA (ACM PCA)** (Enterprise PKI · ML-DSA Certificates · CRL · OCSP) — **ML-DSA GA**
   - Creates quantum-resistant root and subordinate CAs using `ML_DSA_44`, `ML_DSA_65`, and `ML_DSA_87` (`KeyAlgorithm` and matching `SigningAlgorithm`).
   - Issues `ML-DSA` end-entity X.509 certificates, CRLs, and OCSP responses across Commercial, AWS GovCloud (US), and China Regions.
@@ -7548,7 +7549,7 @@ fn main() -> Result<(), Unspecified> {
 - Posture: Default PQ TLS on macOS 26/27 & iOS 26/27 and PQ3 in iMessage; older OSes & accessories lag
 - Summary: Apple co-signed the Dec 2, 2026 Big Tech Joint Statement backing accelerated NIST PQC migration. Apple led consumer messaging with iMessage PQ3 and enabled `X25519MLKEM768` by default in macOS 26 / iOS 26 (and iPhone/Watch links), while older OSes and constrained accessories (AirTags, HomePod, Apple TV) remain classical.
 - Vendor Docs: https://support.apple.com/en-us/122756
-- References: [Apple Security Research: iMessage PQ3](https://security.apple.com/blog/imessage-pq3/), [Apple Developer Docs: CryptoKit MLKEM768](https://developer.apple.com/documentation/cryptokit/mlkem768), [Apple Support: Prepare Your Network for Quantum-Secure Encryption in TLS](https://support.apple.com/en-us/122756), [Apple Developer: Safari 27 Release Notes](https://developer.apple.com/documentation/safari-release-notes/safari-27-release-notes), [Apple Root Program Official Policy Repository (GitHub)](https://github.com/apple/apple-root-program)
+- References: [Apple Security Research: iMessage PQ3](https://security.apple.com/blog/imessage-pq3/), [Apple Developer Docs: CryptoKit MLKEM768](https://developer.apple.com/documentation/cryptokit/mlkem768), [Apple Support: Prepare Your Network for Quantum-Secure Encryption in TLS](https://support.apple.com/en-us/122756), [Apple Developer: Safari 27 Release Notes](https://developer.apple.com/documentation/safari-release-notes/safari-27-release-notes), [Apple Root Program Official Policy Repository (GitHub)](https://github.com/apple/apple-root-program), [Chromium ct-policy: Apple Root Program MTC Position (Sep 2026)](https://groups.google.com/a/chromium.org/g/ct-policy/c/QGZw2ADMXvk/m/pR3A5uRZCAAJ)
 
 - **macOS 26/27 (Tahoe/Golden Gate), iOS 26/27 & Safari 26/27+** (OS & Browser · TLS · CryptoKit · Secure Enclave) — **Default On**
   - `URLSession`, `Network.framework`, and Safari `26`/`27+` negotiate `X25519MLKEM768` by default (verify on macOS with `nscurl --tls-diagnostics`).
@@ -7558,7 +7559,7 @@ fn main() -> Result<(), Unspecified> {
   - Upgrade to macOS 26 (Tahoe), or use Chrome/Firefox and Homebrew OpenSSL 3.5 / OpenSSH 10 in the interim.
 - **iMessage (PQ3)** (Messaging · E2EE Key Exchange & Ratchet) — **Default On**
   - Level 3 continuous post-quantum ratcheting deployed globally since iOS 17.4 / macOS 14.4.
-- **Apple Root Program (WebPKI MTC & S/MIME Policy)** (Root Certificate Store · Merkle Tree Certificates · Composite S/MIME Roots) — **MTC Policy Active**
+- **Apple Root Program (WebPKI MTC & S/MIME Policy)** (Root Certificate Store · Merkle Tree Certificates · Composite S/MIME Roots) — **MTC Position Announced**
   - Backs Merkle Tree Certificates (MTCs) for post-quantum WebPKI instead of oversized PQ X.509 chains (draft policy in `apple/apple-root-program`).
   - Amended Apple Root Program Policy to accept composite X.509 (`ML-DSA` + classical) S/MIME root CAs.
 - **iCloud & Apple Front Ends** (Cloud Storage & Services · Transport TLS · ADP) — **TLS Ready · Keys Tracking**
@@ -7840,6 +7841,16 @@ fn main() -> Result<(), Unspecified> {
 - **Linkerd Service Mesh (linkerd2-proxy / Rustls)** (Kubernetes Service Mesh · Automatic Pod-to-Pod mTLS · SPIFFE Identity) — **Linkerd 2.19+ Default ML-KEM-768**
   - Linkerd 2.19 switched linkerd2-proxy to aws-lc-rs, enabling hybrid X25519MLKEM768 by default for all meshed pod-to-pod mTLS connections alongside 24h ECDSA SPIFFE leaf certs.
 
+### CircleCI
+- Crypto Stack: Cloud TLS · HashiCorp Vault (AES256-GCM96) · OIDC JWTs
+- Posture: Encrypts secrets at rest with AES256-GCM96 via HashiCorp Vault; cloud TLS and OIDC JWKS signatures remain classical with no itemized PQC endpoint docs
+- Summary: CircleCI protects environment variables and secrets at rest with `AES256-GCM96` backed by HashiCorp Vault, while public CircleCI security documentation does not yet itemize hybrid `X25519MLKEM768` TLS endpoints or post-quantum `ML-DSA` job OIDC token signing.
+- Vendor Docs: https://circleci.com/docs/security-overview/
+- References: [CircleCI Docs: Security Overview (AES256-GCM96 & Transport)](https://circleci.com/docs/security-overview/), [CircleCI Docs: Using OpenID Connect Tokens in Jobs](https://circleci.com/docs/openid-connect-tokens/)
+
+- **CircleCI Cloud Transport & Job OIDC Tokens** (CI/CD SaaS & Workload Identity · Inbound/Outbound TLS · OIDC JWKS Signing) — **Classical TLS & OIDC JWKS**
+  - Job OIDC tokens (`oidc.circleci.com`) use classical JWK signing, and CircleCI security docs do not yet specify endpoint-level `X25519MLKEM768` TLS support.
+
 ### Cisco
 - Crypto Stack: CiscoSSL · IKEv2 RFC 9370 / PPK
 - Posture: IKEv2 PPK & ML-KEM rolling out on IOS XE/FTD; broad legacy hardware exposure
@@ -8096,7 +8107,7 @@ fn main() -> Result<(), Unspecified> {
 - Posture: Private PQC/hybrid CAs & CBOM discovery via Quantum Central; public WebPKI awaits CA/B Forum
 - Summary: DigiCert provides PQC discovery, SBOM/CBOM ingestion, and private hybrid/PQC test CAs through DigiCert ONE Quantum Central, while public TLS leaf certs track CA/Browser Forum standards.
 - Vendor Docs: https://www.digicert.com/post-quantum-cryptography
-- References: [DigiCert Post-Quantum Cryptography Hub](https://www.digicert.com/post-quantum-cryptography), [DigiCert Private CA Docs: Use Post-Quantum Cryptography (ML-DSA / SLH-DSA)](https://docs.digicert.com/en/digicert-private-ca/use-post-quantum-cryptography.html), [DigiCert Software Trust Manager: Post-Quantum Cryptography Docs](https://docs.digicert.com/en/software-trust-manager/get-started/overview/post-quantum-cryptography.html), [DigiCert MTC Playground (GitHub)](https://github.com/digicert/ca-extension-mtc-playground), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
+- References: [DigiCert Post-Quantum Cryptography Hub](https://www.digicert.com/post-quantum-cryptography), [DigiCert Private CA Docs: Use Post-Quantum Cryptography (ML-DSA / SLH-DSA)](https://docs.digicert.com/en/digicert-private-ca/use-post-quantum-cryptography.html), [DigiCert Software Trust Manager: Post-Quantum Cryptography Docs](https://docs.digicert.com/en/software-trust-manager/get-started/overview/post-quantum-cryptography.html), [DigiCert MTC Playground (GitHub)](https://github.com/digicert/ca-extension-mtc-playground), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [DigiCert News: DigiCert Responds to NSA Call to Accelerate PQC Migration (Dec 2026)](https://www.digicert.com/about/news/digicert-responds-to-nsas-call-to-accelerate-post-quantum-migration), [DigiCert Blog: DigiCert Is Quantum Ready (Customer Zero, Dec 2026)](https://www.digicert.com/blog/digicert-is-quantum-ready)
 
 - **DigiCert ONE (Quantum Central & Trust Lifecycle Manager)** (Enterprise CLM / CBOM / Private PKI · Crypto Discovery · Hybrid / ML-DSA Private CAs) — **Prod Ready (Private PKI)**
   - Quantum Central centralizes CBOM discovery, SBOM ingestion, and PQC migration tracking.
@@ -8104,6 +8115,7 @@ fn main() -> Result<(), Unspecified> {
 - **DigiCert Public TLS Certificates** (Public WebPKI CA · Public X.509 TLS · 47-Day Automation) — **Pending CA/B Forum WebPKI**
   - Publicly trusted browsers do not yet accept standalone `ML-DSA` X.509 leaf certs in general WebPKI; Merkle Tree Certificates (MTCs) are accelerating toward Q1 2027.
   - Audit DigiCert intermediate chains for `ECDSA P-256` CA keys ahead of Chrome's March 15, 2027 distrust cutoff and automate ACME renewal ahead of 47-day max validity deadlines (2029).
+  - Dec 7, 2026 DigiCert confirmed its default `P-384` and `RSA` public TLS certificate chains are unaffected by Google Chrome's March 15, 2027 `ECDSA P-256` CA distrust.
 - **DigiCert Software Trust Manager** (Code & Firmware Signing · LMS / XMSS · ML-DSA Code Signing) — **PQC Signing Rolling Out**
   - Supports hardware-backed signing pipelines with native private-trust `ML-DSA-44`/`65`/`87` and `SLH-DSA-128`/`192`/`256` keypair generation and CI/CD signing alongside CNSA 2.0 `LMS`/`XMSS` preparation.
 
@@ -8657,6 +8669,18 @@ fn main() -> Result<(), Unspecified> {
   - CNSA 2.0 firmware signing (`LMS`/`XMSS`) requires newer platform silicon and OEM BIOS support.
 - **Intel TDX / SGX Confidential Computing** (Confidential Compute / Attestation · Quote Signing (ECDSA P-256)) — **Tracking**
   - Hardware attestation quotes currently sign with classical `ECDSA P-256`; monitor Intel attestation service transition to PQC signatures.
+
+### JetBrains
+- Crypto Stack: Qodana PQC Inspections (2026.3+) · JetBrains Runtime (JBR 21/25) · Marketplace PKI
+- Posture: Qodana 2026.3 ships built-in PQC static inspections; JBR/IDEs run on Java 21–25 (pre-JDK 27 JEP 527) and plugin signing remains classical
+- Summary: JetBrains shipped Post-Quantum Cryptography (PQC) static-analysis inspections (`PqcMinLevel1`–`PqcMinLevel5`) in Qodana `2026.3` (Nov 2026) for `.NET` and `JVM` codebases, while JetBrains Runtime (`JBR 21/25`) precedes `JDK 27` (`JEP 527` TLS hybrid `X25519MLKEM768`), Toolbox tracks OpenSSH `10.1+` `warnweakcrypto` (`TBX-16862`), and Marketplace plugin signing remains classical.
+- Vendor Docs: https://www.jetbrains.com/help/qodana/post-quantum-cryptography.html
+- References: [JetBrains Qodana Docs: Post-Quantum Cryptography Inspections](https://www.jetbrains.com/help/qodana/post-quantum-cryptography.html), [Qodana Blog: Qodana 2026.3 Release (PQC Inspections, Nov 2026)](https://blog.jetbrains.com/qodana/2026/11/qodana-2026-3-release/), [GitHub: JetBrains/JetBrainsRuntime](https://github.com/JetBrains/JetBrainsRuntime), [JetBrains YouTrack TBX-16862: Toolbox SSH warnweakcrypto](https://youtrack.jetbrains.com/issue/TBX-16862), [JetBrains IntelliJ Platform Docs: Plugin Signing](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html)
+
+- **JetBrains Qodana (2026.3+ PQC Inspections)** (SAST / Code Quality · PQC Crypto Discovery & Compliance Gates) — **Shipped in 2026.3**
+  - Qodana `2026.3` (Nov 2026) ships NIST-aligned PQC inspection groups (`PqcMinLevel1`–`PqcMinLevel5`) to flag classical RSA/ECC patterns in `.NET` and `JVM` CI/CD pipelines.
+- **JetBrains IDEs, JBR 21/25, Toolbox & Marketplace Signing** (Desktop IDEs & Software Supply Chain · JVM TLS · Remote SSH · Plugin Signing) — **Pre-JDK 27 · Classical PKI**
+  - `JetBrainsRuntime` targets `jbr21`/`jbr25` (native SunJSSE `X25519MLKEM768` requires `JDK 27` `JEP 527`), Toolbox tracks `TBX-16862` (`warnweakcrypto` SSH), and Marketplace plugin signing remains classical.
 
 ### JFrog (Artifactory & Xray)
 - Crypto Stack: JFrog Artifactory · JFrog Xray (Binary SCA/SBOM) · Release Bundle Signing
@@ -9307,11 +9331,12 @@ fn main() -> Result<(), Unspecified> {
 - Posture: OpenSSL 3.5 LTS (supported to Apr 2030) and FIPS Provider 3.5.9 (#5586, Nov 2026) deliver NIST-validated ML-KEM, ML-DSA, and SLH-DSA; 3.6 reached EOL Nov 2026
 - Summary: OpenSSL is the foundational TLS and PKI library across Linux, BSD, and enterprise appliances. OpenSSL `3.5 LTS` introduced native FIPS 203/204/205 and default hybrid `X25519MLKEM768`, **OpenSSL FIPS Provider `3.5.9`** received **NIST FIPS 140-3 Certificate `#5586`** on November 13, 2026 (including `ML-KEM`, `ML-DSA`, and `SLH-DSA` inside the FIPS boundary), and OpenSSL `4.0`/`4.1` add ECH, `ML-DSA-MU`, AVX-512 NTT optimizations, and DTLS 1.3 — while `3.6` reached EOL on November 1, 2026.
 - Vendor Docs: https://openssl-corporation.org/blog/fips-provider-3-5-9-validated-post-quantum-included.html
-- References: [OpenSSL Corporation: FIPS Provider 3.5.9 Validated (Cert #5586) — Post-Quantum Included (Nov 2026)](https://openssl-corporation.org/blog/fips-provider-3-5-9-validated-post-quantum-included.html), [NIST CMVP: FIPS 140-3 Certificate #5586 (OpenSSL FIPS Provider)](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5586), [OpenSSL 3.5 LTS Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/), [OpenSSL 4.0 Final Release Announcement (Apr 2026)](https://openssl-library.org/post/2026-04-14-openssl-40-final-release/), [OpenSSL 4.1 Final Release Announcement (Oct 2026)](https://openssl-library.org/post/2026-10-23-openssl-41-final-release/), [OpenSSL 3.4 & 3.6 End-of-Life Notice (Nov 1, 2026)](https://openssl-library.org/post/2026-11-01-eol34-36/)
+- References: [OpenSSL Corporation: FIPS Provider 3.5.9 Validated (Cert #5586) — Post-Quantum Included (Nov 2026)](https://openssl-corporation.org/blog/fips-provider-3-5-9-validated-post-quantum-included.html), [NIST CMVP: FIPS 140-3 Certificate #5586 (OpenSSL FIPS Provider)](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5586), [OpenSSL 3.5 LTS Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/), [OpenSSL 4.0 Final Release Announcement (Apr 2026)](https://openssl-library.org/post/2026-04-14-openssl-40-final-release/), [OpenSSL 4.1 Final Release Announcement (Oct 2026)](https://openssl-library.org/post/2026-10-23-openssl-41-final-release/), [OpenSSL 3.4 & 3.6 End-of-Life Notice (Nov 1, 2026)](https://openssl-library.org/post/2026-11-01-eol34-36/), [OpenSSL Security Advisory (Dec 1, 2026 — 3.5.10 / 4.0.4 / 4.1.1)](https://openssl-library.org/news/secadv/20261201.txt), [OpenSSL 3.5.10 LTS Release (GitHub)](https://github.com/openssl/openssl/releases/tag/openssl-3.5.10), [OpenSSL 4.1.1 Release (GitHub)](https://github.com/openssl/openssl/releases/tag/openssl-4.1.1)
 
 - **OpenSSL 3.5 LTS & FIPS Provider 3.5.9 (Cert #5586)** (Core Crypto Library (LTS / FIPS) · TLS 1.3 ML-KEM · ML-DSA · SLH-DSA · FIPS 140-3) — **FIPS 140-3 #5586 GA**
   - OpenSSL `3.5 LTS` (released Apr 8, 2025; supported through Apr 2030) ships native FIPS 203 (`ML-KEM`), FIPS 204 (`ML-DSA`), FIPS 205 (`SLH-DSA`), and default hybrid `X25519MLKEM768` in TLS 1.3.
   - On November 13, 2026, **OpenSSL FIPS Provider `3.5.9`** achieved **NIST FIPS 140-3 Certificate `#5586`** (Security Level 1, sunset Nov 12, 2031) with `ML-KEM`, `ML-DSA`, and `SLH-DSA` validated inside the FIPS module.
+  - Dec 1, 2026 patch releases (`3.5.10` LTS, `4.0.4`, `4.1.1`) address ECH and TLS security advisories (`20261201.txt`).
 - **OpenSSL 4.0 / 4.1 Series** (Core Crypto Library (Current) · AVX-512 PQC · ML-DSA-MU · ECH · DTLS 1.3) — **Prod Ready (4.1)**
   - OpenSSL `4.0` (Apr 14, 2026) added Encrypted Client Hello (RFC 9849), `ML-DSA-MU` external-mu signing, and `curveSM2MLKEM768`.
   - OpenSSL `4.1` (Oct 23, 2026) added `x86_64`/`ppc64le` `ML-KEM`/`ML-DSA` NTT assembly optimizations, AVX-512 SHAKE x4 acceleration, and full DTLS 1.3 support.
@@ -9513,6 +9538,19 @@ fn main() -> Result<(), Unspecified> {
 - **Proxmox Backup Server (PBS 4)** (Enterprise Backup & Deduplication Server · Client-Side AES-256-GCM · HTTPS Backup Stream TLS 1.3) — **AES-256-GCM + OpenSSL 3.5+**
   - Client-side PBS backup encryption uses `AES-256-GCM` (quantum-resistant at rest), while PBS 4 on Debian 13 negotiates hybrid `X25519MLKEM768` over port `8007` HTTPS.
 
+### Pulumi
+- Crypto Stack: Go 1.25/1.26 Engine & ESC (crypto/tls) · AWS KMS CMKs · pulumi-tls
+- Posture: Go 1.25/1.26 ESC/CLI inherits client-side X25519MLKEM768; Pulumi Cloud lacks a PQC doc and pulumi-tls supports classical keys only
+- Summary: Pulumi's Go-based ESC and CLI toolchains inherit Go `crypto/tls` client-side `X25519MLKEM768` on outbound calls to PQ-capable cloud APIs, while Pulumi Cloud lacks a server-side PQC TLS notice and `pulumi-tls` supports only classical `RSA`, `ECDSA`, and `ED25519` keys.
+- Vendor Docs: https://www.pulumi.com/docs/esc/concepts/customer-managed-keys/
+- References: [Pulumi ESC Docs: Customer-Managed Keys (AWS KMS)](https://www.pulumi.com/docs/esc/concepts/customer-managed-keys/), [Pulumi Registry: tls.PrivateKey API Docs](https://www.pulumi.com/registry/packages/tls/api-docs/privatekey/), [GitHub: pulumi/esc go.mod](https://github.com/pulumi/esc/blob/main/go.mod)
+
+- **Pulumi CLI, ESC & Pulumi Cloud** (Infrastructure as Code & Secrets Management · Go Client TLS · AWS KMS CMKs · Cloud API) — **Go Client Inherited · Cloud Undocumented**
+  - Go `1.25+` `pulumi/esc` builds negotiate `X25519MLKEM768` on outbound `crypto/tls` calls, and ESC supports AWS KMS Customer-Managed Keys via OIDC.
+  - Pulumi Cloud (`api.pulumi.com`) has no published server-side hybrid `ML-KEM` TLS commitment.
+- **Pulumi TLS Provider (pulumi-tls)** (IaC Certificate & Key Provider · tls.PrivateKey & SelfSignedCert Resources) — **Classical Keys Only**
+  - `tls.PrivateKey` supports only classical `RSA`, `ECDSA`, and `ED25519` without `ML-KEM` or `ML-DSA` resources.
+
 ### Pure Storage
 - Crypto Stack: Purity//FA & Purity//FB · Purity Encryption Module (FIPS 140-3 #4937) · AES-256 · KMIP · TLS 1.2/1.3
 - Posture: Always-on inline AES-256 data-at-rest (FIPS 140-3 Level 1 Cert #4937); classical TLS 1.2/1.3, SSH, and KMIP transport with no native PQC key exchange documented yet
@@ -9614,16 +9652,16 @@ fn main() -> Result<(), Unspecified> {
 - Posture: RHEL 10.1+, OpenShift 4.22+, and Fedora 42+ enable hybrid ML-KEM by default across system crypto-policies and ingress
 - Summary: Red Hat manages PQC centrally through system-wide crypto-policies across TLS, SSH, and IPsec in RHEL 10.1+ and Fedora, and ships default hybrid `ML-KEM` (`X25519MLKEM768`) in OpenShift 4.22+. RHEL 9 and clones (Rocky/Alma 9) remain on OpenSSL 3.0–3.2.
 - Vendor Docs: https://www.redhat.com/en/topics/security/post-quantum-cryptography
-- References: [Red Hat: Why Red Hat's Post-Quantum Strategy Is Already in Production (May 2026)](https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production), [Red Hat: 2026 Update — Road to Quantum-Safe Cryptography in OpenShift](https://www.redhat.com/en/blog/road-to-quantum-safe-cryptography-red-hat-openshift), [Red Hat Post-Quantum Cryptography Overview](https://www.redhat.com/en/topics/security/post-quantum-cryptography), [Red Hat Customer Portal: Post-Quantum Cryptography in RHEL](https://access.redhat.com/security/pqc/rhel), [Red Hat Knowledgebase #7119430: RHEL 10 Post-Quantum Cryptography & FIPS](https://access.redhat.com/kb/7119430)
+- References: [Red Hat: Why Red Hat's Post-Quantum Strategy Is Already in Production (May 2026)](https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production), [Red Hat: 2026 Update — Road to Quantum-Safe Cryptography in OpenShift](https://www.redhat.com/en/blog/road-to-quantum-safe-cryptography-red-hat-openshift), [Red Hat Post-Quantum Cryptography Overview](https://www.redhat.com/en/topics/security/post-quantum-cryptography), [Red Hat Customer Portal: Post-Quantum Cryptography in RHEL](https://access.redhat.com/security/pqc/rhel), [Red Hat Knowledgebase #7119430: RHEL 10 Post-Quantum Cryptography & FIPS](https://access.redhat.com/kb/7119430), [Red Hat Blog: RHEL 10.2 and 9.8 — Intelligent Evolution of Enterprise Linux](https://www.redhat.com/en/blog/rhel-102-and-98-intelligent-evolution-enterprise-linux)
 
 - **RHEL 10.1+, Fedora 42+ & FreeIPA / MIT Kerberos** (Enterprise Linux OS & IdM · crypto-policies · OpenSSL 3.5 · OpenSSH · Kerberos) — **Default On**
   - System-wide `DEFAULT` crypto-policy prefers hybrid `ML-KEM` across TLS, SSH, and strongSwan (`update-crypto-policies --show`); RHEL `10.1+` also enables NIST-curve hybrids (`SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) under `FIPS` mode.
   - MIT Kerberos / FreeIPA supports quantum-safe symmetric `RFC 8009` (`aes256-cts-hmac-sha384-192`) + `FAST` armoring today, while Red Hat engineers co-author IETF `draft-ietf-kitten-pkinit-pqc` for `ML-KEM` smartcard PKINIT.
 - **Red Hat OpenShift 4.22+** (Enterprise Kubernetes Platform · Cluster Ingress · Go / OpenSSL 3.5 · Container Base Images) — **Default On (4.22+)**
   - OpenShift `4.22` ships with `ML-KEM` enabled by default, automatically negotiating hybrid `X25519MLKEM768` over TLS 1.3 via aligned Go, RHEL, and container base images.
-- **RHEL 9 / Rocky 9 / AlmaLinux 9** (Enterprise Linux (Legacy OpenSSL 3.0/3.2) · System OpenSSL · FIPS Module) — **Upgrade Needed**
-  - Pre-3.5 OpenSSL lacks native `ML-KEM` and `ML-DSA`.
-  - Plan upgrades to RHEL 10.1+ or front workloads with PQC-capable ingress proxies (Go 1.24+ / `rustls` / OpenSSL 3.5).
+- **RHEL 9 / Rocky 9 / AlmaLinux 9** (Enterprise Linux (Legacy OpenSSL 3.0/3.2) · System OpenSSL · FIPS Module) — **9.7/9.8+ Opt-In DEFAULT:PQ**
+  - RHEL `9.7` and `9.8+` added the opt-in `PQ` crypto subpolicy (`update-crypto-policies --set DEFAULT:PQ` or `FIPS:PQ`), OpenSSH hybrid `ML-KEM`, GnuTLS `ML-KEM`, and `ML-DSA` support.
+  - RHEL `9.0–9.6` remain classical; upgrade to `9.8+` or `RHEL 10.2+` (which also adds FIPS-compatible hybrid SSH `mlkem768nistp256-sha256` and `mlkem1024nistp384-sha384`).
 
 ### Redis & Valkey
 - Crypto Stack: System OpenSSL (3.5+ Hybrid ML-KEM) · TLS 1.3

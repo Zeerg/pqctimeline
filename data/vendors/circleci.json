@@ -1,0 +1,32 @@
+{
+  "id": "circleci",
+  "name": "CircleCI",
+  "group": "cloud-tech",
+  "cryptoStack": "Cloud TLS \u00b7 HashiCorp Vault (AES256-GCM96) \u00b7 OIDC JWTs",
+  "posture": "Encrypts secrets at rest with AES256-GCM96 via HashiCorp Vault; cloud TLS and OIDC JWKS signatures remain classical with no itemized PQC endpoint docs",
+  "roadmapUrl": "https://circleci.com/docs/security-overview/",
+  "updated": "2026-12-08",
+  "summary": "CircleCI protects environment variables and secrets at rest with `AES256-GCM96` backed by HashiCorp Vault, while public CircleCI security documentation does not yet itemize hybrid `X25519MLKEM768` TLS endpoints or post-quantum `ML-DSA` job OIDC token signing.",
+  "products": [
+    {
+      "name": "CircleCI Cloud Transport & Job OIDC Tokens",
+      "type": "CI/CD SaaS & Workload Identity",
+      "surface": "Inbound/Outbound TLS \u00b7 OIDC JWKS Signing",
+      "status": "impacted",
+      "statusLabel": "Classical TLS & OIDC JWKS",
+      "details": [
+        "Job OIDC tokens (`oidc.circleci.com`) use classical JWK signing, and CircleCI security docs do not yet specify endpoint-level `X25519MLKEM768` TLS support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "CircleCI Docs: Security Overview (AES256-GCM96 & Transport)",
+      "url": "https://circleci.com/docs/security-overview/"
+    },
+    {
+      "label": "CircleCI Docs: Using OpenID Connect Tokens in Jobs",
+      "url": "https://circleci.com/docs/openid-connect-tokens/"
+    }
+  ]
+}
