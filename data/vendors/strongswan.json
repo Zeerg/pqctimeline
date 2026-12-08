@@ -1,0 +1,56 @@
+{
+  "id": "strongswan",
+  "name": "strongSwan Project (IPsec / IKEv2)",
+  "group": "net-sec",
+  "cryptoStack": "libstrongswan (ml plugin) \u00b7 OpenSSL 3.5+ \u00b7 Botan \u00b7 wolfSSL \u00b7 compsigs",
+  "posture": "Production RFC 9370 ML-KEM hybrid IKEv2 shipped in 6.0.0+; ML-DSA & composite signatures shipped in 6.2.0 (Dec 2026)",
+  "roadmapUrl": "https://www.strongswan.org/blog/2024/12/03/strongswan-6.0.0-released.html",
+  "updated": "2026-12-08",
+  "summary": "strongSwan `6.0.0` (Dec 2024) shipped native `RFC 9370` multiple key exchanges (`ke1_mlkem768`, `ke1_mlkem1024`) via the `--enable-ml` plugin and OpenSSL/Botan/wolfSSL backends, and `strongSwan 6.2.0` (Dec 2026) added `ML-DSA` (`FIPS 204`) authentication and composite signatures (`compsigs` plugin).",
+  "products": [
+    {
+      "name": "strongSwan IKEv2 Key Exchange (6.0.0+ / RFC 9370)",
+      "type": "IPsec / IKEv2 VPN Daemon",
+      "surface": "IKE_SA_INIT \u00b7 IKE_INTERMEDIATE \u00b7 IKE_FOLLOWUP_KE",
+      "status": "ready",
+      "statusLabel": "ML-KEM Ready (6.0.0+)",
+      "details": [
+        "Supports `RFC 9370` multiple key exchanges (`x25519-ke1_mlkem768`, `ecp384-ke1_mlkem1024`) via the native `ml` plugin or OpenSSL `3.5+` / Botan / wolfSSL."
+      ]
+    },
+    {
+      "name": "strongSwan ML-DSA & Composite Signatures (6.2.0+)",
+      "type": "PQC Peer & Certificate Authentication",
+      "surface": "IKE_AUTH Signatures \u00b7 X.509 / pki Tool",
+      "status": "ready",
+      "statusLabel": "ML-DSA Ready (6.2.0+)",
+      "details": [
+        "strongSwan `6.2.0` ships `FIPS 204 ML-DSA` authentication and the `compsigs` composite signature plugin alongside `pki` key and certificate tooling."
+      ]
+    },
+    {
+      "name": "Legacy strongSwan 5.9.x & IKEv1",
+      "type": "Legacy IPsec Branch",
+      "surface": "Classical Diffie-Hellman & Signatures",
+      "status": "impacted",
+      "statusLabel": "Classical / IKEv1 Disabled",
+      "details": [
+        "`5.9.x` lacks `RFC 9370` `ML-KEM`; upgrade to `6.0.0+` (`6.2.0+` for `ML-DSA`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "strongSwan Blog: strongSwan 6.0.0 Released (RFC 9370 & ML-KEM)",
+      "url": "https://www.strongswan.org/blog/2024/12/03/strongswan-6.0.0-released.html"
+    },
+    {
+      "label": "strongSwan GitHub Release: 6.0.0",
+      "url": "https://github.com/strongswan/strongswan/releases/tag/6.0.0"
+    },
+    {
+      "label": "strongSwan GitHub Release: 6.2.0 (ML-DSA & compsigs)",
+      "url": "https://github.com/strongswan/strongswan/releases/tag/6.2.0"
+    }
+  ]
+}
