@@ -834,6 +834,157 @@ app.Run();
 
 **References:** [Microsoft Learn: Configure Endpoints for Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints), [Microsoft Learn: YARP Getting Started](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/getting-started), [Microsoft Learn: CipherSuitesPolicy Class (.NET)](https://learn.microsoft.com/en-us/dotnet/api/system.net.security.ciphersuitespolicy), [OpenSSL 3.5 config(5) SSL Configuration Module](https://docs.openssl.org/3.5/man5/config/)
 
+#### Apache APISIX
+- Minimum Version: Apache APISIX 3.20.0+ · OpenSSL 3.5.9+
+- Support: Default OpenSSL 3.5.9+
+- Summary: Configures Apache APISIX 3.20.0+ (apisix-runtime with OpenSSL 3.5.9+) for TLS 1.3 hybrid ML-KEM key exchange via config.yaml and nginx_config.http_server_configuration_snippet.
+- Note: APISIX 3.20.0+ enables X25519MLKEM768 by default via OpenSSL 3.5.9+; verify with openresty -V and apply changes with apisix reload. Never place TLS 1.3 cipher suites (TLS_AES_*) in apisix.ssl.ssl_ciphers (use ssl_conf_command Ciphersuites inside http_server_configuration_snippet).
+
+**Hybrid Modern (Recommended):**
+```yaml
+# /usr/local/apisix/conf/config.yaml — Hybrid Modern (Recommended)
+# Requires: Apache APISIX 3.20.0+ (apisix-runtime with OpenSSL 3.5.9+)
+apisix:
+  ssl:
+    enable: true
+    listen:
+      - port: 9443
+        enable_http2: true
+    ssl_protocols: "TLSv1.3"
+    ssl_session_tickets: false
+
+nginx_config:
+  http_server_configuration_snippet: |
+    ssl_ecdh_curve X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1;
+    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256;
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    add_header X-Content-Type-Options "nosniff" always;
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# /usr/local/apisix/conf/config.yaml — CNSA 2.0 Strict (NSS / Level 5)
+apisix:
+  ssl:
+    enable: true
+    listen:
+      - port: 9443
+        enable_http2: true
+    ssl_protocols: "TLSv1.3"
+    ssl_session_tickets: false
+
+nginx_config:
+  http_server_configuration_snippet: |
+    ssl_ecdh_curve SecP384r1MLKEM1024:MLKEM1024;
+    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384;
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+```
+
+**Verify:** `openssl s_client -connect example.com:9443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [API7 Docs: Post-Quantum Cryptography in Apache APISIX](https://docs.api7.ai/apisix/production/security/post-quantum-cryptography), [Apache APISIX 3.20.0 Release (GitHub)](https://github.com/apache/apisix/releases/tag/3.20.0)
+
+#### Tyk API Gateway
+- Minimum Version: Tyk Gateway · Go 1.24+ / Go 1.26+
+- Support: Native Go crypto/tls
+- Summary: Enforces TLS 1.3 (min_version: 772) in tyk.conf http_server_options so Go 1.24+/1.26+ crypto/tls negotiates X25519MLKEM768 (and SecP384r1MLKEM1024 on Go 1.26+) automatically.
+- Note: Tyk Gateway uses Go's crypto/tls stack: Go 1.24+ negotiates X25519MLKEM768 by default, and Go 1.26+ adds SecP256r1MLKEM768 and SecP384r1MLKEM1024. Verify your binary's Go toolchain with `go version -m /opt/tyk-gateway/tyk`. Use integer 772 for TLS 1.3 and 771 for TLS 1.2; strict CNSA 2.0 curve pinning requires an OpenSSL 3.5+ front proxy.
+
+**Hybrid Modern (Recommended):**
+```json
+{
+  "listen_port": 443,
+  "http_server_options": {
+    "use_ssl": true,
+    "enable_http2": true,
+    "server_name": "example.com",
+    "min_version": 772,
+    "max_version": 772,
+    "ssl_certificates": ["/etc/tyk-gateway/certs/example.com-combined.pem"]
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```json
+{
+  "listen_port": 443,
+  "http_server_options": {
+    "use_ssl": true,
+    "enable_http2": true,
+    "server_name": "example.com",
+    "min_version": 772,
+    "max_version": 772,
+    "ssl_certificates": ["/etc/tyk-gateway/certs/example.com-combined.pem"]
+  }
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Tyk Docs: Certificates & TLS Security](https://tyk.io/docs/api-management/certificates), [Tyk Gateway config/config.go (GitHub)](https://github.com/TykTechnologies/tyk/blob/master/config/config.go), [Go 1.26 Release Notes (SecP384r1MLKEM1024)](https://go.dev/doc/go1.26), [Go 1.24 Release Notes (X25519MLKEM768)](https://go.dev/doc/go1.24)
+
+#### Lighttpd (mod_openssl)
+- Minimum Version: Lighttpd 1.4.79+ · OpenSSL 3.5+ (1.4.83+ default)
+- Support: Native OpenSSL 3.5+
+- Summary: Configures Lighttpd mod_openssl with ssl.openssl.ssl-conf-cmd Groups for hybrid ML-KEM TLS 1.3 key exchange on OpenSSL 3.5+.
+- Note: Ensure lighttpd links OpenSSL 3.5+ (`lighttpd -V`). Lighttpd 1.4.83+ adds X25519MLKEM768 to its default TLS groups; setting `ssl.openssl.ssl-conf-cmd` pins Groups on 1.4.79+ and enables CNSA 2.0 Level 5 (`SecP384r1MLKEM1024`). Never place TLS 1.3 suites into `CipherString` (use `Ciphersuites`).
+
+**Hybrid Modern (Recommended):**
+```conf
+# /etc/lighttpd/conf-available/10-pqc-ssl.conf — Hybrid Modern (Recommended)
+server.modules += ( "mod_openssl", "mod_setenv" )
+
+$SERVER["socket"] == ":443" {
+    ssl.engine  = "enable"
+    ssl.pemfile = "/etc/ssl/certs/example.com-fullchain.pem"
+    ssl.privkey = "/etc/ssl/private/example.com-privkey.pem"
+    ssl.openssl.ssl-conf-cmd = (
+        "MinProtocol"  => "TLSv1.3",
+        "Ciphersuites" => "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256",
+        "Groups"       => "X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1",
+        "Options"      => "-ServerPreference,-SessionTicket"
+    )
+}
+$HTTP["scheme"] == "https" {
+    setenv.add-response-header = (
+        "Strict-Transport-Security" => "max-age=63072000; includeSubDomains; preload",
+        "X-Content-Type-Options" => "nosniff"
+    )
+}
+```
+
+**CNSA 2.0 Strict:**
+```conf
+# /etc/lighttpd/conf-available/10-pqc-ssl.conf — CNSA 2.0 Strict (Level 5)
+server.modules += ( "mod_openssl", "mod_setenv" )
+
+$SERVER["socket"] == ":443" {
+    ssl.engine  = "enable"
+    ssl.pemfile = "/etc/ssl/certs/example.com-fullchain.pem"
+    ssl.privkey = "/etc/ssl/private/example.com-privkey.pem"
+    ssl.openssl.ssl-conf-cmd = (
+        "MinProtocol"  => "TLSv1.3",
+        "Ciphersuites" => "TLS_AES_256_GCM_SHA384",
+        "Groups"       => "SecP384r1MLKEM1024:MLKEM1024",
+        "Options"      => "ServerPreference,-SessionTicket"
+    )
+}
+$HTTP["scheme"] == "https" {
+    setenv.add-response-header = (
+        "Strict-Transport-Security" => "max-age=63072000; includeSubDomains; preload",
+        "X-Content-Type-Options" => "nosniff",
+        "X-Frame-Options"        => "DENY"
+    )
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**References:** [Lighttpd Docs: SSL/TLS (mod_openssl & PQC)](https://redmine.lighttpd.net/projects/lighttpd/wiki/Docs_SSL), [Lighttpd 1.4.83 Release Notes (Default X25519MLKEM768)](https://redmine.lighttpd.net/projects/lighttpd/wiki/Release-1_4_83), [Lighttpd 1.4.79 Release Notes](https://redmine.lighttpd.net/projects/lighttpd/wiki/Release-1_4_79), [OpenSSL 3.5 SSL_CONF_cmd(3) Manual](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/)
+
 ### Category: Cloud & Edge
 
 #### AWS (ALB / CloudFront)
@@ -1597,6 +1748,146 @@ backend F_example-com_origin {
 **Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
 
 **References:** [Fastly Blog: Future-Proofing TLS Encryption Against Quantum Threats](https://www.fastly.com/blog/future-proofing-tls-encryption-against-quantum-threats), [Fastly VCL Reference: backend Declaration (.ssl_enable_pq_kex)](https://www.fastly.com/documentation/reference/vcl/declarations/backend/), [Fastly API Reference: Backend TLS Properties](https://www.fastly.com/documentation/reference/api/services/backend/)
+
+#### AWS KMS ML-DSA Signing (Terraform & CLI)
+- Minimum Version: AWS KMS FIPS 204 · Terraform AWS Provider
+- Support: ML_DSA_44/65/87 GA
+- Summary: Provisions FIPS 204 `ML_DSA_65` and `ML_DSA_87` asymmetric signing keys in AWS KMS via Terraform `aws_kms_key` and signs/verifies payloads with `aws kms sign` (`ML_DSA_SHAKE_256`).
+- Note: `aws kms sign` returns JSON with a base64-encoded `Signature` (pipe `--query Signature --output text | base64 --decode`). `--message-type RAW` is limited to payloads <= 4 KB; larger payloads require `--message-type EXTERNAL_MU` with the 64-byte FIPS 204 Section 6.2 `mu` representative.
+
+**Hybrid Modern (Recommended):**
+```hcl
+# aws-kms-mldsa-pqc.tf — AWS KMS FIPS 204 ML-DSA-65 (NIST Category 3)
+resource "aws_kms_key" "example-com_mldsa65" {
+  description              = "FIPS 204 ML-DSA-65 signing key for example.com"
+  customer_master_key_spec = "ML_DSA_65"
+  key_usage                = "SIGN_VERIFY"
+  deletion_window_in_days  = 30
+}
+resource "aws_kms_alias" "example-com_mldsa65" {
+  name          = "alias/example-com-mldsa65"
+  target_key_id = aws_kms_key.example-com_mldsa65.key_id
+}
+# CLI sign (<= 4 KB RAW) & verify:
+# aws kms sign --key-id alias/example-com-mldsa65 --message fileb://payload.bin --message-type RAW --signing-algorithm ML_DSA_SHAKE_256 --query Signature --output text | base64 --decode > payload.sig
+# aws kms verify --key-id alias/example-com-mldsa65 --message fileb://payload.bin --message-type RAW --signing-algorithm ML_DSA_SHAKE_256 --signature fileb://payload.sig
+```
+
+**CNSA 2.0 Strict:**
+```hcl
+# aws-kms-mldsa-pqc.tf — AWS KMS CNSA 2.0 / FIPS 204 ML-DSA-87 (NIST Category 5)
+resource "aws_kms_key" "example-com_mldsa87" {
+  description              = "CNSA 2.0 ML-DSA-87 signing key for example.com"
+  customer_master_key_spec = "ML_DSA_87"
+  key_usage                = "SIGN_VERIFY"
+  deletion_window_in_days  = 30
+}
+resource "aws_kms_alias" "example-com_mldsa87" {
+  name          = "alias/example-com-mldsa87"
+  target_key_id = aws_kms_key.example-com_mldsa87.key_id
+}
+# CLI sign (> 4 KB via 64-byte FIPS 204 EXTERNAL_MU):
+# aws kms sign --key-id alias/example-com-mldsa87 --message fileb://mu-64bytes.bin --message-type EXTERNAL_MU --signing-algorithm ML_DSA_SHAKE_256 --query Signature --output text | base64 --decode > payload.sig
+```
+
+**Verify:** `aws kms describe-key --key-id alias/{{domain_slug}}-mldsa65 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage,SigningAlgorithms:SigningAlgorithms}'`
+
+**References:** [AWS KMS Docs: Post-Quantum Keys in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/post-quantum-keys.html), [AWS CLI Reference: kms sign](https://docs.aws.amazon.com/cli/latest/reference/kms/sign.html), [AWS CLI Reference: kms verify](https://docs.aws.amazon.com/cli/latest/reference/kms/verify.html), [Terraform Registry: aws_kms_key Resource](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key)
+
+#### Azure Front Door Standard/Premium (Terraform + TLS 1.3)
+- Minimum Version: Terraform azurerm + azapi (AFD API 2026-07-01)
+- Support: Standard / Enhanced / Custom ML-KEM
+- Summary: Provisions Azure Front Door Standard/Premium custom domains with `azurerm_cdn_frontdoor_custom_domain` and pins TLS 1.3 cipher suites and hybrid `ML-KEM` key exchange policies via `azapi_update_resource`.
+- Note: `azurerm_cdn_frontdoor_custom_domain` currently restricts `minimum_tls_version` to `TLS12` and does not expose `TLS13` or `serverTlsGroupPolicy` (`azurerm_cdn_frontdoor_security_policy` is WAF-only). Pair it with `azapi_update_resource` on `Microsoft.Cdn/profiles/customDomains@2026-07-01` to enforce `TLS13`, `TLS_AES_256_GCM_SHA384`, and `Enhanced` or `Custom` (`SecP384r1MLKEM1024`) key exchange.
+
+**Hybrid Modern (Recommended):**
+```hcl
+# azure-front-door-pqc.tf — Azure Front Door Premium (TLS 1.3 + Standard ML-KEM Policy)
+resource "azurerm_cdn_frontdoor_custom_domain" "example-com" {
+  name                     = "example-com"
+  cdn_frontdoor_profile_id = azurerm_cdn_frontdoor_profile.main.id
+  dns_zone_id              = azurerm_dns_zone.main.id
+  host_name                = "example.com"
+  tls {
+    certificate_type    = "ManagedCertificate"
+    minimum_tls_version = "TLS12"
+  }
+}
+resource "azapi_update_resource" "example-com_tls13" {
+  type        = "Microsoft.Cdn/profiles/customDomains@2026-07-01"
+  resource_id = azurerm_cdn_frontdoor_custom_domain.example-com.id
+  body = {
+    properties = {
+      tlsSettings = {
+        certificateType      = "ManagedCertificate"
+        minimumTlsVersion    = "TLS13"
+        serverTlsGroupPolicy = "Standard"
+      }
+    }
+  }
+}
+```
+
+**CNSA 2.0 Strict:**
+```hcl
+# azure-front-door-pqc.tf — Azure Front Door (CNSA 2.0: TLS 1.3 + AES-256-GCM + SecP384r1MLKEM1024)
+resource "azapi_update_resource" "example-com_cnsa2_tls" {
+  type        = "Microsoft.Cdn/profiles/customDomains@2026-07-01"
+  resource_id = azurerm_cdn_frontdoor_custom_domain.example-com.id
+  body = {
+    properties = {
+      tlsSettings = {
+        certificateType    = "ManagedCertificate"
+        minimumTlsVersion  = "TLS13"
+        cipherSuiteSetType = "Customized"
+        customizedCipherSuiteSet = {
+          cipherSuiteSetForTls13 = ["TLS_AES_256_GCM_SHA384"]
+        }
+        serverTlsGroupPolicy = "Custom"
+        serverTlsGroups      = ["SecP384r1MLKEM1024", "secp384r1"]
+      }
+    }
+  }
+}
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [Microsoft Learn: Azure Front Door TLS Key Exchange Policies](https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy), [Microsoft Learn: Microsoft.Cdn/profiles/customDomains Reference](https://learn.microsoft.com/en-us/azure/templates/microsoft.cdn/profiles/customdomains), [Terraform Registry: azurerm_cdn_frontdoor_custom_domain](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cdn_frontdoor_custom_domain), [Terraform Registry: azapi_update_resource](https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/update_resource)
+
+#### Google Cloud KMS (ML-KEM / ML-DSA / SLH-DSA)
+- Minimum Version: gcloud CLI · Terraform Google Provider
+- Support: ML-KEM · ML-DSA · SLH-DSA
+- Summary: Creates post-quantum `ML-KEM`, `X-Wing`, `ML-DSA`, and `SLH-DSA` keys in Google Cloud KMS using `gcloud kms keys create` and Terraform `google_kms_crypto_key`.
+- Note: In `gcloud kms keys create`, `--purpose` uses `key-encapsulation` or `asymmetric-signing` with lowercase hyphenated `--default-algorithm` (`ml-kem-768`, `kem-xwing`, `pq-sign-ml-dsa-65`, `pq-sign-slh-dsa-sha2-128s`), whereas Terraform `google_kms_crypto_key` uses `KEY_ENCAPSULATION` / `ASYMMETRIC_SIGN` and uppercase enums (`ML_KEM_768`, `PQ_SIGN_ML_DSA_65`) with `protection_level = "SOFTWARE"`.
+
+**Hybrid Modern (Recommended):**
+```bash
+#!/usr/bin/env bash
+# gcp-kms-pqc.sh — Cloud KMS PQC (ML-KEM-768 + ML-DSA-65 + SLH-DSA-SHA2-128s)
+set -euo pipefail
+RING="example-com-pqc-ring"
+LOC="global"
+gcloud kms keyrings create "$RING" --location="$LOC"
+gcloud kms keys create "example-com-ml-kem-768" --keyring="$RING" --location="$LOC" --purpose=key-encapsulation --default-algorithm=ml-kem-768 --protection-level=software
+gcloud kms keys create "example-com-ml-dsa-65" --keyring="$RING" --location="$LOC" --purpose=asymmetric-signing --default-algorithm=pq-sign-ml-dsa-65 --protection-level=software
+gcloud kms keys create "example-com-slh-dsa-128s" --keyring="$RING" --location="$LOC" --purpose=asymmetric-signing --default-algorithm=pq-sign-slh-dsa-sha2-128s --protection-level=software
+```
+
+**CNSA 2.0 Strict:**
+```bash
+#!/usr/bin/env bash
+# gcp-kms-pqc.sh — Cloud KMS CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)
+set -euo pipefail
+RING="example-com-pqc-ring"
+LOC="global"
+gcloud kms keys create "example-com-ml-kem-1024" --keyring="$RING" --location="$LOC" --purpose=key-encapsulation --default-algorithm=ml-kem-1024 --protection-level=software
+gcloud kms keys create "example-com-ml-dsa-87" --keyring="$RING" --location="$LOC" --purpose=asymmetric-signing --default-algorithm=pq-sign-ml-dsa-87 --protection-level=software
+```
+
+**Verify:** `gcloud kms keys describe {{domain_slug}}-ml-kem-768 --keyring={{domain_slug}}-pqc-ring --location=global --format='value(purpose,versionTemplate.algorithm,versionTemplate.protectionLevel)'`
+
+**References:** [Google Cloud KMS: Key Encapsulation Mechanisms (ML-KEM & X-Wing)](https://docs.cloud.google.com/kms/docs/key-encapsulation-mechanisms), [Google Cloud KMS: Digital Signatures (ML-DSA & SLH-DSA)](https://docs.cloud.google.com/kms/docs/digital-signatures), [Google Cloud SDK Reference: gcloud kms keys create](https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/create), [Terraform Registry: google_kms_crypto_key Resource](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/kms_crypto_key)
 
 ### Category: Kubernetes & EKS
 
@@ -2591,6 +2882,74 @@ internalTLS:
 **Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
 
 **References:** [Harbor Helm Chart values.yaml (expose.tls, ingress, route, internalTLS)](https://github.com/goharbor/harbor-helm/blob/main/values.yaml), [Harbor Docs: High Availability Installation with Helm](https://goharbor.io/docs/2.14.0/install-config/harbor-ha-helm/), [Harbor Docs: Sign Images (Cosign & Notation)](https://goharbor.io/docs/2.14.0/working-with-projects/working-with-images/sign-images/)
+
+#### Project Contour & Envoy (ContourConfiguration + HTTPProxy TLS 1.3)
+- Minimum Version: Contour v1.32+ (ecdhCurves) · Envoy v1.40+ (Default X25519MLKEM768)
+- Support: BoringSSL ecdhCurves + HTTPProxy TLS 1.3
+- Summary: Configures Project Contour's `ContourConfiguration` CRD (`spec.envoy.listener.tls`) and `HTTPProxy` (`minimumProtocolVersion: "1.3"`) to enforce TLS 1.3 and prioritize Envoy BoringSSL's hybrid `X25519MLKEM768` key exchange.
+- Note: Contour validates `ecdhCurves` against Envoy/BoringSSL's supported list (`X25519MLKEM768`, `MLKEM1024`, `X25519`, `P-256`, `P-384`, `P-521`); Envoy `1.40+` enables `X25519MLKEM768` by default while Envoy `1.33`–`1.39` require explicit `ecdhCurves`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# contour-envoy-pqc.yaml — Project Contour Hybrid Modern (ContourConfiguration + HTTPProxy TLS 1.3)
+apiVersion: projectcontour.io/v1alpha1
+kind: ContourConfiguration
+metadata:
+  name: contour
+  namespace: projectcontour
+spec:
+  envoy:
+    listener:
+      tls:
+        minimumProtocolVersion: "1.3"
+        maximumProtocolVersion: "1.3"
+        ecdhCurves:
+          - X25519MLKEM768
+          - X25519
+          - P-256
+---
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: app-pqc-proxy
+  namespace: default
+spec:
+  virtualhost:
+    fqdn: "example.com"
+    tls:
+      secretName: example-com-tls
+      minimumProtocolVersion: "1.3"
+      maximumProtocolVersion: "1.3"
+  routes:
+    - conditions:
+        - prefix: /
+      services:
+        - name: app-svc
+          port: 8080
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# contour-envoy-pqc.yaml — Project Contour Strict MLKEM1024 / TLS 1.3 Only
+apiVersion: projectcontour.io/v1alpha1
+kind: ContourConfiguration
+metadata:
+  name: contour
+  namespace: projectcontour
+spec:
+  envoy:
+    listener:
+      tls:
+        minimumProtocolVersion: "1.3"
+        maximumProtocolVersion: "1.3"
+        ecdhCurves:
+          - MLKEM1024
+          - X25519MLKEM768
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null && kubectl -n projectcontour get contourconfiguration,httpproxy -A`
+
+**References:** [Project Contour API Reference (ContourConfiguration & EnvoyTLS)](https://projectcontour.io/docs/main/config/api/), [Envoy Proxy TLS Transport Socket (CommonTlsContext ecdh_curves)](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto)
 
 ### Category: SSH, VPN & Mail
 
@@ -6216,7 +6575,7 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 - Minimum Version: Ruby 3.3 / 3.4+ · OpenSSL 3.5+
 - Support: System OpenSSL 3.5+
 - Summary: Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) in Ruby `OpenSSL::SSL::SSLContext`, `Net::HTTP` clients, and standalone Puma servers linked against OpenSSL 3.5+.
-- Note: Verify Ruby's linked OpenSSL via `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'`. For Rails apps behind NGINX/HAProxy/ALB, enable PQC on the reverse proxy AND rebuild Ruby against OpenSSL 3.5+ for outbound API calls.
+- Note: Verify Ruby's linked OpenSSL via `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'`. For Rails apps behind NGINX/HAProxy/ALB, enable PQC on the reverse proxy AND rebuild Ruby against OpenSSL 3.5+ for outbound API calls. Ruby's openssl gem 4.0+ (Ruby 4.0) renamed SSLContext#ecdh_curves= to SSLContext#groups= (keeping ecdh_curves= as an alias) and added SSLSocket#group.
 
 **Hybrid Modern (Recommended):**
 ```ruby

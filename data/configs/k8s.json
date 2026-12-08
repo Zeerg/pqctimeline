@@ -1664,5 +1664,117 @@
         "url": "https://goharbor.io/docs/2.14.0/working-with-projects/working-with-images/sign-images/"
       }
     ]
+  },
+  {
+    "id": "contour-envoy-pqc",
+    "name": "Project Contour & Envoy (ContourConfiguration + HTTPProxy TLS 1.3)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "contour-envoy-pqc.yaml",
+    "minVersion": "Contour v1.32+ (ecdhCurves) \u00b7 Envoy v1.40+ (Default X25519MLKEM768)",
+    "support": "BoringSSL ecdhCurves + HTTPProxy TLS 1.3",
+    "supportTone": "emerald",
+    "tags": [
+      "contour",
+      "projectcontour",
+      "envoy",
+      "boringssl",
+      "kubernetes",
+      "HTTPProxy",
+      "ContourConfiguration",
+      "X25519MLKEM768"
+    ],
+    "summary": "Configures Project Contour's `ContourConfiguration` CRD (`spec.envoy.listener.tls`) and `HTTPProxy` (`minimumProtocolVersion: \"1.3\"`) to enforce TLS 1.3 and prioritize Envoy BoringSSL's hybrid `X25519MLKEM768` key exchange.",
+    "note": "Contour validates `ecdhCurves` against Envoy/BoringSSL's supported list (`X25519MLKEM768`, `MLKEM1024`, `X25519`, `P-256`, `P-384`, `P-521`); Envoy `1.40+` enables `X25519MLKEM768` by default while Envoy `1.33`\u2013`1.39` require explicit `ecdhCurves`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null && kubectl -n projectcontour get contourconfiguration,httpproxy -A",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups MLKEM1024:X25519MLKEM768 -brief </dev/null",
+      "compat": "kubectl -n projectcontour get contourconfiguration contour -o yaml && kubectl get httpproxy -A"
+    },
+    "templates": {
+      "hybrid": [
+        "# contour-envoy-pqc.yaml \u2014 Project Contour Hybrid Modern (ContourConfiguration + HTTPProxy TLS 1.3)",
+        "apiVersion: projectcontour.io/v1alpha1",
+        "kind: ContourConfiguration",
+        "metadata:",
+        "  name: contour",
+        "  namespace: projectcontour",
+        "spec:",
+        "  envoy:",
+        "    listener:",
+        "      tls:",
+        "        minimumProtocolVersion: \"1.3\"",
+        "        maximumProtocolVersion: \"1.3\"",
+        "        ecdhCurves:",
+        "          - X25519MLKEM768",
+        "          - X25519",
+        "          - P-256",
+        "---",
+        "apiVersion: projectcontour.io/v1",
+        "kind: HTTPProxy",
+        "metadata:",
+        "  name: app-pqc-proxy",
+        "  namespace: default",
+        "spec:",
+        "  virtualhost:",
+        "    fqdn: \"{{domain}}\"",
+        "    tls:",
+        "      secretName: {{domain_slug}}-tls",
+        "      minimumProtocolVersion: \"1.3\"",
+        "      maximumProtocolVersion: \"1.3\"",
+        "  routes:",
+        "    - conditions:",
+        "        - prefix: /",
+        "      services:",
+        "        - name: app-svc",
+        "          port: 8080"
+      ],
+      "cnsa2": [
+        "# contour-envoy-pqc.yaml \u2014 Project Contour Strict MLKEM1024 / TLS 1.3 Only",
+        "apiVersion: projectcontour.io/v1alpha1",
+        "kind: ContourConfiguration",
+        "metadata:",
+        "  name: contour",
+        "  namespace: projectcontour",
+        "spec:",
+        "  envoy:",
+        "    listener:",
+        "      tls:",
+        "        minimumProtocolVersion: \"1.3\"",
+        "        maximumProtocolVersion: \"1.3\"",
+        "        ecdhCurves:",
+        "          - MLKEM1024",
+        "          - X25519MLKEM768"
+      ],
+      "compat": [
+        "# contour-envoy-pqc.yaml \u2014 Project Contour Transitional (TLS 1.3 X25519MLKEM768 + TLS 1.2 Fallback)",
+        "apiVersion: projectcontour.io/v1alpha1",
+        "kind: ContourConfiguration",
+        "metadata:",
+        "  name: contour",
+        "  namespace: projectcontour",
+        "spec:",
+        "  envoy:",
+        "    listener:",
+        "      tls:",
+        "        minimumProtocolVersion: \"1.2\"",
+        "        maximumProtocolVersion: \"1.3\"",
+        "        ecdhCurves:",
+        "          - X25519MLKEM768",
+        "          - X25519",
+        "          - P-256",
+        "          - P-384"
+      ]
+    },
+    "references": [
+      {
+        "label": "Project Contour API Reference (ContourConfiguration & EnvoyTLS)",
+        "url": "https://projectcontour.io/docs/main/config/api/"
+      },
+      {
+        "label": "Envoy Proxy TLS Transport Socket (CommonTlsContext ecdh_curves)",
+        "url": "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto"
+      }
+    ]
   }
 ]
