@@ -1,0 +1,42 @@
+{
+  "id": "raspberry-pi",
+  "name": "Raspberry Pi",
+  "group": "hw-pki",
+  "cryptoStack": "Raspberry Pi OS (Debian 13 Trixie) \u00b7 RP2350 OTP ECDSA \u00b7 Pi 4/5 RSA-2048 Secure Boot",
+  "posture": "Raspberry Pi OS Trixie rebases onto Debian 13 (OpenSSL 3.5 / OpenSSH 10.0p1 base); RP2350 and Pi 4/5 hardware secure boot remain classical",
+  "roadmapUrl": "https://www.raspberrypi.com/news/trixie-the-new-version-of-raspberry-pi-os/",
+  "updated": "2026-12-08",
+  "summary": "Raspberry Pi released `Raspberry Pi OS Trixie` (October 2025) based on `Debian 13`, inheriting upstream `OpenSSL 3.5` and `OpenSSH 10.0p1` packages without vendor-specific PQC docs, while hardware secure boot on `RP2350` (`ECDSA secp256k1`) and `Raspberry Pi 4 / 5` (`RSA-2048` + `rpi-sb-provisioner`) remains classical.",
+  "products": [
+    {
+      "name": "Raspberry Pi OS (Debian 13 Trixie Base)",
+      "type": "Embedded Linux Distribution",
+      "surface": "System OpenSSL \u00b7 OpenSSH \u00b7 Userland TLS",
+      "status": "in-progress",
+      "statusLabel": "Debian 13 / OpenSSL 3.5 Base",
+      "details": [
+        "Rebases onto `Debian 13 (Trixie)` inheriting upstream `OpenSSL 3.5` and `OpenSSH 10.0p1`; Raspberry Pi has not published vendor-specific PQC verification documentation."
+      ]
+    },
+    {
+      "name": "Raspberry Pi 4 / 5 & RP2350 Hardware Secure Boot",
+      "type": "SBC & MCU Boot Root of Trust",
+      "surface": "EEPROM Bootloader \u00b7 OTP Key Hash \u00b7 rpi-sb-provisioner",
+      "status": "impacted",
+      "statusLabel": "Classical RSA-2048 / ECDSA",
+      "details": [
+        "Pi 4/5 secure boot (`rpi-sb-provisioner`) fuses `RSA-2048` key hashes into OTP memory and `RP2350` uses `ECDSA secp256k1` without hardware PQC boot verification."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Raspberry Pi News: Trixie \u2014 The New Version of Raspberry Pi OS (Oct 2025)",
+      "url": "https://www.raspberrypi.com/news/trixie-the-new-version-of-raspberry-pi-os/"
+    },
+    {
+      "label": "GitHub: raspberrypi/rpi-sb-provisioner (Secure Boot Provisioning)",
+      "url": "https://github.com/raspberrypi/rpi-sb-provisioner"
+    }
+  ]
+}

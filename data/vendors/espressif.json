@@ -1,0 +1,51 @@
+{
+  "id": "espressif",
+  "name": "Espressif Systems",
+  "group": "hw-pki",
+  "cryptoStack": "ESP-IDF v6.0 (Mbed TLS 4.0 / TF-PSA-Crypto) \u00b7 esp-pqc (liboqs) \u00b7 Secure Boot V2",
+  "posture": "Experimental esp-pqc component provides software ML-KEM/ML-DSA and hybrid TLS 1.3 for ESP-IDF v6.0+; ROM Secure Boot V2 and silicon remain classical",
+  "roadmapUrl": "https://developer.espressif.com/blog/2026/10/esp32-post-quantum-cryptography/",
+  "updated": "2026-12-08",
+  "summary": "Espressif Systems released `ESP-IDF v6.0` (March 2026) migrating to `Mbed TLS 4.0` and `TF-PSA-Crypto`, followed by the open-source `esp-pqc` component (October 2026) wrapping `liboqs` for experimental hybrid TLS 1.3 and `ML-DSA-65` boot verification. Current ESP32 silicon lacks hardware PQC accelerators and eFuse PQC key storage, leaving production Secure Boot V2 classical.",
+  "products": [
+    {
+      "name": "esp-pqc Component (ESP-IDF v6.0+)",
+      "type": "Experimental Embedded PQC Component",
+      "surface": "Hybrid TLS 1.3 \u00b7 ML-KEM \u00b7 ML-DSA \u00b7 pqc_boot_verify",
+      "status": "in-progress",
+      "statusLabel": "Experimental / Evaluation",
+      "details": [
+        "Official `espressif/esp-pqc` component for `ESP-IDF v6.0+` wraps `liboqs` (`ML-KEM`/`ML-DSA`) and an `mbedTLS` override for hybrid TLS 1.3 evaluation.",
+        "Includes experimental `pqc_boot_verify` software `ML-DSA-65` verification ahead of hardware `RSA-3072` Secure Boot V2; evaluation-only because PQC keys lack eFuse storage."
+      ]
+    },
+    {
+      "name": "ESP32 SoC Secure Boot V2 & Default ESP-IDF TLS",
+      "type": "Embedded Silicon Root of Trust & SDK",
+      "surface": "ROM Bootloader \u00b7 eFuse Keys \u00b7 Mbed TLS 4.0",
+      "status": "impacted",
+      "statusLabel": "Classical Silicon RoT & TLS",
+      "details": [
+        "Immutable ROM Secure Boot V2 uses classical `RSA-PSS` (`RSA-3072`) or `ECDSA` anchored in eFuses, and default `ESP-IDF` TLS 1.3 connections remain classical."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Espressif Developer Portal: Post-Quantum Cryptography on ESP32 (Oct 2026)",
+      "url": "https://developer.espressif.com/blog/2026/10/esp32-post-quantum-cryptography/"
+    },
+    {
+      "label": "GitHub: espressif/esp-pqc (Experimental PQC Component for ESP-IDF v6.0+)",
+      "url": "https://github.com/espressif/esp-pqc"
+    },
+    {
+      "label": "Espressif Developer Portal: ESP-IDF v6.0 Release (Mbed TLS 4.0 & PSA Crypto)",
+      "url": "https://developer.espressif.com/blog/2026/03/idf-v6-0-release/"
+    },
+    {
+      "label": "ESP-IDF Security Guide: Secure Boot v2",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32/security/secure-boot-v2.html"
+    }
+  ]
+}
