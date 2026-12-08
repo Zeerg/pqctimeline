@@ -1,0 +1,47 @@
+{
+  "id": "pulumi",
+  "name": "Pulumi",
+  "group": "cloud-tech",
+  "cryptoStack": "Go 1.25/1.26 Engine & ESC (crypto/tls) \u00b7 AWS KMS CMKs \u00b7 pulumi-tls",
+  "posture": "Go 1.25/1.26 ESC/CLI inherits client-side X25519MLKEM768; Pulumi Cloud lacks a PQC doc and pulumi-tls supports classical keys only",
+  "roadmapUrl": "https://www.pulumi.com/docs/esc/concepts/customer-managed-keys/",
+  "updated": "2026-12-08",
+  "summary": "Pulumi's Go-based ESC and CLI toolchains inherit Go `crypto/tls` client-side `X25519MLKEM768` on outbound calls to PQ-capable cloud APIs, while Pulumi Cloud lacks a server-side PQC TLS notice and `pulumi-tls` supports only classical `RSA`, `ECDSA`, and `ED25519` keys.",
+  "products": [
+    {
+      "name": "Pulumi CLI, ESC & Pulumi Cloud",
+      "type": "Infrastructure as Code & Secrets Management",
+      "surface": "Go Client TLS \u00b7 AWS KMS CMKs \u00b7 Cloud API",
+      "status": "in-progress",
+      "statusLabel": "Go Client Inherited \u00b7 Cloud Undocumented",
+      "details": [
+        "Go `1.25+` `pulumi/esc` builds negotiate `X25519MLKEM768` on outbound `crypto/tls` calls, and ESC supports AWS KMS Customer-Managed Keys via OIDC.",
+        "Pulumi Cloud (`api.pulumi.com`) has no published server-side hybrid `ML-KEM` TLS commitment."
+      ]
+    },
+    {
+      "name": "Pulumi TLS Provider (pulumi-tls)",
+      "type": "IaC Certificate & Key Provider",
+      "surface": "tls.PrivateKey & SelfSignedCert Resources",
+      "status": "impacted",
+      "statusLabel": "Classical Keys Only",
+      "details": [
+        "`tls.PrivateKey` supports only classical `RSA`, `ECDSA`, and `ED25519` without `ML-KEM` or `ML-DSA` resources."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Pulumi ESC Docs: Customer-Managed Keys (AWS KMS)",
+      "url": "https://www.pulumi.com/docs/esc/concepts/customer-managed-keys/"
+    },
+    {
+      "label": "Pulumi Registry: tls.PrivateKey API Docs",
+      "url": "https://www.pulumi.com/registry/packages/tls/api-docs/privatekey/"
+    },
+    {
+      "label": "GitHub: pulumi/esc go.mod",
+      "url": "https://github.com/pulumi/esc/blob/main/go.mod"
+    }
+  ]
+}

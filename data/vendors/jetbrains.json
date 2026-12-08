@@ -1,0 +1,54 @@
+{
+  "id": "jetbrains",
+  "name": "JetBrains",
+  "group": "cloud-tech",
+  "cryptoStack": "Qodana PQC Inspections (2026.3+) \u00b7 JetBrains Runtime (JBR 21/25) \u00b7 Marketplace PKI",
+  "posture": "Qodana 2026.3 ships built-in PQC static inspections; JBR/IDEs run on Java 21\u201325 (pre-JDK 27 JEP 527) and plugin signing remains classical",
+  "roadmapUrl": "https://www.jetbrains.com/help/qodana/post-quantum-cryptography.html",
+  "updated": "2026-12-08",
+  "summary": "JetBrains shipped Post-Quantum Cryptography (PQC) static-analysis inspections (`PqcMinLevel1`\u2013`PqcMinLevel5`) in Qodana `2026.3` (Nov 2026) for `.NET` and `JVM` codebases, while JetBrains Runtime (`JBR 21/25`) precedes `JDK 27` (`JEP 527` TLS hybrid `X25519MLKEM768`), Toolbox tracks OpenSSH `10.1+` `warnweakcrypto` (`TBX-16862`), and Marketplace plugin signing remains classical.",
+  "products": [
+    {
+      "name": "JetBrains Qodana (2026.3+ PQC Inspections)",
+      "type": "SAST / Code Quality",
+      "surface": "PQC Crypto Discovery & Compliance Gates",
+      "status": "ready",
+      "statusLabel": "Shipped in 2026.3",
+      "details": [
+        "Qodana `2026.3` (Nov 2026) ships NIST-aligned PQC inspection groups (`PqcMinLevel1`\u2013`PqcMinLevel5`) to flag classical RSA/ECC patterns in `.NET` and `JVM` CI/CD pipelines."
+      ]
+    },
+    {
+      "name": "JetBrains IDEs, JBR 21/25, Toolbox & Marketplace Signing",
+      "type": "Desktop IDEs & Software Supply Chain",
+      "surface": "JVM TLS \u00b7 Remote SSH \u00b7 Plugin Signing",
+      "status": "impacted",
+      "statusLabel": "Pre-JDK 27 \u00b7 Classical PKI",
+      "details": [
+        "`JetBrainsRuntime` targets `jbr21`/`jbr25` (native SunJSSE `X25519MLKEM768` requires `JDK 27` `JEP 527`), Toolbox tracks `TBX-16862` (`warnweakcrypto` SSH), and Marketplace plugin signing remains classical."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "JetBrains Qodana Docs: Post-Quantum Cryptography Inspections",
+      "url": "https://www.jetbrains.com/help/qodana/post-quantum-cryptography.html"
+    },
+    {
+      "label": "Qodana Blog: Qodana 2026.3 Release (PQC Inspections, Nov 2026)",
+      "url": "https://blog.jetbrains.com/qodana/2026/11/qodana-2026-3-release/"
+    },
+    {
+      "label": "GitHub: JetBrains/JetBrainsRuntime",
+      "url": "https://github.com/JetBrains/JetBrainsRuntime"
+    },
+    {
+      "label": "JetBrains YouTrack TBX-16862: Toolbox SSH warnweakcrypto",
+      "url": "https://youtrack.jetbrains.com/issue/TBX-16862"
+    },
+    {
+      "label": "JetBrains IntelliJ Platform Docs: Plugin Signing",
+      "url": "https://plugins.jetbrains.com/docs/intellij/plugin-signing.html"
+    }
+  ]
+}

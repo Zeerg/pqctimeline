@@ -1,0 +1,36 @@
+{
+  "id": "arduino",
+  "name": "Arduino",
+  "group": "hw-pki",
+  "cryptoStack": "ArduinoBearSSL (TLS 1.2) \u00b7 Mbed TLS (ArduinoCore-mbed) \u00b7 Microchip ATECC608",
+  "posture": "No official PQC support; ArduinoBearSSL is limited to classical TLS 1.2 and Arduino Cloud / Mbed cores remain classical",
+  "roadmapUrl": "https://docs.arduino.cc/arduino-cloud/security-privacy/device-identity-secrets/",
+  "updated": "2026-12-08",
+  "summary": "Arduino devices rely on `ArduinoBearSSL` (classical `TLS 1.2` only, paired with `ATECC508A`/`ATECC608A` ECC secure elements) or platform `Mbed TLS` wrappers (`ArduinoCore-mbed`) for `Arduino Cloud` mTLS and Wi-Fi TLS, with no official NIST post-quantum support.",
+  "products": [
+    {
+      "name": "ArduinoBearSSL, Arduino Cloud & Board Cores",
+      "type": "IoT TLS Library & MCU Platform",
+      "surface": "ArduinoBearSSL (TLS 1.2) \u00b7 ATECCx08 mTLS \u00b7 Mbed TLS",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2 / ECC",
+      "details": [
+        "`ArduinoBearSSL` supports up to `TLS 1.2` only, `Arduino Cloud` authenticates devices via classical `ATECCx08` ECC mTLS or secret keys, and `ArduinoCore-mbed` ships classical `Mbed TLS`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Arduino Docs: Arduino Cloud Device Identity & Secrets (ATECCx08 mTLS)",
+      "url": "https://docs.arduino.cc/arduino-cloud/security-privacy/device-identity-secrets/"
+    },
+    {
+      "label": "GitHub: arduino-libraries/ArduinoBearSSL",
+      "url": "https://github.com/arduino-libraries/ArduinoBearSSL"
+    },
+    {
+      "label": "GitHub: arduino/ArduinoCore-mbed",
+      "url": "https://github.com/arduino/ArduinoCore-mbed"
+    }
+  ]
+}
