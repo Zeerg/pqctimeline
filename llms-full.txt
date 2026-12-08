@@ -7489,6 +7489,18 @@ fn main() -> Result<(), Unspecified> {
   - Web endpoints benefit from modern TLS.
   - SAML/OIDC assertion signing and mobile push keys remain classical RSA/ECDSA.
 
+### Citrix (Virtual Apps & Desktops / Workspace)
+- Crypto Stack: TLS 1.2/1.3 · DTLS (EDT) · NetScaler 14.1 Edge PQC
+- Posture: CVAD, Citrix DaaS, and Workspace app use classical TLS/DTLS; hybrid X25519MLKEM768 requires NetScaler 14.1.51+ gateway termination
+- Summary: While sibling NetScaler ADC (`14.1.51+`) ships hybrid `X25519MLKEM768` frontend TLS offloading, Citrix Virtual Apps and Desktops (`CVAD`), Citrix DaaS, and Citrix Workspace app have no documented native PQC key exchange and rely on classical `TLS 1.2/1.3` or `DTLS`.
+- Vendor Docs: https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/secure/tls
+- References: [Citrix Docs: Transport Layer Security (TLS) in Virtual Apps and Desktops](https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/secure/tls), [Citrix Docs: Citrix Workspace App for Windows Secure Communications](https://docs.citrix.com/en-us/citrix-workspace-app/win/secure-communications.html)
+
+- **Citrix Virtual Apps & Desktops / DaaS** (VDI & Application Delivery · TLS 1.2/1.3 · DTLS (Adaptive Transport)) — **Classical TLS / DTLS**
+  - Transport between Delivery Controllers, VDAs, and Workspace clients uses classical `TLS 1.2/1.3` (TCP) or `DTLS` (UDP Adaptive Transport) without native `ML-KEM` key exchange.
+- **Citrix Workspace App** (Endpoint VDI Client · Endpoint TLS · Gateway Sessions) — **Requires NetScaler 14.1 Edge**
+  - Direct VDA connections lack documented native `X25519MLKEM768`; terminate external Workspace sessions behind NetScaler `14.1.51+` for frontend hybrid PQ TLS.
+
 ### ClickHouse
 - Crypto Stack: OpenSSL (TLS 1.3) · ClickHouse Cloud (AWS / GCP / Azure)
 - Posture: ClickHouse 25.11+ & 25.8.23+ LTS bundle OpenSSL 3.5+ and negotiate X25519MLKEM768 by default across all TLS ports; ClickHouse Cloud uses AES-256 + PrivateLink
@@ -7636,6 +7648,19 @@ fn main() -> Result<(), Unspecified> {
 - **CyberArk PAM / Privilege Cloud / PSM SSH** (Privileged Access & Session Proxy · Privileged Vaults · SSH Bastion KEX) — **Host OS OpenSSH Dependent**
   - Privileged session recordings and vault backups are high-value HNDL targets; PSM/PSMP SSH KEX depends on the underlying host OS OpenSSH version.
   - Verify SSH proxy/bastion hosts upgrade to OpenSSH `10+` (`mlkem768x25519-sha256`) and maintain AES-256 vault storage.
+
+### Dashlane
+- Crypto Stack: Zero-Knowledge AES-256 Vaults · Argon2 · pqc.js (WASM Testbed)
+- Posture: Zero-knowledge vaults use Grover-resistant AES-256; open-source pqc.js prototypes NIST PQC while sharing and passkeys remain classical
+- Summary: Dashlane encrypts client-side zero-knowledge vaults with Grover-resistant `AES-256` and `Argon2` key derivation and maintains the open-source `Dashlane/pqc.js` WebAssembly PQC testbed, while asymmetric credential sharing and WebAuthn passkeys remain classical.
+- Vendor Docs: https://www.dashlane.com/blog/preparing-for-the-quantum-world
+- References: [Dashlane Blog: Preparing for the Quantum World](https://www.dashlane.com/blog/preparing-for-the-quantum-world), [GitHub: Dashlane/pqc.js (Post-Quantum Cryptography WASM Bindings)](https://github.com/Dashlane/pqc.js)
+
+- **Dashlane Zero-Knowledge Vault & Credential Sharing** (Password Manager · Local AES-256 · Argon2 · Asymmetric Sharing) — **AES-256 Vault · pqc.js Prototype**
+  - Client-side vaults use symmetric `AES-256` with `Argon2` key derivation.
+  - Dashlane publishes open-source `Dashlane/pqc.js` WASM bindings for NIST PQC experimentation while production asymmetric sharing remains classical.
+- **Dashlane Passkeys (FIDO2 / WebAuthn)** (Passwordless Authentication · WebAuthn ECDSA Signatures) — **Classical WebAuthn**
+  - WebAuthn passkey signatures remain classical `ECDSA` pending FIDO2/COSE `ML-DSA` (`RFC 9964`) adoption.
 
 ### Databricks
 - Crypto Stack: Data Intelligence Platform · Unity Catalog · Cloud KMS Customer-Managed Keys · Spark/JVM
@@ -8014,6 +8039,18 @@ fn main() -> Result<(), Unspecified> {
   - Protects Linux services linked against GnuTLS (`libvirt`, `Samba`, `OpenConnect`, `Exim`, `Wget2`, `Emacs`) when running on modern Linux distributions.
 - **GnuTLS ML-DSA Certificate & PKCS#11 Support** (X.509 & PKCS#11 v3.2 · ML-DSA Certificates · Smartcard / HSM PKCS#11) — **ML-DSA & PKCS#11 v3.2 Maturing**
   - Expanding pure `FIPS 204 ML-DSA` (`RFC 9881`) X.509 certificate verification and PKCS#11 v3.2 hardware token bindings across 3.8.x/3.9 releases.
+
+### GoDaddy
+- Crypto Stack: GoDaddy & Starfield CA (RSA / ECDSA) · DNSSEC · Managed Hosting TLS
+- Posture: Classical WebPKI certificates (GoDaddy/Starfield CAs), classical DNSSEC, and Managed Hosting TLS; no published PQC roadmap
+- Summary: GoDaddy operates domain registration, DNS/DNSSEC, managed hosting, and its own GoDaddy/Starfield Certificate Authority hierarchies. Public SSL/TLS certificates, DNSSEC zone signing, and hosting services remain classical RSA/ECDSA with no published GoDaddy post-quantum cryptography (`ML-KEM` or `ML-DSA`) roadmap.
+- Vendor Docs: https://certs.godaddy.com/repository
+- References: [GoDaddy & Starfield Certificate Repository](https://certs.godaddy.com/repository), [GoDaddy Help: Turn DNSSEC On or Off](https://www.godaddy.com/help/turn-dnssec-on-or-off-6420)
+
+- **GoDaddy & Starfield SSL/TLS Certificate Authority** (Public WebPKI CA · Public X.509 RSA / ECDSA Certificates) — **Classical WebPKI Only**
+  - GoDaddy and subsidiary Starfield certificate hierarchies issue classical RSA and ECDSA WebPKI certificates pending CA/Browser Forum PQC / Merkle Tree Certificate standards.
+- **GoDaddy Domain Registrar & DNSSEC** (Domain Registrar & Managed DNS · DNSSEC Zone Signing · External DS Records) — **Classical DNSSEC Only**
+  - Supports automated DNSSEC on GoDaddy nameservers and manual `DS` records for external DNS providers using classical RSA/ECDSA DNSSEC algorithms.
 
 ### Google / GCP
 - Crypto Stack: BoringSSL · Tink · Conscrypt
@@ -8572,6 +8609,19 @@ fn main() -> Result<(), Unspecified> {
 - **Raw WireGuard Config Exports (Router / Third-Party Clients)** (Manual Router / CLI WireGuard · Standard WireGuard Noise IK · wgephemeralpeer) — **Classical Unless Paired**
   - Static `.conf` WireGuard files imported into third-party routers (OpenWrt, pfSense, GL.iNet) rely on classical `Curve25519` unless paired with Mullvad's open-source `wgephemeralpeer` / `mullvad-upgrade-tunnel` CLI (`-kem cme-mlkem`).
 
+### Namecheap
+- Crypto Stack: DNSSEC (BasicDNS / PremiumDNS) · SSL.com / Legacy Sectigo Reseller · FastVPN
+- Posture: Classical DNSSEC, resold WebPKI certificates (switched from Sectigo to SSL.com in Jul 2026), and classical FastVPN; no PQC announcements
+- Summary: Namecheap provides domain registration, DNSSEC, resold SSL/TLS certificates (transitioned from Sectigo PositiveSSL to SSL.com in July 2026), and FastVPN (`WireGuard`, `OpenVPN`, `IKEv2`). All customer-facing services remain classical with no published post-quantum cryptography announcements.
+- Vendor Docs: https://www.namecheap.com/support/knowledgebase/article.aspx/10328/69/ssl-provider-change/
+- References: [Namecheap KB: SSL Provider Change (Sectigo to SSL.com, Jul 2026)](https://www.namecheap.com/support/knowledgebase/article.aspx/10328/69/ssl-provider-change/), [Namecheap KB: Managing DNSSEC for BasicDNS & PremiumDNS](https://www.namecheap.com/support/knowledgebase/article.aspx/10243/2218/managing-dnssec-for-domains-pointed-to-premium-or-basicdns/), [Namecheap KB: Managing DNSSEC for Custom DNS](https://www.namecheap.com/support/knowledgebase/article.aspx/10244/2218/managing-dnssec-for-domains-pointed-to-custom-dns/), [Namecheap KB: FastVPN — Which Protocol to Choose?](https://www.namecheap.com/support/knowledgebase/article.aspx/10183/2242/which-protocol-to-choose/)
+
+- **Namecheap Domain Registrar & DNSSEC** (Domain Registrar & Managed DNS · DNSSEC Zone Signing · DS Records) — **Classical DNSSEC Only**
+  - Automates classical DNSSEC signing on BasicDNS/PremiumDNS and supports manual `DS` records for Custom DNS without post-quantum DNSSEC algorithms.
+- **Namecheap SSL Certificates (SSL.com / Legacy Sectigo) & FastVPN** (SSL/TLS Reseller & Consumer VPN · Public WebPKI X.509 · WireGuard / OpenVPN / IKEv2) — **Classical WebPKI & VPN**
+  - Switched new resold SSL issuance from Sectigo to `SSL.com` in July 2026; both remain classical RSA/ECDSA WebPKI.
+  - FastVPN supports WireGuard, OpenVPN, and IKEv2 without documented `ML-KEM` post-quantum key exchange.
+
 ### Neo4j
 - Crypto Stack: Neo4j Bolt (7687) & HTTPS (7473) · JVM TLS · SSL Policies
 - Posture: Bolt and HTTPS TLS ride the JVM; native SunJSSE hybrid ML-KEM needs JDK 27 (JEP 527), BCJSSE, or a PQ-capable proxy
@@ -8613,6 +8663,18 @@ fn main() -> Result<(), Unspecified> {
   - **ONTAP 9.18.1** adds OpenSSL PQC algorithms for bidirectional SSL/TLS connections (management, SnapMirror/cluster peering, FPolicy, KMIP) when peers support PQC.
   - **Important caveat:** ONTAP 9.18.1 PQC SSL/TLS requires **SSL FIPS mode to be disabled**; FIPS-mode PQC TLS, SSH KEX, and `ML-DSA` certificates remain in progress.
 
+### NETGEAR (Insight / Orbi / Nighthawk)
+- Crypto Stack: Embedded Linux · WPA3 · OpenVPN / WireGuard / IPsec · Insight VPN
+- Posture: Classical WPA3, WireGuard, OpenVPN, IPsec, and firmware signing across Insight, Orbi, Nighthawk, and Pro routers; no public PQC roadmap
+- Summary: NETGEAR Insight cloud-managed networking, Orbi mesh systems, Nighthawk routers, and Pro routers (`PR60X`/`PR460X`) rely exclusively on classical cryptography across WPA3, WireGuard, OpenVPN, IPsec, and firmware signing, with no published post-quantum cryptography roadmap.
+- Vendor Docs: https://www.netgear.com/about/security/
+- References: [NETGEAR Product Security & Vulnerability Reporting](https://www.netgear.com/about/security/), [NETGEAR KB: How to Enable WPA3 Security](https://kb.netgear.com/000060425/How-do-I-enable-WPA3-security-on-my-NETGEAR-router), [NETGEAR KB: How to Configure WireGuard on Local Router UI](https://kb.netgear.com/000066351/How-do-I-configure-Wireguard-on-the-local-UI-of-my-router), [NETGEAR KB: How to Configure OpenVPN Client-to-Site](https://kb.netgear.com/000066224/How-to-configure-OpenVPN-Client-to-Site)
+
+- **NETGEAR Pro Routers & Insight Business VPN** (SMB Router & Cloud VPN · WireGuard · OpenVPN · IPsec IKEv2) — **Classical Only**
+  - Supports WireGuard, OpenVPN client-to-site, and site-to-site IPsec using classical key exchange without documented `RFC 9370` `ML-KEM` or hybrid TLS 1.3.
+- **NETGEAR Orbi & Nighthawk (Wi-Fi & Firmware)** (Consumer / Prosumer Wi-Fi & VPN · WPA3-Personal · OpenVPN · Signed Firmware) — **Classical Only**
+  - WPA3-SAE, built-in OpenVPN servers, and firmware verification rely on classical cryptography with no published `ML-KEM` or `ML-DSA` upgrade schedule.
+
 ### Netlify
 - Crypto Stack: Netlify Edge · Deno / Node.js · ACME
 - Posture: Default-on hybrid X25519MLKEM768 (TLS 1.3) across Netlify Standard Edge, High-Performance Edge, and api.netlify.com
@@ -8651,6 +8713,19 @@ fn main() -> Result<(), Unspecified> {
   - Prevents corporate TLS decryption proxies from silently stripping browser post-quantum protection when inspecting SaaS and web traffic.
 - **Netskope Private Access (ZTNA) & IPsec Tunnels** (ZTNA / SASE Tunnels · Publisher Tunnels · IKEv2 · Signing Certs) — **Classical / Tracking**
   - Audit Netskope Client versions and IPsec/GRE branch tunnels for PQC key-exchange upgrades; tenant inspection CA signing certificates remain classical RSA/ECDSA.
+
+### New Relic
+- Crypto Stack: TLS 1.2/1.3 Ingest · NRDOT (Go / BoringCrypto FIPS) · Go & Java Agents
+- Posture: No public PQC ingest announcement; NRDOT -fips builds pin to BoringCrypto classical FIPS suites while standard agents depend on upstream runtimes
+- Summary: New Relic has not published a post-quantum cryptography roadmap or documented hybrid `X25519MLKEM768` support on its telemetry ingest endpoints. Standard Go and Java APM agents inherit their host runtime TLS stacks, while Linux `-fips` builds of the New Relic Distribution of OpenTelemetry (`NRDOT`) compile with `BoringCrypto` classical FIPS suites.
+- Vendor Docs: https://github.com/newrelic/nrdot-collector-releases
+- References: [GitHub: newrelic/nrdot-collector-releases (NRDOT & FIPS Builds)](https://github.com/newrelic/nrdot-collector-releases), [GitHub: newrelic/go-agent (New Relic Go Agent)](https://github.com/newrelic/go-agent), [GitHub: newrelic/newrelic-java-agent (New Relic Java Agent)](https://github.com/newrelic/newrelic-java-agent)
+
+- **New Relic Telemetry Ingest & OTLP Endpoints** (Observability Platform · HTTPS / OTLP TLS 1.2/1.3) — **No PQC Documented**
+  - No official New Relic documentation confirms hybrid `X25519MLKEM768` termination on New Relic OTLP or APM ingest endpoints.
+- **New Relic APM Agents & NRDOT OpenTelemetry Collector** (Telemetry Agents & Collectors · Go Agent · Java Agent · NRDOT -fips) — **Runtime / FIPS Dependent**
+  - Standard `newrelic/go-agent` and `newrelic/newrelic-java-agent` deployments inherit their Go or JVM TLS stack capabilities.
+  - Linux `nrdot-collector` `-fips` builds use `BoringCrypto`, restricting outbound TLS to FIPS-approved classical cipher suites.
 
 ### Nitrokey (Nitrokey 3 & NetHSM)
 - Crypto Stack: Nitrokey 3 (FIDO2 · OpenPGP · PIV) · NetHSM Open-Source HSM
@@ -9175,6 +9250,17 @@ fn main() -> Result<(), Unspecified> {
   - Keeps WireGuard's data path unchanged; if Rosenpass stops, the tunnel falls back to the last PSK, so monitor the daemon.
 - **Kernel WireGuard Without Rosenpass** (Classical VPN Baseline · Curve25519 Handshake) — **Classical Key Exchange**
   - Plain WireGuard is vulnerable to harvest-now-decrypt-later on the handshake; add Rosenpass or a hybrid-PQ overlay (for example Tailscale `v1.106+`) for sensitive tunnels.
+
+### Rubrik (Security Cloud & CDM)
+- Crypto Stack: AES-256 Envelope Encryption · TLS 1.2+ · KMIP / Cloud KMS
+- Posture: No public PQC or ML-KEM roadmap published; backups at rest use AES-256 while API, replication, and KMIP channels use classical TLS
+- Summary: Rubrik Security Cloud (RSC / Polaris) and Rubrik CDM have no published NIST post-quantum (`ML-KEM` / `ML-DSA`) implementation or roadmap. Backup payloads at rest use Grover-resistant `AES-256` envelope encryption, while RSC APIs, cluster replication, and external `KMIP` integrations rely on classical `TLS 1.2+`.
+- Vendor Docs: https://github.com/rubrikinc/terraform-provider-polaris
+- References: [GitHub: rubrikinc/terraform-provider-polaris (Rubrik Security Cloud Provider)](https://github.com/rubrikinc/terraform-provider-polaris), [GitHub: rubrikinc/rubrik-sdk-for-python (Rubrik CDM SDK)](https://github.com/rubrikinc/rubrik-sdk-for-python)
+
+- **Rubrik Security Cloud (RSC) & CDM Transport / KMIP** (Backup & Cyber Resilience Platform · TLS 1.2+ API & Replication · KMIP mTLS) — **Classical TLS Only**
+  - RSC web/API channels, cluster replication, and external `KMIP` key-manager links rely on classical `TLS 1.2+` and `X.509` authentication.
+  - Wrap replication and KMIP traffic inside PQC-capable network tunnels until vendor hybrid `ML-KEM` support is published.
 
 ### SailPoint
 - Crypto Stack: Identity Security Cloud · IdentityIQ (Java) · Virtual Appliances · SAML/OIDC
@@ -9774,6 +9860,22 @@ fn main() -> Result<(), Unspecified> {
 - **Utimaco Atalla AT1000 Payment HSM** (Payment Hardware Security Module · ML-DSA · PCI HSM · Payment Key Injection) — **HSM ML-DSA / Rails Classical**
   - Embeds `ML-DSA` support inside the Atalla payment HSM platform for future-ready signing and key management.
   - Card-network EMV, PIN block, and TR-31/TR-34 payment rails remain classical pending PCI SSC / EMVCo PQC specifications.
+
+### Varnish Software (Varnish Cache & Hitch)
+- Crypto Stack: System OpenSSL · Varnish Enterprise In-Process TLS (vmod-tls) · Hitch TLS Proxy
+- Posture: Open-source Varnish Cache has no native TLS; Hitch (v1.8.1) and Varnish Enterprise TLS depend on system OpenSSL with no explicit PQC docs
+- Summary: Open-source Varnish Cache is an HTTP-only accelerator that delegates TLS termination to a frontend proxy such as Hitch, NGINX, or HAProxy. Hitch `v1.8.1` makes OpenSSL `ENGINE` support optional for modern OpenSSL builds, while Varnish Enterprise provides in-process TLS (`vmod-tls`) linked against system OpenSSL without explicit `X25519MLKEM768` documentation.
+- Vendor Docs: https://docs.varnish-software.com/varnish-enterprise/vmods/tls/
+- References: [Varnish Enterprise Docs: vmod-tls Reference](https://docs.varnish-software.com/varnish-enterprise/vmods/tls/), [Varnish Docs: Hitch 1.8.1 Release Notes](https://docs.varnish-software.com/releases/hitch-1.8.1/), [GitHub (varnish/hitch): CHANGES.rst](https://github.com/varnish/hitch/blob/master/CHANGES.rst)
+
+- **Varnish Enterprise (In-Process TLS & vmod-tls)** (Commercial HTTP Accelerator & TLS Termination · Client & Backend TLS · VCL vmod-tls) — **OpenSSL-Dependent / Unannounced**
+  - Terminates client and backend TLS inside `varnishd` using system OpenSSL and exposes `tls.version()` and `tls.cipher()` inspection via `vmod-tls`.
+  - No explicit `X25519MLKEM768` or `ML-DSA` documentation is published; deployments linked against OpenSSL `3.5+` inherit underlying library defaults unless restricted.
+- **Hitch TLS Proxy (Open Source)** (TLS Termination Proxy · TLS 1.2 / 1.3 · PROXYv2 to Varnish) — **OpenSSL-Dependent (v1.8.1)**
+  - Hitch `1.8.1` makes OpenSSL `ENGINE` support optional for modern OpenSSL builds and exposes `ciphersuites` and `ecdh-curve` directives in `hitch.conf`.
+  - Avoid hardcoding classical-only curves in `ecdh-curve` on OpenSSL `3.5+`, or front Varnish Cache with `NGINX` / `HAProxy` / `Caddy`.
+- **Varnish Cache (Open Source)** (Open-Source HTTP Cache · HTTP Plaintext · PROXY Protocol) — **No Native TLS · Proxy Required**
+  - Open-source Varnish Cache does not terminate TLS natively and must sit behind a PQ-capable TLS terminator.
 
 ### Veeam
 - Crypto Stack: Veeam Data Platform 13.1+ · Hybrid ECC + ML-KEM Data Movers · AES-256

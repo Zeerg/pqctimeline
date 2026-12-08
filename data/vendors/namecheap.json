@@ -1,0 +1,51 @@
+{
+  "id": "namecheap",
+  "name": "Namecheap",
+  "group": "cloud-tech",
+  "cryptoStack": "DNSSEC (BasicDNS / PremiumDNS) · SSL.com / Legacy Sectigo Reseller · FastVPN",
+  "posture": "Classical DNSSEC, resold WebPKI certificates (switched from Sectigo to SSL.com in Jul 2026), and classical FastVPN; no PQC announcements",
+  "roadmapUrl": "https://www.namecheap.com/support/knowledgebase/article.aspx/10328/69/ssl-provider-change/",
+  "updated": "2026-12-08",
+  "summary": "Namecheap provides domain registration, DNSSEC, resold SSL/TLS certificates (transitioned from Sectigo PositiveSSL to SSL.com in July 2026), and FastVPN (`WireGuard`, `OpenVPN`, `IKEv2`). All customer-facing services remain classical with no published post-quantum cryptography announcements.",
+  "products": [
+    {
+      "name": "Namecheap Domain Registrar & DNSSEC",
+      "type": "Domain Registrar & Managed DNS",
+      "surface": "DNSSEC Zone Signing · DS Records",
+      "status": "impacted",
+      "statusLabel": "Classical DNSSEC Only",
+      "details": [
+        "Automates classical DNSSEC signing on BasicDNS/PremiumDNS and supports manual `DS` records for Custom DNS without post-quantum DNSSEC algorithms."
+      ]
+    },
+    {
+      "name": "Namecheap SSL Certificates (SSL.com / Legacy Sectigo) & FastVPN",
+      "type": "SSL/TLS Reseller & Consumer VPN",
+      "surface": "Public WebPKI X.509 · WireGuard / OpenVPN / IKEv2",
+      "status": "impacted",
+      "statusLabel": "Classical WebPKI & VPN",
+      "details": [
+        "Switched new resold SSL issuance from Sectigo to `SSL.com` in July 2026; both remain classical RSA/ECDSA WebPKI.",
+        "FastVPN supports WireGuard, OpenVPN, and IKEv2 without documented `ML-KEM` post-quantum key exchange."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Namecheap KB: SSL Provider Change (Sectigo to SSL.com, Jul 2026)",
+      "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/10328/69/ssl-provider-change/"
+    },
+    {
+      "label": "Namecheap KB: Managing DNSSEC for BasicDNS & PremiumDNS",
+      "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/10243/2218/managing-dnssec-for-domains-pointed-to-premium-or-basicdns/"
+    },
+    {
+      "label": "Namecheap KB: Managing DNSSEC for Custom DNS",
+      "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/10244/2218/managing-dnssec-for-domains-pointed-to-custom-dns/"
+    },
+    {
+      "label": "Namecheap KB: FastVPN — Which Protocol to Choose?",
+      "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/10183/2242/which-protocol-to-choose/"
+    }
+  ]
+}
