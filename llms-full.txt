@@ -7587,6 +7587,16 @@ fn main() -> Result<(), Unspecified> {
 - **AppViewX SIGN+ (Post-Quantum Code Signing)** (Code & Artifact Signing · ML-DSA · LMS / XMSS Pipelines) — **Transitioning**
   - Provides PQC code-signing migration tooling for ML-DSA and LMS/XMSS as downstream software and firmware verifiers adopt FIPS 204/205.
 
+### Arduino
+- Crypto Stack: ArduinoBearSSL (TLS 1.2) · Mbed TLS (ArduinoCore-mbed) · Microchip ATECC608
+- Posture: No official PQC support; ArduinoBearSSL is limited to classical TLS 1.2 and Arduino Cloud / Mbed cores remain classical
+- Summary: Arduino devices rely on `ArduinoBearSSL` (classical `TLS 1.2` only, paired with `ATECC508A`/`ATECC608A` ECC secure elements) or platform `Mbed TLS` wrappers (`ArduinoCore-mbed`) for `Arduino Cloud` mTLS and Wi-Fi TLS, with no official NIST post-quantum support.
+- Vendor Docs: https://docs.arduino.cc/arduino-cloud/security-privacy/device-identity-secrets/
+- References: [Arduino Docs: Arduino Cloud Device Identity & Secrets (ATECCx08 mTLS)](https://docs.arduino.cc/arduino-cloud/security-privacy/device-identity-secrets/), [GitHub: arduino-libraries/ArduinoBearSSL](https://github.com/arduino-libraries/ArduinoBearSSL), [GitHub: arduino/ArduinoCore-mbed](https://github.com/arduino/ArduinoCore-mbed)
+
+- **ArduinoBearSSL, Arduino Cloud & Board Cores** (IoT TLS Library & MCU Platform · ArduinoBearSSL (TLS 1.2) · ATECCx08 mTLS · Mbed TLS) — **Classical TLS 1.2 / ECC**
+  - `ArduinoBearSSL` supports up to `TLS 1.2` only, `Arduino Cloud` authenticates devices via classical `ATECCx08` ECC mTLS or secret keys, and `ArduinoCore-mbed` ships classical `Mbed TLS`.
+
 ### Arista Networks
 - Crypto Stack: Arista EOS · MACsec (AES-256-GCM) · CloudVision
 - Posture: EOS 4.36.2F+ ships native ML-KEM TLS 1.3 SSL profiles & hardware MACsec AES-256-GCM; SSH, IPsec & firmware signing tracked
@@ -8206,6 +8216,19 @@ fn main() -> Result<(), Unspecified> {
   - NRF OAuth2 access tokens and NF certificates remain classical until `RFC 9964`/`RFC 9881` (`ML-DSA`) roll into 3GPP `TS 33.501` profiles.
 - **Ericsson Cloud RAN & Subscriber SUCI (3GPP Air Interface)** (Radio Access Network & Subscriber Identity · Backhaul IPsec · 5G-AKA / SUCI ECIES) — **Classical SUCI · 3GPP Rel-19/20**
   - Use `RFC 8784` / `RFC 9370` symmetric PPK IPsec on RAN-to-Core backhaul gateways where supported; 5G `SUCI` ECIES subscriber concealment awaits 3GPP Rel-19/20 and next-gen SIM/eSIM silicon.
+
+### Espressif Systems
+- Crypto Stack: ESP-IDF v6.0 (Mbed TLS 4.0 / TF-PSA-Crypto) · esp-pqc (liboqs) · Secure Boot V2
+- Posture: Experimental esp-pqc component provides software ML-KEM/ML-DSA and hybrid TLS 1.3 for ESP-IDF v6.0+; ROM Secure Boot V2 and silicon remain classical
+- Summary: Espressif Systems released `ESP-IDF v6.0` (March 2026) migrating to `Mbed TLS 4.0` and `TF-PSA-Crypto`, followed by the open-source `esp-pqc` component (October 2026) wrapping `liboqs` for experimental hybrid TLS 1.3 and `ML-DSA-65` boot verification. Current ESP32 silicon lacks hardware PQC accelerators and eFuse PQC key storage, leaving production Secure Boot V2 classical.
+- Vendor Docs: https://developer.espressif.com/blog/2026/10/esp32-post-quantum-cryptography/
+- References: [Espressif Developer Portal: Post-Quantum Cryptography on ESP32 (Oct 2026)](https://developer.espressif.com/blog/2026/10/esp32-post-quantum-cryptography/), [GitHub: espressif/esp-pqc (Experimental PQC Component for ESP-IDF v6.0+)](https://github.com/espressif/esp-pqc), [Espressif Developer Portal: ESP-IDF v6.0 Release (Mbed TLS 4.0 & PSA Crypto)](https://developer.espressif.com/blog/2026/03/idf-v6-0-release/), [ESP-IDF Security Guide: Secure Boot v2](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/security/secure-boot-v2.html)
+
+- **esp-pqc Component (ESP-IDF v6.0+)** (Experimental Embedded PQC Component · Hybrid TLS 1.3 · ML-KEM · ML-DSA · pqc_boot_verify) — **Experimental / Evaluation**
+  - Official `espressif/esp-pqc` component for `ESP-IDF v6.0+` wraps `liboqs` (`ML-KEM`/`ML-DSA`) and an `mbedTLS` override for hybrid TLS 1.3 evaluation.
+  - Includes experimental `pqc_boot_verify` software `ML-DSA-65` verification ahead of hardware `RSA-3072` Secure Boot V2; evaluation-only because PQC keys lack eFuse storage.
+- **ESP32 SoC Secure Boot V2 & Default ESP-IDF TLS** (Embedded Silicon Root of Trust & SDK · ROM Bootloader · eFuse Keys · Mbed TLS 4.0) — **Classical Silicon RoT & TLS**
+  - Immutable ROM Secure Boot V2 uses classical `RSA-PSS` (`RSA-3072`) or `ECDSA` anchored in eFuses, and default `ESP-IDF` TLS 1.3 connections remain classical.
 
 ### ExpressVPN
 - Crypto Stack: wolfSSL · Lightway Hybrid ML-KEM (Level 5) · Post-Quantum WireGuard (ML-KEM)
@@ -9153,6 +9176,18 @@ fn main() -> Result<(), Unspecified> {
 - **Nokia Cloud-Native 5G Core & AirScale RAN** (Telecom 5G Core & RAN · 5G SBA TLS 1.3 · SEPP Roaming · 3GPP TS 33.501) — **Tracking 3GPP Rel-19/20**
   - Transitioning 5G Core SBA/SEPP TLS links toward hybrid `X25519MLKEM768` while tracking 3GPP Release 19/20 for post-quantum `SUCI` and `ML-DSA` network-function certificates.
 
+### Nordic Semiconductor
+- Crypto Stack: nRF Connect SDK · Oberon PSA Crypto · TF-M BL1 LMS · MCUboot
+- Posture: nRF Connect SDK includes experimental software ML-KEM, ML-DSA, and LMS/XMSS via Oberon PSA Crypto; nRF54/nRF91 hardware crypto & cellular TLS remain classical
+- Summary: Nordic Semiconductor provides experimental software PQC (`ML-KEM`, `ML-DSA`, and `LMS`/`XMSS` per `NIST SP 800-208`) in `nRF Connect SDK` via `sdk-oberon-psa-crypto` and `TF-M` BL1, while `nRF54` / `nRF91` hardware crypto subsystems and cellular modem TLS remain classical.
+- Vendor Docs: https://github.com/nrfconnect/sdk-oberon-psa-crypto
+- References: [GitHub: nrfconnect/sdk-oberon-psa-crypto (Oberon PSA Crypto PQC Extensions)](https://github.com/nrfconnect/sdk-oberon-psa-crypto), [GitHub: nrfconnect/sdk-nrf Releases (nRF Connect SDK)](https://github.com/nrfconnect/sdk-nrf/releases)
+
+- **nRF Connect SDK (Oberon PSA Crypto & TF-M BL1)** (Embedded IoT SDK & Bootloader Stack · ML-KEM · ML-DSA · LMS / XMSS · PSA Crypto API) — **Experimental PQC (Oberon PSA)**
+  - `nrfconnect/sdk-oberon-psa-crypto` provides software `ML-KEM`, `ML-DSA`, and `LMS`/`XMSS` (`SHA-256`/`SHAKE256`) verification for `nRF Connect SDK` evaluation.
+- **nRF54 & nRF91 Series Hardware RoT & Cellular TLS** (Bluetooth LE / Thread / Cellular IoT Silicon · CRACEN / KMU Hardware · MCUboot · nRF91 Modem TLS) — **Classical Silicon & Modem TLS**
+  - Hardware cryptographic accelerators and `nRF91` cellular modem TLS offload remain classical without dedicated lattice PQC silicon acceleration.
+
 ### NordVPN
 - Crypto Stack: NordLynx (WireGuard) · NIST Post-Quantum Key Exchange (Opt-In Toggle)
 - Posture: NIST-compliant post-quantum encryption shipped across all desktop, mobile, and TV apps for NordLynx (May 2025); OpenVPN, Dedicated IPs, Obfuscated servers, and Meshnet remain classical
@@ -9561,6 +9596,18 @@ fn main() -> Result<(), Unspecified> {
   - Discovered named groups are displayed alongside existing cipher suite inventory in asset service details to aid enterprise CBOM and PQC readiness tracking.
 - **InsightVM Console & InsightIDR Platform Transport** (SIEM / VM Control Plane & Collectors · Console-Engine TLS · Secure Syslog · Agent Auth) — **Classical TLS / FIPS**
   - InsightVM supports TLS 1.3 and FIPS mode for Security Console and Scan Engine links, and InsightIDR supports TLS 1.2/1.3 Secure Syslog and TLS 1.2+ Insight Agent transport, with no documented hybrid `ML-KEM` support on Rapid7's own platform ingress or collectors.
+
+### Raspberry Pi
+- Crypto Stack: Raspberry Pi OS (Debian 13 Trixie) · RP2350 OTP ECDSA · Pi 4/5 RSA-2048 Secure Boot
+- Posture: Raspberry Pi OS Trixie rebases onto Debian 13 (OpenSSL 3.5 / OpenSSH 10.0p1 base); RP2350 and Pi 4/5 hardware secure boot remain classical
+- Summary: Raspberry Pi released `Raspberry Pi OS Trixie` (October 2025) based on `Debian 13`, inheriting upstream `OpenSSL 3.5` and `OpenSSH 10.0p1` packages without vendor-specific PQC docs, while hardware secure boot on `RP2350` (`ECDSA secp256k1`) and `Raspberry Pi 4 / 5` (`RSA-2048` + `rpi-sb-provisioner`) remains classical.
+- Vendor Docs: https://www.raspberrypi.com/news/trixie-the-new-version-of-raspberry-pi-os/
+- References: [Raspberry Pi News: Trixie — The New Version of Raspberry Pi OS (Oct 2025)](https://www.raspberrypi.com/news/trixie-the-new-version-of-raspberry-pi-os/), [GitHub: raspberrypi/rpi-sb-provisioner (Secure Boot Provisioning)](https://github.com/raspberrypi/rpi-sb-provisioner)
+
+- **Raspberry Pi OS (Debian 13 Trixie Base)** (Embedded Linux Distribution · System OpenSSL · OpenSSH · Userland TLS) — **Debian 13 / OpenSSL 3.5 Base**
+  - Rebases onto `Debian 13 (Trixie)` inheriting upstream `OpenSSL 3.5` and `OpenSSH 10.0p1`; Raspberry Pi has not published vendor-specific PQC verification documentation.
+- **Raspberry Pi 4 / 5 & RP2350 Hardware Secure Boot** (SBC & MCU Boot Root of Trust · EEPROM Bootloader · OTP Key Hash · rpi-sb-provisioner) — **Classical RSA-2048 / ECDSA**
+  - Pi 4/5 secure boot (`rpi-sb-provisioner`) fuses `RSA-2048` key hashes into OTP memory and `RP2350` uses `ECDSA secp256k1` without hardware PQC boot verification.
 
 ### Red Hat & Fedora
 - Crypto Stack: OpenSSL 3.5 · crypto-policies · OpenSSH 10
