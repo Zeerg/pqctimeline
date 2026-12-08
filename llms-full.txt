@@ -2944,10 +2944,10 @@ spec:
 **References:** [cert-manager Docs: Certificate Resource Usage](https://cert-manager.io/docs/usage/certificate/), [Google Chrome: ECDSA P-256 CA Distrust (Mar 15, 2027)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [CA/Browser Forum Ballot SC-081v3 (47-Day Certificate Validity Schedule)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)
 
 #### HashiCorp Vault on Kubernetes (TLS 1.3 & PKI Engine)
-- Minimum Version: Vault 1.19.4+ / 1.20+ (Go 1.24+ X25519MLKEM768) · Vault 2.2+ Enterprise (ML-DSA PKI)
-- Support: Go 1.24+ TLS 1.3 + Vault 2.2+ ML-DSA PKI
-- Summary: Configures the HashiCorp Vault Helm chart (`hashicorp/vault`) with `listener "tcp"` enforcing `tls_min_version = "tls13"` for automatic Go `1.24+` `X25519MLKEM768` transport, paired with Vault PKI engine roles (`ECDSA P-384` in Community, `ML-DSA` in Vault Enterprise `2.2+`).
-- Note: Vault rejects `tls_cipher_suites` when `tls_min_version = "tls13"` (Go `crypto/tls` manages TLS 1.3 suites and enables `X25519MLKEM768` automatically on Go `1.24+`). In Vault Enterprise `2.2+`, PKI supports `key_type=ml-dsa` (`ml-dsa-44`/`65`/`87`), though Vault's ACME server does not yet support `ML-DSA` CAs.
+- Minimum Version: Vault 1.19.4+ / 1.20+ (Go 1.24+ X25519MLKEM768)
+- Support: Go 1.24+ TLS 1.3 + ECDSA P-384 PKI
+- Summary: Configures the HashiCorp Vault Helm chart (`hashicorp/vault`) with `listener "tcp"` enforcing `tls_min_version = "tls13"` for automatic Go `1.24+` `X25519MLKEM768` transport, paired with short-lived `ECDSA P-384` Vault PKI roles.
+- Note: Vault rejects `tls_cipher_suites` when `tls_min_version = "tls13"` (Go `crypto/tls` manages TLS 1.3 suites and enables `X25519MLKEM768` automatically on Go `1.24+`). Pair TLS 1.3 transport with short-lived `ECDSA P-384` PKI roles (`key_type=ec key_bits=384`) to eliminate `P-256` CAs.
 
 **Hybrid Modern (Recommended):**
 ```yaml
@@ -2975,7 +2975,7 @@ server:
 
 **CNSA 2.0 Strict:**
 ```yaml
-# vault-k8s-pqc-values.yaml — Strict mTLS Listener + Vault Enterprise 2.2+ ML-DSA-87 PKI
+# vault-k8s-pqc-values.yaml — Strict mTLS TLS 1.3 Listener + ECDSA P-384 PKI
 global:
   enabled: true
   tlsDisable: false
@@ -2995,13 +2995,13 @@ server:
           tls_require_and_verify_client_cert = true
           tls_min_version                    = "tls13"
         }
-# vault write pki_pqc/root/generate/internal common_name="example.com CNSA 2.0 Root" key_type=ml-dsa parameter_set=ml-dsa-87 ttl=87600h
-# vault write pki_pqc/roles/pqc-services key_type=ml-dsa parameter_set=ml-dsa-87 max_ttl=24h allowed_domains="example.com" allow_subdomains=true
+        storage "raft" { path = "/vault/data" }
+# vault write pki_int/roles/k8s-services key_type=ec key_bits=384 max_ttl=24h allowed_domains="example.com" allow_subdomains=true
 ```
 
 **Verify:** `kubectl -n vault exec vault-0 -- vault version && openssl s_client -connect example.com:8200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
 
-**References:** [HashiCorp Vault TCP Listener Configuration Reference](https://developer.hashicorp.com/vault/docs/configuration/listener/tcp), [HashiCorp Vault PKI Secrets Engine API (ECDSA & ML-DSA)](https://developer.hashicorp.com/vault/api-docs/secret/pki)
+**References:** [HashiCorp Vault TCP Listener Configuration Reference](https://developer.hashicorp.com/vault/docs/configuration/listener/tcp), [HashiCorp Vault PKI Secrets Engine API (ECDSA P-384)](https://developer.hashicorp.com/vault/api-docs/secret/pki), [Go 1.24 Release Notes (crypto/tls X25519MLKEM768 Default)](https://go.dev/doc/go1.24)
 
 #### Project Contour & Envoy (ContourConfiguration + HTTPProxy TLS 1.3)
 - Minimum Version: Contour v1.32+ (ecdhCurves) · Envoy v1.40+ (Default X25519MLKEM768)
