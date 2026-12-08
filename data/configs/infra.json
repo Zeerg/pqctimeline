@@ -3137,5 +3137,257 @@
         "url": "https://www.rfc-editor.org/rfc/rfc8784"
       }
     ]
+  },
+  {
+    "id": "mosquitto-mqtt-pqc",
+    "name": "Eclipse Mosquitto (MQTT over TLS 1.3)",
+    "category": "infra",
+    "lang": "ini",
+    "filename": "mosquitto-pqc.conf",
+    "minVersion": "Mosquitto 2.0+ \u00b7 OpenSSL 3.5+",
+    "support": "Native via OpenSSL 3.5+",
+    "supportTone": "emerald",
+    "tags": [
+      "mosquitto",
+      "mqtt",
+      "mqtts",
+      "tls 1.3",
+      "x25519mlkem768",
+      "openssl 3.5",
+      "iot"
+    ],
+    "summary": "Enforces TLS 1.3 on Eclipse Mosquitto 2.0+ MQTTS listeners (port 8883) so system OpenSSL 3.5+ negotiates hybrid X25519MLKEM768 key exchange, with optional OPENSSL_CONF group pinning.",
+    "note": "Mosquitto 2.0+ delegates TLS 1.3 key-exchange groups to OpenSSL rather than exposing an `ecdh_curve` directive in `mosquitto.conf`. Verify `ldd $(which mosquitto) | grep libssl` shows OpenSSL 3.5+, use `ciphers_tls1.3` (not `ciphers`) for TLS 1.3 suites, and use `OPENSSL_CONF` `Groups` to enforce `SecP384r1MLKEM1024` for CNSA 2.0.",
+    "verify": {
+      "hybrid": "echo | openssl s_client -connect {{domain}}:8883 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'",
+      "cnsa2": "echo | openssl s_client -connect {{domain}}:8883 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'",
+      "compat": "echo | openssl s_client -connect {{domain}}:8883 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/mosquitto/conf.d/pqc-{{domain_slug}}.conf \u2014 Hybrid Modern (Mosquitto 2.0+ / OpenSSL 3.5+)",
+        "listener 8883",
+        "allow_anonymous false",
+        "password_file /etc/mosquitto/passwd",
+        "cafile /etc/ssl/certs/ca-certificates.crt",
+        "certfile /etc/letsencrypt/live/{{domain}}/fullchain.pem",
+        "keyfile /etc/letsencrypt/live/{{domain}}/privkey.pem",
+        "tls_version tlsv1.3",
+        "ciphers_tls1.3 TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
+      ],
+      "cnsa2": [
+        "# /etc/mosquitto/conf.d/pqc-{{domain_slug}}.conf \u2014 CNSA 2.0 Strict (Mosquitto 2.0+ / OpenSSL 3.5+)",
+        "listener 8883",
+        "allow_anonymous false",
+        "require_certificate true",
+        "use_identity_as_username true",
+        "cafile /etc/mosquitto/ca_certificates/ca.crt",
+        "certfile /etc/letsencrypt/live/{{domain}}/fullchain.pem",
+        "keyfile /etc/letsencrypt/live/{{domain}}/privkey.pem",
+        "tls_version tlsv1.3",
+        "ciphers_tls1.3 TLS_AES_256_GCM_SHA384",
+        "# Pin Groups = SecP384r1MLKEM1024:MLKEM1024 in OPENSSL_CONF [system_default_sect]"
+      ],
+      "compat": [
+        "# /etc/mosquitto/conf.d/pqc-{{domain_slug}}.conf \u2014 Transitional (TLS 1.3 PQ + TLS 1.2 IoT Fallback)",
+        "listener 8883",
+        "allow_anonymous false",
+        "password_file /etc/mosquitto/passwd",
+        "cafile /etc/ssl/certs/ca-certificates.crt",
+        "certfile /etc/letsencrypt/live/{{domain}}/fullchain.pem",
+        "keyfile /etc/letsencrypt/live/{{domain}}/privkey.pem",
+        "tls_version tlsv1.2",
+        "ciphers_tls1.3 TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256",
+        "ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384"
+      ]
+    },
+    "references": [
+      {
+        "label": "Eclipse Mosquitto mosquitto.conf(5) Manual Page",
+        "url": "https://mosquitto.org/man/mosquitto-conf-5.html"
+      },
+      {
+        "label": "Eclipse Mosquitto TLS/SSL Configuration Guide (mosquitto-tls(7))",
+        "url": "https://mosquitto.org/man/mosquitto-tls-7.html"
+      },
+      {
+        "label": "OpenSSL 3.5 config(5) Manual",
+        "url": "https://docs.openssl.org/3.5/man5/config/"
+      }
+    ]
+  },
+  {
+    "id": "stunnel-tls-pqc",
+    "name": "stunnel (TLS 1.3 Tunneling Proxy)",
+    "category": "infra",
+    "lang": "ini",
+    "filename": "stunnel-pqc.conf",
+    "minVersion": "stunnel 5.74+ \u00b7 OpenSSL 3.5+ (5.76+ default)",
+    "support": "Native OpenSSL 3.5+",
+    "supportTone": "emerald",
+    "tags": [
+      "stunnel",
+      "tls",
+      "proxy",
+      "x25519mlkem768",
+      "secp384r1mlkem1024",
+      "curves",
+      "ciphersuites",
+      "openssl 3.5"
+    ],
+    "summary": "Configures stunnel 5.74+ TLS 1.3 tunneling proxies with explicit post-quantum hybrid key exchange groups (`curves = X25519MLKEM768:...`), `sslVersionMin = TLSv1.3`, and TLS 1.3 `ciphersuites` on OpenSSL 3.5+.",
+    "note": "stunnel linked against OpenSSL 3.5+ supports `X25519MLKEM768` and `SecP384r1MLKEM1024` via `curves`. Keep TLS 1.3 suites in `ciphersuites` and TLS 1.2 suites in `ciphers`.",
+    "verify": {
+      "hybrid": "stunnel -version && echo | openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'",
+      "cnsa2": "stunnel -version && echo | openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'",
+      "compat": "stunnel -version && echo | openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'"
+    },
+    "templates": {
+      "hybrid": [
+        "; /etc/stunnel/stunnel-pqc.conf \u2014 Hybrid Modern (stunnel 5.74+ / OpenSSL 3.5+)",
+        "[{{domain_slug}}-tls]",
+        "client = no",
+        "accept = 0.0.0.0:8443",
+        "connect = 127.0.0.1:8080",
+        "cert = /etc/letsencrypt/live/{{domain}}/fullchain.pem",
+        "key = /etc/letsencrypt/live/{{domain}}/privkey.pem",
+        "sslVersionMin = TLSv1.3",
+        "ciphersuites = TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256",
+        "curves = X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256:P-384",
+        "options = NO_TICKET"
+      ],
+      "cnsa2": [
+        "; /etc/stunnel/stunnel-pqc.conf \u2014 CNSA 2.0 Strict (stunnel 5.74+ / OpenSSL 3.5+)",
+        "[{{domain_slug}}-cnsa2]",
+        "client = no",
+        "accept = 0.0.0.0:8443",
+        "connect = 127.0.0.1:8080",
+        "cert = /etc/letsencrypt/live/{{domain}}/fullchain.pem",
+        "key = /etc/letsencrypt/live/{{domain}}/privkey.pem",
+        "sslVersionMin = TLSv1.3",
+        "ciphersuites = TLS_AES_256_GCM_SHA384",
+        "curves = SecP384r1MLKEM1024:MLKEM1024",
+        "options = NO_TICKET"
+      ],
+      "compat": [
+        "; /etc/stunnel/stunnel-pqc.conf \u2014 Transitional (TLS 1.3 PQ + TLS 1.2 Fallback)",
+        "[{{domain_slug}}-compat]",
+        "client = no",
+        "accept = 0.0.0.0:8443",
+        "connect = 127.0.0.1:8080",
+        "cert = /etc/letsencrypt/live/{{domain}}/fullchain.pem",
+        "key = /etc/letsencrypt/live/{{domain}}/privkey.pem",
+        "sslVersionMin = TLSv1.2",
+        "ciphersuites = TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256",
+        "ciphers = ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384",
+        "curves = X25519MLKEM768:X25519:P-256:P-384",
+        "options = NO_TICKET"
+      ]
+    },
+    "references": [
+      {
+        "label": "stunnel Documentation & Manual Index",
+        "url": "https://www.stunnel.org/docs.html"
+      },
+      {
+        "label": "stunnel Upstream Repository (GitHub)",
+        "url": "https://github.com/mtrojnar/stunnel"
+      },
+      {
+        "label": "OpenSSL 3.5 SSL_CTX_set1_curves / SSL_CTX_set1_groups_list Manual",
+        "url": "https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/"
+      }
+    ]
+  },
+  {
+    "id": "coredns-dot-pqc",
+    "name": "CoreDNS (DNS-over-TLS / DoT)",
+    "category": "infra",
+    "lang": "caddy",
+    "filename": "Corefile",
+    "minVersion": "CoreDNS (Go 1.24+ \u00b7 v1.14.2+ Go 1.26)",
+    "support": "Default (Go 1.24+ crypto/tls)",
+    "supportTone": "emerald",
+    "tags": [
+      "coredns",
+      "dns-over-tls",
+      "dot",
+      "dns",
+      "go",
+      "crypto/tls",
+      "x25519mlkem768",
+      "secp384r1mlkem1024"
+    ],
+    "summary": "Serves DNS-over-TLS (`tls://.:853`) and forwards upstream DoT queries using Go 1.24+ `crypto/tls` automatic `X25519MLKEM768` hybrid key exchange (and `SecP384r1MLKEM1024` on Go 1.26+ / CoreDNS v1.14.2+).",
+    "note": "CoreDNS `tls` plugin uses Go `crypto/tls` default `CurvePreferences`. Confirm runtime via `coredns -version` (Go 1.24+ enables `X25519MLKEM768`; Go 1.26+ adds `SecP384r1MLKEM1024`). For strict TLS 1.3-only or ML-KEM-1024-only enforcement, terminate `:853` in front of CoreDNS via an OpenSSL 3.5+ proxy.",
+    "verify": {
+      "hybrid": "coredns -version && echo | openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'",
+      "cnsa2": "coredns -version && echo | openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'",
+      "compat": "coredns -version && echo | openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/coredns/Corefile \u2014 Hybrid Modern DoT (CoreDNS built with Go 1.24+)",
+        "tls://.:853 {",
+        "    tls /etc/coredns/certs/{{domain}}-fullchain.pem /etc/coredns/certs/{{domain}}-privkey.pem",
+        "    forward . tls://1.1.1.1 tls://1.0.0.1 {",
+        "        tls_servername cloudflare-dns.com",
+        "        health_check 5s",
+        "    }",
+        "    cache 30",
+        "    log",
+        "    errors",
+        "}"
+      ],
+      "cnsa2": [
+        "# /etc/coredns/Corefile \u2014 Go 1.26+ (CoreDNS v1.14.2+) SecP384r1MLKEM1024 + mTLS",
+        "tls://.:853 {",
+        "    tls /etc/coredns/certs/{{domain}}-fullchain.pem /etc/coredns/certs/{{domain}}-privkey.pem /etc/coredns/certs/ca.pem {",
+        "        client_auth require_and_verify",
+        "    }",
+        "    forward . tls://9.9.9.9 {",
+        "        tls_servername dns.quad9.net",
+        "        health_check 5s",
+        "    }",
+        "    cache 30",
+        "    log",
+        "    errors",
+        "}"
+      ],
+      "compat": [
+        "# /etc/coredns/Corefile \u2014 Transitional DoT (PQ TLS 1.3 + TLS 1.2 Fallback)",
+        "tls://.:853 {",
+        "    tls /etc/coredns/certs/{{domain}}-fullchain.pem /etc/coredns/certs/{{domain}}-privkey.pem",
+        "    forward . tls://9.9.9.9 tls://149.112.112.112 {",
+        "        tls_servername dns.quad9.net",
+        "        health_check 5s",
+        "    }",
+        "    cache 30",
+        "    errors",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "CoreDNS tls Plugin Documentation",
+        "url": "https://coredns.io/plugins/tls/"
+      },
+      {
+        "label": "CoreDNS forward Plugin Documentation",
+        "url": "https://coredns.io/plugins/forward/"
+      },
+      {
+        "label": "CoreDNS v1.14.2 Release Notes (Go 1.26.1 Toolchain)",
+        "url": "https://coredns.io/2026/03/06/coredns-1.14.2-release/"
+      },
+      {
+        "label": "Go Standard Library crypto/tls Package",
+        "url": "https://pkg.go.dev/crypto/tls"
+      },
+      {
+        "label": "Go 1.26 Release Notes (SecP384r1MLKEM1024)",
+        "url": "https://go.dev/doc/go1.26"
+      }
+    ]
   }
 ]
