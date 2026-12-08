@@ -1262,5 +1262,303 @@
         "url": "https://docs.openssl.org/3.5/man5/config/"
       }
     ]
+  },
+  {
+    "id": "apisix-tls-pqc",
+    "name": "Apache APISIX",
+    "category": "web",
+    "lang": "yaml",
+    "filename": "apisix-config.yaml",
+    "minVersion": "Apache APISIX 3.20.0+ \u00b7 OpenSSL 3.5.9+",
+    "support": "Default OpenSSL 3.5.9+",
+    "supportTone": "emerald",
+    "tags": [
+      "apisix",
+      "api gateway",
+      "openresty",
+      "nginx",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "openssl"
+    ],
+    "summary": "Configures Apache APISIX 3.20.0+ (apisix-runtime with OpenSSL 3.5.9+) for TLS 1.3 hybrid ML-KEM key exchange via config.yaml and nginx_config.http_server_configuration_snippet.",
+    "note": "APISIX 3.20.0+ enables X25519MLKEM768 by default via OpenSSL 3.5.9+; verify with openresty -V and apply changes with apisix reload. Never place TLS 1.3 cipher suites (TLS_AES_*) in apisix.ssl.ssl_ciphers (use ssl_conf_command Ciphersuites inside http_server_configuration_snippet).",
+    "hstsLine": "    add_header Strict-Transport-Security \"max-age=63072000; includeSubDomains; preload\" always;",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:9443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:9443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:9443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /usr/local/apisix/conf/config.yaml \u2014 Hybrid Modern (Recommended)",
+        "# Requires: Apache APISIX 3.20.0+ (apisix-runtime with OpenSSL 3.5.9+)",
+        "apisix:",
+        "  ssl:",
+        "    enable: true",
+        "    listen:",
+        "      - port: 9443",
+        "        enable_http2: true",
+        "    ssl_protocols: \"TLSv1.3\"",
+        "    ssl_session_tickets: false",
+        "",
+        "nginx_config:",
+        "  http_server_configuration_snippet: |",
+        "    ssl_ecdh_curve X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1;",
+        "    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256;",
+        "{{hsts_line}}",
+        "    add_header X-Content-Type-Options \"nosniff\" always;"
+      ],
+      "cnsa2": [
+        "# /usr/local/apisix/conf/config.yaml \u2014 CNSA 2.0 Strict (NSS / Level 5)",
+        "apisix:",
+        "  ssl:",
+        "    enable: true",
+        "    listen:",
+        "      - port: 9443",
+        "        enable_http2: true",
+        "    ssl_protocols: \"TLSv1.3\"",
+        "    ssl_session_tickets: false",
+        "",
+        "nginx_config:",
+        "  http_server_configuration_snippet: |",
+        "    ssl_ecdh_curve SecP384r1MLKEM1024:MLKEM1024;",
+        "    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384;",
+        "{{hsts_line}}",
+        "    add_header X-Content-Type-Options \"nosniff\" always;",
+        "    add_header X-Frame-Options \"DENY\" always;"
+      ],
+      "compat": [
+        "# /usr/local/apisix/conf/config.yaml \u2014 Transitional (PQ TLS 1.3 + Hardened TLS 1.2)",
+        "apisix:",
+        "  ssl:",
+        "    enable: true",
+        "    listen:",
+        "      - port: 9443",
+        "        enable_http2: true",
+        "    ssl_protocols: \"TLSv1.2 TLSv1.3\"",
+        "    ssl_ciphers: \"ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305\"",
+        "    ssl_session_tickets: false",
+        "",
+        "nginx_config:",
+        "  http_server_configuration_snippet: |",
+        "    ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;",
+        "{{hsts_line}}",
+        "    add_header X-Content-Type-Options \"nosniff\" always;"
+      ]
+    },
+    "references": [
+      {
+        "label": "API7 Docs: Post-Quantum Cryptography in Apache APISIX",
+        "url": "https://docs.api7.ai/apisix/production/security/post-quantum-cryptography"
+      },
+      {
+        "label": "Apache APISIX 3.20.0 Release (GitHub)",
+        "url": "https://github.com/apache/apisix/releases/tag/3.20.0"
+      }
+    ]
+  },
+  {
+    "id": "tyk-gateway-pqc",
+    "name": "Tyk API Gateway",
+    "category": "web",
+    "lang": "json",
+    "filename": "tyk.conf",
+    "minVersion": "Tyk Gateway \u00b7 Go 1.24+ / Go 1.26+",
+    "support": "Native Go crypto/tls",
+    "supportTone": "emerald",
+    "tags": [
+      "tyk",
+      "api gateway",
+      "go",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Enforces TLS 1.3 (min_version: 772) in tyk.conf http_server_options so Go 1.24+/1.26+ crypto/tls negotiates X25519MLKEM768 (and SecP384r1MLKEM1024 on Go 1.26+) automatically.",
+    "note": "Tyk Gateway uses Go's crypto/tls stack: Go 1.24+ negotiates X25519MLKEM768 by default, and Go 1.26+ adds SecP256r1MLKEM768 and SecP384r1MLKEM1024. Verify your binary's Go toolchain with `go version -m /opt/tyk-gateway/tyk`. Use integer 772 for TLS 1.3 and 771 for TLS 1.2; strict CNSA 2.0 curve pinning requires an OpenSSL 3.5+ front proxy.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "{",
+        "  \"listen_port\": 443,",
+        "  \"http_server_options\": {",
+        "    \"use_ssl\": true,",
+        "    \"enable_http2\": true,",
+        "    \"server_name\": \"{{domain}}\",",
+        "    \"min_version\": 772,",
+        "    \"max_version\": 772,",
+        "    \"ssl_certificates\": [\"/etc/tyk-gateway/certs/{{domain}}-combined.pem\"]",
+        "  }",
+        "}"
+      ],
+      "cnsa2": [
+        "{",
+        "  \"listen_port\": 443,",
+        "  \"http_server_options\": {",
+        "    \"use_ssl\": true,",
+        "    \"enable_http2\": true,",
+        "    \"server_name\": \"{{domain}}\",",
+        "    \"min_version\": 772,",
+        "    \"max_version\": 772,",
+        "    \"ssl_certificates\": [\"/etc/tyk-gateway/certs/{{domain}}-combined.pem\"]",
+        "  }",
+        "}"
+      ],
+      "compat": [
+        "{",
+        "  \"listen_port\": 443,",
+        "  \"http_server_options\": {",
+        "    \"use_ssl\": true,",
+        "    \"enable_http2\": true,",
+        "    \"server_name\": \"{{domain}}\",",
+        "    \"min_version\": 771,",
+        "    \"max_version\": 772,",
+        "    \"ssl_certificates\": [\"/etc/tyk-gateway/certs/{{domain}}-combined.pem\"],",
+        "    \"ssl_ciphers\": [",
+        "      \"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\",",
+        "      \"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\"",
+        "    ]",
+        "  }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Tyk Docs: Certificates & TLS Security",
+        "url": "https://tyk.io/docs/api-management/certificates"
+      },
+      {
+        "label": "Tyk Gateway config/config.go (GitHub)",
+        "url": "https://github.com/TykTechnologies/tyk/blob/master/config/config.go"
+      },
+      {
+        "label": "Go 1.26 Release Notes (SecP384r1MLKEM1024)",
+        "url": "https://go.dev/doc/go1.26"
+      },
+      {
+        "label": "Go 1.24 Release Notes (X25519MLKEM768)",
+        "url": "https://go.dev/doc/go1.24"
+      }
+    ]
+  },
+  {
+    "id": "lighttpd-tls-pqc",
+    "name": "Lighttpd (mod_openssl)",
+    "category": "web",
+    "lang": "conf",
+    "filename": "lighttpd-pqc-ssl.conf",
+    "minVersion": "Lighttpd 1.4.79+ \u00b7 OpenSSL 3.5+ (1.4.83+ default)",
+    "support": "Native OpenSSL 3.5+",
+    "supportTone": "emerald",
+    "tags": [
+      "lighttpd",
+      "mod_openssl",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "openssl"
+    ],
+    "summary": "Configures Lighttpd mod_openssl with ssl.openssl.ssl-conf-cmd Groups for hybrid ML-KEM TLS 1.3 key exchange on OpenSSL 3.5+.",
+    "note": "Ensure lighttpd links OpenSSL 3.5+ (`lighttpd -V`). Lighttpd 1.4.83+ adds X25519MLKEM768 to its default TLS groups; setting `ssl.openssl.ssl-conf-cmd` pins Groups on 1.4.79+ and enables CNSA 2.0 Level 5 (`SecP384r1MLKEM1024`). Never place TLS 1.3 suites into `CipherString` (use `Ciphersuites`).",
+    "hstsLine": "        \"Strict-Transport-Security\" => \"max-age=63072000; includeSubDomains; preload\",",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/lighttpd/conf-available/10-pqc-ssl.conf \u2014 Hybrid Modern (Recommended)",
+        "server.modules += ( \"mod_openssl\", \"mod_setenv\" )",
+        "",
+        "$SERVER[\"socket\"] == \":443\" {",
+        "    ssl.engine  = \"enable\"",
+        "    ssl.pemfile = \"/etc/ssl/certs/{{domain}}-fullchain.pem\"",
+        "    ssl.privkey = \"/etc/ssl/private/{{domain}}-privkey.pem\"",
+        "    ssl.openssl.ssl-conf-cmd = (",
+        "        \"MinProtocol\"  => \"TLSv1.3\",",
+        "        \"Ciphersuites\" => \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\",",
+        "        \"Groups\"       => \"X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1\",",
+        "        \"Options\"      => \"-ServerPreference,-SessionTicket\"",
+        "    )",
+        "}",
+        "$HTTP[\"scheme\"] == \"https\" {",
+        "    setenv.add-response-header = (",
+        "{{hsts_line}}",
+        "        \"X-Content-Type-Options\" => \"nosniff\"",
+        "    )",
+        "}"
+      ],
+      "cnsa2": [
+        "# /etc/lighttpd/conf-available/10-pqc-ssl.conf \u2014 CNSA 2.0 Strict (Level 5)",
+        "server.modules += ( \"mod_openssl\", \"mod_setenv\" )",
+        "",
+        "$SERVER[\"socket\"] == \":443\" {",
+        "    ssl.engine  = \"enable\"",
+        "    ssl.pemfile = \"/etc/ssl/certs/{{domain}}-fullchain.pem\"",
+        "    ssl.privkey = \"/etc/ssl/private/{{domain}}-privkey.pem\"",
+        "    ssl.openssl.ssl-conf-cmd = (",
+        "        \"MinProtocol\"  => \"TLSv1.3\",",
+        "        \"Ciphersuites\" => \"TLS_AES_256_GCM_SHA384\",",
+        "        \"Groups\"       => \"SecP384r1MLKEM1024:MLKEM1024\",",
+        "        \"Options\"      => \"ServerPreference,-SessionTicket\"",
+        "    )",
+        "}",
+        "$HTTP[\"scheme\"] == \"https\" {",
+        "    setenv.add-response-header = (",
+        "{{hsts_line}}",
+        "        \"X-Content-Type-Options\" => \"nosniff\",",
+        "        \"X-Frame-Options\"        => \"DENY\"",
+        "    )",
+        "}"
+      ],
+      "compat": [
+        "# /etc/lighttpd/conf-available/10-pqc-ssl.conf \u2014 Transitional (PQ TLS 1.3 + TLS 1.2)",
+        "server.modules += ( \"mod_openssl\", \"mod_setenv\" )",
+        "",
+        "$SERVER[\"socket\"] == \":443\" {",
+        "    ssl.engine  = \"enable\"",
+        "    ssl.pemfile = \"/etc/ssl/certs/{{domain}}-fullchain.pem\"",
+        "    ssl.privkey = \"/etc/ssl/private/{{domain}}-privkey.pem\"",
+        "    ssl.openssl.ssl-conf-cmd = (",
+        "        \"MinProtocol\"  => \"TLSv1.2\",",
+        "        \"Ciphersuites\" => \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\",",
+        "        \"CipherString\" => \"ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384\",",
+        "        \"Groups\"       => \"X25519MLKEM768:X25519:prime256v1:secp384r1\",",
+        "        \"Options\"      => \"-ServerPreference,-SessionTicket\"",
+        "    )",
+        "}",
+        "$HTTP[\"scheme\"] == \"https\" {",
+        "    setenv.add-response-header = (",
+        "{{hsts_line}}",
+        "        \"X-Content-Type-Options\" => \"nosniff\"",
+        "    )",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Lighttpd Docs: SSL/TLS (mod_openssl & PQC)",
+        "url": "https://redmine.lighttpd.net/projects/lighttpd/wiki/Docs_SSL"
+      },
+      {
+        "label": "Lighttpd 1.4.83 Release Notes (Default X25519MLKEM768)",
+        "url": "https://redmine.lighttpd.net/projects/lighttpd/wiki/Release-1_4_83"
+      },
+      {
+        "label": "Lighttpd 1.4.79 Release Notes",
+        "url": "https://redmine.lighttpd.net/projects/lighttpd/wiki/Release-1_4_79"
+      },
+      {
+        "label": "OpenSSL 3.5 SSL_CONF_cmd(3) Manual",
+        "url": "https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/"
+      }
+    ]
   }
 ]
