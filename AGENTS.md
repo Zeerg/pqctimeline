@@ -57,6 +57,10 @@ Common accuracy traps caught across audits (do not reintroduce these):
 - **Fastly**: `.ssl_enable_pq_kex = true;` is a VCL backend attribute (not a REST API JSON field); client-to-Fastly edge PQ TLS is enabled automatically.
 - **OpenLDAP**: `olcTLSProtocolMin: 3.4` enforces TLS 1.3 (wire version `0x0304`), whereas `3.3` is TLS 1.2.
 - **AWS ELB PQ policies**: `ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07` is ALB-only (NLB uses `ELBSecurityPolicy-TLS13-1-3-PQ-2025-09` or `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`).
+- **AWS KMS ML-DSA**: `aws kms sign` returns JSON with base64 `Signature` (no positional output file flag); `--message-type RAW` is limited to <= 4 KB (larger payloads require `--message-type EXTERNAL_MU` with 64-byte FIPS 204 `mu`).
+- **Azure Front Door Terraform**: `azurerm_cdn_frontdoor_custom_domain` restricts `minimum_tls_version` to `"TLS12"`; pair with `azapi_update_resource` (`Microsoft.Cdn/profiles/customDomains@2026-07-01`) for `TLS13` and `serverTlsGroupPolicy`.
+- **Google Cloud KMS PQC**: `gcloud kms keys create` uses `--purpose=asymmetric-signing` and lowercase hyphenated `--default-algorithm` (`pq-sign-ml-dsa-65`), whereas Terraform `google_kms_crypto_key` uses `ASYMMETRIC_SIGN` and uppercase enums (`PQ_SIGN_ML_DSA_65`).
+- **Ruby 4.0 OpenSSL gem**: renamed `SSLContext#ecdh_curves=` to `SSLContext#groups=` (keeping `ecdh_curves=` as an alias) and added `SSLSocket#group`.
 - **Config `verify` commands**: every `openssl s_client -connect` command must include `-servername` for SNI, and template placeholders are restricted to `{{domain}}`, `{{domain_slug}}`, and `{{hsts_line}}` (enforced by `scripts/validate.py`).
 
 ## Dataset schemas

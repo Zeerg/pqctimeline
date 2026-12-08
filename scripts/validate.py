@@ -61,6 +61,7 @@ CONFIG_REGRESSION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("non-existent CockroachDB --min-tls-version / COCKROACH_MIN_TLS_VERSION flag", re.compile(r"(cockroach\s+start[^\n]*--min-tls-version|\bCOCKROACH_MIN_TLS_VERSION\b)")),
     ("CloudFront TLS policy typo TLS1.3_2025 (use TLSv1.3_2025)", re.compile(r"\bTLS1\.3_2025\b")),
     ("wrong Scaleway CLI subcommand 'scw key-manager' (use 'scw keymanager')", re.compile(r"\bscw\s+key-manager\b")),
+    ("azurerm_cdn_frontdoor_custom_domain rejects minimum_tls_version = TLS13 (use azapi_update_resource)", re.compile(r'minimum_tls_version\s*=\s*"TLS13"')),
 ]
 
 # Prompt-injection & raw HTML smuggling patterns (case-insensitive)
