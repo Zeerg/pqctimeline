@@ -1685,7 +1685,7 @@
       "cabforum-47d"
     ],
     "summary": "Enforces ECDSA P-384 (`size: 384`, `rotationPolicy: Always`) and 90-day / 47-day automated certificate rotation on cert-manager `Certificate` CRDs ahead of Google Chrome's March 15, 2027 `ECDSA P-256` CA distrust and CA/B Forum Ballot `SC-081v3`.",
-    "note": "Chrome (March 15, 2027) and Microsoft Edge will distrust `ECDSA P-256` issuing CAs, with a 90-day rollover cliff starting Dec 15, 2026; CA/B Forum `SC-081v3` steps maximum TLS lifetimes down to 100 days (Mar 2027) and 47 days (Mar 2029). Set `privateKey.rotationPolicy: Always` and use `renewBeforePercentage` (mutually exclusive with `renewBefore`).",
+    "note": "Google Chrome (March 15, 2027) will distrust `ECDSA P-256` issuing CAs, with a 90-day rollover cliff starting Dec 15, 2026; CA/B Forum Ballot `SC-081v3` steps maximum TLS lifetimes down to 100 days (Mar 2027) and 47 days (Mar 2029). Set `privateKey.rotationPolicy: Always` and use `renewBeforePercentage` (mutually exclusive with `renewBefore`).",
     "verify": {
       "hybrid": "kubectl get certificate {{domain_slug}}-p384 -o jsonpath='{.spec.privateKey.algorithm}/{.spec.privateKey.size}/{.spec.privateKey.rotationPolicy}/{.spec.duration}' && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -brief </dev/null",
       "cnsa2": "kubectl get secret {{domain_slug}}-p384-tls -o jsonpath='{.data.tls\\.crt}' | base64 -d | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID|Not Before|Not After'",
