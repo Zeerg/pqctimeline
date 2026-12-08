@@ -1325,5 +1325,285 @@
         "url": "https://www.fastly.com/documentation/reference/api/services/backend/"
       }
     ]
+  },
+  {
+    "id": "aws-kms-mldsa-pqc",
+    "name": "AWS KMS ML-DSA Signing (Terraform & CLI)",
+    "category": "cloud",
+    "lang": "hcl",
+    "filename": "aws-kms-mldsa-pqc.tf",
+    "minVersion": "AWS KMS FIPS 204 \u00b7 Terraform AWS Provider",
+    "support": "ML_DSA_44/65/87 GA",
+    "supportTone": "emerald",
+    "tags": [
+      "aws",
+      "kms",
+      "ml-dsa",
+      "ml-dsa-44",
+      "ml-dsa-65",
+      "ml-dsa-87",
+      "ml_dsa_shake_256",
+      "fips-204",
+      "terraform",
+      "aws_kms_key"
+    ],
+    "summary": "Provisions FIPS 204 `ML_DSA_65` and `ML_DSA_87` asymmetric signing keys in AWS KMS via Terraform `aws_kms_key` and signs/verifies payloads with `aws kms sign` (`ML_DSA_SHAKE_256`).",
+    "note": "`aws kms sign` returns JSON with a base64-encoded `Signature` (pipe `--query Signature --output text | base64 --decode`). `--message-type RAW` is limited to payloads <= 4 KB; larger payloads require `--message-type EXTERNAL_MU` with the 64-byte FIPS 204 Section 6.2 `mu` representative.",
+    "verify": {
+      "hybrid": "aws kms describe-key --key-id alias/{{domain_slug}}-mldsa65 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage,SigningAlgorithms:SigningAlgorithms}'",
+      "cnsa2": "aws kms describe-key --key-id alias/{{domain_slug}}-mldsa87 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage,SigningAlgorithms:SigningAlgorithms}'",
+      "compat": "aws kms describe-key --key-id alias/{{domain_slug}}-mldsa44 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage,SigningAlgorithms:SigningAlgorithms}'"
+    },
+    "templates": {
+      "hybrid": [
+        "# aws-kms-mldsa-pqc.tf \u2014 AWS KMS FIPS 204 ML-DSA-65 (NIST Category 3)",
+        "resource \"aws_kms_key\" \"{{domain_slug}}_mldsa65\" {",
+        "  description              = \"FIPS 204 ML-DSA-65 signing key for {{domain}}\"",
+        "  customer_master_key_spec = \"ML_DSA_65\"",
+        "  key_usage                = \"SIGN_VERIFY\"",
+        "  deletion_window_in_days  = 30",
+        "}",
+        "resource \"aws_kms_alias\" \"{{domain_slug}}_mldsa65\" {",
+        "  name          = \"alias/{{domain_slug}}-mldsa65\"",
+        "  target_key_id = aws_kms_key.{{domain_slug}}_mldsa65.key_id",
+        "}",
+        "# CLI sign (<= 4 KB RAW) & verify:",
+        "# aws kms sign --key-id alias/{{domain_slug}}-mldsa65 --message fileb://payload.bin --message-type RAW --signing-algorithm ML_DSA_SHAKE_256 --query Signature --output text | base64 --decode > payload.sig",
+        "# aws kms verify --key-id alias/{{domain_slug}}-mldsa65 --message fileb://payload.bin --message-type RAW --signing-algorithm ML_DSA_SHAKE_256 --signature fileb://payload.sig"
+      ],
+      "cnsa2": [
+        "# aws-kms-mldsa-pqc.tf \u2014 AWS KMS CNSA 2.0 / FIPS 204 ML-DSA-87 (NIST Category 5)",
+        "resource \"aws_kms_key\" \"{{domain_slug}}_mldsa87\" {",
+        "  description              = \"CNSA 2.0 ML-DSA-87 signing key for {{domain}}\"",
+        "  customer_master_key_spec = \"ML_DSA_87\"",
+        "  key_usage                = \"SIGN_VERIFY\"",
+        "  deletion_window_in_days  = 30",
+        "}",
+        "resource \"aws_kms_alias\" \"{{domain_slug}}_mldsa87\" {",
+        "  name          = \"alias/{{domain_slug}}-mldsa87\"",
+        "  target_key_id = aws_kms_key.{{domain_slug}}_mldsa87.key_id",
+        "}",
+        "# CLI sign (> 4 KB via 64-byte FIPS 204 EXTERNAL_MU):",
+        "# aws kms sign --key-id alias/{{domain_slug}}-mldsa87 --message fileb://mu-64bytes.bin --message-type EXTERNAL_MU --signing-algorithm ML_DSA_SHAKE_256 --query Signature --output text | base64 --decode > payload.sig"
+      ],
+      "compat": [
+        "# aws-kms-mldsa-pqc.tf \u2014 Transitional Dual-Signing (ML-DSA-44 + Classical P-256)",
+        "resource \"aws_kms_key\" \"{{domain_slug}}_mldsa44\" {",
+        "  description              = \"Transitional FIPS 204 ML-DSA-44 signing key for {{domain}}\"",
+        "  customer_master_key_spec = \"ML_DSA_44\"",
+        "  key_usage                = \"SIGN_VERIFY\"",
+        "  deletion_window_in_days  = 30",
+        "}",
+        "resource \"aws_kms_key\" \"{{domain_slug}}_ecc_p256\" {",
+        "  description              = \"Classical ECDSA P-256 fallback signing key for {{domain}}\"",
+        "  customer_master_key_spec = \"ECC_NIST_P256\"",
+        "  key_usage                = \"SIGN_VERIFY\"",
+        "  deletion_window_in_days  = 30",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "AWS KMS Docs: Post-Quantum Keys in AWS KMS",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/post-quantum-keys.html"
+      },
+      {
+        "label": "AWS CLI Reference: kms sign",
+        "url": "https://docs.aws.amazon.com/cli/latest/reference/kms/sign.html"
+      },
+      {
+        "label": "AWS CLI Reference: kms verify",
+        "url": "https://docs.aws.amazon.com/cli/latest/reference/kms/verify.html"
+      },
+      {
+        "label": "Terraform Registry: aws_kms_key Resource",
+        "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key"
+      }
+    ]
+  },
+  {
+    "id": "azure-front-door-pqc",
+    "name": "Azure Front Door Standard/Premium (Terraform + TLS 1.3)",
+    "category": "cloud",
+    "lang": "hcl",
+    "filename": "azure-front-door-pqc.tf",
+    "minVersion": "Terraform azurerm + azapi (AFD API 2026-07-01)",
+    "support": "Standard / Enhanced / Custom ML-KEM",
+    "supportTone": "emerald",
+    "tags": [
+      "azure",
+      "front door",
+      "terraform",
+      "azurerm_cdn_frontdoor_custom_domain",
+      "azapi",
+      "tls13",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Provisions Azure Front Door Standard/Premium custom domains with `azurerm_cdn_frontdoor_custom_domain` and pins TLS 1.3 cipher suites and hybrid `ML-KEM` key exchange policies via `azapi_update_resource`.",
+    "note": "`azurerm_cdn_frontdoor_custom_domain` currently restricts `minimum_tls_version` to `TLS12` and does not expose `TLS13` or `serverTlsGroupPolicy` (`azurerm_cdn_frontdoor_security_policy` is WAF-only). Pair it with `azapi_update_resource` on `Microsoft.Cdn/profiles/customDomains@2026-07-01` to enforce `TLS13`, `TLS_AES_256_GCM_SHA384`, and `Enhanced` or `Custom` (`SecP384r1MLKEM1024`) key exchange.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "# azure-front-door-pqc.tf \u2014 Azure Front Door Premium (TLS 1.3 + Standard ML-KEM Policy)",
+        "resource \"azurerm_cdn_frontdoor_custom_domain\" \"{{domain_slug}}\" {",
+        "  name                     = \"{{domain_slug}}\"",
+        "  cdn_frontdoor_profile_id = azurerm_cdn_frontdoor_profile.main.id",
+        "  dns_zone_id              = azurerm_dns_zone.main.id",
+        "  host_name                = \"{{domain}}\"",
+        "  tls {",
+        "    certificate_type    = \"ManagedCertificate\"",
+        "    minimum_tls_version = \"TLS12\"",
+        "  }",
+        "}",
+        "resource \"azapi_update_resource\" \"{{domain_slug}}_tls13\" {",
+        "  type        = \"Microsoft.Cdn/profiles/customDomains@2026-07-01\"",
+        "  resource_id = azurerm_cdn_frontdoor_custom_domain.{{domain_slug}}.id",
+        "  body = {",
+        "    properties = {",
+        "      tlsSettings = {",
+        "        certificateType      = \"ManagedCertificate\"",
+        "        minimumTlsVersion    = \"TLS13\"",
+        "        serverTlsGroupPolicy = \"Standard\"",
+        "      }",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "cnsa2": [
+        "# azure-front-door-pqc.tf \u2014 Azure Front Door (CNSA 2.0: TLS 1.3 + AES-256-GCM + SecP384r1MLKEM1024)",
+        "resource \"azapi_update_resource\" \"{{domain_slug}}_cnsa2_tls\" {",
+        "  type        = \"Microsoft.Cdn/profiles/customDomains@2026-07-01\"",
+        "  resource_id = azurerm_cdn_frontdoor_custom_domain.{{domain_slug}}.id",
+        "  body = {",
+        "    properties = {",
+        "      tlsSettings = {",
+        "        certificateType    = \"ManagedCertificate\"",
+        "        minimumTlsVersion  = \"TLS13\"",
+        "        cipherSuiteSetType = \"Customized\"",
+        "        customizedCipherSuiteSet = {",
+        "          cipherSuiteSetForTls13 = [\"TLS_AES_256_GCM_SHA384\"]",
+        "        }",
+        "        serverTlsGroupPolicy = \"Custom\"",
+        "        serverTlsGroups      = [\"SecP384r1MLKEM1024\", \"secp384r1\"]",
+        "      }",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "compat": [
+        "# azure-front-door-pqc.tf \u2014 Pure azurerm Provider (TLS 1.2 Floor + Default Standard ML-KEM on TLS 1.3)",
+        "resource \"azurerm_cdn_frontdoor_custom_domain\" \"{{domain_slug}}\" {",
+        "  name                     = \"{{domain_slug}}\"",
+        "  cdn_frontdoor_profile_id = azurerm_cdn_frontdoor_profile.main.id",
+        "  dns_zone_id              = azurerm_dns_zone.main.id",
+        "  host_name                = \"{{domain}}\"",
+        "  tls {",
+        "    certificate_type    = \"ManagedCertificate\"",
+        "    minimum_tls_version = \"TLS12\"",
+        "  }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Microsoft Learn: Azure Front Door TLS Key Exchange Policies",
+        "url": "https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy"
+      },
+      {
+        "label": "Microsoft Learn: Microsoft.Cdn/profiles/customDomains Reference",
+        "url": "https://learn.microsoft.com/en-us/azure/templates/microsoft.cdn/profiles/customdomains"
+      },
+      {
+        "label": "Terraform Registry: azurerm_cdn_frontdoor_custom_domain",
+        "url": "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cdn_frontdoor_custom_domain"
+      },
+      {
+        "label": "Terraform Registry: azapi_update_resource",
+        "url": "https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/update_resource"
+      }
+    ]
+  },
+  {
+    "id": "gcp-kms-pqc",
+    "name": "Google Cloud KMS (ML-KEM / ML-DSA / SLH-DSA)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "gcp-kms-pqc.sh",
+    "minVersion": "gcloud CLI \u00b7 Terraform Google Provider",
+    "support": "ML-KEM \u00b7 ML-DSA \u00b7 SLH-DSA",
+    "supportTone": "emerald",
+    "tags": [
+      "gcp",
+      "google cloud",
+      "kms",
+      "ml-kem-768",
+      "ml-kem-1024",
+      "kem-xwing",
+      "ml-dsa-65",
+      "ml-dsa-87",
+      "slh-dsa",
+      "terraform"
+    ],
+    "summary": "Creates post-quantum `ML-KEM`, `X-Wing`, `ML-DSA`, and `SLH-DSA` keys in Google Cloud KMS using `gcloud kms keys create` and Terraform `google_kms_crypto_key`.",
+    "note": "In `gcloud kms keys create`, `--purpose` uses `key-encapsulation` or `asymmetric-signing` with lowercase hyphenated `--default-algorithm` (`ml-kem-768`, `kem-xwing`, `pq-sign-ml-dsa-65`, `pq-sign-slh-dsa-sha2-128s`), whereas Terraform `google_kms_crypto_key` uses `KEY_ENCAPSULATION` / `ASYMMETRIC_SIGN` and uppercase enums (`ML_KEM_768`, `PQ_SIGN_ML_DSA_65`) with `protection_level = \"SOFTWARE\"`.",
+    "verify": {
+      "hybrid": "gcloud kms keys describe {{domain_slug}}-ml-kem-768 --keyring={{domain_slug}}-pqc-ring --location=global --format='value(purpose,versionTemplate.algorithm,versionTemplate.protectionLevel)'",
+      "cnsa2": "gcloud kms keys describe {{domain_slug}}-ml-dsa-87 --keyring={{domain_slug}}-pqc-ring --location=global --format='value(purpose,versionTemplate.algorithm,versionTemplate.protectionLevel)'",
+      "compat": "gcloud kms keys describe {{domain_slug}}-kem-xwing --keyring={{domain_slug}}-pqc-ring --location=global --format='value(purpose,versionTemplate.algorithm,versionTemplate.protectionLevel)'"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# gcp-kms-pqc.sh \u2014 Cloud KMS PQC (ML-KEM-768 + ML-DSA-65 + SLH-DSA-SHA2-128s)",
+        "set -euo pipefail",
+        "RING=\"{{domain_slug}}-pqc-ring\"",
+        "LOC=\"global\"",
+        "gcloud kms keyrings create \"$RING\" --location=\"$LOC\"",
+        "gcloud kms keys create \"{{domain_slug}}-ml-kem-768\" --keyring=\"$RING\" --location=\"$LOC\" --purpose=key-encapsulation --default-algorithm=ml-kem-768 --protection-level=software",
+        "gcloud kms keys create \"{{domain_slug}}-ml-dsa-65\" --keyring=\"$RING\" --location=\"$LOC\" --purpose=asymmetric-signing --default-algorithm=pq-sign-ml-dsa-65 --protection-level=software",
+        "gcloud kms keys create \"{{domain_slug}}-slh-dsa-128s\" --keyring=\"$RING\" --location=\"$LOC\" --purpose=asymmetric-signing --default-algorithm=pq-sign-slh-dsa-sha2-128s --protection-level=software"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# gcp-kms-pqc.sh \u2014 Cloud KMS CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)",
+        "set -euo pipefail",
+        "RING=\"{{domain_slug}}-pqc-ring\"",
+        "LOC=\"global\"",
+        "gcloud kms keys create \"{{domain_slug}}-ml-kem-1024\" --keyring=\"$RING\" --location=\"$LOC\" --purpose=key-encapsulation --default-algorithm=ml-kem-1024 --protection-level=software",
+        "gcloud kms keys create \"{{domain_slug}}-ml-dsa-87\" --keyring=\"$RING\" --location=\"$LOC\" --purpose=asymmetric-signing --default-algorithm=pq-sign-ml-dsa-87 --protection-level=software"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# gcp-kms-pqc.sh \u2014 Hybrid X-Wing KEM (X25519 + ML-KEM-768) & External-Mu Signing",
+        "set -euo pipefail",
+        "RING=\"{{domain_slug}}-pqc-ring\"",
+        "LOC=\"global\"",
+        "gcloud kms keys create \"{{domain_slug}}-kem-xwing\" --keyring=\"$RING\" --location=\"$LOC\" --purpose=key-encapsulation --default-algorithm=kem-xwing --protection-level=software",
+        "gcloud kms keys create \"{{domain_slug}}-ml-dsa-65-ext\" --keyring=\"$RING\" --location=\"$LOC\" --purpose=asymmetric-signing --default-algorithm=pq-sign-ml-dsa-65-external-mu --protection-level=software"
+      ]
+    },
+    "references": [
+      {
+        "label": "Google Cloud KMS: Key Encapsulation Mechanisms (ML-KEM & X-Wing)",
+        "url": "https://docs.cloud.google.com/kms/docs/key-encapsulation-mechanisms"
+      },
+      {
+        "label": "Google Cloud KMS: Digital Signatures (ML-DSA & SLH-DSA)",
+        "url": "https://docs.cloud.google.com/kms/docs/digital-signatures"
+      },
+      {
+        "label": "Google Cloud SDK Reference: gcloud kms keys create",
+        "url": "https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/create"
+      },
+      {
+        "label": "Terraform Registry: google_kms_crypto_key Resource",
+        "url": "https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/kms_crypto_key"
+      }
+    ]
   }
 ]
