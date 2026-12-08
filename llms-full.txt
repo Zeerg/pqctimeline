@@ -4693,6 +4693,126 @@ olcTLSCipherSuite: TLS_AES_256_GCM_SHA384
 
 **References:** [MikroTik RouterOS Documentation — QKD Integration in RouterOS IPsec (PPK)](https://help.mikrotik.com/docs/spaces/ROS/pages/341770268/QKD+Integration+in+RouterOS+IPsec+PPK), [MikroTik RouterOS Documentation — WireGuard (preshared-key)](https://help.mikrotik.com/docs/spaces/ROS/pages/69664792/WireGuard), [RFC 8784 — Mixing Preshared Keys in IKEv2 for Post-quantum Security](https://www.rfc-editor.org/rfc/rfc8784)
 
+#### Eclipse Mosquitto (MQTT over TLS 1.3)
+- Minimum Version: Mosquitto 2.0+ · OpenSSL 3.5+
+- Support: Native via OpenSSL 3.5+
+- Summary: Enforces TLS 1.3 on Eclipse Mosquitto 2.0+ MQTTS listeners (port 8883) so system OpenSSL 3.5+ negotiates hybrid X25519MLKEM768 key exchange, with optional OPENSSL_CONF group pinning.
+- Note: Mosquitto 2.0+ delegates TLS 1.3 key-exchange groups to OpenSSL rather than exposing an `ecdh_curve` directive in `mosquitto.conf`. Verify `ldd $(which mosquitto) | grep libssl` shows OpenSSL 3.5+, use `ciphers_tls1.3` (not `ciphers`) for TLS 1.3 suites, and use `OPENSSL_CONF` `Groups` to enforce `SecP384r1MLKEM1024` for CNSA 2.0.
+
+**Hybrid Modern (Recommended):**
+```ini
+# /etc/mosquitto/conf.d/pqc-example-com.conf — Hybrid Modern (Mosquitto 2.0+ / OpenSSL 3.5+)
+listener 8883
+allow_anonymous false
+password_file /etc/mosquitto/passwd
+cafile /etc/ssl/certs/ca-certificates.crt
+certfile /etc/letsencrypt/live/example.com/fullchain.pem
+keyfile /etc/letsencrypt/live/example.com/privkey.pem
+tls_version tlsv1.3
+ciphers_tls1.3 TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256
+```
+
+**CNSA 2.0 Strict:**
+```ini
+# /etc/mosquitto/conf.d/pqc-example-com.conf — CNSA 2.0 Strict (Mosquitto 2.0+ / OpenSSL 3.5+)
+listener 8883
+allow_anonymous false
+require_certificate true
+use_identity_as_username true
+cafile /etc/mosquitto/ca_certificates/ca.crt
+certfile /etc/letsencrypt/live/example.com/fullchain.pem
+keyfile /etc/letsencrypt/live/example.com/privkey.pem
+tls_version tlsv1.3
+ciphers_tls1.3 TLS_AES_256_GCM_SHA384
+# Pin Groups = SecP384r1MLKEM1024:MLKEM1024 in OPENSSL_CONF [system_default_sect]
+```
+
+**Verify:** `echo | openssl s_client -connect example.com:8883 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+
+**References:** [Eclipse Mosquitto mosquitto.conf(5) Manual Page](https://mosquitto.org/man/mosquitto-conf-5.html), [Eclipse Mosquitto TLS/SSL Configuration Guide (mosquitto-tls(7))](https://mosquitto.org/man/mosquitto-tls-7.html), [OpenSSL 3.5 config(5) Manual](https://docs.openssl.org/3.5/man5/config/)
+
+#### stunnel (TLS 1.3 Tunneling Proxy)
+- Minimum Version: stunnel 5.74+ · OpenSSL 3.5+ (5.76+ default)
+- Support: Native OpenSSL 3.5+
+- Summary: Configures stunnel 5.74+ TLS 1.3 tunneling proxies with explicit post-quantum hybrid key exchange groups (`curves = X25519MLKEM768:...`), `sslVersionMin = TLSv1.3`, and TLS 1.3 `ciphersuites` on OpenSSL 3.5+.
+- Note: stunnel linked against OpenSSL 3.5+ supports `X25519MLKEM768` and `SecP384r1MLKEM1024` via `curves`. Keep TLS 1.3 suites in `ciphersuites` and TLS 1.2 suites in `ciphers`.
+
+**Hybrid Modern (Recommended):**
+```ini
+; /etc/stunnel/stunnel-pqc.conf — Hybrid Modern (stunnel 5.74+ / OpenSSL 3.5+)
+[example-com-tls]
+client = no
+accept = 0.0.0.0:8443
+connect = 127.0.0.1:8080
+cert = /etc/letsencrypt/live/example.com/fullchain.pem
+key = /etc/letsencrypt/live/example.com/privkey.pem
+sslVersionMin = TLSv1.3
+ciphersuites = TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256
+curves = X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256:P-384
+options = NO_TICKET
+```
+
+**CNSA 2.0 Strict:**
+```ini
+; /etc/stunnel/stunnel-pqc.conf — CNSA 2.0 Strict (stunnel 5.74+ / OpenSSL 3.5+)
+[example-com-cnsa2]
+client = no
+accept = 0.0.0.0:8443
+connect = 127.0.0.1:8080
+cert = /etc/letsencrypt/live/example.com/fullchain.pem
+key = /etc/letsencrypt/live/example.com/privkey.pem
+sslVersionMin = TLSv1.3
+ciphersuites = TLS_AES_256_GCM_SHA384
+curves = SecP384r1MLKEM1024:MLKEM1024
+options = NO_TICKET
+```
+
+**Verify:** `stunnel -version && echo | openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+
+**References:** [stunnel Documentation & Manual Index](https://www.stunnel.org/docs.html), [stunnel Upstream Repository (GitHub)](https://github.com/mtrojnar/stunnel), [OpenSSL 3.5 SSL_CTX_set1_curves / SSL_CTX_set1_groups_list Manual](https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/)
+
+#### CoreDNS (DNS-over-TLS / DoT)
+- Minimum Version: CoreDNS (Go 1.24+ · v1.14.2+ Go 1.26)
+- Support: Default (Go 1.24+ crypto/tls)
+- Summary: Serves DNS-over-TLS (`tls://.:853`) and forwards upstream DoT queries using Go 1.24+ `crypto/tls` automatic `X25519MLKEM768` hybrid key exchange (and `SecP384r1MLKEM1024` on Go 1.26+ / CoreDNS v1.14.2+).
+- Note: CoreDNS `tls` plugin uses Go `crypto/tls` default `CurvePreferences`. Confirm runtime via `coredns -version` (Go 1.24+ enables `X25519MLKEM768`; Go 1.26+ adds `SecP384r1MLKEM1024`). For strict TLS 1.3-only or ML-KEM-1024-only enforcement, terminate `:853` in front of CoreDNS via an OpenSSL 3.5+ proxy.
+
+**Hybrid Modern (Recommended):**
+```caddy
+# /etc/coredns/Corefile — Hybrid Modern DoT (CoreDNS built with Go 1.24+)
+tls://.:853 {
+    tls /etc/coredns/certs/example.com-fullchain.pem /etc/coredns/certs/example.com-privkey.pem
+    forward . tls://1.1.1.1 tls://1.0.0.1 {
+        tls_servername cloudflare-dns.com
+        health_check 5s
+    }
+    cache 30
+    log
+    errors
+}
+```
+
+**CNSA 2.0 Strict:**
+```caddy
+# /etc/coredns/Corefile — Go 1.26+ (CoreDNS v1.14.2+) SecP384r1MLKEM1024 + mTLS
+tls://.:853 {
+    tls /etc/coredns/certs/example.com-fullchain.pem /etc/coredns/certs/example.com-privkey.pem /etc/coredns/certs/ca.pem {
+        client_auth require_and_verify
+    }
+    forward . tls://9.9.9.9 {
+        tls_servername dns.quad9.net
+        health_check 5s
+    }
+    cache 30
+    log
+    errors
+}
+```
+
+**Verify:** `coredns -version && echo | openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+
+**References:** [CoreDNS tls Plugin Documentation](https://coredns.io/plugins/tls/), [CoreDNS forward Plugin Documentation](https://coredns.io/plugins/forward/), [CoreDNS v1.14.2 Release Notes (Go 1.26.1 Toolchain)](https://coredns.io/2026/03/06/coredns-1.14.2-release/), [Go Standard Library crypto/tls Package](https://pkg.go.dev/crypto/tls), [Go 1.26 Release Notes (SecP384r1MLKEM1024)](https://go.dev/doc/go1.26)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -8107,7 +8227,7 @@ fn main() -> Result<(), Unspecified> {
 - Posture: Private PQC/hybrid CAs & CBOM discovery via Quantum Central; public WebPKI awaits CA/B Forum
 - Summary: DigiCert provides PQC discovery, SBOM/CBOM ingestion, and private hybrid/PQC test CAs through DigiCert ONE Quantum Central, while public TLS leaf certs track CA/Browser Forum standards.
 - Vendor Docs: https://www.digicert.com/post-quantum-cryptography
-- References: [DigiCert Post-Quantum Cryptography Hub](https://www.digicert.com/post-quantum-cryptography), [DigiCert Private CA Docs: Use Post-Quantum Cryptography (ML-DSA / SLH-DSA)](https://docs.digicert.com/en/digicert-private-ca/use-post-quantum-cryptography.html), [DigiCert Software Trust Manager: Post-Quantum Cryptography Docs](https://docs.digicert.com/en/software-trust-manager/get-started/overview/post-quantum-cryptography.html), [DigiCert MTC Playground (GitHub)](https://github.com/digicert/ca-extension-mtc-playground), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [DigiCert News: DigiCert Responds to NSA Call to Accelerate PQC Migration (Dec 2026)](https://www.digicert.com/about/news/digicert-responds-to-nsas-call-to-accelerate-post-quantum-migration), [DigiCert Blog: DigiCert Is Quantum Ready (Customer Zero, Dec 2026)](https://www.digicert.com/blog/digicert-is-quantum-ready)
+- References: [DigiCert Post-Quantum Cryptography Hub](https://www.digicert.com/post-quantum-cryptography), [DigiCert Private CA Docs: Use Post-Quantum Cryptography (ML-DSA / SLH-DSA)](https://docs.digicert.com/en/digicert-private-ca/use-post-quantum-cryptography.html), [DigiCert Software Trust Manager: Post-Quantum Cryptography Docs](https://docs.digicert.com/en/software-trust-manager/get-started/overview/post-quantum-cryptography.html), [DigiCert MTC Playground (GitHub)](https://github.com/digicert/ca-extension-mtc-playground), [IETF PLANTS Merkle Tree Certificates Draft](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/), [DigiCert Blog: DigiCert Is Quantum Ready (Customer Zero, Dec 2026)](https://www.digicert.com/blog/digicert-is-quantum-ready)
 
 - **DigiCert ONE (Quantum Central & Trust Lifecycle Manager)** (Enterprise CLM / CBOM / Private PKI · Crypto Discovery · Hybrid / ML-DSA Private CAs) — **Prod Ready (Private PKI)**
   - Quantum Central centralizes CBOM discovery, SBOM ingestion, and PQC migration tracking.
@@ -8144,6 +8264,20 @@ fn main() -> Result<(), Unspecified> {
   - Uses classical MLS elliptic-curve cipher suites today; no post-quantum MLS (`ML-KEM` hybrid HPKE) cipher suite has been shipped or scheduled.
 - **Discord Text Messaging, DMs & Gateway** (Messaging Platform · Client-to-Server TLS · Server-Stored Messages) — **No PQ E2EE**
   - Text channels and DMs rely on client-to-server transport encryption rather than post-quantum E2EE (unlike Signal PQXDH or Apple PQ3).
+
+### Docker (Engine, Hub & Supply Chain)
+- Crypto Stack: Go 1.24+ crypto/tls · OpenSSL 3.5+ (DHI) · Sigstore / Notation
+- Posture: Hybrid X25519MLKEM768 live on Docker Hub web, sign-in, dhi.io, and Docker Sandboxes; Docker Hub pulls rolling out; DCT retired Dec 8, 2026
+- Summary: Docker ships hybrid `X25519MLKEM768` TLS 1.3 on the Docker Hub web app, sign-in services, Docker Hardened Images (`dhi.io`), Desktop/Engine downloads, and Docker Sandboxes (`tls.postQuantumKeyExchange`), while extending hybrid key exchange to Docker Hub image pulls toward 2027. Legacy Docker Content Trust (`notary.docker.io`) retired on December 8, 2026 with migration directed to Sigstore `cosign` or CNCF `notation`.
+- Vendor Docs: https://www.docker.com/blog/docker-and-the-move-to-post-quantum-cryptography/
+- References: [Docker Blog: Docker and the Move to Post-Quantum Cryptography (Dec 2026)](https://www.docker.com/blog/docker-and-the-move-to-post-quantum-cryptography/), [Docker Blog: Docker Content Trust Retirement and Migration Guidance](https://www.docker.com/blog/docker-content-trust-retirement-and-migration-guidance/), [Docker Docs: Docker Sandboxes (tls.postQuantumKeyExchange)](https://docs.docker.com/ai/sandboxes/), [Docker Docs: Content Trust](https://docs.docker.com/engine/security/trust/)
+
+- **Docker Hub Web, Sign-In, dhi.io & Docker Sandboxes** (Container Registry & AI Sandbox · HTTPS Web · dhi.io · Outbound Sandbox TLS 1.3) — **X25519MLKEM768 Active**
+  - Docker documents active `X25519MLKEM768` hybrid TLS 1.3 on Docker Hub web, sign-in, `dhi.io`, download endpoints, and Docker Sandboxes (`tls.postQuantumKeyExchange` enabled by default).
+- **Docker Hub Image Pulls (docker.io) & Docker Engine** (Container Runtime & Registry Pulls · OCI Image Pulls · Daemon TLS · Signing Keys) — **Pulls Rolling Out / Go 1.24+**
+  - Rolling out hybrid PQ key exchange across remaining endpoints starting with Docker Hub image pulls toward 2027; modern Engine builds inherit Go `1.24+` `X25519MLKEM768`.
+- **Docker Content Trust (Notary v1)** (Legacy Image Signing · RSA / ECDSA Image Trust) — **Retired Dec 8, 2026**
+  - Classical Notary v1 (`notary.docker.io`) retired December 8, 2026; migrate to Sigstore `cosign` or CNCF `notation` and pin immutable `@sha256:` digests.
 
 ### Dropbox
 - Crypto Stack: Edge TLS 1.3 · AES-256 At-Rest · Enterprise E2EE
@@ -9483,6 +9617,16 @@ fn main() -> Result<(), Unspecified> {
   - `scram-sha-256` password auth and OS-level `LUKS2` / cloud `AES-256` volume encryption resist Grover’s algorithm.
   - Harden streaming replication connections with `sslmode=verify-full` and TLS 1.3.
 
+### Postman (API Platform)
+- Crypto Stack: Electron (Chromium + Node.js) · Postman Runtime · Postman Cloud
+- Posture: No official PQC documentation or ML-KEM roadmap published; Desktop API TLS depends on bundled Electron/Node.js runtime
+- Summary: Postman supports classical `TLS 1.2`/`1.3` and custom CA/mTLS certificates across Postman Desktop (`Postman Runtime`) and Postman Cloud, with no published post-quantum cryptography documentation or `X25519MLKEM768` guarantee.
+- Vendor Docs: https://learning.postman.com/docs/administration/security/developer-security
+- References: [Postman Docs: Developer Security](https://learning.postman.com/docs/administration/security/developer-security), [Postman Docs: Add and Manage Certificates](https://learning.postman.com/docs/use/send-requests/authorization/certificates/), [Postman Blog: Encryption, SSL/TLS, and Managing Certificates](https://blog.postman.com/encryption-ssl-tls-and-managing-your-certificates-in-postman/)
+
+- **Postman Desktop App, Runtime & Cloud** (API Client & Collaboration Platform · Outbound API TLS · Custom CA / mTLS · Cloud Sync) — **Classical TLS / No PQC Docs**
+  - Dispatches API requests through bundled Electron / Node.js `Postman Runtime`; no official documentation commits to hybrid `X25519MLKEM768` or a PQC roadmap.
+
 ### PQShield
 - Crypto Stack: PQCryptoLib-Core (FIPS 140-3 #5587) · PQMicroLib-Core (CAVP #A8740) · PQSDK · PQPlatform Silicon IP
 - Posture: FIPS 140-3 Level 1 validated PQC software libraries and side-channel-hardened hardware IP cores shipping ML-KEM, ML-DSA, SLH-DSA, and LMS/XMSS
@@ -9498,6 +9642,16 @@ fn main() -> Result<(), Unspecified> {
   - Embedded code-signing toolkits also support NIST SP 800-208 stateful hash-based signatures (`LMS`/`XMSS`).
 - **PQPlatform Hardware IP (Lattice / TrustSys)** (Silicon PQC IP Cores · Hardware ML-KEM · ML-DSA · SCA/FIA Countermeasures) — **Silicon IP Ready**
   - Low-area hardware PQC engines (`PQPlatform-Lattice`, `PQPlatform-TrustSys`) implement native `ML-KEM` and `ML-DSA` acceleration with side-channel analysis (SCA) and fault injection attack (FIA) countermeasures for chipmakers and secure MCUs.
+
+### Prometheus (CNCF Monitoring)
+- Crypto Stack: Go crypto/tls (1.24+) · prometheus/exporter-toolkit
+- Posture: Inherits Go 1.24+ X25519MLKEM768 when TLS 1.3 is enabled with default curves; exporter-toolkit PR #417 for curve_preferences remains open
+- Summary: Prometheus Server, Alertmanager, and official exporters built on `Go 1.24+` inherit `X25519MLKEM768` from Go `crypto/tls` when TLS 1.3 is enabled and `curve_preferences` is omitted, while `exporter-toolkit` `web/tls_config.go` still restricts explicit `curve_preferences` to classical curves pending PR `#417`.
+- Vendor Docs: https://github.com/prometheus/exporter-toolkit/pull/417
+- References: [Prometheus Docs: HTTPS and TLS Configuration](https://prometheus.io/docs/prometheus/latest/configuration/https/), [Prometheus Docs: Configuration Reference (tls_config)](https://prometheus.io/docs/prometheus/latest/configuration/configuration/), [GitHub prometheus/exporter-toolkit PR #417 (X25519MLKEM768)](https://github.com/prometheus/exporter-toolkit/pull/417), [GitHub prometheus/exporter-toolkit: web/tls_config.go](https://github.com/prometheus/exporter-toolkit/blob/master/web/tls_config.go)
+
+- **Prometheus Server, Scrape & exporter-toolkit** (Metrics TSDB & Exporter TLS · Web UI HTTPS · Scrape & remote_write TLS) — **Go 1.24+ Inherited · PR #417 Open**
+  - Set `min_version: TLS13` and leave `curve_preferences` unset so Go `1.24+` `crypto/tls` negotiates `X25519MLKEM768`; explicit `X25519MLKEM768` in `curve_preferences` awaits `prometheus/exporter-toolkit#417`.
 
 ### Proofpoint (Email Security & Encryption)
 - Crypto Stack: Classical SMTP TLS 1.2/1.3 · MTA-STS · S/MIME · Policy Encryption
@@ -10126,6 +10280,20 @@ fn main() -> Result<(), Unspecified> {
 - **Stripe Webhooks (Stripe-Signature)** (Webhook Verification · HMAC-SHA256) — **Grover-Resistant HMAC**
   - Webhook payloads are authenticated using symmetric `HMAC-SHA256`, which is resistant to Shor’s algorithm.
   - Enable `X25519MLKEM768` on your own webhook receiver endpoint to protect inbound webhook payloads in transit.
+
+### strongSwan Project (IPsec / IKEv2)
+- Crypto Stack: libstrongswan (ml plugin) · OpenSSL 3.5+ · Botan · wolfSSL · compsigs
+- Posture: Production RFC 9370 ML-KEM hybrid IKEv2 shipped in 6.0.0+; ML-DSA & composite signatures shipped in 6.2.0 (Dec 2026)
+- Summary: strongSwan `6.0.0` (Dec 2024) shipped native `RFC 9370` multiple key exchanges (`ke1_mlkem768`, `ke1_mlkem1024`) via the `--enable-ml` plugin and OpenSSL/Botan/wolfSSL backends, and `strongSwan 6.2.0` (Dec 2026) added `ML-DSA` (`FIPS 204`) authentication and composite signatures (`compsigs` plugin).
+- Vendor Docs: https://www.strongswan.org/blog/2024/12/03/strongswan-6.0.0-released.html
+- References: [strongSwan Blog: strongSwan 6.0.0 Released (RFC 9370 & ML-KEM)](https://www.strongswan.org/blog/2024/12/03/strongswan-6.0.0-released.html), [strongSwan GitHub Release: 6.0.0](https://github.com/strongswan/strongswan/releases/tag/6.0.0), [strongSwan GitHub Release: 6.2.0 (ML-DSA & compsigs)](https://github.com/strongswan/strongswan/releases/tag/6.2.0)
+
+- **strongSwan IKEv2 Key Exchange (6.0.0+ / RFC 9370)** (IPsec / IKEv2 VPN Daemon · IKE_SA_INIT · IKE_INTERMEDIATE · IKE_FOLLOWUP_KE) — **ML-KEM Ready (6.0.0+)**
+  - Supports `RFC 9370` multiple key exchanges (`x25519-ke1_mlkem768`, `ecp384-ke1_mlkem1024`) via the native `ml` plugin or OpenSSL `3.5+` / Botan / wolfSSL.
+- **strongSwan ML-DSA & Composite Signatures (6.2.0+)** (PQC Peer & Certificate Authentication · IKE_AUTH Signatures · X.509 / pki Tool) — **ML-DSA Ready (6.2.0+)**
+  - strongSwan `6.2.0` ships `FIPS 204 ML-DSA` authentication and the `compsigs` composite signature plugin alongside `pki` key and certificate tooling.
+- **Legacy strongSwan 5.9.x & IKEv1** (Legacy IPsec Branch · Classical Diffie-Hellman & Signatures) — **Classical / IKEv1 Disabled**
+  - `5.9.x` lacks `RFC 9370` `ML-KEM`; upgrade to `6.0.0+` (`6.2.0+` for `ML-DSA`).
 
 ### Supabase
 - Crypto Stack: Cloudflare Edge · Supavisor (Elixir/OTP) · PostgreSQL OpenSSL

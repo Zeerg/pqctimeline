@@ -1,0 +1,40 @@
+{
+  "id": "prometheus",
+  "name": "Prometheus (CNCF Monitoring)",
+  "group": "os-linux",
+  "cryptoStack": "Go crypto/tls (1.24+) \u00b7 prometheus/exporter-toolkit",
+  "posture": "Inherits Go 1.24+ X25519MLKEM768 when TLS 1.3 is enabled with default curves; exporter-toolkit PR #417 for curve_preferences remains open",
+  "roadmapUrl": "https://github.com/prometheus/exporter-toolkit/pull/417",
+  "updated": "2026-12-08",
+  "summary": "Prometheus Server, Alertmanager, and official exporters built on `Go 1.24+` inherit `X25519MLKEM768` from Go `crypto/tls` when TLS 1.3 is enabled and `curve_preferences` is omitted, while `exporter-toolkit` `web/tls_config.go` still restricts explicit `curve_preferences` to classical curves pending PR `#417`.",
+  "products": [
+    {
+      "name": "Prometheus Server, Scrape & exporter-toolkit",
+      "type": "Metrics TSDB & Exporter TLS",
+      "surface": "Web UI HTTPS \u00b7 Scrape & remote_write TLS",
+      "status": "in-progress",
+      "statusLabel": "Go 1.24+ Inherited \u00b7 PR #417 Open",
+      "details": [
+        "Set `min_version: TLS13` and leave `curve_preferences` unset so Go `1.24+` `crypto/tls` negotiates `X25519MLKEM768`; explicit `X25519MLKEM768` in `curve_preferences` awaits `prometheus/exporter-toolkit#417`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Prometheus Docs: HTTPS and TLS Configuration",
+      "url": "https://prometheus.io/docs/prometheus/latest/configuration/https/"
+    },
+    {
+      "label": "Prometheus Docs: Configuration Reference (tls_config)",
+      "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+    },
+    {
+      "label": "GitHub prometheus/exporter-toolkit PR #417 (X25519MLKEM768)",
+      "url": "https://github.com/prometheus/exporter-toolkit/pull/417"
+    },
+    {
+      "label": "GitHub prometheus/exporter-toolkit: web/tls_config.go",
+      "url": "https://github.com/prometheus/exporter-toolkit/blob/master/web/tls_config.go"
+    }
+  ]
+}

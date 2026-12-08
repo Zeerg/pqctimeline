@@ -1,0 +1,60 @@
+{
+  "id": "docker",
+  "name": "Docker (Engine, Hub & Supply Chain)",
+  "group": "os-linux",
+  "cryptoStack": "Go 1.24+ crypto/tls \u00b7 OpenSSL 3.5+ (DHI) \u00b7 Sigstore / Notation",
+  "posture": "Hybrid X25519MLKEM768 live on Docker Hub web, sign-in, dhi.io, and Docker Sandboxes; Docker Hub pulls rolling out; DCT retired Dec 8, 2026",
+  "roadmapUrl": "https://www.docker.com/blog/docker-and-the-move-to-post-quantum-cryptography/",
+  "updated": "2026-12-08",
+  "summary": "Docker ships hybrid `X25519MLKEM768` TLS 1.3 on the Docker Hub web app, sign-in services, Docker Hardened Images (`dhi.io`), Desktop/Engine downloads, and Docker Sandboxes (`tls.postQuantumKeyExchange`), while extending hybrid key exchange to Docker Hub image pulls toward 2027. Legacy Docker Content Trust (`notary.docker.io`) retired on December 8, 2026 with migration directed to Sigstore `cosign` or CNCF `notation`.",
+  "products": [
+    {
+      "name": "Docker Hub Web, Sign-In, dhi.io & Docker Sandboxes",
+      "type": "Container Registry & AI Sandbox",
+      "surface": "HTTPS Web \u00b7 dhi.io \u00b7 Outbound Sandbox TLS 1.3",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Active",
+      "details": [
+        "Docker documents active `X25519MLKEM768` hybrid TLS 1.3 on Docker Hub web, sign-in, `dhi.io`, download endpoints, and Docker Sandboxes (`tls.postQuantumKeyExchange` enabled by default)."
+      ]
+    },
+    {
+      "name": "Docker Hub Image Pulls (docker.io) & Docker Engine",
+      "type": "Container Runtime & Registry Pulls",
+      "surface": "OCI Image Pulls \u00b7 Daemon TLS \u00b7 Signing Keys",
+      "status": "in-progress",
+      "statusLabel": "Pulls Rolling Out / Go 1.24+",
+      "details": [
+        "Rolling out hybrid PQ key exchange across remaining endpoints starting with Docker Hub image pulls toward 2027; modern Engine builds inherit Go `1.24+` `X25519MLKEM768`."
+      ]
+    },
+    {
+      "name": "Docker Content Trust (Notary v1)",
+      "type": "Legacy Image Signing",
+      "surface": "RSA / ECDSA Image Trust",
+      "status": "impacted",
+      "statusLabel": "Retired Dec 8, 2026",
+      "details": [
+        "Classical Notary v1 (`notary.docker.io`) retired December 8, 2026; migrate to Sigstore `cosign` or CNCF `notation` and pin immutable `@sha256:` digests."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Docker Blog: Docker and the Move to Post-Quantum Cryptography (Dec 2026)",
+      "url": "https://www.docker.com/blog/docker-and-the-move-to-post-quantum-cryptography/"
+    },
+    {
+      "label": "Docker Blog: Docker Content Trust Retirement and Migration Guidance",
+      "url": "https://www.docker.com/blog/docker-content-trust-retirement-and-migration-guidance/"
+    },
+    {
+      "label": "Docker Docs: Docker Sandboxes (tls.postQuantumKeyExchange)",
+      "url": "https://docs.docker.com/ai/sandboxes/"
+    },
+    {
+      "label": "Docker Docs: Content Trust",
+      "url": "https://docs.docker.com/engine/security/trust/"
+    }
+  ]
+}
