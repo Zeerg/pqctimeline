@@ -2883,6 +2883,194 @@ internalTLS:
 
 **References:** [Harbor Helm Chart values.yaml (expose.tls, ingress, route, internalTLS)](https://github.com/goharbor/harbor-helm/blob/main/values.yaml), [Harbor Docs: High Availability Installation with Helm](https://goharbor.io/docs/2.14.0/install-config/harbor-ha-helm/), [Harbor Docs: Sign Images (Cosign & Notation)](https://goharbor.io/docs/2.14.0/working-with-projects/working-with-images/sign-images/)
 
+#### cert-manager Certificate CRD (ECDSA P-384 & 47-Day Rotation)
+- Minimum Version: cert-manager v1.15+ (P-384 & renewBeforePercentage)
+- Support: ECDSA P-384 + Automated Short-Lived Rotation
+- Summary: Enforces ECDSA P-384 (`size: 384`, `rotationPolicy: Always`) and 90-day / 47-day automated certificate rotation on cert-manager `Certificate` CRDs ahead of Google Chrome's March 15, 2027 `ECDSA P-256` CA distrust and CA/B Forum Ballot `SC-081v3`.
+- Note: Chrome (March 15, 2027) and Microsoft Edge will distrust `ECDSA P-256` issuing CAs, with a 90-day rollover cliff starting Dec 15, 2026; CA/B Forum `SC-081v3` steps maximum TLS lifetimes down to 100 days (Mar 2027) and 47 days (Mar 2029). Set `privateKey.rotationPolicy: Always` and use `renewBeforePercentage` (mutually exclusive with `renewBefore`).
+
+**Hybrid Modern (Recommended):**
+```yaml
+# cert-manager-certificate-p384.yaml — Hybrid Modern (ECDSA P-384 + 90-Day Auto-Rotation)
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: example-com-p384
+  namespace: default
+spec:
+  secretName: example-com-p384-tls
+  duration: 2160h
+  renewBeforePercentage: 33
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    encoding: PKCS8
+    rotationPolicy: Always
+  dnsNames:
+    - "example.com"
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+    group: cert-manager.io
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# cert-manager-certificate-p384.yaml — 47-Day CA/B Forum SC-081v3 Target (ECDSA P-384)
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: example-com-p384-47d
+  namespace: default
+spec:
+  secretName: example-com-p384-tls
+  duration: 1128h
+  renewBeforePercentage: 33
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    encoding: PKCS8
+    rotationPolicy: Always
+  dnsNames:
+    - "example.com"
+  issuerRef:
+    name: enterprise-p384-ca
+    kind: ClusterIssuer
+    group: cert-manager.io
+```
+
+**Verify:** `kubectl get certificate {{domain_slug}}-p384 -o jsonpath='{.spec.privateKey.algorithm}/{.spec.privateKey.size}/{.spec.privateKey.rotationPolicy}/{.spec.duration}' && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -brief </dev/null`
+
+**References:** [cert-manager Docs: Certificate Resource Usage](https://cert-manager.io/docs/usage/certificate/), [Google Chrome: ECDSA P-256 CA Distrust (Mar 15, 2027)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [CA/Browser Forum Ballot SC-081v3 (47-Day Certificate Validity Schedule)](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)
+
+#### HashiCorp Vault on Kubernetes (TLS 1.3 & PKI Engine)
+- Minimum Version: Vault 1.19.4+ / 1.20+ (Go 1.24+ X25519MLKEM768) · Vault 2.2+ Enterprise (ML-DSA PKI)
+- Support: Go 1.24+ TLS 1.3 + Vault 2.2+ ML-DSA PKI
+- Summary: Configures the HashiCorp Vault Helm chart (`hashicorp/vault`) with `listener "tcp"` enforcing `tls_min_version = "tls13"` for automatic Go `1.24+` `X25519MLKEM768` transport, paired with Vault PKI engine roles (`ECDSA P-384` in Community, `ML-DSA` in Vault Enterprise `2.2+`).
+- Note: Vault rejects `tls_cipher_suites` when `tls_min_version = "tls13"` (Go `crypto/tls` manages TLS 1.3 suites and enables `X25519MLKEM768` automatically on Go `1.24+`). In Vault Enterprise `2.2+`, PKI supports `key_type=ml-dsa` (`ml-dsa-44`/`65`/`87`), though Vault's ACME server does not yet support `ML-DSA` CAs.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# vault-k8s-pqc-values.yaml — HashiCorp Vault Helm Values (Go 1.24+ X25519MLKEM768 TLS 1.3)
+global:
+  enabled: true
+  tlsDisable: false
+server:
+  ha:
+    enabled: true
+    replicas: 3
+    raft:
+      enabled: true
+      config: |
+        listener "tcp" {
+          address         = "[::]:8200"
+          cluster_address = "[::]:8201"
+          tls_cert_file   = "/vault/userconfig/vault-tls/tls.crt"
+          tls_key_file    = "/vault/userconfig/vault-tls/tls.key"
+          tls_min_version = "tls13"
+        }
+        storage "raft" { path = "/vault/data" }
+# vault write pki_int/roles/k8s-services key_type=ec key_bits=384 max_ttl=24h allowed_domains="example.com" allow_subdomains=true
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# vault-k8s-pqc-values.yaml — Strict mTLS Listener + Vault Enterprise 2.2+ ML-DSA-87 PKI
+global:
+  enabled: true
+  tlsDisable: false
+server:
+  ha:
+    enabled: true
+    replicas: 3
+    raft:
+      enabled: true
+      config: |
+        listener "tcp" {
+          address                            = "[::]:8200"
+          cluster_address                    = "[::]:8201"
+          tls_cert_file                      = "/vault/userconfig/vault-tls/tls.crt"
+          tls_key_file                       = "/vault/userconfig/vault-tls/tls.key"
+          tls_client_ca_file                 = "/vault/userconfig/vault-tls/ca.crt"
+          tls_require_and_verify_client_cert = true
+          tls_min_version                    = "tls13"
+        }
+# vault write pki_pqc/root/generate/internal common_name="example.com CNSA 2.0 Root" key_type=ml-dsa parameter_set=ml-dsa-87 ttl=87600h
+# vault write pki_pqc/roles/pqc-services key_type=ml-dsa parameter_set=ml-dsa-87 max_ttl=24h allowed_domains="example.com" allow_subdomains=true
+```
+
+**Verify:** `kubectl -n vault exec vault-0 -- vault version && openssl s_client -connect example.com:8200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**References:** [HashiCorp Vault TCP Listener Configuration Reference](https://developer.hashicorp.com/vault/docs/configuration/listener/tcp), [HashiCorp Vault PKI Secrets Engine API (ECDSA & ML-DSA)](https://developer.hashicorp.com/vault/api-docs/secret/pki)
+
+#### Project Contour & Envoy (ContourConfiguration + HTTPProxy TLS 1.3)
+- Minimum Version: Contour v1.32+ (ecdhCurves) · Envoy v1.40+ (Default X25519MLKEM768)
+- Support: BoringSSL ecdhCurves + HTTPProxy TLS 1.3
+- Summary: Configures Project Contour's `ContourConfiguration` CRD (`spec.envoy.listener.tls`) and `HTTPProxy` (`minimumProtocolVersion: "1.3"`) to enforce TLS 1.3 and prioritize Envoy BoringSSL's hybrid `X25519MLKEM768` key exchange.
+- Note: Contour validates `ecdhCurves` against Envoy/BoringSSL's supported list (`X25519MLKEM768`, `MLKEM1024`, `X25519`, `P-256`, `P-384`, `P-521`); Envoy `1.40+` enables `X25519MLKEM768` by default while Envoy `1.33`–`1.39` require explicit `ecdhCurves`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# contour-envoy-pqc.yaml — Project Contour Hybrid Modern (ContourConfiguration + HTTPProxy TLS 1.3)
+apiVersion: projectcontour.io/v1alpha1
+kind: ContourConfiguration
+metadata:
+  name: contour
+  namespace: projectcontour
+spec:
+  envoy:
+    listener:
+      tls:
+        minimumProtocolVersion: "1.3"
+        maximumProtocolVersion: "1.3"
+        ecdhCurves:
+          - X25519MLKEM768
+          - X25519
+          - P-256
+---
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: app-pqc-proxy
+  namespace: default
+spec:
+  virtualhost:
+    fqdn: "example.com"
+    tls:
+      secretName: example-com-tls
+      minimumProtocolVersion: "1.3"
+      maximumProtocolVersion: "1.3"
+  routes:
+    - conditions:
+        - prefix: /
+      services:
+        - name: app-svc
+          port: 8080
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# contour-envoy-pqc.yaml — Project Contour Strict MLKEM1024 / TLS 1.3 Only
+apiVersion: projectcontour.io/v1alpha1
+kind: ContourConfiguration
+metadata:
+  name: contour
+  namespace: projectcontour
+spec:
+  envoy:
+    listener:
+      tls:
+        minimumProtocolVersion: "1.3"
+        maximumProtocolVersion: "1.3"
+        ecdhCurves:
+          - MLKEM1024
+          - X25519MLKEM768
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null && kubectl -n projectcontour get contourconfiguration,httpproxy -A`
+
+**References:** [Project Contour API Reference (ContourConfiguration & EnvoyTLS)](https://projectcontour.io/docs/main/config/api/), [Envoy Proxy TLS Transport Socket (CommonTlsContext ecdh_curves)](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto)
+
 ### Category: SSH, VPN & Mail
 
 #### OpenSSH (Server & Client)
@@ -6507,7 +6695,7 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 - Minimum Version: Ruby 3.3 / 3.4+ · OpenSSL 3.5+
 - Support: System OpenSSL 3.5+
 - Summary: Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) in Ruby `OpenSSL::SSL::SSLContext`, `Net::HTTP` clients, and standalone Puma servers linked against OpenSSL 3.5+.
-- Note: Verify Ruby's linked OpenSSL via `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'`. For Rails apps behind NGINX/HAProxy/ALB, enable PQC on the reverse proxy AND rebuild Ruby against OpenSSL 3.5+ for outbound API calls.
+- Note: Verify Ruby's linked OpenSSL via `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'`. For Rails apps behind NGINX/HAProxy/ALB, enable PQC on the reverse proxy AND rebuild Ruby against OpenSSL 3.5+ for outbound API calls. Ruby's openssl gem 4.0+ (Ruby 4.0) renamed SSLContext#ecdh_curves= to SSLContext#groups= (keeping ecdh_curves= as an alias) and added SSLSocket#group.
 
 **Hybrid Modern (Recommended):**
 ```ruby
