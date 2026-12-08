@@ -2883,6 +2883,74 @@ internalTLS:
 
 **References:** [Harbor Helm Chart values.yaml (expose.tls, ingress, route, internalTLS)](https://github.com/goharbor/harbor-helm/blob/main/values.yaml), [Harbor Docs: High Availability Installation with Helm](https://goharbor.io/docs/2.14.0/install-config/harbor-ha-helm/), [Harbor Docs: Sign Images (Cosign & Notation)](https://goharbor.io/docs/2.14.0/working-with-projects/working-with-images/sign-images/)
 
+#### Project Contour & Envoy (ContourConfiguration + HTTPProxy TLS 1.3)
+- Minimum Version: Contour v1.32+ (ecdhCurves) · Envoy v1.40+ (Default X25519MLKEM768)
+- Support: BoringSSL ecdhCurves + HTTPProxy TLS 1.3
+- Summary: Configures Project Contour's `ContourConfiguration` CRD (`spec.envoy.listener.tls`) and `HTTPProxy` (`minimumProtocolVersion: "1.3"`) to enforce TLS 1.3 and prioritize Envoy BoringSSL's hybrid `X25519MLKEM768` key exchange.
+- Note: Contour validates `ecdhCurves` against Envoy/BoringSSL's supported list (`X25519MLKEM768`, `MLKEM1024`, `X25519`, `P-256`, `P-384`, `P-521`); Envoy `1.40+` enables `X25519MLKEM768` by default while Envoy `1.33`–`1.39` require explicit `ecdhCurves`.
+
+**Hybrid Modern (Recommended):**
+```yaml
+# contour-envoy-pqc.yaml — Project Contour Hybrid Modern (ContourConfiguration + HTTPProxy TLS 1.3)
+apiVersion: projectcontour.io/v1alpha1
+kind: ContourConfiguration
+metadata:
+  name: contour
+  namespace: projectcontour
+spec:
+  envoy:
+    listener:
+      tls:
+        minimumProtocolVersion: "1.3"
+        maximumProtocolVersion: "1.3"
+        ecdhCurves:
+          - X25519MLKEM768
+          - X25519
+          - P-256
+---
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: app-pqc-proxy
+  namespace: default
+spec:
+  virtualhost:
+    fqdn: "example.com"
+    tls:
+      secretName: example-com-tls
+      minimumProtocolVersion: "1.3"
+      maximumProtocolVersion: "1.3"
+  routes:
+    - conditions:
+        - prefix: /
+      services:
+        - name: app-svc
+          port: 8080
+```
+
+**CNSA 2.0 Strict:**
+```yaml
+# contour-envoy-pqc.yaml — Project Contour Strict MLKEM1024 / TLS 1.3 Only
+apiVersion: projectcontour.io/v1alpha1
+kind: ContourConfiguration
+metadata:
+  name: contour
+  namespace: projectcontour
+spec:
+  envoy:
+    listener:
+      tls:
+        minimumProtocolVersion: "1.3"
+        maximumProtocolVersion: "1.3"
+        ecdhCurves:
+          - MLKEM1024
+          - X25519MLKEM768
+```
+
+**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null && kubectl -n projectcontour get contourconfiguration,httpproxy -A`
+
+**References:** [Project Contour API Reference (ContourConfiguration & EnvoyTLS)](https://projectcontour.io/docs/main/config/api/), [Envoy Proxy TLS Transport Socket (CommonTlsContext ecdh_curves)](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto)
+
 ### Category: SSH, VPN & Mail
 
 #### OpenSSH (Server & Client)
@@ -6507,7 +6575,7 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 - Minimum Version: Ruby 3.3 / 3.4+ · OpenSSL 3.5+
 - Support: System OpenSSL 3.5+
 - Summary: Enforces TLS 1.3 and hybrid ML-KEM (`X25519MLKEM768`) in Ruby `OpenSSL::SSL::SSLContext`, `Net::HTTP` clients, and standalone Puma servers linked against OpenSSL 3.5+.
-- Note: Verify Ruby's linked OpenSSL via `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'`. For Rails apps behind NGINX/HAProxy/ALB, enable PQC on the reverse proxy AND rebuild Ruby against OpenSSL 3.5+ for outbound API calls.
+- Note: Verify Ruby's linked OpenSSL via `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'`. For Rails apps behind NGINX/HAProxy/ALB, enable PQC on the reverse proxy AND rebuild Ruby against OpenSSL 3.5+ for outbound API calls. Ruby's openssl gem 4.0+ (Ruby 4.0) renamed SSLContext#ecdh_curves= to SSLContext#groups= (keeping ecdh_curves= as an alias) and added SSLSocket#group.
 
 **Hybrid Modern (Recommended):**
 ```ruby
