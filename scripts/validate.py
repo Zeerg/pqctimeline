@@ -20,6 +20,8 @@ import re
 import sys
 from pathlib import Path
 
+import config_checks
+
 ROOT = Path(os.environ.get("PQCTIMELINE_ROOT") or Path(__file__).resolve().parent.parent).resolve()
 DATA_DIR = (ROOT / "data").resolve()
 ERRORS: list[str] = []
@@ -256,6 +258,7 @@ def validate_all():
         for expected in ("hybrid", "cnsa2", "compat"):
             if expected not in profile_ids:
                 err(f"data/meta.json: missing required profile '{expected}'")
+        config_checks.validate_cnsa2_meta(meta, err)
 
         seen_cfg_ids: set[str] = set()
         for cat in meta.get("categories", []):
@@ -302,6 +305,7 @@ def validate_all():
                             if "openssl s_client" in vcmd and "-connect" in vcmd and "-servername" not in vcmd:
                                 err(f"{ctx}.verify.{vprof}: 'openssl s_client -connect' must include '-servername' for SNI")
                 check_references(cfg, ctx, min_items=1)
+                config_checks.validate_config_cnsa2(cfg, ctx, err, check_https_url)
 
     # 4. Validate advisories.json
     advisories_doc = load_json("data/advisories.json")

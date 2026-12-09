@@ -133,11 +133,11 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - OpenSSL Groups: `X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1`
 - Summary: ML-KEM-768 + X25519 hybrid key exchange in TLS 1.3 and OpenSSH. Blocks Harvest-Now-Decrypt-Later today with broad browser and CDN compatibility.
 
-### CNSA 2.0 Strict (`cnsa2`)
+### CNSA 2.0 (`cnsa2`)
 - Minimum TLS: TLS 1.3 Only
 - Primary KEX: SecP384r1MLKEM1024 / ML-KEM-1024
 - OpenSSL Groups: `SecP384r1MLKEM1024:MLKEM1024`
-- Summary: Enforces NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Strictly disables TLS 1.2.
+- Summary: Targets NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Each config explicitly labels whether its template enforces ML-KEM-1024, falls back to ML-KEM-768, does not enable ML-KEM-1024, or has no key exchange in scope.
 
 ### Transitional (`compat`)
 - Minimum TLS: TLS 1.3 + TLS 1.2
@@ -190,9 +190,9 @@ server {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```nginx
-# /etc/nginx/conf.d/example.com.conf — CNSA 2.0 Strict (NSS / Level 5)
+# /etc/nginx/conf.d/example.com.conf — CNSA 2.0 (NSS / Level 5)
 # Requires: NGINX linked against OpenSSL 3.5+
 server {
     listen 443 ssl;
@@ -224,7 +224,9 @@ server {
 }
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [NGINX ngx_http_ssl_module Docs](https://nginx.org/en/docs/http/ngx_http_ssl_module.html), [OpenSSL 3.5 Post-Quantum Cryptography](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/), [IETF RFC 10024 (TLS 1.3 Hybrid KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
 
@@ -257,9 +259,9 @@ server {
 </VirtualHost>
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```apache
-# /etc/apache2/sites-available/example.com-ssl.conf — CNSA 2.0 Strict
+# /etc/apache2/sites-available/example.com-ssl.conf — CNSA 2.0
 <VirtualHost *:443>
     ServerName example.com
     Protocols h2 http/1.1
@@ -280,7 +282,9 @@ server {
 </VirtualHost>
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [Apache HTTP Server mod_ssl Docs](https://httpd.apache.org/docs/current/mod/mod_ssl.html), [OpenSSL 3.5 Post-Quantum Cryptography](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -309,9 +313,9 @@ frontend https_in
     default_backend app_servers
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```haproxy
-# /etc/haproxy/haproxy.cfg — CNSA 2.0 Strict
+# /etc/haproxy/haproxy.cfg — CNSA 2.0
 global
     ssl-default-bind-ciphersuites TLS_AES_256_GCM_SHA384
     ssl-default-bind-options ssl-min-ver TLSv1.3 no-tls-tickets
@@ -328,7 +332,9 @@ frontend https_in
     default_backend app_servers
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [HAProxy 3.2 Configuration Manual (ssl-default-bind-curves)](https://docs.haproxy.org/3.2/configuration.html), [OpenSSL 3.5 Post-Quantum Cryptography](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -357,7 +363,7 @@ example.com {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```caddy
 # Caddyfile — Strict TLS 1.3 + Hybrid PQC
 # Note: Go crypto/tls supports X25519MLKEM768 natively; for ML-KEM-1024 use OpenSSL 3.5+
@@ -378,7 +384,7 @@ example.com {
 }
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Caddy TLS Directive Docs](https://caddyserver.com/docs/caddyfile/directives/tls), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
@@ -411,9 +417,9 @@ transport_socket:
             filename: "/etc/ssl/private/example.com-privkey.pem"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```yaml
-# envoy-pqc-tls.yaml — Envoy Proxy CNSA 2.0 Strict
+# envoy-pqc-tls.yaml — Envoy Proxy CNSA 2.0
 transport_socket:
   name: envoy.transport_sockets.tls
   typed_config:
@@ -433,7 +439,9 @@ transport_socket:
             filename: "/etc/ssl/private/example.com-privkey.pem"
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [Envoy Proxy TLS Transport Socket Docs](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto), [Envoy Proxy Common TLS Parameters (ecdh_curves)](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto), [IETF RFC 10024 (TLS 1.3 Hybrid KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
 
@@ -457,7 +465,7 @@ tls:
         - CurveP256
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```yaml
 # dynamic/tls-pqc.yml — Traefik Strict TLS 1.3
 tls:
@@ -470,7 +478,7 @@ tls:
         - CurveP384
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Traefik Proxy v3.5 Release (X25519MLKEM768 Support)](https://traefik.io/blog/traefik-proxy-v3-5), [Traefik HTTPS & TLS Options Docs](https://doc.traefik.io/traefik/https/tls/), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
@@ -497,9 +505,9 @@ nginx_proxy_proxy_ssl_protocols = TLSv1.3
 nginx_proxy_proxy_ssl_server_name = on
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```conf
-# /etc/kong/kong.conf — CNSA 2.0 Strict (ML-KEM-1024)
+# /etc/kong/kong.conf — CNSA 2.0 (ML-KEM-1024)
 # Note: Requires an OpenSSL 3.5+ build with FIPS 203 provider support (check FIPS mode warning)
 proxy_listen = 0.0.0.0:8443 ssl http2
 ssl_cipher_suite = custom
@@ -510,7 +518,9 @@ ssl_cert = /etc/ssl/certs/example.com-fullchain.pem
 ssl_cert_key = /etc/ssl/private/example.com-privkey.pem
 ```
 
-**Verify:** `openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [Kong Engineering: Post-Quantum Cryptography (PQC) in Kong Gateway](https://konghq.com/blog/engineering/post-quantum-cryptography-pqc-in-kong-api-ai-gateway), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -529,7 +539,7 @@ set ssl vserver vsvr_example-com -sslProfile ns_ssl_pqc_hybrid
 save ns config
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # NetScaler ADC 14.1 CLI — Strict PQC Only (X25519_MLKEM768 Only; Resets Non-PQC Clients)
 # Note: NetScaler 14.1 documents X25519_MLKEM768; CNSA 2.0 Level 5 (ML-KEM-1024) awaits future firmware.
@@ -539,7 +549,7 @@ set ssl vserver vsvr_example-com -sslProfile ns_ssl_pqc_strict
 save ns config
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [NetScaler 14.1 Docs: Support for Hybrid PQC on the Front End](https://docs.netscaler.com/us/en/citrix-adc/current-release/ssl/hybrid-pqc.html), [NetScaler Docs: Enable TLS 1.3 Protocol](https://docs.netscaler.com/us/en/netscaler-gateway/current-release/ssl-support-on-netscaler-gateway/enable-tls-1-3-on-netscaler-gateway.html)
 
@@ -559,7 +569,7 @@ tmsh modify ltm profile client-ssl example-com_clientssl ciphers none cipher-gro
 tmsh save sys config
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 # F5 BIG-IP tmsh — CNSA 2.0 Level 5 Hybrid (Requires BIG-IP 21.1.0+ for P384MLKEM1024)
 tmsh create ltm cipher rule pqc_cnsa2_rule cipher TLS13-AES256-GCM-SHA384 dh-groups "P384MLKEM1024" signature-algorithms DEFAULT
@@ -568,7 +578,9 @@ tmsh modify ltm profile client-ssl example-com_clientssl ciphers none cipher-gro
 tmsh save sys config
 ```
 
-**Verify:** `tmsh list ltm cipher rule pqc_hybrid_rule && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `tmsh list ltm cipher rule pqc_hybrid_rule && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `tmsh list ltm cipher rule pqc_cnsa2_rule && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [F5 Support KB K000149577: Enable Post-Quantum Cryptography in BIG-IP TMOS](https://my.f5.com/manage/s/article/K000149577), [F5 Support KB K000161408: BIG-IP 17.5.1+ PQC Configuration Guide](https://my.f5.com/manage/s/article/K000161408)
 
@@ -594,9 +606,9 @@ write-proxy-v2 = on
 alpn-protos = "h2,http/1.1"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```ini
-# /etc/hitch/hitch.conf — CNSA 2.0 Strict (NSS / Level 5)
+# /etc/hitch/hitch.conf — CNSA 2.0 (NSS / Level 5)
 # Requires: Hitch 1.6+ linked against OpenSSL 3.5+
 frontend = "[*]:443"
 backend = "[127.0.0.1]:8443"
@@ -610,7 +622,9 @@ write-proxy-v2 = on
 alpn-protos = "h2,http/1.1"
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [Varnish Hitch Documentation (hitch.conf manual)](https://github.com/varnish/hitch/blob/master/hitch.conf.man.rst), [Varnish Hitch Changelog (v1.6.0+ ciphersuites & ecdh-curve)](https://github.com/varnish/hitch/blob/master/CHANGES.rst)
 
@@ -643,7 +657,7 @@ alpn-protos = "h2,http/1.1"
 </Connector>
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```xml
 <Connector port="443"
            protocol="org.apache.coyote.http11.Http11NioProtocol"
@@ -666,7 +680,9 @@ alpn-protos = "h2,http/1.1"
 </Connector>
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [Apache Tomcat 11.0 HTTP Connector & SSLHostConfig Docs](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html), [Apache Tomcat 10.1 HTTP Connector & SSLHostConfig Docs](https://tomcat.apache.org/tomcat-10.1-doc/config/http.html), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527), [OpenSSL 3.5 SSL_CONF_cmd(3) Manual](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/)
 
@@ -698,7 +714,7 @@ X-Content-Type-Options: nosniff
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```conf
 # /usr/local/lsws/conf/vhosts/example-com/vhconf.conf — CNSA 2.0 Hardened TLS 1.3
 # Note: Bundled BoringSSL negotiates X25519MLKEM768; OpenLiteSpeed has no groups directive yet.
@@ -721,7 +737,7 @@ X-Frame-Options: DENY
 }
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [OpenLiteSpeed Release Log](https://openlitespeed.org/release-log/), [OpenLiteSpeed SSL/TLS Configuration Docs](https://docs.openlitespeed.org/config/ssl/basic/), [LiteSpeed Web Server Release Log (6.3.6+ PQC Support)](https://www.litespeedtech.com/products/litespeed-web-server/release-log), [OpenLiteSpeed Issue #547: Post-Quantum Curve Configuration Tracking](https://github.com/litespeedtech/openlitespeed/issues/547)
 
@@ -783,9 +799,9 @@ app.MapReverseProxy();
 app.Run();
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```csharp
-// Program.cs — ASP.NET Core Kestrel + YARP Reverse Proxy (CNSA 2.0 Strict)
+// Program.cs — ASP.NET Core Kestrel + YARP Reverse Proxy (CNSA 2.0)
 // Linux systemd/container env: OPENSSL_CONF=/etc/ssl/example-com-openssl.cnf
 // /etc/ssl/example-com-openssl.cnf (OpenSSL 3.5+):
 //   openssl_conf = openssl_init
@@ -834,7 +850,7 @@ app.MapReverseProxy();
 app.Run();
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Microsoft Learn: Configure Endpoints for Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints), [Microsoft Learn: YARP Getting Started](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/getting-started), [Microsoft Learn: CipherSuitesPolicy Class (.NET)](https://learn.microsoft.com/en-us/dotnet/api/system.net.security.ciphersuitespolicy), [OpenSSL 3.5 config(5) SSL Configuration Module](https://docs.openssl.org/3.5/man5/config/)
 
@@ -865,9 +881,9 @@ nginx_config:
     add_header X-Content-Type-Options "nosniff" always;
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```yaml
-# /usr/local/apisix/conf/config.yaml — CNSA 2.0 Strict (NSS / Level 5)
+# /usr/local/apisix/conf/config.yaml — CNSA 2.0 (NSS / Level 5)
 apisix:
   ssl:
     enable: true
@@ -886,7 +902,9 @@ nginx_config:
     add_header X-Frame-Options "DENY" always;
 ```
 
-**Verify:** `openssl s_client -connect example.com:9443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:9443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:9443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [API7 Docs: Post-Quantum Cryptography in Apache APISIX](https://docs.api7.ai/apisix/production/security/post-quantum-cryptography), [Apache APISIX 3.20.0 Release (GitHub)](https://github.com/apache/apisix/releases/tag/3.20.0)
 
@@ -911,7 +929,7 @@ nginx_config:
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```json
 {
   "listen_port": 443,
@@ -926,7 +944,7 @@ nginx_config:
 }
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Tyk Docs: Certificates & TLS Security](https://tyk.io/docs/api-management/certificates), [Tyk Gateway config/config.go (GitHub)](https://github.com/TykTechnologies/tyk/blob/master/config/config.go), [Go 1.26 Release Notes (SecP384r1MLKEM1024)](https://go.dev/doc/go1.26), [Go 1.24 Release Notes (X25519MLKEM768)](https://go.dev/doc/go1.24)
 
@@ -960,9 +978,9 @@ $HTTP["scheme"] == "https" {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```conf
-# /etc/lighttpd/conf-available/10-pqc-ssl.conf — CNSA 2.0 Strict (Level 5)
+# /etc/lighttpd/conf-available/10-pqc-ssl.conf — CNSA 2.0 (Level 5)
 server.modules += ( "mod_openssl", "mod_setenv" )
 
 $SERVER["socket"] == ":443" {
@@ -985,7 +1003,9 @@ $HTTP["scheme"] == "https" {
 }
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [Lighttpd Docs: SSL/TLS (mod_openssl & PQC)](https://redmine.lighttpd.net/projects/lighttpd/wiki/Docs_SSL), [Lighttpd 1.4.83 Release Notes (Default X25519MLKEM768)](https://redmine.lighttpd.net/projects/lighttpd/wiki/Release-1_4_83), [Lighttpd 1.4.79 Release Notes](https://redmine.lighttpd.net/projects/lighttpd/wiki/Release-1_4_79), [OpenSSL 3.5 SSL_CONF_cmd(3) Manual](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/)
 
@@ -1027,7 +1047,7 @@ resource "aws_cloudfront_distribution" "edge" {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```hcl
 # aws-pqc-tls.tf — AWS ALB + CloudFront (CNSA 2.0 / FIPS PQ)
 resource "aws_lb_listener" "https_pqc" {
@@ -1057,7 +1077,9 @@ resource "aws_cloudfront_distribution" "edge" {
 }
 ```
 
-**Verify:** `aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'`
+**Verify (Hybrid):** `aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'`
+
+**Verify (CNSA 2.0):** `aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'`
 
 **References:** [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS ALB TLS Security Policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html), [Amazon CloudFront Security Policies](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html)
 
@@ -1097,7 +1119,7 @@ aws transfer update-server \
 # GROUP BY 1, 2, 3 ORDER BY calls DESC LIMIT 50;
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```bash
 # aws-vpn-sftp-pqc.sh — CNSA 2.0 Level 5 (ML-KEM-1024 Method 37 + FIPS SFTP)
 # 1. Enforce ML-KEM-1024 (Method 37) + P-384 (DH Group 20) + AES256-GCM-16 on IKEv2
@@ -1122,7 +1144,9 @@ aws transfer update-server \
   --security-policy-name TransferSecurityPolicy-FIPS-2025-03
 ```
 
-**Verify:** `aws ec2 describe-vpn-connections --vpn-connection-ids <VPN_ID> --query 'VpnConnections[*].Options.TunnelOptions[*].{InsideCidr:TunnelInsideCidr,IKE:IkeVersions}'`
+**Verify (Hybrid):** `aws ec2 describe-vpn-connections --vpn-connection-ids <VPN_ID> --query 'VpnConnections[*].Options.TunnelOptions[*].{InsideCidr:TunnelInsideCidr,IKE:IkeVersions}'`
+
+**Verify (CNSA 2.0):** `aws transfer describe-server --server-id <SFTP_ID> --query 'Server.SecurityPolicyName'`
 
 **References:** [AWS Site-to-Site VPN Post-Quantum Tunnel Options](https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html), [AWS Transfer Family Security Policies](https://docs.aws.amazon.com/transfer/latest/userguide/security-policies.html), [AWS CloudTrail tlsDetails Record Contents](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html)
 
@@ -1156,7 +1180,7 @@ aws acm-pca create-certificate-authority \
   }'
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 # aws-kms-pca-hsm-pqc.sh — CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 + CloudHSM hsm2m)
 # 1. Provision CNSA 2.0 ML-KEM-1024 key in AWS KMS
@@ -1180,7 +1204,9 @@ aws acm-pca create-certificate-authority \
 # aws-cloudhsm > key generate-asymmetric-pair ml-dsa --mldsa-algorithm ML-DSA-87 --public-label pqc-pub --private-label pqc-priv
 ```
 
-**Verify:** `aws kms describe-key --key-id alias/pqc-kem-768 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage}'`
+**Verify (Hybrid):** `aws kms describe-key --key-id alias/pqc-kem-768 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage}'`
+
+**Verify (CNSA 2.0):** `aws kms describe-key --key-id alias/pqc-kem-1024 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage}'`
 
 **References:** [AWS KMS Post-Quantum Cryptography Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [AWS Private CA Cryptographic Algorithms](https://docs.aws.amazon.com/privateca/latest/userguide/PCACryptography.html), [AWS Builder Center: ML-KEM on AWS in Production](https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks)
 
@@ -1210,7 +1236,7 @@ gcloud compute target-https-proxies update my-https-proxy \
 # }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # gcp-pqc-ssl-policy.sh — GCP Cloud Load Balancing (Strict TLS 1.3)
 gcloud compute ssl-policies create pqc-tls-cnsa2 \
@@ -1223,7 +1249,9 @@ gcloud compute target-https-proxies update my-https-proxy \
   --global
 ```
 
-**Verify:** `gcloud compute ssl-policies describe pqc-tls-policy && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `gcloud compute ssl-policies describe pqc-tls-policy && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `gcloud compute ssl-policies describe pqc-tls-cnsa2 --global`
 
 **References:** [Google Cloud Load Balancing: Use SSL Policies (gcloud)](https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies), [Google Cloud Load Balancing SSL Policies](https://cloud.google.com/load-balancing/docs/ssl-policies-concepts)
 
@@ -1245,9 +1273,9 @@ az afd custom-domain update \
   --certificate-type ManagedCertificate
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
-# azure-frontdoor-pqc.sh — Azure Front Door (CNSA 2.0 Strict)
+# azure-frontdoor-pqc.sh — Azure Front Door (CNSA 2.0)
 az afd custom-domain update \
   --resource-group my-security-rg \
   --profile-name my-frontdoor-profile \
@@ -1263,7 +1291,7 @@ az afd custom-domain update \
 # }
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Microsoft Quantum-Safe Security Hub](https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/), [Azure Front Door End-to-End TLS Docs](https://learn.microsoft.com/en-us/azure/frontdoor/end-to-end-tls)
 
@@ -1301,7 +1329,7 @@ resource "cloudflare_zone_setting" "always_use_https" {
 # Expected: tls=TLSv1.3  kex=X25519MLKEM768
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```hcl
 # cloudflare-pqc.tf — Cloudflare Provider v5+ Strict TLS 1.3 + HSTS
 resource "cloudflare_zone_setting" "ssl" {
@@ -1328,7 +1356,9 @@ resource "cloudflare_zone_setting" "security_header" {
 }
 ```
 
-**Verify:** `curl -s https://example.com/cdn-cgi/trace | grep -E 'tls=|kex='`
+**Verify (Hybrid):** `curl -s https://example.com/cdn-cgi/trace | grep -E 'tls=|kex='`
+
+**Verify (CNSA 2.0):** `curl -s https://example.com/cdn-cgi/trace | grep -E 'tls=|kex='`
 
 **References:** [Cloudflare Blog: Automatic Post-Quantum Key Exchange for Origins](https://blog.cloudflare.com/automatic-key-exchange-for-origins), [Cloudflare SSL/TLS Post-Quantum Support Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/)
 
@@ -1359,7 +1389,7 @@ ingress:
 # Docker env: TUNNEL_PROTOCOL=quic TUNNEL_POST_QUANTUM=true
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```yaml
 # cloudflared-pqc-config.yml — Strict Post-Quantum Mode (Note: X25519MLKEM768 only)
 # Note: cloudflared negotiates X25519MLKEM768 (ML-KEM-768, NIST Cat 3).
@@ -1376,7 +1406,9 @@ ingress:
   - service: http_status:404
 ```
 
-**Verify:** `cloudflared tunnel --protocol quic --post-quantum run {{domain_slug}} 2>&1 | grep -i 'curve preferences'`
+**Verify (Hybrid):** `cloudflared tunnel --protocol quic --post-quantum run example-com 2>&1 | grep -i 'curve preferences'`
+
+**Verify (CNSA 2.0):** `cloudflared tunnel --protocol quic --post-quantum run example-com 2>&1 | grep -i 'curve preferences'`
 
 **References:** [Cloudflare Tunnel Run Parameters (QUIC & --post-quantum)](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/), [Cloudflare One / Zero Trust Post-Quantum Cryptography Docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-and-zero-trust/)
 
@@ -1419,7 +1451,7 @@ resource customDomain 'Microsoft.Cdn/profiles/customDomains@2026-07-01' = {
 // az network application-gateway ssl-policy set --gateway-name MyAppGateway --resource-group MyResourceGroup --policy-type Predefined --name AppGwSslPolicy20220101S
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bicep
 // azure-frontdoor-pqc.bicep — Azure Front Door (CNSA 2.0 / ML-KEM-1024 Strict)
 param profileName string
@@ -1450,7 +1482,9 @@ resource customDomain 'Microsoft.Cdn/profiles/customDomains@2026-07-01' = {
 // Azure Key Vault: use oct-HSM 256-bit AES-KW until native ML-KEM/ML-DSA keys ship.
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 </dev/null 2>/dev/null | grep -E 'Protocol|Peer Temp Key|Server Temp Key|Negotiated TLS1.3 group'`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 </dev/null 2>/dev/null | grep -E 'Protocol|Peer Temp Key|Server Temp Key|Negotiated TLS1.3 group'`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 </dev/null 2>/dev/null | grep -E 'Protocol|Peer Temp Key|Server Temp Key|Negotiated TLS1.3 group'`
 
 **References:** [Microsoft Learn: Azure Front Door TLS Key Exchange Policies (Post-Quantum)](https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy), [Microsoft Learn: Microsoft.Cdn/profiles/customDomains Change Log](https://learn.microsoft.com/en-us/azure/templates/microsoft.cdn/change-log/profiles/customdomains), [Microsoft Learn: az network application-gateway ssl-policy CLI](https://learn.microsoft.com/en-us/cli/azure/network/application-gateway/ssl-policy?view=azure-cli-latest), [Microsoft Learn: Azure Key Vault Key Types & Algorithms](https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys)
 
@@ -1482,7 +1516,7 @@ curl -sS "https://api.scaleway.com/key-manager/v1alpha1/regions/${REGION}/keys" 
   -d "{\"project_id\": \"${PROJECT_ID}\", \"name\": \"example-com-ml-dsa-65\", \"usage\": {\"asymmetric_signing\": \"ml_dsa_65\"}}"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 #!/usr/bin/env bash
 # scaleway-kms-pqc.sh — Scaleway Key Manager (CNSA 2.0 / Cat 5: ML-KEM-1024 + ML-DSA-87)
@@ -1504,7 +1538,9 @@ curl -sS "https://api.scaleway.com/key-manager/v1alpha1/regions/${REGION}/keys" 
   -d "{\"project_id\": \"${PROJECT_ID}\", \"name\": \"example-com-ml-dsa-87\", \"usage\": {\"asymmetric_signing\": \"ml_dsa_87\"}}"
 ```
 
-**Verify:** `scw keymanager key list region=${REGION:-fr-par}`
+**Verify (Hybrid):** `scw keymanager key list region=${REGION:-fr-par}`
+
+**Verify (CNSA 2.0):** `scw keymanager key list region=${REGION:-fr-par}`
 
 **References:** [Scaleway Key Manager Cryptographic Details (ML-KEM & ML-DSA)](https://www.scaleway.com/en/docs/key-manager/reference-content/cryptographic-details-key-manager/), [Scaleway Key Manager How-To: Create a Key](https://www.scaleway.com/en/docs/key-manager/how-to/create-km-key/)
 
@@ -1542,7 +1578,7 @@ resource "oci_load_balancer_listener" "example-com_https" {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```hcl
 # oci-pqc-tls.tf — CNSA 2.0 Aligned (OCI API Gateway SecP384r1MLKEM1024 + AES-256-GCM LB)
 # Note: OCI API Gateway supports SecP384r1MLKEM1024 automatically on TLS 1.3.
@@ -1576,7 +1612,7 @@ resource "oci_load_balancer_listener" "example-com_https" {
 }
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
 
 **References:** [OCI API Gateway Docs: Supported TLS Versions, Cipher Suites & PQC Groups](https://docs.oracle.com/en-us/iaas/Content/APIGateway/Tasks/apigatewaysupportedtlsversionsciphers.htm), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 Key Exchange)](https://datatracker.ietf.org/doc/html/rfc10024)
 
@@ -1617,7 +1653,7 @@ resource "aws_lb_listener" "example-com_nlb_tls" {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```hcl
 # aws-alb-nlb-pqc.tf — AWS ALB (CNSA 2.0 FIPS PQ) & NLB (FIPS TLS 1.3 PQ)
 # ALB: TLS 1.3 only, TLS_AES_256_GCM_SHA384 only, FIPS + CNSA 2.0 PQ
@@ -1649,7 +1685,9 @@ resource "aws_lb_listener" "example-com_nlb_tls" {
 }
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null`
 
 **References:** [AWS ALB TLS Security Policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html), [AWS NLB TLS Security Policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html), [Terraform Registry: aws_lb_listener Resource](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener)
 
@@ -1681,7 +1719,7 @@ resource "google_compute_target_https_proxy" "example-com_https" {
 #   --profile=MODERN --min-tls-version=1.3 --post-quantum-key-exchange=ENABLED --global
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```hcl
 # gcp-cloud-lb-pqc.tf — GCP Application Load Balancer (Strict RESTRICTED + TLS 1.3)
 # Note: GFE negotiates X25519MLKEM768 (NIST Cat 3); SecP384r1MLKEM1024 is not yet exposed.
@@ -1704,7 +1742,9 @@ resource "google_compute_target_https_proxy" "example-com_https" {
 #   --profile=RESTRICTED --min-tls-version=1.3 --post-quantum-key-exchange=ENABLED --global
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**Verify (CNSA 2.0):** `gcloud compute ssl-policies describe example-com-pqc-restricted --global`
 
 **References:** [Google Cloud Load Balancing: Post-Quantum TLS](https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls), [Google Cloud Load Balancing: Use SSL Policies](https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies), [Terraform Registry: google_compute_ssl_policy Resource](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_ssl_policy)
 
@@ -1731,7 +1771,7 @@ backend F_example-com_origin {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```vcl
 # fastly-origin-pqc.vcl — Fastly Origin Strict TLS 1.3 + ML-KEM
 # Note: Fastly currently negotiates X25519MLKEM768 (ML-KEM-768, NIST Cat 3).
@@ -1749,7 +1789,7 @@ backend F_example-com_origin {
 }
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
 
 **References:** [Fastly Blog: Future-Proofing TLS Encryption Against Quantum Threats](https://www.fastly.com/blog/future-proofing-tls-encryption-against-quantum-threats), [Fastly VCL Reference: backend Declaration (.ssl_enable_pq_kex)](https://www.fastly.com/documentation/reference/vcl/declarations/backend/), [Fastly API Reference: Backend TLS Properties](https://www.fastly.com/documentation/reference/api/services/backend/)
 
@@ -1777,7 +1817,7 @@ resource "aws_kms_alias" "example-com_mldsa65" {
 # aws kms verify --key-id alias/example-com-mldsa65 --message fileb://payload.bin --message-type RAW --signing-algorithm ML_DSA_SHAKE_256 --signature fileb://payload.sig
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```hcl
 # aws-kms-mldsa-pqc.tf — AWS KMS CNSA 2.0 / FIPS 204 ML-DSA-87 (NIST Category 5)
 resource "aws_kms_key" "example-com_mldsa87" {
@@ -1794,7 +1834,9 @@ resource "aws_kms_alias" "example-com_mldsa87" {
 # aws kms sign --key-id alias/example-com-mldsa87 --message fileb://mu-64bytes.bin --message-type EXTERNAL_MU --signing-algorithm ML_DSA_SHAKE_256 --query Signature --output text | base64 --decode > payload.sig
 ```
 
-**Verify:** `aws kms describe-key --key-id alias/{{domain_slug}}-mldsa65 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage,SigningAlgorithms:SigningAlgorithms}'`
+**Verify (Hybrid):** `aws kms describe-key --key-id alias/example-com-mldsa65 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage,SigningAlgorithms:SigningAlgorithms}'`
+
+**Verify (CNSA 2.0):** `aws kms describe-key --key-id alias/example-com-mldsa87 --query 'KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage,SigningAlgorithms:SigningAlgorithms}'`
 
 **References:** [AWS KMS Docs: Post-Quantum Keys in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/post-quantum-keys.html), [AWS CLI Reference: kms sign](https://docs.aws.amazon.com/cli/latest/reference/kms/sign.html), [AWS CLI Reference: kms verify](https://docs.aws.amazon.com/cli/latest/reference/kms/verify.html), [Terraform Registry: aws_kms_key Resource](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key)
 
@@ -1832,7 +1874,7 @@ resource "azapi_update_resource" "example-com_tls13" {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```hcl
 # azure-front-door-pqc.tf — Azure Front Door (CNSA 2.0: TLS 1.3 + AES-256-GCM + SecP384r1MLKEM1024)
 resource "azapi_update_resource" "example-com_cnsa2_tls" {
@@ -1855,7 +1897,9 @@ resource "azapi_update_resource" "example-com_cnsa2_tls" {
 }
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null`
 
 **References:** [Microsoft Learn: Azure Front Door TLS Key Exchange Policies](https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy), [Microsoft Learn: Microsoft.Cdn/profiles/customDomains Reference](https://learn.microsoft.com/en-us/azure/templates/microsoft.cdn/profiles/customdomains), [Terraform Registry: azurerm_cdn_frontdoor_custom_domain](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cdn_frontdoor_custom_domain), [Terraform Registry: azapi_update_resource](https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/update_resource)
 
@@ -1878,7 +1922,7 @@ gcloud kms keys create "example-com-ml-dsa-65" --keyring="$RING" --location="$LO
 gcloud kms keys create "example-com-slh-dsa-128s" --keyring="$RING" --location="$LOC" --purpose=asymmetric-signing --default-algorithm=pq-sign-slh-dsa-sha2-128s --protection-level=software
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 #!/usr/bin/env bash
 # gcp-kms-pqc.sh — Cloud KMS CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)
@@ -1889,7 +1933,9 @@ gcloud kms keys create "example-com-ml-kem-1024" --keyring="$RING" --location="$
 gcloud kms keys create "example-com-ml-dsa-87" --keyring="$RING" --location="$LOC" --purpose=asymmetric-signing --default-algorithm=pq-sign-ml-dsa-87 --protection-level=software
 ```
 
-**Verify:** `gcloud kms keys describe {{domain_slug}}-ml-kem-768 --keyring={{domain_slug}}-pqc-ring --location=global --format='value(purpose,versionTemplate.algorithm,versionTemplate.protectionLevel)'`
+**Verify (Hybrid):** `gcloud kms keys describe example-com-ml-kem-768 --keyring=example-com-pqc-ring --location=global --format='value(purpose,versionTemplate.algorithm,versionTemplate.protectionLevel)'`
+
+**Verify (CNSA 2.0):** `gcloud kms keys describe example-com-ml-dsa-87 --keyring=example-com-pqc-ring --location=global --format='value(purpose,versionTemplate.algorithm,versionTemplate.protectionLevel)'`
 
 **References:** [Google Cloud KMS: Key Encapsulation Mechanisms (ML-KEM & X-Wing)](https://docs.cloud.google.com/kms/docs/key-encapsulation-mechanisms), [Google Cloud KMS: Digital Signatures (ML-DSA & SLH-DSA)](https://docs.cloud.google.com/kms/docs/digital-signatures), [Google Cloud SDK Reference: gcloud kms keys create](https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/create), [Terraform Registry: google_kms_crypto_key Resource](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/kms_crypto_key)
 
@@ -1958,7 +2004,7 @@ spec:
       targetPort: 8080
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```yaml
 # eks-alb-nlb-pqc.yaml — Amazon EKS ALB/NLB (FIPS 140-3 PQ / CNSA 2.0)
 # Cluster-wide Helm default for FIPS-validated hybrid ML-KEM:
@@ -1992,7 +2038,9 @@ spec:
                   number: 8080
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [AWS Load Balancer Controller Ingress Annotations](https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/ingress/annotations/), [AWS ALB Post-Quantum TLS Security Policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html)
 
@@ -2041,7 +2089,7 @@ spec:
       - P-256
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```yaml
 # envoy-gateway-pqc.yaml — Envoy Gateway (CNSA 2.0 / Strict TLS 1.3)
 apiVersion: gateway.envoyproxy.io/v1alpha1
@@ -2061,7 +2109,9 @@ spec:
       - X25519MLKEM768
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [Envoy Gateway API Extension Types (ClientTrafficPolicy TLS)](https://gateway.envoyproxy.io/v1.9/api/extension_types/), [Kubernetes Gateway API TLS Routing Guide](https://gateway-api.sigs.k8s.io/guides/user-guides/tls-routing/)
 
@@ -2091,9 +2141,9 @@ data:
   hsts-preload: "true"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```yaml
-# ingress-nginx-pqc-configmap.yaml — CNSA 2.0 Strict (Requires OpenSSL 3.5+ Build)
+# ingress-nginx-pqc-configmap.yaml — CNSA 2.0 (Requires OpenSSL 3.5+ Build)
 # Consider migrating to AWS ALB FIPS-PQ or Envoy Gateway for actively patched PQC.
 apiVersion: v1
 kind: ConfigMap
@@ -2110,7 +2160,9 @@ data:
   hsts-preload: "true"
 ```
 
-**Verify:** `kubectl -n ingress-nginx exec deploy/ingress-nginx-controller -- nginx -V 2>&1 | grep -i openssl && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `kubectl -n ingress-nginx exec deploy/ingress-nginx-controller -- nginx -V 2>&1 | grep -i openssl && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [Kubernetes Ingress-NGINX TLS Configuration](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/configmap/), [Kubernetes Steering & SRC: Ingress NGINX Retirement Statement (Jan 2026)](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/)
 
@@ -2135,7 +2187,7 @@ spec:
         - P-256
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```yaml
 # istio-pqc-operator.yaml — Istio 1.27+ Strict PQC / Compliance Profile
 apiVersion: install.istio.io/v1alpha1
@@ -2158,7 +2210,9 @@ spec:
             value: "fips-140-2"
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `istioctl analyze -A`
 
 **References:** [Istio Security & PeerAuthentication Docs](https://istio.io/latest/docs/concepts/security/), [Envoy Proxy TLS Transport Socket Docs](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto)
 
@@ -2185,7 +2239,7 @@ openssl s_client -connect example.com:6443 -tls1_3 -brief 2>&1 | grep -iE 'TLSv1
 #   - --tls-min-version=VersionTLS13
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # k8s-control-plane-pqc.sh — Enforce TLS 1.3 Only on kube-apiserver & etcd (Self-Managed)
 # /etc/kubernetes/manifests/kube-apiserver.yaml:
@@ -2200,7 +2254,9 @@ openssl s_client -connect example.com:6443 -tls1_3 -brief 2>&1 | grep -iE 'TLSv1
 kubectl -n kube-system exec etcd-control-plane-1 -- etcd --version
 ```
 
-**Verify:** `openssl s_client -connect example.com:6443 -servername example.com -tls1_3 -brief 2>&1 | grep -iE 'protocol|group|key'`
+**Verify (Hybrid):** `openssl s_client -connect example.com:6443 -servername example.com -tls1_3 -brief 2>&1 | grep -iE 'protocol|group|key'`
+
+**Verify (CNSA 2.0):** `kubectl version -o json | jq '{client: .clientVersion.goVersion, server: .serverVersion.goVersion}'`
 
 **References:** [Kubernetes API Server CLI Reference (TLS)](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/), [Go crypto/tls Post-Quantum Key Exchange](https://pkg.go.dev/crypto/tls)
 
@@ -2227,7 +2283,7 @@ systemctl show docker containerd -p Environment | grep -i tlsmlkem || echo 'OK: 
 openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # /etc/docker/daemon.json — Enforce Mutual TLS on Remote Docker API
 {
@@ -2239,7 +2295,9 @@ openssl s_client -connect example.com:443 -servername example.com -tls1_3 -group
 }
 ```
 
-**Verify:** `docker version --format '{{.Server.GoVersion}} / {{.Client.GoVersion}}' && containerd --version`
+**Verify (Hybrid):** `docker version --format '{{.Server.GoVersion}} / {{.Client.GoVersion}}' && containerd --version`
+
+**Verify (CNSA 2.0):** `docker version --format '{{.Server.GoVersion}} / {{.Client.GoVersion}}' && containerd --version`
 
 **References:** [Docker Docs: Protect the Docker Daemon Socket with TLS](https://docs.docker.com/engine/security/protect-access/), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
@@ -2276,7 +2334,7 @@ hubble:
         enabled: true
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```yaml
 # cilium-pqc-values.yaml — CNSA 2.0 Profile (AES-256-GCM IPsec + Strict Node Encryption)
 encryption:
@@ -2292,7 +2350,9 @@ encryption:
     secretName: cilium-ipsec-keys
 ```
 
-**Verify:** `cilium status && cilium encrypt status`
+**Verify (Hybrid):** `cilium status && cilium encrypt status`
+
+**Verify (CNSA 2.0):** `kubectl -n kube-system exec ds/cilium -- cilium-dbg encrypt status`
 
 **References:** [Cilium Transparent Encryption (IPsec & WireGuard)](https://docs.cilium.io/en/stable/security/network/encryption/), [Cilium WireGuard Encryption Reference](https://docs.cilium.io/en/stable/security/network/encryption-wireguard/)
 
@@ -2319,7 +2379,7 @@ proxy:
 # step certificate create root.linkerd.cluster.local ca.crt ca.key --profile root-ca --kty EC --curve P-384 --no-password --insecure
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```yaml
 # linkerd-pqc-values.yaml — High-Assurance Zero-Trust Mesh (Deny Unauthenticated + 12h Leaf TTL)
 identity:
@@ -2330,7 +2390,9 @@ proxy:
   defaultInboundPolicy: deny
 ```
 
-**Verify:** `linkerd check && linkerd check --proxy`
+**Verify (Hybrid):** `linkerd check && linkerd check --proxy`
+
+**Verify (CNSA 2.0):** `linkerd viz tap deploy/web --namespace default | grep 'tls=true' | head -n 5`
 
 **References:** [Linkerd Automatic mTLS Documentation](https://linkerd.io/2-edge/features/automatic-mtls/), [Linkerd Authorization Policy Reference (defaultInboundPolicy)](https://linkerd.io/docs/reference/authorization-policy/)
 
@@ -2355,7 +2417,7 @@ tls://.:853 {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # Corefile — Strict Encrypted DoT Forwarding + Mutual TLS Client Verification
 tls://.:853 {
@@ -2369,7 +2431,7 @@ tls://.:853 {
 }
 ```
 
-**Verify:** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [CoreDNS TLS Plugin Reference](https://coredns.io/plugins/tls/), [CoreDNS Forward Plugin Reference (DoT)](https://coredns.io/plugins/forward/)
 
@@ -2395,7 +2457,7 @@ data:
   reposerver.tls.maxversion: "1.3"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```yaml
 # argocd-cmd-params-cm.yaml — Strict TLS 1.3 + External OpenSSL 3.5+ Ingress for ML-KEM-1024
 # Note: Front argocd-server with OpenSSL 3.5+ NGINX/HAProxy if SecP384r1MLKEM1024 is mandated
@@ -2411,7 +2473,9 @@ data:
   controller.repo.server.strict.tls: "true"
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `kubectl -n argocd get cm argocd-cmd-params-cm -o yaml | grep -i tls`
 
 **References:** [Argo CD Operator Manual: TLS Configuration](https://argo-cd.readthedocs.io/en/stable/operator-manual/tls/), [Argo CD argocd-cmd-params-cm.yaml Reference](https://github.com/argoproj/argo-cd/blob/master/docs/operator-manual/argocd-cmd-params-cm.yaml)
 
@@ -2458,7 +2522,7 @@ spec:
     rotationPolicy: Always
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```yaml
 # cert-manager-p384-acme.yaml — CNSA 2.0 Transitional (Strict ECDSA P-384 + Short Lifetime)
 apiVersion: cert-manager.io/v1
@@ -2481,7 +2545,9 @@ spec:
     rotationPolicy: Always
 ```
 
-**Verify:** `kubectl get certificate -A -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name,ALG:.spec.privateKey.algorithm,SIZE:.spec.privateKey.size,ROTATE:.spec.privateKey.rotationPolicy'`
+**Verify (Hybrid):** `kubectl get certificate -A -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name,ALG:.spec.privateKey.algorithm,SIZE:.spec.privateKey.size,ROTATE:.spec.privateKey.rotationPolicy'`
+
+**Verify (CNSA 2.0):** `kubectl get secret example-com-tls -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID'`
 
 **References:** [cert-manager v1.18 Release Notes (spec.acme.profile)](https://cert-manager.io/docs/releases/release-notes/release-notes-1.18/), [cert-manager ACME Issuer Configuration Docs](https://cert-manager.io/docs/configuration/acme/)
 
@@ -2507,7 +2573,7 @@ sudo update-crypto-policies --set DEFAULT
 update-crypto-policies --show
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # openshift-rhel10-pqc.sh — CNSA 2.0 / FIPS Mode (SecP384r1MLKEM1024)
 oc patch ingresscontroller default -n openshift-ingress-operator \
@@ -2518,7 +2584,9 @@ fips-mode-setup --check
 update-crypto-policies --show
 ```
 
-**Verify:** `oc get ingresscontroller default -n openshift-ingress-operator -o jsonpath='{.spec.tlsSecurityProfile}' && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `oc get ingresscontroller default -n openshift-ingress-operator -o jsonpath='{.spec.tlsSecurityProfile}' && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `update-crypto-policies --show`
 
 **References:** [Red Hat: Why Red Hat's PQC Strategy Is Already in Production (RHEL 10.1 & OCP 4.22)](https://www.redhat.com/en/blog/building-levee-why-red-hats-post-quantum-strategy-already-production), [Red Hat Knowledgebase 7119430: Interoperability of RHEL 10 PQC](https://access.redhat.com/kb/7119430)
 
@@ -2590,9 +2658,9 @@ spec:
         name: internal-backend-ca
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```yaml
-# gateway-api-e2e-pqc-tls.yaml — End-to-End Gateway API TLS (CNSA 2.0 Strict)
+# gateway-api-e2e-pqc-tls.yaml — End-to-End Gateway API TLS (CNSA 2.0)
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -2632,7 +2700,9 @@ spec:
         name: cnsa2-internal-ca
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -alpn h2 -brief </dev/null && kubectl get backendtlspolicy,clienttrafficpolicy -A`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -alpn h2 -brief </dev/null && kubectl get backendtlspolicy,clienttrafficpolicy -A`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -alpn h2 -brief </dev/null && kubectl get backendtlspolicy -o wide`
 
 **References:** [Kubernetes Gateway API: TLS Configuration Guide](https://gateway-api.sigs.k8s.io/guides/user-guides/tls/), [Kubernetes Gateway API: BackendTLSPolicy v1 Reference](https://gateway-api.sigs.k8s.io/reference/api-types/policy/backendtlspolicy/), [Envoy Gateway API Extension Types (ClientTrafficPolicy TLS)](https://gateway.envoyproxy.io/v1.9/api/extension_types/)
 
@@ -2693,7 +2763,7 @@ spec:
             secretName: example-com-tls
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```yaml
 # keycloak-pqc-deployment.yaml — Keycloak 26+ Strict TLS 1.3 + JDK 27 SecP384r1MLKEM1024 (CNSA 2.0)
 apiVersion: apps/v1
@@ -2744,7 +2814,9 @@ spec:
             secretName: example-com-tls
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null`
 
 **References:** [Keycloak Server Guide: Configuring TLS](https://www.keycloak.org/server/enabletls), [Keycloak Server Guide: Using a Reverse Proxy](https://www.keycloak.org/server/reverseproxy), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
@@ -2795,7 +2867,7 @@ spec:
       namespace: default
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```yaml
 # traefik-tlsoption-pqc.yaml — Traefik v3.6+ Strict Hybrid PQC Only (CNSA 2.0 / PQ-Only Clients)
 # Note: SecP384r1MLKEM1024 & SecP256r1MLKEM768 require Traefik v3.6+ (Go 1.26+)
@@ -2814,7 +2886,9 @@ spec:
     - X25519MLKEM768
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null`
 
 **References:** [Traefik Proxy Docs: TLS Options & Post-Quantum curvePreferences](https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/tls-options/), [Traefik Proxy Docs: TLS Algorithms & Post-Quantum Key Exchange](https://doc.traefik.io/traefik/security/tls-algorithms/), [Traefik PR #11731: Support X25519MLKEM768 in curvePreferences (v3.5+)](https://github.com/traefik/traefik/pull/11731)
 
@@ -2853,7 +2927,7 @@ internalTLS:
   certSource: "auto"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```yaml
 # harbor-pqc-values.yaml — Harbor Helm Chart via Gateway API HTTPRoute (Envoy Gateway SecP384r1MLKEM1024)
 # Attach an Envoy Gateway ClientTrafficPolicy with ecdhCurves: [SecP384r1MLKEM1024, X25519MLKEM768] to the Gateway
@@ -2883,7 +2957,7 @@ internalTLS:
 # until FIPS 204 (ML-DSA) OCI signature verification lands upstream.
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
 
 **References:** [Harbor Helm Chart values.yaml (expose.tls, ingress, route, internalTLS)](https://github.com/goharbor/harbor-helm/blob/main/values.yaml), [Harbor Docs: High Availability Installation with Helm](https://goharbor.io/docs/2.14.0/install-config/harbor-ha-helm/), [Harbor Docs: Sign Images (Cosign & Notation)](https://goharbor.io/docs/2.14.0/working-with-projects/working-with-images/sign-images/)
 
@@ -2932,7 +3006,7 @@ spec:
           port: 8080
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```yaml
 # contour-envoy-pqc.yaml — Project Contour Strict MLKEM1024 / TLS 1.3 Only
 apiVersion: projectcontour.io/v1alpha1
@@ -2951,7 +3025,9 @@ spec:
           - X25519MLKEM768
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null && kubectl -n projectcontour get contourconfiguration,httpproxy -A`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null && kubectl -n projectcontour get contourconfiguration,httpproxy -A`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups MLKEM1024 -brief </dev/null`
 
 **References:** [Project Contour API Reference (ContourConfiguration & EnvoyTLS)](https://projectcontour.io/docs/main/config/api/), [Envoy Proxy TLS Transport Socket (CommonTlsContext ecdh_curves)](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto)
 
@@ -2978,7 +3054,7 @@ HostKeyAlgorithms ssh-ed25519,ecdsa-sha2-nistp384
 #     WarnWeakCrypto yes  # OpenSSH 10.1+ (default on)
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```ini
 # /etc/ssh/sshd_config.d/99-pqc.conf — Strict Post-Quantum SSH Only
 # Rejects any client that cannot negotiate hybrid post-quantum KEX
@@ -2991,7 +3067,9 @@ PasswordAuthentication no
 PermitRootLogin prohibit-password
 ```
 
-**Verify:** `sudo sshd -T | grep -i kexalgorithms && ssh -vv example.com 2>&1 | grep 'kex: algorithm:'`
+**Verify (Hybrid):** `sudo sshd -T | grep -i kexalgorithms && ssh -vv example.com 2>&1 | grep 'kex: algorithm:'`
+
+**Verify (CNSA 2.0):** `sudo sshd -T | grep -i kexalgorithms && ssh -vv example.com 2>&1 | grep 'kex: algorithm:'`
 
 **References:** [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html), [OpenSSH Release Notes](https://www.openssh.com/releasenotes.html)
 
@@ -3020,7 +3098,7 @@ curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" |
   jq -r '.devices[] | select(.clientVersion | split("-")[0] | split(".") | map(tonumber) < [1,106,3]) | "STALE: \(.hostname) (\(.clientVersion)) - \(.os)"'
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # Note: Tailscale v1.106.3 uses ML-KEM-768 (NIST Level 3) inside Noise IKhfs.
 # For strict NSA CNSA 2.0 Level 5 (ML-KEM-1024), use strongSwan IKEv2 (RFC 9370).
@@ -3034,7 +3112,9 @@ curl -s -u "$TS_API_KEY:" "https://api.tailscale.com/api/v2/tailnet/-/devices" |
   jq -r '.devices[] | select(.clientVersion | split("-")[0] | split(".") | map(tonumber) < [1,106,3]) | "STALE: \(.hostname) (\(.clientVersion))"'
 ```
 
-**Verify:** `tailscale status --verbose | grep hybrid-pq && tailscale status --json | jq -r '.Peer[] | [.HostName, .Protocol] | @tsv'`
+**Verify (Hybrid):** `tailscale status --verbose | grep hybrid-pq && tailscale status --json | jq -r '.Peer[] | [.HostName, .Protocol] | @tsv'`
+
+**Verify (CNSA 2.0):** `tailscale version && tailscale status --verbose`
 
 **References:** [Tailscale v1.106.3 Changelog (ML-KEM-768)](https://tailscale.com/changelog#2026-12-02), [Tailscale Blog: Post-Quantum Key Exchange in Tailscale v1.106](https://tailscale.com/blog/pqc-key-exchange)
 
@@ -3061,7 +3141,7 @@ rp exchange /etc/rosenpass/server.rosenpass-secret \
 # 3. In /etc/wireguard/wg0.conf set: MTU = 1380
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # Note: For strict CNSA 2.0 VPN compliance, prefer strongSwan IKEv2 with ML-KEM-1024.
 # Rosenpass provides defense-in-depth (Classic McEliece + ML-KEM) for WireGuard:
@@ -3075,7 +3155,9 @@ rp exchange /etc/rosenpass/server.rosenpass-secret \
   allowed-ips 10.200.0.2/32
 ```
 
-**Verify:** `sudo wg show wg0 preshared-keys && systemctl status rosenpass`
+**Verify (Hybrid):** `sudo wg show wg0 preshared-keys && systemctl status rosenpass`
+
+**Verify (CNSA 2.0):** `sudo wg show wg0 preshared-keys && systemctl status rosenpass`
 
 **References:** [Rosenpass High-Level CLI (rp) Documentation](https://rosenpass.eu/docs/rosenpass-tool/manuals/rp/), [WireGuard Protocol & Cryptography](https://www.wireguard.com/protocol/)
 
@@ -3110,7 +3192,7 @@ connections {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```ini
 # /etc/swanctl/conf.d/pqc-vpn.conf — strongSwan 6.0+ (CNSA 2.0 Level 5)
 connections {
@@ -3135,7 +3217,9 @@ connections {
 }
 ```
 
-**Verify:** `swanctl --list-algs | grep -i ml_kem && swanctl --list-sas`
+**Verify (Hybrid):** `swanctl --list-algs | grep -i ml_kem && swanctl --list-sas`
+
+**Verify (CNSA 2.0):** `swanctl --list-algs | grep -i ml_kem && swanctl --list-sas`
 
 **References:** [strongSwan Post-Quantum Cryptography Docs](https://docs.strongswan.org/docs/latest/config/IKEv2CipherSuites.html), [IETF RFC 9370 (IKEv2 Multiple Key Exchanges)](https://datatracker.ietf.org/doc/html/rfc9370)
 
@@ -3164,7 +3248,7 @@ smtpd_tls_exclude_ciphers     = aNULL, MD5, RC4, 3DES, DES, SEED, IDEA
 # ssl_curve_list = X25519MLKEM768:X25519:prime256v1
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```ini
 # /etc/postfix/main.cf — Postfix 3.10+ (CNSA 2.0 Curves)
 tls_eecdh_auto_curves = SecP384r1MLKEM1024 X25519MLKEM768 secp384r1
@@ -3181,7 +3265,9 @@ smtpd_tls_mandatory_protocols = >=TLSv1.3
 # ssl_curve_list = SecP384r1MLKEM1024:MLKEM1024
 ```
 
-**Verify:** `openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.example.com:25 -servername mail.example.com -brief`
+**Verify (Hybrid):** `openssl s_client -tls1_3 -groups X25519MLKEM768 -starttls smtp -connect mail.example.com:25 -servername mail.example.com -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -tls1_3 -groups SecP384r1MLKEM1024 -starttls smtp -connect mail.example.com:25 -servername mail.example.com -brief`
 
 **References:** [Postfix TLS Support README](https://www.postfix.org/TLS_README.html), [Dovecot SSL/TLS Configuration Docs](https://doc.dovecot.org/latest/core/config/ssl.html)
 
@@ -3225,9 +3311,9 @@ gitlab_sshd['ciphers'] = %w(
 )
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```ruby
-# /etc/gitlab/gitlab.rb — Self-Hosted GitLab Omnibus (CNSA 2.0 Strict)
+# /etc/gitlab/gitlab.rb — Self-Hosted GitLab Omnibus (CNSA 2.0)
 # Apply with: sudo gitlab-ctl reconfigure
 external_url 'https://example.com'
 
@@ -3247,7 +3333,9 @@ gitlab_sshd['ciphers'] = %w(aes256-gcm@openssh.com)
 gitlab_sshd['macs'] = %w(hmac-sha2-512-etm@openssh.com)
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief && ssh -vv -T git@example.com 2>&1 | grep 'kex: algorithm:'`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief && ssh -vv -T git@example.com 2>&1 | grep 'kex: algorithm:'`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief && ssh -vv -T git@example.com 2>&1 | grep 'kex: algorithm:'`
 
 **References:** [GitLab Omnibus SSL / NGINX Configuration](https://docs.gitlab.com/omnibus/settings/ssl/), [GitLab SSH (gitlab-sshd) Administration Docs](https://docs.gitlab.com/administration/operations/gitlab_sshd/)
 
@@ -3285,7 +3373,7 @@ eap {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```conf
 # /etc/freeradius/3.0/mods-enabled/eap — CNSA 2.0 / WPA3-Enterprise 192-bit
 # Pair with AP Suite-B 192-bit (GCMP-256) + P-384 / ML-DSA private CA
@@ -3309,7 +3397,9 @@ eap {
 }
 ```
 
-**Verify:** `eapol_test -c eap-tls13.conf -a 127.0.0.1 -s testing123 && openssl version`
+**Verify (Hybrid):** `eapol_test -c eap-tls13.conf -a 127.0.0.1 -s testing123 && openssl version`
+
+**Verify (CNSA 2.0):** `eapol_test -c eap-tls13-cnsa2.conf -a 127.0.0.1 -s testing123`
 
 **References:** [FreeRADIUS EAP Module Configuration Docs](https://www.freeradius.org/documentation/freeradius-server/4.0.0/reference/raddb/mods-available/eap.html), [IETF RFC 9190 (EAP-TLS 1.3)](https://datatracker.ietf.org/doc/html/rfc9190)
 
@@ -3350,9 +3440,9 @@ eap {
     }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```ini
-# /etc/krb5.conf — CNSA 2.0 Strict Kerberos (RFC 8009 AES-256-SHA384 + Mandatory FAST)
+# /etc/krb5.conf — CNSA 2.0 Kerberos (RFC 8009 AES-256-SHA384 + Mandatory FAST)
 # Pair with Windows Server 2025 Kerberos Armoring (FAST) GPO & AES-256-SHA384 enabled.
 [libdefaults]
     default_realm = EXAMPLE.COM
@@ -3376,7 +3466,9 @@ eap {
     }
 ```
 
-**Verify:** `kinit -k -t /etc/krb5.keytab -c /tmp/armor.cc && kinit -T /tmp/armor.cc user@example.com && klist -e`
+**Verify (Hybrid):** `kinit -k -t /etc/krb5.keytab -c /tmp/armor.cc && kinit -T /tmp/armor.cc user@example.com && klist -e`
+
+**Verify (CNSA 2.0):** `klist -e | grep -i 'aes256-cts-hmac-sha384-192'`
 
 **References:** [IETF KITTEN Draft: PKINIT PQC with ML-KEM](https://datatracker.ietf.org/doc/draft-ietf-kitten-pkinit-pqc/), [IETF RFC 8009 (AES-256 HMAC-SHA-384 for Kerberos 5)](https://datatracker.ietf.org/doc/html/rfc8009), [IETF RFC 6113 (Kerberos FAST Armoring)](https://datatracker.ietf.org/doc/html/rfc6113), [MIT Kerberos krb5.conf Administration Docs](https://web.mit.edu/kerberos/krb5-latest/doc/admin/conf_files/krb5_conf.html)
 
@@ -3407,9 +3499,9 @@ ssl.truststore.type=PKCS12
 # export KAFKA_OPTS="-Djdk.tls.namedGroups=X25519MLKEM768,SecP256r1MLKEM768,x25519,secp256r1"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```properties
-# server.properties — Apache Kafka CNSA 2.0 Strict (ML-KEM-1024)
+# server.properties — Apache Kafka CNSA 2.0
 listeners=SSL://0.0.0.0:9093
 advertised.listeners=SSL://example.com:9093
 security.inter.broker.protocol=SSL
@@ -3424,7 +3516,7 @@ ssl.endpoint.identification.algorithm=HTTPS
 # export KAFKA_OPTS="-Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768"
 ```
 
-**Verify:** `openssl s_client -connect example.com:9093 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:9093 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Apache Kafka Documentation: Encryption & Authentication using SSL](https://kafka.apache.org/documentation/#security_ssl), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
@@ -3455,9 +3547,9 @@ cert /etc/openvpn/server/example.com.crt
 key /etc/openvpn/server/example.com.key
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```conf
-# /etc/openvpn/server/server.conf — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM)
+# /etc/openvpn/server/server.conf — CNSA 2.0 (ML-KEM-1024 + AES-256-GCM)
 port 1194
 proto udp
 dev tun
@@ -3473,7 +3565,9 @@ cert /etc/openvpn/server/example.com.crt
 key /etc/openvpn/server/example.com.key
 ```
 
-**Verify:** `openvpn --version && grep -E 'tls-version-min|tls-groups|data-ciphers' /etc/openvpn/server/server.conf`
+**Verify (Hybrid):** `openvpn --version && grep -E 'tls-version-min|tls-groups|data-ciphers' /etc/openvpn/server/server.conf`
+
+**Verify (CNSA 2.0):** `openvpn --version && grep -E 'tls-version-min|tls-groups|data-ciphers' /etc/openvpn/server/server.conf`
 
 **References:** [OpenVPN 2.6 Reference Manual (tls-groups & tls-crypt-v2)](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/), [OpenVPN Security Advisories & Releases](https://openvpn.net/security-advisories/), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
@@ -3495,9 +3589,9 @@ ssl_curve_list = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1
 ssl_server_prefer_ciphers = no
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```conf
-# /etc/dovecot/conf.d/10-ssl-pqc.conf — Dovecot 2.4+ CNSA 2.0 Strict (ML-KEM-1024)
+# /etc/dovecot/conf.d/10-ssl-pqc.conf — Dovecot 2.4+ CNSA 2.0 (ML-KEM-1024)
 ssl = required
 ssl_server_cert_file = /etc/ssl/certs/example.com-fullchain.pem
 ssl_server_key_file = /etc/ssl/private/example.com-privkey.pem
@@ -3508,7 +3602,9 @@ ssl_cipher_suites = TLS_AES_256_GCM_SHA384
 ssl_server_prefer_ciphers = yes
 ```
 
-**Verify:** `openssl s_client -connect example.com:993 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:993 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:993 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [Dovecot Official SSL/TLS Configuration Docs](https://doc.dovecot.org/latest/core/config/ssl.html), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
@@ -3538,9 +3634,9 @@ forward-zone:
     forward-addr: 1.0.0.1@853#cloudflare-dns.com
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```conf
-# /etc/unbound/unbound.conf.d/pqc-dot.conf — CNSA 2.0 Strict DoT
+# /etc/unbound/unbound.conf.d/pqc-dot.conf — CNSA 2.0 DoT
 # Pin Groups = SecP384r1MLKEM1024:X25519MLKEM768 in /etc/ssl/openssl.cnf
 server:
     interface: 0.0.0.0@853
@@ -3550,7 +3646,7 @@ server:
     tls-system-cert: yes
 ```
 
-**Verify:** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [NLnet Labs Unbound Configuration Reference](https://nlnetlabs.nl/documentation/unbound/unbound.conf/), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
@@ -3587,7 +3683,7 @@ peer-transport-security:
 # }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```yaml
 # Note: Go 1.24/1.25 crypto/tls defaults to X25519MLKEM768 (NIST Level 3).
 # Enforce TLS 1.3 + mutual TLS on etcd & NATS and pair with KMS AES-256 encryption at rest:
@@ -3598,7 +3694,7 @@ peer-transport-security:
   client-cert-auth: true
 ```
 
-**Verify:** `openssl s_client -connect example.com:2379 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:2379 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [etcd Security & Transport TLS Model](https://etcd.io/docs/v3.7/op-guide/security/), [NATS Server TLS Encryption Docs](https://docs.nats.io/learn/security/encryption), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
@@ -3625,9 +3721,9 @@ ssl_options.ciphers.2  = TLS_CHACHA20_POLY1305_SHA256
 # For immediate hybrid X25519MLKEM768 on AMQPS 5671, front RabbitMQ with HAProxy 3.2+ / Envoy (OpenSSL 3.5+)
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```conf
-# /etc/rabbitmq/rabbitmq.conf — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + HAProxy ML-KEM-1024 Frontend)
+# /etc/rabbitmq/rabbitmq.conf — CNSA 2.0 (TLS 1.3 AES-256-GCM + HAProxy ML-KEM-1024 Frontend)
 listeners.tcp = none
 listeners.ssl.default = 127.0.0.1:5672
 ssl_options.versions.1 = tlsv1.3
@@ -3636,7 +3732,7 @@ ssl_options.verify     = verify_peer
 ssl_options.fail_if_no_peer_cert = true
 ```
 
-**Verify:** `openssl s_client -connect example.com:5671 -servername example.com -tls1_3 -groups X25519MLKEM768:X25519 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:5671 -servername example.com -tls1_3 -groups X25519MLKEM768:X25519 -brief`
 
 **References:** [RabbitMQ Official TLS / SSL Configuration Guide](https://www.rabbitmq.com/docs/ssl), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
@@ -3664,9 +3760,9 @@ options {
 };
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```conf
-// /etc/bind/named.conf.options — BIND 9 CNSA 2.0 Strict DoT / XoT
+// /etc/bind/named.conf.options — BIND 9 CNSA 2.0 DoT / XoT
 // Pin Groups = SecP384r1MLKEM1024:X25519MLKEM768 in /etc/ssl/openssl.cnf
 tls pqc-cnsa2 {
     cert-file "/etc/ssl/certs/example.com-fullchain.pem";
@@ -3676,7 +3772,7 @@ tls pqc-cnsa2 {
 };
 ```
 
-**Verify:** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [ISC BIND 9 Official Configuration Reference](https://bind9.readthedocs.io/en/latest/reference.html), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
@@ -3703,7 +3799,7 @@ HONOR_CIPHER_ORDER=0
 # Apply: systemctl restart pveproxy ssh
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # /etc/default/pveproxy — CNSA 2.0 Profile (OpenSSL 3.5+ ML-KEM-1024)
 CIPHERSUITES="TLS_AES_256_GCM_SHA384"
@@ -3719,7 +3815,7 @@ HONOR_CIPHER_ORDER=0
 # Apply: systemctl restart pveproxy ssh
 ```
 
-**Verify:** `openssl s_client -connect example.com:8006 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:8006 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Proxmox VE Certificate Management & pveproxy TLS](https://pve.proxmox.com/wiki/Certificate_Management), [Erlang/OTP SSL Standards Compliance (TLS 1.3 ML-KEM)](https://www.erlang.org/doc/apps/ssl/standards_compliance.html), [RabbitMQ Erlang Version Requirements](https://www.rabbitmq.com/docs/which-erlang)
 
@@ -3741,7 +3837,7 @@ pipelining = True
 ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256 -o Ciphers=aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```ini
 # ansible.cfg — Strict Post-Quantum SSH KEX Only (Fails Closed Against Legacy Hosts)
 [defaults]
@@ -3753,7 +3849,9 @@ pipelining = True
 ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768x25519-sha256 -o Ciphers=aes256-gcm@openssh.com -o WarnWeakCrypto=yes
 ```
 
-**Verify:** `ssh -V && ansible all -m ping -vvv 2>&1 | grep -iE 'kex: algorithm:|mlkem768'`
+**Verify (Hybrid):** `ssh -V && ansible all -m ping -vvv 2>&1 | grep -iE 'kex: algorithm:|mlkem768'`
+
+**Verify (CNSA 2.0):** `ssh -G example.com | grep -i '^kexalgorithms'`
 
 **References:** [Ansible Configuration Settings Reference](https://docs.ansible.com/projects/ansible/latest/reference_appendices/config.html), [Ansible Builtin SSH Connection Plugin Docs](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/ssh_connection.html)
 
@@ -3783,7 +3881,7 @@ key_out = "/run/rosenpass/peer-psk"
 # wg set wg0 peer <peer-wireguard-public-key> preshared-key /run/rosenpass/peer-psk
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```toml
 # /etc/rosenpass/rosenpass.toml — strict profile: dedicated management interface only
 # Note: Rosenpass uses Classic McEliece + ML-KEM based exchange, not CNSA 2.0 ML-KEM-1024 parameters.
@@ -3799,7 +3897,9 @@ endpoint = "10.0.0.2:9999"
 key_out = "/run/rosenpass/peer-psk"
 ```
 
-**Verify:** `rosenpass --version && wg show wg0 | grep -i 'preshared key'`
+**Verify (Hybrid):** `rosenpass --version && wg show wg0 | grep -i 'preshared key'`
+
+**Verify (CNSA 2.0):** `rosenpass --version && wg show wg0 | grep -i 'preshared key'`
 
 **References:** [Rosenpass CLI & Config Reference Manual](https://rosenpass.eu/docs/rosenpass-tool/manuals/rp_manual/), [Rosenpass Source Repository (GitHub)](https://github.com/rosenpass/rosenpass)
 
@@ -3826,7 +3926,7 @@ tshark -r "$SRC" -Y 'tls.handshake.type == 1 && tls.handshake.extensions_support
   -T fields -e ip.src | sort | uniq -c | sort -rn | head -n 20
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```bash
 #!/usr/bin/env bash
 # Flag any TLS 1.3 session that did NOT negotiate SecP384r1MLKEM1024 (4589) or X25519MLKEM768 (4588)
@@ -3837,7 +3937,9 @@ tshark -r "$SRC" -Y 'tls.handshake.type == 2 && !(tls.handshake.extensions_key_s
   | sort | uniq -c | sort -rn | head -n 50
 ```
 
-**Verify:** `tshark --version | head -n 1 && zeek --version`
+**Verify (Hybrid):** `tshark --version | head -n 1 && zeek --version`
+
+**Verify (CNSA 2.0):** `tshark -r capture.pcap -Y 'tls.handshake.type == 2' -T fields -e tls.handshake.extensions_key_share_group | sort | uniq -c`
 
 **References:** [Wireshark TLS Display Filter Reference](https://www.wireshark.org/docs/dfref/t/tls.html), [Zeek SSL Base Script Reference](https://docs.zeek.org/en/master/scripts/base/protocols/ssl/main.zeek.html), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 KEX)](https://datatracker.ietf.org/doc/html/rfc10024)
 
@@ -3864,7 +3966,7 @@ tls_server_config:
 # min_tls_version = TLS1.3
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```yaml
 # /etc/prometheus/web-config.yml — strict mTLS for scrape and remote-write endpoints
 tls_server_config:
@@ -3876,7 +3978,7 @@ tls_server_config:
 # Note: Go 1.24+ ships X25519MLKEM768; terminate SecP384r1MLKEM1024 on an OpenSSL 3.5+ proxy if CNSA 2.0 Level 5 is mandatory.
 ```
 
-**Verify:** `openssl s_client -connect example.com:9090 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:9090 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Prometheus HTTPS and TLS Configuration](https://prometheus.io/docs/prometheus/latest/configuration/https/), [Grafana Security Configuration Docs](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/)
 
@@ -3905,7 +4007,7 @@ management api gnmi
    no shutdown
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 ! Arista EOS 4.36.2F+ — CNSA 2.0 Level 5 SSL Profile (SecP384r1MLKEM1024 / MLKEM1024)
 management security
@@ -3924,7 +4026,9 @@ management api gnmi
    no shutdown
 ```
 
-**Verify:** `show management security ssl profile PQC_HYBRID key-establishment-group`
+**Verify (Hybrid):** `show management security ssl profile PQC_HYBRID key-establishment-group`
+
+**Verify (CNSA 2.0):** `show management security ssl profile PQC_CNSA2 key-establishment-group`
 
 **References:** [Arista EOS Control Plane Security User Manual (SSL Profile & ML-KEM)](https://www.arista.com/en/um-eos/eos-control-plane-security), [IETF RFC 10024 (Hybrid PQ/T TLS 1.3 Key Exchange)](https://datatracker.ietf.org/doc/html/rfc10024)
 
@@ -3956,7 +4060,7 @@ set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-co
 set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-com-ppk1 enabled yes
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 # PAN-OS 12.1+ CLI (set format) — CNSA 2.0 Level 5 Aligned (Hybrid ML-KEM-1024 + Mandatory PQ-PPK)
 # Note: PAN-OS IKEv2 uses RFC 9370 hybrid (classical DH + ml-kem-1024), not standalone pure ML-KEM-1024.
@@ -3979,7 +4083,9 @@ set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-co
 set network ike gateway example-com-ike-gw protocol ikev2 pq-ppk keys example-com-ppk1 enabled yes
 ```
 
-**Verify:** `show vpn ike-sa && show network ike gateway {{domain_slug}}-ike-gw`
+**Verify (Hybrid):** `show vpn ike-sa && show network ike gateway example-com-ike-gw`
+
+**Verify (CNSA 2.0):** `show vpn ike-sa && show network ike gateway example-com-ike-gw`
 
 **References:** [Palo Alto Networks PAN-OS 11.2+ New CLI Set Commands (PQ-KEM & PQ-PPK)](https://docs.paloaltonetworks.com/ngfw/pan-os-cli-quick-start/cli-changes/new-set-commands-11-2), [Palo Alto Networks: Configure SSL/TLS Service Profile](https://docs.paloaltonetworks.com/ngfw/administration/certificate-management/configure-ssl-tls-service-profile), [IETF RFC 9370 (Multiple Key Exchanges in IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370)
 
@@ -4019,7 +4125,7 @@ config vpn ipsec phase2-interface
 end
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 # FortiOS 7.6.1+ CLI — CNSA 2.0 Level 5 Aligned (Hybrid DH21 + ML-KEM-1024 + Mandatory PPK)
 # Note: FortiOS uses RFC 9370 hybrid (dhgrp 21 + ml-kem-1024), not pure standalone ML-KEM-1024.
@@ -4050,7 +4156,9 @@ config vpn ipsec phase2-interface
 end
 ```
 
-**Verify:** `diagnose vpn ike gateway list name {{domain_slug}}-pqc && diagnose vpn tunnel list name {{domain_slug}}-pqc`
+**Verify (Hybrid):** `diagnose vpn ike gateway list name example-com-pqc && diagnose vpn tunnel list name example-com-pqc`
+
+**Verify (CNSA 2.0):** `diagnose vpn ike gateway list name example-com-pqc && show vpn ipsec phase1-interface example-com-pqc`
 
 **References:** [Fortinet FortiOS 7.6.1 New Features: Post-Quantum Cryptography for IPsec Key Exchange](https://docs.fortinet.com/document/fortigate/7.6.0/new-features/229631/enhancing-security-with-post-quantum-cryptography-for-ipsec-key-exchange-7-6-1), [Fortinet Administration Guide: Post-Quantum Preshared Key (PPK) Support](https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/527690/post-quantum-preshared-key-support), [Fortinet FortiProxy 7.6.7 Admin Guide: PQC TLS Inspection](https://docs.fortinet.com/document/fortiproxy/7.6.7/administration-guide/771310)
 
@@ -4078,7 +4186,7 @@ mgmt_cli set vpn-community-star \
 # fw ctl set -f int use_mlkem_over_kyber 1
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # Check Point R82 (JHA Take 41 / R82.10+) — CNSA 2.0 Level 5 Aligned (Hybrid ML-KEM-1024)
 # Note: Check Point R82 QSKE uses RFC 9370 hybrid (ECDH + ML-KEM-1024), not standalone pure ML-KEM-1024.
@@ -4098,7 +4206,9 @@ mgmt_cli set vpn-community-star \
 fw ctl set -f int use_mlkem_over_kyber 1
 ```
 
-**Verify:** `vpn tu list && vpn iked status`
+**Verify (Hybrid):** `vpn tu list && vpn iked status`
+
+**Verify (CNSA 2.0):** `vpn tu list && vpn iked status`
 
 **References:** [Check Point R82 Site-to-Site VPN Admin Guide: Quantum Safe Key Exchange](https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_SitetoSiteVPN_AdminGuide/Content/Topics-VPNSG/Quantum-Safe-Key-Exchange.htm), [Check Point R82 CLI Reference: set multiple-key-exchanges](https://sc1.checkpoint.com/documents/Appliances/Quantum_Spark_R82.00.X/CLI/EN/Content/Topics/set-multiple-key-exchanges.htm), [Check Point R82.20 Site-to-Site VPN Admin Guide (PDF)](https://sc1.checkpoint.com/documents/R82.20/WebAdminGuides/EN/CP_R82.20_SitetoSiteVPN_AdminGuide/CP_R82.20_SitetoSiteVPN_AdminGuide.pdf)
 
@@ -4136,7 +4246,7 @@ crypto ikev2 profile example-com-pqc-prof
  keyring ppk example-com-ppk-kr
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 ! Cisco IOS XE 26.1+ — CNSA 2.0 Level 5 Aligned (Hybrid DH21 + Mandatory ML-KEM-1024 + Mandatory PPK)
 ! Note: IOS XE IKEv2 uses RFC 9370 hybrid (group 21 + mlkem1024), not standalone pure ML-KEM-1024.
@@ -4164,7 +4274,9 @@ crypto ikev2 profile example-com-cnsa2-prof
  keyring ppk example-com-ppk-kr
 ```
 
-**Verify:** `show crypto ikev2 sa detailed && show crypto ipsec sa detail`
+**Verify (Hybrid):** `show crypto ikev2 sa detailed && show crypto ipsec sa detail`
+
+**Verify (CNSA 2.0):** `show crypto ikev2 sa detailed && show crypto ipsec sa detail`
 
 **References:** [Cisco IOS XE Security VPN Guide: Post-Quantum Cryptography in IKEv2 (ML-KEM)](https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/security-vpn/security-vpn/m-pqc-ikev2.html), [Cisco IOS XE Configuration Guide: Quantum-Safe Encryption Using PPK (RFC 8784)](https://www.cisco.com/c/en/us/td/docs/IIOT/routers/IR1101/software/configuration/guide/b-cisco-ir1101-scg/m-configuring-quantum-safe-encryption-using-ppk.html), [IETF RFC 9370 (Multiple Key Exchanges in IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370)
 
@@ -4205,7 +4317,7 @@ set security ipsec vpn example-com-vpn ike gateway example-com-gw
 set security ipsec vpn example-com-vpn ike ipsec-policy example-com-ipsec-pol
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # Juniper Junos OS 22.4R1+ (SRX) — CNSA 2.0 Bridge (RFC 8784 PPK / QKD + AES-256-GCM + DH21)
 # Note: Junos OS does not yet ship RFC 9370 ML-KEM-1024; pair RFC 8784 PPK with high-entropy keys or ETSI QKD.
@@ -4240,7 +4352,9 @@ set security ipsec vpn example-com-vpn ike gateway example-com-gw
 set security ipsec vpn example-com-vpn ike ipsec-policy example-com-ipsec-pol
 ```
 
-**Verify:** `show security ipsec security-associations detail && show security ike security-associations detail`
+**Verify (Hybrid):** `show security ipsec security-associations detail && show security ike security-associations detail`
+
+**Verify (CNSA 2.0):** `show security ipsec security-associations detail && show security ike gateway`
 
 **References:** [Juniper Feature Explorer: RFC 8784 Post-Quantum Pre-Shared Keys (Junos 22.4R1+)](https://apps.juniper.net/feature-explorer/feature/7502), [Juniper KB: Post-Quantum Pre-Shared Key (PPK) Configuration & junos-ike Package](https://supportportal.juniper.net/s/article/Post-quantum-Pre-shared-Key-PPK-not-working-on-your-SRX), [Juniper CLI Explorer: show security ipsec security-associations](https://apps.juniper.net/cli-explorer/info/show-security-ipsec-security-associations)
 
@@ -4282,7 +4396,7 @@ connections {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```ini
 # /usr/local/etc/swanctl/conf.d/99-pqc-example-com.conf — OPNsense 26.4+ / CNSA 2.0 Level 5 Aligned
 # Combines RFC 9370 hybrid (ecp384 + ke1_mlkem1024) with mandatory RFC 8784 PPK
@@ -4323,7 +4437,9 @@ secrets {
 }
 ```
 
-**Verify:** `swanctl --list-algs | grep -i ml_kem && swanctl --list-sas`
+**Verify (Hybrid):** `swanctl --list-algs | grep -i ml_kem && swanctl --list-sas`
+
+**Verify (CNSA 2.0):** `swanctl --list-algs | grep -i ml_kem && swanctl --list-sas`
 
 **References:** [OPNsense Documentation: IPsec Connections (swanctl)](https://docs.opnsense.org/manual/vpnet.html), [strongSwan Documentation: IKEv2 & Post-Quantum Proposals](https://docs.strongswan.org/docs/latest/config/proposals.html), [IETF RFC 9370 (Multiple Key Exchanges in IKEv2)](https://datatracker.ietf.org/doc/html/rfc9370)
 
@@ -4360,7 +4476,7 @@ MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
 # Reload sshd after validating syntax: sshd -t && service sshd reload
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```ini
 # FreeBSD 15.0+ Base PQC Hardening — CNSA 2.0 / Strict PQ
 # Enforces Level 5 ML-KEM-1024 for TLS 1.3 and rejects non-PQ SSH clients.
@@ -4388,7 +4504,9 @@ PasswordAuthentication no
 # WarnWeakCrypto yes  # Requires OpenSSH 10.1+ (security/openssh-portable)
 ```
 
-**Verify:** `openssl version && openssl list -kem-algorithms && sshd -T | grep -i kexalgorithms`
+**Verify (Hybrid):** `openssl version && openssl list -kem-algorithms && sshd -T | grep -i kexalgorithms`
+
+**Verify (CNSA 2.0):** `openssl version && sshd -T | grep -i kexalgorithms`
 
 **References:** [FreeBSD 15.0-RELEASE Release Notes (OpenSSL 3.5.4 & OpenSSH 10.0p2)](https://www.freebsd.org/releases/15.0R/relnotes/), [OpenSSL 3.5 Docs: SSL_CONF_cmd(3)](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/), [OpenSSH Post-Quantum Cryptography Guidance](https://www.openssh.com/pq.html), [OpenSSH Release Notes (10.0 & 10.1 WarnWeakCrypto)](https://www.openssh.com/releasenotes.html)
 
@@ -4444,9 +4562,9 @@ jobs:
           echo "OK: No P-256 intermediate/CA certificates detected in presented chain."
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```yaml
-# .github/workflows/pqc-tls-audit.yml — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM + No TLS 1.2)
+# .github/workflows/pqc-tls-audit.yml — CNSA 2.0 (ML-KEM-1024 + AES-256-GCM + No TLS 1.2)
 name: CNSA 2.0 PQC TLS Audit
 on:
   schedule:
@@ -4483,7 +4601,9 @@ jobs:
           echo "OK: TLS 1.2 rejected."
 ```
 
-**Verify:** `docker run --rm alpine:3.22 sh -c 'apk add -q --no-cache openssl && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null'`
+**Verify (Hybrid):** `docker run --rm alpine:3.22 sh -c 'apk add -q --no-cache openssl && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null'`
+
+**Verify (CNSA 2.0):** `docker run --rm alpine:3.22 sh -c 'apk add -q --no-cache openssl && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null'`
 
 **References:** [GitHub Actions: Running Jobs in a Container](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container), [Alpine Linux 3.22 OpenSSL 3.5 Package Index](https://pkgs.alpinelinux.org/packages?branch=v3.22&q=openssl), [OpenSSL 3.5 Final Release (ML-KEM / TLS 1.3 Hybrid Groups)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -4508,7 +4628,7 @@ output.elasticsearch:
     - "X25519"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```yaml
 # filebeat.yml — CNSA 2.0 Level 5 Aligned (TLS 1.3 + SecP384r1MLKEM1024)
 output.elasticsearch:
@@ -4522,7 +4642,9 @@ output.elasticsearch:
     - "P-384"
 ```
 
-**Verify:** `filebeat test config -c filebeat-pqc.yml && openssl s_client -connect example.com:9200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `filebeat test config -c filebeat-pqc.yml && openssl s_client -connect example.com:9200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**Verify (CNSA 2.0):** `filebeat test config -c filebeat-pqc.yml && openssl s_client -connect example.com:9200 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null`
 
 **References:** [Elastic Docs: Filebeat SSL Configuration (ssl.curve_types PQC Groups)](https://www.elastic.co/docs/reference/beats/filebeat/configuration-ssl), [elastic/beats Issue #52798: SSL Curves and Ciphers Documentation](https://github.com/elastic/beats/issues/52798)
 
@@ -4551,7 +4673,7 @@ tls_require_ciphers = ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:
 #   tls_eccurve = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```ini
 # /etc/exim/exim.conf — CNSA 2.0 / Strict PQ TLS 1.3 Only (Exim 4.98+ / OpenSSL 3.5+)
 # WARNING: Strict TLS 1.3 + PQ-only will reject legacy SMTP peers; use on dedicated MSA/internal relays.
@@ -4567,7 +4689,9 @@ tls_eccurve = SecP384r1MLKEM1024:X25519MLKEM768
 #   tls_eccurve = SecP384r1MLKEM1024:X25519MLKEM768
 ```
 
-**Verify:** `exim -bV | grep -i openssl && echo | openssl s_client -starttls smtp -connect example.com:587 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+**Verify (Hybrid):** `exim -bV | grep -i openssl && echo | openssl s_client -starttls smtp -connect example.com:587 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+
+**Verify (CNSA 2.0):** `echo | openssl s_client -starttls smtp -connect example.com:587 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
 
 **References:** [Exim Specification — Main Configuration (tls_eccurve, openssl_options)](https://www.exim.org/exim-html-current/doc/html/spec_html/ch-main_configuration.html), [Exim Specification — The smtp Transport (tls_eccurve)](https://www.exim.org/exim-html-current/doc/html/spec_html/ch-the_smtp_transport.html), [Exim Specification — Encrypted SMTP Connections Using TLS/SSL](https://www.exim.org/exim-html-current/doc/html/spec_html/ch-encrypted_smtp_connections_using_tlsssl.html)
 
@@ -4609,7 +4733,7 @@ olcTLSCipherSuite: TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:ECDHE-ECD
 # Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```bash
 # openldap-tls-pqc.ldif — CNSA 2.0 / Strict PQ TLS 1.3 Only (OpenLDAP 2.6+ / OpenSSL 3.5+)
 # Apply via: sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f openldap-tls-pqc.ldif
@@ -4640,7 +4764,9 @@ olcTLSCipherSuite: TLS_AES_256_GCM_SHA384
 # Groups = SecP384r1MLKEM1024:X25519MLKEM768
 ```
 
-**Verify:** `echo | openssl s_client -connect example.com:636 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+**Verify (Hybrid):** `echo | openssl s_client -connect example.com:636 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+
+**Verify (CNSA 2.0):** `echo | openssl s_client -connect example.com:636 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
 
 **References:** [OpenLDAP 2.6 slapd-config(5) Manual Page (olcTLSECName, olcTLSProtocolMin)](https://www.openldap.org/software/man.cgi?query=slapd-config&sektion=5&apropos=0&manpath=OpenLDAP+2.6-Release), [OpenLDAP 2.6 Administrator's Guide — Using TLS](https://www.openldap.org/doc/admin26/tls.html), [OpenLDAP Source — libraries/libldap/tls_o.c (OpenSSL Backend)](https://git.openldap.org/openldap/openldap/-/blob/master/libraries/libldap/tls_o.c), [OpenSSL 3.5 SSL_CTX_set1_curves / SSL_CTX_set1_groups_list Manual](https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/), [OpenSSL 3.5 config(5) Manual (OPENSSL_CONF System Defaults)](https://docs.openssl.org/3.5/man5/config/)
 
@@ -4666,7 +4792,7 @@ olcTLSCipherSuite: TLS_AES_256_GCM_SHA384
 /interface/wireguard/peers add interface=wireguard1 public-key="REPLACE_WITH_PEER_PUBLIC_KEY" preshared-key="REPLACE_WITH_BASE64_256BIT_PSK" allowed-address=10.1.101.0/24,10.255.255.2/32 endpoint-address=example.com endpoint-port=13231 persistent-keepalive=25s
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # mikrotik-routeros-pqc.rsc — Dynamic QKD IPsec PPK (RouterOS v7.21+)
 # Note: RouterOS uses RFC 8784/9867 PPK (QKD/PSK) rather than RFC 9370 ML-KEM-1024.
@@ -4689,7 +4815,9 @@ olcTLSCipherSuite: TLS_AES_256_GCM_SHA384
 /system logging add topics=ipsec,debug action=memory
 ```
 
-**Verify:** `/ip ipsec active-peers print detail; /ip ipsec key psk print; /interface/wireguard/peers print detail`
+**Verify (Hybrid):** `/ip ipsec active-peers print detail; /ip ipsec key psk print; /interface/wireguard/peers print detail`
+
+**Verify (CNSA 2.0):** `/ip ipsec key qkd print; /ip ipsec active-peers print detail; /log print where topics~"ipsec"`
 
 **References:** [MikroTik RouterOS Documentation — QKD Integration in RouterOS IPsec (PPK)](https://help.mikrotik.com/docs/spaces/ROS/pages/341770268/QKD+Integration+in+RouterOS+IPsec+PPK), [MikroTik RouterOS Documentation — WireGuard (preshared-key)](https://help.mikrotik.com/docs/spaces/ROS/pages/69664792/WireGuard), [RFC 8784 — Mixing Preshared Keys in IKEv2 for Post-quantum Security](https://www.rfc-editor.org/rfc/rfc8784)
 
@@ -4712,9 +4840,9 @@ tls_version tlsv1.3
 ciphers_tls1.3 TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```ini
-# /etc/mosquitto/conf.d/pqc-example-com.conf — CNSA 2.0 Strict (Mosquitto 2.0+ / OpenSSL 3.5+)
+# /etc/mosquitto/conf.d/pqc-example-com.conf — CNSA 2.0 (Mosquitto 2.0+ / OpenSSL 3.5+)
 listener 8883
 allow_anonymous false
 require_certificate true
@@ -4727,7 +4855,7 @@ ciphers_tls1.3 TLS_AES_256_GCM_SHA384
 # Pin Groups = SecP384r1MLKEM1024:MLKEM1024 in OPENSSL_CONF [system_default_sect]
 ```
 
-**Verify:** `echo | openssl s_client -connect example.com:8883 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+**Verify (Hybrid):** `echo | openssl s_client -connect example.com:8883 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
 
 **References:** [Eclipse Mosquitto mosquitto.conf(5) Manual Page](https://mosquitto.org/man/mosquitto-conf-5.html), [Eclipse Mosquitto TLS/SSL Configuration Guide (mosquitto-tls(7))](https://mosquitto.org/man/mosquitto-tls-7.html), [OpenSSL 3.5 config(5) Manual](https://docs.openssl.org/3.5/man5/config/)
 
@@ -4752,9 +4880,9 @@ curves = X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256:P-384
 options = NO_TICKET
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```ini
-; /etc/stunnel/stunnel-pqc.conf — CNSA 2.0 Strict (stunnel 5.74+ / OpenSSL 3.5+)
+; /etc/stunnel/stunnel-pqc.conf — CNSA 2.0 (stunnel 5.74+ / OpenSSL 3.5+)
 [example-com-cnsa2]
 client = no
 accept = 0.0.0.0:8443
@@ -4767,7 +4895,9 @@ curves = SecP384r1MLKEM1024:MLKEM1024
 options = NO_TICKET
 ```
 
-**Verify:** `stunnel -version && echo | openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+**Verify (Hybrid):** `stunnel -version && echo | openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+
+**Verify (CNSA 2.0):** `stunnel -version && echo | openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
 
 **References:** [stunnel Documentation & Manual Index](https://www.stunnel.org/docs.html), [stunnel Upstream Repository (GitHub)](https://github.com/mtrojnar/stunnel), [OpenSSL 3.5 SSL_CTX_set1_curves / SSL_CTX_set1_groups_list Manual](https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/)
 
@@ -4792,7 +4922,7 @@ tls://.:853 {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```caddy
 # /etc/coredns/Corefile — Go 1.26+ (CoreDNS v1.14.2+) SecP384r1MLKEM1024 + mTLS
 tls://.:853 {
@@ -4809,7 +4939,7 @@ tls://.:853 {
 }
 ```
 
-**Verify:** `coredns -version && echo | openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
+**Verify (Hybrid):** `coredns -version && echo | openssl s_client -connect example.com:853 -servername example.com -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'`
 
 **References:** [CoreDNS tls Plugin Documentation](https://coredns.io/plugins/tls/), [CoreDNS forward Plugin Documentation](https://coredns.io/plugins/forward/), [CoreDNS v1.14.2 Release Notes (Go 1.26.1 Toolchain)](https://coredns.io/2026/03/06/coredns-1.14.2-release/), [Go Standard Library crypto/tls Package](https://pkg.go.dev/crypto/tls), [Go 1.26 Release Notes (SecP384r1MLKEM1024)](https://go.dev/doc/go1.26)
 
@@ -4843,9 +4973,9 @@ certutil -getreg CA\CSP\Provider
 certutil -CATemplates
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```powershell
-# windows-schannel-pqc.ps1 — CNSA 2.0 Strict (NSS / Level 5)
+# windows-schannel-pqc.ps1 — CNSA 2.0 (NSS / Level 5)
 # Prioritize ML-KEM-1024 hybrid group and disable TLS 1.2 on Server/Client
 
 Enable-TlsEccCurve -Name "SecP384r1_MLKEM1024" -Position 0
@@ -4865,7 +4995,9 @@ Get-HotFix -Id KB5087539 -ErrorAction SilentlyContinue
 certutil -csplist | Select-String -Pattern "Software Key Storage|HSM|ML-DSA"
 ```
 
-**Verify:** `Get-TlsEccCurve`
+**Verify (Hybrid):** `Get-TlsEccCurve`
+
+**Verify (CNSA 2.0):** `Get-TlsEccCurve`
 
 **References:** [Microsoft Learn: Post-Quantum Cryptography Readiness (SAF)](https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness), [Microsoft Quantum-Safe Security Guidance](https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/), [Windows TLS Cipher Suites & Schannel Docs](https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-cipher-suites-in-windows-11)
 
@@ -4891,7 +5023,7 @@ Add-BitLockerKeyProtector -MountPoint "C:" -RecoveryPasswordProtector
 Get-Tpm | Select-Object TpmPresent, TpmReady, ManufacturerIdTxt, ManufacturerVersion
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```powershell
 # bitlocker-pqc-hardening.ps1 — CNSA 2.0 Symmetric Disk Hardening (XTS-AES-256 + TPM + PIN)
 # Configure Group Policy / Registry defaults for XTS-AES-256 across all drive types
@@ -4907,7 +5039,9 @@ Add-BitLockerKeyProtector -MountPoint "C:" -TpmAndPinProtector -Pin $pin
 Get-BitLockerVolume -MountPoint "C:" | Format-List *
 ```
 
-**Verify:** `Get-BitLockerVolume | Format-Table MountPoint, EncryptionMethod, VolumeStatus, KeyProtector`
+**Verify (Hybrid):** `Get-BitLockerVolume | Format-Table MountPoint, EncryptionMethod, VolumeStatus, KeyProtector`
+
+**Verify (CNSA 2.0):** `Get-BitLockerVolume | Format-Table MountPoint, EncryptionMethod, VolumeStatus, KeyProtector`
 
 **References:** [Microsoft BitLocker Overview & Encryption](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/), [NIST FIPS 197 (AES-256 Standard)](https://csrc.nist.gov/pubs/fips/197/final)
 
@@ -4935,7 +5069,7 @@ sudo cryptsetup luksFormat \
 sudo cryptsetup luksDump /dev/sdX | grep -E 'Version:|Cipher:|Key:|PBKDF:|Tokens:'
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```bash
 # luks2-pqc-disk.sh — CNSA 2.0 Symmetric Strength (AES-256-XTS + SHA-384 + FIPS PBKDF2)
 # Note: FIPS 140-3 validated kernels require pbkdf2 + sha384/sha512 instead of Argon2id
@@ -4954,7 +5088,9 @@ sudo cryptsetup luksFormat \
 sudo cryptsetup luksDump /dev/sdX
 ```
 
-**Verify:** `sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|Cipher|Key:|PBKDF|Tokens'`
+**Verify (Hybrid):** `sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|Cipher|Key:|PBKDF|Tokens'`
+
+**Verify (CNSA 2.0):** `sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|Cipher|Key:|PBKDF|Tokens'`
 
 **References:** [cryptsetup-luksConvertKey(8) Manual Page](https://man7.org/linux/man-pages/man8/cryptsetup-luksConvertKey.8.html), [NIST FIPS 197 (AES-256 Standard)](https://csrc.nist.gov/pubs/fips/197/final)
 
@@ -4986,7 +5122,7 @@ aws kms sign \
   --query Signature --output text | base64 --decode > release.sha256.mldsa.sig
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```bash
 # aws-kms-mldsa.sh — AWS KMS CNSA 2.0 Level 5 (ML-DSA-87)
 # 1. Create CNSA 2.0 compliant ML-DSA-87 signing key inside FIPS 140-3 L3 HSMs
@@ -5015,7 +5151,9 @@ aws kms verify \
   --signature fileb://firmware.manifest.sig
 ```
 
-**Verify:** `aws kms describe-key --key-id alias/pqc-signing-mldsa65 --query 'KeyMetadata.{KeySpec:KeySpec,SigningAlgorithms:SigningAlgorithms,KeyState:KeyState}'`
+**Verify (Hybrid):** `aws kms describe-key --key-id alias/pqc-signing-mldsa65 --query 'KeyMetadata.{KeySpec:KeySpec,SigningAlgorithms:SigningAlgorithms,KeyState:KeyState}'`
+
+**Verify (CNSA 2.0):** `aws kms describe-key --key-id alias/pqc-signing-mldsa87 --query 'KeyMetadata.{KeySpec:KeySpec,SigningAlgorithms:SigningAlgorithms,KeyState:KeyState}'`
 
 **References:** [AWS KMS Post-Quantum Digital Signatures (ML-DSA)](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [NIST FIPS 204 (ML-DSA Standard)](https://csrc.nist.gov/pubs/fips/204/final)
 
@@ -5042,7 +5180,7 @@ listener "tcp" {
 # vault write -f transit/keys/app-data type=aes256-gcm96 auto_rotate_period=30d
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```hcl
 # /etc/vault.d/vault.hcl — Strict TLS 1.3 + HSM Auto-Unseal + AES-256 Transit
 # Note: For strict ML-KEM-1024 on external API traffic, front Vault with OpenSSL 3.5+ NGINX/HAProxy
@@ -5060,7 +5198,7 @@ listener "tcp" {
 # vault write pki_int/roles/services max_ttl=24h key_type=ec key_bits=384
 ```
 
-**Verify:** `openssl s_client -connect example.com:8200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:8200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [HashiCorp Vault Security & TLS Listener Docs](https://developer.hashicorp.com/vault/docs/configuration/listener/tcp), [HashiCorp Vault Transit Secrets Engine](https://developer.hashicorp.com/vault/docs/secrets/transit)
 
@@ -5089,9 +5227,9 @@ password_encryption = 'scram-sha-256'
 # hostssl all all 0.0.0.0/0 scram-sha-256
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```ini
-# /etc/postgresql/18/main/conf.d/99-pqc.conf — CNSA 2.0 Strict
+# /etc/postgresql/18/main/conf.d/99-pqc.conf — CNSA 2.0
 ssl = on
 ssl_cert_file = '/etc/ssl/certs/example.com-fullchain.pem'
 ssl_key_file  = '/etc/ssl/private/example.com-privkey.pem'
@@ -5104,7 +5242,9 @@ password_encryption = 'scram-sha-256'
 # hostssl all all 0.0.0.0/0 scram-sha-256 clientcert=verify-full
 ```
 
-**Verify:** `openssl s_client -starttls postgres -connect example.com:5432 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -starttls postgres -connect example.com:5432 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -starttls postgres -connect example.com:5432 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [PostgreSQL Secure TCP/IP Connections with SSL](https://www.postgresql.org/docs/current/ssl-tcp.html), [OpenSSL 3.5 Post-Quantum Cryptography](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -5131,7 +5271,7 @@ openssl s_client -starttls mysql -connect aws.connect.psdb.cloud:3306 -tls1_3 -g
 openssl s_client -connect redis.example.com:6379 -servername redis.example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 # audit-hosted-db-pqc.sh — Probe CNSA 2.0 Level 5 (SecP384r1MLKEM1024) on Hosted DBs
 # CockroachDB Cloud supports SecP384r1MLKEM1024 natively; test each endpoint explicitly:
@@ -5141,7 +5281,9 @@ openssl s_client -connect example.com:443 -servername example.com -tls1_3 -group
 # Pair with AWS/Azure/GCP PrivateLink + Customer-Managed Keys (AES-256 CMEK / Tri-Secret Secure).
 ```
 
-**Verify:** `openssl version && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl version && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [Supabase Security Architecture Docs](https://supabase.com/docs/guides/security), [PlanetScale Security Documentation](https://planetscale.com/docs/security), [CockroachDB Cloud Security Overview](https://www.cockroachlabs.com/docs/cockroachcloud/security-overview)
 
@@ -5174,9 +5316,9 @@ tls-replication yes
 tls-cluster yes
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```conf
-# /etc/valkey/valkey.conf — CNSA 2.0 Strict (Pair with OPENSSL_CONF)
+# /etc/valkey/valkey.conf — CNSA 2.0 (Pair with OPENSSL_CONF)
 # Set OPENSSL_CONF=/etc/ssl/openssl-cnsa2.cnf (Groups = SecP384r1MLKEM1024:MLKEM1024)
 port 0
 tls-port 6379
@@ -5194,7 +5336,7 @@ tls-replication yes
 tls-cluster yes
 ```
 
-**Verify:** `openssl s_client -connect example.com:6379 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:6379 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [Redis TLS Encryption Docs](https://redis.io/docs/latest/operate/oss_and_stack/management/security/encryption/), [Valkey TLS Encryption Docs](https://valkey.io/topics/encryption/), [OpenSSL 3.5 Post-Quantum Cryptography](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -5222,7 +5364,7 @@ openssl pkeyutl -sign -inkey mldsa65.key -rawin -in image.digest -out image.dige
 openssl pkeyutl -verify -pubin -inkey mldsa65.pub -rawin -in image.digest -sigfile image.digest.mldsa65.sig
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```bash
 #!/usr/bin/env bash
 # CNSA 2.0 Hardware-Backed OCI Signing — AWS KMS FIPS 204 ML-DSA-87
@@ -5247,7 +5389,9 @@ aws kms sign \
   --output text --query Signature | base64 -d > image.digest.mldsa87.sig
 ```
 
-**Verify:** `openssl pkeyutl -verify -pubin -inkey mldsa65.pub -rawin -in image.digest -sigfile image.digest.mldsa65.sig`
+**Verify (Hybrid):** `openssl pkeyutl -verify -pubin -inkey mldsa65.pub -rawin -in image.digest -sigfile image.digest.mldsa65.sig`
+
+**Verify (CNSA 2.0):** `aws kms verify --key-id alias/example-com-mldsa87 --signing-algorithm ML_DSA_SHAKE_256 --message fileb://image.digest --signature fileb://image.digest.mldsa87.sig`
 
 **References:** [Sigstore Cosign: Signing Containers Documentation](https://docs.sigstore.dev/cosign/signing/signing_with_containers/), [AWS KMS Post-Quantum ML-DSA Docs](https://docs.aws.amazon.com/kms/latest/developerguide/pqc.html), [NIST FIPS 204 (ML-DSA Final Standard)](https://csrc.nist.gov/pubs/fips/204/final)
 
@@ -5286,7 +5430,7 @@ grep -q '^elliptic-curve' /etc/letsencrypt/cli.ini 2>/dev/null || printf '\nkey-
 # Caddy global option:  key_type p384
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```bash
 #!/usr/bin/env bash
 # acme-p384-mtc-prep.sh — CNSA 2.0 Prep (P-384 / RSA-3072 + Short-Lived Automation)
@@ -5302,7 +5446,9 @@ sudo certbot certonly --nginx \
 certbot --version
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID|Signature Algorithm'`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID|Signature Algorithm'`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERT/{i++} i>0{print}'`
 
 **References:** [Let's Encrypt: ML-DSA MTCs, P-384 & RSA-3072 Plans (Dec 3, 2026)](https://letsencrypt.org/2026/12/03/crypto-algorithms), [Google Chrome: Keeping HTTPS Connections Safe (Mar 15, 2027 P-256 Cutoff)](https://blog.google/security/keeping-https-connections-safe-in-chrome/), [EFF Certbot CLI Reference Documentation](https://eff-certbot.readthedocs.io/en/stable/man/certbot.html), [ctlogs.dev: Chrome P-256 CA Distrust & Affected 64 CAs Audit](https://ctlogs.dev/blog/post-quantum-tls-certificates)
 
@@ -5331,7 +5477,7 @@ age -r "$PQ_PUB" -o backup-example-com.tar.age backup-example-com.tar
 age-inspect backup-example-com.tar.age
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 #!/usr/bin/env bash
 # age-sops-pqc.sh — High-Assurance Secrets Workflow (age PQ + Passphrase / KMS)
@@ -5354,7 +5500,9 @@ EOF
 for f in *.age; do echo "=== $f ==="; age-inspect "$f"; done
 ```
 
-**Verify:** `age --version && age-inspect backup-{{domain_slug}}.tar.age`
+**Verify (Hybrid):** `age --version && age-inspect backup-example-com.tar.age`
+
+**Verify (CNSA 2.0):** `age --version && age-inspect backup-example-com.tar.age`
 
 **References:** [age Releases (v1.3.0+ Post-Quantum MLKEM768-X25519)](https://github.com/FiloSottile/age/releases), [SOPS Issue #2039: Support for AGE-SECRET-KEY-PQ-1 Identities](https://github.com/getsops/sops/issues/2039), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final)
 
@@ -5384,9 +5532,9 @@ ssl_key = /etc/mysql/certs/example.com-key.pem
 # mysql --host=example.com --ssl-mode=VERIFY_IDENTITY --tls-version=TLSv1.3 -e "SHOW SESSION STATUS LIKE 'Ssl_%';"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```ini
-# /etc/mysql/conf.d/mysql-pqc-tls.cnf — CNSA 2.0 Strict (ML-KEM-1024)
+# /etc/mysql/conf.d/mysql-pqc-tls.cnf — CNSA 2.0
 [mysqld]
 require_secure_transport = ON
 tls_version = TLSv1.3
@@ -5402,7 +5550,7 @@ ssl_key = /etc/mysql/certs/example.com-key.pem
 # Ciphersuites = TLS_AES_256_GCM_SHA384
 ```
 
-**Verify:** `openssl s_client -starttls mysql -connect example.com:3306 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -starttls mysql -connect example.com:3306 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [MySQL Server Source Repository (OpenSSL 3.5+ TLS)](https://github.com/mysql/mysql-server), [MariaDB: Securing Connections for Client and Server](https://mariadb.com/docs/server/security/encryption/data-in-transit-encryption/securing-connections-for-client-and-server), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -5430,7 +5578,7 @@ gpg --list-keys --with-colons | awk -F: '$1=="pub" || $1=="sub" {print $1, "alg=
 # gpg --decrypt legacy-archive.tar.gpg | age -r "$(age-keygen -y example-com-pq.key)" -o archive.tar.age
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 #!/usr/bin/env bash
 # openpgp-pqc-audit.sh — Harden Symmetric AES-256 / SHA-512 Preferences in ~/.gnupg/gpg.conf
@@ -5445,7 +5593,9 @@ EOF
 # gpg --symmetric --cipher-algo AES256 --output example-com-backup.tar.gpg backup.tar
 ```
 
-**Verify:** `gpg --version && gpg --list-keys --keyid-format LONG`
+**Verify (Hybrid):** `gpg --version && gpg --list-keys --keyid-format LONG`
+
+**Verify (CNSA 2.0):** `gpg --version && gpg --list-secret-keys --with-subkey-fingerprints`
 
 **References:** [IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980), [GnuPG Manual: GPG Esoteric Options (--allow-9980)](https://www.gnupg.org/documentation/manuals/gnupg/GPG-Esoteric-Options.html), [Sequoia PGP: Post-Quantum Cryptography (RFC 9980)](https://sequoia-pgp.org/blog/2025/11/15/202511-post-quantum-cryptography/)
 
@@ -5471,9 +5621,9 @@ openSSL:
     preferServerCiphers: false
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```yaml
-# /etc/clickhouse-server/config.d/pqc-tls.yaml — CNSA 2.0 Strict (ML-KEM-1024)
+# /etc/clickhouse-server/config.d/pqc-tls.yaml — CNSA 2.0 (ML-KEM-1024)
 https_port: 8443
 tcp_port_secure: 9440
 openSSL:
@@ -5485,7 +5635,9 @@ openSSL:
     cipherSuites: TLS_AES_256_GCM_SHA384
 ```
 
-**Verify:** `openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:8443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:9440 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
 
 **References:** [ClickHouse Server Settings Reference (openSSL)](https://clickhouse.com/docs/reference/settings/server-settings/settings/other), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -5510,7 +5662,7 @@ MINIO_KMS_KES_KEY_NAME="minio-pqc-master-key"
 MINIO_KMS_AUTO_ENCRYPTION="on"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 # /etc/default/minio — High-Assurance TLS 1.3 + External OpenSSL 3.5+ Edge for ML-KEM-1024
 # Note: Go 1.24+ ships X25519MLKEM768; terminate SecP384r1MLKEM1024 at an OpenSSL 3.5+ NGINX/HAProxy front-end if CNSA 2.0 Level-5 is mandatory
@@ -5521,7 +5673,7 @@ MINIO_KMS_AUTO_ENCRYPTION="on"
 MINIO_KMS_KES_KEY_NAME="cnsa-aes256-master-key"
 ```
 
-**Verify:** `openssl s_client -connect example.com:9000 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:9000 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [MinIO Network Encryption (TLS) Documentation](https://docs.min.io/aistor/installation/linux/network-encryption/), [Go 1.24 Release Notes (crypto/mlkem & TLS X25519MLKEM768)](https://go.dev/doc/go1.24)
 
@@ -5548,7 +5700,7 @@ plugins.security.ssl.transport.enforce_hostname_verification: true
 # -Djdk.tls.namedGroups=X25519MLKEM768,SecP256r1MLKEM768,x25519,secp256r1
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```yaml
 # /etc/opensearch/opensearch.yml — strict mutual TLS 1.3
 plugins.security.ssl.http.enabled: true
@@ -5559,7 +5711,7 @@ plugins.security.ssl.transport.enforce_hostname_verification: true
 # In jvm.options.d/pqc.options on JDK 27+ (JEP 527): -Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768
 ```
 
-**Verify:** `openssl s_client -connect example.com:9200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:9200 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [OpenSearch TLS Configuration Docs](https://docs.opensearch.org/latest/security/configuration/tls/), [OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3](https://openjdk.org/jeps/527)
 
@@ -5594,7 +5746,7 @@ plugins.security.ssl.transport.enforce_hostname_verification: true
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```json
 {
   "root": "/etc/step-ca/certs/root_ca.crt",
@@ -5615,7 +5767,7 @@ plugins.security.ssl.transport.enforce_hostname_verification: true
 }
 ```
 
-**Verify:** `step ca health --ca-url https://ca.example.com --root /etc/step-ca/certs/root_ca.crt`
+**Verify (Hybrid):** `step ca health --ca-url https://ca.example.com --root /etc/step-ca/certs/root_ca.crt`
 
 **References:** [Smallstep step-ca Configuration Guide](https://smallstep.com/docs/step-ca/configuration/), [Smallstep step CLI Documentation](https://smallstep.com/docs/step-cli/)
 
@@ -5643,9 +5795,9 @@ Groups = X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:X25519:prime256v1:s
 CipherString = DEFAULT:@SECLEVEL=2
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```ini
-# /etc/ssl/openssl.cnf — CNSA 2.0 Strict (NIST Level 5 / TLS 1.3 Only)
+# /etc/ssl/openssl.cnf — CNSA 2.0 (NIST Level 5 / TLS 1.3 Only)
 # Prioritizes SecP384r1MLKEM1024 & pure MLKEM1024; disables TLS 1.2 system-wide.
 openssl_conf = openssl_init
 
@@ -5662,7 +5814,9 @@ Ciphersuites = TLS_AES_256_GCM_SHA384
 CipherString = DEFAULT:@SECLEVEL=3
 ```
 
-**Verify:** `openssl version && openssl list -kem-algorithms && openssl s_client -connect example.com:443 -servername example.com -tls1_3 </dev/null 2>&1 | grep -iE 'Server Temp Key|Negotiated TLS1.3 group'`
+**Verify (Hybrid):** `openssl version && openssl list -kem-algorithms && openssl s_client -connect example.com:443 -servername example.com -tls1_3 </dev/null 2>&1 | grep -iE 'Server Temp Key|Negotiated TLS1.3 group'`
+
+**Verify (CNSA 2.0):** `openssl version && openssl list -kem-algorithms | grep -i ML-KEM-1024 && openssl s_client -connect example.com:443 -servername example.com -tls1_3 </dev/null 2>&1 | grep -iE 'Server Temp Key|Negotiated TLS1.3 group'`
 
 **References:** [OpenSSL 3.5 Docs: SSL_CONF_cmd(3) (Groups & MinProtocol)](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/), [Ubuntu 26.04 LTS (Resolute Raccoon) Release Notes](https://documentation.ubuntu.com/release-notes/26.04/), [Debian 13 (Trixie) Release Notes: What's New](https://www.debian.org/releases/stable/release-notes/whats-new.html)
 
@@ -5696,7 +5850,7 @@ openssl cms -sign -nodetach -outform DER -in artifact.bin -out artifact.p7s \
 openssl cms -verify -in artifact.p7s -inform DER -CAfile example-com-mldsa65.crt -out artifact.verified
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```bash
 #!/usr/bin/env bash
 # openssl-pqc-signing.sh — CNSA 2.0 Level 5 (ML-DSA-87) + FIPS 205 Hash-Based (SLH-DSA-SHA2-256f)
@@ -5721,7 +5875,9 @@ openssl pkeyutl -verify -pubin -inkey example-com-slhdsa256f.pub -rawin \
   -in firmware.bin -sigfile firmware.bin.slhdsa256f.sig
 ```
 
-**Verify:** `openssl version && openssl pkeyutl -verify -pubin -inkey {{domain_slug}}-mldsa65.pub -rawin -in artifact.bin -sigfile artifact.bin.mldsa65.sig`
+**Verify (Hybrid):** `openssl version && openssl pkeyutl -verify -pubin -inkey example-com-mldsa65.pub -rawin -in artifact.bin -sigfile artifact.bin.mldsa65.sig`
+
+**Verify (CNSA 2.0):** `openssl pkeyutl -verify -pubin -inkey example-com-mldsa87.pub -rawin -in firmware.bin -sigfile firmware.bin.mldsa87.sig`
 
 **References:** [OpenSSL 3.5 Manual: openssl-pkeyutl(1)](https://docs.openssl.org/3.5/man1/openssl-pkeyutl/), [OpenSSL 3.5 Manual: openssl-cms(1)](https://docs.openssl.org/3.5/man1/openssl-cms/), [OpenSSL 3.5 Manual: EVP_PKEY-ML-DSA(7)](https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-DSA/), [OpenSSL 3.5 Manual: EVP_SIGNATURE-SLH-DSA(7)](https://docs.openssl.org/3.5/man7/EVP_SIGNATURE-SLH-DSA/)
 
@@ -5753,7 +5909,7 @@ bin/signserver setproperty <WORKER_ID> SIGNATUREALGORITHM ML-DSA-65
 bin/signserver reload <WORKER_ID>
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```bash
 #!/usr/bin/env bash
 # ejbca-signserver-pqc.sh — CNSA 2.0 Level 5 (ML-DSA-87) & SLH-DSA-SHA2-256F
@@ -5777,7 +5933,9 @@ bin/signserver setproperty <WORKER_ID> SIGNATUREALGORITHM ML-DSA-87
 bin/signserver reload <WORKER_ID>
 ```
 
-**Verify:** `bin/signserver getstatus brief all`
+**Verify (Hybrid):** `bin/signserver getstatus brief all`
+
+**Verify (CNSA 2.0):** `bin/signserver getstatus complete <WORKER_ID>`
 
 **References:** [Keyfactor: Inside EJBCA 9.3 & SignServer 7.3 PQC Support](https://www.keyfactor.com/blog/another-step-into-the-pqc-future-inside-ejbca-9-3-and-signserver-7-3/), [SignServer: Quantum-Ready Code Signing (ML-DSA / SLH-DSA / LMS)](https://www.signserver.org/use-cases/quantum-ready-code-signing/), [NIST FIPS 204 (ML-DSA Final Standard)](https://csrc.nist.gov/pubs/fips/204/final)
 
@@ -5822,7 +5980,7 @@ CK_ATTRIBUTE mlkem_priv_tmpl[] = {
 CK_MECHANISM mlkem_mech = { CKM_ML_KEM, NULL_PTR, 0 };
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```c
 /* pkcs11-v32-pqc-hsm.c — CNSA 2.0 Level 5 (ML-DSA-87 & ML-KEM-1024) */
 CK_MECHANISM mldsa_keygen_mech = { CKM_ML_DSA_KEY_PAIR_GEN, NULL_PTR, 0 };
@@ -5838,7 +5996,9 @@ CK_MECHANISM mlkem_mech        = { CKM_ML_KEM, NULL_PTR, 0 };
 /* pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -M | grep -iE 'ML_DSA|ML_KEM|SLH_DSA' */
 ```
 
-**Verify:** `pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -M | grep -iE 'ML_DSA|ML_KEM|ML-DSA|ML-KEM'`
+**Verify (Hybrid):** `pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -M | grep -iE 'ML_DSA|ML_KEM|ML-DSA|ML-KEM'`
+
+**Verify (CNSA 2.0):** `pkcs11-tool --module /usr/lib/pkcs11/libpkcs11.so -M | grep -iE 'ML_DSA|ML_KEM|SLH_DSA|ML-DSA|ML-KEM|SLH-DSA'`
 
 **References:** [OASIS PKCS #11 Specification Version 3.2 (ML-DSA, ML-KEM, SLH-DSA)](https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html), [OASIS PKCS #11 v3.2 Official C Header Files](https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/include/pkcs11-v3.2/), [OpenSC pkcs11-tool Source (v0.27.0+ PKCS #11 v3.2 PQC Support)](https://github.com/OpenSC/OpenSC/blob/master/src/tools/pkcs11-tool.c)
 
@@ -5871,7 +6031,7 @@ jq -r '.components[]? | select(.type == "cryptographic-asset") | [
 ] | @tsv' cbom-dir.json
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```bash
 #!/usr/bin/env bash
 # cbom-discovery.sh — CNSA 2.0 / PQC Compliance Gate on CycloneDX 1.6 CBOM
@@ -5891,7 +6051,9 @@ for bom in cbom-dir.json cbom-image.json; do
 done
 ```
 
-**Verify:** `jq '{specVersion, assets: ([.components[]? | select(.type=="cryptographic-asset")] | length)}' cbom-dir.json`
+**Verify (Hybrid):** `jq '{specVersion, assets: ([.components[]? | select(.type=="cryptographic-asset")] | length)}' cbom-dir.json`
+
+**Verify (CNSA 2.0):** `jq '[.components[]? | select(.type=="cryptographic-asset" and (.cryptoProperties.algorithmProperties.nistQuantumSecurityLevel // 0) == 0) | .name]' cbom-dir.json`
 
 **References:** [PQCA cbomkit-theia (GitHub Repository & CLI Docs)](https://github.com/cbomkit/cbomkit-theia), [OWASP CycloneDX Cryptographic Bill of Materials (CBOM)](https://cyclonedx.org/capabilities/cbom/)
 
@@ -5920,9 +6082,9 @@ setParameter:
   opensslCipherSuiteConfig: "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```yaml
-# /etc/mongod.conf — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + mTLS)
+# /etc/mongod.conf — CNSA 2.0 (TLS 1.3 AES-256-GCM + mTLS)
 # Prerequisite: set Groups = SecP384r1MLKEM1024:MLKEM1024 in /etc/ssl/openssl.cnf on OpenSSL 3.5+.
 net:
   port: 27017
@@ -5938,7 +6100,7 @@ setParameter:
   opensslCipherSuiteConfig: "TLS_AES_256_GCM_SHA384"
 ```
 
-**Verify:** `openssl s_client -connect example.com:27017 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:27017 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [MongoDB Docs: Configuration File Options (net.tls)](https://www.mongodb.com/docs/manual/reference/configuration-options/), [MongoDB Docs: Configure mongod and mongos for TLS/SSL](https://www.mongodb.com/docs/manual/tutorial/configure-ssl/), [MongoDB Docs: opensslCipherConfig & opensslCipherSuiteConfig Parameters](https://www.mongodb.com/docs/manual/reference/parameters/)
 
@@ -5960,10 +6122,10 @@ exec cockroach start \
   --tls-cipher-suites=TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256,TLS_AES_128_GCM_SHA256
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```bash
 #!/usr/bin/env bash
-# cockroachdb-pqc-start.sh — CNSA 2.0 Strict (TLS 1.3 AES-256-GCM + FIPS-Ready Build)
+# cockroachdb-pqc-start.sh — CNSA 2.0 (TLS 1.3 AES-256-GCM + FIPS-Ready Build)
 # Note: FIPS-ready builds omit standalone X25519 and offer SecP384r1MLKEM1024.
 export COCKROACH_TLS_HANDSHAKE_TIMEOUT=10s
 exec cockroach start \
@@ -5974,7 +6136,7 @@ exec cockroach start \
   --tls-cipher-suites=TLS_AES_256_GCM_SHA384
 ```
 
-**Verify:** `openssl s_client -connect example.com:26257 -starttls postgres -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:26257 -starttls postgres -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
 **References:** [CockroachDB Docs: Transport Layer Security & Post-Quantum Cryptography](https://docs.cockroachlabs.com/docs/stable/security-reference/transport-layer-security), [CockroachDB Docs: cockroach start (--certs-dir & --tls-cipher-suites)](https://docs.cockroachlabs.com/docs/stable/cockroach-start)
 
@@ -6004,7 +6166,7 @@ public class SnowflakePqcJdbc {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```java
 // SnowflakePqcJdbc.java — High-Assurance / PrivateLink + Hybrid PQ TLS + Tri-Secret Secure
 // Note: Pair tls_prefer_post_quantum=true with PrivateLink and AWS/Azure/GCP KMS AES-256 Tri-Secret Secure.
@@ -6026,7 +6188,7 @@ public class SnowflakePqcJdbc {
 }
 ```
 
-**Verify:** `openssl s_client -connect {{domain_slug}}.snowflakecomputing.com:443 -servername {{domain_slug}}.snowflakecomputing.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `openssl s_client -connect example-com.snowflakecomputing.com:443 -servername example-com.snowflakecomputing.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
 
 **References:** [Snowflake Docs: JDBC Driver 5.x Connection Parameters (tls_prefer_post_quantum)](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-parameters), [Snowflake Docs: Migrating to JDBC Driver 5.x](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-migrate-5x)
 
@@ -6088,10 +6250,10 @@ openssl genpkey -propquery fips=yes -algorithm SLH-DSA-SHA2-128s -out example-co
 openssl pkeyutl -propquery fips=yes -sign -rawin -inkey example-com-slhdsa128s.key.pem -in artifact.bin -out artifact.slhdsa128s.sig
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 #!/usr/bin/env bash
-# openssl-fips359-pqc.sh — CNSA 2.0 Strict (NIST Level 5 inside FIPS #5586)
+# openssl-fips359-pqc.sh — CNSA 2.0 (NIST Level 5 inside FIPS #5586)
 # Requires: OpenSSL 3.5 LTS + validated OpenSSL FIPS Provider 3.5.9 (fips.so)
 set -euo pipefail
 
@@ -6140,7 +6302,9 @@ openssl genpkey -propquery fips=yes -algorithm SLH-DSA-SHA2-256s -out example-co
 openssl pkeyutl -propquery fips=yes -sign -rawin -inkey example-com-slhdsa256s.key.pem -in release.tar.gz -out release.tar.gz.slhdsa256s.sig
 ```
 
-**Verify:** `OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -kem-algorithms -propquery fips=yes && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -signature-algorithms -propquery fips=yes | grep -E 'ML-DSA|SLH-DSA'`
+**Verify (Hybrid):** `OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -kem-algorithms -propquery fips=yes && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -signature-algorithms -propquery fips=yes | grep -E 'ML-DSA|SLH-DSA'`
+
+**Verify (CNSA 2.0):** `OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -kem-algorithms -propquery fips=yes | grep ML-KEM-1024 && OPENSSL_CONF=/etc/ssl/openssl-fips.cnf openssl list -signature-algorithms -propquery fips=yes | grep -E 'ML-DSA-87|SLH-DSA-SHA2-256s'`
 
 **References:** [OpenSSL Corporation: FIPS Provider 3.5.9 Validated (Cert #5586) — Post-Quantum Included](https://openssl-corporation.org/blog/fips-provider-3-5-9-validated-post-quantum-included.html), [NIST CMVP: FIPS 140-3 Certificate #5586 (OpenSSL FIPS Provider 3.5.9)](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5586), [OpenSSL 3.5 Docs: openssl-fipsinstall(1)](https://docs.openssl.org/3.5/man1/openssl-fipsinstall/), [OpenSSL 3.5 Docs: fips_module(7)](https://docs.openssl.org/3.5/man7/fips_module/), [OpenSSL 3.5 Docs: OSSL_PROVIDER-FIPS(7) Approved PQC Algorithms](https://docs.openssl.org/3.5/man7/OSSL_PROVIDER-FIPS/)
 
@@ -6194,9 +6358,9 @@ activate = 1
 #   -in data.txt -out data.txt.sig
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```ini
-# /etc/ssl/primus.cnf — CNSA 2.0 Strict (ML-DSA-87 on Securosys Primus HSM)
+# /etc/ssl/primus.cnf — CNSA 2.0 (ML-DSA-87 on Securosys Primus HSM)
 # Minimums: OpenSSL 3.5+, pkcs11-provider 1.1+, Primus PKCS#11 2.8.0+ (2.8.16+ for PKCS#11 ML-KEM), HSM FW 3.2.13+
 HOME = .
 openssl_conf = openssl_init
@@ -6239,7 +6403,9 @@ activate = 1
 # openssl pkeyutl -verify -pubin -inkey "${P11_LABEL}.pub.pem" -rawin -in firmware.bin -sigfile firmware.bin.sig
 ```
 
-**Verify:** `OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -signature-algorithms | grep -E 'ML-DSA.*@ pkcs11'`
+**Verify (Hybrid):** `OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -signature-algorithms | grep -E 'ML-DSA.*@ pkcs11'`
+
+**Verify (CNSA 2.0):** `OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -providers && OPENSSL_CONF=/etc/ssl/primus.cnf openssl list -signature-algorithms | grep -E 'ML-DSA-87.*@ pkcs11'`
 
 **References:** [Securosys Docs: Post-Quantum Support in OpenSSL with Primus HSM](https://docs.securosys.com/openssl/Tutorials/post-quantum/), [Securosys Docs: Configuring the OpenSSL 3.x/4.x PKCS#11 Provider](https://docs.securosys.com/openssl/osslv3/Installation/configuration/), [Securosys Docs: OpenSSL CLI Tutorial (Keygen, CSR, Sign, Verify)](https://docs.securosys.com/openssl/Tutorials/cli/), [Securosys Docs: Primus PKCS#11 Provider PQC Specifications (PKCS#11 v3.2)](https://docs.securosys.com/pkcs/Concepts/specifications/)
 
@@ -6286,10 +6452,10 @@ openssl cmp -cmd ir \
 #   -implicit_confirm -certout example-com-mldsa65-next.crt.pem
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Key exchange not in scope):**
 ```bash
 #!/usr/bin/env bash
-# openssl-cmp-mldsa-pqc.sh — CNSA 2.0 Strict (ML-DSA-87 + FIPS #5586 Boundary)
+# openssl-cmp-mldsa-pqc.sh — CNSA 2.0 (ML-DSA-87 + FIPS #5586 Boundary)
 # Requires: OpenSSL 3.5+ (with FIPS Provider 3.5.9 #5586 if enforcing -propquery fips=yes)
 set -euo pipefail
 
@@ -6324,7 +6490,9 @@ openssl cmp -cmd ir -propquery fips=yes \
 #   -certout example-com-mldsa87-new.crt.pem
 ```
 
-**Verify:** `openssl x509 -in {{domain_slug}}-mldsa65.crt.pem -noout -subject -issuer -text | grep -E 'Public Key Algorithm|Signature Algorithm|DNS:'`
+**Verify (Hybrid):** `openssl x509 -in example-com-mldsa65.crt.pem -noout -subject -issuer -text | grep -E 'Public Key Algorithm|Signature Algorithm|DNS:'`
+
+**Verify (CNSA 2.0):** `openssl x509 -in example-com-mldsa87.crt.pem -noout -subject -issuer -text | grep -E 'Public Key Algorithm|Signature Algorithm|DNS:'`
 
 **References:** [OpenSSL 3.5 Docs: openssl-cmp(1) Certificate Management Protocol Client](https://docs.openssl.org/3.5/man1/openssl-cmp/), [IETF RFC 9810: Internet X.509 Public Key Infrastructure — Certificate Management Protocol (CMP)](https://www.rfc-editor.org/rfc/rfc9810), [IETF RFC 9483: Lightweight Certificate Management Protocol (CMP) Profile](https://www.rfc-editor.org/rfc/rfc9483), [IETF RFC 4210: Internet X.509 Public Key Infrastructure Certificate Management Protocol (CMPv2)](https://www.rfc-editor.org/rfc/rfc4210)
 
@@ -6372,7 +6540,7 @@ func main() {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```go
 // pqc_tls.go — Go 1.24+ ML-KEM-1024 (CNSA 2.0 Level 5 KEM)
 package main
@@ -6402,9 +6570,11 @@ func main() {
 }
 ```
 
-**Verify:** `go version && go doc crypto/mlkem`
+**Verify (Hybrid):** `go version && go doc crypto/mlkem`
 
-**References:** [Go Standard Library crypto/mlkem Package](https://pkg.go.dev/crypto/mlkem), [Go Standard Library crypto/tls Package](https://pkg.go.dev/crypto/tls), [Go 1.26 Release Notes (crypto/hpke PQC)](https://go.dev/doc/go1.26)
+**Verify (CNSA 2.0):** `go version && go doc crypto/mlkem.GenerateKey1024`
+
+**References:** [Go Standard Library crypto/mlkem Package](https://pkg.go.dev/crypto/mlkem), [Go Standard Library crypto/tls Package](https://pkg.go.dev/crypto/tls), [Go 1.26 Release Notes (crypto/tls SecP384r1MLKEM1024 & crypto/hpke)](https://go.dev/doc/go1.26)
 
 #### Node.js (v24.7+)
 - Minimum Version: Node.js v24.7+ · OpenSSL 3.5+
@@ -6437,9 +6607,9 @@ https.createServer({
 }, (req, res) => res.end(JSON.stringify({ ok, kemMatch: sharedKey.equals(recovered) }))).listen(443);
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```javascript
-// pqc-server.mjs — Node.js v24.7+ CNSA 2.0 Strict (ML-KEM-1024 + ML-DSA-87)
+// pqc-server.mjs — Node.js v24.7+ CNSA 2.0 (ML-KEM-1024 + ML-DSA-87)
 import https from 'node:https';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -6461,7 +6631,9 @@ https.createServer({
 }, (req, res) => res.end(JSON.stringify({ ok, kemMatch: sharedKey.equals(recovered) }))).listen(443);
 ```
 
-**Verify:** `node -p "'Node ' + process.version + ' / OpenSSL ' + process.versions.openssl"`
+**Verify (Hybrid):** `node -p "'Node ' + process.version + ' / OpenSSL ' + process.versions.openssl"`
+
+**Verify (CNSA 2.0):** `node -p "'Node ' + process.version + ' / OpenSSL ' + process.versions.openssl"`
 
 **References:** [Node.js TLS / SSL API Documentation](https://nodejs.org/api/tls.html), [Node.js Crypto API Documentation](https://nodejs.org/api/crypto.html)
 
@@ -6498,7 +6670,7 @@ pub fn build_pqc_server(
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```rust
 // Cargo.toml: rustls = { version = "0.23", features = ["aws_lc_rs", "prefer-post-quantum"] }
 use std::sync::Arc;
@@ -6522,7 +6694,9 @@ pub fn build_pqc_server(
 }
 ```
 
-**Verify:** `cargo tree -p rustls -p aws-lc-rs`
+**Verify (Hybrid):** `cargo tree -p rustls -p aws-lc-rs`
+
+**Verify (CNSA 2.0):** `cargo tree -p rustls -p aws-lc-rs`
 
 **References:** [Rustls Post-Quantum TLS Documentation](https://docs.rs/rustls/latest/rustls/), [AWS-LC for Rust (aws_lc_rs::kem API Docs)](https://docs.rs/aws-lc-rs/latest/aws_lc_rs/kem/)
 
@@ -6555,9 +6729,9 @@ with socket.create_connection(("example.com", 443)) as s:
         print(tls.version(), tls.cipher())
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Does not enable ML-KEM-1024):**
 ```python
-# pqc_tls.py — Python CNSA 2.0 Strict (pin Groups in /etc/ssl/openssl.cnf)
+# pqc_tls.py — Python CNSA 2.0 (pin Groups in /etc/ssl/openssl.cnf)
 import ssl
 
 def create_cnsa2_context(certfile: str, keyfile: str) -> ssl.SSLContext:
@@ -6570,7 +6744,9 @@ def create_cnsa2_context(certfile: str, keyfile: str) -> ssl.SSLContext:
     return ctx
 ```
 
-**Verify:** `python3 -c "import ssl; print(ssl.OPENSSL_VERSION)"`
+**Verify (Hybrid):** `python3 -c "import ssl; print(ssl.OPENSSL_VERSION)"`
+
+**Verify (CNSA 2.0):** `python3 -c "import ssl; print(ssl.OPENSSL_VERSION)"`
 
 **References:** [Python Standard Library ssl Module Docs](https://docs.python.org/3/library/ssl.html), [OpenSSL 3.5 Post-Quantum Cryptography](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -6611,7 +6787,7 @@ public class PqcCryptoDemo {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```java
 // JVM flag (JDK 27+ / JEP 527): -Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768,secp384r1
 import javax.crypto.KEM;
@@ -6640,7 +6816,9 @@ public class PqcCryptoDemo {
 }
 ```
 
-**Verify:** `java -version`
+**Verify (Hybrid):** `java -version`
+
+**Verify (CNSA 2.0):** `java -version`
 
 **References:** [OpenJDK JEP 496 (Quantum-Resistant ML-KEM)](https://openjdk.org/jeps/496), [OpenJDK JEP 497 (Quantum-Resistant ML-DSA)](https://openjdk.org/jeps/497), [OpenJDK JEP 527 (Post-Quantum Hybrid Key Exchange for TLS 1.3)](https://openjdk.org/jeps/527)
 
@@ -6670,9 +6848,9 @@ Groups = *X25519MLKEM768:*X25519:SecP256r1MLKEM768:prime256v1
 # openssl genpkey -algorithm SLH-DSA-SHA2-256f -out root-ca-slhdsa.key
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```ini
-# /etc/ssl/openssl-pqc.cnf — System-Wide OpenSSL 3.5+ (CNSA 2.0 Strict)
+# /etc/ssl/openssl-pqc.cnf — System-Wide OpenSSL 3.5+ (CNSA 2.0)
 openssl_conf = openssl_init
 
 [openssl_init]
@@ -6691,7 +6869,9 @@ Groups = *SecP384r1MLKEM1024:MLKEM1024:secp384r1
 # openssl req -new -x509 -key example.com-mldsa87.key -out example.com-mldsa87.crt -days 90 -subj "/CN=example.com"
 ```
 
-**Verify:** `openssl version && openssl list -kem-algorithms | grep -i ml-kem`
+**Verify (Hybrid):** `openssl version && openssl list -kem-algorithms | grep -i ml-kem`
+
+**Verify (CNSA 2.0):** `openssl version && openssl list -kem-algorithms | grep -i ml-kem`
 
 **References:** [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/), [OpenSSL Releases (3.5 LTS / 4.0+ PQC)](https://github.com/openssl/openssl/releases), [OpenSSL Manual Pages (EVP_PKEY-ML-KEM)](https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/), [OpenSSL 3.6 Release Notes](https://openssl-library.org/news/openssl-3.6-notes/)
 
@@ -6729,7 +6909,7 @@ ctx.ecdh_curves = 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1'
 # }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```ruby
 # pqc_tls.rb — Ruby with OpenSSL 3.5+ (CNSA 2.0 Level 5)
 require 'openssl'
@@ -6744,7 +6924,9 @@ ctx.verify_mode = OpenSSL::SSL::VERIFY_PEER
 # so Net::HTTP, Sidekiq/Redis TLS, and pg (libpq) inherit CNSA 2.0 curves globally.
 ```
 
-**Verify:** `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION' && openssl list -tls-groups | grep -i mlkem`
+**Verify (Hybrid):** `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION' && openssl list -tls-groups | grep -i mlkem`
+
+**Verify (CNSA 2.0):** `ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION' && openssl list -tls-groups | grep -i mlkem1024`
 
 **References:** [Ruby OpenSSL Standard Library Docs](https://docs.ruby-lang.org/en/master/OpenSSL/SSL/SSLContext.html), [Puma Web Server SSL Configuration Guide](https://github.com/puma/puma/blob/main/docs/ssl.md)
 
@@ -6777,7 +6959,7 @@ byte[] sig = dsaKey.SignData(msg);
 bool ok = dsaKey.VerifyData(msg, sig);
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```csharp
 // PqcCrypto.cs — .NET 10 CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 + Kestrel TLS 1.3)
 using System.Security.Authentication;
@@ -6795,7 +6977,9 @@ using var dsa87 = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa87);
 // });
 ```
 
-**Verify:** `dotnet --info && openssl list -tls-groups 2>/dev/null | grep -i mlkem`
+**Verify (Hybrid):** `dotnet --info && openssl list -tls-groups 2>/dev/null | grep -i mlkem`
+
+**Verify (CNSA 2.0):** `dotnet --info`
 
 **References:** [.NET Post-Quantum Cryptography (MLKem / MLDsa)](https://learn.microsoft.com/en-us/dotnet/standard/security/cryptography-model), [.NET System.Security.Cryptography.MLKem API](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.mlkem), [.NET 10 Libraries: What's New](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries), [.NET System.Security.Cryptography.MLDsa API](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.mldsa), [.NET System.Security.Cryptography.SlhDsa API](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.slhdsa)
 
@@ -6822,10 +7006,10 @@ for target in "${TARGETS[@]}"; do
 done
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 #!/usr/bin/env bash
-# Fleet CNSA 2.0 Strict Audit (SecP384r1MLKEM1024 + AES-256-GCM-SHA384)
+# Fleet CNSA 2.0 Audit (SecP384r1MLKEM1024 + AES-256-GCM-SHA384)
 set -euo pipefail
 
 TARGETS=("example.com:443" "api.example.com:443")
@@ -6840,7 +7024,9 @@ for target in "${TARGETS[@]}"; do
 done
 ```
 
-**Verify:** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null`
+
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null`
 
 **References:** [cURL Command Line Manual (--curves)](https://curl.se/docs/manpage.html), [cURL SSL Ciphers & TLS Docs](https://curl.se/docs/ssl-ciphers.html), [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -6871,9 +7057,9 @@ WOLFSSL_CTX* init_pqc_ctx(void) {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```c
-/* wolfssl-pqc-tls.c — CNSA 2.0 Strict (ML-KEM-1024 + AES-256-GCM) */
+/* wolfssl-pqc-tls.c — CNSA 2.0 (ML-KEM-1024 + AES-256-GCM) */
 /* Build with --enable-pqc-hybrids --enable-tls-mlkem-standalone */
 #include <wolfssl/options.h>
 #include <wolfssl/ssl.h>
@@ -6890,7 +7076,9 @@ WOLFSSL_CTX* init_cnsa2_ctx(void) {
 }
 ```
 
-**Verify:** `wolfssl-config --cflags && ./wolfssl-pqc-client example.com 443`
+**Verify (Hybrid):** `wolfssl-config --cflags && ./wolfssl-pqc-client example.com 443`
+
+**Verify (CNSA 2.0):** `wolfssl-config --cflags && ./wolfssl-pqc-client example.com 443`
 
 **References:** [wolfSSL Context & Session Setup API (wolfSSL_CTX_set_groups / wolfSSL_UseKeyShare)](https://www.wolfssl.com/documentation/manuals/wolfssl/group__Setup.html), [wolfSSL Manual: Chapter 10 (wolfCrypt Reference)](https://www.wolfssl.com/documentation/manuals/wolfssl/chapter10.html)
 
@@ -6928,7 +7116,7 @@ public class BouncyCastlePqcExample {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```java
 // BouncyCastlePqcExample.java — CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)
 Security.insertProviderAt(new BouncyCastleProvider(), 1);
@@ -6939,7 +7127,9 @@ KeyPairGenerator sigKpg = KeyPairGenerator.getInstance("ML-DSA", "BC");
 sigKpg.initialize(MLDSAParameterSpec.ml_dsa_87, new SecureRandom());
 ```
 
-**Verify:** `java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample`
+**Verify (Hybrid):** `java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample`
+
+**Verify (CNSA 2.0):** `java -Djdk.tls.namedGroups=SecP384r1MLKEM1024 -cp 'bcprov-jdk18on.jar:bctls-jdk18on.jar:.' BouncyCastlePqcExample`
 
 **References:** [Bouncy Castle Official Project Portal](https://www.bouncycastle.org/documentation/specification_interoperability/), [Bouncy Castle Java 1.87 Release Notes (FIPS 203/204/205 & RFC 10073)](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/), [IETF RFC 9629 (KEM Algorithms in CMS)](https://datatracker.ietf.org/doc/html/rfc9629)
 
@@ -6968,10 +7158,10 @@ if ($body === false) { throw new RuntimeException(curl_error($ch)); }
 echo 'HTTP ' . curl_getinfo($ch, CURLINFO_RESPONSE_CODE) . PHP_EOL;
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (ML-KEM-1024 with ML-KEM-768 fallback):**
 ```php
 <?php
-// php-pqc-tls.php — CNSA 2.0 Strict (ML-KEM-1024 + TLS 1.3)
+// php-pqc-tls.php — CNSA 2.0 (ML-KEM-1024 + TLS 1.3)
 $ch = curl_init('https://example.com/');
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER    => true,
@@ -6983,7 +7173,9 @@ curl_setopt_array($ch, [
 curl_exec($ch);
 ```
 
-**Verify:** `php -r 'echo OPENSSL_VERSION_TEXT . PHP_EOL; print_r(curl_version()["ssl_version"]);'`
+**Verify (Hybrid):** `php -r 'echo OPENSSL_VERSION_TEXT . PHP_EOL; print_r(curl_version()["ssl_version"]);'`
+
+**Verify (CNSA 2.0):** `php -r 'echo OPENSSL_VERSION_TEXT . PHP_EOL;'`
 
 **References:** [PHP Manual: SSL Context Options](https://www.php.net/manual/en/context.ssl.php), [OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/)
 
@@ -7003,7 +7195,7 @@ SYSTEM = NORMAL:-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-X25519-MLKEM768:+GROUP-
 # gnutls-cli --priority='@SYSTEM' -p 443 example.com </dev/null
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```bash
 # /etc/gnutls/config — GnuTLS 3.8.9+ CNSA 2.0 Level-5 Priority
 [priorities]
@@ -7013,7 +7205,9 @@ SYSTEM = NONE:+VERS-TLS1.3:+AES-256-GCM:+AEAD:+SHA384:+GROUP-SECP384R1-MLKEM1024
 # gnutls-cli --priority='@SYSTEM' -p 443 example.com </dev/null
 ```
 
-**Verify:** `gnutls-cli --priority='NORMAL:-GROUP-ALL:+GROUP-X25519-MLKEM768:+GROUP-X25519' -p 443 example.com </dev/null | grep -iE 'Description|Group'`
+**Verify (Hybrid):** `gnutls-cli --priority='NORMAL:-GROUP-ALL:+GROUP-X25519-MLKEM768:+GROUP-X25519' -p 443 example.com </dev/null | grep -iE 'Description|Group'`
+
+**Verify (CNSA 2.0):** `gnutls-cli --priority='NORMAL:-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-SECP384R1-MLKEM1024' -p 443 example.com </dev/null | grep -iE 'Description|Group'`
 
 **References:** [GnuTLS Priority Strings Reference](https://www.gnutls.org/manual/html_node/Priority-Strings.html), [GnuTLS 3.8.9 Release Announcement (ML-KEM-1024 / SecP384r1MLKEM1024)](https://lists.gnupg.org/pipermail/gnutls-help/2025-February/004875.html)
 
@@ -7050,7 +7244,7 @@ int main() {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```cpp
 // botan_pqc.cpp — CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)
 Botan::AutoSeeded_RNG rng;
@@ -7058,7 +7252,9 @@ Botan::ML_KEM_PrivateKey kem_sk(rng, Botan::ML_KEM_Mode::ML_KEM_1024);
 Botan::ML_DSA_PrivateKey sig_sk(rng, Botan::ML_DSA_Mode::ML_DSA_87);
 ```
 
-**Verify:** `botan version && botan keygen --algo=ML-KEM --params=ML-KEM-768 >/dev/null && echo 'Botan ML-KEM-768 OK'`
+**Verify (Hybrid):** `botan version && botan keygen --algo=ML-KEM --params=ML-KEM-768 >/dev/null && echo 'Botan ML-KEM-768 OK'`
+
+**Verify (CNSA 2.0):** `botan keygen --algo=ML-DSA --params=ML-DSA-87 >/dev/null && echo 'Botan ML-DSA-87 OK'`
 
 **References:** [Botan Handbook: Public Key & Post-Quantum API Reference](https://botan.randombit.net/handbook/api_ref/pubkey.html), [NIST FIPS 203 (ML-KEM Final Standard)](https://csrc.nist.gov/pubs/fips/203/final)
 
@@ -7096,7 +7292,7 @@ func main() {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```go
 // hpke_xwing.go — Go 1.26+ HPKE CNSA 2.0 Level 5 (ML-KEM-1024)
 kem, kdf, aead := hpke.MLKEM1024(), hpke.HKDFSHA384(), hpke.AES256GCM()
@@ -7107,7 +7303,9 @@ if err != nil { log.Fatal(err) }
 _ = ct
 ```
 
-**Verify:** `go version && go doc crypto/hpke`
+**Verify (Hybrid):** `go version && go doc crypto/hpke`
+
+**Verify (CNSA 2.0):** `go version && go doc crypto/hpke`
 
 **References:** [Go Standard Library crypto/hpke Package](https://pkg.go.dev/crypto/hpke), [Go 1.26 Release Notes (crypto/hpke PQC)](https://go.dev/doc/go1.26)
 
@@ -7147,7 +7345,7 @@ func runHybridPQC() throws {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```swift
 // AppleCryptoKitPQC.swift — CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)
 import CryptoKit
@@ -7169,7 +7367,9 @@ func runCNSA2PQC() throws {
 }
 ```
 
-**Verify:** `swift --version && swiftc -typecheck AppleCryptoKitPQC.swift`
+**Verify (Hybrid):** `swift --version && swiftc -typecheck AppleCryptoKitPQC.swift`
+
+**Verify (CNSA 2.0):** `swift --version && swiftc -typecheck AppleCryptoKitPQC.swift`
 
 **References:** [Apple Developer Docs: CryptoKit MLKEM768](https://developer.apple.com/documentation/cryptokit/mlkem768), [Apple Developer Docs: CryptoKit MLKEM1024](https://developer.apple.com/documentation/cryptokit/mlkem1024), [Apple Developer Docs: CryptoKit MLDSA65](https://developer.apple.com/documentation/cryptokit/mldsa65), [Apple Developer Docs: CryptoKit XWingMLKEM768X25519](https://developer.apple.com/documentation/cryptokit/xwingmlkem768x25519), [Apple Support: Prepare Your Network for Quantum-Secure Encryption in TLS](https://support.apple.com/en-us/122756)
 
@@ -7201,7 +7401,7 @@ IO.puts("Listening on https://example.com (x25519mlkem768)")
 :ssl.close(listen_socket)
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```elixir
 # pqc_ssl.exs — Elixir / Erlang/OTP 28.3+ CNSA 2.0 Level 5 TLS 1.3 (:ssl)
 ssl_opts = [
@@ -7219,7 +7419,9 @@ IO.puts("Listening on https://example.com (secp384r1mlkem1024)")
 :ssl.close(listen_socket)
 ```
 
-**Verify:** `erl -noshell -eval 'application:ensure_all_started(ssl), io:format("~p~n", [ssl:groups()]), halt().' && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 < /dev/null 2>&1 | grep -E 'Protocol|Peer Temp Key|Server Temp Key'`
+**Verify (Hybrid):** `erl -noshell -eval 'application:ensure_all_started(ssl), io:format("~p~n", [ssl:groups()]), halt().' && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 < /dev/null 2>&1 | grep -E 'Protocol|Peer Temp Key|Server Temp Key'`
+
+**Verify (CNSA 2.0):** `erl -noshell -eval 'application:ensure_all_started(ssl), io:format("~p~n", [ssl:groups()]), halt().' && openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 < /dev/null 2>&1 | grep -E 'Protocol|Peer Temp Key|Server Temp Key'`
 
 **References:** [Erlang/OTP ssl Module Documentation (group/0 & supported_groups)](https://www.erlang.org/doc/apps/ssl/ssl.html), [Erlang/OTP SSL Release Notes (SSL 11.5 / 11.7 ML-KEM Support)](https://www.erlang.org/doc/apps/ssl/notes.html), [Erlang/OTP PR #10262 — Add ML-KEM Hybrid Groups in TLS 1.3](https://github.com/erlang/otp/pull/10262), [Erlang/OTP PR #10949 — Prefer x25519mlkem768 by Default in OTP 29](https://github.com/erlang/otp/pull/10949)
 
@@ -7284,7 +7486,7 @@ int main(void) {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```c
 /* pqc_liboqs.c — liboqs C API: CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87) */
 #include <stdio.h>
@@ -7337,7 +7539,9 @@ int main(void) {
 }
 ```
 
-**Verify:** `cc -O2 pqc_liboqs.c $(pkg-config --cflags --libs liboqs) -o pqc_liboqs && ./pqc_liboqs`
+**Verify (Hybrid):** `cc -O2 pqc_liboqs.c $(pkg-config --cflags --libs liboqs) -o pqc_liboqs && ./pqc_liboqs`
+
+**Verify (CNSA 2.0):** `cc -O2 pqc_liboqs.c $(pkg-config --cflags --libs liboqs) -o pqc_liboqs && ./pqc_liboqs`
 
 **References:** [liboqs KEM Header (OQS_KEM_alg_ml_kem_768 / 1024)](https://github.com/open-quantum-safe/liboqs/blob/main/src/kem/kem.h), [liboqs Signature Header (OQS_SIG_alg_ml_dsa_65 / 87)](https://github.com/open-quantum-safe/liboqs/blob/main/src/sig/sig.h), [liboqs Official KEM C Example (example_kem.c)](https://github.com/open-quantum-safe/liboqs/blob/main/tests/example_kem.c), [liboqs Official Signature C Example (example_sig.c)](https://github.com/open-quantum-safe/liboqs/blob/main/tests/example_sig.c)
 
@@ -7380,7 +7584,7 @@ fn main() -> Result<(), Unspecified> {
 }
 ```
 
-**CNSA 2.0 Strict:**
+**CNSA 2.0 (Enforces ML-KEM-1024):**
 ```rust
 // pqc_aws_lc_rs.rs — aws-lc-rs 1.18+ CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)
 // Cargo.toml: aws-lc-rs = { version = "1.19", features = ["fips"] }
@@ -7411,7 +7615,9 @@ fn main() -> Result<(), Unspecified> {
 }
 ```
 
-**Verify:** `cargo run --release`
+**Verify (Hybrid):** `cargo run --release`
+
+**Verify (CNSA 2.0):** `cargo run --release`
 
 **References:** [aws-lc-rs docs.rs — kem Module (ML_KEM_512 / 768 / 1024)](https://docs.rs/aws-lc-rs/latest/aws_lc_rs/kem/index.html), [aws-lc-rs docs.rs — PqdsaKeyPair (ML-DSA-44 / 65 / 87)](https://docs.rs/aws-lc-rs/latest/aws_lc_rs/signature/struct.PqdsaKeyPair.html), [aws-lc-rs Source — kem.rs](https://github.com/aws/aws-lc-rs/blob/main/aws-lc-rs/src/kem.rs), [aws-lc-rs Source — pqdsa/key_pair.rs](https://github.com/aws/aws-lc-rs/blob/main/aws-lc-rs/src/pqdsa/key_pair.rs)
 

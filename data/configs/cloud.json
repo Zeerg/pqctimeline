@@ -6,7 +6,8 @@
     "lang": "hcl",
     "filename": "aws-pqc-tls.tf",
     "minVersion": "AWS PQ Policies (2025-09+)",
-    "support": "Opt-In ALB \u00b7 Default CF",
+    "support": "Opt-In ALB · Default CF",
+    "cnsa2Kem": "with-768-fallback",
     "supportTone": "emerald",
     "tags": [
       "aws",
@@ -26,7 +27,7 @@
     },
     "templates": {
       "hybrid": [
-        "# aws-pqc-tls.tf \u2014 AWS ALB + CloudFront (Hybrid Modern)",
+        "# aws-pqc-tls.tf — AWS ALB + CloudFront (Hybrid Modern)",
         "resource \"aws_lb_listener\" \"https_pqc\" {",
         "  load_balancer_arn = aws_lb.main.arn",
         "  port              = 443",
@@ -54,7 +55,7 @@
         "}"
       ],
       "cnsa2": [
-        "# aws-pqc-tls.tf \u2014 AWS ALB + CloudFront (CNSA 2.0 / FIPS PQ)",
+        "# aws-pqc-tls.tf — AWS ALB + CloudFront (CNSA 2.0 / FIPS PQ)",
         "resource \"aws_lb_listener\" \"https_pqc\" {",
         "  load_balancer_arn = aws_lb.main.arn",
         "  port              = 443",
@@ -82,7 +83,7 @@
         "}"
       ],
       "compat": [
-        "# aws-pqc-tls.tf \u2014 AWS ALB + CloudFront (Transitional PQ)",
+        "# aws-pqc-tls.tf — AWS ALB + CloudFront (Transitional PQ)",
         "resource \"aws_lb_listener\" \"https_pqc\" {",
         "  load_balancer_arn = aws_lb.main.arn",
         "  port              = 443",
@@ -132,6 +133,7 @@
     "filename": "aws-vpn-sftp-pqc.sh",
     "minVersion": "AWS CLI v2.34.54+ (OpenSSL 3.5+)",
     "support": "ML-KEM GA (VPN & SFTP)",
+    "cnsa2Kem": "with-768-fallback",
     "supportTone": "emerald",
     "tags": [
       "aws",
@@ -151,7 +153,7 @@
     },
     "templates": {
       "hybrid": [
-        "# aws-vpn-sftp-pqc.sh \u2014 Hybrid Modern (ML-KEM-768 VPN + SFTP + CloudTrail Audit)",
+        "# aws-vpn-sftp-pqc.sh — Hybrid Modern (ML-KEM-768 VPN + SFTP + CloudTrail Audit)",
         "# 1. Enable RFC 9370 ML-KEM-768 (Method 36) on an AWS Site-to-Site VPN IKEv2 tunnel",
         "aws ec2 modify-vpn-tunnel-options \\",
         "  --vpn-connection-id <VPN_CONNECTION_ID> \\",
@@ -179,7 +181,7 @@
         "# GROUP BY 1, 2, 3 ORDER BY calls DESC LIMIT 50;"
       ],
       "cnsa2": [
-        "# aws-vpn-sftp-pqc.sh \u2014 CNSA 2.0 Level 5 (ML-KEM-1024 Method 37 + FIPS SFTP)",
+        "# aws-vpn-sftp-pqc.sh — CNSA 2.0 Level 5 (ML-KEM-1024 Method 37 + FIPS SFTP)",
         "# 1. Enforce ML-KEM-1024 (Method 37) + P-384 (DH Group 20) + AES256-GCM-16 on IKEv2",
         "aws ec2 modify-vpn-tunnel-options \\",
         "  --vpn-connection-id <VPN_CONNECTION_ID> \\",
@@ -202,7 +204,7 @@
         "  --security-policy-name TransferSecurityPolicy-FIPS-2025-03"
       ],
       "compat": [
-        "# aws-vpn-sftp-pqc.sh \u2014 Transitional Rollout (SFTP PQ + Amazon Linux 2023 PQ Policy)",
+        "# aws-vpn-sftp-pqc.sh — Transitional Rollout (SFTP PQ + Amazon Linux 2023 PQ Policy)",
         "aws transfer update-server \\",
         "  --server-id <TRANSFER_SERVER_ID> \\",
         "  --security-policy-name TransferSecurityPolicy-2025-03",
@@ -233,8 +235,9 @@
     "category": "cloud",
     "lang": "bash",
     "filename": "aws-kms-pca-hsm-pqc.sh",
-    "minVersion": "AWS CLI v2.34+ \u00b7 CloudHSM hsm2m.medium",
+    "minVersion": "AWS CLI v2.34+ · CloudHSM hsm2m.medium",
     "support": "FIPS 140-3 L3 GA",
+    "cnsa2Kem": "enforced",
     "supportTone": "emerald",
     "tags": [
       "aws",
@@ -255,7 +258,7 @@
     },
     "templates": {
       "hybrid": [
-        "# aws-kms-pca-hsm-pqc.sh \u2014 Hybrid Modern (ML-KEM-768 + Private CA ML-DSA-65)",
+        "# aws-kms-pca-hsm-pqc.sh — Hybrid Modern (ML-KEM-768 + Private CA ML-DSA-65)",
         "# 1. Provision FIPS 203 ML-KEM-768 key in AWS KMS (FIPS 140-3 L3 HSM)",
         "KEM_ID=$(aws kms create-key \\",
         "  --key-spec ML_KEM_768 \\",
@@ -277,7 +280,7 @@
         "  }'"
       ],
       "cnsa2": [
-        "# aws-kms-pca-hsm-pqc.sh \u2014 CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 + CloudHSM hsm2m)",
+        "# aws-kms-pca-hsm-pqc.sh — CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 + CloudHSM hsm2m)",
         "# 1. Provision CNSA 2.0 ML-KEM-1024 key in AWS KMS",
         "KEM_ID=$(aws kms create-key \\",
         "  --key-spec ML_KEM_1024 \\",
@@ -299,7 +302,7 @@
         "# aws-cloudhsm > key generate-asymmetric-pair ml-dsa --mldsa-algorithm ML-DSA-87 --public-label pqc-pub --private-label pqc-priv"
       ],
       "compat": [
-        "# aws-kms-pca-hsm-pqc.sh \u2014 Export KMS ML-KEM Public Key for Hybrid Client Encapsulation",
+        "# aws-kms-pca-hsm-pqc.sh — Export KMS ML-KEM Public Key for Hybrid Client Encapsulation",
         "# Clients encapsulate locally using AWS-LC / OpenSSL 3.5+ and call kms:Decapsulate server-side",
         "aws kms get-public-key --key-id alias/pqc-kem-768 --output text --query PublicKey | base64 --decode > mlkem768.pub.der"
       ]
@@ -327,6 +330,7 @@
     "filename": "gcp-pqc-ssl-policy.sh",
     "minVersion": "GCP Global / Regional App LB",
     "support": "X25519MLKEM768 Native",
+    "cnsa2Kem": "not-enabled",
     "supportTone": "emerald",
     "tags": [
       "gcp",
@@ -339,12 +343,12 @@
     "note": "Google Front Ends (GFEs) negotiate X25519MLKEM768 automatically on TLS 1.3. Avoid the COMPATIBLE profile.",
     "verify": {
       "hybrid": "gcloud compute ssl-policies describe pqc-tls-policy && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "gcloud compute ssl-policies describe pqc-tls-policy && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "gcloud compute ssl-policies describe pqc-tls-cnsa2 --global",
       "compat": "gcloud compute ssl-policies describe pqc-tls-policy"
     },
     "templates": {
       "hybrid": [
-        "# gcp-pqc-ssl-policy.sh \u2014 GCP Cloud Load Balancing (Hybrid Modern)",
+        "# gcp-pqc-ssl-policy.sh — GCP Cloud Load Balancing (Hybrid Modern)",
         "gcloud compute ssl-policies create pqc-tls-policy \\",
         "  --profile=RESTRICTED \\",
         "  --min-tls-version=1.3 \\",
@@ -362,7 +366,7 @@
         "# }"
       ],
       "cnsa2": [
-        "# gcp-pqc-ssl-policy.sh \u2014 GCP Cloud Load Balancing (Strict TLS 1.3)",
+        "# gcp-pqc-ssl-policy.sh — GCP Cloud Load Balancing (Strict TLS 1.3)",
         "gcloud compute ssl-policies create pqc-tls-cnsa2 \\",
         "  --profile=RESTRICTED \\",
         "  --min-tls-version=1.3 \\",
@@ -373,7 +377,7 @@
         "  --global"
       ],
       "compat": [
-        "# gcp-pqc-ssl-policy.sh \u2014 GCP Cloud Load Balancing (Transitional)",
+        "# gcp-pqc-ssl-policy.sh — GCP Cloud Load Balancing (Transitional)",
         "gcloud compute ssl-policies create pqc-tls-compat \\",
         "  --profile=MODERN \\",
         "  --min-tls-version=1.2 \\",
@@ -403,6 +407,7 @@
     "filename": "azure-frontdoor-pqc.sh",
     "minVersion": "Azure Front Door Standard / Premium",
     "support": "Default on TLS 1.3",
+    "cnsa2Kem": "not-enabled",
     "supportTone": "emerald",
     "tags": [
       "azure",
@@ -415,12 +420,11 @@
     "note": "Front Door PQC protects client-to-edge; harden your origin TLS separately to protect edge-to-origin traffic.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
     },
     "templates": {
       "hybrid": [
-        "# azure-frontdoor-pqc.sh \u2014 Azure Front Door (Hybrid Modern)",
+        "# azure-frontdoor-pqc.sh — Azure Front Door (Hybrid Modern)",
         "# TLS 1.3 Standard negotiates X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024",
         "az afd custom-domain update \\",
         "  --resource-group my-security-rg \\",
@@ -430,7 +434,7 @@
         "  --certificate-type ManagedCertificate"
       ],
       "cnsa2": [
-        "# azure-frontdoor-pqc.sh \u2014 Azure Front Door (CNSA 2.0 Strict)",
+        "# azure-frontdoor-pqc.sh — Azure Front Door (CNSA 2.0)",
         "az afd custom-domain update \\",
         "  --resource-group my-security-rg \\",
         "  --profile-name my-frontdoor-profile \\",
@@ -446,7 +450,7 @@
         "# }"
       ],
       "compat": [
-        "# azure-frontdoor-pqc.sh \u2014 Azure Front Door (Transitional)",
+        "# azure-frontdoor-pqc.sh — Azure Front Door (Transitional)",
         "az afd custom-domain update \\",
         "  --resource-group my-security-rg \\",
         "  --profile-name my-frontdoor-profile \\",
@@ -474,6 +478,7 @@
     "filename": "cloudflare-pqc.tf",
     "minVersion": "All Cloudflare Plans",
     "support": "Default Edge + Origin PQ",
+    "cnsa2Kem": "not-enabled",
     "supportTone": "emerald",
     "tags": [
       "cloudflare",
@@ -491,7 +496,7 @@
     },
     "templates": {
       "hybrid": [
-        "# cloudflare-pqc.tf \u2014 Cloudflare Provider v5+ Zone Hardening (Hybrid Modern)",
+        "# cloudflare-pqc.tf — Cloudflare Provider v5+ Zone Hardening (Hybrid Modern)",
         "resource \"cloudflare_zone_setting\" \"ssl\" {",
         "  zone_id    = var.cloudflare_zone_id",
         "  setting_id = \"ssl\"",
@@ -517,7 +522,7 @@
         "# Expected: tls=TLSv1.3  kex=X25519MLKEM768"
       ],
       "cnsa2": [
-        "# cloudflare-pqc.tf \u2014 Cloudflare Provider v5+ Strict TLS 1.3 + HSTS",
+        "# cloudflare-pqc.tf — Cloudflare Provider v5+ Strict TLS 1.3 + HSTS",
         "resource \"cloudflare_zone_setting\" \"ssl\" {",
         "  zone_id    = var.cloudflare_zone_id",
         "  setting_id = \"ssl\"",
@@ -542,7 +547,7 @@
         "}"
       ],
       "compat": [
-        "# cloudflare-pqc.tf \u2014 Cloudflare Provider v5+ Transitional",
+        "# cloudflare-pqc.tf — Cloudflare Provider v5+ Transitional",
         "resource \"cloudflare_zone_setting\" \"ssl\" {",
         "  zone_id    = var.cloudflare_zone_id",
         "  setting_id = \"ssl\"",
@@ -578,7 +583,8 @@
     "lang": "yaml",
     "filename": "cloudflared-pqc-config.yml",
     "minVersion": "cloudflared (X25519MLKEM768 / QUIC)",
-    "support": "Default Prefer \u00b7 --post-quantum Strict",
+    "support": "Default Prefer · --post-quantum Strict",
+    "cnsa2Kem": "not-enabled",
     "supportTone": "emerald",
     "tags": [
       "cloudflare",
@@ -598,7 +604,7 @@
     },
     "templates": {
       "hybrid": [
-        "# cloudflared-pqc-config.yml \u2014 Cloudflare Tunnel (Strict Hybrid PQ over QUIC)",
+        "# cloudflared-pqc-config.yml — Cloudflare Tunnel (Strict Hybrid PQ over QUIC)",
         "tunnel: <YOUR-TUNNEL-UUID>",
         "credentials-file: /etc/cloudflared/<YOUR-TUNNEL-UUID>.json",
         "",
@@ -617,7 +623,7 @@
         "# Docker env: TUNNEL_PROTOCOL=quic TUNNEL_POST_QUANTUM=true"
       ],
       "cnsa2": [
-        "# cloudflared-pqc-config.yml \u2014 Strict Post-Quantum Mode (Note: X25519MLKEM768 only)",
+        "# cloudflared-pqc-config.yml — Strict Post-Quantum Mode (Note: X25519MLKEM768 only)",
         "# Note: cloudflared negotiates X25519MLKEM768 (ML-KEM-768, NIST Cat 3).",
         "# SecP384r1MLKEM1024 (CNSA 2.0 ML-KEM-1024) is not currently selectable in cloudflared.",
         "tunnel: <YOUR-TUNNEL-UUID>",
@@ -632,7 +638,7 @@
         "  - service: http_status:404"
       ],
       "compat": [
-        "# cloudflared-pqc-config.yml \u2014 Transitional PQ Prefer with Classical Fallback",
+        "# cloudflared-pqc-config.yml — Transitional PQ Prefer with Classical Fallback",
         "tunnel: <YOUR-TUNNEL-UUID>",
         "credentials-file: /etc/cloudflared/<YOUR-TUNNEL-UUID>.json",
         "",
@@ -663,8 +669,9 @@
     "category": "cloud",
     "lang": "bicep",
     "filename": "azure-frontdoor-pqc.bicep",
-    "minVersion": "AFD API 2026-07-01 \u00b7 AppGw v2",
-    "support": "AFD ML-KEM Custom \u00b7 AppGw TLS 1.3",
+    "minVersion": "AFD API 2026-07-01 · AppGw v2",
+    "support": "AFD ML-KEM Custom · AppGw TLS 1.3",
+    "cnsa2Kem": "enforced",
     "supportTone": "emerald",
     "tags": [
       "azure",
@@ -684,7 +691,7 @@
     },
     "templates": {
       "hybrid": [
-        "// azure-frontdoor-pqc.bicep \u2014 Azure Front Door Custom Domain (Hybrid Modern)",
+        "// azure-frontdoor-pqc.bicep — Azure Front Door Custom Domain (Hybrid Modern)",
         "param profileName string",
         "param customDomainName string = '{{domain_slug}}'",
         "",
@@ -711,11 +718,11 @@
         "  }",
         "}",
         "",
-        "// Azure Application Gateway v2 (TLS 1.3 via CLI \u2014 no user-selectable ML-KEM group toggle yet):",
+        "// Azure Application Gateway v2 (TLS 1.3 via CLI — no user-selectable ML-KEM group toggle yet):",
         "// az network application-gateway ssl-policy set --gateway-name MyAppGateway --resource-group MyResourceGroup --policy-type Predefined --name AppGwSslPolicy20220101S"
       ],
       "cnsa2": [
-        "// azure-frontdoor-pqc.bicep \u2014 Azure Front Door (CNSA 2.0 / ML-KEM-1024 Strict)",
+        "// azure-frontdoor-pqc.bicep — Azure Front Door (CNSA 2.0 / ML-KEM-1024 Strict)",
         "param profileName string",
         "param customDomainName string = '{{domain_slug}}'",
         "",
@@ -744,7 +751,7 @@
         "// Azure Key Vault: use oct-HSM 256-bit AES-KW until native ML-KEM/ML-DSA keys ship."
       ],
       "compat": [
-        "// azure-frontdoor-pqc.bicep \u2014 Azure Front Door Standard Policy + AppGw TLS 1.3",
+        "// azure-frontdoor-pqc.bicep — Azure Front Door Standard Policy + AppGw TLS 1.3",
         "param profileName string",
         "param customDomainName string = '{{domain_slug}}'",
         "",
@@ -792,7 +799,8 @@
     "lang": "bash",
     "filename": "scaleway-kms-pqc.sh",
     "minVersion": "Scaleway Key Manager API v1alpha1",
-    "support": "ML-KEM-768/1024 \u00b7 ML-DSA-44/65/87",
+    "support": "ML-KEM-768/1024 · ML-DSA-44/65/87",
+    "cnsa2Kem": "enforced",
     "supportTone": "emerald",
     "tags": [
       "scaleway",
@@ -805,7 +813,7 @@
       "scw"
     ],
     "summary": "Creates post-quantum `ML-KEM` key-encapsulation keys and `ML-DSA` digital signature keys in Scaleway Key Manager via the `v1alpha1` REST API and Scaleway CLI.",
-    "note": "Scaleway CLI uses `scw keymanager` (no hyphen) while the REST API path is `/key-manager/v1alpha1/regions/$REGION/keys`. `ML-DSA` signing supports Raw message mode (1\u20134096 bytes) and External mu mode (64-byte FIPS 204 SHAKE256 digest via `external_mu` for larger payloads).",
+    "note": "Scaleway CLI uses `scw keymanager` (no hyphen) while the REST API path is `/key-manager/v1alpha1/regions/$REGION/keys`. `ML-DSA` signing supports Raw message mode (1–4096 bytes) and External mu mode (64-byte FIPS 204 SHAKE256 digest via `external_mu` for larger payloads).",
     "verify": {
       "hybrid": "scw keymanager key list region=${REGION:-fr-par}",
       "cnsa2": "scw keymanager key list region=${REGION:-fr-par}",
@@ -814,7 +822,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# scaleway-kms-pqc.sh \u2014 Scaleway Key Manager (NIST Cat 3: ML-KEM-768 + ML-DSA-65)",
+        "# scaleway-kms-pqc.sh — Scaleway Key Manager (NIST Cat 3: ML-KEM-768 + ML-DSA-65)",
         "set -euo pipefail",
         "REGION=\"${REGION:-fr-par}\"",
         ": \"${SCW_SECRET_KEY:?Set SCW_SECRET_KEY}\"",
@@ -834,7 +842,7 @@
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
-        "# scaleway-kms-pqc.sh \u2014 Scaleway Key Manager (CNSA 2.0 / Cat 5: ML-KEM-1024 + ML-DSA-87)",
+        "# scaleway-kms-pqc.sh — Scaleway Key Manager (CNSA 2.0 / Cat 5: ML-KEM-1024 + ML-DSA-87)",
         "set -euo pipefail",
         "REGION=\"${REGION:-fr-par}\"",
         ": \"${SCW_SECRET_KEY:?Set SCW_SECRET_KEY}\"",
@@ -854,7 +862,7 @@
       ],
       "compat": [
         "#!/usr/bin/env bash",
-        "# scaleway-kms-pqc.sh \u2014 Scaleway Key Manager (AES-256-GCM + ML-KEM-768 Transition)",
+        "# scaleway-kms-pqc.sh — Scaleway Key Manager (AES-256-GCM + ML-KEM-768 Transition)",
         "set -euo pipefail",
         "REGION=\"${REGION:-fr-par}\"",
         ": \"${SCW_SECRET_KEY:?Set SCW_SECRET_KEY}\"",
@@ -887,8 +895,9 @@
     "category": "cloud",
     "lang": "hcl",
     "filename": "oci-pqc-tls.tf",
-    "minVersion": "OCI Terraform Provider \u00b7 OCI API Gateway",
-    "support": "Native API Gateway ML-KEM \u00b7 LB TLS 1.3",
+    "minVersion": "OCI Terraform Provider · OCI API Gateway",
+    "support": "Native API Gateway ML-KEM · LB TLS 1.3",
+    "cnsa2Kem": "not-enabled",
     "supportTone": "emerald",
     "tags": [
       "oracle",
@@ -904,12 +913,11 @@
     "note": "OCI API Gateway negotiates TLS 1.3 and hybrid `ML-KEM` key exchange groups (`X25519MLKEM768`, `SecP384r1MLKEM1024`, `SecP256r1MLKEM768`) automatically in the OCI service plane (`oci_apigateway_gateway` does not expose `protocols` or `groups` attributes). On OCI Flexible Load Balancer, omitting `protocols` defaults to `TLSv1.2`, and `TLSv1.3` must be paired with a TLS 1.3-compatible `cipher_suite_name` (never `oci-default-ssl-cipher-suite-v1`).",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
     },
     "templates": {
       "hybrid": [
-        "# oci-pqc-tls.tf \u2014 OCI API Gateway (Native Hybrid ML-KEM) + Flexible LB TLS 1.3",
+        "# oci-pqc-tls.tf — OCI API Gateway (Native Hybrid ML-KEM) + Flexible LB TLS 1.3",
         "resource \"oci_apigateway_gateway\" \"{{domain_slug}}_apigw\" {",
         "  compartment_id = var.compartment_ocid",
         "  endpoint_type  = \"PUBLIC\"",
@@ -935,7 +943,7 @@
         "}"
       ],
       "cnsa2": [
-        "# oci-pqc-tls.tf \u2014 CNSA 2.0 Aligned (OCI API Gateway SecP384r1MLKEM1024 + AES-256-GCM LB)",
+        "# oci-pqc-tls.tf — CNSA 2.0 Aligned (OCI API Gateway SecP384r1MLKEM1024 + AES-256-GCM LB)",
         "# Note: OCI API Gateway supports SecP384r1MLKEM1024 automatically on TLS 1.3.",
         "resource \"oci_apigateway_gateway\" \"{{domain_slug}}_apigw\" {",
         "  compartment_id = var.compartment_ocid",
@@ -967,7 +975,7 @@
         "}"
       ],
       "compat": [
-        "# oci-pqc-tls.tf \u2014 Transitional (OCI API Gateway + Flexible LB TLS 1.2/1.3)",
+        "# oci-pqc-tls.tf — Transitional (OCI API Gateway + Flexible LB TLS 1.2/1.3)",
         "resource \"oci_apigateway_gateway\" \"{{domain_slug}}_apigw\" {",
         "  compartment_id = var.compartment_ocid",
         "  endpoint_type  = \"PUBLIC\"",
@@ -1011,6 +1019,7 @@
     "filename": "aws-alb-nlb-pqc.tf",
     "minVersion": "AWS ELB PQ Policies (2025-09+ / CNSA2 2026-07)",
     "support": "ALB + NLB ML-KEM GA",
+    "cnsa2Kem": "with-768-fallback",
     "supportTone": "emerald",
     "tags": [
       "aws",
@@ -1033,7 +1042,7 @@
     },
     "templates": {
       "hybrid": [
-        "# aws-alb-nlb-pqc.tf \u2014 AWS ALB & NLB Strict TLS 1.3 Hybrid PQ",
+        "# aws-alb-nlb-pqc.tf — AWS ALB & NLB Strict TLS 1.3 Hybrid PQ",
         "# Supports X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024",
         "resource \"aws_lb_listener\" \"{{domain_slug}}_alb_https\" {",
         "  load_balancer_arn = aws_lb.alb.arn",
@@ -1062,7 +1071,7 @@
         "}"
       ],
       "cnsa2": [
-        "# aws-alb-nlb-pqc.tf \u2014 AWS ALB (CNSA 2.0 FIPS PQ) & NLB (FIPS TLS 1.3 PQ)",
+        "# aws-alb-nlb-pqc.tf — AWS ALB (CNSA 2.0 FIPS PQ) & NLB (FIPS TLS 1.3 PQ)",
         "# ALB: TLS 1.3 only, TLS_AES_256_GCM_SHA384 only, FIPS + CNSA 2.0 PQ",
         "resource \"aws_lb_listener\" \"{{domain_slug}}_alb_https\" {",
         "  load_balancer_arn = aws_lb.alb.arn",
@@ -1092,7 +1101,7 @@
         "}"
       ],
       "compat": [
-        "# aws-alb-nlb-pqc.tf \u2014 AWS ALB & NLB Transitional TLS 1.2 + TLS 1.3 Hybrid PQ",
+        "# aws-alb-nlb-pqc.tf — AWS ALB & NLB Transitional TLS 1.2 + TLS 1.3 Hybrid PQ",
         "resource \"aws_lb_listener\" \"{{domain_slug}}_alb_https\" {",
         "  load_balancer_arn = aws_lb.alb.arn",
         "  port              = 443",
@@ -1141,8 +1150,9 @@
     "category": "cloud",
     "lang": "hcl",
     "filename": "gcp-cloud-lb-pqc.tf",
-    "minVersion": "GCP Global / Regional App LB \u00b7 Terraform Google Provider",
+    "minVersion": "GCP Global / Regional App LB · Terraform Google Provider",
     "support": "GFE X25519MLKEM768 Default",
+    "cnsa2Kem": "not-enabled",
     "supportTone": "emerald",
     "tags": [
       "gcp",
@@ -1157,12 +1167,12 @@
     "note": "Since October 2026, Google Cloud Load Balancers negotiate hybrid `X25519MLKEM768` by default on frontend TLS 1.3 connections (`post_quantum_key_exchange = \"DEFAULT\"` or no SSL policy). Setting `post_quantum_key_exchange = \"ENABLED\"` pins PQC explicitly in IaC; `DEFERRED` is a temporary opt-out grace period that expires after October 2027. `SecP384r1MLKEM1024` is not currently selectable on GCP SSL policies.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "gcloud compute ssl-policies describe {{domain_slug}}-pqc-restricted --global",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
     },
     "templates": {
       "hybrid": [
-        "# gcp-cloud-lb-pqc.tf \u2014 GCP Application Load Balancer (Hybrid Modern TLS 1.3 + X25519MLKEM768)",
+        "# gcp-cloud-lb-pqc.tf — GCP Application Load Balancer (Hybrid Modern TLS 1.3 + X25519MLKEM768)",
         "resource \"google_compute_ssl_policy\" \"{{domain_slug}}_pqc\" {",
         "  name                      = \"{{domain_slug}}-pqc-tls13\"",
         "  profile                   = \"MODERN\"",
@@ -1182,7 +1192,7 @@
         "#   --profile=MODERN --min-tls-version=1.3 --post-quantum-key-exchange=ENABLED --global"
       ],
       "cnsa2": [
-        "# gcp-cloud-lb-pqc.tf \u2014 GCP Application Load Balancer (Strict RESTRICTED + TLS 1.3)",
+        "# gcp-cloud-lb-pqc.tf — GCP Application Load Balancer (Strict RESTRICTED + TLS 1.3)",
         "# Note: GFE negotiates X25519MLKEM768 (NIST Cat 3); SecP384r1MLKEM1024 is not yet exposed.",
         "resource \"google_compute_ssl_policy\" \"{{domain_slug}}_pqc\" {",
         "  name                      = \"{{domain_slug}}-pqc-restricted\"",
@@ -1203,7 +1213,7 @@
         "#   --profile=RESTRICTED --min-tls-version=1.3 --post-quantum-key-exchange=ENABLED --global"
       ],
       "compat": [
-        "# gcp-cloud-lb-pqc.tf \u2014 GCP Application Load Balancer (Transitional TLS 1.2 + 1.3 PQ)",
+        "# gcp-cloud-lb-pqc.tf — GCP Application Load Balancer (Transitional TLS 1.2 + 1.3 PQ)",
         "resource \"google_compute_ssl_policy\" \"{{domain_slug}}_pqc\" {",
         "  name                      = \"{{domain_slug}}-pqc-compat\"",
         "  profile                   = \"MODERN\"",
@@ -1245,7 +1255,8 @@
     "lang": "vcl",
     "filename": "fastly-origin-pqc.vcl",
     "minVersion": "Fastly CDN / VCL Services",
-    "support": "Default Edge \u00b7 Opt-In Origin VCL",
+    "support": "Default Edge · Opt-In Origin VCL",
+    "cnsa2Kem": "not-enabled",
     "supportTone": "emerald",
     "tags": [
       "fastly",
@@ -1260,12 +1271,11 @@
     "note": "Client-to-edge `X25519MLKEM768` is enabled automatically on Fastly TLS 1.3 connections. For edge-to-origin connections on VCL/Delivery services, `.ssl_enable_pq_kex` is a VCL-only backend property (no REST API equivalent) accepting `yes`, `no`, or `default` (currently off). Always set `.ssl_sni_hostname`, `.ssl_cert_hostname`, and `.ssl_check_cert = always` for strict origin TLS validation.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
     },
     "templates": {
       "hybrid": [
-        "# fastly-origin-pqc.vcl \u2014 Fastly Edge-to-Origin TLS 1.3 + Hybrid ML-KEM",
+        "# fastly-origin-pqc.vcl — Fastly Edge-to-Origin TLS 1.3 + Hybrid ML-KEM",
         "# Client-to-edge X25519MLKEM768 is enabled automatically on Fastly TLS 1.3.",
         "backend F_{{domain_slug}}_origin {",
         "  .host              = \"origin.{{domain}}\";",
@@ -1280,7 +1290,7 @@
         "}"
       ],
       "cnsa2": [
-        "# fastly-origin-pqc.vcl \u2014 Fastly Origin Strict TLS 1.3 + ML-KEM",
+        "# fastly-origin-pqc.vcl — Fastly Origin Strict TLS 1.3 + ML-KEM",
         "# Note: Fastly currently negotiates X25519MLKEM768 (ML-KEM-768, NIST Cat 3).",
         "# SecP384r1MLKEM1024 (CNSA 2.0 ML-KEM-1024) is not yet selectable in Fastly VCL.",
         "backend F_{{domain_slug}}_origin {",
@@ -1296,7 +1306,7 @@
         "}"
       ],
       "compat": [
-        "# fastly-origin-pqc.vcl \u2014 Fastly Origin Transitional (TLS 1.2\u20131.3 + ML-KEM Offer)",
+        "# fastly-origin-pqc.vcl — Fastly Origin Transitional (TLS 1.2–1.3 + ML-KEM Offer)",
         "# Offers ML-KEM on TLS 1.3 origins while allowing TLS 1.2 fallback during migration.",
         "backend F_{{domain_slug}}_origin {",
         "  .host              = \"origin.{{domain}}\";",
@@ -1332,8 +1342,9 @@
     "category": "cloud",
     "lang": "hcl",
     "filename": "aws-kms-mldsa-pqc.tf",
-    "minVersion": "AWS KMS FIPS 204 \u00b7 Terraform AWS Provider",
+    "minVersion": "AWS KMS FIPS 204 · Terraform AWS Provider",
     "support": "ML_DSA_44/65/87 GA",
+    "cnsa2Kem": "not-key-exchange",
     "supportTone": "emerald",
     "tags": [
       "aws",
@@ -1356,7 +1367,7 @@
     },
     "templates": {
       "hybrid": [
-        "# aws-kms-mldsa-pqc.tf \u2014 AWS KMS FIPS 204 ML-DSA-65 (NIST Category 3)",
+        "# aws-kms-mldsa-pqc.tf — AWS KMS FIPS 204 ML-DSA-65 (NIST Category 3)",
         "resource \"aws_kms_key\" \"{{domain_slug}}_mldsa65\" {",
         "  description              = \"FIPS 204 ML-DSA-65 signing key for {{domain}}\"",
         "  customer_master_key_spec = \"ML_DSA_65\"",
@@ -1372,7 +1383,7 @@
         "# aws kms verify --key-id alias/{{domain_slug}}-mldsa65 --message fileb://payload.bin --message-type RAW --signing-algorithm ML_DSA_SHAKE_256 --signature fileb://payload.sig"
       ],
       "cnsa2": [
-        "# aws-kms-mldsa-pqc.tf \u2014 AWS KMS CNSA 2.0 / FIPS 204 ML-DSA-87 (NIST Category 5)",
+        "# aws-kms-mldsa-pqc.tf — AWS KMS CNSA 2.0 / FIPS 204 ML-DSA-87 (NIST Category 5)",
         "resource \"aws_kms_key\" \"{{domain_slug}}_mldsa87\" {",
         "  description              = \"CNSA 2.0 ML-DSA-87 signing key for {{domain}}\"",
         "  customer_master_key_spec = \"ML_DSA_87\"",
@@ -1387,7 +1398,7 @@
         "# aws kms sign --key-id alias/{{domain_slug}}-mldsa87 --message fileb://mu-64bytes.bin --message-type EXTERNAL_MU --signing-algorithm ML_DSA_SHAKE_256 --query Signature --output text | base64 --decode > payload.sig"
       ],
       "compat": [
-        "# aws-kms-mldsa-pqc.tf \u2014 Transitional Dual-Signing (ML-DSA-44 + Classical P-256)",
+        "# aws-kms-mldsa-pqc.tf — Transitional Dual-Signing (ML-DSA-44 + Classical P-256)",
         "resource \"aws_kms_key\" \"{{domain_slug}}_mldsa44\" {",
         "  description              = \"Transitional FIPS 204 ML-DSA-44 signing key for {{domain}}\"",
         "  customer_master_key_spec = \"ML_DSA_44\"",
@@ -1429,6 +1440,7 @@
     "filename": "azure-front-door-pqc.tf",
     "minVersion": "Terraform azurerm + azapi (AFD API 2026-07-01)",
     "support": "Standard / Enhanced / Custom ML-KEM",
+    "cnsa2Kem": "enforced",
     "supportTone": "emerald",
     "tags": [
       "azure",
@@ -1449,7 +1461,7 @@
     },
     "templates": {
       "hybrid": [
-        "# azure-front-door-pqc.tf \u2014 Azure Front Door Premium (TLS 1.3 + Standard ML-KEM Policy)",
+        "# azure-front-door-pqc.tf — Azure Front Door Premium (TLS 1.3 + Standard ML-KEM Policy)",
         "resource \"azurerm_cdn_frontdoor_custom_domain\" \"{{domain_slug}}\" {",
         "  name                     = \"{{domain_slug}}\"",
         "  cdn_frontdoor_profile_id = azurerm_cdn_frontdoor_profile.main.id",
@@ -1475,7 +1487,7 @@
         "}"
       ],
       "cnsa2": [
-        "# azure-front-door-pqc.tf \u2014 Azure Front Door (CNSA 2.0: TLS 1.3 + AES-256-GCM + SecP384r1MLKEM1024)",
+        "# azure-front-door-pqc.tf — Azure Front Door (CNSA 2.0: TLS 1.3 + AES-256-GCM + SecP384r1MLKEM1024)",
         "resource \"azapi_update_resource\" \"{{domain_slug}}_cnsa2_tls\" {",
         "  type        = \"Microsoft.Cdn/profiles/customDomains@2026-07-01\"",
         "  resource_id = azurerm_cdn_frontdoor_custom_domain.{{domain_slug}}.id",
@@ -1496,7 +1508,7 @@
         "}"
       ],
       "compat": [
-        "# azure-front-door-pqc.tf \u2014 Pure azurerm Provider (TLS 1.2 Floor + Default Standard ML-KEM on TLS 1.3)",
+        "# azure-front-door-pqc.tf — Pure azurerm Provider (TLS 1.2 Floor + Default Standard ML-KEM on TLS 1.3)",
         "resource \"azurerm_cdn_frontdoor_custom_domain\" \"{{domain_slug}}\" {",
         "  name                     = \"{{domain_slug}}\"",
         "  cdn_frontdoor_profile_id = azurerm_cdn_frontdoor_profile.main.id",
@@ -1534,8 +1546,9 @@
     "category": "cloud",
     "lang": "bash",
     "filename": "gcp-kms-pqc.sh",
-    "minVersion": "gcloud CLI \u00b7 Terraform Google Provider",
-    "support": "ML-KEM \u00b7 ML-DSA \u00b7 SLH-DSA",
+    "minVersion": "gcloud CLI · Terraform Google Provider",
+    "support": "ML-KEM · ML-DSA · SLH-DSA",
+    "cnsa2Kem": "enforced",
     "supportTone": "emerald",
     "tags": [
       "gcp",
@@ -1559,7 +1572,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# gcp-kms-pqc.sh \u2014 Cloud KMS PQC (ML-KEM-768 + ML-DSA-65 + SLH-DSA-SHA2-128s)",
+        "# gcp-kms-pqc.sh — Cloud KMS PQC (ML-KEM-768 + ML-DSA-65 + SLH-DSA-SHA2-128s)",
         "set -euo pipefail",
         "RING=\"{{domain_slug}}-pqc-ring\"",
         "LOC=\"global\"",
@@ -1570,7 +1583,7 @@
       ],
       "cnsa2": [
         "#!/usr/bin/env bash",
-        "# gcp-kms-pqc.sh \u2014 Cloud KMS CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)",
+        "# gcp-kms-pqc.sh — Cloud KMS CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)",
         "set -euo pipefail",
         "RING=\"{{domain_slug}}-pqc-ring\"",
         "LOC=\"global\"",
@@ -1579,7 +1592,7 @@
       ],
       "compat": [
         "#!/usr/bin/env bash",
-        "# gcp-kms-pqc.sh \u2014 Hybrid X-Wing KEM (X25519 + ML-KEM-768) & External-Mu Signing",
+        "# gcp-kms-pqc.sh — Hybrid X-Wing KEM (X25519 + ML-KEM-768) & External-Mu Signing",
         "set -euo pipefail",
         "RING=\"{{domain_slug}}-pqc-ring\"",
         "LOC=\"global\"",

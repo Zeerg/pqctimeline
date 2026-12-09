@@ -16,7 +16,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 ## Security Profiles
 
 - **Hybrid Modern** (`hybrid`): TLS 1.3 · Groups `X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1` — ML-KEM-768 + X25519 hybrid key exchange in TLS 1.3 and OpenSSH. Blocks Harvest-Now-Decrypt-Later today with broad browser and CDN compatibility.
-- **CNSA 2.0 Strict** (`cnsa2`): TLS 1.3 Only · Groups `SecP384r1MLKEM1024:MLKEM1024` — Enforces NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Strictly disables TLS 1.2.
+- **CNSA 2.0** (`cnsa2`): TLS 1.3 Only · Groups `SecP384r1MLKEM1024:MLKEM1024` — Targets NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Each config explicitly labels whether its template enforces ML-KEM-1024, falls back to ML-KEM-768, does not enable ML-KEM-1024, or has no key exchange in scope.
 - **Transitional** (`compat`): TLS 1.3 + TLS 1.2 · Groups `X25519MLKEM768:X25519:prime256v1:secp384r1` — Prefers hybrid PQC for every TLS 1.3 peer while retaining hardened AEAD-only TLS 1.2 fallbacks during active legacy burn-down.
 
 ## Machine-Readable JSON Datasets
@@ -264,4 +264,4 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 
 ## Optional Full Text Export
 
-- [llms-full.txt](https://pqctimeline.com/llms-full.txt): Complete rendered configs (Hybrid Modern & CNSA 2.0 Strict), OS trackers, all vendor product impact notes, and algorithm matrix in one Markdown file.
+- [llms-full.txt](https://pqctimeline.com/llms-full.txt): Complete rendered configs (Hybrid Modern & CNSA 2.0), OS trackers, all vendor product impact notes, and algorithm matrix in one Markdown file.

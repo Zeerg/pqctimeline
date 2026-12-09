@@ -24,13 +24,13 @@
     },
     {
       "id": "cnsa2",
-      "name": "CNSA 2.0 Strict",
+      "name": "CNSA 2.0",
       "tag": "NSS / Level 5",
       "tone": "amber",
       "tlsMin": "TLS 1.3 Only",
       "kex": "SecP384r1MLKEM1024 / ML-KEM-1024",
       "groups": "SecP384r1MLKEM1024:MLKEM1024",
-      "summary": "Enforces NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Strictly disables TLS 1.2."
+      "summary": "Targets NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Each config explicitly labels whether its template enforces ML-KEM-1024, falls back to ML-KEM-768, does not enable ML-KEM-1024, or has no key exchange in scope."
     },
     {
       "id": "compat",
@@ -43,6 +43,28 @@
       "summary": "Prefers hybrid PQC for every TLS 1.3 peer while retaining hardened AEAD-only TLS 1.2 fallbacks during active legacy burn-down."
     }
   ],
+  "cnsa2KemLabels": {
+    "enforced": {
+      "label": "Enforces ML-KEM-1024",
+      "tone": "ok",
+      "summary": "Configures ML-KEM-1024-level key establishment without offering ML-KEM-768 fallback."
+    },
+    "with-768-fallback": {
+      "label": "ML-KEM-1024 with ML-KEM-768 fallback",
+      "tone": "warn",
+      "summary": "Enables ML-KEM-1024 alongside an ML-KEM-768 fallback, which CNSA 2.0 does not approve for exclusive use."
+    },
+    "not-enabled": {
+      "label": "Does not enable ML-KEM-1024",
+      "tone": "bad",
+      "summary": "Does not configure ML-KEM-1024 key establishment (hardens TLS 1.3/ciphers or offers ML-KEM-768 only)."
+    },
+    "not-key-exchange": {
+      "label": "Key exchange not in scope",
+      "tone": "info",
+      "summary": "Covers disk encryption, digital signing, certificate issuance, or discovery/audit tooling rather than key establishment."
+    }
+  },
   "categories": [
     { "id": "web", "label": "Web & Proxies", "file": "data/configs/web.json" },
     { "id": "cloud", "label": "Cloud & Edge", "file": "data/configs/cloud.json" },
