@@ -16,7 +16,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 ## Security Profiles
 
 - **Hybrid Modern** (`hybrid`): TLS 1.3 · Groups `X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1` — ML-KEM-768 + X25519 hybrid key exchange in TLS 1.3 and OpenSSH. Blocks Harvest-Now-Decrypt-Later today with broad browser and CDN compatibility.
-- **CNSA 2.0 Strict** (`cnsa2`): TLS 1.3 Only · Groups `SecP384r1MLKEM1024:MLKEM1024` — Enforces NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Strictly disables TLS 1.2.
+- **CNSA 2.0** (`cnsa2`): TLS 1.3 Only · Groups `SecP384r1MLKEM1024:MLKEM1024` — Targets CNSA 2.0 parameters. Each label describes the key exchange options in this example. Check the negotiated group and any fallback paths before assessing compliance.
 - **Transitional** (`compat`): TLS 1.3 + TLS 1.2 · Groups `X25519MLKEM768:X25519:prime256v1:secp384r1` — Prefers hybrid PQC for every TLS 1.3 peer while retaining hardened AEAD-only TLS 1.2 fallbacks during active legacy burn-down.
 
 ## Machine-Readable JSON Datasets
@@ -44,6 +44,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [A10 Networks (Thunder ADC)](https://pqctimeline.com/data/vendors/a10.json): Thunder ADC (SSL Offload & Load Balancing), SSL Insight / Thunder CFW (TLS Inspection)
 - [Adtran (ADVA)](https://pqctimeline.com/data/vendors/adtran.json): FSP 3000 ConnectGuard Optical Encryption, FSP 150 ConnectGuard Ethernet Encryption
 - [Adyen](https://pqctimeline.com/data/vendors/adyen.json): Adyen Payment APIs (TLS Transport), Adyen POS Terminals (E2EE / P2PE & HSMs), Adyen Webhooks (HMAC Signatures)
+- [age](https://pqctimeline.com/data/vendors/age.json): age and age-keygen, filippo.io/age
 - [Akamai](https://pqctimeline.com/data/vendors/akamai.json): Akamai Enhanced TLS / Edge CDN (Client-to-Edge & Edge-to-Origin), Akamai Guardicore Segmentation & Origin Hardening
 - [Alibaba Cloud](https://pqctimeline.com/data/vendors/alibaba-cloud.json): Alibaba Cloud Edge Security Acceleration (ESA), Alibaba Cloud GVSM Post-Quantum Cipher Machine, Alibaba Cloud Core Control Plane, KMS & Certificates
 - [Alpine Linux](https://pqctimeline.com/data/vendors/alpine.json): Alpine Linux 3.22 – 3.25+, Alpine Linux 3.21 & older
@@ -57,6 +58,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [Arista Networks](https://pqctimeline.com/data/vendors/arista.json): Arista EOS MACsec (AES-256-GCM-XPN), Arista EOS Management Plane (eAPI / gNMI / SSH) & CloudVision
 - [ARM (TrustZone / PSA / Cortex & Neoverse)](https://pqctimeline.com/data/vendors/arm.json): ARM Neoverse & Cortex-A (Cloud & Mobile CPUs), ARM Cortex-M TrustZone & PSA Certified Embedded Roots
 - [HPE Aruba Networking](https://pqctimeline.com/data/vendors/aruba.json): Aruba Mobility Gateways (AOS-8.11.1.0+), Aruba ClearPass Policy Manager (RADIUS / 802.1X), Aruba Instant / Central Wi-Fi Access Points (WPA3-SAE)
+- [AsyncSSH](https://pqctimeline.com/data/vendors/asyncssh.json): AsyncSSH
 - [Atlassian](https://pqctimeline.com/data/vendors/atlassian.json): Jira, Confluence & Bitbucket Cloud (HTTPS), Bitbucket Cloud SSH (git@bitbucket.org), Self-Hosted Data Center (Jira / Confluence / Bitbucket DC)
 - [Auth0 (Okta Customer Identity)](https://pqctimeline.com/data/vendors/auth0.json): Auth0 Tenant OIDC / OAuth 2.0 Token Signing, Auth0 Custom Domains & Passkeys (WebAuthn)
 - [BeyondTrust](https://pqctimeline.com/data/vendors/beyondtrust.json): Privileged Remote Access (PRA) & Remote Support Appliances, BeyondTrust Password Safe (Credential Vault)
@@ -93,6 +95,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [DigitalOcean](https://pqctimeline.com/data/vendors/digitalocean.json): DigitalOcean Droplets & DOKS (Kubernetes 1.33+), DigitalOcean Load Balancers, Spaces & Managed Databases
 - [Discord](https://pqctimeline.com/data/vendors/discord.json): Discord Voice & Video (DAVE E2EE), Discord Text Messaging, DMs & Gateway
 - [Docker (Engine, Hub & Supply Chain)](https://pqctimeline.com/data/vendors/docker.json): Docker Hub Web, Sign-In, dhi.io & Docker Sandboxes, Docker Hub Image Pulls (docker.io) & Docker Engine, Docker Content Trust (Notary v1)
+- [Dropbear SSH](https://pqctimeline.com/data/vendors/dropbear.json): Dropbear SSH
 - [Dropbox](https://pqctimeline.com/data/vendors/dropbox.json): Dropbox File Storage & Sync (AES-256), Dropbox Sign & Enterprise SSO
 - [Cisco Duo (MFA, SSO & Access Gateway)](https://pqctimeline.com/data/vendors/duo.json): Duo Access Gateway (DAG 3.1.0+), Duo Authentication Proxy, Duo Cloud MFA, SSO & WebAuthn (FIDO2)
 - [Dynatrace](https://pqctimeline.com/data/vendors/dynatrace.json): Dynatrace SaaS & Grail — Data-at-Rest Encryption, Dynatrace OneAgent, ActiveGate & Managed/SaaS Telemetry
@@ -114,6 +117,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [GMO GlobalSign](https://pqctimeline.com/data/vendors/globalsign.json): GlobalSign Atlas & Enterprise CLM (ACME / Private PKI), GlobalSign Public WebPKI TLS & S/MIME Certificates
 - [GnuPG & Sequoia PGP (OpenPGP)](https://pqctimeline.com/data/vendors/gnupg-openpgp.json): GnuPG (gpg 2.4 / 2.5+) & Sequoia PGP, OpenPGP Email Clients & Distro APT/RPM Keyrings
 - [GnuTLS](https://pqctimeline.com/data/vendors/gnutls.json): GnuTLS 3.8.9+ TLS 1.3 Library & gnutls-cli, GnuTLS ML-DSA Certificate & PKCS#11 Support
+- [Go standard library](https://pqctimeline.com/data/vendors/go.json): Go crypto/tls, Go crypto/mldsa and crypto/x509
 - [GoDaddy](https://pqctimeline.com/data/vendors/godaddy.json): GoDaddy & Starfield SSL/TLS Certificate Authority, GoDaddy Domain Registrar & DNSSEC
 - [Google / GCP](https://pqctimeline.com/data/vendors/google.json): Google Chrome, Google Cloud Load Balancing & APIs, Google Cloud KMS, Google Kubernetes Engine (GKE) & Cloud Service Mesh, Cloud VPN, Cloud Interconnect & GCE OS Login, Cloud SQL, AlloyDB, Spanner & BigQuery, Cloud HSM & Confidential Computing (vTPM), Firebase & Firestore, Android (15 / 16 / 17) & Pixel, Google Workspace (Gmail / Drive / Meet), Chromecast & Google TV, Google Nest (Cameras, Thermostats, Hubs)
 - [Grafana & Prometheus (Observability)](https://pqctimeline.com/data/vendors/grafana.json): Grafana Server & Dashboards, Prometheus Scrape, Remote-Write & Alertmanager
@@ -131,6 +135,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [JetBrains](https://pqctimeline.com/data/vendors/jetbrains.json): JetBrains Qodana (2026.3+ PQC Inspections), JetBrains IDEs, JBR 21/25, Toolbox & Marketplace Signing
 - [JFrog (Artifactory & Xray)](https://pqctimeline.com/data/vendors/jfrog.json): JFrog Advanced Security & Xray (CycloneDX CBOM Export), JFrog Artifactory Release Bundle Signing & Transport TLS
 - [JPMorgan Chase](https://pqctimeline.com/data/vendors/jpmorgan.json): Quantum-Secured Crypto-Agile Network (Q-CAN) & GTAR PQC Research, Kinexys by J.P. Morgan (formerly Onyx) & Banking APIs
+- [JSch (mwiede fork)](https://pqctimeline.com/data/vendors/jsch.json): com.github.mwiede:jsch
 - [JumpCloud](https://pqctimeline.com/data/vendors/jumpcloud.json): JumpCloud Cloud Directory, SSO & Device Agent, JumpCloud Cloud RADIUS & Cloud LDAP
 - [Juniper Networks (HPE)](https://pqctimeline.com/data/vendors/juniper.json): Junos OS Evolved (ACX / PTX / QFX Series), Juniper SRX Firewalls & Junos OS IPsec, Juniper Mist AI (EX Switches / APs)
 - [Keeper Security](https://pqctimeline.com/data/vendors/keeper.json): Keeper Cloud Security Vault & Client-Server Transport, Keeper Commander CLI & API (keeper-mlkem), Vault Sharing, SSO & Passwordless Device Keys
@@ -163,6 +168,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [Netskope (SASE & NG-SWG)](https://pqctimeline.com/data/vendors/netskope.json): Netskope Next Gen Secure Web Gateway (NG-SWG), Netskope Private Access (ZTNA) & IPsec Tunnels
 - [New Relic](https://pqctimeline.com/data/vendors/newrelic.json): New Relic Telemetry Ingest & OTLP Endpoints, New Relic APM Agents & NRDOT OpenTelemetry Collector
 - [Nitrokey (Nitrokey 3 & NetHSM)](https://pqctimeline.com/data/vendors/nitrokey.json): Nitrokey 3 (FIDO2, OpenPGP, PIV), NetHSM
+- [Node.js](https://pqctimeline.com/data/vendors/nodejs.json): node:crypto, Node.js Web Crypto
 - [Nokia](https://pqctimeline.com/data/vendors/nokia.json): Nokia Quantum-Safe Networks (1830 PSS Optical & 7750 SR Routers), Nokia Cloud-Native 5G Core & AirScale RAN
 - [Nordic Semiconductor](https://pqctimeline.com/data/vendors/nordic-semi.json): nRF Connect SDK (Oberon PSA Crypto & TF-M BL1), nRF54 & nRF91 Series Hardware RoT & Cellular TLS
 - [NordVPN](https://pqctimeline.com/data/vendors/nordvpn.json): NordLynx (WireGuard) VPN Apps (Desktop, Mobile & TV), OpenVPN Protocol, Dedicated IPs, Obfuscated Servers & Meshnet
@@ -171,6 +177,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [NVIDIA (cuPQC / GPUs / BlueField)](https://pqctimeline.com/data/vendors/nvidia.json): NVIDIA cuPQC SDK (CUDA Post-Quantum Cryptography), NVIDIA BlueField DPU & DOCA Networking, GPU Confidential Computing & Firmware Roots of Trust (Hopper / Blackwell)
 - [NXP Semiconductors](https://pqctimeline.com/data/vendors/nxp.json): EdgeLock Secure Elements (SE05x) & SmartMX3, i.MX Automotive & Industrial Secure Boot (HAB / ELE)
 - [Okta & Auth0](https://pqctimeline.com/data/vendors/okta.json): Okta Workforce Identity & Auth0 (OIDC / SAML), Okta Verify FastPass & FIDO2 MFA
+- [Open Quantum Safe](https://pqctimeline.com/data/vendors/open-quantum-safe.json): liboqs
 - [OpenAI (ChatGPT & API)](https://pqctimeline.com/data/vendors/openai.json): ChatGPT & OpenAI API (`api.openai.com`), ChatGPT Enterprise EKM, Azure OpenAI & SSO
 - [OpenSearch](https://pqctimeline.com/data/vendors/opensearch.json): OpenSearch REST API (9200) & Dashboards, Node-to-Node Transport (9300)
 - [OpenSSL](https://pqctimeline.com/data/vendors/openssl.json): OpenSSL 3.5 LTS & FIPS Provider 3.5.9 (Cert #5586), OpenSSL 4.0 / 4.1 Series, OpenSSL 3.0–3.4 & 3.6 (Legacy / EOL)
@@ -191,6 +198,8 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [Proxmox (VE & Backup Server)](https://pqctimeline.com/data/vendors/proxmox.json): Proxmox VE 9 (pveproxy, Cluster SSH & Corosync), Proxmox Backup Server (PBS 4)
 - [Pulumi](https://pqctimeline.com/data/vendors/pulumi.json): Pulumi CLI, ESC & Pulumi Cloud, Pulumi TLS Provider (pulumi-tls)
 - [Pure Storage](https://pqctimeline.com/data/vendors/purestorage.json): FlashArray (Purity//FA) & FlashBlade (Purity//FB) — Data-at-Rest Encryption, Purity Management, Replication (ActiveDR / ActiveCluster), Pure1 & KMIP
+- [PuTTY](https://pqctimeline.com/data/vendors/putty.json): PuTTY SSH client
+- [PyCA cryptography](https://pqctimeline.com/data/vendors/pyca.json): cryptography.hazmat, X.509 and OpenSSH key handling
 - [Qualcomm (Snapdragon & Wireless Silicon)](https://pqctimeline.com/data/vendors/qualcomm.json): Qualcomm FastConnect Wi-Fi & 5G Baseband Silicon, Snapdragon SPU / QTEE & Secure Boot
 - [Qualys (Certificate View & SSL Labs)](https://pqctimeline.com/data/vendors/qualys.json): Qualys Certificate View (PQC & KEM Discovery), Qualys SSL Labs & Cloud Platform
 - [QuSecure (QuProtect)](https://pqctimeline.com/data/vendors/qusecure.json): QuProtect R3 Orchestrator & Agile Encryptor Mesh, QuProtect R3 Reconnaissance & CBOM Reporting, Federal / DoD High-Impact Authorizations
@@ -204,6 +213,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [Ribbon Communications](https://pqctimeline.com/data/vendors/ribbon.json): Apollo Optical Networking (Layer 1 Optical Encryption), Ribbon SBC (SBC 1000 / 2000 / SWe Edge)
 - [Rosenpass (Post-Quantum WireGuard)](https://pqctimeline.com/data/vendors/rosenpass.json): Rosenpass Key Exchange Daemon, Kernel WireGuard Without Rosenpass
 - [Rubrik (Security Cloud & CDM)](https://pqctimeline.com/data/vendors/rubrik.json): Rubrik Security Cloud (RSC) & CDM Transport / KMIP
+- [rustls](https://pqctimeline.com/data/vendors/rustls.json): rustls with aws-lc-rs
 - [SailPoint](https://pqctimeline.com/data/vendors/sailpoint.json): SailPoint Identity Security Cloud & Virtual Appliances, SailPoint IdentityIQ (Self-Hosted JVM)
 - [Salesforce](https://pqctimeline.com/data/vendors/salesforce.json): Salesforce Hyperforce & My Domain Edge, Shield Platform Encryption (BYOK), Salesforce SSO (SAML / OIDC) & Connected Apps
 - [Samsung (Knox & Galaxy)](https://pqctimeline.com/data/vendors/samsung.json): Samsung Knox Matrix — Enhanced Data Protection (PQC EDP), Samsung Knox Vault & Exynos Hardware Root of Trust
@@ -228,6 +238,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [Sophos (Firewall & Endpoint)](https://pqctimeline.com/data/vendors/sophos.json): Sophos Firewall (SFOS 21.5+ / v22 MR2 PQC Detection & DPI MTU), Sophos PQ TLS Termination, IPsec VPN & Sophos Connect
 - [Splunk (Cisco)](https://pqctimeline.com/data/vendors/splunk.json): Splunk Enterprise 10.4+ (Native TLS 1.3 ML-KEM), Splunk Enterprise Security / SIEM PQC Telemetry
 - [Squarespace](https://pqctimeline.com/data/vendors/squarespace.json): Squarespace Web Hosting & Managed SSL/TLS, Squarespace Domains & DNSSEC
+- [SSH.NET](https://pqctimeline.com/data/vendors/sshnet.json): SSH.NET
 - [SSL.com](https://pqctimeline.com/data/vendors/ssl-com.json): Public TLS Certificates (DV/OV/EV), eSigner Cloud Code & Document Signing
 - [STMicroelectronics](https://pqctimeline.com/data/vendors/stmicroelectronics.json): STM32 Microcontrollers (X-CUBE-PQC), ST54M Secure Mobile Chip & Next-Gen Secure MCUs, Stellar Automotive Microcontrollers, Legacy STSAFE / ST33 TPM & Older STM32 Silicon
 - [Stripe](https://pqctimeline.com/data/vendors/stripe.json): Stripe Payment APIs & Stripe.js, Stripe Webhooks (Stripe-Signature)
@@ -255,6 +266,7 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 - [Vultr](https://pqctimeline.com/data/vendors/vultr.json): Vultr Load Balancers, Vultr Kubernetes Engine (VKE) & Cloud Compute
 - [WatchGuard (Firebox / Fireware)](https://pqctimeline.com/data/vendors/watchguard.json): Firebox / Fireware IPSec VPN (BOVPN & Mobile VPN), Firebox / Fireware TLS Inspection (HTTPS-Proxy)
 - [WhatsApp (Meta)](https://pqctimeline.com/data/vendors/whatsapp.json): WhatsApp E2EE Messaging & Calls (Signal Protocol), WhatsApp Edge & Mobile APIs (Meta Fizz TLS 1.3), WhatsApp End-to-End Encrypted Backups & Key Transparency
+- [WinSCP](https://pqctimeline.com/data/vendors/winscp.json): WinSCP SSH sessions
 - [Wiz](https://pqctimeline.com/data/vendors/wiz.json): Wiz Cloud Security Platform (CNAPP / Attack Surface), Wiz SaaS Control Plane & Connector TLS
 - [wolfSSL / wolfCrypt / wolfTPM](https://pqctimeline.com/data/vendors/wolfssl.json): wolfSSL TLS 1.3 & wolfCrypt, wolfTPM (TCG TPM 2.0 v1.85)
 - [Workday](https://pqctimeline.com/data/vendors/workday.json): Workday HCM & Financial Management Cloud, Workday Studio / Payroll SFTP & PGP File Integrations
@@ -264,4 +276,4 @@ Contributing Guide (Agents & Humans): https://github.com/Zeerg/pqctimeline/blob/
 
 ## Optional Full Text Export
 
-- [llms-full.txt](https://pqctimeline.com/llms-full.txt): Complete rendered configs (Hybrid Modern & CNSA 2.0 Strict), OS trackers, all vendor product impact notes, and algorithm matrix in one Markdown file.
+- [llms-full.txt](https://pqctimeline.com/llms-full.txt): Complete rendered configs (Hybrid Modern & CNSA 2.0), OS trackers, all vendor product impact notes, and algorithm matrix in one Markdown file.

@@ -17,8 +17,10 @@ data/
 ├── vendors/             # one JSON file per vendor + index.json manifest
 └── configs/             # copy-pasteable configs by category
 tools/                   # microunkernel scanner (microunkernel.js, vm-worker.js, alpine.erofs, openssl)
+js/config-render.js      # config template/verify renderer & CNSA 2.0 KEM label resolver
 app.js, index.html, styles.css
 scripts/validate.py      # schema + security validator (runs in CI)
+scripts/config_checks.py # CNSA 2.0 template & verify.cnsa2 lint checks (imported by validate.py)
 scripts/generate-llms.py # regenerates llms.txt, llms-full.txt, robots.txt, sitemap.xml
 scripts/stage-site.sh    # stages public static site allowlist into _site/
 scripts/check-site.py    # verifies local links in staged index.html, sitemap.xml, llms.txt
@@ -62,13 +64,14 @@ Common accuracy traps caught across audits (do not reintroduce these):
 - **Google Cloud KMS PQC**: `gcloud kms keys create` uses `--purpose=asymmetric-signing` and lowercase hyphenated `--default-algorithm` (`pq-sign-ml-dsa-65`), whereas Terraform `google_kms_crypto_key` uses `ASYMMETRIC_SIGN` and uppercase enums (`PQ_SIGN_ML_DSA_65`).
 - **Ruby 4.0 OpenSSL gem**: renamed `SSLContext#ecdh_curves=` to `SSLContext#groups=` (keeping `ecdh_curves=` as an alias) and added `SSLSocket#group`.
 - **Config `verify` commands**: every `openssl s_client -connect` command must include `-servername` for SNI, and template placeholders are restricted to `{{domain}}`, `{{domain_slug}}`, and `{{hsts_line}}` (enforced by `scripts/validate.py`).
+- **CNSA 2.0 (`cnsa2Kem` & `verify.cnsa2`)**: every config must declare an accurate `cnsa2Kem` (`configured` | `mixed` | `not-explicit` | `not-key-exchange`) matching its non-comment `templates.cnsa2` directives; `verify.cnsa2` must never test a `768` group and may test `1024` only when `cnsa2Kem` is `configured` or `mixed` (enforced by `scripts/config_checks.py`).
 
 ## Dataset schemas
 
 **Vendors** (`data/vendors/<id>.json`, and add the file to `data/vendors/index.json`; CI fails on orphan files):
 `id`, `name`, `group` (`cloud-tech` | `os-linux` | `net-sec` | `hw-pki`), `cryptoStack`, `posture`, `roadmapUrl`, `updated` (`YYYY-MM-DD`), `summary`, `references` (**at least 2** unique URLs), and `products[]` with `name`, `type`, `surface`, `status` (`ready` | `in-progress` | `impacted`), `statusLabel`, `details` (string or array of bullet strings).
 
-**Configs** (`data/configs/*.json`): `id`, `name`, `category` (must match a category id in `data/meta.json`), `lang`, `filename`, `minVersion`, `support`, `summary`, `note`, `templates` with non-empty line arrays for `hybrid`, `cnsa2` and `compat`, optional `verify` and `hstsLine`, and `references` (at least 1). Placeholders: `{{domain}}`, `{{domain_slug}}`, `{{hsts_line}}`.
+**Configs** (`data/configs/*.json`): `id`, `name`, `category` (must match a category id in `data/meta.json`), `lang`, `filename`, `minVersion`, `support`, `cnsa2Kem` (`configured` | `mixed` | `not-explicit` | `not-key-exchange`), optional `cnsa2Gap` (`{ "reason", "url" }`), `summary`, `note`, `templates` with non-empty line arrays for `hybrid`, `cnsa2` and `compat`, optional `verify` and `hstsLine`, and `references` (at least 1). Placeholders: `{{domain}}`, `{{domain_slug}}`, `{{hsts_line}}`.
 
 **Advisories** (`data/advisories.json`): `id`, `date`, `issuer`, `category`, `status` (`active` | `ongoing` | `standard`), `statusLabel`, `title`, `milestone`, `summary`, `url` (unique, pointing at the official publication).
 

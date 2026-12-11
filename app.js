@@ -218,35 +218,18 @@
     showToast(`Downloaded ${filename}`);
   }
 
-  // ---------- Template Renderer ----------
+  // ---------- Template Renderer (delegated to js/config-render.js; no hybrid fallback) ----------
   function renderTemplate(cfg, profileId) {
-    const raw = cfg.templates[profileId] || cfg.templates.hybrid || [];
-    const lines = Array.isArray(raw) ? raw : String(raw).split('\n');
-    const domain = cleanDomain(state.domain);
-    const domainSlug = domain.replace(/\./g, '-');
-
-    const out = [];
-    for (const line of lines) {
-      if (line.trim() === '{{hsts_line}}') {
-        if (state.hsts && cfg.hstsLine) {
-          out.push(cfg.hstsLine.replace(/\{\{domain\}\}/g, domain));
-        }
-        continue;
-      }
-      out.push(
-        line
-          .replace(/\{\{domain\}\}/g, domain)
-          .replace(/\{\{domain_slug\}\}/g, domainSlug)
-      );
-    }
-    return out.join('\n');
+    return window.PqcConfigRender.renderTemplate(cfg, profileId, {
+      domain: state.domain,
+      hsts: state.hsts
+    });
   }
 
   function renderVerify(cfg, profileId) {
-    const domain = cleanDomain(state.domain);
-    const domainSlug = domain.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'example-com';
-    const raw = (cfg.verify && (cfg.verify[profileId] || cfg.verify.hybrid)) || '';
-    return raw.replace(/\{\{domain\}\}/g, domain).replace(/\{\{domain_slug\}\}/g, domainSlug);
+    return window.PqcConfigRender.renderVerify(cfg, profileId, {
+      domain: state.domain
+    });
   }
 
   // ---------- Syntax Highlighter ----------
@@ -864,6 +847,24 @@
     const prof = getProfile(state.profile);
     const code = renderTemplate(cfg, state.profile);
     const verifyCmd = renderVerify(cfg, state.profile);
+    const kemMeta = state.profile === 'cnsa2' && window.PqcConfigRender
+      ? window.PqcConfigRender.getCnsa2KemMeta(cfg, data.meta)
+      : null;
+    const profileTag = kemMeta
+      ? `${prof.name} · ${kemMeta.label}`
+      : `${prof.name} · ${prof.tlsMin}`;
+    const cnsaGapHtml = state.profile === 'cnsa2' && kemMeta
+      ? `<div class="note-box ${kemMeta.tone === 'bad' ? 'note-box-bad' : ''}"><span class="tag tag-${escapeHtml(kemMeta.tone)}">${escapeHtml(kemMeta.label)}</span> ${escapeHtml(kemMeta.summary)}${cfg.cnsa2Gap ? ` (${formatInlineCode(cfg.cnsa2Gap.reason)} — <a href="${escapeHtml(cfg.cnsa2Gap.url)}" target="_blank" rel="noopener noreferrer">source</a>)` : ''}</div>`
+      : '';
+    const verifyRowHtml = verifyCmd
+      ? `<div class="meta-row">
+          <div class="meta-row-left">
+            <span class="meta-tag">Verify:</span>
+            <code class="meta-cmd">${escapeHtml(verifyCmd)}</code>
+          </div>
+          <button type="button" class="btn btn-xs" id="copyVerifyBtn">Copy</button>
+        </div>`
+      : '';
 
     el.hstsWrap.style.display = cfg.hstsLine ? 'inline-flex' : 'none';
 
@@ -880,7 +881,7 @@
         <div class="code-header">
           <div class="code-file">
             <span>${escapeHtml(cfg.filename)}</span>
-            <span class="code-profile-tag">${escapeHtml(prof.name)} · ${escapeHtml(prof.tlsMin)}</span>
+            <span class="code-profile-tag">${escapeHtml(profileTag)}</span>
           </div>
           <div class="code-actions">
             <button type="button" class="code-btn" id="copyConfigBtn">Copy</button>
@@ -891,13 +892,8 @@
       </div>
 
       <div class="stage-meta">
-        <div class="meta-row">
-          <div class="meta-row-left">
-            <span class="meta-tag">Verify:</span>
-            <code class="meta-cmd">${escapeHtml(verifyCmd)}</code>
-          </div>
-          <button type="button" class="btn btn-xs" id="copyVerifyBtn">Copy</button>
-        </div>
+        ${cnsaGapHtml}
+        ${verifyRowHtml}
 
         <div class="note-box">
           <strong>Note:</strong> ${formatInlineCode(cfg.note)}
@@ -920,9 +916,12 @@
     document.getElementById('downloadConfigBtn').addEventListener('click', () => {
       downloadFile(cfg.filename, code);
     });
-    document.getElementById('copyVerifyBtn').addEventListener('click', (e) => {
-      copyText(verifyCmd, e.currentTarget, 'Copied verify command');
-    });
+    const copyVerifyBtn = document.getElementById('copyVerifyBtn');
+    if (copyVerifyBtn) {
+      copyVerifyBtn.addEventListener('click', (e) => {
+        copyText(verifyCmd, e.currentTarget, 'Copied verify command');
+      });
+    }
     document.getElementById('copyGroupsBtn').addEventListener('click', () => {
       copyText(prof.groups, null, 'Copied TLS groups string');
     });

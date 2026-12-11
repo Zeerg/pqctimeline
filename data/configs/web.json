@@ -5,8 +5,9 @@
     "category": "web",
     "lang": "nginx",
     "filename": "nginx-pqc-tls.conf",
-    "minVersion": "NGINX 1.27+ \u00b7 OpenSSL 3.5+",
+    "minVersion": "NGINX 1.27+ · OpenSSL 3.5+",
     "support": "Native OpenSSL 3.5+",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "nginx",
@@ -25,7 +26,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/nginx/conf.d/{{domain}}.conf \u2014 Hybrid Modern (Recommended)",
+        "# /etc/nginx/conf.d/{{domain}}.conf — Hybrid Modern (Recommended)",
         "# Requires: NGINX linked against OpenSSL 3.5+",
         "server {",
         "    listen 443 ssl;",
@@ -56,7 +57,7 @@
         "}"
       ],
       "cnsa2": [
-        "# /etc/nginx/conf.d/{{domain}}.conf \u2014 CNSA 2.0 Strict (NSS / Level 5)",
+        "# /etc/nginx/conf.d/{{domain}}.conf — CNSA 2.0 (NSS / Level 5)",
         "# Requires: NGINX linked against OpenSSL 3.5+",
         "server {",
         "    listen 443 ssl;",
@@ -88,7 +89,7 @@
         "}"
       ],
       "compat": [
-        "# /etc/nginx/conf.d/{{domain}}.conf \u2014 Transitional (PQ + Hardened TLS 1.2)",
+        "# /etc/nginx/conf.d/{{domain}}.conf — Transitional (PQ + Hardened TLS 1.2)",
         "server {",
         "    listen 443 ssl;",
         "    listen [::]:443 ssl;",
@@ -134,8 +135,9 @@
     "category": "web",
     "lang": "apache",
     "filename": "apache-pqc-ssl.conf",
-    "minVersion": "Apache 2.4.62+ \u00b7 OpenSSL 3.5+",
+    "minVersion": "Apache 2.4.62+ · OpenSSL 3.5+",
     "support": "Native OpenSSL 3.5+",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "apache",
@@ -153,7 +155,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/apache2/sites-available/{{domain}}-ssl.conf \u2014 Hybrid Modern",
+        "# /etc/apache2/sites-available/{{domain}}-ssl.conf — Hybrid Modern",
         "<VirtualHost *:443>",
         "    ServerName {{domain}}",
         "    Protocols h2 http/1.1",
@@ -174,7 +176,7 @@
         "</VirtualHost>"
       ],
       "cnsa2": [
-        "# /etc/apache2/sites-available/{{domain}}-ssl.conf \u2014 CNSA 2.0 Strict",
+        "# /etc/apache2/sites-available/{{domain}}-ssl.conf — CNSA 2.0",
         "<VirtualHost *:443>",
         "    ServerName {{domain}}",
         "    Protocols h2 http/1.1",
@@ -195,7 +197,7 @@
         "</VirtualHost>"
       ],
       "compat": [
-        "# /etc/apache2/sites-available/{{domain}}-ssl.conf \u2014 Transitional",
+        "# /etc/apache2/sites-available/{{domain}}-ssl.conf — Transitional",
         "<VirtualHost *:443>",
         "    ServerName {{domain}}",
         "    Protocols h2 http/1.1",
@@ -234,8 +236,9 @@
     "category": "web",
     "lang": "haproxy",
     "filename": "haproxy-pqc.cfg",
-    "minVersion": "HAProxy 3.0+ \u00b7 OpenSSL 3.5+ / AWS-LC",
+    "minVersion": "HAProxy 3.0+ · OpenSSL 3.5+ / AWS-LC",
     "support": "Native OpenSSL 3.5+",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "haproxy",
@@ -252,7 +255,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/haproxy/haproxy.cfg \u2014 Hybrid Modern",
+        "# /etc/haproxy/haproxy.cfg — Hybrid Modern",
         "global",
         "    ssl-default-bind-ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256",
         "    ssl-default-bind-options ssl-min-ver TLSv1.3 no-tls-tickets",
@@ -269,7 +272,7 @@
         "    default_backend app_servers"
       ],
       "cnsa2": [
-        "# /etc/haproxy/haproxy.cfg \u2014 CNSA 2.0 Strict",
+        "# /etc/haproxy/haproxy.cfg — CNSA 2.0",
         "global",
         "    ssl-default-bind-ciphersuites TLS_AES_256_GCM_SHA384",
         "    ssl-default-bind-options ssl-min-ver TLSv1.3 no-tls-tickets",
@@ -286,7 +289,7 @@
         "    default_backend app_servers"
       ],
       "compat": [
-        "# /etc/haproxy/haproxy.cfg \u2014 Transitional",
+        "# /etc/haproxy/haproxy.cfg — Transitional",
         "global",
         "    ssl-default-bind-ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256",
         "    ssl-default-bind-ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305",
@@ -317,8 +320,9 @@
     "category": "web",
     "lang": "caddy",
     "filename": "Caddyfile",
-    "minVersion": "Caddy 2.10+ \u00b7 Go 1.24+",
+    "minVersion": "Caddy 2.10+ · Go 1.24+",
     "support": "Default (Go 1.24+)",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "caddy",
@@ -326,17 +330,16 @@
       "automatic https",
       "X25519MLKEM768"
     ],
-    "summary": "Uses Go\u2019s native crypto/tls stack, negotiating X25519MLKEM768 automatically since Go 1.24 with zero OpenSSL dependency.",
+    "summary": "Uses Go’s native crypto/tls stack, negotiating X25519MLKEM768 automatically since Go 1.24 with zero OpenSSL dependency.",
     "note": "Check `caddy build-info | grep ^go` to confirm Go 1.24+. For strict CNSA 2.0 Level 5 (ML-KEM-1024), terminate via OpenSSL 3.5+.",
     "hstsLine": "        Strict-Transport-Security \"max-age=63072000; includeSubDomains; preload\"",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
     },
     "templates": {
       "hybrid": [
-        "# Caddyfile \u2014 Hybrid Modern (Go 1.24+ Native X25519MLKEM768)",
+        "# Caddyfile — Hybrid Modern (Go 1.24+ Native X25519MLKEM768)",
         "{{domain}} {",
         "    tls {",
         "        protocols tls1.3",
@@ -353,7 +356,7 @@
         "}"
       ],
       "cnsa2": [
-        "# Caddyfile \u2014 Strict TLS 1.3 + Hybrid PQC",
+        "# Caddyfile — Strict TLS 1.3 + Hybrid PQC",
         "# Note: Go crypto/tls supports X25519MLKEM768 natively; for ML-KEM-1024 use OpenSSL 3.5+",
         "{{domain}} {",
         "    tls {",
@@ -372,7 +375,7 @@
         "}"
       ],
       "compat": [
-        "# Caddyfile \u2014 Transitional (TLS 1.3 PQ Default + TLS 1.2 Fallback)",
+        "# Caddyfile — Transitional (TLS 1.3 PQ Default + TLS 1.2 Fallback)",
         "{{domain}} {",
         "    tls {",
         "        protocols tls1.2 tls1.3",
@@ -405,8 +408,9 @@
     "category": "web",
     "lang": "yaml",
     "filename": "envoy-pqc-tls.yaml",
-    "minVersion": "Envoy 1.33+ \u00b7 BoringSSL PQ",
+    "minVersion": "Envoy 1.33+ · BoringSSL PQ",
     "support": "Native BoringSSL",
+    "cnsa2Kem": "mixed",
     "supportTone": "emerald",
     "tags": [
       "envoy",
@@ -424,7 +428,7 @@
     },
     "templates": {
       "hybrid": [
-        "# envoy-pqc-tls.yaml \u2014 Envoy Proxy Hybrid Modern",
+        "# envoy-pqc-tls.yaml — Envoy Proxy Hybrid Modern",
         "transport_socket:",
         "  name: envoy.transport_sockets.tls",
         "  typed_config:",
@@ -445,7 +449,7 @@
         "            filename: \"/etc/ssl/private/{{domain}}-privkey.pem\""
       ],
       "cnsa2": [
-        "# envoy-pqc-tls.yaml \u2014 Envoy Proxy CNSA 2.0 Strict",
+        "# envoy-pqc-tls.yaml — Envoy Proxy CNSA 2.0",
         "transport_socket:",
         "  name: envoy.transport_sockets.tls",
         "  typed_config:",
@@ -465,7 +469,7 @@
         "            filename: \"/etc/ssl/private/{{domain}}-privkey.pem\""
       ],
       "compat": [
-        "# envoy-pqc-tls.yaml \u2014 Envoy Proxy Transitional",
+        "# envoy-pqc-tls.yaml — Envoy Proxy Transitional",
         "transport_socket:",
         "  name: envoy.transport_sockets.tls",
         "  typed_config:",
@@ -507,8 +511,9 @@
     "category": "web",
     "lang": "yaml",
     "filename": "traefik-pqc-tls.yml",
-    "minVersion": "Traefik v3.5+ \u00b7 Go 1.24+",
+    "minVersion": "Traefik v3.5+ · Go 1.24+",
     "support": "Native Go 1.24+",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "traefik",
@@ -520,12 +525,11 @@
     "note": "Explicit `curvePreferences: [X25519MLKEM768]` requires Traefik v3.5.0+ (PR #11731). On Traefik v3.4 with Go 1.24+, omit `curvePreferences` to let Go negotiate X25519MLKEM768 automatically. Confirm version via `traefik version`.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
     },
     "templates": {
       "hybrid": [
-        "# dynamic/tls-pqc.yml \u2014 Traefik Hybrid Modern",
+        "# dynamic/tls-pqc.yml — Traefik Hybrid Modern",
         "tls:",
         "  options:",
         "    default:",
@@ -537,7 +541,7 @@
         "        - CurveP256"
       ],
       "cnsa2": [
-        "# dynamic/tls-pqc.yml \u2014 Traefik Strict TLS 1.3",
+        "# dynamic/tls-pqc.yml — Traefik Strict TLS 1.3",
         "tls:",
         "  options:",
         "    default:",
@@ -548,7 +552,7 @@
         "        - CurveP384"
       ],
       "compat": [
-        "# dynamic/tls-pqc.yml \u2014 Traefik Transitional",
+        "# dynamic/tls-pqc.yml — Traefik Transitional",
         "tls:",
         "  options:",
         "    default:",
@@ -587,6 +591,7 @@
     "filename": "kong-pqc.conf",
     "minVersion": "Kong Gateway 3.10+ (OpenSSL 3.5+)",
     "support": "Hybrid ML-KEM (Non-FIPS Builds)",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "kong",
@@ -606,7 +611,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/kong/kong.conf \u2014 Hybrid Modern PQC TLS 1.3 (OpenSSL 3.5+)",
+        "# /etc/kong/kong.conf — Hybrid Modern PQC TLS 1.3 (OpenSSL 3.5+)",
         "proxy_listen = 0.0.0.0:8443 ssl http2",
         "ssl_cipher_suite = custom",
         "ssl_protocols = TLSv1.3",
@@ -621,7 +626,7 @@
         "nginx_proxy_proxy_ssl_server_name = on"
       ],
       "cnsa2": [
-        "# /etc/kong/kong.conf \u2014 CNSA 2.0 Strict (ML-KEM-1024)",
+        "# /etc/kong/kong.conf — CNSA 2.0 (ML-KEM-1024)",
         "# Note: Requires an OpenSSL 3.5+ build with FIPS 203 provider support (check FIPS mode warning)",
         "proxy_listen = 0.0.0.0:8443 ssl http2",
         "ssl_cipher_suite = custom",
@@ -632,7 +637,7 @@
         "ssl_cert_key = /etc/ssl/private/{{domain}}-privkey.pem"
       ],
       "compat": [
-        "# /etc/kong/kong.conf \u2014 Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
+        "# /etc/kong/kong.conf — Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
         "proxy_listen = 0.0.0.0:8443 ssl http2",
         "ssl_cipher_suite = intermediate",
         "nginx_http_ssl_ecdh_curve = X25519MLKEM768:X25519:prime256v1:secp384r1",
@@ -659,6 +664,7 @@
     "filename": "netscaler-pqc-cli.txt",
     "minVersion": "NetScaler ADC 14.1 (14.1-51.72+ recommended)",
     "support": "Opt-In Front-End SSL Profile",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "netscaler",
@@ -669,22 +675,21 @@
       "tls 1.3"
     ],
     "summary": "Configures NetScaler ADC 14.1 Front-End SSL profiles with hybrid `X25519_MLKEM768` TLS 1.3 key exchange and binds them to SSL virtual servers.",
-    "note": "Requires Enhanced/Default SSL Profile infrastructure (`set ssl parameter -defaultProfile ENABLED` \u2014 one-way change; schedule a maintenance window). NetScaler 14.1 uses underscore naming (`X25519_MLKEM768`) and does not yet document `SecP384r1MLKEM1024`.",
+    "note": "Requires Enhanced/Default SSL Profile infrastructure (`set ssl parameter -defaultProfile ENABLED` — one-way change; schedule a maintenance window). NetScaler 14.1 uses underscore naming (`X25519_MLKEM768`) and does not yet document `SecP384r1MLKEM1024`.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "compat": "show ssl profile ns_ssl_pqc_compat"
     },
     "templates": {
       "hybrid": [
-        "# NetScaler ADC 14.1 CLI \u2014 Hybrid Modern (X25519_MLKEM768 Preferred + Classical Fallback)",
+        "# NetScaler ADC 14.1 CLI — Hybrid Modern (X25519_MLKEM768 Preferred + Classical Fallback)",
         "add ssl profile ns_ssl_pqc_hybrid -sslProfileType FrontEnd -tls13 ENABLED -tls12 DISABLED -tls11 DISABLED -tls1 DISABLED -ssl3 DISABLED",
         "bind ssl profile ns_ssl_pqc_hybrid -eccCurveName ALL",
         "set ssl vserver vsvr_{{domain_slug}} -sslProfile ns_ssl_pqc_hybrid",
         "save ns config"
       ],
       "cnsa2": [
-        "# NetScaler ADC 14.1 CLI \u2014 Strict PQC Only (X25519_MLKEM768 Only; Resets Non-PQC Clients)",
+        "# NetScaler ADC 14.1 CLI — Strict PQC Only (X25519_MLKEM768 Only; Resets Non-PQC Clients)",
         "# Note: NetScaler 14.1 documents X25519_MLKEM768; CNSA 2.0 Level 5 (ML-KEM-1024) awaits future firmware.",
         "add ssl profile ns_ssl_pqc_strict -sslProfileType FrontEnd -tls13 ENABLED -tls12 DISABLED -tls11 DISABLED -tls1 DISABLED -ssl3 DISABLED",
         "bind ssl profile ns_ssl_pqc_strict -eccCurveName X25519_MLKEM768",
@@ -692,7 +697,7 @@
         "save ns config"
       ],
       "compat": [
-        "# NetScaler ADC 14.1 CLI \u2014 Transitional (TLS 1.3 X25519_MLKEM768 + TLS 1.2 Fallback)",
+        "# NetScaler ADC 14.1 CLI — Transitional (TLS 1.3 X25519_MLKEM768 + TLS 1.2 Fallback)",
         "add ssl profile ns_ssl_pqc_compat -sslProfileType FrontEnd -tls13 ENABLED -tls12 ENABLED -tls11 DISABLED -tls1 DISABLED -ssl3 DISABLED",
         "bind ssl profile ns_ssl_pqc_compat -eccCurveName ALL",
         "set ssl vserver vsvr_{{domain_slug}} -sslProfile ns_ssl_pqc_compat",
@@ -716,8 +721,9 @@
     "category": "web",
     "lang": "bash",
     "filename": "f5-bigip-pqc-tmsh.sh",
-    "minVersion": "F5 BIG-IP 17.5.1+ (X25519MLKEM768) \u00b7 21.1.0+ (P256MLKEM768 / P384MLKEM1024)",
+    "minVersion": "F5 BIG-IP 17.5.1+ (X25519MLKEM768) · 21.1.0+ (P256MLKEM768 / P384MLKEM1024)",
     "support": "Opt-In Cipher Rule & Group",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "f5",
@@ -737,7 +743,7 @@
     },
     "templates": {
       "hybrid": [
-        "# F5 BIG-IP tmsh \u2014 Hybrid Modern (BIG-IP 17.5.1+ X25519MLKEM768)",
+        "# F5 BIG-IP tmsh — Hybrid Modern (BIG-IP 17.5.1+ X25519MLKEM768)",
         "# On BIG-IP 21.1.0+, you can expand dh-groups to: \"X25519MLKEM768:P256MLKEM768:P384MLKEM1024:DEFAULT\"",
         "tmsh create ltm cipher rule pqc_hybrid_rule cipher DEFAULT dh-groups \"X25519MLKEM768:X25519:DEFAULT\" signature-algorithms DEFAULT",
         "tmsh create ltm cipher group pqc_hybrid_group allow add { pqc_hybrid_rule }",
@@ -745,14 +751,14 @@
         "tmsh save sys config"
       ],
       "cnsa2": [
-        "# F5 BIG-IP tmsh \u2014 CNSA 2.0 Level 5 Hybrid (Requires BIG-IP 21.1.0+ for P384MLKEM1024)",
+        "# F5 BIG-IP tmsh — CNSA 2.0 Level 5 Hybrid (Requires BIG-IP 21.1.0+ for P384MLKEM1024)",
         "tmsh create ltm cipher rule pqc_cnsa2_rule cipher TLS13-AES256-GCM-SHA384 dh-groups \"P384MLKEM1024\" signature-algorithms DEFAULT",
         "tmsh create ltm cipher group pqc_cnsa2_group allow add { pqc_cnsa2_rule }",
         "tmsh modify ltm profile client-ssl {{domain_slug}}_clientssl ciphers none cipher-group pqc_cnsa2_group options { dont-insert-empty-fragments no-tlsv1 no-tlsv1.1 no-tlsv1.2 }",
         "tmsh save sys config"
       ],
       "compat": [
-        "# F5 BIG-IP tmsh \u2014 Transitional (TLS 1.3 X25519MLKEM768 + TLS 1.2 Fallback)",
+        "# F5 BIG-IP tmsh — Transitional (TLS 1.3 X25519MLKEM768 + TLS 1.2 Fallback)",
         "tmsh create ltm cipher rule pqc_compat_rule cipher DEFAULT dh-groups \"X25519MLKEM768:X25519:DEFAULT\" signature-algorithms DEFAULT",
         "tmsh create ltm cipher group pqc_compat_group allow add { pqc_compat_rule }",
         "tmsh modify ltm profile client-ssl {{domain_slug}}_clientssl ciphers none cipher-group pqc_compat_group options { dont-insert-empty-fragments no-tlsv1 no-tlsv1.1 }",
@@ -776,8 +782,9 @@
     "category": "web",
     "lang": "ini",
     "filename": "hitch-pqc.conf",
-    "minVersion": "Hitch 1.6+ \u00b7 OpenSSL 3.5+",
+    "minVersion": "Hitch 1.6+ · OpenSSL 3.5+",
     "support": "Native OpenSSL 3.5+",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "varnish",
@@ -789,7 +796,7 @@
       "openssl"
     ],
     "summary": "Configures Hitch (official TLS terminator for Varnish Cache) with TLS 1.3 hybrid `ML-KEM` groups via OpenSSL `3.5+` and PROXYv2 forwarding.",
-    "note": "Hitch `1.6+` introduced `ciphersuites` (TLS 1.3 only) and `ecdh-curve` (calls OpenSSL `SSL_CTX_set1_curves_list`, aliasing `SSL_CTX_set1_groups_list` in OpenSSL `3.5+`). `tls-protos` takes an unquoted space-separated list (`TLSv1.3`). Never put TLS 1.3 cipher suites into `ciphers` \u2014 `ciphers` applies to TLS 1.2 only.",
+    "note": "Hitch `1.6+` introduced `ciphersuites` (TLS 1.3 only) and `ecdh-curve` (calls OpenSSL `SSL_CTX_set1_curves_list`, aliasing `SSL_CTX_set1_groups_list` in OpenSSL `3.5+`). `tls-protos` takes an unquoted space-separated list (`TLSv1.3`). Never put TLS 1.3 cipher suites into `ciphers` — `ciphers` applies to TLS 1.2 only.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
@@ -797,7 +804,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/hitch/hitch.conf \u2014 Hybrid Modern (Recommended)",
+        "# /etc/hitch/hitch.conf — Hybrid Modern (Recommended)",
         "# Requires: Hitch 1.6+ linked against OpenSSL 3.5+",
         "frontend = \"[*]:443\"",
         "backend = \"[127.0.0.1]:8443\"",
@@ -811,7 +818,7 @@
         "alpn-protos = \"h2,http/1.1\""
       ],
       "cnsa2": [
-        "# /etc/hitch/hitch.conf \u2014 CNSA 2.0 Strict (NSS / Level 5)",
+        "# /etc/hitch/hitch.conf — CNSA 2.0 (NSS / Level 5)",
         "# Requires: Hitch 1.6+ linked against OpenSSL 3.5+",
         "frontend = \"[*]:443\"",
         "backend = \"[127.0.0.1]:8443\"",
@@ -825,7 +832,7 @@
         "alpn-protos = \"h2,http/1.1\""
       ],
       "compat": [
-        "# /etc/hitch/hitch.conf \u2014 Transitional (TLS 1.3 Hybrid + Hardened TLS 1.2)",
+        "# /etc/hitch/hitch.conf — Transitional (TLS 1.3 Hybrid + Hardened TLS 1.2)",
         "frontend = \"[*]:443\"",
         "backend = \"[127.0.0.1]:8443\"",
         "pem-file = \"/etc/hitch/{{domain}}.pem\"",
@@ -856,8 +863,9 @@
     "category": "web",
     "lang": "xml",
     "filename": "server.xml",
-    "minVersion": "Tomcat 10.1 / 11.0 \u00b7 OpenSSL 3.5+ (FFM/Native) or JDK 27 (JEP 527)",
+    "minVersion": "Tomcat 10.1 / 11.0 · OpenSSL 3.5+ (FFM/Native) or JDK 27 (JEP 527)",
     "support": "OpenSSL 3.5+ FFM/Native or JDK 27",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "tomcat",
@@ -964,8 +972,9 @@
     "category": "web",
     "lang": "conf",
     "filename": "vhconf.conf",
-    "minVersion": "OpenLiteSpeed 1.8.3+ \u00b7 LSWS 6.3.6+ (BoringSSL)",
+    "minVersion": "OpenLiteSpeed 1.8.3+ · LSWS 6.3.6+ (BoringSSL)",
     "support": "Native BoringSSL X25519MLKEM768",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "openlitespeed",
@@ -980,12 +989,11 @@
     "hstsLine": "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
     },
     "templates": {
       "hybrid": [
-        "# /usr/local/lsws/conf/vhosts/{{domain_slug}}/vhconf.conf \u2014 Hybrid Modern (Recommended)",
+        "# /usr/local/lsws/conf/vhosts/{{domain_slug}}/vhconf.conf — Hybrid Modern (Recommended)",
         "# Requires: OpenLiteSpeed 1.8.3+ or LiteSpeed Web Server 6.3.6+ (bundled BoringSSL)",
         "vhssl {",
         "  keyFile                 /etc/ssl/private/{{domain}}-privkey.pem",
@@ -1005,7 +1013,7 @@
         "}"
       ],
       "cnsa2": [
-        "# /usr/local/lsws/conf/vhosts/{{domain_slug}}/vhconf.conf \u2014 CNSA 2.0 Hardened TLS 1.3",
+        "# /usr/local/lsws/conf/vhosts/{{domain_slug}}/vhconf.conf — CNSA 2.0 Hardened TLS 1.3",
         "# Note: Bundled BoringSSL negotiates X25519MLKEM768; OpenLiteSpeed has no groups directive yet.",
         "# For strict CNSA 2.0 Level 5 (SecP384r1MLKEM1024 + AES-256-GCM only), terminate TLS at an OpenSSL 3.5+ proxy.",
         "vhssl {",
@@ -1026,7 +1034,7 @@
         "}"
       ],
       "compat": [
-        "# /usr/local/lsws/conf/vhosts/{{domain_slug}}/vhconf.conf \u2014 Transitional (PQ TLS 1.3 + Hardened TLS 1.2)",
+        "# /usr/local/lsws/conf/vhosts/{{domain_slug}}/vhconf.conf — Transitional (PQ TLS 1.3 + Hardened TLS 1.2)",
         "vhssl {",
         "  keyFile                 /etc/ssl/private/{{domain}}-privkey.pem",
         "  certFile                /etc/ssl/certs/{{domain}}-fullchain.pem",
@@ -1071,8 +1079,9 @@
     "category": "web",
     "lang": "csharp",
     "filename": "Program.cs",
-    "minVersion": ".NET 8+ (YARP 2.2+) \u00b7 OpenSSL 3.5+ on Linux",
+    "minVersion": ".NET 8+ (YARP 2.2+) · OpenSSL 3.5+ on Linux",
     "support": "Linux OpenSSL 3.5+ via OPENSSL_CONF",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "dotnet",
@@ -1088,12 +1097,11 @@
     "hstsLine": "app.UseHsts();",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
     },
     "templates": {
       "hybrid": [
-        "// Program.cs \u2014 ASP.NET Core Kestrel + YARP Reverse Proxy (Hybrid Modern)",
+        "// Program.cs — ASP.NET Core Kestrel + YARP Reverse Proxy (Hybrid Modern)",
         "// Linux systemd/container env: OPENSSL_CONF=/etc/ssl/{{domain_slug}}-openssl.cnf",
         "// /etc/ssl/{{domain_slug}}-openssl.cnf (OpenSSL 3.5+):",
         "//   openssl_conf = openssl_init",
@@ -1143,7 +1151,7 @@
         "app.Run();"
       ],
       "cnsa2": [
-        "// Program.cs \u2014 ASP.NET Core Kestrel + YARP Reverse Proxy (CNSA 2.0 Strict)",
+        "// Program.cs — ASP.NET Core Kestrel + YARP Reverse Proxy (CNSA 2.0)",
         "// Linux systemd/container env: OPENSSL_CONF=/etc/ssl/{{domain_slug}}-openssl.cnf",
         "// /etc/ssl/{{domain_slug}}-openssl.cnf (OpenSSL 3.5+):",
         "//   openssl_conf = openssl_init",
@@ -1192,7 +1200,7 @@
         "app.Run();"
       ],
       "compat": [
-        "// Program.cs \u2014 ASP.NET Core Kestrel + YARP Reverse Proxy (Transitional PQ + TLS 1.2)",
+        "// Program.cs — ASP.NET Core Kestrel + YARP Reverse Proxy (Transitional PQ + TLS 1.2)",
         "// Linux systemd/container env: OPENSSL_CONF=/etc/ssl/{{domain_slug}}-openssl.cnf",
         "// /etc/ssl/{{domain_slug}}-openssl.cnf (OpenSSL 3.5+):",
         "//   openssl_conf = openssl_init",
@@ -1269,8 +1277,9 @@
     "category": "web",
     "lang": "yaml",
     "filename": "apisix-config.yaml",
-    "minVersion": "Apache APISIX 3.20.0+ \u00b7 OpenSSL 3.5.9+",
+    "minVersion": "Apache APISIX 3.20.0+ · OpenSSL 3.5.9+",
     "support": "Default OpenSSL 3.5.9+",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "apisix",
@@ -1292,7 +1301,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /usr/local/apisix/conf/config.yaml \u2014 Hybrid Modern (Recommended)",
+        "# /usr/local/apisix/conf/config.yaml — Hybrid Modern (Recommended)",
         "# Requires: Apache APISIX 3.20.0+ (apisix-runtime with OpenSSL 3.5.9+)",
         "apisix:",
         "  ssl:",
@@ -1311,7 +1320,7 @@
         "    add_header X-Content-Type-Options \"nosniff\" always;"
       ],
       "cnsa2": [
-        "# /usr/local/apisix/conf/config.yaml \u2014 CNSA 2.0 Strict (NSS / Level 5)",
+        "# /usr/local/apisix/conf/config.yaml — CNSA 2.0 (NSS / Level 5)",
         "apisix:",
         "  ssl:",
         "    enable: true",
@@ -1330,7 +1339,7 @@
         "    add_header X-Frame-Options \"DENY\" always;"
       ],
       "compat": [
-        "# /usr/local/apisix/conf/config.yaml \u2014 Transitional (PQ TLS 1.3 + Hardened TLS 1.2)",
+        "# /usr/local/apisix/conf/config.yaml — Transitional (PQ TLS 1.3 + Hardened TLS 1.2)",
         "apisix:",
         "  ssl:",
         "    enable: true",
@@ -1365,8 +1374,9 @@
     "category": "web",
     "lang": "json",
     "filename": "tyk.conf",
-    "minVersion": "Tyk Gateway \u00b7 Go 1.24+ / Go 1.26+",
+    "minVersion": "Tyk Gateway · Go 1.24+ / Go 1.26+",
     "support": "Native Go crypto/tls",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "tyk",
@@ -1380,7 +1390,6 @@
     "note": "Tyk Gateway uses Go's crypto/tls stack: Go 1.24+ negotiates X25519MLKEM768 by default, and Go 1.26+ adds SecP256r1MLKEM768 and SecP384r1MLKEM1024. Verify your binary's Go toolchain with `go version -m /opt/tyk-gateway/tyk`. Use integer 772 for TLS 1.3 and 771 for TLS 1.2; strict CNSA 2.0 curve pinning requires an OpenSSL 3.5+ front proxy.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
-      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
     },
     "templates": {
@@ -1453,8 +1462,9 @@
     "category": "web",
     "lang": "conf",
     "filename": "lighttpd-pqc-ssl.conf",
-    "minVersion": "Lighttpd 1.4.79+ \u00b7 OpenSSL 3.5+ (1.4.83+ default)",
+    "minVersion": "Lighttpd 1.4.79+ · OpenSSL 3.5+ (1.4.83+ default)",
     "support": "Native OpenSSL 3.5+",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "lighttpd",
@@ -1474,7 +1484,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/lighttpd/conf-available/10-pqc-ssl.conf \u2014 Hybrid Modern (Recommended)",
+        "# /etc/lighttpd/conf-available/10-pqc-ssl.conf — Hybrid Modern (Recommended)",
         "server.modules += ( \"mod_openssl\", \"mod_setenv\" )",
         "",
         "$SERVER[\"socket\"] == \":443\" {",
@@ -1496,7 +1506,7 @@
         "}"
       ],
       "cnsa2": [
-        "# /etc/lighttpd/conf-available/10-pqc-ssl.conf \u2014 CNSA 2.0 Strict (Level 5)",
+        "# /etc/lighttpd/conf-available/10-pqc-ssl.conf — CNSA 2.0 (Level 5)",
         "server.modules += ( \"mod_openssl\", \"mod_setenv\" )",
         "",
         "$SERVER[\"socket\"] == \":443\" {",
@@ -1519,7 +1529,7 @@
         "}"
       ],
       "compat": [
-        "# /etc/lighttpd/conf-available/10-pqc-ssl.conf \u2014 Transitional (PQ TLS 1.3 + TLS 1.2)",
+        "# /etc/lighttpd/conf-available/10-pqc-ssl.conf — Transitional (PQ TLS 1.3 + TLS 1.2)",
         "server.modules += ( \"mod_openssl\", \"mod_setenv\" )",
         "",
         "$SERVER[\"socket\"] == \":443\" {",
