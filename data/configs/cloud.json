@@ -7,7 +7,7 @@
     "filename": "aws-pqc-tls.tf",
     "minVersion": "AWS PQ Policies (2025-09+)",
     "support": "Opt-In ALB · Default CF",
-    "cnsa2Kem": "with-768-fallback",
+    "cnsa2Kem": "mixed",
     "supportTone": "emerald",
     "tags": [
       "aws",
@@ -133,7 +133,7 @@
     "filename": "aws-vpn-sftp-pqc.sh",
     "minVersion": "AWS CLI v2.34.54+ (OpenSSL 3.5+)",
     "support": "ML-KEM GA (VPN & SFTP)",
-    "cnsa2Kem": "with-768-fallback",
+    "cnsa2Kem": "mixed",
     "supportTone": "emerald",
     "tags": [
       "aws",
@@ -237,7 +237,7 @@
     "filename": "aws-kms-pca-hsm-pqc.sh",
     "minVersion": "AWS CLI v2.34+ · CloudHSM hsm2m.medium",
     "support": "FIPS 140-3 L3 GA",
-    "cnsa2Kem": "enforced",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "aws",
@@ -330,7 +330,7 @@
     "filename": "gcp-pqc-ssl-policy.sh",
     "minVersion": "GCP Global / Regional App LB",
     "support": "X25519MLKEM768 Native",
-    "cnsa2Kem": "not-enabled",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "gcp",
@@ -407,7 +407,7 @@
     "filename": "azure-frontdoor-pqc.sh",
     "minVersion": "Azure Front Door Standard / Premium",
     "support": "Default on TLS 1.3",
-    "cnsa2Kem": "not-enabled",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "azure",
@@ -478,7 +478,7 @@
     "filename": "cloudflare-pqc.tf",
     "minVersion": "All Cloudflare Plans",
     "support": "Default Edge + Origin PQ",
-    "cnsa2Kem": "not-enabled",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "cloudflare",
@@ -584,7 +584,7 @@
     "filename": "cloudflared-pqc-config.yml",
     "minVersion": "cloudflared (X25519MLKEM768 / QUIC)",
     "support": "Default Prefer · --post-quantum Strict",
-    "cnsa2Kem": "not-enabled",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "cloudflare",
@@ -671,7 +671,7 @@
     "filename": "azure-frontdoor-pqc.bicep",
     "minVersion": "AFD API 2026-07-01 · AppGw v2",
     "support": "AFD ML-KEM Custom · AppGw TLS 1.3",
-    "cnsa2Kem": "enforced",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "azure",
@@ -722,7 +722,7 @@
         "// az network application-gateway ssl-policy set --gateway-name MyAppGateway --resource-group MyResourceGroup --policy-type Predefined --name AppGwSslPolicy20220101S"
       ],
       "cnsa2": [
-        "// azure-frontdoor-pqc.bicep — Azure Front Door (CNSA 2.0 / ML-KEM-1024 Strict)",
+        "// azure-frontdoor-pqc.bicep — Azure Front Door (ML-KEM-1024 with classical P-384 fallback)",
         "param profileName string",
         "param customDomainName string = '{{domain_slug}}'",
         "",
@@ -800,7 +800,7 @@
     "filename": "scaleway-kms-pqc.sh",
     "minVersion": "Scaleway Key Manager API v1alpha1",
     "support": "ML-KEM-768/1024 · ML-DSA-44/65/87",
-    "cnsa2Kem": "enforced",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "scaleway",
@@ -897,7 +897,7 @@
     "filename": "oci-pqc-tls.tf",
     "minVersion": "OCI Terraform Provider · OCI API Gateway",
     "support": "Native API Gateway ML-KEM · LB TLS 1.3",
-    "cnsa2Kem": "not-enabled",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "oracle",
@@ -1019,7 +1019,7 @@
     "filename": "aws-alb-nlb-pqc.tf",
     "minVersion": "AWS ELB PQ Policies (2025-09+ / CNSA2 2026-07)",
     "support": "ALB + NLB ML-KEM GA",
-    "cnsa2Kem": "with-768-fallback",
+    "cnsa2Kem": "mixed",
     "supportTone": "emerald",
     "tags": [
       "aws",
@@ -1152,7 +1152,7 @@
     "filename": "gcp-cloud-lb-pqc.tf",
     "minVersion": "GCP Global / Regional App LB · Terraform Google Provider",
     "support": "GFE X25519MLKEM768 Default",
-    "cnsa2Kem": "not-enabled",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "gcp",
@@ -1256,7 +1256,7 @@
     "filename": "fastly-origin-pqc.vcl",
     "minVersion": "Fastly CDN / VCL Services",
     "support": "Default Edge · Opt-In Origin VCL",
-    "cnsa2Kem": "not-enabled",
+    "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
       "fastly",
@@ -1440,7 +1440,7 @@
     "filename": "azure-front-door-pqc.tf",
     "minVersion": "Terraform azurerm + azapi (AFD API 2026-07-01)",
     "support": "Standard / Enhanced / Custom ML-KEM",
-    "cnsa2Kem": "enforced",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "azure",
@@ -1548,7 +1548,7 @@
     "filename": "gcp-kms-pqc.sh",
     "minVersion": "gcloud CLI · Terraform Google Provider",
     "support": "ML-KEM · ML-DSA · SLH-DSA",
-    "cnsa2Kem": "enforced",
+    "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
       "gcp",

@@ -30,7 +30,7 @@
       "tlsMin": "TLS 1.3 Only",
       "kex": "SecP384r1MLKEM1024 / ML-KEM-1024",
       "groups": "SecP384r1MLKEM1024:MLKEM1024",
-      "summary": "Targets NSA CNSA 2.0 Level 5 parameters (ML-KEM-1024, ML-DSA-87, LMS/XMSS firmware, AES-256-GCM, SHA-384+). Each config explicitly labels whether its template enforces ML-KEM-1024, falls back to ML-KEM-768, does not enable ML-KEM-1024, or has no key exchange in scope."
+      "summary": "Targets CNSA 2.0 parameters. Each label describes the key exchange options in this example. Check the negotiated group and any fallback paths before assessing compliance."
     },
     {
       "id": "compat",
@@ -44,25 +44,25 @@
     }
   ],
   "cnsa2KemLabels": {
-    "enforced": {
-      "label": "Enforces ML-KEM-1024",
-      "tone": "ok",
-      "summary": "Configures ML-KEM-1024-level key establishment without offering ML-KEM-768 fallback."
+    "configured": {
+      "label": "ML-KEM-1024 included",
+      "tone": "info",
+      "summary": "This example configures or tests ML-KEM-1024. Classical alternatives may still be available. A successful test alone cannot establish exclusive use."
     },
-    "with-768-fallback": {
-      "label": "ML-KEM-1024 with ML-KEM-768 fallback",
+    "mixed": {
+      "label": "ML-KEM-1024 and ML-KEM-768",
       "tone": "warn",
-      "summary": "Enables ML-KEM-1024 alongside an ML-KEM-768 fallback, which CNSA 2.0 does not approve for exclusive use."
+      "summary": "The example includes both parameter sets. They may apply to different services. Check each endpoint separately."
     },
-    "not-enabled": {
-      "label": "Does not enable ML-KEM-1024",
+    "not-explicit": {
+      "label": "No explicit ML-KEM-1024",
       "tone": "bad",
-      "summary": "Does not configure ML-KEM-1024 key establishment (hardens TLS 1.3/ciphers or offers ML-KEM-768 only)."
+      "summary": "This template does not explicitly select ML-KEM-1024. Check the implementation defaults and the negotiated group."
     },
     "not-key-exchange": {
-      "label": "Key exchange not in scope",
+      "label": "Key exchange outside scope",
       "tone": "info",
-      "summary": "Covers disk encryption, digital signing, certificate issuance, or discovery/audit tooling rather than key establishment."
+      "summary": "This example does not configure a key exchange. Assess key establishment separately."
     }
   },
   "categories": [

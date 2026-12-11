@@ -81,10 +81,35 @@ test('renderVerify substitutes {{domain}} and {{domain_slug}}', () => {
 });
 
 test('getCnsa2KemMeta resolves all four cnsa2Kem labels from meta.json', () => {
-  for (const key of ['enforced', 'with-768-fallback', 'not-enabled', 'not-key-exchange']) {
+  for (const key of ['configured', 'mixed', 'not-explicit', 'not-key-exchange']) {
     const info = getCnsa2KemMeta({ cnsa2Kem: key }, meta);
     assert.ok(info, `missing cnsa2KemLabels entry for ${key}`);
     assert.ok(info.label && info.tone && info.summary);
   }
   assert.equal(getCnsa2KemMeta({ cnsa2Kem: 'unknown' }, meta), null);
+});
+
+test('CNSA labels describe the example without promising exclusive negotiation', () => {
+  const load = name => JSON.parse(fs.readFileSync(new URL(`../data/configs/${name}.json`, import.meta.url)));
+  const go = load('languages').find(cfg => cfg.id === 'go');
+  assert.match(renderTemplate(go, 'cnsa2'), /SecP384r1MLKEM1024, tls\.CurveP384/);
+  const info = getCnsa2KemMeta(go, meta);
+  assert.equal(info.label, 'ML-KEM-1024 included');
+  assert.match(info.summary, /Classical alternatives/);
+  const gitlab = load('infra').find(cfg => cfg.id === 'gitlab-omnibus');
+  assert.equal(getCnsa2KemMeta(gitlab, meta).label, 'ML-KEM-1024 and ML-KEM-768');
+});
+
+test('all CNSA templates render with their own verification command or none', () => {
+  for (const category of meta.categories) {
+    const configs = JSON.parse(fs.readFileSync(new URL('../' + category.file, import.meta.url)));
+    for (const cfg of configs) {
+      assert.ok(getCnsa2KemMeta(cfg, meta), cfg.id);
+      assert.ok(renderTemplate(cfg, 'cnsa2').trim(), cfg.id);
+      const command = renderVerify(cfg, 'cnsa2', { domain: 'example.com' });
+      assert.equal(command, (cfg.verify?.cnsa2 || '').replaceAll('{{domain}}', 'example.com')
+        .replaceAll('{{domain_slug}}', 'example-com'), cfg.id);
+      assert.doesNotMatch(command, /ML[-_]?KEM[-_]?768/i, cfg.id);
+    }
+  }
 });

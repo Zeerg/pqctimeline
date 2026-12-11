@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Callable
 
-VALID_CNSA2_KEM = ("enforced", "with-768-fallback", "not-enabled", "not-key-exchange")
+VALID_CNSA2_KEM = ("configured", "mixed", "not-explicit", "not-key-exchange")
 
 TOKEN_1024_RE = re.compile(
     r"(?:SecP384r1MLKEM1024|SecP384r1_MLKEM1024|MLKEM1024|ML-KEM-1024|ML_KEM_1024|"
@@ -18,7 +18,7 @@ TOKEN_1024_RE = re.compile(
 )
 TOKEN_768_RE = re.compile(
     r"(?:X25519MLKEM768|X25519_MLKEM768|SecP256r1MLKEM768|SecP256r1_MLKEM768|"
-    r"MLKEM768|ML-KEM-768|ML_KEM_768|mlkem768x25519|sntrup761|ke1_mlkem768|"
+    r"MLKEM768|ML-KEM-768|ML_KEM_768|mlkem768x25519|ke1_mlkem768|"
     r"GenerateKey768|kem768)",
     re.I,
 )
@@ -33,7 +33,7 @@ KEM_OR_GROUP_RE = re.compile(
     re.I,
 )
 
-# AWS security policies documented to enforce ML-KEM-1024 (with classical P-384 interop, no 768)
+# AWS security policies documented to include ML-KEM-1024 (with classical P-384 interop, no 768)
 # or offer both ML-KEM-1024 and ML-KEM-768 groups.
 DOCUMENTED_1024_POLICIES = (
     "ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07",
@@ -48,10 +48,13 @@ DOCUMENTED_DUAL_POLICIES = (
 def strip_template_comments(lines: list[str] | str, lang: str = "") -> str:
     """Strip whole-line and trailing comments from a config template."""
     raw_lines = lines if isinstance(lines, list) else str(lines).splitlines()
+    # Ignore block comments in C-family examples, including multiline headers.
+    if lang.lower() in ("c", "cpp", "java", "javascript", "go", "rust", "csharp", "swift"):
+        raw_lines = re.sub(r"/\*.*?\*/", " ", "\n".join(raw_lines), flags=re.S).splitlines()
     out: list[str] = []
     for line in raw_lines:
         s = str(line).strip()
-        if not s or s.startswith(("#", "//", ";")):
+        if not s or s.startswith(("#", "//", ";", "!")):
             continue
         # Strip trailing // comments without eating https:// or ssh:// URLs
         s = re.sub(r"(?<!:)//.*$", "", s)
@@ -118,19 +121,19 @@ def validate_config_cnsa2(
 
     has_kem_or_group = has_1024 or has_768 or bool(KEM_OR_GROUP_RE.search(stripped))
 
-    if kem_status == "enforced":
+    if kem_status == "configured":
         if not has_1024:
-            err_fn(f"{ctx}: cnsa2Kem='enforced' requires an ML-KEM-1024 token in non-comment templates.cnsa2")
+            err_fn(f"{ctx}: cnsa2Kem='configured' requires an ML-KEM-1024 token in non-comment templates.cnsa2")
         if has_768:
-            err_fn(f"{ctx}: cnsa2Kem='enforced' must not offer ML-KEM-768 fallback in templates.cnsa2")
-    elif kem_status == "with-768-fallback":
+            err_fn(f"{ctx}: cnsa2Kem='configured' must not also include ML-KEM-768 in templates.cnsa2")
+    elif kem_status == "mixed":
         if not has_1024 or not has_768:
             err_fn(
-                f"{ctx}: cnsa2Kem='with-768-fallback' requires both ML-KEM-1024 and ML-KEM-768 tokens in templates.cnsa2"
+                f"{ctx}: cnsa2Kem='mixed' requires both ML-KEM-1024 and ML-KEM-768 tokens in templates.cnsa2"
             )
-    elif kem_status == "not-enabled":
+    elif kem_status == "not-explicit":
         if has_1024:
-            err_fn(f"{ctx}: cnsa2Kem='not-enabled' must not contain an ML-KEM-1024 token in templates.cnsa2")
+            err_fn(f"{ctx}: cnsa2Kem='not-explicit' must not contain an ML-KEM-1024 token in templates.cnsa2")
     elif kem_status == "not-key-exchange":
         if has_kem_or_group:
             err_fn(
@@ -141,7 +144,7 @@ def validate_config_cnsa2(
     if isinstance(verify_cnsa2, str) and verify_cnsa2.strip():
         if TOKEN_768_RE.search(verify_cnsa2):
             err_fn(f"{ctx}.verify.cnsa2: must never test an ML-KEM-768 group")
-        if TOKEN_1024_RE.search(verify_cnsa2) and kem_status not in ("enforced", "with-768-fallback"):
+        if TOKEN_1024_RE.search(verify_cnsa2) and kem_status not in ("configured", "mixed"):
             err_fn(
                 f"{ctx}.verify.cnsa2: tests ML-KEM-1024 even though cnsa2Kem={kem_status!r} does not enable it"
             )
