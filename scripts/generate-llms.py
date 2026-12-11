@@ -38,7 +38,7 @@ def load_json(rel_path: str):
 
 
 def render_template(cfg: dict, profile: str) -> str:
-    raw = cfg.get("templates", {}).get(profile) or cfg.get("templates", {}).get("hybrid") or []
+    raw = cfg.get("templates", {}).get(profile) or []
     lines = raw if isinstance(raw, list) else str(raw).splitlines()
     out = []
     for line in lines:
@@ -114,7 +114,7 @@ def build_all():
         llms_lines.append(f"- [{v['name']}]({SITE_URL}/data/vendors/{v['id']}.json): {pnames}")
 
     llms_lines.extend(["", "## Optional Full Text Export", ""])
-    llms_lines.append(f"- [llms-full.txt]({SITE_URL}/llms-full.txt): Complete rendered configs (Hybrid Modern & CNSA 2.0 Strict), OS trackers, all vendor product impact notes, and algorithm matrix in one Markdown file.")
+    llms_lines.append(f"- [llms-full.txt]({SITE_URL}/llms-full.txt): Complete rendered configs (Hybrid Modern & CNSA 2.0), OS trackers, all vendor product impact notes, and algorithm matrix in one Markdown file.")
     llms_lines.append("")
 
     (ROOT / "llms.txt").write_text("\n".join(llms_lines), encoding="utf-8")
@@ -176,14 +176,21 @@ def build_all():
             full.append(render_template(cfg, "hybrid"))
             full.append("```")
             full.append("")
-            full.append("**CNSA 2.0 Strict:**")
+            cnsa_labels = meta.get("cnsa2KemLabels", {})
+            cnsa_meta = cnsa_labels.get(cfg.get("cnsa2Kem", ""), {})
+            cnsa_label = cnsa_meta.get("label", "CNSA 2.0")
+            full.append(f"**CNSA 2.0 ({cnsa_label}):**")
             full.append(f"```{cfg['lang']}")
             full.append(render_template(cfg, "cnsa2"))
             full.append("```")
             full.append("")
-            verify = cfg.get("verify", {}).get("hybrid", "")
-            if verify:
-                full.append(f"**Verify:** `{verify.replace('{{domain}}', 'example.com')}`")
+            verify_hybrid = (cfg.get("verify") or {}).get("hybrid", "")
+            if verify_hybrid:
+                full.append(f"**Verify (Hybrid):** `{verify_hybrid.replace('{{domain}}', 'example.com').replace('{{domain_slug}}', 'example-com')}`")
+                full.append("")
+            verify_cnsa2 = (cfg.get("verify") or {}).get("cnsa2", "")
+            if verify_cnsa2:
+                full.append(f"**Verify (CNSA 2.0):** `{verify_cnsa2.replace('{{domain}}', 'example.com').replace('{{domain_slug}}', 'example-com')}`")
                 full.append("")
             refs = cfg.get("references") or []
             if refs:

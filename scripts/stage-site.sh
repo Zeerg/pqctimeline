@@ -8,4 +8,4 @@ set -euo pipefail
 OUT_DIR="${1:-_site}"
 
 rm -rf "$OUT_DIR" && mkdir -p "$OUT_DIR"
-cp -r index.html styles.css app.js CNAME favicon.svg og-image.png site.webmanifest robots.txt sitemap.xml llms.txt llms-full.txt data tools "$OUT_DIR/"
+cp -r index.html styles.css app.js js CNAME favicon.svg og-image.png site.webmanifest robots.txt sitemap.xml llms.txt llms-full.txt data tools "$OUT_DIR/"
