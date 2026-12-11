@@ -1,0 +1,37 @@
+{
+  "id": "rustls",
+  "name": "rustls",
+  "group": "os-linux",
+  "cryptoStack": "Rust \u00b7 TLS \u00b7 aws-lc-rs",
+  "posture": "rustls 0.23.27 made post-quantum key exchange a default preference.",
+  "roadmapUrl": "https://github.com/rustls/rustls/releases/tag/v%2F0.23.27",
+  "updated": "2026-12-11",
+  "summary": "The aws-lc-rs provider supports the hybrid group `X25519MLKEM768`. Check which provider and Cargo features the application selects before relying on the default preference.",
+  "products": [
+    {
+      "name": "rustls with aws-lc-rs",
+      "type": "TLS library",
+      "surface": "TLS key agreement",
+      "status": "ready",
+      "statusLabel": "Hybrid preferred since 0.23.27",
+      "details": [
+        "Version 0.23.27 added `prefer-post-quantum` to the default features. The manual distinguishes the preferred hybrid from standalone `MLKEM768`, which is disabled by default.",
+        "The provider also exposes `SECP256R1MLKEM768` and `SECP384R1MLKEM1024` for applications selecting groups."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "rustls 0.23.27 release notes",
+      "url": "https://github.com/rustls/rustls/releases/tag/v%2F0.23.27"
+    },
+    {
+      "label": "rustls 0.23.49 \u00b7 Key exchange defaults",
+      "url": "https://docs.rs/rustls/0.23.49/rustls/manual/_05_defaults/index.html"
+    },
+    {
+      "label": "rustls 0.23.49 \u00b7 aws-lc-rs key exchange groups",
+      "url": "https://docs.rs/rustls/0.23.49/rustls/crypto/aws_lc_rs/kx_group/index.html"
+    }
+  ]
+}

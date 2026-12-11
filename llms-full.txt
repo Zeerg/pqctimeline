@@ -7492,6 +7492,19 @@ fn main() -> Result<(), Unspecified> {
   - Authenticates standard payment webhooks (`additionalData.hmacSignature`) and platform/management webhooks (`hmacsignature` header) using symmetric HMAC signatures, which are not broken by Shor's algorithm.
   - Enable `X25519MLKEM768` on your own webhook receiver endpoint to protect inbound webhook payloads in transit.
 
+### age
+- Crypto Stack: File encryption · HPKE · ML-KEM-768 · X25519
+- Posture: age 1.4.0 generates post-quantum keys by default.
+- Summary: Version 1.3.0 introduced native hybrid recipients beginning with `age1pq1`. Version 1.4.0 changed the default for `age-keygen` and warns when a legacy key is used. Existing files retain their original recipients.
+- Vendor Docs: https://github.com/FiloSottile/age/releases/tag/v1.4.0
+- References: [age v1.4.0 · New key generation defaults](https://github.com/FiloSottile/age/releases/tag/v1.4.0), [age v1.3.0 · Native post-quantum recipients](https://github.com/FiloSottile/age/releases/tag/v1.3.0), [age Go API · HybridRecipient and migration guidance](https://pkg.go.dev/filippo.io/age)
+
+- **age and age-keygen** (File encryption tools · Hybrid recipient keys) — **Native since 1.3.0**
+  - In 1.3.0, `age-keygen -pq` creates a hybrid identity. In 1.4.0, the default key generation path produces a post-quantum identity.
+  - Migrating older files requires encrypting them again to new recipients. Copies already captured under a legacy key remain exposed.
+- **filippo.io/age** (Go encryption library · Recipient selection) — **Hybrid recipient API**
+  - The `HybridRecipient` API uses the `postquantum` label to prevent mixing a hybrid recipient with recipients that would weaken the file’s protection.
+
 ### Akamai
 - Crypto Stack: Akamai Enhanced TLS · Global Edge Network
 - Posture: End-to-end X25519MLKEM768 GA across Akamai Enhanced TLS (client-to-edge & edge-to-origin)
@@ -7775,6 +7788,17 @@ fn main() -> Result<(), Unspecified> {
 - **Aruba Instant / Central Wi-Fi Access Points (WPA3-SAE)** (Enterprise Wireless APs · 802.11 WPA3-SAE · Firmware) — **Layer-2 802.11 Gap**
   - WPA3-Personal (`SAE Dragonfly`) and `OWE` rely on classical P-256 ECDH vulnerable to passive RF recording and HNDL.
   - Enforce Layer-3/7 hybrid `ML-KEM` TLS 1.3 and PQ VPNs across wireless VLANs until IEEE 802.11 PQC amendments ship.
+
+### AsyncSSH
+- Crypto Stack: Python · SSH · PyCA cryptography · liboqs
+- Posture: AsyncSSH 2.24.0 added a PyCA backend for ML-KEM.
+- Summary: AsyncSSH introduced ML-KEM key exchange in 2.18.0. With a compatible version of Python’s cryptography package, 2.24.0 can negotiate ML-KEM without a separate liboqs installation.
+- Vendor Docs: https://asyncssh.readthedocs.io/en/latest/changes.html
+- References: [AsyncSSH change log · 2.18.0 and 2.24.0](https://asyncssh.readthedocs.io/en/latest/changes.html), [AsyncSSH API · Key exchange algorithms](https://asyncssh.readthedocs.io/en/latest/api.html)
+
+- **AsyncSSH** (Python SSH library · Hybrid SSH key exchange) — **ML-KEM since 2.18.0**
+  - Supported methods include `mlkem768x25519-sha256`, `mlkem768nistp256-sha256` and `mlkem1024nistp384-sha384`.
+  - SNTRUP key exchange still requires the liboqs dynamic library. Check that dependency separately when supporting both families.
 
 ### Atlassian
 - Crypto Stack: Cloudflare / AWS Edge · Java / OpenSSH (Data Center)
@@ -8292,6 +8316,17 @@ fn main() -> Result<(), Unspecified> {
 - **Docker Content Trust (Notary v1)** (Legacy Image Signing · RSA / ECDSA Image Trust) — **Retired Dec 8, 2026**
   - Classical Notary v1 (`notary.docker.io`) retired December 8, 2026; migrate to Sigstore `cosign` or CNCF `notation` and pin immutable `@sha256:` digests.
 
+### Dropbear SSH
+- Crypto Stack: SSH · X25519 · ML-KEM-768 · sntrup761
+- Posture: Dropbear 2025.87 added two hybrid SSH key exchanges.
+- Summary: Dropbear pairs X25519 with either ML-KEM-768 or sntrup761. The 2025.87 source enables both build options by default and documents the code size cost on embedded systems.
+- Vendor Docs: https://github.com/mkj/dropbear/blob/DROPBEAR_2025.87/CHANGES
+- References: [Dropbear 2025.87 release changes](https://github.com/mkj/dropbear/blob/DROPBEAR_2025.87/CHANGES), [Dropbear 2025.87 default build options](https://github.com/mkj/dropbear/blob/DROPBEAR_2025.87/src/default_options.h)
+
+- **Dropbear SSH** (Embedded SSH implementation · SSH transport key exchange) — **Hybrid KEX since 2025.87**
+  - Check `DROPBEAR_MLKEM768` and `DROPBEAR_SNTRUP761` in the firmware build. A device maker can select the methods independently.
+  - The project estimates about 34 kB of code for ML-KEM and 9 kB for sntrup761 on 32-bit Armv7.
+
 ### Dropbox
 - Crypto Stack: Edge TLS 1.3 · AES-256 At-Rest · Enterprise E2EE
 - Posture: Stores file blocks with Grover-resistant AES-256; audit API/desktop sync TLS and E2EE key wrapping for PQC
@@ -8602,6 +8637,19 @@ fn main() -> Result<(), Unspecified> {
 - **GnuTLS ML-DSA Certificate & PKCS#11 Support** (X.509 & PKCS#11 v3.2 · ML-DSA Certificates · Smartcard / HSM PKCS#11) — **ML-DSA & PKCS#11 v3.2 Maturing**
   - Expanding pure `FIPS 204 ML-DSA` (`RFC 9881`) X.509 certificate verification and PKCS#11 v3.2 hardware token bindings across 3.8.x/3.9 releases.
 
+### Go standard library
+- Crypto Stack: crypto/tls · crypto/mlkem · crypto/mldsa · crypto/x509
+- Posture: Go 1.24 enabled hybrid TLS by default. Go 1.27 added ML-DSA signatures for TLS 1.3 and X.509.
+- Summary: Go applications using the standard TLS defaults gained three hybrid key exchanges across Go 1.24 and 1.26. Go 1.27 also supports standalone ML-KEM-1024 when explicitly selected.
+- Vendor Docs: https://go.dev/doc/go1.27
+- References: [Go 1.27 release notes](https://go.dev/doc/go1.27), [Go 1.26 release notes](https://go.dev/doc/go1.26), [Go 1.24 release notes](https://go.dev/doc/go1.24), [crypto/tls · Config and CurveID](https://pkg.go.dev/crypto/tls)
+
+- **Go crypto/tls** (TLS library · TLS key agreement) — **Hybrid by default since 1.24**
+  - Go 1.24 includes `X25519MLKEM768` by default. Go 1.26 adds `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` to the default set.
+  - Review explicit `Config.CurvePreferences` lists separately. Go 1.27 lets callers add `MLKEM1024` to select a standalone KEM.
+- **Go crypto/mldsa and crypto/x509** (Signature and certificate libraries · X.509 and TLS 1.3 authentication) — **ML-DSA since 1.27**
+  - Go 1.27 supports ML-DSA keys and signatures in X.509. Its TLS 1.3 implementation exposes the `MLDSA44`, `MLDSA65` and `MLDSA87` signature schemes.
+
 ### GoDaddy
 - Crypto Stack: GoDaddy & Starfield CA (RSA / ECDSA) · DNSSEC · Managed Hosting TLS
 - Posture: Classical WebPKI certificates (GoDaddy/Starfield CAs), classical DNSSEC, and Managed Hosting TLS; no published PQC roadmap
@@ -8872,6 +8920,17 @@ fn main() -> Result<(), Unspecified> {
   - Published Quorus threshold `ML-DSA` multi-party signature research (`IACR ePrint 2025/1163`) for post-quantum institutional custody and blockchains.
 - **Kinexys by J.P. Morgan (formerly Onyx) & Banking APIs** (Enterprise Blockchain & Payments Rails · EVM Ledgers · Institutional TLS / APIs) — **Classical Production Cryptography**
   - Production Kinexys Digital Assets, Blockchain Deposit Accounts, and client banking APIs rely on classical ECC/RSA and standard EVM primitives without published customer-facing PQC migration dates.
+
+### JSch (mwiede fork)
+- Crypto Stack: Java · SSH · Bouncy Castle · JEP 496
+- Posture: JSch 0.2.22 added hybrid ML-KEM with Bouncy Castle. Version 0.2.25 added a JEP 496 implementation.
+- Summary: The maintained mwiede fork implements three hybrid SSH key exchanges. Applications can use the Java ML-KEM API through JSch’s JEP 496 implementation.
+- Vendor Docs: https://github.com/mwiede/jsch/releases/tag/jsch-0.2.25
+- References: [JSch 0.2.25 · JEP 496 support](https://github.com/mwiede/jsch/releases/tag/jsch-0.2.25), [JSch 0.2.22 · Bouncy Castle requirements](https://github.com/mwiede/jsch/releases/tag/jsch-0.2.22)
+
+- **com.github.mwiede:jsch** (Java SSH library · SSH key exchange) — **ML-KEM since 0.2.22**
+  - Both release notes list `mlkem768x25519-sha256`, `mlkem768nistp256-sha256` and `mlkem1024nistp384-sha384`.
+  - The original 0.2.22 implementation requires Bouncy Castle. For the implementation added in 0.2.25, check that the runtime provides JEP 496.
 
 ### JumpCloud
 - Crypto Stack: JumpCloud Cloud Directory · SAML / OIDC · Cloud RADIUS / LDAPS · Device Agent
@@ -9351,6 +9410,18 @@ fn main() -> Result<(), Unspecified> {
 - **NetHSM** (Open-Source Network HSM · REST API Key Custody · TLS) — **Classical Keys · PQC Unscheduled**
   - NetHSM cannot natively store or use PQC keys and `ML-DSA` support remains unscheduled (per maintainer update on `Nitrokey/nethsm#12`, Jan–Mar 2026); front the REST API with an OpenSSL `3.5+` proxy for hybrid `X25519MLKEM768` transport.
 
+### Node.js
+- Crypto Stack: node:crypto · Web Crypto API
+- Posture: Node.js 24 added ML-DSA, ML-KEM and SLH-DSA in successive minor releases.
+- Summary: The native crypto module and Web Crypto expose different interfaces. Check the API used by the application as well as the installed Node.js minor version.
+- Vendor Docs: https://nodejs.org/download/release/v26.15.0/docs/api/crypto.html
+- References: [Node.js 26.15.0 · Crypto API and version history](https://nodejs.org/download/release/v26.15.0/docs/api/crypto.html), [Node.js 26.15.0 · Web Crypto API and stability levels](https://nodejs.org/download/release/v26.15.0/docs/api/webcrypto.html)
+
+- **node:crypto** (Runtime cryptography API · Signing and key encapsulation) — **PQC APIs since 24.6–24.8**
+  - ML-DSA signing and verification arrived in 24.6.0. Version 24.7.0 added ML-KEM keys and the `encapsulate` and `decapsulate` APIs. Version 24.8.0 added SLH-DSA signing and verification.
+- **Node.js Web Crypto** (Web Crypto implementation · SubtleCrypto modern algorithms) — **Active development**
+  - Node.js added ML-KEM and ML-DSA to Web Crypto in 24.7.0. The 26.15.0 manual assigns the modern algorithms stability level 1.1 (active development).
+
 ### Nokia
 - Crypto Stack: Nokia Quantum-Safe Networks (QSN) · 1830 PSS Optical · 7750 SR IPsec/MACsec · 5G Core
 - Posture: Shipping symmetric L1/L2/L3 Quantum-Safe Networks (optical/MACsec/IPsec PPK) today; 5G Core PQC aligned with 3GPP SA3
@@ -9462,6 +9533,17 @@ fn main() -> Result<(), Unspecified> {
 - **Okta Verify FastPass & FIDO2 MFA** (Phishing-Resistant MFA · Device Keys (ECDSA P-256) · WebAuthn) — **Phishing-Resistant · Classical ECC**
   - Deploy FastPass / FIDO2 today to eliminate credential phishing.
   - Underlying device-bound keys use classical `ECDSA` until FIDO2/WebAuthn PQC (`ML-DSA`) standards ship.
+
+### Open Quantum Safe
+- Crypto Stack: liboqs · C · ML-KEM · ML-DSA
+- Posture: The project recommends liboqs for research and prototyping only.
+- Summary: Open Quantum Safe documents multiple ML-KEM and ML-DSA parameter sets in liboqs. Its security guidance advises against relying on the library in production or using it to protect sensitive data.
+- Vendor Docs: https://github.com/open-quantum-safe/liboqs/blob/main/README.md
+- References: [liboqs README · Security and supported algorithms](https://github.com/open-quantum-safe/liboqs/blob/main/README.md), [liboqs · ML-KEM implementations](https://openquantumsafe.org/liboqs/algorithms/kem/ml-kem.html), [liboqs · ML-DSA implementations](https://openquantumsafe.org/liboqs/algorithms/sig/ml-dsa.html)
+
+- **liboqs** (Cryptographic research library · KEM and signature prototypes) — **Research use only**
+  - The KEM catalog lists ML-KEM-512, ML-KEM-768 and ML-KEM-1024. The signature catalog lists ML-DSA-44, ML-DSA-65 and ML-DSA-87.
+  - Use these implementations for experiments with test data. The maintainers cite limits in the auditing and analysis of the library.
 
 ### OpenAI (ChatGPT & API)
 - Crypto Stack: Cloudflare / Azure Front Door PQ-TLS · AES-256 EKM
@@ -9749,6 +9831,30 @@ fn main() -> Result<(), Unspecified> {
   - Management UI/REST APIs, `LDAPS`, `KMIP`, `Pure1` cloud telemetry, and cross-array replication (`ActiveDR`/`ActiveCluster`) use classical `TLS 1.2`/`1.3` and SSH.
   - No vendor-documented `X25519MLKEM768` (`ML-KEM`) or `ML-DSA` transport support yet; protect cross-site replication and KMIP links via PQ-capable IPsec/WAN encryption.
 
+### PuTTY
+- Crypto Stack: SSH · ML-KEM · NTRU Prime
+- Posture: PuTTY 0.83 added hybrid ML-KEM key exchange.
+- Summary: The SSH key exchange settings distinguish ML-KEM paired with Curve25519 from ML-KEM paired with a NIST curve. Users can set the order in which PuTTY offers these methods.
+- Vendor Docs: https://www.chiark.greenend.org.uk/~sgtatham/putty/changes.html
+- References: [PuTTY change log for 0.83 and 0.78](https://www.chiark.greenend.org.uk/~sgtatham/putty/changes.html), [PuTTY 0.85 manual · SSH key exchange settings](https://the.earth.li/~sgtatham/putty/0.85/htmldoc/Chapter4.html)
+
+- **PuTTY SSH client** (Remote access · SSH transport key exchange) — **ML-KEM since 0.83**
+  - The ML-KEM NIST ECDH option covers both P-256 and P-384. The Curve25519 hybrid has its own entry in the preference list.
+  - PuTTY has also supported a separate NTRU Prime and Curve25519 hybrid since 0.78.
+
+### PyCA cryptography
+- Crypto Stack: Python · OpenSSL · AWS-LC · BoringSSL
+- Posture: Version 48.0.0 brought ML-KEM and ML-DSA to OpenSSL-backed wheels.
+- Summary: The Python package introduced ML-KEM and ML-DSA in 47.0.0 for AWS-LC and BoringSSL. Version 48.0.0 extended support to OpenSSL 3.5.0 and later. Certificate and SSH key support followed in separate releases.
+- Vendor Docs: https://cryptography.io/en/51.0.0/changelog/
+- References: [PyCA cryptography 51.0.0 · Release history](https://cryptography.io/en/51.0.0/changelog/), [ML-KEM key encapsulation API](https://cryptography.io/en/51.0.0/hazmat/primitives/asymmetric/mlkem/), [ML-DSA signing API](https://cryptography.io/en/51.0.0/hazmat/primitives/asymmetric/mldsa/)
+
+- **cryptography.hazmat** (Python cryptographic primitives · ML-KEM and ML-DSA) — **OpenSSL support since 48.0.0**
+  - The asymmetric modules expose `mlkem` for encapsulation and decapsulation and `mldsa` for signing and verification. For a custom build, check the linked cryptographic backend.
+- **X.509 and OpenSSH key handling** (Certificate and key serialization · ML-DSA signatures and composite key formats) — **X.509 since 49.0.0**
+  - Version 49.0.0 added ML-DSA signing and verification for certificates, certificate requests and revocation lists.
+  - Version 51.0.0 can load and serialize OpenSSH `ssh-mldsa44-ed25519` composite keys. This describes key handling only.
+
 ### Qualcomm (Snapdragon & Wireless Silicon)
 - Crypto Stack: Snapdragon SPU · QTEE · IEEE 802.11 / 5G Modems
 - Posture: Co-authoring IEEE 802.11 PQC Wi-Fi proposals with Cisco, Microsoft & Intel; fielded mobile modems & Wi-Fi chipsets remain classical
@@ -9930,6 +10036,17 @@ fn main() -> Result<(), Unspecified> {
 - **Rubrik Security Cloud (RSC) & CDM Transport / KMIP** (Backup & Cyber Resilience Platform · TLS 1.2+ API & Replication · KMIP mTLS) — **Classical TLS Only**
   - RSC web/API channels, cluster replication, and external `KMIP` key-manager links rely on classical `TLS 1.2+` and `X.509` authentication.
   - Wrap replication and KMIP traffic inside PQC-capable network tunnels until vendor hybrid `ML-KEM` support is published.
+
+### rustls
+- Crypto Stack: Rust · TLS · aws-lc-rs
+- Posture: rustls 0.23.27 made post-quantum key exchange a default preference.
+- Summary: The aws-lc-rs provider supports the hybrid group `X25519MLKEM768`. Check which provider and Cargo features the application selects before relying on the default preference.
+- Vendor Docs: https://github.com/rustls/rustls/releases/tag/v%2F0.23.27
+- References: [rustls 0.23.27 release notes](https://github.com/rustls/rustls/releases/tag/v%2F0.23.27), [rustls 0.23.49 · Key exchange defaults](https://docs.rs/rustls/0.23.49/rustls/manual/_05_defaults/index.html), [rustls 0.23.49 · aws-lc-rs key exchange groups](https://docs.rs/rustls/0.23.49/rustls/crypto/aws_lc_rs/kx_group/index.html)
+
+- **rustls with aws-lc-rs** (TLS library · TLS key agreement) — **Hybrid preferred since 0.23.27**
+  - Version 0.23.27 added `prefer-post-quantum` to the default features. The manual distinguishes the preferred hybrid from standalone `MLKEM768`, which is disabled by default.
+  - The provider also exposes `SECP256R1MLKEM768` and `SECP384R1MLKEM1024` for applications selecting groups.
 
 ### SailPoint
 - Crypto Stack: Identity Security Cloud · IdentityIQ (Java) · Virtual Appliances · SAML/OIDC
@@ -10264,6 +10381,16 @@ fn main() -> Result<(), Unspecified> {
   - Automatically provisions 90-day Let's Encrypt DV certificates enforcing TLS 1.2+ with optional HSTS; no hybrid `X25519MLKEM768` edge guarantee is published.
 - **Squarespace Domains & DNSSEC** (Domain Registrar & Managed DNS · DNSSEC Zone Signing (Algorithm 13 ECDSA P-256)) — **Classical ECDSA P-256 DNSSEC**
   - Automatically enables classical `ECDSA P-256` (Algorithm 13) DNSSEC for supported TLDs; post-quantum DNSSEC awaits IETF standardization.
+
+### SSH.NET
+- Crypto Stack: .NET · SSH · ML-KEM · sntrup761
+- Posture: SSH.NET 2025.0.0 added two hybrid key exchange methods.
+- Summary: The .NET library supports ML-KEM-768 with X25519 for SSH transport. It also supports an NTRU Prime hybrid for peers that offer that family.
+- Vendor Docs: https://github.com/sshnet/SSH.NET/releases/tag/2025.0.0
+- References: [SSH.NET 2025.0.0 release notes](https://github.com/sshnet/SSH.NET/releases/tag/2025.0.0), [SSH.NET 2025.0.0 · Key exchange methods](https://github.com/sshnet/SSH.NET/blob/2025.0.0/README.md)
+
+- **SSH.NET** (SSH library for .NET · SSH transport key exchange) — **Hybrid KEX since 2025.0.0**
+  - Look for `mlkem768x25519-sha256` when checking for ML-KEM. The library also lists `sntrup761x25519-sha512` and its OpenSSH-specific name.
 
 ### SSL.com
 - Crypto Stack: Public WebPKI CA · eSigner Cloud Signing · S/MIME & Code Signing
@@ -10673,6 +10800,17 @@ fn main() -> Result<(), Unspecified> {
   - Meta's open-source `Fizz` TLS 1.3 stack deploys hybrid `X25519MLKEM768` across Meta/WhatsApp frontend edges to mitigate passive transport harvesting.
 - **WhatsApp End-to-End Encrypted Backups & Key Transparency** (Cloud Backup Encryption & Key Auditing · AES-256 · HSM OPAQUE Backup Key Vault) — **AES-256 Backups · Classical Auth**
   - Encrypted iCloud/Google Drive backups use Grover-resistant `AES-256`, while Key Transparency identity keys remain classical elliptic-curve keys.
+
+### WinSCP
+- Crypto Stack: SFTP · SCP · SSH · ML-KEM
+- Posture: Hybrid ML-KEM is available for SFTP and SCP sessions.
+- Summary: WinSCP documents two ML-KEM options on the Key Exchange page of Advanced Site Settings. This page appears when the file protocol is SFTP or SCP.
+- Vendor Docs: https://winscp.net/eng/docs/ui_login_kex
+- References: [WinSCP · Key Exchange page](https://winscp.net/eng/docs/ui_login_kex), [WinSCP release history · 6.4.2 beta and 6.5](https://winscp.net/eng/docs/history_old)
+
+- **WinSCP SSH sessions** (File transfer client · SFTP and SCP key exchange) — **Hybrid SSH available**
+  - WinSCP first documented ML-KEM in the 6.4.2 beta SSH core update.
+  - Set the preference order for the Curve25519 and NIST ECDH hybrids separately. The NIST option supports P-256 and P-384.
 
 ### Wiz
 - Crypto Stack: Wiz CNAPP (Agentless Cloud TLS, Certificate & Workload Crypto Posture)
