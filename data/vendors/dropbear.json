@@ -1,0 +1,33 @@
+{
+  "id": "dropbear",
+  "name": "Dropbear SSH",
+  "group": "os-linux",
+  "cryptoStack": "SSH \u00b7 X25519 \u00b7 ML-KEM-768 \u00b7 sntrup761",
+  "posture": "Dropbear 2025.87 added two hybrid SSH key exchanges.",
+  "roadmapUrl": "https://github.com/mkj/dropbear/blob/DROPBEAR_2025.87/CHANGES",
+  "updated": "2026-12-11",
+  "summary": "Dropbear pairs X25519 with either ML-KEM-768 or sntrup761. The 2025.87 source enables both build options by default and documents the code size cost on embedded systems.",
+  "products": [
+    {
+      "name": "Dropbear SSH",
+      "type": "Embedded SSH implementation",
+      "surface": "SSH transport key exchange",
+      "status": "ready",
+      "statusLabel": "Hybrid KEX since 2025.87",
+      "details": [
+        "Check `DROPBEAR_MLKEM768` and `DROPBEAR_SNTRUP761` in the firmware build. A device maker can select the methods independently.",
+        "The project estimates about 34 kB of code for ML-KEM and 9 kB for sntrup761 on 32-bit Armv7."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Dropbear 2025.87 release changes",
+      "url": "https://github.com/mkj/dropbear/blob/DROPBEAR_2025.87/CHANGES"
+    },
+    {
+      "label": "Dropbear 2025.87 default build options",
+      "url": "https://github.com/mkj/dropbear/blob/DROPBEAR_2025.87/src/default_options.h"
+    }
+  ]
+}
