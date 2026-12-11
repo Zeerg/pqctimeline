@@ -1,0 +1,47 @@
+{
+  "id": "age",
+  "name": "age",
+  "group": "os-linux",
+  "cryptoStack": "File encryption \u00b7 HPKE \u00b7 ML-KEM-768 \u00b7 X25519",
+  "posture": "age 1.4.0 generates post-quantum keys by default.",
+  "roadmapUrl": "https://github.com/FiloSottile/age/releases/tag/v1.4.0",
+  "updated": "2026-12-11",
+  "summary": "Version 1.3.0 introduced native hybrid recipients beginning with `age1pq1`. Version 1.4.0 changed the default for `age-keygen` and warns when a legacy key is used. Existing files retain their original recipients.",
+  "products": [
+    {
+      "name": "age and age-keygen",
+      "type": "File encryption tools",
+      "surface": "Hybrid recipient keys",
+      "status": "ready",
+      "statusLabel": "Native since 1.3.0",
+      "details": [
+        "In 1.3.0, `age-keygen -pq` creates a hybrid identity. In 1.4.0, the default key generation path produces a post-quantum identity.",
+        "Migrating older files requires encrypting them again to new recipients. Copies already captured under a legacy key remain exposed."
+      ]
+    },
+    {
+      "name": "filippo.io/age",
+      "type": "Go encryption library",
+      "surface": "Recipient selection",
+      "status": "ready",
+      "statusLabel": "Hybrid recipient API",
+      "details": [
+        "The `HybridRecipient` API uses the `postquantum` label to prevent mixing a hybrid recipient with recipients that would weaken the file\u2019s protection."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "age v1.4.0 \u00b7 New key generation defaults",
+      "url": "https://github.com/FiloSottile/age/releases/tag/v1.4.0"
+    },
+    {
+      "label": "age v1.3.0 \u00b7 Native post-quantum recipients",
+      "url": "https://github.com/FiloSottile/age/releases/tag/v1.3.0"
+    },
+    {
+      "label": "age Go API \u00b7 HybridRecipient and migration guidance",
+      "url": "https://pkg.go.dev/filippo.io/age"
+    }
+  ]
+}

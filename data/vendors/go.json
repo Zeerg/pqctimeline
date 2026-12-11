@@ -1,0 +1,51 @@
+{
+  "id": "go",
+  "name": "Go standard library",
+  "group": "os-linux",
+  "cryptoStack": "crypto/tls \u00b7 crypto/mlkem \u00b7 crypto/mldsa \u00b7 crypto/x509",
+  "posture": "Go 1.24 enabled hybrid TLS by default. Go 1.27 added ML-DSA signatures for TLS 1.3 and X.509.",
+  "roadmapUrl": "https://go.dev/doc/go1.27",
+  "updated": "2026-12-11",
+  "summary": "Go applications using the standard TLS defaults gained three hybrid key exchanges across Go 1.24 and 1.26. Go 1.27 also supports standalone ML-KEM-1024 when explicitly selected.",
+  "products": [
+    {
+      "name": "Go crypto/tls",
+      "type": "TLS library",
+      "surface": "TLS key agreement",
+      "status": "ready",
+      "statusLabel": "Hybrid by default since 1.24",
+      "details": [
+        "Go 1.24 includes `X25519MLKEM768` by default. Go 1.26 adds `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` to the default set.",
+        "Review explicit `Config.CurvePreferences` lists separately. Go 1.27 lets callers add `MLKEM1024` to select a standalone KEM."
+      ]
+    },
+    {
+      "name": "Go crypto/mldsa and crypto/x509",
+      "type": "Signature and certificate libraries",
+      "surface": "X.509 and TLS 1.3 authentication",
+      "status": "ready",
+      "statusLabel": "ML-DSA since 1.27",
+      "details": [
+        "Go 1.27 supports ML-DSA keys and signatures in X.509. Its TLS 1.3 implementation exposes the `MLDSA44`, `MLDSA65` and `MLDSA87` signature schemes."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Go 1.27 release notes",
+      "url": "https://go.dev/doc/go1.27"
+    },
+    {
+      "label": "Go 1.26 release notes",
+      "url": "https://go.dev/doc/go1.26"
+    },
+    {
+      "label": "Go 1.24 release notes",
+      "url": "https://go.dev/doc/go1.24"
+    },
+    {
+      "label": "crypto/tls \u00b7 Config and CurveID",
+      "url": "https://pkg.go.dev/crypto/tls"
+    }
+  ]
+}

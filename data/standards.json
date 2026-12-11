@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-11",
   "stages": [
     {
       "id": "blocked",
@@ -1125,6 +1125,163 @@
         {
           "label": "NIST FIPS 204 (ML-DSA Final Standard)",
           "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        }
+      ]
+    },
+    {
+      "id": "ietf-lake-pqsuites",
+      "name": "Post-quantum cipher suites for LAKE (EDHOC)",
+      "shortName": "LAKE / EDHOC",
+      "domain": "Constrained Devices",
+      "body": "IETF LAKE WG",
+      "specRef": "draft-ietf-lake-pqsuites-02",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "Message 1 carries an encapsulation key and message 2 carries a ciphertext.",
+      "replaces": "Ephemeral elliptic-curve key exchange in RFC 9528",
+      "blocker": "Existing EDHOC parsers expect a peer public key in the second message. The proposed KEM suites change how the responder constructs this field.",
+      "impactedEcosystem": "IoT devices, EDHOC libraries and constrained gateways",
+      "mitigationNow": "Test message sizes and parsing on the target link. Check that both peers interpret `G_Y` as a ciphertext for KEM suites.",
+      "summary": "The initiator sends an ML-KEM key in `G_X`. The responder encapsulates to that key and returns the ciphertext in `G_Y`. The draft also defines suites with ML-DSA authentication.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-lake-pqsuites/",
+      "references": [
+        {
+          "label": "IETF \u00b7 Quantum-Resistant Cipher Suites for LAKE",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-lake-pqsuites/"
+        },
+        {
+          "label": "RFC 9528 \u00b7 Ephemeral Diffie-Hellman Over COSE (EDHOC)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9528.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-jose-composite-sigs",
+      "name": "Composite ML-DSA signatures for JOSE and COSE",
+      "shortName": "JOSE / COSE composites",
+      "domain": "Identity & Authentication",
+      "body": "IETF JOSE WG",
+      "specRef": "draft-ietf-jose-pq-composite-sigs-07",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "One signature value carries ML-DSA and ECDSA or EdDSA components.",
+      "replaces": "Single-algorithm signatures in JSON and CBOR messages",
+      "blocker": "Signers and verifiers must agree on the composite algorithm identifier and signature encoding. Support for standalone ML-DSA under RFC 9964 covers a different format.",
+      "impactedEcosystem": "JWS signers, COSE verifiers and token libraries",
+      "mitigationNow": "Test the draft examples with both endpoints. Include cases where only one signature component has been modified.",
+      "summary": "The draft maps composite signatures to JOSE and COSE. For example, `ML-DSA-44-Ed25519` pairs a lattice signature with Ed25519. The application context string must be empty.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/",
+      "references": [
+        {
+          "label": "IETF \u00b7 PQ/T Hybrid Composite Signatures for JOSE and COSE",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/"
+        },
+        {
+          "label": "RFC 10073 \u00b7 Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
+          "url": "https://www.rfc-editor.org/rfc/rfc10073.html"
+        },
+        {
+          "label": "RFC 9964 \u00b7 ML-DSA for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9964.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-lamps-composite-mlkem",
+      "name": "Composite ML-KEM for X.509 and CMS",
+      "shortName": "Composite ML-KEM",
+      "domain": "PKI & Messaging",
+      "body": "IETF LAMPS WG",
+      "specRef": "draft-ietf-lamps-pq-composite-kem-24 \u00b7 draft-ietf-lamps-cms-composite-kem-04",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "RFC Editor Queue",
+      "targetWindow": "Editing in progress",
+      "wireImpact": "ML-KEM-768 with X25519 uses a 1,216-byte public key and a 1,120-byte ciphertext before wrapping.",
+      "replaces": "Single-algorithm key encapsulation for CMS recipients",
+      "blocker": "Both documents are in the RFC Editor queue. Implementations need matching composite key formats, combiners and CMS recipient handling.",
+      "impactedEcosystem": "Certificate issuers, CMS libraries and encrypted mail clients",
+      "mitigationNow": "Check that a recipient can import the composite public key and process a matching `KEMRecipientInfo` in a test envelope.",
+      "summary": "The PKI draft combines ML-KEM with RSA-OAEP, ECDH, X25519 or X448. Its CMS companion carries the composite ciphertext in the recipient structure defined by RFC 9629.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/",
+      "references": [
+        {
+          "label": "IETF \u00b7 Composite ML-KEM for use in X.509 Public Key Infrastructure",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/"
+        },
+        {
+          "label": "IETF \u00b7 Composite ML-KEM for use in Cryptographic Message Syntax (CMS)",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-cms-composite-kem/"
+        },
+        {
+          "label": "RFC 9629 \u00b7 Using Key Encapsulation Mechanism (KEM) Algorithms in the Cryptographic Message Syntax (CMS)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9629.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-lamps-frodokem",
+      "name": "FrodoKEM keys in X.509 and encrypted CMS messages",
+      "shortName": "FrodoKEM in PKI",
+      "domain": "PKI & Messaging",
+      "body": "IETF LAMPS WG",
+      "specRef": "draft-ietf-lamps-frodokem-certificates-00 \u00b7 draft-ietf-lamps-cms-frodokem-01",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "Raw public keys occupy 15,632 bytes for FrodoKEM-976 and 21,520 bytes for FrodoKEM-1344.",
+      "replaces": "Alternative KEM profiles for certificates and CMS recipients",
+      "blocker": "The certificate and CMS profiles are both drafts. The large keys and ciphertexts can exceed application buffer limits.",
+      "impactedEcosystem": "X.509 parsers, certificate stores and CMS implementations",
+      "mitigationNow": "Check certificate and envelope size limits with both parameter sets. Verify that each recipient recognizes the selected AES or SHAKE variant.",
+      "summary": "The certificate draft defines identifiers and key encodings for FrodoKEM and eFrodoKEM. The CMS draft describes how a sender encapsulates to a recipient and wraps the content key.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-frodokem-certificates/",
+      "references": [
+        {
+          "label": "IETF \u00b7 Internet X.509 Public Key Infrastructure - Algorithm Identifiers for FrodoKEM",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-frodokem-certificates/"
+        },
+        {
+          "label": "IETF \u00b7 Use of FrodoKEM in the Cryptographic Message Syntax",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-cms-frodokem/"
+        },
+        {
+          "label": "RFC 9629 \u00b7 Using Key Encapsulation Mechanism (KEM) Algorithms in the Cryptographic Message Syntax (CMS)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9629.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-pquip-constrained-devices",
+      "name": "PQC implementation guidance for constrained devices",
+      "shortName": "Constrained hardware",
+      "domain": "Constrained Devices",
+      "body": "IETF PQUIP WG",
+      "specRef": "draft-ietf-pquip-pqc-hsm-constrained-12",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "RFC Editor Queue",
+      "targetWindow": "Editing in progress",
+      "wireImpact": "Local memory optimizations preserve the protocol encoding.",
+      "replaces": "Implementation guidance for existing hardware designs",
+      "blocker": "A compact seed saves persistent storage, but expanding a key at runtime consumes memory and processor time. The guidance is in the RFC Editor queue.",
+      "impactedEcosystem": "Secure elements, hardware security modules and battery-powered IoT devices",
+      "mitigationNow": "Measure peak RAM and operation time on the device. Compare full expansion with generating matrix elements as needed.",
+      "summary": "The draft examines seed storage, streaming and memory use. Its ML-KEM-768 example reduces working data for a matrix calculation from about 9 KiB to 2.5 KiB. Those figures cover the calculation alone.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-pquip-pqc-hsm-constrained/",
+      "references": [
+        {
+          "label": "IETF \u00b7 Adapting Constrained Devices for Post-Quantum Cryptography",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-pquip-pqc-hsm-constrained/"
+        },
+        {
+          "label": "RFC 9958 \u00b7 Post-Quantum Cryptography for Engineers",
+          "url": "https://www.rfc-editor.org/rfc/rfc9958.html"
         }
       ]
     }
