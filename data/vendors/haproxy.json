@@ -1,0 +1,33 @@
+{
+  "id": "haproxy",
+  "name": "HAProxy",
+  "group": "net-sec",
+  "cryptoStack": "OpenSSL \u00b7 TLS termination \u00b7 Backend TLS",
+  "posture": "HAProxy documents hybrid TLS for Enterprise and Community Performance Packages.",
+  "roadmapUrl": "https://www.haproxy.com/blog/how-to-enable-post-quantum-cryptography-and-tls-termination-with-haproxy",
+  "updated": "2026-12-13",
+  "summary": "HAProxy\u2019s deployment guide covers incoming TLS and outgoing server connections separately. Verify the installed package and its cryptographic build before applying the group list.",
+  "products": [
+    {
+      "name": "HAProxy Enterprise and Community Performance Packages",
+      "type": "Reverse proxy",
+      "surface": "Frontend and backend TLS",
+      "status": "ready",
+      "statusLabel": "Hybrid groups available",
+      "details": [
+        "The guide lists `X25519MLKEM768` and `SecP256r1MLKEM768` for the vendor builds. It also gives a `SecP384r1MLKEM1024` configuration.",
+        "Use `ssl-default-bind-curves` for connections from clients and `ssl-default-server-curves` for connections to upstream servers. Check both legs separately."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "HAProxy \u00b7 Post-quantum TLS configuration guide",
+      "url": "https://www.haproxy.com/blog/how-to-enable-post-quantum-cryptography-and-tls-termination-with-haproxy"
+    },
+    {
+      "label": "HAProxy 3.3 manual \u00b7 Bind and server curves",
+      "url": "https://docs.haproxy.org/3.3/configuration.html"
+    }
+  ]
+}
