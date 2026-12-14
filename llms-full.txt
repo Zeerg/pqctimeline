@@ -2,7 +2,7 @@
 
 > Complete inline export of all PQC configurations, OS readiness trackers, vendor impacted products, and NIST/CNSA 2.0 algorithms from https://pqctimeline.com/
 
-- Updated: 2026-12-06
+- Updated: 2026-12-13
 - NSA Dec 2, 2026 Advisory: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
 - GitHub Repository: https://github.com/Zeerg/pqctimeline
 - Contributing Guide: https://github.com/Zeerg/pqctimeline/blob/main/AGENTS.md
@@ -27,6 +27,7 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-12-04 · ctlogs.dev (CT Telemetry)** — [ctlogs.dev WebPKI Audit: 64 P-256 CAs Signed 27.5% of Nov 2026 Certs (0% Post-Quantum)](https://ctlogs.dev/blog/post-quantum-tls-certificates) (CT Audit · 27.5% P-256 CAs; 629.3M certs · 90.1% P-256/RSA-2048 · Dec 15, 2026 90-day cliff): Analysis of all 629,300,970 TLS certificates logged to Certificate Transparency in Nov 2026 shows 90.1% use weaker keys (`50.8%` `ECDSA P-256`, `39.4%` `RSA-2048`), `0` use post-quantum keys, and 64 `P-256` issuing CAs (led by `Google Trust Services WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4` via `SSL.com`, `Sectigo DV E36`, and `Amazon ECDSA 256` intermediates) signed 27.5% (173.2M) of certs, meaning any 90-day cert issued by a `P-256` CA after Dec 15, 2026 will hit Chrome's March 15, 2027 distrust interstitial.
 - **2026-12-04 · New Zealand NCSC-NZ** — [NCSC-NZ Guidance: Preparing for Post-Quantum Cryptography](https://www.ncsc.govt.nz/protect-your-organisation/preparing-for-post-quantum-cryptography/) (National Guidance; Appoint PQC lead · Crypto dependency inventory · Organisational risk management): Published December 4, 2026 alongside Five Eyes partner advisories, New Zealand's National Cyber Security Centre (NCSC-NZ) directs government agencies and large organisations to treat PQC transition as an organisational risk management programme, appoint a dedicated PQC programme lead, maintain visibility of cryptographic dependencies and supply chains, and build long-term quantum agility.
 - **2026-12-04 · Cloud Security Alliance (CSA)** — [CSA Joint Statement from the Cybersecurity Community on the NSA Advisory for Immediate Transition to Post-Quantum Cryptography](https://cloudsecurityalliance.org/accelerating-pqc) (Joint Statement; 30-day critical-service inventory & pilot · Shared-component supply-chain risk): Responding to the Dec 2 NSA/ONCD/CISA advisories and international roadmaps (ASD, G7, EU), the Cloud Security Alliance and cybersecurity community highlight cross-vendor shared cryptographic library/KMS/hardware risk and urge organizations to pick one critical service within **30 days**, map its cryptographic dependencies, and test a standards-based migration with rollback, while calling on vendors to publish clear PQC product migration plans.
+- **2026-12-04 · Proton** — [Proton Mail expands opt-in post-quantum protection to free accounts](https://proton.me/blog/introducing-post-quantum-encryption) (Phased rollout; Available across plans as the rollout reaches each account): Proton’s December 4 update extends eligibility to free users. Enabling the feature creates new keys for future encrypted messages. Existing mail is outside the initial rollout.
 - **2026-12-03 · Fastly** — [End-to-End Post-Quantum Key Exchange (Client-to-Edge & Edge-to-Origin)](https://www.fastly.com/blog/post-quantum-key-exchange-origins) (Shipped GA; End-to-end X25519MLKEM768 to origins GA): Fastly expands hybrid `X25519MLKEM768` post-quantum key exchange from client-to-edge termination to edge-to-origin connections, protecting traffic end-to-end against harvest-now-decrypt-later attacks.
 - **2026-12-03 · Cisco** — [AI Just Stress-Tested Post-Quantum Cryptography. Don't Pause. Accelerate.](https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate) (Vendor Guidance; Prioritize crypto-agility, CBOM & FIPS 203/204 rollout): Cisco confirms recent AI-driven cryptanalysis research does not weaken finalized NIST PQC standards (`ML-KEM`, `ML-DSA`) and urges enterprises to accelerate cryptographic inventory, crypto-agility, and network PQC upgrades rather than pausing.
 - **2026-12-03 · Germany BSI** — [BSI Advises Rapid and Consistent Transition to Quantum-Safe Cryptography](https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2026/261203_Umstieg_quantensichere_Kryptografie.html) (Urgent Advisory; Immediate inventory & risk assessment · Prioritized high-risk migration): Following December 2026 cryptanalysis developments, Germany's Federal Office for Information Security (BSI) urges public authorities and enterprises to accelerate cryptographic inventories, risk assessments, and hybrid post-quantum migration in line with `TR-02102` and the national EU roadmap guideline.
@@ -36,12 +37,11 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-12-03 · Cloudflare** — [Project Quantum Leap: Cloudflare Pulls Full Post-Quantum Timeline Forward from 2029 to 2027](https://blog.cloudflare.com/project-quantum-leap/) (Accelerated 2027; Q1 2027 free MTCs · Q2 2027 PQ JWT/TLS/SSH · 2027 full): Cloudflare pulled its full-network post-quantum migration target forward by two years (2029 → 2027), noting ~73% of human browser connections are already PQ-encrypted, with free post-quantum Merkle Tree Certificates (MTCs) starting Q1 2027 and PQ JWTs, TLS, and SSH rolling out in Q2 2027.
 - **2026-12-03 · Mozilla** — [Accelerating Mozilla's Post-Quantum Cryptography Transition in Firefox](https://blog.mozilla.org/en/mozilla/post-quantum-transition/) (Accelerated Rollout; 52% Firefox TLS handshakes PQ · P-384 fallback over P-256): Following the Dec 2 NSA advisory, Mozilla accelerated Firefox's post-quantum roadmap, reporting 52% of Firefox-initiated TLS handshakes already use hybrid PQC and evaluating stronger classical baselines (`P-384` / `RSA-4096`) where hybrid `X25519MLKEM768` is unavailable on servers.
 - **2026-12-03 · IBM Quantum Safe** — [IBM z17, LinuxONE 5 & Power11 Ship Built-In Hardware ML-KEM / ML-DSA & Affirm Lattice Confidence](https://www.ibm.com/quantum/quantum-safe) (Hardware GA; Hardware PQC GA on z17 / Power11 / 4770 HSM · CBOM automation): IBM confirmed built-in hardware-accelerated NIST `ML-KEM` and `ML-DSA` across `IBM z17`, `LinuxONE 5`, `Power11`, and Crypto Express 8S/4770 HSMs while reinforcing cryptographer consensus that Dec 2026 lattice math papers pose no practical threat to standardized FIPS 203/204 parameters.
-- **2026-12-03 · Proton** — [Proton Expands Post-Quantum OpenPGP (RFC 9980) to All Proton Mail Accounts & Rolls Out Proton VPN PQC](https://proton.me/learn/encryption/glossary/post-quantum-cryptography) (Production Rollout; All Proton Mail tiers PQC-capable · OpenPGP v6 / RFC 9980): Proton expanded post-quantum `ML-KEM`/`ML-DSA` key support across all Proton Mail tiers (including free accounts) aligned with `RFC 9980` OpenPGP v6, alongside post-quantum key exchange upgrades in Proton VPN.
 - **2026-12-03 · Norway NSM** — [NSM Recommends Rapid Transition to Quantum-Safe Cryptography](https://nsm.no/aktuelt/nsm-anbefaler-en-rask-overgang-til-kvantesikker-kryptografi) (Urgent Advisory; Immediate transition start · Cyber risk raised to HIGH · Software signing priority): Following December 2026 AI-driven cryptanalysis developments and aligned with NSA and UK NCSC advisories, Norway's National Security Authority (NSM) urges all Norwegian public authorities and enterprises to begin transitioning to quantum-safe cryptography immediately—noting a compressed transition window, raising the national cyber risk level to HIGH, and highlighting software signing and update authentication as critical priorities.
 - **2026-12-03 · ENISA / ECCG** — [ENISA EUCC Guidelines on Cryptography: Agreed Cryptographic Mechanisms (ACM v3.0) & PQC Hybridization](https://certification.enisa.europa.eu/publications/eucc-guidelines-cryptography) (EUCC ACM v3.0; ACM v3.0 · ML-KEM-768/1024 & ML-DSA-65/87 · Admissible A[2033] horizons): Published December 3, 2026 by ENISA and the European Cybersecurity Certification Group (ECCG) under the EUCC Common Criteria scheme, Agreed Cryptographic Mechanisms Version 3.0 incorporates post-quantum `ML-KEM` (`ML-KEM-768`/`1024`) and `ML-DSA` (`ML-DSA-65`/`87`), introduces time-bounded `Admissible` horizons, and accompanies ENISA's guidance on hybridizing classical mechanisms with PQC.
 - **2026-12-02 · Amazon / AWS** — [Accelerating the Adoption of Post-Quantum Cryptography (AWS Security Blog)](https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/) (Accelerated Rollout; Majority of AWS APIs & edge PQC-enabled · Accelerated timeline): AWS details its decade-long PQC rollout powered by formally verified `AWS-LC` (`ML-KEM` and `ML-DSA` across CloudFront, ALB/NLB, KMS, Private CA, S3, and VPN) and announces accelerated migration timelines following the Dec 2 U.S. government guidance.
 - **2026-12-02 · Industry Coalition (9 Firms)** — [Joint Statement on Transition to Post-Quantum Cryptography (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle)](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) (Joint Statement; Unified industry backing for accelerated NIST PQC migration): Nine major technology and AI companies jointly endorsed U.S. government guidance urging immediate migration to NIST PQC standards (`ML-KEM`, `ML-DSA`), following Anthropic's theoretical lattice math disclosures (assessed by independent cryptographers as posing no practical threat to standardized parameters).
-- **2026-12-02 · Tailscale** — [Tailscale v1.106 Ships Automatic Hybrid ML-KEM-768 WireGuard Handshakes (Noise IKhfs)](https://tailscale.com/changelog#2026-12-02) (Shipped v1.106+; Default-on peer PQ tunnels · Verifiable via hybrid-pq / wg-v1-ts-pqh-v1): Tailscale `v1.106.3+` automatically upgrades peer-to-peer WireGuard tunnels to hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`), with `v1.106.4+` exposing `hybrid-pq` in `tailscale status --verbose` and `wg-v1-ts-pqh-v1` in JSON status while silently falling back for un-upgraded peers.
+- **2026-12-02 · Tailscale** — [Tailscale v1.106 Ships Automatic Hybrid ML-KEM-768 WireGuard Handshakes (Noise IKhfs)](https://tailscale.com/changelog#2026-12-02) (Shipped v1.106+; Default-on peer PQ tunnels · Verifiable via hybrid-pq / wg-v1-ts-pqh-v1): Tailscale 1.106.3 added hybrid ML-KEM-768 and X25519 for connections between upgraded peers. Version 1.106.4 reports active hybrid sessions. Version 1.106.5 adds `LastProtocol` to JSON status so operators can check the last connection after it ends.
 - **2026-12-02 · NSA** — [NSA Advises Immediate Transition to Post-Quantum Cryptography (PR 4662430)](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) (Urgent Advisory; Jan 1, 2027 NSS acquisition gate · 2030 phase-out): Urges NSS owners, critical infrastructure operators, and vendors to accelerate CNSA 2.0 adoption immediately, highlighting frontier AI disclosures, HNDL interception, TLS 1.3 modernization, and firmware roots of trust.
 - **2026-12-02 · ONCD / NSA / CISA** — [Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) (Joint Statement; Expedited commercial & federal PQC migration): Clarifies that recent technological advances do not cause an immediate collapse of commercial internet encryption, while stressing urgent ecosystem upgrades to NIST PQC standards.
 - **2026-12-02 · UK NCSC** — [NCSC Advises Urgent Action on Migration to Post-Quantum Cryptography](https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography) (Urgent Advisory; 2028 discovery · 2031 high-priority · 2035 full): UK National Cyber Security Centre statement reinforcing international alignment and immediate discovery/planning for critical national infrastructure and large enterprises.
@@ -8470,17 +8470,18 @@ fn main() -> Result<(), Unspecified> {
   - Protect long-lived training data with AES-256 at rest and short-lived tokens.
 
 ### Datadog
-- Crypto Stack: Go Datadog Agent · Cloud Edge TLS
-- Posture: Datadog Agent explicitly disables Go ML-KEM by default (tlsmlkem=0, Issue #34323); Cloud Security ships OOTB PQC compliance rules
-- Summary: Datadog Cloud Security ships out-of-the-box PQC compliance rules and CloudTrail TLS analytics, while `DataDog/datadog-agent` explicitly sets `godebug tlsmlkem=0` (Issue `#34323`) to avoid AWS Network Firewall/Suricata drops on oversized PQ ClientHellos.
-- Vendor Docs: https://github.com/DataDog/datadog-agent/issues/34323
-- References: [DataDog/datadog-agent Issue #34323: PQ TLS ClientHello & tlsmlkem=0](https://github.com/DataDog/datadog-agent/issues/34323), [Datadog Cloud Security Default Rule: Post-Quantum TLS Policy](https://docs.datadoghq.com/security/default_rules/def-000-zu1/), [DataDog/datadog-agent go.work (godebug tlsmlkem=0)](https://github.com/DataDog/datadog-agent/blob/main/go.work)
+- Crypto Stack: Go Agent · TLS · Cloud Security · Code Security
+- Posture: Datadog announced a hybrid TLS default for Agent 7.88.0. The implementation change is still under review.
+- Summary: Datadog has published an upgrade note for Agent 7.88.0. The Agent workspace still sets `tlsmlkem=0`. Datadog also provides tools to inventory cryptographic usage in code, cloud policies and network traffic.
+- Vendor Docs: https://github.com/DataDog/datadog-agent/pull/62309
+- References: [Datadog Agent · 7.88.0 upgrade announcement](https://github.com/DataDog/datadog-agent/pull/62309), [Datadog Agent · Proposed default change](https://github.com/DataDog/datadog-agent/pull/62464), [Datadog Agent · Go workspace defaults](https://github.com/DataDog/datadog-agent/blob/main/go.work), [Datadog · Inventory and PQC migration guide](https://www.datadoghq.com/blog/pqc-transition/), [Datadog · SSH server key exchange rule](https://docs.datadoghq.com/security/default_rules/def-000-zu1/)
 
-- **Datadog Agent & Telemetry Intake APIs** (Observability / SIEM · Agent-to-Cloud TLS 1.3) — **tlsmlkem=0 Default (Issue #34323)**
-  - `DataDog/datadog-agent` explicitly sets `godebug tlsmlkem=0` (Issue `#34323`) to prevent middlebox/AWS Network Firewall drops, so Agents do not negotiate `X25519MLKEM768` by default.
-  - Use AWS PrivateLink or explicit proxy termination where sensitive telemetry requires hybrid PQ transport today.
-- **Datadog Cloud Security & SIEM** (Security Analytics · OOTB PQC Rules · TLS Telemetry) — **Cloud Security PQ Rules**
-  - Ships out-of-the-box Cloud Security / IaC rules checking for post-quantum TLS policies and ingests AWS CloudTrail `tlsDetails.keyExchange` logs to alert on classical fallbacks.
+- **Datadog Agent** (Observability / SIEM · Agent-to-Cloud TLS 1.3) — **Default change planned for 7.88.0**
+  - The release note in PR #62309 announces an upcoming default change. PR #62464 proposes removing the override in the Go workspace and Bazel builds.
+  - Test network paths for the larger TLS ClientHello before rollout. The upgrade note describes firewall rules that can reject an initial segment before the server name is available.
+- **Datadog Cloud Security and Code Security** (Security Analytics · Configuration rules and PQC inventory) — **PQC readiness checks**
+  - The PQC Readiness dashboard brings together source-code findings, library versions and connections that use classical key exchange. Cloud checks include AWS load balancer policies and Google Cloud KMS keys.
+  - Datadog also documents an SSH server rule for preserving hybrid NTRU Prime and X25519 key exchange.
 
 ### Debian
 - Crypto Stack: OpenSSL 3.5 LTS · OpenSSH 10.0p1 (Trixie)
@@ -10073,19 +10074,19 @@ fn main() -> Result<(), Unspecified> {
   - Policy-driven encryption, web-portal delivery, and S/MIME rely on classical RSA/ECC certificates and key exchange, leaving archived S/MIME payloads exposed to Harvest-Now-Decrypt-Later until `ML-KEM`/`ML-DSA` CMS standards ship.
 
 ### Proton
-- Crypto Stack: OpenPGP PQC (ML-KEM / ML-DSA) · Proton VPN
-- Posture: Post-quantum OpenPGP (RFC 9980) rolled out to all Proton Mail accounts; Proton VPN PQC tunnel upgrades active
-- Summary: Proton rolled out native post-quantum OpenPGP (`ML-KEM` / `ML-DSA`, aligned with `RFC 9980`) to all Proton Mail accounts including free tiers, alongside post-quantum key exchange upgrades in Proton VPN.
-- Vendor Docs: https://proton.me/blog/introducing-post-quantum-encryption
-- References: [Proton Blog: Introducing Post-Quantum Encryption](https://proton.me/blog/introducing-post-quantum-encryption), [Proton Support: Post-Quantum Protection in Proton Mail](https://proton.me/support/mail-post-quantum-protection), [Proton VPN 2026 Spring–Summer Roadmap](https://protonvpn.com/blog/2026-spring-summer-roadmap), [IETF RFC 9980 (Post-Quantum OpenPGP)](https://datatracker.ietf.org/doc/html/rfc9980)
+- Crypto Stack: OpenPGP · Proton Mail account keys · Proton VPN roadmap
+- Posture: Proton Mail offers opt-in post-quantum protection in a phased rollout. Proton VPN lists post-quantum encryption as planned.
+- Summary: Proton is extending the Mail setting to all plans, including free accounts. Users need compatible versions of the Proton apps they use and must enable the setting to generate new keys.
+- Vendor Docs: https://proton.me/support/mail-post-quantum-protection
+- References: [Proton Mail · Enable protection and check client requirements](https://proton.me/support/mail-post-quantum-protection), [Proton Mail · December 4 rollout update](https://proton.me/blog/introducing-post-quantum-encryption), [Proton VPN · Protocol roadmap](https://protonvpn.com/blog/introducing-proton-protocols), [Proton VPN · Technical overview of the new client](https://protonvpn.com/blog/protun-technical)
 
-- **Proton Mail (Post-Quantum OpenPGP v6 / RFC 9980)** (Encrypted Email · E2EE Key Encapsulation & Signing) — **GA · All Accounts**
-  - Available across all Proton Mail plans (including free accounts) using OpenPGP v6 / `RFC 9980` (`ML-KEM-768 + X25519` encryption, `ML-DSA-65 + Ed25519` composite signatures, standalone `SLH-DSA`) via `GopenPGP`.
-  - External SMTP/PGP recipients still require classical OpenPGP or hybrid TLS 1.3 `STARTTLS` until external clients adopt `RFC 9980`.
-- **Proton VPN** (Consumer & Business VPN · WireGuard / Tunnel Key Exchange) — **Rolling Out**
-  - Rolling out post-quantum hybrid key exchange across Proton VPN protocols to block Harvest-Now-Decrypt-Later interception of VPN traffic.
-- **Proton Drive & Proton Pass** (Encrypted Cloud Storage & Vaults · AES-256 Symmetric + OpenPGP Key Wrap) — **AES-256 Safe · Key Wrap Migrating**
-  - File and vault payloads use Grover-resistant symmetric encryption while asymmetric OpenPGP key wrapping transitions to `RFC 9980` PQC keys.
+- **Proton Mail** (Encrypted Email · Keys for new encrypted messages) — **Opt-in · Gradual availability**
+  - Enabling protection generates new keys for future encrypted mail. It does not re-encrypt messages already stored in the mailbox.
+  - Enabling the feature pauses end-to-end encrypted forwarding. Check forwarding requirements and app versions first.
+- **Proton VPN** (Consumer & Business VPN · VPN protocol development) — **Planned**
+  - Proton describes the new VPN codebase as preparation for future post-quantum encryption. Enabling the Mail setting does not establish VPN tunnel support.
+- **Proton Drive and Pass client compatibility** (Mail rollout prerequisites · Minimum app versions for Mail key changes) — **Mail compatibility requirements**
+  - For users of these apps, the Mail guide lists Drive 1.13.4 on Windows and 2.9.0 on macOS, plus Pass 1.32.0 on Android and 1.19.2 on iOS. These are compatibility requirements for the Mail rollout. They do not establish post-quantum protection for stored files or vaults.
 
 ### Proxmox (VE & Backup Server)
 - Crypto Stack: Debian 13 Trixie (OpenSSL 3.5+ / OpenSSH 10.0+) · pveproxy · Corosync · PBS
@@ -10841,26 +10842,24 @@ fn main() -> Result<(), Unspecified> {
 
 ### Tailscale
 - Crypto Stack: Go crypto/mlkem · WireGuard Noise IKhfs (ML-KEM-768)
-- Posture: Hybrid ML-KEM-768 WireGuard handshakes default on since v1.106.3 (Dec 2, 2026); stale peers silently fall back
-- Summary: Tailscale v1.106.3 (released Dec 2, 2026) added automatic hybrid ML-KEM-768 post-quantum key exchange (Noise IKhfs) to peer-to-peer WireGuard handshakes across all platforms. Any un-upgraded peer or appliance silently downgrades that link to classical Noise IK.
-- Vendor Docs: https://tailscale.com/changelog#2026-12-02
-- References: [Tailscale v1.106.3 Changelog (ML-KEM-768)](https://tailscale.com/changelog#2026-12-02), [Tailscale Blog: Post-Quantum Key Exchange in Tailscale v1.106](https://tailscale.com/blog/pqc-key-exchange)
+- Posture: Upgraded peers negotiate hybrid WireGuard sessions automatically. The coordination channel still uses classical X25519.
+- Summary: Tailscale added hybrid ML-KEM-768 and X25519 in 1.106.3. Both peers must support the handshake. The coordination channel and node signatures use separate cryptography.
+- Vendor Docs: https://tailscale.com/docs/concepts/post-quantum-cryptography
+- References: [Tailscale · Device traffic, control plane and signatures](https://tailscale.com/docs/concepts/post-quantum-cryptography), [Tailscale changelog · 1.106.3 through 1.106.5](https://tailscale.com/changelog), [Tailscale · Hybrid key exchange and fallback](https://tailscale.com/blog/pqc-key-exchange), [Tailscale · DERP relay behavior](https://tailscale.com/docs/reference/derp-servers)
 
 - **Tailscale Mesh VPN (v1.106.3+)** (Mesh VPN / WireGuard · Peer-to-Peer Handshake (Noise IKhfs)) — **Default On (v1.106.3+)**
   - Automatically negotiates hybrid `ML-KEM-768` + `X25519` (`Noise IKhfs`) between any two peers running `v1.106.3+` across Linux, macOS, Windows, iOS, and Android.
   - In `v1.106.4+`, verify active hybrid tunnels via `tailscale status --verbose` (`hybrid-pq` indicator) or `tailscale status --json` (`"Protocol": "wg-v1-ts-pqh-v1"`).
-- **Tailscale Subnet Routers & Exit Nodes** (Gateway / Routing · WireGuard Transit Handshake) — **Audit & Upgrade Fleet**
-  - Mixed-version links silently fall back to classical `Noise IK` without warning.
-  - Upgrade all exit nodes and subnet routers to `v1.106.3+` first to protect central transit against HNDL.
-- **Tailscale Control Plane & DERP Relays** (Control & Relay Infrastructure · TLS 1.3 · Noise Control Channel) — **Go TLS 1.3 Hybrid**
-  - Modern Go endpoints negotiate `X25519MLKEM768` TLS 1.3.
-  - DERP relays only forward end-to-end encrypted WireGuard packets.
-- **Tailscale SSH, Serve & Funnel** (Access & Ingress · Tunnel PQ · Node Identity Keys) — **Tunnel PQ · Identity Classical**
-  - Tailscale SSH and Serve inherit `ML-KEM-768` tunnel confidentiality between `v1.106.3+` peers.
-  - Static WireGuard node identity keys, Tailnet Lock signatures, and HTTPS certificates remain classical.
-- **Appliance & Embedded Builds (Synology, pfSense, GL.iNet, tvOS)** (Third-Party / Embedded Devices · Lagging Package Versions · MTU) — **Impacted / Version Lag**
-  - NAS, router, and appliance packages frequently lag behind `v1.106.3`, silently forcing classical `Noise IK` fallback.
-  - Watch low-MTU WANs: `ML-KEM-768` adds ~1.1 KB to initial handshake packets.
+  - In 1.106.5, `tailscale status --json` reports `LastProtocol` as `wg-v1-ts-pqh-v1` when the most recent peer connection used ML-KEM-768, even after that session ends.
+  - DERP servers forward encrypted packets. Check the handshake between the two peers to assess protection on a relayed connection.
+- **Subnet routers and exit nodes with an older peer** (Gateway / Routing · WireGuard Transit Handshake) — **Classical when a peer lacks support**
+  - Check both the client and the router or exit node. If either endpoint lacks hybrid support, the link uses the standard WireGuard handshake. This check covers the tunnel to the router.
+- **Tailscale coordination server** (Control plane · Device-to-coordination Noise connection) — **Classical X25519 · Upgrade planned**
+  - Tailscale documents classical X25519 for device connections to its coordination server. Work to add post-quantum key exchange is underway.
+- **Tailnet Lock** (Node authentication · Node key signatures) — **Classical Ed25519**
+  - Tailnet Lock signs node keys with Ed25519. A hybrid session handshake does not change that signature algorithm.
+- **Older clients and embedded peers** (Third-Party / Embedded Devices · WireGuard peer compatibility) — **Standard handshake on older peers**
+  - Check the installed client version at each end, including appliances. A peer without hybrid support causes the connection to use the standard handshake.
 
 ### Telegram
 - Crypto Stack: MTProto 2.0 · DH-2048 · RSA-2048 · AES-256-IGE
