@@ -1,0 +1,42 @@
+{
+  "id": "erlang",
+  "name": "Erlang/OTP",
+  "group": "os-linux",
+  "cryptoStack": "Erlang \u00b7 SSH \u00b7 OpenSSL",
+  "posture": "OTP 29.2 adds two hybrid SSH methods and opt-in ML-DSA keys.",
+  "roadmapUrl": "https://www.erlang.org/patches/OTP-29.2",
+  "updated": "2026-12-13",
+  "summary": "The SSH application checks algorithm support in the crypto application. The OTP release notes give OpenSSL 3.5 or later as a supporting backend.",
+  "products": [
+    {
+      "name": "OTP ssh",
+      "type": "SSH library",
+      "surface": "Key exchange",
+      "status": "ready",
+      "statusLabel": "Enabled when available",
+      "details": [
+        "OTP 29.2 appends `mlkem768nistp256-sha256` and `mlkem1024nistp384-sha384` to the default exchange list when ML-KEM is available. Earlier entries can take precedence."
+      ]
+    },
+    {
+      "name": "OTP ssh public keys",
+      "type": "SSH library",
+      "surface": "Host keys and user authentication",
+      "status": "ready",
+      "statusLabel": "Opt-in \u00b7 Draft algorithms",
+      "details": [
+        "The SSH application supports ML-DSA-44, ML-DSA-65 and ML-DSA-87, including agent-held keys. The draft algorithms are off by default. Enable them through `preferred_algorithms` or `modify_algorithms`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "OTP 29.2 \u00b7 SSH changes and defaults",
+      "url": "https://www.erlang.org/patches/OTP-29.2"
+    },
+    {
+      "label": "Erlang/OTP 29.2 release announcement",
+      "url": "https://www.erlang.org/news/192"
+    }
+  ]
+}

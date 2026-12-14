@@ -1,0 +1,43 @@
+{
+  "id": "s2n-tls",
+  "name": "s2n-tls",
+  "group": "os-linux",
+  "cryptoStack": "C \u00b7 AWS-LC \u00b7 TLS 1.3",
+  "posture": "s2n-tls supports hybrid and standalone ML-KEM plus ML-DSA authentication.",
+  "roadmapUrl": "https://github.com/aws/s2n-tls/blob/main/docs/usage-guide/topics/ch16-post-quantum.md",
+  "updated": "2026-12-13",
+  "summary": "Post-quantum operation requires an AWS-LC build and a compatible security policy. Check key exchange, the configured certificate and peer capabilities separately.",
+  "products": [
+    {
+      "name": "s2n-tls key exchange",
+      "type": "TLS library",
+      "surface": "TLS 1.3 session keys",
+      "status": "ready",
+      "statusLabel": "Policy-dependent",
+      "details": [
+        "The default policy enables PQ algorithms. A server may request another round trip if the client advertises PQ support without sending a matching share.",
+        "The stricter `cnsa_2` policy requires standalone ML-KEM-1024 and excludes classical key exchange."
+      ]
+    },
+    {
+      "name": "s2n-tls authentication",
+      "type": "TLS library",
+      "surface": "Certificates and signatures",
+      "status": "ready",
+      "statusLabel": "Requires AWS-LC 1.50.0+",
+      "details": [
+        "ML-DSA authentication requires an ML-DSA certificate and AWS-LC API version 33 or later. The `cnsa_2` policy requires ML-DSA-87 for signature and certificate verification."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "s2n-tls \u00b7 Post-quantum algorithms and build requirements",
+      "url": "https://github.com/aws/s2n-tls/blob/main/docs/usage-guide/topics/ch16-post-quantum.md"
+    },
+    {
+      "label": "s2n-tls \u00b7 Security policy configuration",
+      "url": "https://github.com/aws/s2n-tls/blob/main/docs/usage-guide/topics/ch06-security-policies.md"
+    }
+  ]
+}
