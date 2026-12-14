@@ -1,0 +1,42 @@
+{
+  "id": "termius",
+  "name": "Termius",
+  "group": "net-sec",
+  "cryptoStack": "SSH \u00b7 X25519 \u00b7 ML-KEM \u00b7 ML-DSA",
+  "posture": "Termius supports hybrid SSH key exchange and ML-DSA keys.",
+  "roadmapUrl": "https://termius.com/blog/post-quantum-cryptography",
+  "updated": "2026-12-13",
+  "summary": "Check server support for key exchange and authentication separately. A server that accepts a hybrid session key exchange may still require a classical user key.",
+  "products": [
+    {
+      "name": "Termius SSH client",
+      "type": "SSH client",
+      "surface": "Key exchange",
+      "status": "ready",
+      "statusLabel": "Hybrid SSH available",
+      "details": [
+        "The Windows client documents `mlkem768x25519-sha256`, which pairs X25519 with ML-KEM-768. The server must offer a compatible method."
+      ]
+    },
+    {
+      "name": "Termius SSH keys",
+      "type": "SSH credentials",
+      "surface": "Host and user authentication",
+      "status": "ready",
+      "statusLabel": "Requires compatible server",
+      "details": [
+        "Termius lists ML-DSA-44, ML-DSA-65 and ML-DSA-87 for host and user keys. Confirm server support before replacing a working credential."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Termius \u00b7 Key exchange and SSH authentication",
+      "url": "https://termius.com/blog/post-quantum-cryptography"
+    },
+    {
+      "label": "Termius for Windows \u00b7 Key types and hybrid SSH support",
+      "url": "https://www.termius.com/free-ssh-client-for-windows"
+    }
+  ]
+}
