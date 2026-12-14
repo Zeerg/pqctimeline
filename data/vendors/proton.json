@@ -2,60 +2,60 @@
   "id": "proton",
   "name": "Proton",
   "group": "cloud-tech",
-  "cryptoStack": "OpenPGP PQC (ML-KEM / ML-DSA) · Proton VPN",
-  "posture": "Post-quantum OpenPGP (RFC 9980) rolled out to all Proton Mail accounts; Proton VPN PQC tunnel upgrades active",
-  "roadmapUrl": "https://proton.me/blog/introducing-post-quantum-encryption",
-  "updated": "2026-12-06",
-  "summary": "Proton rolled out native post-quantum OpenPGP (`ML-KEM` / `ML-DSA`, aligned with `RFC 9980`) to all Proton Mail accounts including free tiers, alongside post-quantum key exchange upgrades in Proton VPN.",
+  "cryptoStack": "OpenPGP · Proton Mail account keys · Proton VPN roadmap",
+  "posture": "Proton Mail offers opt-in post-quantum protection in a phased rollout. Proton VPN lists post-quantum encryption as planned.",
+  "roadmapUrl": "https://proton.me/support/mail-post-quantum-protection",
+  "updated": "2026-12-13",
+  "summary": "Proton is extending the Mail setting to all plans, including free accounts. Users need compatible versions of the Proton apps they use and must enable the setting to generate new keys.",
   "products": [
     {
-      "name": "Proton Mail (Post-Quantum OpenPGP v6 / RFC 9980)",
+      "name": "Proton Mail",
       "type": "Encrypted Email",
-      "surface": "E2EE Key Encapsulation & Signing",
+      "surface": "Keys for new encrypted messages",
       "status": "ready",
-      "statusLabel": "GA · All Accounts",
+      "statusLabel": "Opt-in · Gradual availability",
       "details": [
-        "Available across all Proton Mail plans (including free accounts) using OpenPGP v6 / `RFC 9980` (`ML-KEM-768 + X25519` encryption, `ML-DSA-65 + Ed25519` composite signatures, standalone `SLH-DSA`) via `GopenPGP`.",
-        "External SMTP/PGP recipients still require classical OpenPGP or hybrid TLS 1.3 `STARTTLS` until external clients adopt `RFC 9980`."
+        "Enabling protection generates new keys for future encrypted mail. It does not re-encrypt messages already stored in the mailbox.",
+        "Enabling the feature pauses end-to-end encrypted forwarding. Check forwarding requirements and app versions first."
       ]
     },
     {
       "name": "Proton VPN",
       "type": "Consumer & Business VPN",
-      "surface": "WireGuard / Tunnel Key Exchange",
+      "surface": "VPN protocol development",
       "status": "in-progress",
-      "statusLabel": "Rolling Out",
+      "statusLabel": "Planned",
       "details": [
-        "Rolling out post-quantum hybrid key exchange across Proton VPN protocols to block Harvest-Now-Decrypt-Later interception of VPN traffic."
+        "Proton describes the new VPN codebase as preparation for future post-quantum encryption. Enabling the Mail setting does not establish VPN tunnel support."
       ]
     },
     {
-      "name": "Proton Drive & Proton Pass",
-      "type": "Encrypted Cloud Storage & Vaults",
-      "surface": "AES-256 Symmetric + OpenPGP Key Wrap",
+      "name": "Proton Drive and Pass client compatibility",
+      "type": "Mail rollout prerequisites",
+      "surface": "Minimum app versions for Mail key changes",
       "status": "in-progress",
-      "statusLabel": "AES-256 Safe · Key Wrap Migrating",
+      "statusLabel": "Mail compatibility requirements",
       "details": [
-        "File and vault payloads use Grover-resistant symmetric encryption while asymmetric OpenPGP key wrapping transitions to `RFC 9980` PQC keys."
+        "For users of these apps, the Mail guide lists Drive 1.13.4 on Windows and 2.9.0 on macOS, plus Pass 1.32.0 on Android and 1.19.2 on iOS. These are compatibility requirements for the Mail rollout. They do not establish post-quantum protection for stored files or vaults."
       ]
     }
   ],
   "references": [
     {
-      "label": "Proton Blog: Introducing Post-Quantum Encryption",
-      "url": "https://proton.me/blog/introducing-post-quantum-encryption"
-    },
-    {
-      "label": "Proton Support: Post-Quantum Protection in Proton Mail",
+      "label": "Proton Mail · Enable protection and check client requirements",
       "url": "https://proton.me/support/mail-post-quantum-protection"
     },
     {
-      "label": "Proton VPN 2026 Spring–Summer Roadmap",
-      "url": "https://protonvpn.com/blog/2026-spring-summer-roadmap"
+      "label": "Proton Mail · December 4 rollout update",
+      "url": "https://proton.me/blog/introducing-post-quantum-encryption"
     },
     {
-      "label": "IETF RFC 9980 (Post-Quantum OpenPGP)",
-      "url": "https://datatracker.ietf.org/doc/html/rfc9980"
+      "label": "Proton VPN · Protocol roadmap",
+      "url": "https://protonvpn.com/blog/introducing-proton-protocols"
+    },
+    {
+      "label": "Proton VPN · Technical overview of the new client",
+      "url": "https://protonvpn.com/blog/protun-technical"
     }
   ]
 }

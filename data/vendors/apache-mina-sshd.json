@@ -1,0 +1,33 @@
+{
+  "id": "apache-mina-sshd",
+  "name": "Apache MINA SSHD",
+  "group": "os-linux",
+  "cryptoStack": "Java \u00b7 SSH \u00b7 ML-KEM",
+  "posture": "Apache MINA SSHD 2.15.0 added hybrid ML-KEM key exchange.",
+  "roadmapUrl": "https://mina.apache.org/sshd-project/download_2.15.0.html",
+  "updated": "2026-12-13",
+  "summary": "The Java SSH implementation defines three hybrid exchanges. Applications can check the negotiated SSH method independently of the Java runtime\u2019s TLS configuration.",
+  "products": [
+    {
+      "name": "Apache MINA SSHD",
+      "type": "Java SSH library",
+      "surface": "Transport key exchange",
+      "status": "ready",
+      "statusLabel": "Hybrid KEX since 2.15.0",
+      "details": [
+        "The 2.15.0 factories pair ML-KEM-768 with X25519 or NIST P-256 and ML-KEM-1024 with NIST P-384.",
+        "The corresponding SSH identifiers are `mlkem768x25519-sha256`, `mlkem768nistp256-sha256` and `mlkem1024nistp384-sha384`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Apache MINA SSHD 2.15.0 \u00b7 Release notes",
+      "url": "https://mina.apache.org/sshd-project/download_2.15.0.html"
+    },
+    {
+      "label": "SSHD 2.15.0 \u00b7 Built-in key exchange factories",
+      "url": "https://github.com/apache/mina-sshd/blob/sshd-2.15.0/sshd-core/src/main/java/org/apache/sshd/common/kex/BuiltinDHFactories.java"
+    }
+  ]
+}
