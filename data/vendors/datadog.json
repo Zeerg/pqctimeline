@@ -2,46 +2,55 @@
   "id": "datadog",
   "name": "Datadog",
   "group": "cloud-tech",
-  "cryptoStack": "Go Datadog Agent · Cloud Edge TLS",
-  "posture": "Datadog Agent explicitly disables Go ML-KEM by default (tlsmlkem=0, Issue #34323); Cloud Security ships OOTB PQC compliance rules",
-  "roadmapUrl": "https://github.com/DataDog/datadog-agent/issues/34323",
-  "updated": "2026-12-07",
-  "summary": "Datadog Cloud Security ships out-of-the-box PQC compliance rules and CloudTrail TLS analytics, while `DataDog/datadog-agent` explicitly sets `godebug tlsmlkem=0` (Issue `#34323`) to avoid AWS Network Firewall/Suricata drops on oversized PQ ClientHellos.",
+  "cryptoStack": "Go Agent · TLS · Cloud Security · Code Security",
+  "posture": "Datadog announced a hybrid TLS default for Agent 7.88.0. The implementation change is still under review.",
+  "roadmapUrl": "https://github.com/DataDog/datadog-agent/pull/62309",
+  "updated": "2026-12-13",
+  "summary": "Datadog has published an upgrade note for Agent 7.88.0. The Agent workspace still sets `tlsmlkem=0`. Datadog also provides tools to inventory cryptographic usage in code, cloud policies and network traffic.",
   "products": [
     {
-      "name": "Datadog Agent & Telemetry Intake APIs",
+      "name": "Datadog Agent",
       "type": "Observability / SIEM",
       "surface": "Agent-to-Cloud TLS 1.3",
       "status": "in-progress",
-      "statusLabel": "tlsmlkem=0 Default (Issue #34323)",
+      "statusLabel": "Default change planned for 7.88.0",
       "details": [
-        "`DataDog/datadog-agent` explicitly sets `godebug tlsmlkem=0` (Issue `#34323`) to prevent middlebox/AWS Network Firewall drops, so Agents do not negotiate `X25519MLKEM768` by default.",
-        "Use AWS PrivateLink or explicit proxy termination where sensitive telemetry requires hybrid PQ transport today."
+        "The release note in PR #62309 announces an upcoming default change. PR #62464 proposes removing the override in the Go workspace and Bazel builds.",
+        "Test network paths for the larger TLS ClientHello before rollout. The upgrade note describes firewall rules that can reject an initial segment before the server name is available."
       ]
     },
     {
-      "name": "Datadog Cloud Security & SIEM",
+      "name": "Datadog Cloud Security and Code Security",
       "type": "Security Analytics",
-      "surface": "OOTB PQC Rules · TLS Telemetry",
+      "surface": "Configuration rules and PQC inventory",
       "status": "ready",
-      "statusLabel": "Cloud Security PQ Rules",
+      "statusLabel": "PQC readiness checks",
       "details": [
-        "Ships out-of-the-box Cloud Security / IaC rules checking for post-quantum TLS policies and ingests AWS CloudTrail `tlsDetails.keyExchange` logs to alert on classical fallbacks."
+        "The PQC Readiness dashboard brings together source-code findings, library versions and connections that use classical key exchange. Cloud checks include AWS load balancer policies and Google Cloud KMS keys.",
+        "Datadog also documents an SSH server rule for preserving hybrid NTRU Prime and X25519 key exchange."
       ]
     }
   ],
   "references": [
     {
-      "label": "DataDog/datadog-agent Issue #34323: PQ TLS ClientHello & tlsmlkem=0",
-      "url": "https://github.com/DataDog/datadog-agent/issues/34323"
+      "label": "Datadog Agent · 7.88.0 upgrade announcement",
+      "url": "https://github.com/DataDog/datadog-agent/pull/62309"
     },
     {
-      "label": "Datadog Cloud Security Default Rule: Post-Quantum TLS Policy",
-      "url": "https://docs.datadoghq.com/security/default_rules/def-000-zu1/"
+      "label": "Datadog Agent · Proposed default change",
+      "url": "https://github.com/DataDog/datadog-agent/pull/62464"
     },
     {
-      "label": "DataDog/datadog-agent go.work (godebug tlsmlkem=0)",
+      "label": "Datadog Agent · Go workspace defaults",
       "url": "https://github.com/DataDog/datadog-agent/blob/main/go.work"
+    },
+    {
+      "label": "Datadog · Inventory and PQC migration guide",
+      "url": "https://www.datadoghq.com/blog/pqc-transition/"
+    },
+    {
+      "label": "Datadog · SSH server key exchange rule",
+      "url": "https://docs.datadoghq.com/security/default_rules/def-000-zu1/"
     }
   ]
 }
