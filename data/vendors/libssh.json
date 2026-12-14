@@ -1,0 +1,33 @@
+{
+  "id": "libssh",
+  "name": "libssh",
+  "group": "os-linux",
+  "cryptoStack": "C \u00b7 SSH \u00b7 ML-KEM \u00b7 sntrup761",
+  "posture": "libssh 0.12.0 made hybrid key exchanges preferred.",
+  "roadmapUrl": "https://www.libssh.org/2026/02/10/libssh-0-12-0-and-0-11-4-security-releases/",
+  "updated": "2026-12-13",
+  "summary": "The library supports hybrid key exchange across its cryptographic backends. Check the backend when selecting the P-384 variant and the patch level when using a FIPS provider.",
+  "products": [
+    {
+      "name": "libssh",
+      "type": "SSH library",
+      "surface": "Session key exchange",
+      "status": "ready",
+      "statusLabel": "Preferred since 0.12.0",
+      "details": [
+        "The preferred methods include ML-KEM-768 with X25519 or P-256. The release lists OpenSSL 3.5+ and libgcrypt for `mlkem1024nistp384-sha384`.",
+        "Version 0.12.2 fixes fallback to the default provider when a FIPS provider lacks ML-KEM."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "libssh 0.12.0 release notes",
+      "url": "https://www.libssh.org/2026/02/10/libssh-0-12-0-and-0-11-4-security-releases/"
+    },
+    {
+      "label": "libssh 0.12.2 provider fix",
+      "url": "https://www.libssh.org/2026/07/28/libssh-0-12-2-security-release/"
+    }
+  ]
+}

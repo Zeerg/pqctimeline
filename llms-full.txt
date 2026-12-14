@@ -8069,6 +8069,18 @@ fn main() -> Result<(), Unspecified> {
 - **Auth0 Custom Domains & Passkeys (WebAuthn)** (Branded Login & MFA · HTTPS TLS 1.2/1.3 · WebAuthn ECDSA P-256) — **Classical TLS & WebAuthn**
   - Custom Domains support TLS 1.3 policies with no published tenant-level hybrid `X25519MLKEM768` commitment; Passkeys rely on classical `ECDSA` (`P-256`) pending FIDO2 PQC standards.
 
+### aws-lc-rs
+- Crypto Stack: Rust · AWS-LC · ML-KEM · ML-DSA
+- Posture: The Rust API exposes ML-KEM and pure ML-DSA.
+- Summary: Version 1.20.0 documents encapsulation and signature operations. For interoperability, check how the caller supplies context and whether the protocol expects a prehashed message.
+- Vendor Docs: https://docs.rs/aws-lc-rs/1.20.0/aws_lc_rs/kem/index.html
+- References: [aws-lc-rs 1.20.0 · KEM module](https://docs.rs/aws-lc-rs/1.20.0/aws_lc_rs/kem/index.html), [aws-lc-rs 1.20.0 · Signature modes](https://docs.rs/aws-lc-rs/1.20.0/aws_lc_rs/signature/index.html)
+
+- **aws_lc_rs::kem** (Rust library · Key encapsulation) — **All three ML-KEM sets**
+  - The module exposes ML-KEM-512, ML-KEM-768 and ML-KEM-1024, with separate encapsulation and decapsulation key types.
+- **aws_lc_rs::signature** (Rust library · Digital signatures) — **Pure ML-DSA**
+  - Signing uses an empty context by default. Custom contexts up to 255 bytes require the unstable feature. This API excludes HashML-DSA and external mu.
+
 ### BeyondTrust
 - Crypto Stack: Password Safe · Privileged Remote Access (PRA) · SSH/RDP Session Proxy
 - Posture: High-value PAM SSH/RDP jump sessions require hybrid ML-KEM upgrade to mitigate HNDL credential exposure
@@ -8260,6 +8272,18 @@ fn main() -> Result<(), Unspecified> {
   - Cilium control plane, Hubble Relay, and CoreDNS builds compiled with Go `1.24+` automatically negotiate `X25519MLKEM768` over TLS 1.3.
 - **Linkerd Service Mesh (linkerd2-proxy / Rustls)** (Kubernetes Service Mesh · Automatic Pod-to-Pod mTLS · SPIFFE Identity) — **Linkerd 2.19+ Default ML-KEM-768**
   - Linkerd 2.19 switched linkerd2-proxy to aws-lc-rs, enabling hybrid X25519MLKEM768 by default for all meshed pod-to-pod mTLS connections alongside 24h ECDSA SPIFFE leaf certs.
+
+### Cloudflare CIRCL
+- Crypto Stack: Go · ML-KEM · ML-DSA
+- Posture: CIRCL provides Go packages for FIPS 203 and FIPS 204.
+- Summary: Developers choose parameter sets by importing the corresponding subpackages. These entries cover the Go library independently of any Cloudflare service configuration.
+- Vendor Docs: https://pkg.go.dev/github.com/cloudflare/circl@v1.6.5/kem/mlkem
+- References: [CIRCL v1.6.5 · ML-KEM packages](https://pkg.go.dev/github.com/cloudflare/circl@v1.6.5/kem/mlkem), [CIRCL v1.6.5 · ML-DSA packages](https://pkg.go.dev/github.com/cloudflare/circl@v1.6.5/sign/mldsa)
+
+- **CIRCL kem/mlkem** (Go library · Key encapsulation) — **Available in v1.6.5**
+  - The `mlkem512`, `mlkem768` and `mlkem1024` packages implement the three FIPS 203 parameter sets.
+- **CIRCL sign/mldsa** (Go library · Digital signatures) — **Available in v1.6.5**
+  - Select `mldsa44`, `mldsa65` or `mldsa87` according to the signature profile required by the protocol.
 
 ### CircleCI
 - Crypto Stack: Cloud TLS · HashiCorp Vault (AES256-GCM96) · OIDC JWTs
@@ -8674,6 +8698,18 @@ fn main() -> Result<(), Unspecified> {
   - NRF OAuth2 access tokens and NF certificates remain classical until `RFC 9964`/`RFC 9881` (`ML-DSA`) roll into 3GPP `TS 33.501` profiles.
 - **Ericsson Cloud RAN & Subscriber SUCI (3GPP Air Interface)** (Radio Access Network & Subscriber Identity · Backhaul IPsec · 5G-AKA / SUCI ECIES) — **Classical SUCI · 3GPP Rel-19/20**
   - Use `RFC 8784` / `RFC 9370` symmetric PPK IPsec on RAN-to-Core backhaul gateways where supported; 5G `SUCI` ECIES subscriber concealment awaits 3GPP Rel-19/20 and next-gen SIM/eSIM silicon.
+
+### Erlang/OTP
+- Crypto Stack: Erlang · SSH · OpenSSL
+- Posture: OTP 29.2 adds two hybrid SSH methods and opt-in ML-DSA keys.
+- Summary: The SSH application checks algorithm support in the crypto application. The OTP release notes give OpenSSL 3.5 or later as a supporting backend.
+- Vendor Docs: https://www.erlang.org/patches/OTP-29.2
+- References: [OTP 29.2 · SSH changes and defaults](https://www.erlang.org/patches/OTP-29.2), [Erlang/OTP 29.2 release announcement](https://www.erlang.org/news/192)
+
+- **OTP ssh** (SSH library · Key exchange) — **Enabled when available**
+  - OTP 29.2 appends `mlkem768nistp256-sha256` and `mlkem1024nistp384-sha384` to the default exchange list when ML-KEM is available. Earlier entries can take precedence.
+- **OTP ssh public keys** (SSH library · Host keys and user authentication) — **Opt-in · Draft algorithms**
+  - The SSH application supports ML-DSA-44, ML-DSA-65 and ML-DSA-87, including agent-held keys. The draft algorithms are off by default. Enable them through `preferred_algorithms` or `modify_algorithms`.
 
 ### Espressif Systems
 - Crypto Stack: ESP-IDF v6.0 (Mbed TLS 4.0 / TF-PSA-Crypto) · esp-pqc (liboqs) · Secure Boot V2
@@ -9142,6 +9178,18 @@ fn main() -> Result<(), Unspecified> {
   - NIOS 9.0.4 added TLS 1.3 alongside CLI cipher management (`set ssl_tls_ciphers`) and FIPS 140-3/CC mode restricting legacy protocols (`TLS 1.0/1.1`, `DES`, `DSA`, `RSASHA1`, `MD5`).
   - No documented hybrid PQ TLS (`X25519MLKEM768`) or PQ SSH key exchange support.
 
+### IntegrityChain
+- Crypto Stack: Rust · fips203 · fips204
+- Posture: IntegrityChain publishes separate Rust crates for ML-KEM and ML-DSA.
+- Summary: The crates allow embedded builds to select the required parameter sets through Cargo features. Check randomness requirements when turning off default features.
+- Vendor Docs: https://docs.rs/fips203/0.5.0/fips203/
+- References: [fips203 0.5.0 · ML-KEM API and feature flags](https://docs.rs/fips203/0.5.0/fips203/), [fips204 0.5.1 · ML-DSA API and feature flags](https://docs.rs/fips204/0.5.1/fips204/)
+
+- **fips203** (Rust library · Key encapsulation) — **Available in 0.5.0**
+  - The crate supports ML-KEM-512, ML-KEM-768 and ML-KEM-1024. It can run without the Rust standard library or heap allocation.
+- **fips204** (Rust library · Digital signatures) — **Available in 0.5.1**
+  - The crate supports ML-DSA-44, ML-DSA-65 and ML-DSA-87. The documentation covers key generation, signing, verification and serialization.
+
 ### Intel
 - Crypto Stack: Intel QAT · AVX-512 · Intel PTT / fTPM · Boot Guard
 - Posture: Strong CPU/AVX-512 ML-KEM & ML-DSA optimization; deployed Boot Guard & PTT firmware roots remain classical
@@ -9347,6 +9395,17 @@ fn main() -> Result<(), Unspecified> {
   - RSA roots use `4096-bit` keys; Let's Encrypt is evaluating upgrading its `2048-bit` RSA intermediates to `3072` or `4096` bits.
 - **Boulder ACME Server & Short-Lived Profile** (CA Infrastructure · Automated Crypto-Agility) — **Automation Ready**
   - Automated ACME workflows and 6-day short-lived certificate profiles prepare fleets for rapid cutover to `ML-DSA` MTCs and 47-day CA/B Forum validity (`SC081v3`).
+
+### libssh
+- Crypto Stack: C · SSH · ML-KEM · sntrup761
+- Posture: libssh 0.12.0 made hybrid key exchanges preferred.
+- Summary: The library supports hybrid key exchange across its cryptographic backends. Check the backend when selecting the P-384 variant and the patch level when using a FIPS provider.
+- Vendor Docs: https://www.libssh.org/2026/02/10/libssh-0-12-0-and-0-11-4-security-releases/
+- References: [libssh 0.12.0 release notes](https://www.libssh.org/2026/02/10/libssh-0-12-0-and-0-11-4-security-releases/), [libssh 0.12.2 provider fix](https://www.libssh.org/2026/07/28/libssh-0-12-2-security-release/)
+
+- **libssh** (SSH library · Session key exchange) — **Preferred since 0.12.0**
+  - The preferred methods include ML-KEM-768 with X25519 or P-256. The release lists OpenSSL 3.5+ and libgcrypt for `mlkem1024nistp384-sha384`.
+  - Version 0.12.2 fixes fallback to the default provider when a FIPS provider lacks ML-KEM.
 
 ### Marvell (LiquidSecurity HSM)
 - Crypto Stack: LiquidSecurity PCIe HSM Adapters · Cloud HSM Fleets
@@ -9989,6 +10048,18 @@ fn main() -> Result<(), Unspecified> {
 - **Braintree Webhooks** (Webhook Verification · Braintree SDK Payload Verification) — **Classical SDK Verification · No PQC Docs**
   - Parses and verifies `bt_signature` and `bt_payload` webhook notifications through Braintree server SDKs using gateway credentials, with no documented post-quantum signature scheme.
 
+### PHP
+- Crypto Stack: PHP · ext/openssl · OpenSSL
+- Posture: PHP contributors propose PQ key handling and a separate encapsulation API.
+- Summary: Two php-src changes address different parts of the OpenSSL extension. Both are proposals. Check the installed PHP version and its documented API before relying on either.
+- Vendor Docs: https://github.com/php/php-src/pull/26093
+- References: [php-src #26093 · Post-quantum key types](https://github.com/php/php-src/pull/26093), [php-src #26154 · KEM API proposal](https://github.com/php/php-src/pull/26154)
+
+- **ext/openssl key handling** (Language extension · Key creation and inspection) — **Open proposal**
+  - PR #26093 proposes generating and importing ML-KEM, ML-DSA and SLH-DSA keys with OpenSSL 3.5 or later. It also covers retrieving key details.
+- **ext/openssl KEM operations** (Language extension · Encapsulation and decapsulation) — **Draft API**
+  - PR #26154 separately proposes `openssl_pkey_encapsulate` and `openssl_pkey_decapsulate` as wrappers for OpenSSL KEM operations.
+
 ### Ping Identity
 - Crypto Stack: PingOne · PingGateway · PingFederate · PingDirectory
 - Posture: No native ML-KEM/ML-DSA release notes yet for PingOne, PingGateway, or PingFederate; TLS depends on external PQ proxy, BCJSSE, or JDK 27 (JEP 527)
@@ -10046,6 +10117,18 @@ fn main() -> Result<(), Unspecified> {
 - **Postman Desktop App, Runtime & Cloud** (API Client & Collaboration Platform · Outbound API TLS · Custom CA / mTLS · Cloud Sync) — **Classical TLS / No PQC Docs**
   - Dispatches API requests through bundled Electron / Node.js `Postman Runtime`; no official documentation commits to hybrid `X25519MLKEM768` or a PQC roadmap.
 
+### pqcrypto (Python)
+- Crypto Stack: Python · backbone Rust crates
+- Posture: pqcrypto 1.0.0 exposes post-quantum algorithms through Python bindings.
+- Summary: The project warns that the underlying Rust crates have not undergone a formal security audit and recommends independent review before production use.
+- Vendor Docs: https://pypi.org/project/pqcrypto/1.0.0/
+- References: [pqcrypto 1.0.0 · Package documentation and security note](https://pypi.org/project/pqcrypto/1.0.0/), [pqcrypto · Python API and algorithms](https://github.com/backbone-hq/pqcrypto/blob/master/README.md)
+
+- **pqcrypto.kem** (Python bindings · Key encapsulation) — **Published API · Unaudited backend**
+  - The package exposes all three ML-KEM parameter sets through individual modules. The Python wrapper validates key lengths and maps errors to exceptions.
+- **pqcrypto.sign** (Python bindings · Digital signatures) — **Published API · Unaudited backend**
+  - The signing API exposes ML-DSA and SLH-DSA. The examples cover context strings and the HashML-DSA and HashSLH-DSA prehash modes.
+
 ### PQShield
 - Crypto Stack: PQCryptoLib-Core (FIPS 140-3 #5587) · PQMicroLib-Core (CAVP #A8740) · PQSDK · PQPlatform Silicon IP
 - Posture: FIPS 140-3 Level 1 validated PQC software libraries and side-channel-hardened hardware IP cores shipping ML-KEM, ML-DSA, SLH-DSA, and LMS/XMSS
@@ -10083,6 +10166,16 @@ fn main() -> Result<(), Unspecified> {
   - Secures inbound and outbound mail transfer via classical TLS 1.2/1.3 and MTA-STS (`RFC 8461`) enforcement; no primary Proofpoint documentation confirms hybrid `X25519MLKEM768` on SMTP MTA connections yet.
 - **Proofpoint Email Encryption & S/MIME** (Message-Level Email Encryption · S/MIME X.509 · Secure Web Portal) — **Classical / HNDL Risk**
   - Policy-driven encryption, web-portal delivery, and S/MIME rely on classical RSA/ECC certificates and key exchange, leaving archived S/MIME payloads exposed to Harvest-Now-Decrypt-Later until `ML-KEM`/`ML-DSA` CMS standards ship.
+
+### Proton go-crypto
+- Crypto Stack: Go · OpenPGP · CIRCL
+- Posture: Proton’s go-crypto v1.5.0 added ML-KEM, ML-DSA and SLH-DSA.
+- Summary: The Go release includes post-quantum encryption and signing in the OpenPGP implementation. Check peer support and packet formats independently of Proton Mail account settings.
+- Vendor Docs: https://github.com/ProtonMail/go-crypto/releases/tag/v1.5.0
+- References: [Proton go-crypto · v1.5.0 release](https://github.com/ProtonMail/go-crypto/releases/tag/v1.5.0), [Proton go-crypto #316 · OpenPGP implementation](https://github.com/ProtonMail/go-crypto/pull/316)
+
+- **ProtonMail/go-crypto** (Go library · OpenPGP messages and signatures) — **Added in v1.5.0**
+  - The implementation pairs ML-KEM with elliptic-curve key agreement for encryption. It also adds ML-DSA and stateless hash-based SLH-DSA signing support.
 
 ### Proton
 - Crypto Stack: OpenPGP · Proton Mail account keys · Proton VPN roadmap
@@ -10355,6 +10448,17 @@ fn main() -> Result<(), Unspecified> {
   - RSC web/API channels, cluster replication, and external `KMIP` key-manager links rely on classical `TLS 1.2+` and `X.509` authentication.
   - Wrap replication and KMIP traffic inside PQC-capable network tunnels until vendor hybrid `ML-KEM` support is published.
 
+### russh
+- Crypto Stack: Rust · SSH · ML-KEM
+- Posture: russh exposes three hybrid ML-KEM exchange methods.
+- Summary: Version 0.66.1 documents SSH algorithm identifiers and separate Cargo features for the X25519 and NIST curve families. A compiled feature and the methods offered in a session are separate checks.
+- Vendor Docs: https://docs.rs/russh/0.66.1/russh/kex/index.html
+- References: [russh 0.66.1 · Key exchange identifiers](https://docs.rs/russh/0.66.1/russh/kex/index.html), [russh 0.66.1 · Cargo feature list](https://docs.rs/crate/russh/0.66.1/features), [russh · Algorithm selection and feature mapping](https://github.com/Eugeny/russh/blob/main/README.md)
+
+- **russh crate** (SSH library · Hybrid key exchange) — **Available in 0.66.1**
+  - The `kex-mlkem` feature covers ML-KEM-768 with X25519. The `kex-mlkem-nistp` feature covers ML-KEM-768 with P-256 and ML-KEM-1024 with P-384.
+  - Both features appear in the default Cargo build. The project describes the NIST curve methods as opt-in for negotiation.
+
 ### RustCrypto
 - Crypto Stack: Rust · ml-kem · ml-dsa · slh-dsa
 - Posture: RustCrypto publishes separate key encapsulation and signature crates.
@@ -10377,6 +10481,19 @@ fn main() -> Result<(), Unspecified> {
 - **rustls with aws-lc-rs** (TLS library · TLS key agreement) — **Hybrid preferred since 0.23.27**
   - Version 0.23.27 added `prefer-post-quantum` to the default features. The manual distinguishes the preferred hybrid from standalone `MLKEM768`, which is disabled by default.
   - The provider also exposes `SECP256R1MLKEM768` and `SECP384R1MLKEM1024` for applications selecting groups.
+
+### s2n-tls
+- Crypto Stack: C · AWS-LC · TLS 1.3
+- Posture: s2n-tls supports hybrid and standalone ML-KEM plus ML-DSA authentication.
+- Summary: Post-quantum operation requires an AWS-LC build and a compatible security policy. Check key exchange, the configured certificate and peer capabilities separately.
+- Vendor Docs: https://github.com/aws/s2n-tls/blob/main/docs/usage-guide/topics/ch16-post-quantum.md
+- References: [s2n-tls · Post-quantum algorithms and build requirements](https://github.com/aws/s2n-tls/blob/main/docs/usage-guide/topics/ch16-post-quantum.md), [s2n-tls · Security policy configuration](https://github.com/aws/s2n-tls/blob/main/docs/usage-guide/topics/ch06-security-policies.md)
+
+- **s2n-tls key exchange** (TLS library · TLS 1.3 session keys) — **Policy-dependent**
+  - The default policy enables PQ algorithms. A server may request another round trip if the client advertises PQ support without sending a matching share.
+  - The stricter `cnsa_2` policy requires standalone ML-KEM-1024 and excludes classical key exchange.
+- **s2n-tls authentication** (TLS library · Certificates and signatures) — **Requires AWS-LC 1.50.0+**
+  - ML-DSA authentication requires an ML-DSA certificate and AWS-LC API version 33 or later. The `cnsa_2` policy requires ML-DSA-87 for signature and certificate verification.
 
 ### SailPoint
 - Crypto Stack: Identity Security Cloud · IdentityIQ (Java) · Virtual Appliances · SAML/OIDC
@@ -10837,6 +10954,16 @@ fn main() -> Result<(), Unspecified> {
   - Older `SLES 15` service packs ship pre-3.5 OpenSSL without native `FIPS 203`/`204` algorithms.
   - Plan migrations to `SLES 16` or terminate PQ-TLS on an external `OpenSSL 3.5+` edge load balancer.
 
+### Swift Crypto
+- Crypto Stack: Swift · ML-KEM · X-Wing
+- Posture: Swift Crypto 5.0 provides single-use decapsulation keys.
+- Summary: Swift Crypto uses ownership rules to prevent a caller from decapsulating twice with the same one-time key value. The API covers both standalone ML-KEM and a hybrid construction.
+- Vendor Docs: https://github.com/apple/swift-crypto/releases/tag/5.0.0
+- References: [Swift Crypto 5.0.0 · Single-use KEM keys](https://github.com/apple/swift-crypto/releases/tag/5.0.0), [Swift Crypto 5.0.0 · ML-KEM implementation](https://github.com/apple/swift-crypto/blob/5.0.0/Sources/Crypto/KEM/MLKEM.swift)
+
+- **KEMOneTimePrivateKey** (Swift library · Key decapsulation) — **Available in 5.0.0**
+  - MLKEM768, MLKEM1024 and XWingMLKEM768X25519 offer a `OneTimePrivateKey` type. Its `decapsulate` method consumes the key value.
+
 ### Synology (DSM)
 - Crypto Stack: Synology DSM 7 (Older OpenSSL / OpenSSH) · AES-256 Shared Folder Encryption
 - Posture: DSM 7 AES-256 volume encryption safe, but bundled OpenSSH/OpenSSL lag behind PQC — triggers OpenSSH 10+ warnings
@@ -10931,6 +11058,18 @@ fn main() -> Result<(), Unspecified> {
 - **Tencent Cloud KMS, CloudHSM & SSL Certificates** (Key Management, HSM & PKI · PQC Encrypt/Sign APIs · ML-KEM / ML-DSA / SLH-DSA) — **PQC APIs · ML-KEM/ML-DSA Agility 2026**
   - Tencent Cloud KMS already exposes `PostQuantumCryptoEncrypt`, `PostQuantumCryptoDecrypt`, `PostQuantumCryptoSign`, and `PostQuantumCryptoVerify` APIs in its official SDK.
   - The `2026` roadmap milestone builds cryptographic agility, algorithm replacement, and asset inventory across KMS and CloudHSM, aligning with NIST `ML-KEM`, `ML-DSA`, and `SLH-DSA` (plus Chinese commercial hybrid designs) through `2029`.
+
+### Termius
+- Crypto Stack: SSH · X25519 · ML-KEM · ML-DSA
+- Posture: Termius supports hybrid SSH key exchange and ML-DSA keys.
+- Summary: Check server support for key exchange and authentication separately. A server that accepts a hybrid session key exchange may still require a classical user key.
+- Vendor Docs: https://termius.com/blog/post-quantum-cryptography
+- References: [Termius · Key exchange and SSH authentication](https://termius.com/blog/post-quantum-cryptography), [Termius for Windows · Key types and hybrid SSH support](https://www.termius.com/free-ssh-client-for-windows)
+
+- **Termius SSH client** (SSH client · Key exchange) — **Hybrid SSH available**
+  - The Windows client documents `mlkem768x25519-sha256`, which pairs X25519 with ML-KEM-768. The server must offer a compatible method.
+- **Termius SSH keys** (SSH credentials · Host and user authentication) — **Requires compatible server**
+  - Termius lists ML-DSA-44, ML-DSA-65 and ML-DSA-87 for host and user keys. Confirm server support before replacing a working credential.
 
 ### Thales
 - Crypto Stack: Luna HSM Firmware 7.9+ / Luna 8 · CipherTrust
