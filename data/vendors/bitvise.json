@@ -1,0 +1,47 @@
+{
+  "id": "bitvise",
+  "name": "Bitvise",
+  "group": "net-sec",
+  "cryptoStack": "SSH \u00b7 ML-KEM \u00b7 Composite ML-DSA and Ed25519",
+  "posture": "Bitvise added hybrid SSH key exchange in 9.51 and composite signatures in later releases.",
+  "roadmapUrl": "https://bitvise.com/ssh-client-version-history",
+  "updated": "2026-12-13",
+  "summary": "Bitvise SSH Client, SSH Server and FlowSsh support hybrid transport and authentication algorithms. The documented hybrid methods are unavailable when Windows FIPS 140 cryptography mode is enabled.",
+  "products": [
+    {
+      "name": "Bitvise SSH Client, SSH Server and FlowSsh",
+      "type": "SSH implementations",
+      "surface": "Transport key exchange",
+      "status": "ready",
+      "statusLabel": "Hybrid KEX since 9.51",
+      "details": [
+        "The available methods include `mlkem1024nistp384-sha384` and `mlkem768x25519-sha256`. Check Windows FIPS mode when auditing an installation."
+      ]
+    },
+    {
+      "name": "Bitvise SSH authentication",
+      "type": "SSH client and server",
+      "surface": "Host and user signatures",
+      "status": "ready",
+      "statusLabel": "Composite signatures",
+      "details": [
+        "SSH Client and FlowSsh 9.67 and SSH Server 9.68 document `ssh-mldsa44-ed25519` for server and client authentication.",
+        "A new server installation outside Windows FIPS mode generates a composite host key alongside RSA-3072. Upgrading an existing installation leaves its host keys unchanged."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Bitvise SSH Client \u00b7 Version history",
+      "url": "https://bitvise.com/ssh-client-version-history"
+    },
+    {
+      "label": "Bitvise SSH Server \u00b7 Version history",
+      "url": "https://bitvise.com/ssh-server-version-history"
+    },
+    {
+      "label": "FlowSsh \u00b7 Version history",
+      "url": "https://bitvise.com/flowssh-version-history"
+    }
+  ]
+}
