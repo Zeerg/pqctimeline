@@ -1,7 +1,7 @@
 {
   "summary": {
     "title": "Post-Quantum Cryptography Transition Overview",
-    "updated": "2026-12-06",
+    "updated": "2026-12-13",
     "lead": "On December 2, 2026, the NSA issued Press Release 4662430 urging immediate transition to Post-Quantum Cryptography (CNSA 2.0), followed on December 3 by NIST's statement reaffirming FIPS 203/204/205 while announcing a more aggressive classical deprecation timeline, Google Chrome's March 15, 2027 ECDSA P-256 CA distrust deadline, and Let's Encrypt's early-February 2027 ML-DSA Merkle Tree Certificate target.",
     "keyTakeaways": [
       "NSA Press Release `4662430` (Dec 2, 2026) and **NIST's Dec 3, 2026 Statement** followed separate discoveries by **Anthropic and OpenAI** while testing unreleased models (jointly disclosed Dec 5, 2026) uncovering pre-existing math weaknesses in some classical internet cryptography; both labs pulled their own migrations forward to **H1 2027** (critical systems earlier).",
@@ -36,6 +36,30 @@
     }
   ],
   "advisories": [
+    {
+      "id": "canada-osfi-pqc-acceleration-2026",
+      "date": "2026-12-11",
+      "issuer": "Canada OSFI",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Supervisory guidance",
+      "title": "Canadian financial institutions urged to accelerate PQC migration",
+      "milestone": "Supervisors will assess progress against each institution\u2019s risk exposure",
+      "summary": "OSFI expects federally regulated financial institutions to accelerate migration immediately. Plans should identify accountable owners, milestones, critical systems, sensitive information and third-party dependencies. OSFI also asks institutions to align with Canadian Cyber Centre milestones and retain the ability to change algorithms.",
+      "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-expects-institutions-accelerate-post-quantum-cryptography-pqc-migration"
+    },
+    {
+      "id": "datadog-pqc-transition-2026",
+      "date": "2026-12-10",
+      "issuer": "Datadog",
+      "category": "industry",
+      "status": "ongoing",
+      "statusLabel": "Migration guide",
+      "title": "Inventorying cryptography across code and cloud services",
+      "milestone": "Connect source-code findings with deployed resource policies",
+      "summary": "Datadog describes how to identify classical cryptography in application code and review cloud configuration separately. Examples include AWS load balancer policies and Google Cloud KMS keys. Its signing guidance covers both publishers and consumers of signed artifacts.",
+      "url": "https://www.datadoghq.com/blog/pqc-transition/"
+    },
     {
       "id": "anthropic-openai-joint-statement-dec2026",
       "date": "2026-12-05",
@@ -661,6 +685,18 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9980.html"
     },
     {
+      "id": "nist-cswp-39-crypto-agility",
+      "date": "2026-06-29",
+      "issuer": "NIST",
+      "category": "standards",
+      "status": "ongoing",
+      "statusLabel": "Updated white paper",
+      "title": "NIST CSWP 39 update on cryptographic agility",
+      "milestone": "June update to the December 2025 paper",
+      "summary": "NIST examines ways to replace cryptographic algorithms while keeping systems secure and available. The paper covers trade-offs across protocols, applications, firmware and hardware, helping teams identify where a migration requires more than a software update.",
+      "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final"
+    },
+    {
       "id": "brazil-iti-gtt-pqc-icp-brasil-2026",
       "date": "2026-06-26",
       "issuer": "Brazil ITI / ICP-Brasil",
@@ -841,6 +877,18 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9935.html"
     },
     {
+      "id": "ietf-rfc-9936",
+      "date": "2026-03-06",
+      "issuer": "IETF",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Standards Track",
+      "title": "RFC 9936 \u00b7 ML-KEM for encrypted CMS messages",
+      "milestone": "Applies RFC 9629 to all three ML-KEM parameter sets",
+      "summary": "CMS senders can use ML-KEM-512, ML-KEM-768 or ML-KEM-1024 to protect a recipient\u2019s copy of the content key. The recipient processes the encapsulation ciphertext in `KEMRecipientInfo` using the matching private key.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9936.html"
+    },
+    {
       "id": "auto-isac-sdv-pqc-transition-2026",
       "date": "2026-03-04",
       "issuer": "Auto-ISAC",
@@ -1009,6 +1057,18 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9881.html"
     },
     {
+      "id": "ietf-rfc-9882",
+      "date": "2025-10-29",
+      "issuer": "IETF",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Standards Track",
+      "title": "RFC 9882 \u00b7 ML-DSA signatures for CMS",
+      "milestone": "ML-DSA-44, ML-DSA-65 and ML-DSA-87 in SignedData",
+      "summary": "CMS uses pure ML-DSA. For large objects, the signer can include a content digest in the signed attributes and sign the encoded attributes. The verifier needs to check the content digest as well as the signature.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9882.html"
+    },
+    {
       "id": "irtf-rfc-9858",
       "date": "2025-10-12",
       "issuer": "IRTF",
@@ -1045,6 +1105,18 @@
       "url": "https://csrc.nist.gov/pubs/sp/800/227/final"
     },
     {
+      "id": "nist-cswp-48-pqc-mapping",
+      "date": "2025-09-18",
+      "issuer": "NIST NCCoE",
+      "category": "standards",
+      "status": "ongoing",
+      "statusLabel": "Initial public draft",
+      "title": "Mapping PQC migration capabilities to NIST controls",
+      "milestone": "CSWP 48 maps migration work to CSF 2.0 and SP 800-53 Rev. 5",
+      "summary": "The draft maps capabilities demonstrated in the NCCoE migration project to security outcomes and controls. It also identifies controls that the demonstrations depend on, helping teams plan the supporting work alongside algorithm changes.",
+      "url": "https://csrc.nist.gov/pubs/cswp/48/mapping-migration-to-pqc-project-capabilities-to-r/ipd"
+    },
+    {
       "id": "fs-isac-pqc-migration-timeline",
       "date": "2025-09-01",
       "issuer": "FS-ISAC",
@@ -1055,6 +1127,18 @@
       "milestone": "Quantum Risk vs. Migration Time prioritization \u00b7 QSFF alignment",
       "summary": "Global financial sector position paper (with the Quantum Safe Financial Forum) warning against crypto-procrastination and defining a migration prioritization methodology weighing Quantum Risk (data shelf life, exposure, severity) against Migration Time.",
       "url": "https://www.fsisac.com/knowledge/pqc/the-timeline-for-post-quantum-cryptographic-migration"
+    },
+    {
+      "id": "ietf-rfc-9814",
+      "date": "2025-07-19",
+      "issuer": "IETF",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Standards Track",
+      "title": "RFC 9814 \u00b7 SLH-DSA signatures for CMS",
+      "milestone": "Stateless hash-based signatures in SignedData",
+      "summary": "The specification defines identifiers and public key syntax for SLH-DSA. When signed attributes are present, the signer covers their DER encoding, including a digest of the content. Without those attributes, the signer covers the content directly.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9814.html"
     },
     {
       "id": "india-certin-meity-pqc-2026",
@@ -1333,6 +1417,18 @@
       "url": "https://csrc.nist.gov/pubs/fips/205/final"
     },
     {
+      "id": "ietf-rfc-9629",
+      "date": "2024-08-07",
+      "issuer": "IETF",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Standards Track",
+      "title": "RFC 9629 \u00b7 Key encapsulation in CMS envelopes",
+      "milestone": "Defines KEMRecipientInfo and updates RFC 5652",
+      "summary": "A sender uses a recipient\u2019s public key to establish a shared secret. Both sides derive a key that wraps the content key. The CMS recipient structure carries the encapsulation ciphertext and identifies the algorithms needed to recover that key.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9629.html"
+    },
+    {
       "id": "singapore-mas-quantum",
       "date": "2024-02-20",
       "issuer": "Singapore MAS",
@@ -1451,7 +1547,55 @@
       "milestone": "3-stage framework: inventory \u00b7 migration plan \u00b7 execution",
       "summary": "Foundational ETSI TC CYBER Quantum-Safe Cryptography technical report establishing a structured three-stage enterprise migration methodology\u2014cryptographic inventory compilation, risk-prioritized migration planning based on data shelf-life, and phased hybrid/post-quantum execution.",
       "url": "https://www.etsi.org/deliver/etsi_tr/103600_103699/103619/01.01.01_60/tr_103619v010101p.pdf"
+    },
+    {
+      "id": "ietf-rfc-8784",
+      "date": "2020-06-30",
+      "issuer": "IETF",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Standards Track",
+      "title": "RFC 8784 \u00b7 Post-quantum preshared keys in IKEv2",
+      "milestone": "Additional shared secret for IPsec key derivation",
+      "summary": "VPN peers can mix an independently provisioned secret into key derivation. Operators choose whether that secret is mandatory for a peer. Allowing connections without it leaves a fallback path to check during migration.",
+      "url": "https://www.rfc-editor.org/rfc/rfc8784.html"
+    },
+    {
+      "id": "ietf-rfc-8778",
+      "date": "2020-04-13",
+      "issuer": "IETF",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Standards Track",
+      "title": "RFC 8778 \u00b7 HSS/LMS signatures in COSE",
+      "milestone": "CBOR encoding for stateful hash-based signatures",
+      "summary": "The specification assigns COSE identifiers and defines how to carry HSS/LMS public keys and signatures. It gives verifiers a common format for checking objects signed with the schemes from RFC 8554.",
+      "url": "https://www.rfc-editor.org/rfc/rfc8778.html"
+    },
+    {
+      "id": "irtf-rfc-8554",
+      "date": "2019-04-29",
+      "issuer": "IRTF",
+      "category": "standards",
+      "status": "ongoing",
+      "statusLabel": "Informational RFC",
+      "title": "RFC 8554 \u00b7 Leighton-Micali signatures and hierarchical signing",
+      "milestone": "LMS and HSS key formats",
+      "summary": "LMS signs a finite number of messages with one tree. HSS lets a parent tree certify new signing trees. Implementations must keep track of the one-time keys used by each signer.",
+      "url": "https://www.rfc-editor.org/rfc/rfc8554.html"
+    },
+    {
+      "id": "irtf-rfc-8391",
+      "date": "2018-05-31",
+      "issuer": "IRTF",
+      "category": "standards",
+      "status": "ongoing",
+      "statusLabel": "Informational RFC",
+      "title": "RFC 8391 \u00b7 XMSS and multi-tree XMSS",
+      "milestone": "State management for hash-based signing",
+      "summary": "XMSS uses WOTS+ one-time signatures in a Merkle tree. The multi-tree variant connects several layers of trees. A signer must save its updated private key state after each operation to prevent reuse.",
+      "url": "https://www.rfc-editor.org/rfc/rfc8391.html"
     }
   ],
-  "updated": "2026-12-11"
+  "updated": "2026-12-13"
 }
