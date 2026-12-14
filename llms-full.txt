@@ -11655,6 +11655,69 @@ fn main() -> Result<(), Unspecified> {
 - Mitigation Today: Compare sending a hybrid share immediately with advertising support and waiting for a retry. Record handshake failures, negotiated groups and latency through real intermediaries.
 - References: [IETF · Post-Quantum Cryptography Recommendations for TLS-based Applications](https://datatracker.ietf.org/doc/draft-ietf-uta-pqc-app/), [RFC 10024 · Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3](https://www.rfc-editor.org/rfc/rfc10024.html)
 
+### Post-quantum authentication for TLS-based EAP methods — Working Group Draft (Stage 2/4)
+- Governing Body: IETF EMU WG (Wireless & Layer 2)
+- Spec Reference: draft-ietf-emu-pqc-eap-tls-04
+- Target Window: Publication date pending
+- Primary Blocker: Managed devices need the new trust anchor before servers switch certificate chains.
+- Waiting On This: Enterprise Wi-Fi operators, device management teams and EAP server vendors
+- Mitigation Today: Measure full authentication exchanges through the deployed network. Check how devices receive trust anchors and updated intermediate certificates.
+- References: [IETF EMU WG · Datatracker record](https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eap-tls/), [draft-ietf-emu-pqc-eap-tls-04 · Draft text](https://www.ietf.org/archive/id/draft-ietf-emu-pqc-eap-tls-04.txt)
+
+### ML-KEM for forward secrecy in EAP-AKA′ — Working Group Draft (Stage 2/4)
+- Governing Body: IETF EMU WG (Wireless & Layer 2)
+- Spec Reference: draft-ietf-emu-pqc-eapaka-06
+- Target Window: Publication date pending
+- Primary Blocker: Peers and servers need to agree on a KEM and handle attributes that span multiple messages.
+- Waiting On This: Mobile operators, subscriber devices and authentication servers
+- Mitigation Today: Test fragmentation, acknowledgements and reassembly at the smallest supported link MTU. Check which key establishment method both sides select.
+- References: [IETF EMU WG · Datatracker record](https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eapaka/), [draft-ietf-emu-pqc-eapaka-06 · Draft text](https://www.ietf.org/archive/id/draft-ietf-emu-pqc-eapaka-06.txt)
+
+### Hybrid key establishment for EAP-AKA′ forward secrecy — Working Group Draft (Stage 2/4)
+- Governing Body: IETF EMU WG (Wireless & Layer 2)
+- Spec Reference: draft-ietf-emu-hybrid-pqc-eapaka-03
+- Target Window: Publication date pending
+- Primary Blocker: The server needs to learn the peer’s capabilities before sending the larger hybrid key.
+- Waiting On This: Mobile network operators, EAP peers and authentication servers
+- Mitigation Today: Exercise capability negotiation with both upgraded and legacy peers. Record the selected algorithm and the number of fragments exchanged.
+- References: [IETF EMU WG · Datatracker record](https://datatracker.ietf.org/doc/draft-ietf-emu-hybrid-pqc-eapaka/), [draft-ietf-emu-hybrid-pqc-eapaka-03 · Draft text](https://www.ietf.org/archive/id/draft-ietf-emu-hybrid-pqc-eapaka-03.txt)
+
+### Merkle Tree Certificate deployment beyond the public Web — Working Group Draft (Stage 2/4)
+- Governing Body: IETF PLANTS WG (PKI & Messaging)
+- Spec Reference: draft-ietf-plants-mtc-deploy-use-cases-01
+- Target Window: Publication date pending
+- Primary Blocker: Long-lived software signatures may outlast the infrastructure that supplied their proofs.
+- Waiting On This: Private CAs, software publishers, transparency monitors and signing services
+- Mitigation Today: Model batching delays and proof sizes at normal issuance volumes. Test whether archived software can still be verified after a log goes offline.
+- References: [IETF PLANTS WG · Datatracker record](https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-deploy-use-cases/), [draft-ietf-plants-mtc-deploy-use-cases-01 · Draft text](https://www.ietf.org/archive/id/draft-ietf-plants-mtc-deploy-use-cases-01.txt)
+
+### Landmark Distribution Points for Merkle Tree Certificates — Working Group Draft (Stage 2/4)
+- Governing Body: IETF PLANTS WG (PKI & Messaging)
+- Spec Reference: draft-ietf-plants-mtc-ldp-00
+- Target Window: Publication date pending
+- Primary Blocker: Verification depends on a trusted signed checkpoint and the proof data connecting it to the certificate.
+- Waiting On This: CA operators, certificate libraries and relying parties
+- Mitigation Today: Test cold and cached validation. Verify that clients reject a proof chain inconsistent with their trusted checkpoint.
+- References: [IETF PLANTS WG · Datatracker record](https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-ldp/), [draft-ietf-plants-mtc-ldp-00 · Draft text](https://www.ietf.org/archive/id/draft-ietf-plants-mtc-ldp-00.txt)
+
+### Security considerations for ML-KEM integrations — Research Group Draft (Stage 2/4)
+- Governing Body: IRTF CFRG (Core Cryptography)
+- Spec Reference: draft-irtf-cfrg-ml-kem-security-considerations-01
+- Target Window: Publication date pending
+- Primary Blocker: An implementation can derive a different shared secret after ciphertext modification without reporting an explicit decapsulation failure.
+- Waiting On This: Protocol authors, library maintainers and hardware implementers
+- Mitigation Today: Confirm that both peers use the same parameter set. Check input validation, fresh randomness and how the protocol confirms the shared key.
+- References: [IRTF CFRG · Datatracker record](https://datatracker.ietf.org/doc/draft-irtf-cfrg-ml-kem-security-considerations/), [draft-irtf-cfrg-ml-kem-security-considerations-01 · Draft text](https://www.ietf.org/archive/id/draft-irtf-cfrg-ml-kem-security-considerations-01.txt)
+
+### Security considerations for FrodoKEM integrations — Research Group Draft (Stage 2/4)
+- Governing Body: IRTF CFRG (Core Cryptography)
+- Spec Reference: draft-irtf-cfrg-frodokem-security-considerations-00
+- Target Window: Publication date pending
+- Primary Blocker: The ephemeral variant assumes fewer than 256 ciphertexts per public key. Shared keys across services complicate enforcing the limit.
+- Waiting On This: Protocol designers, cryptographic library authors and key service operators
+- Mitigation Today: Identify which variant each endpoint uses and how often a key can be reused. The draft recommends standard FrodoKEM for most applications.
+- References: [IRTF CFRG · Datatracker record](https://datatracker.ietf.org/doc/draft-irtf-cfrg-frodokem-security-considerations/), [draft-irtf-cfrg-frodokem-security-considerations-00 · Draft text](https://www.ietf.org/archive/id/draft-irtf-cfrg-frodokem-security-considerations-00.txt)
+
 ---
 
 ## 5. NIST FIPS & CNSA 2.0 Algorithm Matrix

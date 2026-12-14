@@ -1433,6 +1433,209 @@
           "url": "https://www.rfc-editor.org/rfc/rfc10024.html"
         }
       ]
+    },
+    {
+      "id": "ietf-emu-pqc-eap-tls",
+      "name": "Post-quantum authentication for TLS-based EAP methods",
+      "shortName": "PQC in EAP-TLS",
+      "domain": "Wireless & Layer 2",
+      "body": "IETF EMU WG",
+      "specRef": "draft-ietf-emu-pqc-eap-tls-04",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "Larger certificate chains can increase the number of EAP exchanges. Provisioning intermediates ahead of time reduces handshake size.",
+      "replaces": "Classical TLS key exchange and certificates in EAP methods",
+      "blocker": "Managed devices need the new trust anchor before servers switch certificate chains.",
+      "impactedEcosystem": "Enterprise Wi-Fi operators, device management teams and EAP server vendors",
+      "mitigationNow": "Measure full authentication exchanges through the deployed network. Check how devices receive trust anchors and updated intermediate certificates.",
+      "summary": "The proposal covers EAP-TLS, EAP-TTLS, PEAP and TEAP. It describes how clients can obtain the server\u2019s intermediate certificates in advance through Enrollment over Secure Transport (EST).",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eap-tls/",
+      "references": [
+        {
+          "label": "IETF EMU WG \u00b7 Datatracker record",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eap-tls/"
+        },
+        {
+          "label": "draft-ietf-emu-pqc-eap-tls-04 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-ietf-emu-pqc-eap-tls-04.txt"
+        }
+      ]
+    },
+    {
+      "id": "ietf-emu-pqc-eapaka",
+      "name": "ML-KEM for forward secrecy in EAP-AKA\u2032",
+      "shortName": "EAP-AKA\u2032 with ML-KEM",
+      "domain": "Wireless & Layer 2",
+      "body": "IETF EMU WG",
+      "specRef": "draft-ietf-emu-pqc-eapaka-06",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "AT_PUB_KEM carries the encapsulation key and AT_KEM_CT returns the ciphertext. Large attributes may need fragmentation.",
+      "replaces": "The ECDHE exchange in the optional RFC 9678 forward secrecy extension",
+      "blocker": "Peers and servers need to agree on a KEM and handle attributes that span multiple messages.",
+      "impactedEcosystem": "Mobile operators, subscriber devices and authentication servers",
+      "mitigationNow": "Test fragmentation, acknowledgements and reassembly at the smallest supported link MTU. Check which key establishment method both sides select.",
+      "summary": "The server sends a KEM public key and the peer returns a ciphertext. The resulting secret contributes to session key derivation alongside the existing subscriber authentication material.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eapaka/",
+      "references": [
+        {
+          "label": "IETF EMU WG \u00b7 Datatracker record",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eapaka/"
+        },
+        {
+          "label": "draft-ietf-emu-pqc-eapaka-06 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-ietf-emu-pqc-eapaka-06.txt"
+        }
+      ]
+    },
+    {
+      "id": "ietf-emu-hybrid-eapaka",
+      "name": "Hybrid key establishment for EAP-AKA\u2032 forward secrecy",
+      "shortName": "Hybrid EAP-AKA\u2032",
+      "domain": "Wireless & Layer 2",
+      "body": "IETF EMU WG",
+      "specRef": "draft-ietf-emu-hybrid-pqc-eapaka-03",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "AT_PUB_HYBRID carries a hybrid encapsulation key or ciphertext. The proposal uses AT_FRAGMENT for oversized attributes.",
+      "replaces": "ECDHE alone in the RFC 9678 forward secrecy extension",
+      "blocker": "The server needs to learn the peer\u2019s capabilities before sending the larger hybrid key.",
+      "impactedEcosystem": "Mobile network operators, EAP peers and authentication servers",
+      "mitigationNow": "Exercise capability negotiation with both upgraded and legacy peers. Record the selected algorithm and the number of fragments exchanged.",
+      "summary": "The hybrid proposal combines traditional and post-quantum cryptography within one KEM. It defines a separate negotiation path from the ML-KEM-only EAP-AKA\u2032 proposal.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-hybrid-pqc-eapaka/",
+      "references": [
+        {
+          "label": "IETF EMU WG \u00b7 Datatracker record",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-hybrid-pqc-eapaka/"
+        },
+        {
+          "label": "draft-ietf-emu-hybrid-pqc-eapaka-03 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-ietf-emu-hybrid-pqc-eapaka-03.txt"
+        }
+      ]
+    },
+    {
+      "id": "ietf-plants-mtc-use-cases",
+      "name": "Merkle Tree Certificate deployment beyond the public Web",
+      "shortName": "MTC deployment models",
+      "domain": "PKI & Messaging",
+      "body": "IETF PLANTS WG",
+      "specRef": "draft-ietf-plants-mtc-deploy-use-cases-01",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "Batch size affects the length of inclusion proofs and the time a certificate waits for issuance.",
+      "replaces": "Individual certificate signatures in private PKI and code signing",
+      "blocker": "Long-lived software signatures may outlast the infrastructure that supplied their proofs.",
+      "impactedEcosystem": "Private CAs, software publishers, transparency monitors and signing services",
+      "mitigationNow": "Model batching delays and proof sizes at normal issuance volumes. Test whether archived software can still be verified after a log goes offline.",
+      "summary": "The working group examines how private PKIs might use batching, logging and independent monitoring. Its use cases include code signing, archival verification and resistance to downgrade during migration.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-deploy-use-cases/",
+      "references": [
+        {
+          "label": "IETF PLANTS WG \u00b7 Datatracker record",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-deploy-use-cases/"
+        },
+        {
+          "label": "draft-ietf-plants-mtc-deploy-use-cases-01 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-deploy-use-cases-01.txt"
+        }
+      ]
+    },
+    {
+      "id": "ietf-plants-mtc-ldp",
+      "name": "Landmark Distribution Points for Merkle Tree Certificates",
+      "shortName": "MTC proof retrieval",
+      "domain": "PKI & Messaging",
+      "body": "IETF PLANTS WG",
+      "specRef": "draft-ietf-plants-mtc-ldp-00",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "An X.509 extension lists HTTPS endpoints where verifiers can request consistency proofs.",
+      "replaces": "Separate provisioning of landmark data to each verifier",
+      "blocker": "Verification depends on a trusted signed checkpoint and the proof data connecting it to the certificate.",
+      "impactedEcosystem": "CA operators, certificate libraries and relying parties",
+      "mitigationNow": "Test cold and cached validation. Verify that clients reject a proof chain inconsistent with their trusted checkpoint.",
+      "summary": "The proposal lets a verifier fetch the missing proofs for a landmark-relative certificate. A verifier can cache an authenticated landmark and request incremental updates.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-ldp/",
+      "references": [
+        {
+          "label": "IETF PLANTS WG \u00b7 Datatracker record",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-ldp/"
+        },
+        {
+          "label": "draft-ietf-plants-mtc-ldp-00 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-ldp-00.txt"
+        }
+      ]
+    },
+    {
+      "id": "irtf-cfrg-mlkem-security",
+      "name": "Security considerations for ML-KEM integrations",
+      "shortName": "Using ML-KEM",
+      "domain": "Core Cryptography",
+      "body": "IRTF CFRG",
+      "specRef": "draft-irtf-cfrg-ml-kem-security-considerations-01",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Research Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "Key and ciphertext lengths depend on the parameter set. The draft defines no new wire format.",
+      "replaces": "Protocol-specific assumptions about ML-KEM inputs and outputs",
+      "blocker": "An implementation can derive a different shared secret after ciphertext modification without reporting an explicit decapsulation failure.",
+      "impactedEcosystem": "Protocol authors, library maintainers and hardware implementers",
+      "mitigationNow": "Confirm that both peers use the same parameter set. Check input validation, fresh randomness and how the protocol confirms the shared key.",
+      "summary": "The research group explains how to use the FIPS 203 primitives, which values must remain secret and what happens when the ciphertext changes in transit.",
+      "url": "https://datatracker.ietf.org/doc/draft-irtf-cfrg-ml-kem-security-considerations/",
+      "references": [
+        {
+          "label": "IRTF CFRG \u00b7 Datatracker record",
+          "url": "https://datatracker.ietf.org/doc/draft-irtf-cfrg-ml-kem-security-considerations/"
+        },
+        {
+          "label": "draft-irtf-cfrg-ml-kem-security-considerations-01 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-irtf-cfrg-ml-kem-security-considerations-01.txt"
+        }
+      ]
+    },
+    {
+      "id": "irtf-cfrg-frodokem-security",
+      "name": "Security considerations for FrodoKEM integrations",
+      "shortName": "Using FrodoKEM",
+      "domain": "Core Cryptography",
+      "body": "IRTF CFRG",
+      "specRef": "draft-irtf-cfrg-frodokem-security-considerations-00",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Research Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "Standard FrodoKEM includes a public salt during encapsulation. The ephemeral variant omits it.",
+      "replaces": "Undifferentiated treatment of standard and ephemeral FrodoKEM keys",
+      "blocker": "The ephemeral variant assumes fewer than 256 ciphertexts per public key. Shared keys across services complicate enforcing the limit.",
+      "impactedEcosystem": "Protocol designers, cryptographic library authors and key service operators",
+      "mitigationNow": "Identify which variant each endpoint uses and how often a key can be reused. The draft recommends standard FrodoKEM for most applications.",
+      "summary": "The research group compares the two variants and their parameter sets. Standard FrodoKEM includes protections for repeated encapsulation to the same public key.",
+      "url": "https://datatracker.ietf.org/doc/draft-irtf-cfrg-frodokem-security-considerations/",
+      "references": [
+        {
+          "label": "IRTF CFRG \u00b7 Datatracker record",
+          "url": "https://datatracker.ietf.org/doc/draft-irtf-cfrg-frodokem-security-considerations/"
+        },
+        {
+          "label": "draft-irtf-cfrg-frodokem-security-considerations-00 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-irtf-cfrg-frodokem-security-considerations-00.txt"
+        }
+      ]
     }
   ]
 }
