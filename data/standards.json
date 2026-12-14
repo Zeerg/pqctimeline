@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-13",
   "stages": [
     {
       "id": "blocked",
@@ -1282,6 +1282,155 @@
         {
           "label": "RFC 9958 \u00b7 Post-Quantum Cryptography for Engineers",
           "url": "https://www.rfc-editor.org/rfc/rfc9958.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-tls-composite-mldsa",
+      "name": "Composite ML-DSA authentication in TLS 1.3",
+      "shortName": "TLS composite ML-DSA",
+      "domain": "Transport & Remote Access",
+      "body": "IETF TLS WG",
+      "specRef": "draft-ietf-tls-composite-mldsa-00",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "A composite signature carries ML-DSA and a traditional signature in one CertificateVerify value.",
+      "replaces": "Single-algorithm TLS certificate authentication",
+      "blocker": "The proposal distinguishes algorithms allowed in certificates from those allowed to sign the handshake. A peer must understand the negotiated composite scheme.",
+      "impactedEcosystem": "TLS libraries, certificate authorities and mutual TLS deployments",
+      "mitigationNow": "Test certificate chain validation separately from handshake signing. The draft limits RSA PKCS#1 v1.5 combinations to certificates.",
+      "summary": "The draft pairs ML-DSA with RSA, ECDSA, Ed25519 or Ed448. TLS 1.3 supplies its own context for the handshake transcript, so the composite signature operation uses an empty application context.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-composite-mldsa/",
+      "references": [
+        {
+          "label": "IETF \u00b7 Use of Composite ML-DSA in TLS 1.3",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-composite-mldsa/"
+        },
+        {
+          "label": "RFC 10073 \u00b7 Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
+          "url": "https://www.rfc-editor.org/rfc/rfc10073.html"
+        },
+        {
+          "label": "RFC 8446 - The Transport Layer Security (TLS) Protocol Version 1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc8446.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-ipsecme-pq-hybrid-auth",
+      "name": "Composite certificate authentication for IKEv2",
+      "shortName": "IKEv2 composite signatures",
+      "domain": "Transport & Remote Access",
+      "body": "IETF IPSECME WG",
+      "specRef": "draft-ietf-ipsecme-pq-hybrid-auth-01",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "One certificate chain and one AUTH payload carry the hybrid authentication material.",
+      "replaces": "Standalone RSA or ECDSA authentication of IKEv2 peers",
+      "blocker": "Both peers need to recognize the composite signature algorithm in the certificate and in the IKEv2 authentication exchange.",
+      "impactedEcosystem": "IPsec VPN gateways, remote access clients and private PKI",
+      "mitigationNow": "Test the composite certificate chain and peer authentication together. Check the selected key exchange independently.",
+      "summary": "The proposal pairs ML-DSA with a traditional signature in one credential. It addresses how VPN peers prove their identities, a separate operation from establishing session keys.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/",
+      "references": [
+        {
+          "label": "IETF \u00b7 Use of Composite Signatures in IKEv2",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/"
+        },
+        {
+          "label": "RFC 10073 \u00b7 Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
+          "url": "https://www.rfc-editor.org/rfc/rfc10073.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-ipsecme-frodokem",
+      "name": "FrodoKEM key exchange in IKEv2",
+      "shortName": "IKEv2 FrodoKEM",
+      "domain": "Transport & Remote Access",
+      "body": "IETF IPSECME WG",
+      "specRef": "draft-ietf-ipsecme-hybrid-kem-ikev2-frodo-03",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "Large encapsulation keys and ciphertexts can require multiple IKE fragments.",
+      "replaces": "Traditional Diffie-Hellman alone for IKE and Child SA keys",
+      "blocker": "The initial exchange has limited fragmentation options. The hybrid flow requires peers to negotiate support for an additional exchange.",
+      "impactedEcosystem": "IKEv2 clients, IPsec gateways and constrained network paths",
+      "mitigationNow": "Exercise fragmentation and reassembly at the smallest supported path MTU. Check initial establishment and Child SA creation separately.",
+      "summary": "The hybrid flow starts with a traditional exchange and adds FrodoKEM in `IKE_INTERMEDIATE`. The draft also discusses standalone FrodoKEM where the network can carry the larger initial messages.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-hybrid-kem-ikev2-frodo/",
+      "references": [
+        {
+          "label": "IETF \u00b7 Post-quantum Key Exchange in IKEv2 with FrodoKEM",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-hybrid-kem-ikev2-frodo/"
+        },
+        {
+          "label": "RFC 9370 \u00b7 Multiple Key Exchanges in the Internet Key Exchange Protocol Version 2 (IKEv2)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9370.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-lake-authkem",
+      "name": "Mutual authentication with KEMs in LAKE (EDHOC)",
+      "shortName": "LAKE KEM authentication",
+      "domain": "Constrained Devices",
+      "body": "IETF LAKE WG",
+      "specRef": "draft-ietf-lake-authkem-edhoc-01",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "Five mandatory messages, including message_4_KEM and message_5_KEM.",
+      "replaces": "Signature-based authentication for constrained peers",
+      "blocker": "Implementations must handle two additional message types and retrieve the correct static encapsulation key for each peer.",
+      "impactedEcosystem": "IoT clients, constrained gateways and EDHOC protocol libraries",
+      "mitigationNow": "Measure the full five-message exchange on the target link and test recovery when a final message is lost.",
+      "summary": "The draft uses an ephemeral KEM exchange to establish secrets and static KEM keys to authenticate both parties. The handshake can authenticate peers without digital signatures.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-lake-authkem-edhoc/",
+      "references": [
+        {
+          "label": "IETF \u00b7 KEM-based Authentication for EDHOC",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-lake-authkem-edhoc/"
+        },
+        {
+          "label": "RFC 9528 \u00b7 Ephemeral Diffie-Hellman Over COSE (EDHOC)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9528.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-uta-pqc-app",
+      "name": "Post-quantum deployment guidance for TLS applications",
+      "shortName": "TLS application guidance",
+      "domain": "Transport & Remote Access",
+      "body": "IETF UTA WG",
+      "specRef": "draft-ietf-uta-pqc-app-03",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Group Draft",
+      "targetWindow": "Publication date pending",
+      "wireImpact": "A larger initial ClientHello can span TCP segments. A retry adds another round trip.",
+      "replaces": "Application profiles designed around smaller classical key shares",
+      "blocker": "Middleboxes may drop a ClientHello that spans multiple segments. Delaying the hybrid share can increase latency when the server requests it.",
+      "impactedEcosystem": "Application developers, device manufacturers and TLS service operators",
+      "mitigationNow": "Compare sending a hybrid share immediately with advertising support and waiting for a retry. Record handshake failures, negotiated groups and latency through real intermediaries.",
+      "summary": "The guidance examines the trade-offs in sending traditional and hybrid key shares together. It covers TLS applications and supporting protocols such as DNS.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-uta-pqc-app/",
+      "references": [
+        {
+          "label": "IETF \u00b7 Post-Quantum Cryptography Recommendations for TLS-based Applications",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-uta-pqc-app/"
+        },
+        {
+          "label": "RFC 10024 \u00b7 Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc10024.html"
         }
       ]
     }
