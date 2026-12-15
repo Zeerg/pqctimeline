@@ -16,18 +16,31 @@
       "cloudfront",
       "terraform",
       "ELBSecurityPolicy",
-      "fips"
+      "fips",
+      "p-384",
+      "acm"
     ],
     "summary": "Terraform configuration pinning AWS hybrid ML-KEM policies on Application Load Balancers and CloudFront distributions.",
-    "note": "CRITICAL IaC GOTCHA: Terraform, CDK, and CloudFormation still default ALB listeners to legacy ELBSecurityPolicy-2016-08 unless ssl_policy is explicitly set.",
+    "note": "CRITICAL IaC GOTCHA: Terraform, CDK, and CloudFormation still default ALB listeners to legacy ELBSecurityPolicy-2016-08 unless ssl_policy is explicitly set. Setting key_algorithm = \"EC_secp384r1\" requests an ECDSA P-384 leaf certificate from ACM, which does not by itself avoid Chrome/Edge's March 15, 2027 distrust of 64 ECDSA P-256 issuing CAs (including 22 Amazon P-256 CAs); confirm the live issuing CA via the Tools tab TLS scanner or P-256 CA directory.",
     "verify": {
-      "hybrid": "aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'",
-      "cnsa2": "aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'",
+      "hybrid": "aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy' && openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'",
+      "cnsa2": "aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy' && openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'",
       "compat": "aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'"
     },
     "templates": {
       "hybrid": [
         "# aws-pqc-tls.tf — AWS ALB + CloudFront (Hybrid Modern)",
+        "# Request ECDSA P-384 leaf cert (confirm issuing CA is not P-256; also set EC_secp384r1 on us-east-1 cert for CloudFront)",
+        "resource \"aws_acm_certificate\" \"main\" {",
+        "  domain_name       = \"{{domain}}\"",
+        "  validation_method = \"DNS\"",
+        "  key_algorithm     = \"EC_secp384r1\"",
+        "",
+        "  lifecycle {",
+        "    create_before_destroy = true",
+        "  }",
+        "}",
+        "",
         "resource \"aws_lb_listener\" \"https_pqc\" {",
         "  load_balancer_arn = aws_lb.main.arn",
         "  port              = 443",
@@ -56,6 +69,17 @@
       ],
       "cnsa2": [
         "# aws-pqc-tls.tf — AWS ALB + CloudFront (CNSA 2.0 / FIPS PQ)",
+        "# Request ECDSA P-384 leaf cert (confirm issuing CA is not P-256; also set EC_secp384r1 on us-east-1 cert for CloudFront)",
+        "resource \"aws_acm_certificate\" \"main\" {",
+        "  domain_name       = \"{{domain}}\"",
+        "  validation_method = \"DNS\"",
+        "  key_algorithm     = \"EC_secp384r1\"",
+        "",
+        "  lifecycle {",
+        "    create_before_destroy = true",
+        "  }",
+        "}",
+        "",
         "resource \"aws_lb_listener\" \"https_pqc\" {",
         "  load_balancer_arn = aws_lb.main.arn",
         "  port              = 443",
@@ -122,6 +146,14 @@
       {
         "label": "Amazon CloudFront Security Policies",
         "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html"
+      },
+      {
+        "label": "AWS ACM Certificate Characteristics & Key Algorithms",
+        "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html"
+      },
+      {
+        "label": "Terraform aws_acm_certificate Resource (key_algorithm)",
+        "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate"
       }
     ]
   },
