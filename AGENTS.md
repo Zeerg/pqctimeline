@@ -8,6 +8,7 @@ Welcome, agents and humans. This repo powers [pqctimeline.com](https://pqctimeli
 
 ```text
 data/
+├── index.json           # generated dataset manifest (counts, updated dates, canonical URLs)
 ├── meta.json            # security profiles + config category manifest
 ├── timeline.json        # Overview PQC milestone timeline
 ├── advisories.json      # Overview advisories (government, standards, industry)
@@ -21,7 +22,7 @@ js/config-render.js      # config template/verify renderer & CNSA 2.0 KEM label 
 app.js, index.html, styles.css
 scripts/validate.py      # schema + security validator (runs in CI)
 scripts/config_checks.py # CNSA 2.0 template & verify.cnsa2 lint checks (imported by validate.py)
-scripts/generate-llms.py # regenerates llms.txt, llms-full.txt, robots.txt, sitemap.xml
+scripts/generate-llms.py # regenerates llms.txt, llms-full.txt, data/index.json, robots.txt, sitemap.xml
 scripts/stage-site.sh    # stages public static site allowlist into _site/
 scripts/check-site.py    # verifies local links in staged index.html, sitemap.xml, llms.txt
 ```
@@ -86,7 +87,7 @@ Copy an existing entry of the same kind as your template; the exact required key
 ## Before you open a PR
 
 ```bash
-python3 scripts/generate-llms.py   # regenerate llms.txt, llms-full.txt, robots.txt, sitemap.xml
+python3 scripts/generate-llms.py   # regenerate llms.txt, llms-full.txt, data/index.json, robots.txt, sitemap.xml
 python3 scripts/validate.py
 node --check app.js
 node --check --input-type=module < tools/microunkernel.js
@@ -97,7 +98,7 @@ python3 scripts/check-site.py _site
 
 Any newly deployed root asset or JS module directory (such as `js/` or `lib/`) must be added to the canonical allowlist in `scripts/stage-site.sh`.
 
-CI fails if `llms.txt`, `llms-full.txt`, `robots.txt` or `sitemap.xml` are out of sync with `data/*.json`, so commit the regenerated files with your change. To preview locally: `python3 -m http.server 4173`.
+CI fails if `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, or `data/index.json` are out of sync with `data/*.json`, so commit the regenerated files with your change. To preview locally: `python3 -m http.server 4173`.
 
 ## Pull request flow
 
