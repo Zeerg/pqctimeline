@@ -1364,6 +1364,8 @@
         </div>
       </div>
 
+      ${window.PqcStandardsSpec.renderStandardSpecSection(active, { escapeHtml, formatInlineCode })}
+
       <div class="mitigation-box">
         <strong>Mitigation Today:</strong> ${formatInlineCode(active.mitigationNow)}
       </div>
@@ -1416,6 +1418,10 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
+
+    document.getElementById('copyStandardJsonBtn').addEventListener('click', (e) => {
+      copyText(JSON.stringify(active, null, 2), e.currentTarget, `Copied ${active.shortName || active.name} JSON`);
+    });
   }
 
   // =========================================================================
