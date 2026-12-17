@@ -70,7 +70,7 @@
       "shortName": "DNSSEC PQC",
       "domain": "Internet Infrastructure",
       "body": "IETF DNSOP",
-      "specRef": "draft-westerbaan-dnssec-mldsa \u00b7 draft-ietf-dnsop-multi-alg-rules \u00b7 FIPS 206",
+      "specRef": "draft-westerbaan-dnssec-mldsa \u00b7 draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07 \u00b7 draft-ietf-dnsop-multi-alg-rules",
       "status": "blocked",
       "stage": 1,
       "statusLabel": "Blocked \u00b7 1,232 B UDP MTU",
@@ -251,14 +251,14 @@
       "shortName": "TLS 1.3 Pure ML-KEM / ML-DSA",
       "domain": "Transport & Remote Access",
       "body": "IETF TLS WG",
-      "specRef": "draft-ietf-tls-mlkem (IESG Approved) \u00b7 draft-ietf-tls-mldsa (Stream Hold)",
+      "specRef": "draft-ietf-tls-mlkem-11 \u00b7 draft-ietf-tls-mldsa-06",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 Pure KEM Approved",
-      "targetWindow": "2027 (Pure ML-KEM RFC \u00b7 ML-DSA Appeal)",
+      "statusLabel": "RFC Editor queue",
+      "targetWindow": "Publication dates pending",
       "wireImpact": "1.1-1.6 KB pure ML-KEM \u00b7 2.4-4.6 KB ML-DSA handshake sigs",
       "replaces": "Hybrid PQ/T KEX (when pure CNSA 2.0 required) & RSA/ECDSA TLS Auth",
-      "blocker": "`draft-ietf-tls-mlkem-11` (pure `ML-KEM-512`/`768`/`1024` NamedGroups for CNSA 2.0 and post-hybrid profiles) is IESG-approved awaiting RFC assignment; `draft-ietf-tls-mldsa-06` completed IESG evaluation but was placed on Stream Hold on Nov 24, 2026 pending an IAB appeal.",
+      "blocker": "The RFC Editor is processing separate drafts for standalone ML-KEM key agreement and ML-DSA authentication. Track the two publications independently.",
       "impactedEcosystem": "OpenSSL 3.5+, BoringSSL, AWS-LC, NSS, NSS/CNSA 2.0 Federal Systems, Private mTLS Service Meshes",
       "mitigationNow": "Deploy standardized hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` (`RFC 10024`) in production today; use pure `ML-KEM-1024` only in closed CNSA 2.0 environments where both peers explicitly support it.",
       "summary": "Companion IETF TLS WG specifications to `RFC 10024` defining standalone (non-hybrid) `ML-KEM` key agreement (IESG-approved) and `ML-DSA` certificate authentication in TLS 1.3.",
@@ -802,11 +802,11 @@
       "specRef": "draft-ietf-mls-pq-ciphersuites \u00b7 RFC 9420",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 IESG Evaluation (Dec 2026)",
-      "targetWindow": "2027",
+      "statusLabel": "IESG evaluation deferred",
+      "targetWindow": "Publication date pending",
       "wireImpact": "Larger TreeKEM Ratchet Tree commits (X-Wing / ML-KEM-768 + ML-DSA)",
       "replaces": "Classical X25519/P-256 TreeKEM & Ed25519 MLS Ciphersuites",
-      "blocker": "`draft-ietf-mls-pq-ciphersuites-08` moved into active IESG Evaluation in Dec 2026 (scheduled for Dec 17, 2026 IESG telechat); downstream deployment depends on finalized HPKE PQ KEM identifiers and client bandwidth optimizations for large federated groups.",
+      "blocker": "The IESG deferred evaluation of revision 08. Deployment depends on compatible HPKE algorithms and client support for larger group messages.",
       "impactedEcosystem": "Apple iMessage, Google Messages / RCS MLS, Cisco Webex, Discord DAVE, Matrix / Element, Wire, Wickr, Federated E2EE Collaboration",
       "mitigationNow": "Keep messaging transport layers wrapped in hybrid `X25519MLKEM768` TLS 1.3 and prefer apps already shipping bilateral hybrid PQC (`Signal PQXDH/SPQR`, `Apple PQ3`) while enterprise MLS clients prepare `draft-ietf-mls-pq-ciphersuites` upgrades.",
       "summary": "Adds post-quantum hybrid KEM (`X-Wing` / `ML-KEM`) and signature cipher suites to `RFC 9420` Messaging Layer Security (`MLS`), bringing HNDL protection to scalable enterprise and consumer group messaging.",
@@ -1105,17 +1105,17 @@
       "shortName": "TLS 1.3 ML-DSA Certs",
       "domain": "Transport & Remote Access",
       "body": "IETF TLS WG",
-      "specRef": "draft-ietf-tls-mldsa-06 (Stream Hold)",
-      "status": "blocked",
-      "stage": 1,
-      "statusLabel": "Blocked \u00b7 Stream Hold (IAB Appeal)",
-      "targetWindow": "2027 (Pending IAB Appeal)",
+      "specRef": "draft-ietf-tls-mldsa-06",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "RFC Editor \u00b7 In Progress",
+      "targetWindow": "Publication date pending",
       "wireImpact": "1,312-2,592 B pubkey / 2,420-4,627 B handshake signature",
       "replaces": "RSA-PSS / ECDSA / Ed25519 TLS 1.3 CertificateVerify Signatures",
-      "blocker": "`draft-ietf-tls-mldsa-06` reached the RFC Editor Queue, then moved to `Stream Hold` on Nov 24, 2026 pending an IAB appeal (filed Nov 11, 2026) disputing TLS WG consensus on standalone ML-DSA versus composite/hybrid alternatives.",
+      "blocker": "The RFC Editor lifted the stream hold on 15 December 2026. Editing and publication are still pending.",
       "impactedEcosystem": "OpenSSL 3.5+, BoringSSL, AWS-LC, NSS, Private mTLS Service Meshes, CNSA 2.0 TLS Profiles",
       "mitigationNow": "Keep public TLS on hybrid `X25519MLKEM768` (`RFC 10024`) with classical certificates ahead of WebPKI Merkle Tree Certificates (`Q1 2027`), and restrict standalone `ML-DSA` TLS auth to closed private PKI / CNSA 2.0 environments.",
-      "summary": "Specifies `FIPS 204 ML-DSA` signature schemes for TLS 1.3 `CertificateVerify` and `signature_algorithms` authentication; currently paused in the RFC Editor Queue under a Stream Hold while the IAB reviews a formal appeal.",
+      "summary": "The proposal defines ML-DSA signature schemes for TLS 1.3 authentication, including how peers advertise support and sign the handshake in CertificateVerify.",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/",
       "references": [
         {
@@ -1125,6 +1125,10 @@
         {
           "label": "NIST FIPS 204 (ML-DSA Final Standard)",
           "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+          "label": "Datatracker \u00b7 Publication queue history",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/history/"
         }
       ]
     },
@@ -1229,7 +1233,7 @@
       "shortName": "FrodoKEM in PKI",
       "domain": "PKI & Messaging",
       "body": "IETF LAMPS WG",
-      "specRef": "draft-ietf-lamps-frodokem-certificates-00 \u00b7 draft-ietf-lamps-cms-frodokem-01",
+      "specRef": "draft-ietf-lamps-frodokem-certificates-01 \u00b7 draft-ietf-lamps-cms-frodokem-01",
       "status": "in-draft",
       "stage": 2,
       "statusLabel": "Working Group Draft",
@@ -1634,6 +1638,470 @@
         {
           "label": "draft-irtf-cfrg-frodokem-security-considerations-00 \u00b7 Draft text",
           "url": "https://www.ietf.org/archive/id/draft-irtf-cfrg-frodokem-security-considerations-00.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-vitap-ml-dsa-webauthn",
+      "name": "ML-DSA credentials for passwordless WebAuthn",
+      "shortName": "WebAuthn with ML-DSA",
+      "domain": "Identity & Authentication",
+      "body": "Individual submission",
+      "specRef": "draft-vitap-ml-dsa-webauthn-05",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Credential registration carries an ML-DSA public key in COSE. Assertions carry larger signatures.",
+      "replaces": "Classical WebAuthn credential signatures",
+      "blocker": "The client, authenticator and relying party all need to understand the credential algorithm.",
+      "impactedEcosystem": "Authenticator vendors, browser teams and identity providers",
+      "mitigationNow": "Test registration and sign-in separately, including the size limits on stored credential keys.",
+      "summary": "The authors describe how an authenticator could create an ML-DSA credential and how a relying party could verify a subsequent assertion.",
+      "url": "https://datatracker.ietf.org/doc/draft-vitap-ml-dsa-webauthn/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-vitap-ml-dsa-webauthn/"
+        },
+        {
+          "label": "draft-vitap-ml-dsa-webauthn-05 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-vitap-ml-dsa-webauthn-05.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-harrison-sshm-mlkem",
+      "name": "Standalone ML-KEM for SSH transport",
+      "shortName": "Pure ML-KEM for SSH",
+      "domain": "Transport & Remote Access",
+      "body": "Individual submission",
+      "specRef": "draft-harrison-sshm-mlkem-03",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "The proposed methods exchange a KEM public key and ciphertext without an elliptic-curve share.",
+      "replaces": "Hybrid or classical SSH key exchange",
+      "blocker": "SSH implementations must agree on the method name and exchange hash.",
+      "impactedEcosystem": "SSH libraries, clients and servers",
+      "mitigationNow": "Record the negotiated method in interoperability tests. Check host authentication independently.",
+      "summary": "The proposal pairs ML-KEM-512 and ML-KEM-768 with SHA-256 and ML-KEM-1024 with SHA-384. These methods are distinct from hybrid SSH key exchange.",
+      "url": "https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/"
+        },
+        {
+          "label": "draft-harrison-sshm-mlkem-03 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-harrison-sshm-mlkem-03.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-rpe-ssh-x509-mldsa",
+      "name": "SSH authentication with ML-DSA X.509 certificates",
+      "shortName": "X.509 ML-DSA in SSH",
+      "domain": "Transport & Remote Access",
+      "body": "Individual submission",
+      "specRef": "draft-rpe-ssh-x509-mldsa-01",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "The SSH key type identifies the ML-DSA parameter set in the X.509 public key.",
+      "replaces": "Classical algorithms in the RFC 6187 certificate format",
+      "blocker": "An SSH stack with native ML-DSA keys may lack the X.509 certificate format.",
+      "impactedEcosystem": "SSH gateways, PKI teams and certificate-based SSH deployments",
+      "mitigationNow": "Check certificate parsing and trust validation for each advertised SSH key type.",
+      "summary": "The draft proposes x509v3-mldsa-44, x509v3-mldsa-65 and x509v3-mldsa-87 identifiers for SSH implementations that support X.509 credentials.",
+      "url": "https://datatracker.ietf.org/doc/draft-rpe-ssh-x509-mldsa/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-rpe-ssh-x509-mldsa/"
+        },
+        {
+          "label": "draft-rpe-ssh-x509-mldsa-01 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-rpe-ssh-x509-mldsa-01.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-vicente-acme-pqc-agility-profile",
+      "name": "Expressing post-quantum policy in ACME orders",
+      "shortName": "ACME agility profile",
+      "domain": "Public PKI & Browsers",
+      "body": "Individual submission",
+      "specRef": "draft-vicente-acme-pqc-agility-profile-05",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "The ACME directory and individual orders can carry pqcAgility metadata.",
+      "replaces": "Out-of-band agreement on account and order policy",
+      "blocker": "Clients and servers need a common interpretation of the account threshold.",
+      "impactedEcosystem": "ACME clients, certificate authorities and private PKI operators",
+      "mitigationNow": "Check how test accounts handle an order below the declared threshold and how older clients handle extra fields.",
+      "summary": "The proposed extension lets an account declare a readiness threshold. A server evaluates each order against the policy before issuing a certificate.",
+      "url": "https://datatracker.ietf.org/doc/draft-vicente-acme-pqc-agility-profile/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-vicente-acme-pqc-agility-profile/"
+        },
+        {
+          "label": "draft-vicente-acme-pqc-agility-profile-05 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-vicente-acme-pqc-agility-profile-05.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-rosomakho-tls-ecdhe-mlkem512",
+      "name": "ML-KEM-512 hybrid groups for TLS and DTLS",
+      "shortName": "TLS with ML-KEM-512",
+      "domain": "Transport & Remote Access",
+      "body": "Individual submission",
+      "specRef": "draft-rosomakho-tls-ecdhe-mlkem512-01",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Smaller key shares can reduce the size of the initial client message.",
+      "replaces": "Hybrid groups using larger ML-KEM parameters",
+      "blocker": "The smaller parameter set changes the security level and may fall outside deployment policy.",
+      "impactedEcosystem": "Constrained TLS clients, DTLS devices and network operators",
+      "mitigationNow": "Measure the complete handshake against link limits and confirm the required security level before testing these groups.",
+      "summary": "The authors propose MLKEM512X25519 and SecP256r1MLKEM512 for TLS 1.3 and DTLS 1.3 where fragmentation and device resources constrain deployment.",
+      "url": "https://datatracker.ietf.org/doc/draft-rosomakho-tls-ecdhe-mlkem512/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-rosomakho-tls-ecdhe-mlkem512/"
+        },
+        {
+          "label": "draft-rosomakho-tls-ecdhe-mlkem512-01 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-rosomakho-tls-ecdhe-mlkem512-01.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-preussmattsson-tls-mlkem1024-x448",
+      "name": "X448 hybrid key exchange for TLS 1.3",
+      "shortName": "TLS with X448 and ML-KEM",
+      "domain": "Transport & Remote Access",
+      "body": "Individual submission",
+      "specRef": "draft-preussmattsson-tls-mlkem1024-x448-04",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Each key share adds an X448 component to ML-KEM-768 or ML-KEM-1024.",
+      "replaces": "Hybrid TLS groups using X25519 or a NIST curve",
+      "blocker": "Client and server libraries must implement X448 and the same hybrid encoding.",
+      "impactedEcosystem": "TLS implementers and operators evaluating stronger classical parameters",
+      "mitigationNow": "Check X448 support and compare handshake sizes and latency with existing hybrid groups.",
+      "summary": "The proposal defines MLKEM768X448 and MLKEM1024X448. It gives both parameter sets the same classical component while varying the ML-KEM security level.",
+      "url": "https://datatracker.ietf.org/doc/draft-preussmattsson-tls-mlkem1024-x448/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-preussmattsson-tls-mlkem1024-x448/"
+        },
+        {
+          "label": "draft-preussmattsson-tls-mlkem1024-x448-04 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-preussmattsson-tls-mlkem1024-x448-04.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-preussmattsson-tls-hqckem",
+      "name": "HQC key agreement options for TLS 1.3",
+      "shortName": "TLS with HQC",
+      "domain": "Transport & Remote Access",
+      "body": "Individual submission",
+      "specRef": "draft-preussmattsson-tls-hqckem-03",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Combining multiple KEMs increases key share sizes and may require more transport segments.",
+      "replaces": "TLS groups based only on classical curves or lattice KEMs",
+      "blocker": "The proposed groups have different key sizes and need interoperable identifiers.",
+      "impactedEcosystem": "TLS library authors and service operators",
+      "mitigationNow": "Measure the proposed combinations separately and record how clients handle retries and oversized handshakes.",
+      "summary": "Nine proposed groups cover standalone HQC and combinations with ML-KEM, X25519 or X448. The aim is to offer code-based key agreement alongside lattice-based options.",
+      "url": "https://datatracker.ietf.org/doc/draft-preussmattsson-tls-hqckem/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-preussmattsson-tls-hqckem/"
+        },
+        {
+          "label": "draft-preussmattsson-tls-hqckem-03 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-preussmattsson-tls-hqckem-03.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-reddy-hpke-hqc",
+      "name": "HQC encapsulation for Hybrid Public Key Encryption",
+      "shortName": "HPKE with HQC",
+      "domain": "Core Cryptography",
+      "body": "Individual submission",
+      "specRef": "draft-reddy-hpke-hqc-01",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Six KEM identifiers distinguish the proposed standalone and hybrid key encodings.",
+      "replaces": "Existing HPKE key encapsulation choices",
+      "blocker": "Implementations must agree on the key encoding, validation rules and KEM identifier.",
+      "impactedEcosystem": "HPKE libraries and applications that encrypt to a recipient key",
+      "mitigationNow": "Test key serialization and recipient interoperability independently for each proposed suite.",
+      "summary": "Three HQC parameter sets and three hybrids with P-256, X25519 or P-384 use the existing HPKE key schedule and encryption interface.",
+      "url": "https://datatracker.ietf.org/doc/draft-reddy-hpke-hqc/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-reddy-hpke-hqc/"
+        },
+        {
+          "label": "draft-reddy-hpke-hqc-01 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-reddy-hpke-hqc-01.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-rosomakho-lamps-mldsa-mlkem-seed-only",
+      "name": "Seed-only interchange for ML-DSA and ML-KEM private keys",
+      "shortName": "Seed-only private keys",
+      "domain": "PKI & Messaging",
+      "body": "Individual submission",
+      "specRef": "draft-rosomakho-lamps-mldsa-mlkem-seed-only-00",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Private key export would carry only the seed. Public key encodings stay unchanged.",
+      "replaces": "Expanded or combined private key export under RFC 9881 and RFC 9935",
+      "blocker": "Existing backups and import tools may rely on expanded private keys.",
+      "impactedEcosystem": "Key vaults, PKI libraries and backup systems",
+      "mitigationNow": "Test migration with disposable keys and verify that import regenerates the same public key. Retain support for restoring legacy backups.",
+      "summary": "The authors propose requiring the seed form for new private key interchange while allowing legacy importers to read expanded and combined forms.",
+      "url": "https://datatracker.ietf.org/doc/draft-rosomakho-lamps-mldsa-mlkem-seed-only/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-rosomakho-lamps-mldsa-mlkem-seed-only/"
+        },
+        {
+          "label": "draft-rosomakho-lamps-mldsa-mlkem-seed-only-00 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-rosomakho-lamps-mldsa-mlkem-seed-only-00.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-reddy-ipsecme-ikev2-hqc",
+      "name": "HQC key exchange for IKEv2",
+      "shortName": "IKEv2 with HQC",
+      "domain": "Transport & Remote Access",
+      "body": "Individual submission",
+      "specRef": "draft-reddy-ipsecme-ikev2-hqc-00",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Large HQC payloads can exceed the path MTU before IKE fragmentation becomes available.",
+      "replaces": "Classical-only IKE key establishment",
+      "blocker": "RFC 7383 fragmentation cannot split IKE_SA_INIT. Both peers must negotiate fragmentation for later exchanges.",
+      "impactedEcosystem": "VPN gateways and IPsec client implementers",
+      "mitigationNow": "Measure the initial exchange separately from additional exchanges and confirm peer fragmentation support.",
+      "summary": "The draft proposes three HQC methods to derive IKE and Child SA keys. Peers could use HQC alone or combine it with other exchanges.",
+      "url": "https://datatracker.ietf.org/doc/draft-reddy-ipsecme-ikev2-hqc/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-reddy-ipsecme-ikev2-hqc/"
+        },
+        {
+          "label": "draft-reddy-ipsecme-ikev2-hqc-00 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-reddy-ipsecme-ikev2-hqc-00.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-sheffer-tls-pq-hsts",
+      "name": "An HTTP policy for post-quantum certificate authentication",
+      "shortName": "Require-PQ-Auth",
+      "domain": "Public PKI & Browsers",
+      "body": "Individual submission",
+      "specRef": "draft-sheffer-tls-pq-hsts-00",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "An HTTPS response header sets a policy for later connections to the origin.",
+      "replaces": "Continued acceptance of classical certificate chains for opted-in origins",
+      "blocker": "Enforcing the policy before every endpoint has a compatible chain can disrupt future visits.",
+      "impactedEcosystem": "HTTP clients, browsers, CDNs and certificate operators",
+      "mitigationNow": "Check chain consistency across endpoints and test renewal and recovery in an isolated environment.",
+      "summary": "The proposed Require-PQ-Auth header lets an origin request quantum-resistant authentication on subsequent connections while clients still retain classical trust anchors.",
+      "url": "https://datatracker.ietf.org/doc/draft-sheffer-tls-pq-hsts/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-sheffer-tls-pq-hsts/"
+        },
+        {
+          "label": "draft-sheffer-tls-pq-hsts-00 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-sheffer-tls-pq-hsts-00.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-buck-dkim-pq-dkim1",
+      "name": "Post-quantum signatures for DomainKeys Identified Mail",
+      "shortName": "Post-quantum DKIM",
+      "domain": "Email & Messaging",
+      "body": "Individual submission",
+      "specRef": "draft-buck-dkim-pq-dkim1-00",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Signatures increase mail header size while public keys consume DNS TXT response space.",
+      "replaces": "Messages with a single classical DKIM signature",
+      "blocker": "Receivers may have different signature support, DNS limits and header size limits.",
+      "impactedEcosystem": "Mail providers, DNS operators and DKIM validators",
+      "mitigationNow": "Test dual-signed messages through forwarders and inspect the full DNS response for each selector.",
+      "summary": "The draft considers separate classical and post-quantum DKIM-Signature fields on the same message, retaining the existing RSA and Ed25519 algorithms.",
+      "url": "https://datatracker.ietf.org/doc/draft-buck-dkim-pq-dkim1/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-buck-dkim-pq-dkim1/"
+        },
+        {
+          "label": "draft-buck-dkim-pq-dkim1-00 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-buck-dkim-pq-dkim1-00.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-liu-iotops-pqc-dnp-sav5",
+      "name": "DNP3 Secure Authentication v5 migration for field devices",
+      "shortName": "DNP3 authentication",
+      "domain": "Industrial OT & IoT",
+      "body": "Individual submission",
+      "specRef": "draft-liu-iotops-pqc-dnp-sav5-02",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "The proposed exchange carries ML-KEM and ML-DSA material before symmetric session authentication.",
+      "replaces": "Classical credential provisioning in existing DNP3 SAv5 deployments",
+      "blocker": "Remote outstations need a recovery path when credential replacement fails.",
+      "impactedEcosystem": "Industrial gateways, control centers and field device operators",
+      "mitigationNow": "Exercise key replacement, quarantine and recovery on a representative offline test system.",
+      "summary": "The authors propose an interoperability baseline with ML-KEM-768, ML-DSA-65, HKDF-SHA-256 and HMAC-SHA-256. The profile covers device enrollment through retirement.",
+      "url": "https://datatracker.ietf.org/doc/draft-liu-iotops-pqc-dnp-sav5/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-liu-iotops-pqc-dnp-sav5/"
+        },
+        {
+          "label": "draft-liu-iotops-pqc-dnp-sav5-02 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-liu-iotops-pqc-dnp-sav5-02.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-liu-iotops-pqc-wireguard",
+      "name": "Managing post-quantum preshared keys for WireGuard fleets",
+      "shortName": "WireGuard key provisioning",
+      "domain": "Industrial OT & IoT",
+      "body": "Individual submission",
+      "specRef": "draft-liu-iotops-pqc-wireguard-03",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Provisioning runs separately from the existing WireGuard handshake and data packets.",
+      "replaces": "Manual distribution and rotation of tunnel preshared keys",
+      "blocker": "Management systems must detect when the two peers have installed different keys.",
+      "impactedEcosystem": "Managed IoT devices, industrial gateways and fleet operators",
+      "mitigationNow": "Track installed key versions at both endpoints and test recovery from a missed rotation.",
+      "summary": "The proposal describes provisioning and rotation for managed peers. An appendix explores an ML-KEM-768 and ML-DSA bootstrap without changing native WireGuard messages.",
+      "url": "https://datatracker.ietf.org/doc/draft-liu-iotops-pqc-wireguard/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-liu-iotops-pqc-wireguard/"
+        },
+        {
+          "label": "draft-liu-iotops-pqc-wireguard-03 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-liu-iotops-pqc-wireguard-03.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-jones-scitt-pqc-migration",
+      "name": "Migrating detached evidence from Ed25519 to ML-DSA-87",
+      "shortName": "Detached COSE evidence",
+      "domain": "PKI & Messaging",
+      "body": "Individual submission",
+      "specRef": "draft-jones-scitt-pqc-migration-01",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Two COSE signatures can refer to the same evidence while their signed envelopes differ.",
+      "replaces": "References tied to a single Ed25519 envelope",
+      "blocker": "A reference to the signed envelope can change even when the evidence itself is identical.",
+      "impactedEcosystem": "Software supply chain teams, transparency services and archive operators",
+      "mitigationNow": "Check which references cover evidence bytes and which cover signatures. Compare verification results for each envelope.",
+      "summary": "The experimental submission uses synthetic evidence to show what changes during re-signing and how recipients can report independent verification results.",
+      "url": "https://datatracker.ietf.org/doc/draft-jones-scitt-pqc-migration/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-jones-scitt-pqc-migration/"
+        },
+        {
+          "label": "draft-jones-scitt-pqc-migration-01 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-jones-scitt-pqc-migration-01.txt"
+        }
+      ]
+    },
+    {
+      "id": "draft-peterson-stir-pq-agility",
+      "name": "Migrating STIR telephone identity signatures",
+      "shortName": "Post-quantum STIR",
+      "domain": "Identity & Authentication",
+      "body": "Individual submission",
+      "specRef": "draft-peterson-stir-pq-agility-00",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Individual Internet-Draft",
+      "targetWindow": "No publication commitment",
+      "wireImpact": "Larger PASSporT signatures increase the size of SIP requests.",
+      "replaces": "Classical caller identity signatures",
+      "blocker": "SIP intermediaries must accommodate larger requests while verification services migrate.",
+      "impactedEcosystem": "Telephone carriers, SIP vendors and STIR verification services",
+      "mitigationNow": "Measure full SIP messages across intermediaries and verify certificate support before changing the signing service.",
+      "summary": "The proposal combines ML-DSA-65 with ES384 for PASSporT and discusses how to sequence certificate changes and prevent downgrade during migration.",
+      "url": "https://datatracker.ietf.org/doc/draft-peterson-stir-pq-agility/",
+      "references": [
+        {
+          "label": "IETF Datatracker \u00b7 Individual submission",
+          "url": "https://datatracker.ietf.org/doc/draft-peterson-stir-pq-agility/"
+        },
+        {
+          "label": "draft-peterson-stir-pq-agility-00 \u00b7 Draft text",
+          "url": "https://www.ietf.org/archive/id/draft-peterson-stir-pq-agility-00.txt"
         }
       ]
     }
