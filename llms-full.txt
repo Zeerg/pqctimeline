@@ -452,11 +452,16 @@ frontend https_in
 - Minimum Version: Caddy 2.10+ · Go 1.24+
 - Support: Default (Go 1.24+)
 - Summary: Uses Go’s native crypto/tls stack, negotiating X25519MLKEM768 automatically since Go 1.24 with zero OpenSSL dependency.
-- Note: Check `caddy build-info | grep ^go` to confirm Go 1.24+. For strict CNSA 2.0 Level 5 (ML-KEM-1024), terminate via OpenSSL 3.5+.
+- Note: Check `caddy build-info | grep ^go` to confirm Go 1.24+. For strict CNSA 2.0 Level 5 (ML-KEM-1024), terminate via OpenSSL 3.5+. Global key_type p384 requests an ECDSA P-384 leaf key, which by itself does not avoid Chrome/Edge's March 15, 2027 distrust of 64 ECDSA P-256 issuing CAs (including Caddy's ZeroSSL fallback); confirm the issuing CA key using the Tools tab TLS scanner or P-256 CA directory.
 
 **Hybrid Modern (Recommended):**
 ```caddy
 # Caddyfile — Hybrid Modern (Go 1.24+ Native X25519MLKEM768)
+{
+    # Request ECDSA P-384 leaf keys (confirm issuing CA is not P-256)
+    key_type p384
+}
+
 example.com {
     tls {
         protocols tls1.3
@@ -477,6 +482,11 @@ example.com {
 ```caddy
 # Caddyfile — Strict TLS 1.3 + Hybrid PQC
 # Note: Go crypto/tls supports X25519MLKEM768 natively; for ML-KEM-1024 use OpenSSL 3.5+
+{
+    # Request ECDSA P-384 leaf keys (confirm issuing CA is not P-256)
+    key_type p384
+}
+
 example.com {
     tls {
         protocols tls1.3
@@ -512,11 +522,11 @@ example.com {
 }
 ```
 
-**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null && openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'`
 
 **Verify (Transitional):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [Caddy TLS Directive Docs](https://caddyserver.com/docs/caddyfile/directives/tls), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
+**References:** [Caddy Global Options (key_type)](https://caddyserver.com/docs/caddyfile/options), [Caddy TLS Directive Docs](https://caddyserver.com/docs/caddyfile/directives/tls), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
 #### Envoy / Istio
 - Minimum Version: Envoy 1.33+ · BoringSSL PQ
@@ -604,11 +614,21 @@ transport_socket:
 - Minimum Version: Traefik v3.5+ · Go 1.24+
 - Support: Native Go 1.24+
 - Summary: Enforces TLS 1.3 with hybrid ML-KEM key exchange in Traefik dynamic TLS options or Kubernetes TLSOption CRDs.
-- Note: Explicit `curvePreferences: [X25519MLKEM768]` requires Traefik v3.5.0+ (PR #11731). On Traefik v3.4 with Go 1.24+, omit `curvePreferences` to let Go negotiate X25519MLKEM768 automatically. Confirm version via `traefik version`.
+- Note: Explicit `curvePreferences: [X25519MLKEM768]` requires Traefik v3.5.0+ (PR #11731). On Traefik v3.4 with Go 1.24+, omit `curvePreferences` to let Go negotiate X25519MLKEM768 automatically. Confirm version via `traefik version`. certificatesResolvers.<name>.acme.keyType: EC384 belongs in static config (traefik.yml) and requests a P-384 leaf key; because Chrome/Edge's March 15, 2027 distrust targets P-256 issuing CAs rather than leaf keys alone, confirm your issuing CA via the Tools tab TLS scanner or P-256 CA directory.
 
 **Hybrid Modern (Recommended):**
 ```yaml
-# dynamic/tls-pqc.yml — Traefik Hybrid Modern
+# 1. Static configuration (traefik.yml) — Request ECDSA P-384 ACME leaf keys
+#    (confirm issuing CA is not P-256; keep separate from dynamic config)
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: ops@example.com
+      storage: acme.json
+      keyType: EC384
+      tlsChallenge: {}
+
+# 2. Dynamic configuration (dynamic/tls-pqc.yml) — Traefik Hybrid Modern
 tls:
   options:
     default:
@@ -622,7 +642,17 @@ tls:
 
 **CNSA 2.0 (No explicit ML-KEM-1024):**
 ```yaml
-# dynamic/tls-pqc.yml — Traefik Strict TLS 1.3
+# 1. Static configuration (traefik.yml) — Request ECDSA P-384 ACME leaf keys
+#    (confirm issuing CA is not P-256; keep separate from dynamic config)
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: ops@example.com
+      storage: acme.json
+      keyType: EC384
+      tlsChallenge: {}
+
+# 2. Dynamic configuration (dynamic/tls-pqc.yml) — Traefik Strict TLS 1.3
 tls:
   options:
     default:
@@ -651,11 +681,11 @@ tls:
         - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256
 ```
 
-**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief </dev/null && openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'`
 
 **Verify (Transitional):** `openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
 
-**References:** [Traefik Proxy v3.5 Release (X25519MLKEM768 Support)](https://traefik.io/blog/traefik-proxy-v3-5), [Traefik HTTPS & TLS Options Docs](https://doc.traefik.io/traefik/https/tls/), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
+**References:** [Traefik Proxy v3.5 Release (X25519MLKEM768 Support)](https://traefik.io/blog/traefik-proxy-v3-5), [Traefik ACME Certificate Resolver Docs (keyType)](https://doc.traefik.io/traefik/reference/install-configuration/tls/certificate-resolvers/acme/), [Traefik HTTPS & TLS Options Docs](https://doc.traefik.io/traefik/https/tls/), [Go crypto/tls Post-Quantum KEX Docs](https://pkg.go.dev/crypto/tls)
 
 #### Kong API Gateway
 - Minimum Version: Kong Gateway 3.10+ (OpenSSL 3.5+)
@@ -1417,16 +1447,32 @@ $HTTP["scheme"] == "https" {
 - Minimum Version: AWS PQ Policies (2025-09+)
 - Support: Opt-In ALB · Default CF
 - Summary: Terraform configuration pinning AWS hybrid ML-KEM policies on Application Load Balancers and CloudFront distributions.
-- Note: CRITICAL IaC GOTCHA: Terraform, CDK, and CloudFormation still default ALB listeners to legacy ELBSecurityPolicy-2016-08 unless ssl_policy is explicitly set.
+- Note: CRITICAL IaC GOTCHA: Terraform, CDK, and CloudFormation still default ALB listeners to legacy ELBSecurityPolicy-2016-08 unless ssl_policy is explicitly set. Setting key_algorithm = "EC_secp384r1" requests an ECDSA P-384 leaf certificate from ACM, which does not by itself avoid Chrome/Edge's March 15, 2027 distrust of 64 ECDSA P-256 issuing CAs (including 22 Amazon P-256 CAs); confirm the live issuing CA via the Tools tab TLS scanner or P-256 CA directory. Set ALB_ARN before verifying. Merge these excerpts into your existing resources and supply the CloudFront origin, cache behavior and separate validated us-east-1 certificate. The command inspects the second certificate sent by the server. Check the complete chain separately.
 
 **Hybrid Modern (Recommended):**
 ```hcl
 # aws-pqc-tls.tf — AWS ALB + CloudFront (Hybrid Modern)
+# Request ECDSA P-384 leaf cert (confirm issuing CA is not P-256; also set EC_secp384r1 on us-east-1 cert for CloudFront)
+resource "aws_acm_certificate" "main" {
+  domain_name       = "example.com"
+  validation_method = "DNS"
+  key_algorithm     = "EC_secp384r1"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_acm_certificate_validation" "main" {
+  # Publish the ACM DNS validation records before attaching the certificate.
+  certificate_arn = aws_acm_certificate.main.arn
+}
+
 resource "aws_lb_listener" "https_pqc" {
   load_balancer_arn = aws_lb.main.arn
   port              = 443
   protocol          = "HTTPS"
-  certificate_arn   = aws_acm_certificate.main.arn
+  certificate_arn   = aws_acm_certificate_validation.main.certificate_arn
 
   # Supports X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024
   ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
@@ -1452,11 +1498,27 @@ resource "aws_cloudfront_distribution" "edge" {
 **CNSA 2.0 (ML-KEM-1024 and ML-KEM-768):**
 ```hcl
 # aws-pqc-tls.tf — AWS ALB + CloudFront (CNSA 2.0 / FIPS PQ)
+# Request ECDSA P-384 leaf cert (confirm issuing CA is not P-256; also set EC_secp384r1 on us-east-1 cert for CloudFront)
+resource "aws_acm_certificate" "main" {
+  domain_name       = "example.com"
+  validation_method = "DNS"
+  key_algorithm     = "EC_secp384r1"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_acm_certificate_validation" "main" {
+  # Publish the ACM DNS validation records before attaching the certificate.
+  certificate_arn = aws_acm_certificate.main.arn
+}
+
 resource "aws_lb_listener" "https_pqc" {
   load_balancer_arn = aws_lb.main.arn
   port              = 443
   protocol          = "HTTPS"
-  certificate_arn   = aws_acm_certificate.main.arn
+  certificate_arn   = aws_acm_certificate_validation.main.certificate_arn
 
   # FIPS-validated hybrid ML-KEM policy
   ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09"
@@ -1508,13 +1570,13 @@ resource "aws_cloudfront_distribution" "edge" {
 }
 ```
 
-**Verify (Hybrid):** `aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'`
+**Verify (Hybrid):** `aws elbv2 describe-listeners --load-balancer-arn "${ALB_ARN:?Set ALB_ARN first}" --query 'Listeners[*].SslPolicy' && openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'`
 
-**Verify (CNSA 2.0):** `aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'`
+**Verify (CNSA 2.0):** `aws elbv2 describe-listeners --load-balancer-arn "${ALB_ARN:?Set ALB_ARN first}" --query 'Listeners[*].SslPolicy' && openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'`
 
-**Verify (Transitional):** `aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'`
+**Verify (Transitional):** `aws elbv2 describe-listeners --load-balancer-arn "${ALB_ARN:?Set ALB_ARN first}" --query 'Listeners[*].SslPolicy'`
 
-**References:** [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS ALB TLS Security Policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html), [Amazon CloudFront Security Policies](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html)
+**References:** [AWS Post-Quantum Cryptography Hub](https://aws.amazon.com/security/post-quantum-cryptography/), [AWS ALB TLS Security Policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html), [Amazon CloudFront Security Policies](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html), [AWS ACM Certificate Characteristics & Key Algorithms](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html), [Terraform aws_acm_certificate Resource (key_algorithm)](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate), [CloudFront certificate key sizes and regions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html), [AWS provider · Wait for ACM validation](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate_validation)
 
 #### AWS Site-to-Site VPN, SFTP & CloudTrail Audit
 - Minimum Version: AWS CLI v2.34.54+ (OpenSSL 3.5+)
@@ -7273,7 +7335,7 @@ openssl pkeyutl -sign -inkey mldsa65.key -rawin -in image.digest -out image.dige
 - Minimum Version: Certbot 2.11+ / acme.sh 3.0+
 - Support: P-384 Today · MTCs Q1 2027
 - Summary: Audits public TLS certificate chains for ECDSA P-256 CA keys ahead of Chrome's March 15, 2027 distrust cutoff, switches Certbot/ACME to ECDSA P-384 or RSA-3072, and prepares clients for Q1 2027 ML-DSA Merkle Tree Certificates.
-- Note: Chrome stops trusting CA keys using `ECDSA P-256` on March 15, 2027. Let's Encrypt ECDSA roots/intermediates already use `P-384` and target early Feb 2027 GA for `ML-DSA` MTCs (Cloudflare Q1 2027); ensure ACME clients support `profiles`, `ML-DSA`, and landmark relative certificates. Certificate Transparency data (ctlogs.dev) shows 64 `P-256` CAs signed 27.5% of Nov 2026 certificates, including `GTS WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4`, `Sectigo DV E36`, and `Amazon ECDSA 256`; a 90-day cert issued by one after Dec 15, 2026 is still valid on March 15, 2027 and will be distrusted. If the certificate reuses its key, add `--new-key`.
+- Note: Chrome stops trusting CA keys using `ECDSA P-256` on March 15, 2027. Requesting a P-384 leaf key avoids this distrust only when the CA signs it from a non-P-256 intermediate: Let's Encrypt ECDSA roots/intermediates already use `P-384` and target early Feb 2027 GA for `ML-DSA` MTCs (Cloudflare Q1 2027); confirm other CAs (such as ZeroSSL, Amazon, or Sectigo) using the Tools tab TLS scanner or the P-256 CA directory. Ensure ACME clients support `profiles`, `ML-DSA`, and landmark relative certificates. Certificate Transparency data (ctlogs.dev) shows 64 `P-256` CAs signed 27.5% of Nov 2026 certificates, including `GTS WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4`, `Sectigo DV E36`, and `Amazon ECDSA 256`; a 90-day cert issued by one after Dec 15, 2026 is still valid on March 15, 2027 and will be distrusted. If the certificate reuses its key, add `--new-key`.
 
 **Hybrid Modern (Recommended):**
 ```bash
@@ -7334,9 +7396,9 @@ sudo certbot certonly --webroot -w /var/www/html \
   --force-renewal
 ```
 
-**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID|Signature Algorithm'`
+**Verify (Hybrid):** `openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'`
 
-**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERT/{i++} i>0{print}'`
+**Verify (CNSA 2.0):** `openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'`
 
 **Verify (Transitional):** `certbot certificates`
 
@@ -9127,7 +9189,7 @@ public class PqcCryptoDemo {
 **References:** [OpenJDK JEP 496 (Quantum-Resistant ML-KEM)](https://openjdk.org/jeps/496), [OpenJDK JEP 497 (Quantum-Resistant ML-DSA)](https://openjdk.org/jeps/497), [OpenJDK JEP 527 (Post-Quantum Hybrid Key Exchange for TLS 1.3)](https://openjdk.org/jeps/527)
 
 #### OpenSSL 3.5 LTS / 4.0+ (System Policy)
-- Minimum Version: OpenSSL 3.5 LTS / 3.6 / 4.0+
+- Minimum Version: OpenSSL 3.5 LTS / 4.0+
 - Support: System-Wide Policy
 - Summary: Host-wide OpenSSL 3.5 LTS / 4.0+ default PQC groups (affecting curl, Python, Ruby, PHP, Postfix) plus ML-DSA / SLH-DSA keygen CLI and DTLS 1.3 PQC expansion.
 - Note: Prefixing a group with `*` sends its key_share proactively in the TLS 1.3 ClientHello, avoiding a HelloRetryRequest round-trip. OpenSSL `4.0` (Apr 2026) added ECH and `curveSM2MLKEM768`, and OpenSSL `4.1` (Oct 2026) added DTLS 1.3 with hybrid PQC groups. Check the release notes for your exact build.
@@ -9195,7 +9257,7 @@ Groups = *X25519MLKEM768:*X25519:prime256v1:secp384r1
 
 **Verify (Transitional):** `openssl version && openssl list -kem-algorithms | grep -i ml-kem`
 
-**References:** [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/), [OpenSSL Releases (3.5 LTS / 4.0+ PQC)](https://github.com/openssl/openssl/releases), [OpenSSL Manual Pages (EVP_PKEY-ML-KEM)](https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/), [OpenSSL 3.6 Release Notes](https://openssl-library.org/news/openssl-3.6-notes/)
+**References:** [OpenSSL 3.5 Final Release Announcement](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/), [OpenSSL Releases (3.5 LTS / 4.0+ PQC)](https://github.com/openssl/openssl/releases), [OpenSSL Manual Pages (EVP_PKEY-ML-KEM)](https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/), [OpenSSL 3.4 and 3.6 End of Life](https://openssl-library.org/post/2026-11-01-eol34-36/)
 
 #### Ruby / Rails & Puma
 - Minimum Version: Ruby 3.3 / 3.4+ · OpenSSL 3.5+
@@ -14382,7 +14444,7 @@ fn main() -> Result<(), Unspecified> {
 
 ## 6. PQC Transition Timeline & Cutoffs
 
-- Updated: 2026-12-07
+- Updated: 2026-12-14
 
 Every upcoming government mandate, browser CA cutoff, and industry migration milestone in chronological order, anchored at today with direct links to configs, advisories, and the live TLS scanner.
 
@@ -14392,7 +14454,7 @@ Every upcoming government mandate, browser CA cutoff, and industry migration mil
 - **2026-12-02 (Dec 2, 2026) · Government · ACTIVE** — [NSA PR 4662430, NIST, BSI & CSA Global PQC Acceleration](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/): NSA urges immediate transition to post-quantum cryptography; NIST (Dec 3), Germany BSI (Dec 3), and Singapore CSA `AD-2026-020` (Dec 4) reaffirm `FIPS 203`–`205` (`ML-KEM`/`ML-DSA`) while NIST announces a more aggressive classical deprecation timeline.
 - **2026-12-03 (DEC 2026) · Government · ACTIVE** — [ENISA EUCC ACM v3.0 & National PQC Plans](https://certification.enisa.europa.eu/publications/eucc-guidelines-cryptography): ENISA and ECCG publish EUCC Agreed Cryptographic Mechanisms v3.0 adding ML-KEM-768/1024 and ML-DSA-65/87 to European Common Criteria certification alongside Slovakia NBÚ's 2026–2035 National PQC Plan.
 - **2026-12-05 (Dec 5, 2026) · Industry & AI · DISCLOSED** — [Anthropic & OpenAI Joint Cryptography Disclosure](https://www.anthropic.com/news/joint-statement-cryptography): Both labs confirm unreleased-model evaluations uncovered pre-existing classical math weaknesses referenced in the Dec 2 U.S. advisory; NIST PQC is unaffected and both pull internal migration to H1 2027.
-- **2026-12-15 (Dec 15, 2026) · WebPKI & Browsers · CUTOFF** — [90-Day Certificate Rollover Cliff (64 P-256 CAs)](https://ctlogs.dev/blog/post-quantum-tls-certificates): 27.5% of Nov 2026 TLS certs (173.2M) were signed by 64 `ECDSA P-256` issuing CAs. Any 90-day renewal issued after Dec 15 remains valid past Chrome's Mar 15, 2027 distrust cutoff.
+- **2026-12-15 (Dec 15, 2026) · WebPKI & Browsers · 90-DAY CERTS** — [90-Day Certificate Rollover Cliff (64 P-256 CAs)](https://ctlogs.dev/blog/post-quantum-tls-certificates): 27.5% of Nov 2026 TLS certs (173.2M) were signed by 64 `ECDSA P-256` issuing CAs. Any 90-day renewal issued after Dec 15 remains valid past Chrome's Mar 15, 2027 distrust cutoff.
 - **2026-12-31 (Dec 31, 2026) · Government · EU / BSI GATE** — [EU Coordinated Roadmap & Germany BSI Inventory Deadline](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography): EU Member States and German federal/KRITIS organizations complete national PQC roadmaps and cryptographic inventories (CBOM) ahead of 2030 high-risk migration mandates.
 - **2027-01-01 (Jan 1, 2027) · Government · CNSA 2.0** — [NSA CNSA 2.0 NSS Acquisition Gate](https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF): Newly acquired National Security System software, firmware, and networking products must support `ML-KEM-1024`, `ML-DSA-87`, and `LMS`/`XMSS`.
 - **2027-02-01 (Early Feb 2027) · WebPKI & Browsers · TARGET** — [Let's Encrypt ML-DSA Merkle Tree Certificates (GA)](https://letsencrypt.org/2026/12/03/crypto-algorithms): First mass-scale post-quantum WebPKI certificates using compact `ML-DSA` Merkle Tree proofs; Cloudflare launches free MTCs in Q1 2027.

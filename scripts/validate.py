@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 import config_checks
+import timeline_checks
 
 ROOT = Path(os.environ.get("PQCTIMELINE_ROOT") or Path(__file__).resolve().parent.parent).resolve()
 DATA_DIR = (ROOT / "data").resolve()
@@ -484,8 +485,10 @@ def validate_all():
     p256_ca_count = 0
     p256 = load_json("data/p256-cas.json")
     if isinstance(p256, dict):
-        require_keys(p256, ["updated", "cutoffDate", "sourceUrl", "cas"], "data/p256-cas.json")
+        require_keys(p256, ["updated", "cutoffDate", "rolloverCliffDate", "sourceUrl", "cas"], "data/p256-cas.json")
         check_iso_date(p256.get("updated"), "data/p256-cas.json", "updated")
+        check_iso_date(p256.get("cutoffDate"), "data/p256-cas.json", "cutoffDate")
+        check_iso_date(p256.get("rolloverCliffDate"), "data/p256-cas.json", "rolloverCliffDate")
         check_https_url(p256.get("sourceUrl"), "data/p256-cas.json.sourceUrl", required=True)
         cas_list = p256.get("cas")
         if not isinstance(cas_list, list) or len(cas_list) < 60:
@@ -538,6 +541,9 @@ def validate_all():
                 if m.get("tone") not in ("ok", "warn", "bad", "info", "purple"):
                     err(f"{mctx}: invalid tone '{m.get('tone')}'")
                 check_https_url(m.get("url"), f"{mctx}.url", required=True)
+        timeline_checks.validate_rail(timeline, err)
+        if isinstance(p256, dict):
+            timeline_checks.validate_p256_dates(p256, timeline, err)
     else:
         err("data/timeline.json: expected JSON object")
 
