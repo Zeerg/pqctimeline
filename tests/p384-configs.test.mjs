@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -83,7 +83,10 @@ test('caddy, traefik, aws, and acme-certbot-p384 verify commands inspect the iss
 test('issuing-CA awk/openssl pipeline from acme-certbot-p384 reads 2nd cert (P-256 CA) instead of P-384 leaf', () => {
   const certbotCfg = loadConfig('data/configs/pki-disk.json', 'acme-certbot-p384');
   const pipeline = certbotCfg.verify.hybrid.split(' | ').slice(1).join(' | ');
-  assert.ok(pipeline.startsWith('awk '), 'expected awk pipeline after openssl s_client');
+  // Compare with the published pipeline, but never pass dataset text to a shell.
+  const awk = '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}';
+  const fields = 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:';
+  assert.equal(pipeline, `awk '${awk}' | openssl x509 -noout -text | grep -E '${fields}'`);
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p384-ca-test-'));
   try {
@@ -112,10 +115,15 @@ test('issuing-CA awk/openssl pipeline from acme-certbot-p384 reads 2nd cert (P-2
     );
 
     const chain = fs.readFileSync(leafCert, 'utf8') + '\n' + fs.readFileSync(caCert, 'utf8');
-    const output = execSync(pipeline, { input: chain, encoding: 'utf8' });
+    const second = execFileSync('awk', [awk], { input: chain, encoding: 'utf8' });
+    assert.equal(second.trim(), fs.readFileSync(caCert, 'utf8').trim());
+    const cert = execFileSync('openssl', ['x509', '-noout', '-text'], { input: second });
+    const output = execFileSync('grep', ['-E', fields], { input: cert, encoding: 'utf8' });
 
     assert.match(output, /Subject:\s*CN\s*=\s*Test Issuing CA/);
-    assert.match(output, /ASN1 OID:\s*prime256v1/);
+    // LibreSSL reports the EC key size but omits the explicit curve OID.
+    assert.match(output, /Public-Key:\s*\(256 bit\)/);
+    if (output.includes('ASN1 OID:')) assert.match(output, /ASN1 OID:\s*prime256v1/);
     assert.doesNotMatch(output, /leaf\.example\.com/);
     assert.doesNotMatch(output, /secp384r1/);
   } finally {

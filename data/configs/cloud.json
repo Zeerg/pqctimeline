@@ -21,11 +21,11 @@
       "acm"
     ],
     "summary": "Terraform configuration pinning AWS hybrid ML-KEM policies on Application Load Balancers and CloudFront distributions.",
-    "note": "CRITICAL IaC GOTCHA: Terraform, CDK, and CloudFormation still default ALB listeners to legacy ELBSecurityPolicy-2016-08 unless ssl_policy is explicitly set. Setting key_algorithm = \"EC_secp384r1\" requests an ECDSA P-384 leaf certificate from ACM, which does not by itself avoid Chrome/Edge's March 15, 2027 distrust of 64 ECDSA P-256 issuing CAs (including 22 Amazon P-256 CAs); confirm the live issuing CA via the Tools tab TLS scanner or P-256 CA directory.",
+    "note": "CRITICAL IaC GOTCHA: Terraform, CDK, and CloudFormation still default ALB listeners to legacy ELBSecurityPolicy-2016-08 unless ssl_policy is explicitly set. Setting key_algorithm = \"EC_secp384r1\" requests an ECDSA P-384 leaf certificate from ACM, which does not by itself avoid Chrome/Edge's March 15, 2027 distrust of 64 ECDSA P-256 issuing CAs (including 22 Amazon P-256 CAs); confirm the live issuing CA via the Tools tab TLS scanner or P-256 CA directory. Set ALB_ARN before verifying. Merge these excerpts into your existing resources and supply the CloudFront origin, cache behavior and separate validated us-east-1 certificate. The command inspects the second certificate sent by the server. Check the complete chain separately.",
     "verify": {
-      "hybrid": "aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy' && openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'",
-      "cnsa2": "aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy' && openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'",
-      "compat": "aws elbv2 describe-listeners --load-balancer-arn <ALB_ARN> --query 'Listeners[*].SslPolicy'"
+      "hybrid": "aws elbv2 describe-listeners --load-balancer-arn \"${ALB_ARN:?Set ALB_ARN first}\" --query 'Listeners[*].SslPolicy' && openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'",
+      "cnsa2": "aws elbv2 describe-listeners --load-balancer-arn \"${ALB_ARN:?Set ALB_ARN first}\" --query 'Listeners[*].SslPolicy' && openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'",
+      "compat": "aws elbv2 describe-listeners --load-balancer-arn \"${ALB_ARN:?Set ALB_ARN first}\" --query 'Listeners[*].SslPolicy'"
     },
     "templates": {
       "hybrid": [
@@ -41,11 +41,16 @@
         "  }",
         "}",
         "",
+        "resource \"aws_acm_certificate_validation\" \"main\" {",
+        "  # Publish the ACM DNS validation records before attaching the certificate.",
+        "  certificate_arn = aws_acm_certificate.main.arn",
+        "}",
+        "",
         "resource \"aws_lb_listener\" \"https_pqc\" {",
         "  load_balancer_arn = aws_lb.main.arn",
         "  port              = 443",
         "  protocol          = \"HTTPS\"",
-        "  certificate_arn   = aws_acm_certificate.main.arn",
+        "  certificate_arn   = aws_acm_certificate_validation.main.certificate_arn",
         "",
         "  # Supports X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024",
         "  ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09\"",
@@ -80,11 +85,16 @@
         "  }",
         "}",
         "",
+        "resource \"aws_acm_certificate_validation\" \"main\" {",
+        "  # Publish the ACM DNS validation records before attaching the certificate.",
+        "  certificate_arn = aws_acm_certificate.main.arn",
+        "}",
+        "",
         "resource \"aws_lb_listener\" \"https_pqc\" {",
         "  load_balancer_arn = aws_lb.main.arn",
         "  port              = 443",
         "  protocol          = \"HTTPS\"",
-        "  certificate_arn   = aws_acm_certificate.main.arn",
+        "  certificate_arn   = aws_acm_certificate_validation.main.certificate_arn",
         "",
         "  # FIPS-validated hybrid ML-KEM policy",
         "  ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09\"",
@@ -154,6 +164,14 @@
       {
         "label": "Terraform aws_acm_certificate Resource (key_algorithm)",
         "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate"
+      },
+      {
+        "label": "CloudFront certificate key sizes and regions",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html"
+      },
+      {
+        "label": "AWS provider · Wait for ACM validation",
+        "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate_validation"
       }
     ]
   },
