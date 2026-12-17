@@ -1431,8 +1431,6 @@
 
       ${renderReferencesBlock(active.references)}
 
-      ${crosslinkHtml}
-
       <div class="peer-section">
         <h2 class="peer-title">All Standards (${filtered.length})</h2>
         <div class="ref-table-wrap">
@@ -1646,8 +1644,6 @@
       </div>
 
       ${renderReferencesBlock(active.references)}
-
-      ${crosslinkHtml}
 
       <div class="peer-section">
         <h2 class="peer-title">All Algorithms (${filtered.length})</h2>
