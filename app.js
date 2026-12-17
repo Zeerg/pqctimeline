@@ -422,17 +422,6 @@
     return { year, month, day, iso, label, tz };
   }
 
-  function daysUntil(isoDate) {
-    const today = getLocalTodayParts();
-    const todayMidnight = Date.UTC(today.year, today.month - 1, today.day);
-    const parts = String(isoDate).split('-').map(Number);
-    if (parts.length !== 3) return '';
-    const targetMidnight = Date.UTC(parts[0], parts[1] - 1, parts[2]);
-    const diffDays = Math.round((targetMidnight - todayMidnight) / 86400000);
-    if (diffDays <= 0) return 'ACTIVE';
-    return `T-${diffDays}D`;
-  }
-
   function handleOverviewJump(target) {
     const [view, id] = String(target || '').split('/');
     if (view === 'standards' && id) {
@@ -469,48 +458,13 @@
   }
 
   function renderCutoffButtonsHtml() {
-    const cutoffs = [
-      {
-        target: 'algorithms',
-        date: 'JAN 1, 2027',
-        dateCls: '',
-        cd: daysUntil('2027-01-01'),
-        title: 'NSA CNSA 2.0 Gate',
-        sub: 'NSS acquisition cutoff · ML-KEM-1024 / ML-DSA-87'
-      },
-      {
-        target: 'standards/webpki-merkle-tree-certs',
-        date: 'EARLY FEB 2027',
-        dateCls: 'accent',
-        cd: 'TARGET',
-        title: "Let's Encrypt MTCs",
-        sub: 'ML-DSA Merkle Tree Certs GA rollout'
-      },
-      {
-        target: 'vendors/google',
-        date: 'MAR 15, 2027',
-        dateCls: '',
-        cd: daysUntil('2027-03-15'),
-        title: 'Chrome P-256 Cutoff',
-        sub: 'ECDSA P-256 CA distrust interstitial'
-      },
-      {
-        target: 'standards',
-        date: '2030 / 2035',
-        dateCls: 'muted',
-        cd: 'ACCELERATING',
-        title: 'NIST IR 8547 Revision',
-        sub: 'More aggressive deprecation incoming'
-      }
-    ];
-
-    return cutoffs
+    return window.PqcOverviewRail.resolveRailCards(data.timeline, getLocalTodayParts().iso)
       .map(
         (c) => `
         <button type="button" class="rail-cutoff" data-jump-target="${escapeHtml(c.target)}">
           <span class="rail-cutoff-top">
-            <span class="rail-cutoff-date ${c.dateCls}">${escapeHtml(c.date)}</span>
-            <span class="rail-cutoff-cd">${escapeHtml(c.cd)}</span>
+            <span class="rail-cutoff-date ${escapeHtml(c.dateTone)}">${escapeHtml(c.date)}</span>
+            <span class="rail-cutoff-cd">${escapeHtml(c.countdown)}</span>
           </span>
           <span class="rail-cutoff-title">${escapeHtml(c.title)}</span>
           <span class="rail-cutoff-sub">${escapeHtml(c.sub)}</span>
@@ -592,7 +546,7 @@
           </div>
         `);
       }
-      const badgeText = m.countdown ? daysUntil(m.date) : m.badge;
+      const badgeText = window.PqcOverviewRail.milestoneBadge(m, nowIso);
       const tone = ['ok', 'warn', 'bad', 'info', 'purple'].includes(m.tone) ? m.tone : 'info';
       const safeUrl = safeHttpsUrl(m.url);
       rows.push(`
@@ -847,6 +801,8 @@
     const prof = getProfile(state.profile);
     const code = renderTemplate(cfg, state.profile);
     const verifyCmd = renderVerify(cfg, state.profile);
+    const relatedVendors = window.PqcCrosslinks ? window.PqcCrosslinks.getRelatedVendors(cfg, data.vendors.items) : [];
+    const canTestLive = Boolean(verifyCmd && window.PqcCrosslinks && window.PqcCrosslinks.isLiveTls443Verify(verifyCmd));
     const kemMeta = state.profile === 'cnsa2' && window.PqcConfigRender
       ? window.PqcConfigRender.getCnsa2KemMeta(cfg, data.meta)
       : null;
@@ -862,7 +818,10 @@
             <span class="meta-tag">Verify:</span>
             <code class="meta-cmd">${escapeHtml(verifyCmd)}</code>
           </div>
-          <button type="button" class="btn btn-xs" id="copyVerifyBtn">Copy</button>
+          <div class="meta-row-actions">
+            <button type="button" class="btn btn-xs" id="copyVerifyBtn">Copy</button>
+            ${canTestLive ? '<button type="button" class="btn btn-xs" id="testLiveVerifyBtn">Test live →</button>' : ''}
+          </div>
         </div>`
       : '';
 
@@ -875,6 +834,16 @@
           <div class="target-meta-line">${escapeHtml(cfg.minVersion)} · ${escapeHtml(cfg.support)}</div>
           <p class="target-desc">${formatInlineCode(cfg.summary)}</p>
         </div>
+        ${
+          relatedVendors.length
+            ? `<div class="head-actions">${relatedVendors
+                .map(
+                  (v) =>
+                    `<button type="button" class="btn btn-sm" data-jump-vendor="${escapeHtml(v.id)}">${escapeHtml(v.name)} readiness →</button>`
+                )
+                .join('')}</div>`
+            : ''
+        }
       </div>
 
       <div class="code-panel">
@@ -922,6 +891,27 @@
         copyText(verifyCmd, e.currentTarget, 'Copied verify command');
       });
     }
+    const testLiveVerifyBtn = document.getElementById('testLiveVerifyBtn');
+    if (testLiveVerifyBtn) {
+      testLiveVerifyBtn.addEventListener('click', () => {
+        const host = normalizeHost(state.domain) || 'example.com';
+        state.toolDomain = host;
+        state.activeToolId = 'tls-scanner';
+        setView('tools');
+        renderToolsWorkbench(true);
+        const input = document.getElementById('toolDomainInput');
+        if (input) {
+          input.value = host;
+          input.focus();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    el.configStage.querySelectorAll('[data-jump-vendor]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        handleOverviewJump(`vendors/${btn.dataset.jumpVendor}`);
+      });
+    });
     document.getElementById('copyGroupsBtn').addEventListener('click', () => {
       copyText(prof.groups, null, 'Copied TLS groups string');
     });
@@ -1084,6 +1074,20 @@
     });
 
     const groupObj = data.vendors.groups.find((g) => g.id === active.group);
+    const relatedConfigs = window.PqcCrosslinks ? window.PqcCrosslinks.getRelatedConfigs(active, data.configs) : [];
+    const crosslinkHtml = relatedConfigs.length
+      ? `<div class="crosslink-banner" id="vendorCrosslinkBanner" aria-label="Related PQC configurations">
+          <span class="crosslink-label">Copy-paste PQC configs (${relatedConfigs.length})</span>
+          <div class="crosslink-chips">
+            ${relatedConfigs
+              .map(
+                (c) =>
+                  `<button type="button" class="btn btn-xs" data-jump-config="${escapeHtml(c.id)}">${escapeHtml(c.name)} →</button>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      : '';
 
     el.vendorStage.innerHTML = `
       <div class="target-head">
@@ -1135,6 +1139,8 @@
 
       ${renderReferencesBlock(active.references)}
 
+      ${crosslinkHtml}
+
       <div class="peer-section">
         <h2 class="peer-title">Tracked &amp; Impacted Products (${visibleProducts.length})</h2>
         ${
@@ -1185,6 +1191,15 @@
         if (e.target.closest('a, button')) return;
         const tr = e.target.closest('tr.ref-row-clickable');
         if (tr) tr.classList.toggle('is-expanded');
+      });
+    }
+
+    const crosslinkBanner = document.getElementById('vendorCrosslinkBanner');
+    if (crosslinkBanner) {
+      crosslinkBanner.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-jump-config]');
+        if (!btn) return;
+        handleOverviewJump(`configs/${btn.dataset.jumpConfig}`);
       });
     }
 
@@ -1650,8 +1665,8 @@
   // loaded lazily from tools/microunkernel.js only when the Tools tab is used.
   // =========================================================================
   const DOH_API = 'https://cloudflare-dns.com/dns-query';
-  const CHROME_CUTOFF = '2027-03-15';
-  const ROLLOVER_CLIFF = '2026-12-15';
+  const chromeCutoff = () => data.p256Cas.cutoffDate;
+  const rolloverCliff = () => data.p256Cas.rolloverCliffDate;
   const SAMPLE_DOMAINS = ['example.com', 'google.com', 'pqctimeline.com', 'cloudflare.com'];
   const DEFAULT_WISP_LABEL = 'wss://pqctimeline-wisp.fly.dev/';
   const DEFAULT_WISP_HEALTH = 'https://pqctimeline-wisp.fly.dev/health';
@@ -1734,7 +1749,7 @@
     return muPromise;
   }
 
-  const gradeOpts = () => ({ chromeCutoff: CHROME_CUTOFF, rolloverCliff: ROLLOVER_CLIFF });
+  const gradeOpts = () => ({ chromeCutoff: chromeCutoff(), rolloverCliff: rolloverCliff() });
   const classifyKey = (algo) => (muMod ? muMod.classifyKey(algo) : { tier: 'unknown', label: String(algo || 'unknown') });
 
   function keyTierTone(tier) {
@@ -1801,7 +1816,7 @@
   }
 
   function enrichScan(result) {
-    const cutoffMs = Date.parse(`${CHROME_CUTOFF}T00:00:00Z`);
+    const cutoffMs = Date.parse(`${chromeCutoff()}T00:00:00Z`);
     result.certs = result.certs.map((c) => {
       const match = c.depth >= 1 ? matchDirectory(c) : null;
       return { ...c, directory: match, key: classifyKey(c.keyAlgo), pastCutoff: !!c.notAfter && Date.parse(c.notAfter) >= cutoffMs };
@@ -1827,7 +1842,7 @@
       `- PQ key exchange: negotiated=${s.negotiatedPq ? 'yes' : 'no'}${s.pqForcedOnly ? ' (forced-only)' : ''}${s.pqClientHelloFailed ? ' (PQ ClientHello failed)' : ''} · hybrid=[${s.hybridGroups.join(', ') || 'none'}] · pure=[${s.purePqGroups.join(', ') || 'none'}]`,
       `- TLS 1.3 / 1.2 / 1.1 / 1.0: ${s.tls13 ? 'yes' : 'no'} / ${s.tls12 ? 'yes' : 'no'} / ${s.tls11 ? 'yes (deprecated)' : 'no'} / ${s.tls10 ? 'yes (deprecated)' : 'no'}`,
       `- HSTS: ${s.hsts ? `${s.hsts.raw}${s.hstsValid ? '' : ' (invalid/short)'}` : 'not set'}`,
-      `- Chrome cutoff: ${CHROME_CUTOFF} (CA keys using ECDSA P-256); 90-day cliff: ${ROLLOVER_CLIFF}`,
+      `- Chrome cutoff: ${chromeCutoff()} (CA keys using ECDSA P-256); 90-day cliff: ${rolloverCliff()}`,
       '',
       '## Certificate chain (as sent by the server)'
     ];
@@ -1850,7 +1865,7 @@
         grade: g.grade,
         headline: g.headline,
         engine: { unkernel: scan.engine.kernel, openssl: scan.engine.openssl, wisp: scan.engine.wisp },
-        chromeCutoff: CHROME_CUTOFF,
+        chromeCutoff: chromeCutoff(),
         negotiated: { protocol: p.protocol, cipher: p.cipher, group: p.group, peerSigType: p.peerSigType || '', pq: s.negotiatedPq },
         pq: { negotiated: s.negotiatedPq, forcedOnly: s.pqForcedOnly, clientHelloFailed: s.pqClientHelloFailed, hybridGroups: s.hybridGroups, purePqGroups: s.purePqGroups },
         hybridGroups: s.hybridGroups,
@@ -2224,8 +2239,8 @@
     let verdict = '';
     if (c.isP256Ca) {
       verdict = dir
-        ? `This CA key is ECDSA P-256 and is listed as <strong>#${escapeHtml(dir.ca.rank)} ${escapeHtml(dir.ca.name)}</strong> (${escapeHtml(dir.ca.org)}) in the ctlogs.dev list of 64 P-256 CAs (matched by ${dir.via === 'fingerprint' ? 'certificate SHA-256' : 'name'}). Chrome stops trusting it on ${CHROME_CUTOFF}.`
-        : `This CA key is ECDSA P-256 (read live from the certificate). It is not in the 64-CA list, but the same Chrome rule applies from ${CHROME_CUTOFF}.`;
+        ? `This CA key is ECDSA P-256 and is listed as <strong>#${escapeHtml(dir.ca.rank)} ${escapeHtml(dir.ca.name)}</strong> (${escapeHtml(dir.ca.org)}) in the ctlogs.dev list of 64 P-256 CAs (matched by ${dir.via === 'fingerprint' ? 'certificate SHA-256' : 'name'}). Chrome stops trusting it on ${chromeCutoff()}.`
+        : `This CA key is ECDSA P-256 (read live from the certificate). It is not in the 64-CA list, but the same Chrome rule applies from ${chromeCutoff()}.`;
     } else if (!isLeaf && c.isCa) {
       verdict = `CA key is ${escapeHtml(c.keyAlgo)}: not affected by the P-256 distrust.`;
     }
@@ -2264,7 +2279,22 @@
     if (s.tls10 || s.tls11) items.push('Disable TLS 1.0 and 1.1 and set the minimum protocol to TLS 1.2 (TLS 1.3 preferred) at the load balancer, CDN or origin.');
     if (!s.hstsValid) items.push(`Send <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code> (at least 180 days / 15552000s) from ${host}.`);
     if (!items.length) items.push('Nothing to fix from this scan. Re-scan after certificate renewals and before the Chrome cutoff.');
-    return `<div class="note-box"><ul class="product-bullets">${items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`;
+    const stack = window.PqcCrosslinks ? window.PqcCrosslinks.detectStackConfigs(scan.primary.headers, data.configs) : { detectedLabel: '', fallback: true, configs: [] };
+    const needsTlsFix = !s.pqSupported || s.pqForcedOnly || s.pqClientHelloFailed || s.tls10 || s.tls11 || !s.hstsValid;
+    let stackHtml = '';
+    if (stack.configs.length && (stack.detectedLabel || needsTlsFix)) {
+      const label = stack.detectedLabel
+        ? `Detected stack (${escapeHtml(stack.detectedLabel)}) — open pre-filled config for <code>${host}</code>:`
+        : `Open a pre-filled PQC config for <code>${host}</code>:`;
+      const chips = stack.configs
+        .map(
+          (c) =>
+            `<button type="button" class="btn btn-xs" data-tool-action="jump-config" data-config-id="${escapeHtml(c.id)}">${escapeHtml(c.name)} →</button>`
+        )
+        .join('');
+      stackHtml = `<div class="remediation-configs"><span class="remediation-configs-label">${label}</span>${chips}</div>`;
+    }
+    return `<div class="note-box"><ul class="product-bullets">${items.map((i) => `<li>${i}</li>`).join('')}</ul>${stackHtml}</div>`;
   }
 
   function renderScanReport(scan) {
@@ -2411,7 +2441,7 @@
           </div>
           <div class="scan-check-card">
             <div class="scan-check-title">Chrome P-256 CA cutoff</div>
-            <p class="scan-check-desc">Inspects every certificate sent on the wire against all 64 P-256 CAs distrusted <code>${CHROME_CUTOFF}</code>.</p>
+            <p class="scan-check-desc">Inspects every certificate sent on the wire against all 64 P-256 CAs distrusted <code>${chromeCutoff()}</code>.</p>
           </div>
           <div class="scan-check-card">
             <div class="scan-check-title">Protocols &amp; headers</div>
@@ -2504,8 +2534,8 @@
       <div class="target-head">
         <div>
           <h1 class="target-title">64 Distrusted P-256 CAs</h1>
-          <div class="target-meta-line">Chrome stops trusting CA keys using ECDSA P-256 on ${CHROME_CUTOFF} · source: ctlogs.dev Nov 2026 audit</div>
-          <p class="target-desc">These ${d.cas.length} issuing CAs signed ${Number(d.affectedCerts || 0).toLocaleString('en-US')} (${d.affectedSharePct || 0}%) of ${Number(d.totalNov2026Certs || 0).toLocaleString('en-US')} certificates logged in November 2026. A 90-day certificate issued by one of them after ${ROLLOVER_CLIFF} is still valid on ${CHROME_CUTOFF} and will be distrusted. The SHA-256 is the CA certificate's fingerprint, so the scanner matches it against the chain a server actually sends.</p>
+          <div class="target-meta-line">Chrome stops trusting CA keys using ECDSA P-256 on ${chromeCutoff()} · source: ctlogs.dev Nov 2026 audit</div>
+          <p class="target-desc">These ${d.cas.length} issuing CAs signed ${Number(d.affectedCerts || 0).toLocaleString('en-US')} (${d.affectedSharePct || 0}%) of ${Number(d.totalNov2026Certs || 0).toLocaleString('en-US')} certificates logged in November 2026. A 90-day certificate issued by one of them after ${rolloverCliff()} is still valid on ${chromeCutoff()} and will be distrusted. The SHA-256 is the CA certificate's fingerprint, so the scanner matches it against the chain a server actually sends.</p>
         </div>
       </div>
       <input id="caDirSearchInput" type="search" class="field" placeholder="Filter by CA name, organization, or SHA-256" aria-label="Filter P-256 CAs" value="${escapeHtml(state.caDirSearch)}" />
@@ -2731,6 +2761,13 @@
       } else if (action === 'jump-config') {
         const id = btn.dataset.configId;
         if (data.configs.some((c) => c.id === id)) {
+          const scannedHost = (state.scan && state.scan.host) || normalizeHost(state.toolDomain);
+          if (scannedHost) {
+            state.domain = scannedHost;
+            if (el.domainInput) el.domainInput.value = scannedHost;
+          }
+          state.targetSearch = '';
+          if (el.targetSearch) el.targetSearch.value = '';
           state.activeTargetId = id;
           setView('configs');
           renderRail();

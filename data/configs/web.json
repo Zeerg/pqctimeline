@@ -328,18 +328,24 @@
       "caddy",
       "go",
       "automatic https",
-      "X25519MLKEM768"
+      "X25519MLKEM768",
+      "p-384"
     ],
     "summary": "Uses Go’s native crypto/tls stack, negotiating X25519MLKEM768 automatically since Go 1.24 with zero OpenSSL dependency.",
-    "note": "Check `caddy build-info | grep ^go` to confirm Go 1.24+. For strict CNSA 2.0 Level 5 (ML-KEM-1024), terminate via OpenSSL 3.5+.",
+    "note": "Check `caddy build-info | grep ^go` to confirm Go 1.24+. For strict CNSA 2.0 Level 5 (ML-KEM-1024), terminate via OpenSSL 3.5+. Global key_type p384 requests an ECDSA P-384 leaf key, which by itself does not avoid Chrome/Edge's March 15, 2027 distrust of 64 ECDSA P-256 issuing CAs (including Caddy's ZeroSSL fallback); confirm the issuing CA key using the Tools tab TLS scanner or P-256 CA directory.",
     "hstsLine": "        Strict-Transport-Security \"max-age=63072000; includeSubDomains; preload\"",
     "verify": {
-      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null && openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
     },
     "templates": {
       "hybrid": [
         "# Caddyfile — Hybrid Modern (Go 1.24+ Native X25519MLKEM768)",
+        "{",
+        "    # Request ECDSA P-384 leaf keys (confirm issuing CA is not P-256)",
+        "    key_type p384",
+        "}",
+        "",
         "{{domain}} {",
         "    tls {",
         "        protocols tls1.3",
@@ -358,6 +364,11 @@
       "cnsa2": [
         "# Caddyfile — Strict TLS 1.3 + Hybrid PQC",
         "# Note: Go crypto/tls supports X25519MLKEM768 natively; for ML-KEM-1024 use OpenSSL 3.5+",
+        "{",
+        "    # Request ECDSA P-384 leaf keys (confirm issuing CA is not P-256)",
+        "    key_type p384",
+        "}",
+        "",
         "{{domain}} {",
         "    tls {",
         "        protocols tls1.3",
@@ -392,6 +403,10 @@
       ]
     },
     "references": [
+      {
+        "label": "Caddy Global Options (key_type)",
+        "url": "https://caddyserver.com/docs/caddyfile/options"
+      },
       {
         "label": "Caddy TLS Directive Docs",
         "url": "https://caddyserver.com/docs/caddyfile/directives/tls"
@@ -519,17 +534,28 @@
       "traefik",
       "docker",
       "kubernetes",
-      "ingress"
+      "ingress",
+      "p-384"
     ],
     "summary": "Enforces TLS 1.3 with hybrid ML-KEM key exchange in Traefik dynamic TLS options or Kubernetes TLSOption CRDs.",
-    "note": "Explicit `curvePreferences: [X25519MLKEM768]` requires Traefik v3.5.0+ (PR #11731). On Traefik v3.4 with Go 1.24+, omit `curvePreferences` to let Go negotiate X25519MLKEM768 automatically. Confirm version via `traefik version`.",
+    "note": "Explicit `curvePreferences: [X25519MLKEM768]` requires Traefik v3.5.0+ (PR #11731). On Traefik v3.4 with Go 1.24+, omit `curvePreferences` to let Go negotiate X25519MLKEM768 automatically. Confirm version via `traefik version`. certificatesResolvers.<name>.acme.keyType: EC384 belongs in static config (traefik.yml) and requests a P-384 leaf key; because Chrome/Edge's March 15, 2027 distrust targets P-256 issuing CAs rather than leaf keys alone, confirm your issuing CA via the Tools tab TLS scanner or P-256 CA directory.",
     "verify": {
-      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null && openssl s_client -connect {{domain}}:443 -servername {{domain}} -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'",
       "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
     },
     "templates": {
       "hybrid": [
-        "# dynamic/tls-pqc.yml — Traefik Hybrid Modern",
+        "# 1. Static configuration (traefik.yml) — Request ECDSA P-384 ACME leaf keys",
+        "#    (confirm issuing CA is not P-256; keep separate from dynamic config)",
+        "certificatesResolvers:",
+        "  letsencrypt:",
+        "    acme:",
+        "      email: ops@{{domain}}",
+        "      storage: acme.json",
+        "      keyType: EC384",
+        "      tlsChallenge: {}",
+        "",
+        "# 2. Dynamic configuration (dynamic/tls-pqc.yml) — Traefik Hybrid Modern",
         "tls:",
         "  options:",
         "    default:",
@@ -541,7 +567,17 @@
         "        - CurveP256"
       ],
       "cnsa2": [
-        "# dynamic/tls-pqc.yml — Traefik Strict TLS 1.3",
+        "# 1. Static configuration (traefik.yml) — Request ECDSA P-384 ACME leaf keys",
+        "#    (confirm issuing CA is not P-256; keep separate from dynamic config)",
+        "certificatesResolvers:",
+        "  letsencrypt:",
+        "    acme:",
+        "      email: ops@{{domain}}",
+        "      storage: acme.json",
+        "      keyType: EC384",
+        "      tlsChallenge: {}",
+        "",
+        "# 2. Dynamic configuration (dynamic/tls-pqc.yml) — Traefik Strict TLS 1.3",
         "tls:",
         "  options:",
         "    default:",
@@ -572,6 +608,10 @@
       {
         "label": "Traefik Proxy v3.5 Release (X25519MLKEM768 Support)",
         "url": "https://traefik.io/blog/traefik-proxy-v3-5"
+      },
+      {
+        "label": "Traefik ACME Certificate Resolver Docs (keyType)",
+        "url": "https://doc.traefik.io/traefik/reference/install-configuration/tls/certificate-resolvers/acme/"
       },
       {
         "label": "Traefik HTTPS & TLS Options Docs",
