@@ -801,6 +801,8 @@
     const prof = getProfile(state.profile);
     const code = renderTemplate(cfg, state.profile);
     const verifyCmd = renderVerify(cfg, state.profile);
+    const relatedVendors = window.PqcCrosslinks ? window.PqcCrosslinks.getRelatedVendors(cfg, data.vendors.items) : [];
+    const canTestLive = Boolean(verifyCmd && window.PqcCrosslinks && window.PqcCrosslinks.isLiveTls443Verify(verifyCmd));
     const kemMeta = state.profile === 'cnsa2' && window.PqcConfigRender
       ? window.PqcConfigRender.getCnsa2KemMeta(cfg, data.meta)
       : null;
@@ -816,7 +818,10 @@
             <span class="meta-tag">Verify:</span>
             <code class="meta-cmd">${escapeHtml(verifyCmd)}</code>
           </div>
-          <button type="button" class="btn btn-xs" id="copyVerifyBtn">Copy</button>
+          <div class="meta-row-actions">
+            <button type="button" class="btn btn-xs" id="copyVerifyBtn">Copy</button>
+            ${canTestLive ? '<button type="button" class="btn btn-xs" id="testLiveVerifyBtn">Test live →</button>' : ''}
+          </div>
         </div>`
       : '';
 
@@ -829,6 +834,16 @@
           <div class="target-meta-line">${escapeHtml(cfg.minVersion)} · ${escapeHtml(cfg.support)}</div>
           <p class="target-desc">${formatInlineCode(cfg.summary)}</p>
         </div>
+        ${
+          relatedVendors.length
+            ? `<div class="head-actions">${relatedVendors
+                .map(
+                  (v) =>
+                    `<button type="button" class="btn btn-sm" data-jump-vendor="${escapeHtml(v.id)}">${escapeHtml(v.name)} readiness →</button>`
+                )
+                .join('')}</div>`
+            : ''
+        }
       </div>
 
       <div class="code-panel">
@@ -876,6 +891,27 @@
         copyText(verifyCmd, e.currentTarget, 'Copied verify command');
       });
     }
+    const testLiveVerifyBtn = document.getElementById('testLiveVerifyBtn');
+    if (testLiveVerifyBtn) {
+      testLiveVerifyBtn.addEventListener('click', () => {
+        const host = normalizeHost(state.domain) || 'example.com';
+        state.toolDomain = host;
+        state.activeToolId = 'tls-scanner';
+        setView('tools');
+        renderToolsWorkbench(true);
+        const input = document.getElementById('toolDomainInput');
+        if (input) {
+          input.value = host;
+          input.focus();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    el.configStage.querySelectorAll('[data-jump-vendor]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        handleOverviewJump(`vendors/${btn.dataset.jumpVendor}`);
+      });
+    });
     document.getElementById('copyGroupsBtn').addEventListener('click', () => {
       copyText(prof.groups, null, 'Copied TLS groups string');
     });
@@ -1038,6 +1074,20 @@
     });
 
     const groupObj = data.vendors.groups.find((g) => g.id === active.group);
+    const relatedConfigs = window.PqcCrosslinks ? window.PqcCrosslinks.getRelatedConfigs(active, data.configs) : [];
+    const crosslinkHtml = relatedConfigs.length
+      ? `<div class="crosslink-banner" id="vendorCrosslinkBanner" aria-label="Related PQC configurations">
+          <span class="crosslink-label">Copy-paste PQC configs (${relatedConfigs.length})</span>
+          <div class="crosslink-chips">
+            ${relatedConfigs
+              .map(
+                (c) =>
+                  `<button type="button" class="btn btn-xs" data-jump-config="${escapeHtml(c.id)}">${escapeHtml(c.name)} →</button>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      : '';
 
     el.vendorStage.innerHTML = `
       <div class="target-head">
@@ -1089,6 +1139,8 @@
 
       ${renderReferencesBlock(active.references)}
 
+      ${crosslinkHtml}
+
       <div class="peer-section">
         <h2 class="peer-title">Tracked &amp; Impacted Products (${visibleProducts.length})</h2>
         ${
@@ -1139,6 +1191,15 @@
         if (e.target.closest('a, button')) return;
         const tr = e.target.closest('tr.ref-row-clickable');
         if (tr) tr.classList.toggle('is-expanded');
+      });
+    }
+
+    const crosslinkBanner = document.getElementById('vendorCrosslinkBanner');
+    if (crosslinkBanner) {
+      crosslinkBanner.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-jump-config]');
+        if (!btn) return;
+        handleOverviewJump(`configs/${btn.dataset.jumpConfig}`);
       });
     }
 
@@ -2212,7 +2273,22 @@
     if (s.tls10 || s.tls11) items.push('Disable TLS 1.0 and 1.1 and set the minimum protocol to TLS 1.2 (TLS 1.3 preferred) at the load balancer, CDN or origin.');
     if (!s.hstsValid) items.push(`Send <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code> (at least 180 days / 15552000s) from ${host}.`);
     if (!items.length) items.push('Nothing to fix from this scan. Re-scan after certificate renewals and before the Chrome cutoff.');
-    return `<div class="note-box"><ul class="product-bullets">${items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`;
+    const stack = window.PqcCrosslinks ? window.PqcCrosslinks.detectStackConfigs(scan.primary.headers, data.configs) : { detectedLabel: '', fallback: true, configs: [] };
+    const needsTlsFix = !s.pqSupported || s.pqForcedOnly || s.pqClientHelloFailed || s.tls10 || s.tls11 || !s.hstsValid;
+    let stackHtml = '';
+    if (stack.configs.length && (stack.detectedLabel || needsTlsFix)) {
+      const label = stack.detectedLabel
+        ? `Detected stack (${escapeHtml(stack.detectedLabel)}) — open pre-filled config for <code>${host}</code>:`
+        : `Open a pre-filled PQC config for <code>${host}</code>:`;
+      const chips = stack.configs
+        .map(
+          (c) =>
+            `<button type="button" class="btn btn-xs" data-tool-action="jump-config" data-config-id="${escapeHtml(c.id)}">${escapeHtml(c.name)} →</button>`
+        )
+        .join('');
+      stackHtml = `<div class="remediation-configs"><span class="remediation-configs-label">${label}</span>${chips}</div>`;
+    }
+    return `<div class="note-box"><ul class="product-bullets">${items.map((i) => `<li>${i}</li>`).join('')}</ul>${stackHtml}</div>`;
   }
 
   function renderScanReport(scan) {
@@ -2679,6 +2755,13 @@
       } else if (action === 'jump-config') {
         const id = btn.dataset.configId;
         if (data.configs.some((c) => c.id === id)) {
+          const scannedHost = (state.scan && state.scan.host) || normalizeHost(state.toolDomain);
+          if (scannedHost) {
+            state.domain = scannedHost;
+            if (el.domainInput) el.domainInput.value = scannedHost;
+          }
+          state.targetSearch = '';
+          if (el.targetSearch) el.targetSearch.value = '';
           state.activeTargetId = id;
           setView('configs');
           renderRail();
