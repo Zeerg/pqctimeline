@@ -5,7 +5,7 @@
   "cryptoStack": "Boulder CA (Go) · ACME Protocol · ML-DSA MTCs",
   "posture": "Accelerating ML-DSA Merkle Tree Certificates toward early Feb 2027 GA; ECDSA roots/intermediates already P-384 (unaffected by Chrome's P-256 CA distrust)",
   "roadmapUrl": "https://letsencrypt.org/2026/12/03/crypto-algorithms",
-  "updated": "2026-12-06",
+  "updated": "2026-12-17",
   "summary": "On December 3, 2026, Let's Encrypt announced it is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA in response to the NSA advisory, confirmed its ECDSA roots and intermediates already use `384-bit` (`P-384`) keys, and recommended all ACME clients default end-entity requests to `ECDSA P-384` or `RSA-3072`.",
   "products": [
     {
@@ -40,6 +40,16 @@
       "details": [
         "Automated ACME workflows and 6-day short-lived certificate profiles prepare fleets for rapid cutover to `ML-DSA` MTCs and 47-day CA/B Forum validity (`SC081v3`)."
       ]
+    },
+    {
+      "name": "ACME API transport",
+      "type": "Certificate management API",
+      "surface": "TLS key exchange",
+      "status": "in-progress",
+      "statusLabel": "Staging enabled",
+      "details": [
+        "Let’s Encrypt enabled hybrid ML-KEM and X25519 key exchange on its staging endpoint on 14 December 2026. Production rollout is planned for early January 2027. Test the ACME client’s TLS stack against staging before the switch."
+      ]
     }
   ],
   "references": [
@@ -58,6 +68,10 @@
     {
       "label": "IETF PLANTS Merkle Tree Certificates Draft",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/"
+    },
+    {
+      "label": "Let’s Encrypt · Hybrid TLS on the staging API",
+      "url": "https://community.letsencrypt.org/t/post-quantum-hybrid-tls-for-let-s-encrypt-api/254706"
     }
   ]
 }
