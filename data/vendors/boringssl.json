@@ -1,0 +1,42 @@
+{
+  "id": "boringssl",
+  "name": "BoringSSL",
+  "group": "os-linux",
+  "cryptoStack": "C \u00b7 libcrypto \u00b7 ML-KEM \u00b7 ML-DSA",
+  "posture": "BoringSSL publishes separate ML-KEM and ML-DSA interfaces.",
+  "roadmapUrl": "https://github.com/google/boringssl/blob/0.20261208.0/include/openssl/mlkem.h",
+  "updated": "2026-12-17",
+  "summary": "The public headers in release 0.20261208.0 document low-level operations. Protocol negotiation and certificate acceptance depend on the caller.",
+  "products": [
+    {
+      "name": "ML-KEM API",
+      "type": "Cryptographic library",
+      "surface": "Key establishment",
+      "status": "ready",
+      "statusLabel": "768 and 1024",
+      "details": [
+        "The header defines key generation, encapsulation and decapsulation for ML-KEM-768 and ML-KEM-1024. Use the public key encoding functions when exporting keys."
+      ]
+    },
+    {
+      "name": "ML-DSA API",
+      "type": "Cryptographic library",
+      "surface": "Signing and verification",
+      "status": "ready",
+      "statusLabel": "44, 65 and 87",
+      "details": [
+        "The signing and verification interfaces support all three ML-DSA parameter sets. The context supplied to the verifier must match the context used at signing."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "BoringSSL 0.20261208.0 \u00b7 ML-KEM public API",
+      "url": "https://github.com/google/boringssl/blob/0.20261208.0/include/openssl/mlkem.h"
+    },
+    {
+      "label": "BoringSSL 0.20261208.0 \u00b7 ML-DSA public API",
+      "url": "https://github.com/google/boringssl/blob/0.20261208.0/include/openssl/mldsa.h"
+    }
+  ]
+}

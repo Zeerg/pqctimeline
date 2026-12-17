@@ -1,0 +1,42 @@
+{
+  "id": "libressl",
+  "name": "LibreSSL",
+  "group": "os-linux",
+  "cryptoStack": "libtls \u00b7 libssl \u00b7 X25519MLKEM768",
+  "posture": "LibreSSL 4.4.0 prefers hybrid key exchange for TLS 1.3 in libtls.",
+  "roadmapUrl": "https://www.openbsd.org/80.html",
+  "updated": "2026-12-17",
+  "summary": "The OpenBSD 8.0 release notes identify the change in libtls. Check the API the application uses and which group the peer negotiates.",
+  "products": [
+    {
+      "name": "libtls",
+      "type": "TLS library",
+      "surface": "TLS 1.3 key exchange",
+      "status": "ready",
+      "statusLabel": "Hybrid preferred in 4.4.0",
+      "details": [
+        "The preferred group X25519MLKEM768 combines classical X25519 with ML-KEM-768. A preference still allows negotiation of other supported groups."
+      ]
+    },
+    {
+      "name": "libcrypto development branch",
+      "type": "Cryptographic library",
+      "surface": "ML-DSA API",
+      "status": "in-progress",
+      "statusLabel": "Experimental \u00b7 4.5.0 development",
+      "details": [
+        "The development changelog lists an experimental ML-DSA API based on BoringSSL. Track the final release before depending on it."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "OpenBSD 8.0 \u00b7 LibreSSL 4.4.0 changes",
+      "url": "https://www.openbsd.org/80.html"
+    },
+    {
+      "label": "LibreSSL Portable \u00b7 Release history",
+      "url": "https://github.com/libressl/portable/blob/master/ChangeLog"
+    }
+  ]
+}

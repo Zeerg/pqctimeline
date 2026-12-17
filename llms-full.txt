@@ -10692,6 +10692,18 @@ fn main() -> Result<(), Unspecified> {
 - **Bitwarden Secrets Manager & Self-Hosted** (Developer Secrets / Self-Hosted · Machine Accounts · Self-Hosted TLS) — **Harden Self-Hosted TLS Edge**
   - Self-hosted deployments should front Bitwarden with NGINX, Caddy, or Envoy enforcing `X25519MLKEM768` TLS 1.3.
 
+### BoringSSL
+- Crypto Stack: C · libcrypto · ML-KEM · ML-DSA
+- Posture: BoringSSL publishes separate ML-KEM and ML-DSA interfaces.
+- Summary: The public headers in release 0.20261208.0 document low-level operations. Protocol negotiation and certificate acceptance depend on the caller.
+- Vendor Docs: https://github.com/google/boringssl/blob/0.20261208.0/include/openssl/mlkem.h
+- References: [BoringSSL 0.20261208.0 · ML-KEM public API](https://github.com/google/boringssl/blob/0.20261208.0/include/openssl/mlkem.h), [BoringSSL 0.20261208.0 · ML-DSA public API](https://github.com/google/boringssl/blob/0.20261208.0/include/openssl/mldsa.h)
+
+- **ML-KEM API** (Cryptographic library · Key establishment) — **768 and 1024**
+  - The header defines key generation, encapsulation and decapsulation for ML-KEM-768 and ML-KEM-1024. Use the public key encoding functions when exporting keys.
+- **ML-DSA API** (Cryptographic library · Signing and verification) — **44, 65 and 87**
+  - The signing and verification interfaces support all three ML-DSA parameter sets. The context supplied to the verifier must match the context used at signing.
+
 ### Botan (C++ Crypto Library)
 - Crypto Stack: Botan 3.7+ / 3.8+–3.14+ (ML-KEM · ML-DSA · SLH-DSA · FrodoKEM · Classic McEliece)
 - Posture: Native FIPS 203/204/205, default X25519MLKEM768 (3.7+), SecP384r1MLKEM1024 (3.8+), RFC 9881/9935 formats, and BSI FrodoKEM/Classic McEliece
@@ -11935,6 +11947,18 @@ fn main() -> Result<(), Unspecified> {
   - Provides automated ACME and AWS Private CA (`aws-privateca-issuer`) renewal — essential for the CA/B Forum 47-day cert schedule and crypto-agility.
   - Native `ML-DSA` X.509 certificate issuance is tracked alongside Go’s `crypto/mldsa` standard library evolution.
 
+### leancrypto
+- Crypto Stack: C · ML-KEM · ML-DSA · SLH-DSA
+- Posture: leancrypto offers standalone and composite primitives with selectable build features.
+- Summary: The project supports builds that retain only signature verification. Confirm the configuration on resource-constrained devices and check the release history for changes to composite key derivation.
+- Vendor Docs: https://github.com/smuellerDD/leancrypto/blob/v1.9.1/README.md
+- References: [leancrypto v1.9.1 · Algorithm list](https://github.com/smuellerDD/leancrypto/blob/v1.9.1/README.md), [leancrypto · Release history and v1.8.0 fixes](https://github.com/smuellerDD/leancrypto/releases)
+
+- **leancrypto KEM** (Cryptographic library · Standalone and composite key establishment) — **Documented in v1.9.1**
+  - The library lists ML-KEM combinations with Curve25519 and Curve448. Version 1.8.0 fixed a key derivation helper that had skipped the X25519 input.
+- **leancrypto signatures** (Cryptographic library · Signing and secure boot verification) — **Separate build options**
+  - Version 1.8.0 introduced independent build choices for key generation, signing and verification in the ML-DSA and SLH-DSA implementations.
+
 ### Let's Encrypt (ISRG)
 - Crypto Stack: Boulder CA (Go) · ACME Protocol · ML-DSA MTCs
 - Posture: Accelerating ML-DSA Merkle Tree Certificates toward early Feb 2027 GA; ECDSA roots/intermediates already P-384 (unaffected by Chrome's P-256 CA distrust)
@@ -11954,6 +11978,18 @@ fn main() -> Result<(), Unspecified> {
 - **ACME API transport** (Certificate management API · TLS key exchange) — **Staging enabled**
   - Let’s Encrypt enabled hybrid ML-KEM and X25519 key exchange on its staging endpoint on 14 December 2026. Production rollout is planned for early January 2027. Test the ACME client’s TLS stack against staging before the switch.
 
+### LibreSSL
+- Crypto Stack: libtls · libssl · X25519MLKEM768
+- Posture: LibreSSL 4.4.0 prefers hybrid key exchange for TLS 1.3 in libtls.
+- Summary: The OpenBSD 8.0 release notes identify the change in libtls. Check the API the application uses and which group the peer negotiates.
+- Vendor Docs: https://www.openbsd.org/80.html
+- References: [OpenBSD 8.0 · LibreSSL 4.4.0 changes](https://www.openbsd.org/80.html), [LibreSSL Portable · Release history](https://github.com/libressl/portable/blob/master/ChangeLog)
+
+- **libtls** (TLS library · TLS 1.3 key exchange) — **Hybrid preferred in 4.4.0**
+  - The preferred group X25519MLKEM768 combines classical X25519 with ML-KEM-768. A preference still allows negotiation of other supported groups.
+- **libcrypto development branch** (Cryptographic library · ML-DSA API) — **Experimental · 4.5.0 development**
+  - The development changelog lists an experimental ML-DSA API based on BoringSSL. Track the final release before depending on it.
+
 ### libssh
 - Crypto Stack: C · SSH · ML-KEM · sntrup761
 - Posture: libssh 0.12.0 made hybrid key exchanges preferred.
@@ -11964,6 +12000,18 @@ fn main() -> Result<(), Unspecified> {
 - **libssh** (SSH library · Session key exchange) — **Preferred since 0.12.0**
   - The preferred methods include ML-KEM-768 with X25519 or P-256. The release lists OpenSSL 3.5+ and libgcrypt for `mlkem1024nistp384-sha384`.
   - Version 0.12.2 fixes fallback to the default provider when a FIPS provider lacks ML-KEM.
+
+### Linux kernel
+- Crypto Stack: Linux Crypto API · X.509 · ML-DSA
+- Posture: Linux supports ML-DSA verification for kernel modules.
+- Summary: The module signing toolchain prepares signatures outside the running kernel. The kernel checks the signatures at load time. Confirm the running kernel configuration and trusted keys before switching a module signing service.
+- Vendor Docs: https://docs.kernel.org/admin-guide/module-signing.html
+- References: [Linux · Kernel module signing facility](https://docs.kernel.org/admin-guide/module-signing.html), [Linux · ML-DSA verification API](https://docs.kernel.org/crypto/libcrypto-signature.html), [Linux v7.1 · CRYPTO_MLDSA configuration](https://github.com/torvalds/linux/blob/v7.1/crypto/Kconfig)
+
+- **Kernel module signing** (Kernel integrity · Authenticating loadable modules) — **ML-DSA supported**
+  - The kernel build offers ML-DSA-44, ML-DSA-65 and ML-DSA-87 key generation through MODULE_SIG_KEY_TYPE_MLDSA options.
+- **Kernel Crypto API** (Kernel cryptographic library · Signature verification) — **Verification only**
+  - Linux v7.1 describes CRYPTO_MLDSA as a verification implementation. Its presence alone does not enable enforcement of signed modules.
 
 ### Marvell (LiquidSecurity HSM)
 - Crypto Stack: LiquidSecurity PCIe HSM Adapters · Cloud HSM Fleets
@@ -12297,6 +12345,16 @@ fn main() -> Result<(), Unspecified> {
   - Prevents corporate TLS decryption proxies from silently stripping browser post-quantum protection when inspecting SaaS and web traffic.
 - **Netskope Private Access (ZTNA) & IPsec Tunnels** (ZTNA / SASE Tunnels · Publisher Tunnels · IKEv2 · Signing Certs) — **Classical / Tracking**
   - Audit Netskope Client versions and IPsec/GRE branch tunnels for PQC key-exchange upgrades; tenant inspection CA signing certificates remain classical RSA/ECDSA.
+
+### GNU Nettle
+- Crypto Stack: C · SLH-DSA · SHA-2 · SHAKE
+- Posture: Nettle 4.0 introduced stateless hash-based signatures.
+- Summary: The Nettle project documents SLH-DSA in its public manual and identifies the signing API as a feature of the 4.0 release. The major version also requires application changes.
+- Vendor Docs: https://lists.lysator.liu.se/mailman/hyperkitty/list/nettle-bugs%40lists.lysator.liu.se/message/D4IKICV4QZHHGRXW3D6VS7GTMLBZF65C/
+- References: [Nettle 4.0 · Release announcement](https://lists.lysator.liu.se/mailman/hyperkitty/list/nettle-bugs%40lists.lysator.liu.se/message/D4IKICV4QZHHGRXW3D6VS7GTMLBZF65C/), [Nettle manual · Section 4.7.4 on SLH-DSA](https://www.lysator.liu.se/~nisse/nettle/nettle.html)
+
+- **Nettle signature functions** (C library · Stateless hash-based signatures) — **SLH-DSA since 4.0**
+  - The manual lists key generation, signing and verification for the SHA2 and SHAKE 128s and 128f variants. Account for the size of signatures when choosing storage and transport formats.
 
 ### New Relic
 - Crypto Stack: TLS 1.2/1.3 Ingest · NRDOT (Go / BoringCrypto FIPS) · Go & Java Agents
@@ -12674,6 +12732,18 @@ fn main() -> Result<(), Unspecified> {
 
 - **Postman Desktop App, Runtime & Cloud** (API Client & Collaboration Platform · Outbound API TLS · Custom CA / mTLS · Cloud Sync) — **Classical TLS / No PQC Docs**
   - Dispatches API requests through bundled Electron / Node.js `Postman Runtime`; no official documentation commits to hybrid `X25519MLKEM768` or a PQC roadmap.
+
+### PQ Code Package
+- Crypto Stack: C90 · mlkem-native · mldsa-native
+- Posture: The project publishes separate native implementations of ML-KEM and ML-DSA.
+- Summary: Both libraries make the parameter set a build choice. Check the linked instances and enabled platform backends when auditing applications that embed them.
+- Vendor Docs: https://github.com/pq-code-package/mlkem-native/blob/main/RELEASE.md
+- References: [mlkem-native · v2.1.0 release notes](https://github.com/pq-code-package/mlkem-native/blob/main/RELEASE.md), [mlkem-native · Parameter selection](https://github.com/pq-code-package/mlkem-native/blob/main/README.md), [mldsa-native · v2.1.0 release notes](https://github.com/pq-code-package/mldsa-native/blob/main/RELEASE.md), [mldsa-native · Parameter selection](https://github.com/pq-code-package/mldsa-native/blob/main/README.md)
+
+- **mlkem-native** (C library · ML-KEM encapsulation) — **v2.1.0 released**
+  - The compile-time setting MLK_CONFIG_PARAMETER_SET selects 512, 768 or 1024. Applications needing multiple parameter sets can link separate instances.
+- **mldsa-native** (C library · ML-DSA signatures) — **v2.1.0 released**
+  - The library supports ML-DSA-44, ML-DSA-65 and ML-DSA-87. The v2.1.0 notes describe new platform backends and reduced memory use.
 
 ### pqcrypto (Python)
 - Crypto Stack: Python · backbone Rust crates
@@ -13882,6 +13952,17 @@ fn main() -> Result<(), Unspecified> {
   - Supports cloud-scale CBOM baselining across multi-cloud AWS/Azure/GCP/OCI estates without deploying host agents.
 - **Wiz SaaS Control Plane & Connector TLS** (Managed SaaS Telemetry · Cloud API & Scanner Transport) — **Cloud Edge Dependent**
   - Monitor Wiz SaaS edge endpoints and Kubernetes Admission Controller webhooks for standardized `X25519MLKEM768` negotiation.
+
+### wolfBoot
+- Crypto Stack: wolfCrypt · ML-DSA · LMS · XMSS
+- Posture: wolfBoot 2.3.0 added ML-DSA firmware verification and hybrid authentication.
+- Summary: The bootloader verifies firmware before execution. A hybrid deployment needs space for two signatures and the corresponding verification keys in the device trust store.
+- Vendor Docs: https://www.wolfssl.com/wolfboot-release-v-2-3-0/
+- References: [wolfSSL · wolfBoot 2.3.0 release announcement](https://www.wolfssl.com/wolfboot-release-v-2-3-0/), [wolfBoot · Bootloader features and version history](https://github.com/wolfSSL/wolfBoot/blob/master/README.md)
+
+- **wolfBoot** (Secure bootloader · Firmware image authentication) — **ML-DSA and hybrid signing**
+  - Version 2.3.0 supports ML-DSA-44, ML-DSA-65 and ML-DSA-87. Hybrid authentication combines a post-quantum signature with ECC or RSA.
+  - Earlier support in version 2.0.0 includes the stateful LMS and XMSS families.
 
 ### wolfSSL / wolfCrypt / wolfTPM
 - Crypto Stack: wolfSSL 5.8.0–5.9.0+ (Native wolfCrypt ML-KEM · ML-DSA · SLH-DSA · LMS/XMSS · wolfTPM v1.85)
