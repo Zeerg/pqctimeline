@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 import config_checks
+import timeline_checks
 
 ROOT = Path(os.environ.get("PQCTIMELINE_ROOT") or Path(__file__).resolve().parent.parent).resolve()
 DATA_DIR = (ROOT / "data").resolve()
@@ -246,6 +247,9 @@ def validate_all():
             scan_json_security(doc, rel)
 
     # 3. Validate meta.json & configs
+    profile_count = 0
+    config_category_count = 0
+    config_count = 0
     meta = load_json("data/meta.json")
     if meta:
         require_keys(meta, ["site", "advisory", "profiles", "categories"], "data/meta.json")
@@ -253,6 +257,8 @@ def validate_all():
             check_https_url(meta["advisory"].get("url"), "data/meta.json.advisory", required=True)
 
         profile_ids = [p.get("id") for p in meta.get("profiles", [])]
+        profile_count = len(profile_ids)
+        config_category_count = len(meta.get("categories", []))
         for p in meta.get("profiles", []):
             check_id(p.get("id"), "data/meta.json.profiles")
         for expected in ("hybrid", "cnsa2", "compat"):
@@ -306,8 +312,10 @@ def validate_all():
                                 err(f"{ctx}.verify.{vprof}: 'openssl s_client -connect' must include '-servername' for SNI")
                 check_references(cfg, ctx, min_items=1)
                 config_checks.validate_config_cnsa2(cfg, ctx, err, check_https_url)
+        config_count = len(seen_cfg_ids)
 
     # 4. Validate advisories.json
+    advisory_count = 0
     advisories_doc = load_json("data/advisories.json")
     if isinstance(advisories_doc, dict):
         require_keys(advisories_doc, ["summary", "categories", "advisories"], "data/advisories.json")
@@ -317,7 +325,9 @@ def validate_all():
             acats.add(c.get("id"))
         seen_aids: set[str] = set()
         seen_adv_urls: set[str] = set()
-        for idx, adv in enumerate(advisories_doc.get("advisories", [])):
+        advisories_list = advisories_doc.get("advisories", [])
+        advisory_count = len(advisories_list)
+        for idx, adv in enumerate(advisories_list):
             ctx = f"data/advisories.json[{idx}] ({adv.get('id', '?')})"
             require_keys(
                 adv,
@@ -343,6 +353,8 @@ def validate_all():
         err("data/advisories.json: expected JSON object")
 
     # 5. Validate vendors/index.json & per-vendor files
+    vendor_count = 0
+    vendor_product_count = 0
     vindex = load_json("data/vendors/index.json")
     if vindex:
         vgroups = set()
@@ -366,6 +378,7 @@ def validate_all():
             v = load_json(vf)
             if not isinstance(v, dict):
                 continue
+            vendor_count += 1
             ctx = f"{vf} ({v.get('id', '?')})"
             require_keys(v, ["id", "name", "group", "cryptoStack", "posture", "roadmapUrl", "updated", "summary", "products", "references"], ctx)
             check_id(v.get("id"), ctx)
@@ -380,6 +393,8 @@ def validate_all():
             products = v.get("products", [])
             if not isinstance(products, list) or len(products) == 0:
                 err(f"{ctx}: products must be a non-empty array")
+            else:
+                vendor_product_count += len(products)
             for pidx, prod in enumerate(products):
                 pctx = f"{ctx}.products[{pidx}]"
                 require_keys(prod, ["name", "type", "surface", "status", "statusLabel", "details"], pctx)
@@ -393,6 +408,8 @@ def validate_all():
                     err(f"{pctx}: invalid status '{prod.get('status')}' (expected ready|in-progress|impacted)")
 
     # 6. Validate standards.json
+    seen_sids: set[str] = set()
+    standard_count = 0
     standards_doc = load_json("data/standards.json")
     if isinstance(standards_doc, dict):
         require_keys(standards_doc, ["updated", "stages", "standards"], "data/standards.json")
@@ -406,8 +423,9 @@ def validate_all():
         for expected_stage in ("blocked", "in-draft", "spec-final", "shipped"):
             if expected_stage not in stage_ids:
                 err(f"data/standards.json.stages: missing required stage '{expected_stage}'")
-        seen_sids: set[str] = set()
-        for idx, item in enumerate(standards_doc.get("standards", [])):
+        standards_list = standards_doc.get("standards", [])
+        standard_count = len(standards_list)
+        for idx, item in enumerate(standards_list):
             ctx = f"data/standards.json.standards[{idx}] ({item.get('id', '?')})"
             require_keys(
                 item,
@@ -446,8 +464,10 @@ def validate_all():
         err("data/standards.json: expected JSON object")
 
     # 7. Validate algorithms.json
+    algorithm_count = 0
     algos = load_json("data/algorithms.json")
     if isinstance(algos, list):
+        algorithm_count = len(algos)
         for idx, a in enumerate(algos):
             ctx = f"data/algorithms.json[{idx}] ({a.get('name', '?')})"
             require_keys(
@@ -462,15 +482,19 @@ def validate_all():
         err("data/algorithms.json: expected JSON array")
 
     # 8a. Validate p256-cas.json (Chrome P-256 CA distrust directory used by the Tools tab)
+    p256_ca_count = 0
     p256 = load_json("data/p256-cas.json")
     if isinstance(p256, dict):
-        require_keys(p256, ["updated", "cutoffDate", "sourceUrl", "cas"], "data/p256-cas.json")
+        require_keys(p256, ["updated", "cutoffDate", "rolloverCliffDate", "sourceUrl", "cas"], "data/p256-cas.json")
         check_iso_date(p256.get("updated"), "data/p256-cas.json", "updated")
+        check_iso_date(p256.get("cutoffDate"), "data/p256-cas.json", "cutoffDate")
+        check_iso_date(p256.get("rolloverCliffDate"), "data/p256-cas.json", "rolloverCliffDate")
         check_https_url(p256.get("sourceUrl"), "data/p256-cas.json.sourceUrl", required=True)
         cas_list = p256.get("cas")
         if not isinstance(cas_list, list) or len(cas_list) < 60:
             err("data/p256-cas.json: 'cas' must be an array with at least 60 entries")
         else:
+            p256_ca_count = len(cas_list)
             seen_hashes: set[str] = set()
             hash_re = re.compile(r"^[a-f0-9]{64}$")
             for cidx, ca in enumerate(cas_list):
@@ -493,6 +517,7 @@ def validate_all():
         err("data/p256-cas.json: expected JSON object")
 
     # 8b. Validate timeline.json (Overview PQC Timeline)
+    timeline_milestone_count = 0
     timeline = load_json("data/timeline.json")
     if isinstance(timeline, dict):
         require_keys(timeline, ["updated", "title", "lead", "milestones"], "data/timeline.json")
@@ -501,6 +526,7 @@ def validate_all():
         if not isinstance(m_list, list) or len(m_list) == 0:
             err("data/timeline.json: 'milestones' must be a non-empty array")
         else:
+            timeline_milestone_count = len(m_list)
             seen_mids: set[str] = set()
             for midx, m in enumerate(m_list):
                 mctx = f"data/timeline.json.milestones[{midx}]"
@@ -515,8 +541,155 @@ def validate_all():
                 if m.get("tone") not in ("ok", "warn", "bad", "info", "purple"):
                     err(f"{mctx}: invalid tone '{m.get('tone')}'")
                 check_https_url(m.get("url"), f"{mctx}.url", required=True)
+        timeline_checks.validate_rail(timeline, err)
+        if isinstance(p256, dict):
+            timeline_checks.validate_p256_dates(p256, timeline, err)
     else:
         err("data/timeline.json: expected JSON object")
+
+    # 8c. Validate ietf-rfc-tracker.json
+    ietf_draft_count = 0
+    ietf = load_json("data/ietf-rfc-tracker.json")
+    if isinstance(ietf, dict):
+        require_keys(ietf, ["updated", "source", "drafts"], "data/ietf-rfc-tracker.json")
+        check_iso_date(ietf.get("updated"), "data/ietf-rfc-tracker.json", "updated")
+        check_https_url(ietf.get("source"), "data/ietf-rfc-tracker.json.source", required=True)
+        drafts = ietf.get("drafts")
+        if not isinstance(drafts, dict) or len(drafts) == 0:
+            err("data/ietf-rfc-tracker.json: 'drafts' must be a non-empty object")
+        else:
+            ietf_draft_count = len(drafts)
+            draft_name_re = re.compile(r"^draft-[a-z0-9-]+$")
+            rfc_re = re.compile(r"^rfc\d+$")
+            for dname, dval in drafts.items():
+                dctx = f"data/ietf-rfc-tracker.json.drafts[{dname}]"
+                if not isinstance(dname, str) or not draft_name_re.match(dname):
+                    err(f"{dctx}: invalid draft name '{dname}'")
+                if not isinstance(dval, dict):
+                    err(f"{dctx}: entry must be an object")
+                    continue
+                for req_str in ("rev", "state", "title"):
+                    if not isinstance(dval.get(req_str), str) or not dval.get(req_str).strip():
+                        err(f"{dctx}: '{req_str}' must be a non-empty string")
+                for opt_str in ("iesg_state", "rfceditor_state", "intended_std_level"):
+                    if not isinstance(dval.get(opt_str), str):
+                        err(f"{dctx}: '{opt_str}' must be a string")
+                rfc_val = dval.get("rfc")
+                if rfc_val is not None and (not isinstance(rfc_val, str) or not rfc_re.match(rfc_val)):
+                    err(f"{dctx}: 'rfc' must be null or match ^rfc\\d+$")
+                d_stds = dval.get("standards")
+                if not isinstance(d_stds, list) or len(d_stds) == 0 or not all(isinstance(s, str) and s for s in d_stds):
+                    err(f"{dctx}: 'standards' must be a non-empty array of standard IDs")
+                elif seen_sids:
+                    for sid in d_stds:
+                        if sid not in seen_sids:
+                            err(f"{dctx}: unknown standard id '{sid}'")
+    else:
+        err("data/ietf-rfc-tracker.json: expected JSON object")
+
+    # 8d. Validate data/index.json manifest
+    idx_doc = load_json("data/index.json")
+    if isinstance(idx_doc, dict):
+        require_keys(idx_doc, ["site", "counts", "exports", "datasets", "configs", "vendors"], "data/index.json")
+        site_obj = idx_doc.get("site")
+        if isinstance(site_obj, dict):
+            require_keys(site_obj, ["name", "url", "updated", "repository"], "data/index.json.site")
+            check_https_url(site_obj.get("url"), "data/index.json.site.url", required=True)
+            check_iso_date(site_obj.get("updated"), "data/index.json.site", "updated")
+            check_https_url(site_obj.get("repository"), "data/index.json.site.repository", required=True)
+        else:
+            err("data/index.json.site: expected JSON object")
+
+        exports_obj = idx_doc.get("exports")
+        if isinstance(exports_obj, dict):
+            for ekey in ("llmsTxt", "llmsFullTxt", "sitemapXml", "robotsTxt"):
+                check_https_url(exports_obj.get(ekey), f"data/index.json.exports.{ekey}", required=True)
+        else:
+            err("data/index.json.exports: expected JSON object")
+
+        counts_obj = idx_doc.get("counts")
+        expected_counts = {
+            "profiles": profile_count,
+            "configCategories": config_category_count,
+            "configs": config_count,
+            "vendors": vendor_count,
+            "vendorProducts": vendor_product_count,
+            "advisories": advisory_count,
+            "standards": standard_count,
+            "algorithms": algorithm_count,
+            "timelineMilestones": timeline_milestone_count,
+            "p256Cas": p256_ca_count,
+            "ietfDrafts": ietf_draft_count,
+        }
+        if isinstance(counts_obj, dict):
+            for ckey, cval in expected_counts.items():
+                if counts_obj.get(ckey) != cval:
+                    err(f"data/index.json.counts.{ckey}: expected {cval}, got {counts_obj.get(ckey)}")
+        else:
+            err("data/index.json.counts: expected JSON object")
+
+        def check_index_entry(entry, ectx: str, count_key: str | None = None):
+            if not isinstance(entry, dict):
+                err(f"{ectx}: entry must be an object")
+                return
+            path_val = entry.get("path")
+            resolved = check_safe_data_path(path_val if isinstance(path_val, str) else "", ectx)
+            if resolved is not None and not resolved.is_file():
+                err(f"{ectx}: path '{path_val}' does not exist on disk")
+            url_val = entry.get("url")
+            check_https_url(url_val, f"{ectx}.url", required=True)
+            if isinstance(path_val, str) and url_val != f"https://pqctimeline.com/{path_val}":
+                err(f"{ectx}.url: expected 'https://pqctimeline.com/{path_val}', got '{url_val}'")
+            check_iso_date(entry.get("updated"), ectx, "updated")
+            if count_key is not None:
+                cval = entry.get(count_key)
+                if not isinstance(cval, int) or cval < 0:
+                    err(f"{ectx}.{count_key}: expected non-negative integer")
+
+        datasets_obj = idx_doc.get("datasets")
+        expected_dataset_keys = (
+            "meta",
+            "timeline",
+            "advisories",
+            "standards",
+            "algorithms",
+            "p256Cas",
+            "ietfRfcTracker",
+            "vendorsIndex",
+        )
+        if isinstance(datasets_obj, dict):
+            for dkey in expected_dataset_keys:
+                dentry = datasets_obj.get(dkey)
+                if dentry is None:
+                    err(f"data/index.json.datasets: missing '{dkey}'")
+                else:
+                    check_index_entry(
+                        dentry,
+                        f"data/index.json.datasets.{dkey}",
+                        None if dkey == "meta" else "count",
+                    )
+        else:
+            err("data/index.json.datasets: expected JSON object")
+
+        cfg_entries = idx_doc.get("configs")
+        if isinstance(cfg_entries, list):
+            if len(cfg_entries) != config_category_count:
+                err(f"data/index.json.configs: expected {config_category_count} categories, got {len(cfg_entries)}")
+            for cidx, centry in enumerate(cfg_entries):
+                check_index_entry(centry, f"data/index.json.configs[{cidx}]", "count")
+        else:
+            err("data/index.json.configs: expected JSON array")
+
+        v_entries = idx_doc.get("vendors")
+        if isinstance(v_entries, list):
+            if len(v_entries) != vendor_count:
+                err(f"data/index.json.vendors: expected {vendor_count} vendors, got {len(v_entries)}")
+            for vidx, ventry in enumerate(v_entries):
+                check_index_entry(ventry, f"data/index.json.vendors[{vidx}]", "productCount")
+        else:
+            err("data/index.json.vendors: expected JSON array")
+    else:
+        err("data/index.json: expected JSON object")
 
     # 8. Validate site.webmanifest JSON
     load_json("site.webmanifest")

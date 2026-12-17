@@ -1,7 +1,7 @@
 {
   "summary": {
     "title": "Post-Quantum Cryptography Transition Overview",
-    "updated": "2026-12-13",
+    "updated": "2026-12-17",
     "lead": "On December 2, 2026, the NSA issued Press Release 4662430 urging immediate transition to Post-Quantum Cryptography (CNSA 2.0), followed on December 3 by NIST's statement reaffirming FIPS 203/204/205 while announcing a more aggressive classical deprecation timeline, Google Chrome's March 15, 2027 ECDSA P-256 CA distrust deadline, and Let's Encrypt's early-February 2027 ML-DSA Merkle Tree Certificate target.",
     "keyTakeaways": [
       "NSA Press Release `4662430` (Dec 2, 2026) and **NIST's Dec 3, 2026 Statement** followed separate discoveries by **Anthropic and OpenAI** while testing unreleased models (jointly disclosed Dec 5, 2026) uncovering pre-existing math weaknesses in some classical internet cryptography; both labs pulled their own migrations forward to **H1 2027** (critical systems earlier).",
@@ -37,6 +37,42 @@
   ],
   "advisories": [
     {
+      "id": "ncsc-uk-migration-support-2026",
+      "date": "2026-12-16",
+      "issuer": "UK NCSC",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Guidance roadmap",
+      "title": "UK plans supplier guidance and technical updates for PQC",
+      "milestone": "High-priority systems and services targeted for 1 January 2031",
+      "summary": "The NCSC plans guidance on early actions and supplier readiness in early 2027. It expects to update IPsec and PKI guidance in February and review TLS guidance. Teams can start by recording supplier dependencies and checking TLS 1.3 support.",
+      "url": "https://www.ncsc.gov.uk/blogs/supporting-the-uk-through-the-migration-to-post-quantum-cryptography"
+    },
+    {
+      "id": "letsencrypt-api-hybrid-tls-2026",
+      "date": "2026-12-14",
+      "issuer": "Let\u2019s Encrypt",
+      "category": "industry",
+      "status": "ongoing",
+      "statusLabel": "Staging rollout",
+      "title": "Hybrid TLS key exchange on the Let\u2019s Encrypt staging API",
+      "milestone": "Production rollout planned for early January 2027",
+      "summary": "The staging API enabled ML-KEM with X25519 for compatible clients. ACME operators can test connections there before production rollout. This change concerns the connection to the API and is separate from the signature algorithm on issued certificates.",
+      "url": "https://community.letsencrypt.org/t/post-quantum-hybrid-tls-for-let-s-encrypt-api/254706"
+    },
+    {
+      "id": "india-dot-pqc-memorandum-2026",
+      "date": "2026-12-12",
+      "issuer": "India Department of Telecommunications",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Office memorandum",
+      "title": "India\u2019s telecom department requests cryptographic transition plans",
+      "milestone": "Inventory and roadmap in 3\u20136 months, followed by 6\u201312 month measures",
+      "summary": "The department circulated CERT-In guidance and requested action plans from recipients. The annex covers certificate automation and supplier commitments, followed by hybrid key establishment on internal and partner links, signature migration and interoperability testing.",
+      "url": "https://www.dot.gov.in/static/uploads/2026/12/fe5e1a6071181cb1268a6c07cbe84924.pdf"
+    },
+    {
       "id": "canada-osfi-pqc-acceleration-2026",
       "date": "2026-12-11",
       "issuer": "Canada OSFI",
@@ -47,6 +83,18 @@
       "milestone": "Supervisors will assess progress against each institution\u2019s risk exposure",
       "summary": "OSFI expects federally regulated financial institutions to accelerate migration immediately. Plans should identify accountable owners, milestones, critical systems, sensitive information and third-party dependencies. OSFI also asks institutions to align with Canadian Cyber Centre milestones and retain the ability to change algorithms.",
       "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-expects-institutions-accelerate-post-quantum-cryptography-pqc-migration"
+    },
+    {
+      "id": "banque-france-quantum-transition-2026",
+      "date": "2026-12-11",
+      "issuer": "Banque de France",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Central bank remarks",
+      "title": "Mapping financial institutions\u2019 cryptographic dependencies",
+      "milestone": "Identify cryptographic assets and suppliers in the coming year",
+      "summary": "Denis Beau recommends recording each use of cryptography, its purpose and the supplier involved. He suggests migrating the most critical systems first and retaining the ability to change algorithms again.",
+      "url": "https://www.bis.org/speeches/20261211-closing-remarks-quantum-transition.pdf"
     },
     {
       "id": "datadog-pqc-transition-2026",
@@ -95,6 +143,18 @@
       "milestone": "Industry-led migration under ASD guidance",
       "summary": "The Reserve Bank asks the payments industry to follow Australian Signals Directorate guidance when upgrading cryptography. It leaves open the possibility of regulation if industry efforts fall short of protecting the payments system against AI and quantum threats.",
       "url": "https://www.rba.gov.au/media-releases/2026/mr-26-34.html"
+    },
+    {
+      "id": "ecb-crypto-resilience-2026",
+      "date": "2026-12-09",
+      "issuer": "European Central Bank",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Supervisory remarks",
+      "title": "How European banking supervisors are assessing cryptographic resilience",
+      "milestone": "ECB supervisors have started discussing readiness with banks",
+      "summary": "Frank Elderson reports that supervisors have begun assessing banks\u2019 preparations to inform follow-up. He calls for the ability to change cryptography safely without redesigning entire systems and for coordination with technology providers.",
+      "url": "https://www.bis.org/speeches/20261215-bank-resilience-age-ai-and-emerging-risks-cryptography.pdf"
     },
     {
       "id": "anthropic-openai-joint-statement-dec2026",
@@ -541,6 +601,18 @@
       "url": "https://www.ietf.org/blog/iab-pq-workshop-impressions/"
     },
     {
+      "id": "australia-asd-ism-pqc",
+      "date": "2026-11-12",
+      "issuer": "Australia APRA",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "System Risk Outlook",
+      "title": "Australia\u2019s financial regulator highlights ASD migration milestones",
+      "milestone": "Plan by end of 2026 \u00b7 Start critical implementation by end of 2028 \u00b7 Complete by end of 2030",
+      "summary": "APRA cites the Australian Signals Directorate\u2019s recommended transition schedule and encourages banks, insurers and superannuation funds to locate vulnerable cryptography across systems, data and material service providers.",
+      "url": "https://www.apra.gov.au/news-and-publications/apras-system-risk-outlook-november-2026"
+    },
+    {
       "id": "hkma-pqc-toolkit-circular-2026",
       "date": "2026-11-02",
       "issuer": "Hong Kong Monetary Authority (HKMA)",
@@ -551,6 +623,18 @@
       "milestone": "QPI 2.3/10 baseline \u00b7 5\u20136 target by Q2 2028 \u00b7 2030 readiness",
       "summary": "Following its July 2026 Quantum Preparedness Index (QPI) baseline survey (`2.3/10`), the HKMA issued a circular to all Authorized Institutions launching the joint HKMA\u2013HKUST PQC Toolkit (23 workstreams across 4 pillars plus inventory and vendor-engagement templates), setting expectations toward a **Q2 2028** intermediate QPI target (`5\u20136/10`) and full quantum readiness by **2030**.",
       "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/11/20261102-6/"
+    },
+    {
+      "id": "openssl-eol-34-36",
+      "date": "2026-11-01",
+      "issuer": "OpenSSL",
+      "category": "industry",
+      "status": "ongoing",
+      "statusLabel": "End of public support",
+      "title": "OpenSSL ends public security fixes for 3.4 and 3.6",
+      "milestone": "3.4 support ended 22 October and 3.6 support ended 1 November 2026",
+      "summary": "OpenSSL advises users of both branches to upgrade. When inventorying TLS endpoints for migration, check the linked library\u2019s support status as well as the groups it can negotiate.",
+      "url": "https://openssl-library.org/post/2026-11-01-eol34-36/"
     },
     {
       "id": "nist-ir-8547",
@@ -1261,6 +1345,18 @@
       "url": "https://www.cert-in.org.in/s2cMainServlet?pageid=PUBADV01&CACODE=CICA-2025-3410"
     },
     {
+      "id": "bis-quantum-readiness-158",
+      "date": "2025-07-07",
+      "issuer": "Bank for International Settlements",
+      "category": "industry",
+      "status": "ongoing",
+      "statusLabel": "Financial sector roadmap",
+      "title": "A roadmap for quantum readiness in the financial system",
+      "milestone": "Plan phased migration across financial infrastructure",
+      "summary": "The paper starts with staff awareness and an inventory of cryptographic dependencies. It calls for coordination across institutions to handle integration and performance costs, and discusses hybrid deployment and cryptographic agility.",
+      "url": "https://www.bis.org/publications/paper-158-quantum-readiness-financial-system-roadmap"
+    },
+    {
       "id": "ietf-rfc-9802",
       "date": "2025-06-26",
       "issuer": "IETF",
@@ -1333,16 +1429,16 @@
       "url": "https://www.ncsc.nl/api/media/sites/default/files/TLS-Security%20guidelines-2025-05.pdf"
     },
     {
-      "id": "australia-asd-ism-pqc",
-      "date": "2025-05-01",
-      "issuer": "Australia ASD / ACSC",
+      "id": "india-tec-pqc-migration-2025",
+      "date": "2025-04-25",
+      "issuer": "India TEC (DoT)",
       "category": "government",
       "status": "ongoing",
-      "statusLabel": "ISM Guidance",
-      "title": "Australian Signals Directorate (ASD) Information Security Manual & PQC Transition Guidance",
-      "milestone": "2030 legacy phase-out alignment \u00b7 Vendor risk guide",
-      "summary": "Provides Australian government and critical infrastructure transition requirements under the Information Security Manual (ISM) alongside procurement questions to evaluate vendor PQC readiness.",
-      "url": "https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism"
+      "statusLabel": "Technical Report",
+      "title": "India unveils TEC reports on migration and quantum-secure 5G",
+      "milestone": "Two technical reports presented at the International Quantum Communication Conclave",
+      "summary": "India\u2019s Ministry of Communications confirmed in July that TEC unveiled separate reports on migration to PQC and on using PQC to secure 5G and beyond-5G core networks at the April conclave.",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2147408&lang=2&reg=48"
     },
     {
       "id": "taiwan-moda-pqc-migration-guide-2025",
@@ -1379,18 +1475,6 @@
       "milestone": "Default in OpenSSH 10.0+",
       "summary": "Explains Store-Now-Decrypt-Later risk on SSH sessions, the `mlkem768x25519-sha256` default KEX in OpenSSH 10, and the client `WarnWeakCrypto` warning on non-PQ servers.",
       "url": "https://www.openssh.com/pq.html"
-    },
-    {
-      "id": "india-tec-pqc-migration-2025",
-      "date": "2025-03-28",
-      "issuer": "India TEC (DoT)",
-      "category": "government",
-      "status": "ongoing",
-      "statusLabel": "Technical Report",
-      "title": "India TEC Final Technical Report on Migration to Post-Quantum Cryptography",
-      "milestone": "Telecom & 5G PQC migration architecture \u00b7 Hybrid TLS & PKI readiness",
-      "summary": "Technical report by India's Telecommunication Engineering Centre (Department of Telecommunications) detailing post-quantum migration architectures, hybrid key exchange, and algorithm transition pathways for Indian telecom and digital infrastructure.",
-      "url": "https://www.tec.gov.in/pdf/TR/Final%20technical%20report%20on%20migration%20to%20PQC%2028-03-25.pdf"
     },
     {
       "id": "ncsc-uk-timelines",
@@ -1729,5 +1813,5 @@
       "url": "https://www.rfc-editor.org/rfc/rfc8391.html"
     }
   ],
-  "updated": "2026-12-13"
+  "updated": "2026-12-17"
 }

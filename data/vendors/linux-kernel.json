@@ -1,0 +1,46 @@
+{
+  "id": "linux-kernel",
+  "name": "Linux kernel",
+  "group": "os-linux",
+  "cryptoStack": "Linux Crypto API \u00b7 X.509 \u00b7 ML-DSA",
+  "posture": "Linux supports ML-DSA verification for kernel modules.",
+  "roadmapUrl": "https://docs.kernel.org/admin-guide/module-signing.html",
+  "updated": "2026-12-17",
+  "summary": "The module signing toolchain prepares signatures outside the running kernel. The kernel checks the signatures at load time. Confirm the running kernel configuration and trusted keys before switching a module signing service.",
+  "products": [
+    {
+      "name": "Kernel module signing",
+      "type": "Kernel integrity",
+      "surface": "Authenticating loadable modules",
+      "status": "ready",
+      "statusLabel": "ML-DSA supported",
+      "details": [
+        "The kernel build offers ML-DSA-44, ML-DSA-65 and ML-DSA-87 key generation through MODULE_SIG_KEY_TYPE_MLDSA options."
+      ]
+    },
+    {
+      "name": "Kernel Crypto API",
+      "type": "Kernel cryptographic library",
+      "surface": "Signature verification",
+      "status": "ready",
+      "statusLabel": "Verification only",
+      "details": [
+        "Linux v7.1 describes CRYPTO_MLDSA as a verification implementation. Its presence alone does not enable enforcement of signed modules."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Linux \u00b7 Kernel module signing facility",
+      "url": "https://docs.kernel.org/admin-guide/module-signing.html"
+    },
+    {
+      "label": "Linux \u00b7 ML-DSA verification API",
+      "url": "https://docs.kernel.org/crypto/libcrypto-signature.html"
+    },
+    {
+      "label": "Linux v7.1 \u00b7 CRYPTO_MLDSA configuration",
+      "url": "https://github.com/torvalds/linux/blob/v7.1/crypto/Kconfig"
+    }
+  ]
+}

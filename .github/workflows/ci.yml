@@ -100,10 +100,10 @@ jobs:
             PQCTIMELINE_ROOT="$PWD" python3 "$TRUSTED_DIR/scripts/validate.py"
           fi
 
-      - name: Verify llms.txt, llms-full.txt & sitemap.xml are up to date
+      - name: Verify llms.txt, llms-full.txt, sitemap.xml & data/index.json are up to date
         run: |
           python3 scripts/generate-llms.py
-          if ! git diff --exit-code llms.txt llms-full.txt robots.txt sitemap.xml; then
+          if ! git diff --exit-code llms.txt llms-full.txt robots.txt sitemap.xml data/index.json; then
             echo "::error::Generated files are out of sync with data/*.json. Run 'python3 scripts/generate-llms.py' and commit the changes."
             exit 1
           fi

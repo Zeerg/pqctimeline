@@ -2,41 +2,40 @@
   "id": "ericsson",
   "name": "Ericsson",
   "group": "net-sec",
-  "cryptoStack": "Ericsson Dual-Mode 5G Core (SBA / SEPP TLS 1.3) · Cloud RAN IPsec · 3GPP SA3",
-  "posture": "5G Core SBA/SEPP & IPsec backhaul advancing toward hybrid ML-KEM / RFC 9370; SUCI air-interface awaits 3GPP Rel-19/20",
-  "roadmapUrl": "https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169",
-  "updated": "2026-12-07",
-  "summary": "Ericsson is transitioning 5G Core Service-Based Architecture (`SBA`), roaming `SEPP` interconnects, and RAN backhaul `IPsec` tunnels toward hybrid `X25519MLKEM768` TLS 1.3 and `RFC 9370` PPK/PQ IKEv2 while co-authoring `3GPP SA3` Release 19/20 telecom PQC standards.",
+  "cryptoStack": "Telecom authentication \u00b7 ML-DSA \u00b7 SLH-DSA",
+  "posture": "Ericsson reports testing post-quantum signatures for telecom authentication.",
+  "roadmapUrl": "https://www.ietf.org/slides/slides-pqws-s45-00.pdf",
+  "updated": "2026-12-17",
+  "summary": "Ericsson\u2019s migration paper discusses signature performance and long-lived roots of trust. Its results describe engineering work and leave availability on individual network products open.",
   "products": [
     {
-      "name": "Ericsson Dual-Mode 5G Core (SBA / SEPP / NRF)",
-      "type": "Mobile Core Network Infrastructure",
-      "surface": "Inter-NF TLS 1.3 · Roaming SEPP · OAuth2 NRF Tokens",
+      "name": "Telecom authentication and firmware signing",
+      "type": "Network equipment",
+      "surface": "Device trust and signature verification",
       "status": "in-progress",
-      "statusLabel": "Hybrid TLS 1.3 Track · 3GPP SA3",
+      "statusLabel": "Migration planning",
       "details": [
-        "5G Core Network Functions (`NF`) communicate over HTTP/2 TLS 1.3 and `SEPP` roaming edges — enabling staged `X25519MLKEM768` adoption ahead of SIM-level changes.",
-        "NRF OAuth2 access tokens and NF certificates remain classical until `RFC 9964`/`RFC 9881` (`ML-DSA`) roll into 3GPP `TS 33.501` profiles."
+        "Ericsson reports that ML-DSA and SLH-DSA met its internal performance requirements. It prioritises firmware signing because deployed roots of trust can be hard to replace."
       ]
     },
     {
-      "name": "Ericsson Cloud RAN & Subscriber SUCI (3GPP Air Interface)",
-      "type": "Radio Access Network & Subscriber Identity",
-      "surface": "Backhaul IPsec · 5G-AKA / SUCI ECIES",
+      "name": "Constrained IoT radio systems",
+      "type": "Telecom devices",
+      "surface": "Mutual authentication",
       "status": "impacted",
-      "statusLabel": "Classical SUCI · 3GPP Rel-19/20",
+      "statusLabel": "Radio payload constraints",
       "details": [
-        "Use `RFC 8784` / `RFC 9370` symmetric PPK IPsec on RAN-to-Core backhaul gateways where supported; 5G `SUCI` ECIES subscriber concealment awaits 3GPP Rel-19/20 and next-gen SIM/eSIM silicon."
+        "Ericsson identifies payloads of only tens of bytes and tight duty cycles as obstacles to exchanging ML-KEM and ML-DSA material in these systems."
       ]
     }
   ],
   "references": [
     {
-      "label": "3GPP TS 33.501 (5G System Security Architecture)",
-      "url": "https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169"
+      "label": "Ericsson \u00b7 Lessons from a decade of post-quantum authentication",
+      "url": "https://www.ietf.org/slides/slides-pqws-s45-00.pdf"
     },
     {
-      "label": "Ericsson Presentation at IETF PQC Workshop: Migration Lessons Learned (PDF)",
+      "label": "Ericsson \u00b7 Migration lessons and constrained radio requirements",
       "url": "https://www.ietf.org/slides/slides-pqws-12-1610-ericsson-00.pdf"
     }
   ]

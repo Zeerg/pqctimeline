@@ -2,41 +2,41 @@
   "id": "sentinelone",
   "name": "SentinelOne",
   "group": "net-sec",
-  "cryptoStack": "Singularity EDR/XDR Agent · Cloud Telemetry TLS · Code-Signed Sensors",
-  "posture": "Singularity Cryptography Exposure & PQC Readiness dashboard shipped; agent-to-cloud TLS & sensor signing remain classical",
-  "roadmapUrl": "https://support.sentinelone.com/s/",
-  "updated": "2026-12-06",
-  "summary": "SentinelOne Singularity provides fleet-wide OS and application inventory across Windows, macOS, and Linux endpoints to track PQC-ready OS upgrades, while sensor-to-console TLS and kernel/binary agent signing remain on classical crypto pending PQC updates.",
+  "cryptoStack": "Singularity \u00b7 EDR \u00b7 RemoteOps \u00b7 Security Data Lake",
+  "posture": "SentinelOne documents runtime queries and a separate endpoint inventory for PQC readiness.",
+  "roadmapUrl": "https://github.com/Sentinel-One/ai-siem/blob/main/plugins/s1-secops-skills/skills/sdl-solutions/references/pqc-readiness.md",
+  "updated": "2026-12-17",
+  "summary": "Use EDR telemetry to identify observed cryptographic activity and RemoteOps to inventory configuration. The dashboard measures exposure. It cannot establish which algorithms protect the agent\u2019s own connections or software updates.",
   "products": [
     {
-      "name": "Singularity Cryptography Exposure & PQC Readiness Dashboard",
-      "type": "EDR / XDR Endpoint Platform",
-      "surface": "Fleet Keys/Certs · TLS Policies · Crypto Library Discovery",
+      "name": "Singularity EDR",
+      "type": "Endpoint detection",
+      "surface": "Observed cryptography",
       "status": "ready",
-      "statusLabel": "PQC Dashboard Shipped",
+      "statusLabel": "Documented queries",
       "details": [
-        "Singularity Console Dashboard Library + RemoteOps scripts and Event Search hunt queries inventory quantum-vulnerable keys/certs, permitted TLS versions/key exchanges, and active crypto libraries across Windows, macOS, and Linux."
+        "SentinelOne provides queries for processes loading obsolete OpenSSL libraries and commands forcing legacy algorithms. These signals use native endpoint telemetry."
       ]
     },
     {
-      "name": "Singularity Agent Telemetry TLS & Sensor Signing",
-      "type": "Endpoint Telemetry & Binary Trust",
-      "surface": "Agent-to-Cloud TLS · Kernel/Driver Code Signing",
-      "status": "impacted",
-      "statusLabel": "Classical TLS & Signing",
+      "name": "RemoteOps and Security Data Lake",
+      "type": "Fleet inventory",
+      "surface": "Certificates, keys and SSH/TLS configuration",
+      "status": "ready",
+      "statusLabel": "Inventory playbook",
       "details": [
-        "Verify management console ingress and sensor-to-cloud telemetry upgrade to hybrid `X25519MLKEM768` TLS 1.3 and monitor OS vendor transitions (Windows/macOS) for `ML-DSA` driver signing."
+        "The playbook uses separate collection scripts for Windows, Linux and macOS. Where the console offers the PQC dashboard, check that data arrives before interpreting the results."
       ]
     }
   ],
   "references": [
     {
-      "label": "SentinelOne Support & Security Documentation Portal",
-      "url": "https://support.sentinelone.com/s/"
+      "label": "SentinelOne \u00b7 Cryptographic exposure and inventory playbook",
+      "url": "https://github.com/Sentinel-One/ai-siem/blob/main/plugins/s1-secops-skills/skills/sdl-solutions/references/pqc-readiness.md"
     },
     {
-      "label": "SentinelOne Official GitHub Organization",
-      "url": "https://github.com/Sentinel-One"
+      "label": "SentinelOne \u00b7 Cryptography investigation queries",
+      "url": "https://github.com/Sentinel-One/ai-siem/blob/main/plugins/s1-secops-skills/skills/powerquery/examples/investigations.md"
     }
   ]
 }
