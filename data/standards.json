@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-17",
   "stages": [
     {
       "id": "blocked",
@@ -824,29 +824,29 @@
     },
     {
       "id": "3gpp-5g-telecom-pqc",
-      "name": "3GPP 5G / 6G Telecom Core & Subscriber Identity PQC (SA3)",
-      "shortName": "3GPP 5G/6G Telecom PQC",
+      "name": "3GPP 5G cryptographic inventory and subscriber identity protection",
+      "shortName": "3GPP 5G security",
       "domain": "Network & Transport",
       "body": "3GPP SA3 Security WG",
-      "specRef": "3GPP TR 33.938 (Rel-19) \u00b7 TR 33.703 (Rel-20) \u00b7 TS 33.501",
-      "status": "in-draft",
-      "stage": 2,
-      "statusLabel": "In Draft \u00b7 3GPP Rel-19/20",
-      "targetWindow": "2027-2030 (Core -> SIM/UE)",
-      "wireImpact": "Hybrid TLS 1.3 (X25519MLKEM768) in 5G SBA; ML-KEM-768 exceeds 1,020 B EAP SUCI MTU",
-      "replaces": "Classical ECDH SUCI Concealment & RSA/ECDSA 5G Core SBA/SEPP Links",
-      "blocker": "3GPP SA3 completed `TR 33.938` (Rel-19 inventory) and `TR 33.703` (Rel-20 PQC transition study) feeding into `TS 33.210`/`33.310`; core `SBA`/`SEPP` links can adopt `X25519MLKEM768` TLS 1.3 now, while `SUCI` and SIM/eSIM `5G-AKA` upgrades require next-gen UICC/eSIM silicon.",
-      "impactedEcosystem": "Ericsson, Nokia, Qualcomm 5G Modems, Samsung Networks, Mobile Network Operators (MNOs), Private 5G Cores, eSIM / UICC Vendors",
-      "mitigationNow": "Upgrade 5G Core `SBA` HTTP/2 meshes, `SEPP` roaming interconnects, and backhaul `IPsec`/`MACsec` links to hybrid `X25519MLKEM768` TLS 1.3 and `RFC 9370` IKEv2 PPK/PQ right now; do not wait for SIM-card SUCI changes.",
-      "summary": "3GPP SA3 is phasing post-quantum cryptography into `TS 33.501` / `TR 33.703` 5G/6G specifications \u2014 separating immediately deployable core-network TLS/IPsec PQC from multi-year SIM/UE air-interface `SUCI` transitions.",
-      "url": "https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169",
+      "specRef": "3GPP TR 33.938 v19.3.0 \u00b7 TS 33.501 v19.6.0",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Release 19 inventory published",
+      "targetWindow": "PQC rollout dates depend on the profile",
+      "wireImpact": "Changing the ECIES profiles for subscriber identity concealment affects the format exchanged between the subscriber device and home network.",
+      "replaces": "Classical key agreement in ECIES and classical signatures in network PKI",
+      "blocker": "The inventory identifies cryptographic dependencies. It leaves selection and deployment of replacement mechanisms to the relevant specifications and implementations.",
+      "impactedEcosystem": "Mobile operators, 5G core vendors, handset and SIM suppliers",
+      "mitigationNow": "Map TLS and IPsec connections separately from subscriber identity protection. Record which ECIES profiles devices and home networks support before planning changes.",
+      "summary": "Release 19 inventories cryptography across standalone 5G. It links the ECIES profiles that protect permanent subscriber identifiers to Annex C of TS 33.501. The published milestone covers the inventory, with PQC migration still pending.",
+      "url": "https://www.etsi.org/deliver/etsi_tr/133900_133999/133938/19.03.00_60/tr_133938v190300p.pdf",
       "references": [
         {
-          "label": "3GPP TS 33.501 (5G System Security Architecture & Procedures)",
-          "url": "https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169"
+          "label": "ETSI \u00b7 3GPP cryptographic inventory, Release 19",
+          "url": "https://www.etsi.org/deliver/etsi_tr/133900_133999/133938/19.03.00_60/tr_133938v190300p.pdf"
         },
         {
-          "label": "ETSI TS 133 501 v19.6.0 (3GPP Release 19 5G Security PDF)",
+          "label": "ETSI \u00b7 5G security architecture and procedures, Release 19",
           "url": "https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/19.06.00_60/ts_133501v190600p.pdf"
         }
       ]

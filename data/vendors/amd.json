@@ -2,53 +2,45 @@
   "id": "amd",
   "name": "AMD",
   "group": "hw-pki",
-  "cryptoStack": "AMD PSP · fTPM · Pluton · SEV-SNP",
-  "posture": "Modern EPYC/Ryzen CPUs run software ML-KEM efficiently; hardware PSP/SEV-SNP/fTPM roots remain classical",
-  "roadmapUrl": "https://www.amd.com/en/developer/sev.html",
-  "updated": "2026-12-06",
-  "summary": "AMD server and client platforms handle software PQC handshakes smoothly via AVX-512, while hardware-anchored roots of trust (AMD Platform Security Processor, fTPM, SEV-SNP attestation) remain tied to classical RSA/ECC silicon.",
+  "cryptoStack": "Versal Gen 2 \u00b7 LMS \u00b7 ML-KEM \u00b7 ML-DSA \u00b7 SLH-DSA \u00b7 SEV-SNP",
+  "posture": "AMD documents PQC for specific Versal devices. Its SEV-SNP guest example uses classical report signatures.",
+  "roadmapUrl": "https://docs.amd.com/api/khub/documents/GIPiX~wVerm7A5AICcLcww/content",
+  "updated": "2026-12-17",
+  "summary": "Secure boot verification, runtime operations and guest attestation are separate capabilities. Confirm the exact device and the signature algorithm on the report before assessing a platform.",
   "products": [
     {
-      "name": "AMD EPYC & Ryzen CPUs (AVX-512)",
-      "type": "Server & Client Processors",
-      "surface": "OpenSSL / BoringSSL ML-KEM & ML-DSA",
+      "name": "Versal AI Edge Series Gen 2 and Prime Series Gen 2",
+      "type": "Adaptive SoCs",
+      "surface": "Boot verification and runtime cryptography",
       "status": "ready",
-      "statusLabel": "Fast Software PQC",
+      "statusLabel": "Documented in WP566",
       "details": [
-        "Zen 4/5 AVX-512 instructions deliver sub-millisecond `X25519MLKEM768` and `ML-DSA` operations in OpenSSL 3.5+ and Go 1.24+."
+        "AMD lists LMS verification for secure boot and runtime use with SHA-256 or SHAKE256. It also lists ML-KEM for runtime key establishment and ML-DSA and SLH-DSA for authentication."
       ]
     },
     {
-      "name": "AMD fTPM & Microsoft Pluton (Ryzen)",
-      "type": "Firmware / Integrated TPM",
-      "surface": "BitLocker Key Sealing · Platform Identity",
+      "name": "SEV-SNP guest attestation",
+      "type": "Confidential computing",
+      "surface": "Attestation report signature",
       "status": "impacted",
-      "statusLabel": "Classical TPM 2.0",
+      "statusLabel": "ECDSA report format",
       "details": [
-        "Implements TCG TPM 2.0 classical `RSA-2048`/`ECC` sealing and attestation keys.",
-        "Pluton’s updatable firmware architecture improves long-term crypto-agility over discrete legacy TPMs."
-      ]
-    },
-    {
-      "name": "AMD PSP & SEV-SNP Confidential Computing",
-      "type": "Firmware Root & Cloud Attestation",
-      "surface": "Bootloader Signing · VCEK Attestation",
-      "status": "in-progress",
-      "statusLabel": "Tracking",
-      "details": [
-        "SEV-SNP VCEK attestation chains currently use classical `ECDSA P-384` and `RSA` roots.",
-        "Plan for PQC firmware verification (`LMS`/`XMSS`) on future EPYC hardware generations."
+        "AMD\u2019s guest tooling identifies the ECDSA P-384 with SHA-384 report signature. Its setup guide describes checking the report with the versioned chip endorsement key (VCEK) and validating the certificate chain."
       ]
     }
   ],
   "references": [
     {
-      "label": "AMD Developer: Secure Encrypted Virtualization (SEV) & Security",
-      "url": "https://www.amd.com/en/developer/sev.html"
+      "label": "AMD WP566 \u00b7 Versal and Spartan security features",
+      "url": "https://docs.amd.com/api/khub/documents/GIPiX~wVerm7A5AICcLcww/content"
     },
     {
-      "label": "AMD: Securing Data with Confidential Compute (SEV)",
-      "url": "https://www.amd.com/en/corporate/events/advancing-ai/sessions-catalog/securing-your-data-with-confidential-compute.html"
+      "label": "AMD SEV guest \u00b7 Attestation report signature type",
+      "url": "https://github.com/AMDESE/sev-guest/blob/main/src/report.c"
+    },
+    {
+      "label": "AMD SEV guest \u00b7 Guest owner verification setup",
+      "url": "https://github.com/AMDESE/sev-guest/blob/main/docs/guest-owner-setup.md"
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 > Complete inline export of all PQC configurations, OS readiness trackers, vendor impacted products, and NIST/CNSA 2.0 algorithms from https://pqctimeline.com/
 
-- Updated: 2026-12-14
+- Updated: 2026-12-17
 - Dataset Index: https://pqctimeline.com/data/index.json
 - NSA Dec 2, 2026 Advisory: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
 - GitHub Repository: https://github.com/Zeerg/pqctimeline
@@ -60,6 +60,7 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2026-11-16 · South Korea NIS / KISA / KpqC** — [South Korea NIS / KISA PQC Migration Guidebook & KpqC Domestic Algorithm Suite](https://www.kpqc.or.kr/contents/03_exhibit/sub_03.html) (2031 Critical · KpqC; Critical systems 2031 · KEM mandatory 2029 / DSA 2030 · HAETAE / AIMer / SMAUG-T / NTRU+): Pulls South Korea's national and public critical-system PQC migration deadline forward from 2035 to 2031 (mandatory KEM deployment Jan 2029, DSA Jan 2030, sole classical RSA/ECDSA prohibited Jan 2036), paired with four finalized domestic KpqC algorithms (`HAETAE`, `AIMer`, `SMAUG-T`, `NTRU+`) alongside NIST standards.
 - **2026-11-15 · Singapore MAS** — [MAS Consultation Paper P019-2026: Quantum-Safe Migration Guidance & Timelines for the Financial Sector](https://www.mas.gov.sg/publications/consultations/2026/consultation-paper-on-quantum-safe-migration-guidance-and-timelines-for-the-financial-sector) (Consultation P019-2026; Board-approved plans by late 2027 · critical systems 2030 · all systems 2034): Proposes supervisory expectations for financial institutions covering governance and accountability, cryptographic asset inventories, board-approved migration plans, testing, and progress tracking, with proposed milestones of late 2027 for plans, 2030 for critical systems, and 2034 for remaining systems (accelerated for critical information infrastructure owners and D-SIBs).
 - **2026-11-12 · IAB workshop co-chairs** — [Deployment lessons from the Prague workshop on post-quantum authentication](https://www.ietf.org/blog/iab-pq-workshop-impressions/) (Workshop findings; Plan changes to verifiers before issuing new credentials): The co-chairs report that larger keys and signatures can exceed limits on handshakes, tokens and requests. They highlight the time needed to update verifiers and trust anchors, including a plan to stop trusting classical roots once migration is complete.
+- **2026-11-12 · Australia APRA** — [Australia’s financial regulator highlights ASD migration milestones](https://www.apra.gov.au/news-and-publications/apras-system-risk-outlook-november-2026) (System Risk Outlook; Plan by end of 2026 · Start critical implementation by end of 2028 · Complete by end of 2030): APRA cites the Australian Signals Directorate’s recommended transition schedule and encourages banks, insurers and superannuation funds to locate vulnerable cryptography across systems, data and material service providers.
 - **2026-11-02 · Hong Kong Monetary Authority (HKMA)** — [HKMA & HKUST Post-Quantum Cryptography (PQC) Toolkit and Banking Readiness Circular](https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/11/20261102-6/) (Circular & PQC Toolkit; QPI 2.3/10 baseline · 5–6 target by Q2 2028 · 2030 readiness): Following its July 2026 Quantum Preparedness Index (QPI) baseline survey (`2.3/10`), the HKMA issued a circular to all Authorized Institutions launching the joint HKMA–HKUST PQC Toolkit (23 workstreams across 4 pillars plus inventory and vendor-engagement templates), setting expectations toward a **Q2 2028** intermediate QPI target (`5–6/10`) and full quantum readiness by **2030**.
 - **2026-10-27 · NIST** — [NIST IR 8547: Transition to Post-Quantum Cryptography Standards](https://csrc.nist.gov/pubs/ir/8547/final) (Final (IR 8547); 2030 RSA/ECC deprecated · 2035 disallowed (further acceleration announced Dec 2026)): Final NIST deprecation schedule (Oct 27, 2026, aligned with EO 14412) for quantum-vulnerable public-key algorithms (`RSA`, `ECDSA`, `ECDH`, `EdDSA`) across federal and commercial ecosystems; NIST announced a revised, more aggressive timeline on Dec 3, 2026.
 - **2026-10-20 · 1Password** — [Launching Post-Quantum Safe Passkeys (ML-DSA / RFC 9964)](https://1password.com/blog/post-quantum-passkeys) (Shipped GA; First enterprise password manager with ML-DSA passkeys): 1Password adds NIST `ML-DSA` (FIPS 204 / COSE RFC 9964) support for passkeys alongside hybrid post-quantum TLS deployed across its web app in March 2026.
@@ -126,11 +127,10 @@ On December 2, 2026, the NSA issued Press Release 4662430 urging immediate trans
 - **2025-06-15 · Canada CCCS** — [Canadian Centre for Cyber Security (ITSM.40.001): Government of Canada PQC Migration Roadmap](https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001) (National Roadmap; Apr 2026 plans · 2031 high-priority · 2035 full): Mandates departmental PQC migration plans and annual progress reporting starting April 2026 (reinforced by a Treasury Board Security Policy Implementation Notice), completion of high-priority system migrations by end of 2031, and full transition by end of 2035.
 - **2025-06-13 · IETF** — [RFC 9794 · A shared vocabulary for hybrid cryptography](https://www.rfc-editor.org/rfc/rfc9794.html) (Informational RFC; Distinguishes composite algorithms from protocol-level hybrids): A composite scheme presents its components through one cryptographic interface. A protocol can also combine separate algorithms itself. This distinction helps reviewers identify which layer must change during migration.
 - **2025-05-01 · Netherlands NCSC-NL** — [Netherlands NCSC-NL IT Security Guidelines for TLS (Hybrid ML-KEM Support)](https://www.ncsc.nl/api/media/sites/default/files/TLS-Security%20guidelines-2025-05.pdf) (TLS Guidelines; Hybrid ECDHE-MLKEM TLS 1.3 · Phased PQC rollout): Updated Dutch NCSC TLS security guidelines incorporating hybrid post-quantum key exchange (`X25519MLKEM768` / `ECDHE-MLKEM`) for TLS 1.3 alongside phased organizational migration guidance.
-- **2025-05-01 · Australia ASD / ACSC** — [Australian Signals Directorate (ASD) Information Security Manual & PQC Transition Guidance](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism) (ISM Guidance; 2030 legacy phase-out alignment · Vendor risk guide): Provides Australian government and critical infrastructure transition requirements under the Information Security Manual (ISM) alongside procurement questions to evaluate vendor PQC readiness.
+- **2025-04-25 · India TEC (DoT)** — [India unveils TEC reports on migration and quantum-secure 5G](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2147408&lang=2&reg=48) (Technical Report; Two technical reports presented at the International Quantum Communication Conclave): India’s Ministry of Communications confirmed in July that TEC unveiled separate reports on migration to PQC and on using PQC to secure 5G and beyond-5G core networks at the April conclave.
 - **2025-04-16 · Taiwan MODA (ADI)** — [Taiwan MODA Administration for Digital Industries: Post-Quantum Cryptography Migration Guide](https://moda.gov.tw/ADI/news/latest-news/16090) (Migration Guide v1; NIST FIPS 203/204/205 alignment · PKI, TLS, secure chip & zero-trust): Released April 16, 2025 by Taiwan's Ministry of Digital Affairs (Administration for Digital Industries) and the Post-Quantum Cybersecurity Industry Alliance, aligning domestic government and industry migration with NIST `FIPS 203`/`204`/`205` across PKI, TLS, digital signatures, secure chips, and zero-trust identity.
 - **2025-04-11 · CA/Browser Forum** — [CA/B Forum Ballot SC081v3: Schedule Reducing Maximum TLS Certificate Validity to 47 Days](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/) (Ballot SC081v3; 200d (Mar 2026) · 100d (Mar 2027) · 47d (Mar 2029)): Phased public WebPKI validity reduction forcing automated ACME certificate lifecycle management across all public TLS fleets — an essential operational prerequisite for crypto-agility and PQC certificate rollover.
 - **2025-04-09 · OpenSSH** — [OpenSSH Post-Quantum Cryptography (mlkem768x25519-sha256 & WarnWeakCrypto)](https://www.openssh.com/pq.html) (Protocol Advisory; Default in OpenSSH 10.0+): Explains Store-Now-Decrypt-Later risk on SSH sessions, the `mlkem768x25519-sha256` default KEX in OpenSSH 10, and the client `WarnWeakCrypto` warning on non-PQ servers.
-- **2025-03-28 · India TEC (DoT)** — [India TEC Final Technical Report on Migration to Post-Quantum Cryptography](https://www.tec.gov.in/pdf/TR/Final%20technical%20report%20on%20migration%20to%20PQC%2028-03-25.pdf) (Technical Report; Telecom & 5G PQC migration architecture · Hybrid TLS & PKI readiness): Technical report by India's Telecommunication Engineering Centre (Department of Telecommunications) detailing post-quantum migration architectures, hybrid key exchange, and algorithm transition pathways for Indian telecom and digital infrastructure.
 - **2025-03-20 · UK NCSC** — [Timelines for Migration to Post-Quantum Cryptography](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) (Guidance; 2028 / 2031 / 2035 UK milestones): Phased UK migration roadmap setting 2028 for full cryptographic discovery, January 1, 2031 for high-priority systems, and 2035 for full organizational transition.
 - **2025-03-11 · NIST** — [NIST IR 8545: Selection of HQC as Code-Based Post-Quantum Backup KEM (Round 4)](https://csrc.nist.gov/pubs/ir/8545/final) (NIST IR 8545; Non-lattice backup to FIPS 203 ML-KEM): NIST Round 4 status report selecting Hamming Quasi-Cyclic (`HQC`), based on error-correcting codes rather than structured lattices, as the fifth NIST PQC standard to provide mathematical diversity alongside `ML-KEM`.
 - **2025-02-01 · Czechia NÚKIB** — [NÚKIB Quantum Threat & Quantum-Resistant Cryptography (Annex to Minimum Requirements for Cryptographic Algorithms)](https://nukib.gov.cz/download/publications_en/Annex%20to%20the%20document_Minimum%20Requirements%20for%20Cryptographic%20Algorithms.pdf) (Cryptographic Annex v2.0; End 2030 critical key establishment · Hybrid or standalone ML-KEM/ML-DSA Level 5 · LMS/XMSS): Effective February 1, 2025, Czechia's National Cyber and Information Security Agency (NÚKIB) sets end of 2030 as the target deadline for transitioning critical-confidentiality key establishment to quantum-resistant cryptography, accepts both hybrid schemes and standalone NIST Security Level 5 `ML-KEM` (`FIPS 203`) and `ML-DSA` (`FIPS 204`), and approves standalone stateful `LMS`/`XMSS` for long-term firmware update signing.
@@ -10430,20 +10430,16 @@ fn main() -> Result<(), Unspecified> {
   - Management plane and WireGuard/VPN tunnels remain classical.
 
 ### AMD
-- Crypto Stack: AMD PSP · fTPM · Pluton · SEV-SNP
-- Posture: Modern EPYC/Ryzen CPUs run software ML-KEM efficiently; hardware PSP/SEV-SNP/fTPM roots remain classical
-- Summary: AMD server and client platforms handle software PQC handshakes smoothly via AVX-512, while hardware-anchored roots of trust (AMD Platform Security Processor, fTPM, SEV-SNP attestation) remain tied to classical RSA/ECC silicon.
-- Vendor Docs: https://www.amd.com/en/developer/sev.html
-- References: [AMD Developer: Secure Encrypted Virtualization (SEV) & Security](https://www.amd.com/en/developer/sev.html), [AMD: Securing Data with Confidential Compute (SEV)](https://www.amd.com/en/corporate/events/advancing-ai/sessions-catalog/securing-your-data-with-confidential-compute.html)
+- Crypto Stack: Versal Gen 2 · LMS · ML-KEM · ML-DSA · SLH-DSA · SEV-SNP
+- Posture: AMD documents PQC for specific Versal devices. Its SEV-SNP guest example uses classical report signatures.
+- Summary: Secure boot verification, runtime operations and guest attestation are separate capabilities. Confirm the exact device and the signature algorithm on the report before assessing a platform.
+- Vendor Docs: https://docs.amd.com/api/khub/documents/GIPiX~wVerm7A5AICcLcww/content
+- References: [AMD WP566 · Versal and Spartan security features](https://docs.amd.com/api/khub/documents/GIPiX~wVerm7A5AICcLcww/content), [AMD SEV guest · Attestation report signature type](https://github.com/AMDESE/sev-guest/blob/main/src/report.c), [AMD SEV guest · Guest owner verification setup](https://github.com/AMDESE/sev-guest/blob/main/docs/guest-owner-setup.md)
 
-- **AMD EPYC & Ryzen CPUs (AVX-512)** (Server & Client Processors · OpenSSL / BoringSSL ML-KEM & ML-DSA) — **Fast Software PQC**
-  - Zen 4/5 AVX-512 instructions deliver sub-millisecond `X25519MLKEM768` and `ML-DSA` operations in OpenSSL 3.5+ and Go 1.24+.
-- **AMD fTPM & Microsoft Pluton (Ryzen)** (Firmware / Integrated TPM · BitLocker Key Sealing · Platform Identity) — **Classical TPM 2.0**
-  - Implements TCG TPM 2.0 classical `RSA-2048`/`ECC` sealing and attestation keys.
-  - Pluton’s updatable firmware architecture improves long-term crypto-agility over discrete legacy TPMs.
-- **AMD PSP & SEV-SNP Confidential Computing** (Firmware Root & Cloud Attestation · Bootloader Signing · VCEK Attestation) — **Tracking**
-  - SEV-SNP VCEK attestation chains currently use classical `ECDSA P-384` and `RSA` roots.
-  - Plan for PQC firmware verification (`LMS`/`XMSS`) on future EPYC hardware generations.
+- **Versal AI Edge Series Gen 2 and Prime Series Gen 2** (Adaptive SoCs · Boot verification and runtime cryptography) — **Documented in WP566**
+  - AMD lists LMS verification for secure boot and runtime use with SHA-256 or SHAKE256. It also lists ML-KEM for runtime key establishment and ML-DSA and SLH-DSA for authentication.
+- **SEV-SNP guest attestation** (Confidential computing · Attestation report signature) — **ECDSA report format**
+  - AMD’s guest tooling identifies the ECDSA P-384 with SHA-384 report signature. Its setup guide describes checking the report with the versioned chip endorsement key (VCEK) and validating the certificate chain.
 
 ### Anthropic (Claude API & Research)
 - Crypto Stack: Cloudflare / AWS Edge PQ-TLS · AES-256
@@ -11241,17 +11237,16 @@ fn main() -> Result<(), Unspecified> {
   - Pair with automated certificate lifecycle discovery to inventory long-lived RSA/ECDSA certs.
 
 ### Ericsson
-- Crypto Stack: Ericsson Dual-Mode 5G Core (SBA / SEPP TLS 1.3) · Cloud RAN IPsec · 3GPP SA3
-- Posture: 5G Core SBA/SEPP & IPsec backhaul advancing toward hybrid ML-KEM / RFC 9370; SUCI air-interface awaits 3GPP Rel-19/20
-- Summary: Ericsson is transitioning 5G Core Service-Based Architecture (`SBA`), roaming `SEPP` interconnects, and RAN backhaul `IPsec` tunnels toward hybrid `X25519MLKEM768` TLS 1.3 and `RFC 9370` PPK/PQ IKEv2 while co-authoring `3GPP SA3` Release 19/20 telecom PQC standards.
-- Vendor Docs: https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169
-- References: [3GPP TS 33.501 (5G System Security Architecture)](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169), [Ericsson Presentation at IETF PQC Workshop: Migration Lessons Learned (PDF)](https://www.ietf.org/slides/slides-pqws-12-1610-ericsson-00.pdf)
+- Crypto Stack: Telecom authentication · ML-DSA · SLH-DSA
+- Posture: Ericsson reports testing post-quantum signatures for telecom authentication.
+- Summary: Ericsson’s migration paper discusses signature performance and long-lived roots of trust. Its results describe engineering work and leave availability on individual network products open.
+- Vendor Docs: https://www.ietf.org/slides/slides-pqws-s45-00.pdf
+- References: [Ericsson · Lessons from a decade of post-quantum authentication](https://www.ietf.org/slides/slides-pqws-s45-00.pdf), [Ericsson · Migration lessons and constrained radio requirements](https://www.ietf.org/slides/slides-pqws-12-1610-ericsson-00.pdf)
 
-- **Ericsson Dual-Mode 5G Core (SBA / SEPP / NRF)** (Mobile Core Network Infrastructure · Inter-NF TLS 1.3 · Roaming SEPP · OAuth2 NRF Tokens) — **Hybrid TLS 1.3 Track · 3GPP SA3**
-  - 5G Core Network Functions (`NF`) communicate over HTTP/2 TLS 1.3 and `SEPP` roaming edges — enabling staged `X25519MLKEM768` adoption ahead of SIM-level changes.
-  - NRF OAuth2 access tokens and NF certificates remain classical until `RFC 9964`/`RFC 9881` (`ML-DSA`) roll into 3GPP `TS 33.501` profiles.
-- **Ericsson Cloud RAN & Subscriber SUCI (3GPP Air Interface)** (Radio Access Network & Subscriber Identity · Backhaul IPsec · 5G-AKA / SUCI ECIES) — **Classical SUCI · 3GPP Rel-19/20**
-  - Use `RFC 8784` / `RFC 9370` symmetric PPK IPsec on RAN-to-Core backhaul gateways where supported; 5G `SUCI` ECIES subscriber concealment awaits 3GPP Rel-19/20 and next-gen SIM/eSIM silicon.
+- **Telecom authentication and firmware signing** (Network equipment · Device trust and signature verification) — **Migration planning**
+  - Ericsson reports that ML-DSA and SLH-DSA met its internal performance requirements. It prioritises firmware signing because deployed roots of trust can be hard to replace.
+- **Constrained IoT radio systems** (Telecom devices · Mutual authentication) — **Radio payload constraints**
+  - Ericsson identifies payloads of only tens of bytes and tight duty cycles as obstacles to exchanging ML-KEM and ML-DSA material in these systems.
 
 ### Erlang/OTP
 - Crypto Stack: Erlang · SSH · OpenSSL
@@ -13188,16 +13183,16 @@ fn main() -> Result<(), Unspecified> {
   - SendGrid signs outbound messages with classical `RSA` DKIM keys (supports migrating legacy 1024-bit keys to 2048-bit `RSA`); post-quantum DKIM awaits IETF standards.
 
 ### SentinelOne
-- Crypto Stack: Singularity EDR/XDR Agent · Cloud Telemetry TLS · Code-Signed Sensors
-- Posture: Singularity Cryptography Exposure & PQC Readiness dashboard shipped; agent-to-cloud TLS & sensor signing remain classical
-- Summary: SentinelOne Singularity provides fleet-wide OS and application inventory across Windows, macOS, and Linux endpoints to track PQC-ready OS upgrades, while sensor-to-console TLS and kernel/binary agent signing remain on classical crypto pending PQC updates.
-- Vendor Docs: https://support.sentinelone.com/s/
-- References: [SentinelOne Support & Security Documentation Portal](https://support.sentinelone.com/s/), [SentinelOne Official GitHub Organization](https://github.com/Sentinel-One)
+- Crypto Stack: Singularity · EDR · RemoteOps · Security Data Lake
+- Posture: SentinelOne documents runtime queries and a separate endpoint inventory for PQC readiness.
+- Summary: Use EDR telemetry to identify observed cryptographic activity and RemoteOps to inventory configuration. The dashboard measures exposure. It cannot establish which algorithms protect the agent’s own connections or software updates.
+- Vendor Docs: https://github.com/Sentinel-One/ai-siem/blob/main/plugins/s1-secops-skills/skills/sdl-solutions/references/pqc-readiness.md
+- References: [SentinelOne · Cryptographic exposure and inventory playbook](https://github.com/Sentinel-One/ai-siem/blob/main/plugins/s1-secops-skills/skills/sdl-solutions/references/pqc-readiness.md), [SentinelOne · Cryptography investigation queries](https://github.com/Sentinel-One/ai-siem/blob/main/plugins/s1-secops-skills/skills/powerquery/examples/investigations.md)
 
-- **Singularity Cryptography Exposure & PQC Readiness Dashboard** (EDR / XDR Endpoint Platform · Fleet Keys/Certs · TLS Policies · Crypto Library Discovery) — **PQC Dashboard Shipped**
-  - Singularity Console Dashboard Library + RemoteOps scripts and Event Search hunt queries inventory quantum-vulnerable keys/certs, permitted TLS versions/key exchanges, and active crypto libraries across Windows, macOS, and Linux.
-- **Singularity Agent Telemetry TLS & Sensor Signing** (Endpoint Telemetry & Binary Trust · Agent-to-Cloud TLS · Kernel/Driver Code Signing) — **Classical TLS & Signing**
-  - Verify management console ingress and sensor-to-cloud telemetry upgrade to hybrid `X25519MLKEM768` TLS 1.3 and monitor OS vendor transitions (Windows/macOS) for `ML-DSA` driver signing.
+- **Singularity EDR** (Endpoint detection · Observed cryptography) — **Documented queries**
+  - SentinelOne provides queries for processes loading obsolete OpenSSL libraries and commands forcing legacy algorithms. These signals use native endpoint telemetry.
+- **RemoteOps and Security Data Lake** (Fleet inventory · Certificates, keys and SSH/TLS configuration) — **Inventory playbook**
+  - The playbook uses separate collection scripts for Windows, Linux and macOS. Where the console offers the PQC dashboard, check that data arrives before interpreting the results.
 
 ### Sequoia PGP
 - Crypto Stack: Rust · OpenPGP · OpenSSL and RustCrypto backends
@@ -14168,14 +14163,14 @@ fn main() -> Result<(), Unspecified> {
 - Mitigation Today: Keep messaging transport layers wrapped in hybrid `X25519MLKEM768` TLS 1.3 and prefer apps already shipping bilateral hybrid PQC (`Signal PQXDH/SPQR`, `Apple PQ3`) while enterprise MLS clients prepare `draft-ietf-mls-pq-ciphersuites` upgrades.
 - References: [IETF Draft: Post-Quantum Ciphersuites for MLS](https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/), [IETF Draft: Post-Quantum KEMs for HPKE](https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/)
 
-### 3GPP 5G / 6G Telecom Core & Subscriber Identity PQC (SA3) — In Draft · 3GPP Rel-19/20 (Stage 2/4)
+### 3GPP 5G cryptographic inventory and subscriber identity protection — Release 19 inventory published (Stage 3/4)
 - Governing Body: 3GPP SA3 Security WG (Network & Transport)
-- Spec Reference: 3GPP TR 33.938 (Rel-19) · TR 33.703 (Rel-20) · TS 33.501
-- Target Window: 2027-2030 (Core -> SIM/UE)
-- Primary Blocker: 3GPP SA3 completed `TR 33.938` (Rel-19 inventory) and `TR 33.703` (Rel-20 PQC transition study) feeding into `TS 33.210`/`33.310`; core `SBA`/`SEPP` links can adopt `X25519MLKEM768` TLS 1.3 now, while `SUCI` and SIM/eSIM `5G-AKA` upgrades require next-gen UICC/eSIM silicon.
-- Waiting On This: Ericsson, Nokia, Qualcomm 5G Modems, Samsung Networks, Mobile Network Operators (MNOs), Private 5G Cores, eSIM / UICC Vendors
-- Mitigation Today: Upgrade 5G Core `SBA` HTTP/2 meshes, `SEPP` roaming interconnects, and backhaul `IPsec`/`MACsec` links to hybrid `X25519MLKEM768` TLS 1.3 and `RFC 9370` IKEv2 PPK/PQ right now; do not wait for SIM-card SUCI changes.
-- References: [3GPP TS 33.501 (5G System Security Architecture & Procedures)](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169), [ETSI TS 133 501 v19.6.0 (3GPP Release 19 5G Security PDF)](https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/19.06.00_60/ts_133501v190600p.pdf)
+- Spec Reference: 3GPP TR 33.938 v19.3.0 · TS 33.501 v19.6.0
+- Target Window: PQC rollout dates depend on the profile
+- Primary Blocker: The inventory identifies cryptographic dependencies. It leaves selection and deployment of replacement mechanisms to the relevant specifications and implementations.
+- Waiting On This: Mobile operators, 5G core vendors, handset and SIM suppliers
+- Mitigation Today: Map TLS and IPsec connections separately from subscriber identity protection. Record which ECIES profiles devices and home networks support before planning changes.
+- References: [ETSI · 3GPP cryptographic inventory, Release 19](https://www.etsi.org/deliver/etsi_tr/133900_133999/133938/19.03.00_60/tr_133938v190300p.pdf), [ETSI · 5G security architecture and procedures, Release 19](https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/19.06.00_60/ts_133501v190600p.pdf)
 
 ### RPKI / BGP Routing Security Post-Quantum (IETF SIDROPS) — In Draft · SIDROPS Proposals (Stage 2/4)
 - Governing Body: IETF SIDROPS WG (Internet Infrastructure)
