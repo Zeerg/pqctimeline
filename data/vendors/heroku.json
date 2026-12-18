@@ -1,0 +1,46 @@
+{
+  "id": "heroku",
+  "name": "Heroku (Salesforce)",
+  "group": "cloud-tech",
+  "cryptoStack": "Router 2.0 (Common Runtime) \u00b7 Private Spaces (Fir & Cedar) \u00b7 ACM (Let's Encrypt ECDSA P-384)",
+  "posture": "Common Runtime and Private Spaces TLS 1.3 routers ship hybrid X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024; ACM issues classical ECDSA P-384 / RSA certs",
+  "roadmapUrl": "https://devcenter.heroku.com/articles/http-routing",
+  "updated": "2026-12-18",
+  "summary": "Heroku officially documents hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`, with classical fallback) across both Common Runtime (`Router 2.0`) and Private Spaces (`Fir` and `Cedar`), while Automated Certificate Management (`ACM`) provisions classical Let's Encrypt `ECDSA P-384` or `RSA` certificates.",
+  "products": [
+    {
+      "name": "Heroku Common Runtime (Router 2.0) & Private Spaces",
+      "type": "Managed PaaS Edge Routing",
+      "surface": "TLS 1.3 Hybrid ML-KEM \u00b7 HTTP/2",
+      "status": "ready",
+      "statusLabel": "Hybrid ML-KEM Documented",
+      "details": [
+        "Both HTTP Routing and Private Spaces docs explicitly confirm TLS 1.3 hybrid key exchange with `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` (falling back to classical curves for older clients)."
+      ]
+    },
+    {
+      "name": "Automated Certificate Management (ACM)",
+      "type": "Managed Let's Encrypt TLS Certs",
+      "surface": "ECDSA P-384 / RSA-2048 X.509",
+      "status": "impacted",
+      "statusLabel": "Classical ECDSA P-384 / RSA",
+      "details": [
+        "ACM provisions Let's Encrypt `ECDSA P-384` (`acm-ec-cert`) or `RSA` certificates; X.509 signatures remain classical pending WebPKI PQC roots."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Heroku Dev Center: HTTP Routing (Router 2.0 & Hybrid PQC TLS 1.3)",
+      "url": "https://devcenter.heroku.com/articles/http-routing"
+    },
+    {
+      "label": "Heroku Dev Center: Routing in Private Spaces (Hybrid PQC Groups)",
+      "url": "https://devcenter.heroku.com/articles/routing-in-private-spaces"
+    },
+    {
+      "label": "Heroku Dev Center: Automated Certificate Management (ECDSA P-384 / RSA)",
+      "url": "https://devcenter.heroku.com/articles/automated-certificate-management"
+    }
+  ]
+}

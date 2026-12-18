@@ -17,7 +17,7 @@
       "sntrup761x25519"
     ],
     "summary": "Enforces FIPS 203 mlkem768x25519-sha256 hybrid KEX (with sntrup761x25519 fallback) and warns on non-PQ sessions.",
-    "note": "Legacy hardening baselines that pin `KexAlgorithms curve25519-sha256` silently DISABLE OpenSSH 10’s built-in PQC! Audit /etc/ssh/sshd_config.d/.",
+    "note": "Legacy hardening baselines that pin `KexAlgorithms curve25519-sha256` silently DISABLE OpenSSH 10\u2019s built-in PQC! Audit /etc/ssh/sshd_config.d/.",
     "verify": {
       "hybrid": "sudo sshd -T | grep -i kexalgorithms && ssh -vv {{domain}} 2>&1 | grep 'kex: algorithm:'",
       "cnsa2": "sudo sshd -T | grep -i kexalgorithms && ssh -vv {{domain}} 2>&1 | grep 'kex: algorithm:'",
@@ -25,7 +25,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/ssh/sshd_config.d/99-pqc.conf — Hybrid Modern (Recommended)",
+        "# /etc/ssh/sshd_config.d/99-pqc.conf \u2014 Hybrid Modern (Recommended)",
         "KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256",
         "",
         "Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com",
@@ -38,7 +38,7 @@
         "#     WarnWeakCrypto yes  # OpenSSH 10.1+ (default on)"
       ],
       "cnsa2": [
-        "# /etc/ssh/sshd_config.d/99-pqc.conf — Strict Post-Quantum SSH Only",
+        "# /etc/ssh/sshd_config.d/99-pqc.conf \u2014 Strict Post-Quantum SSH Only",
         "# Rejects any client that cannot negotiate hybrid post-quantum KEX",
         "KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com",
         "",
@@ -49,7 +49,7 @@
         "PermitRootLogin prohibit-password"
       ],
       "compat": [
-        "# /etc/ssh/sshd_config.d/99-pqc.conf — Transitional",
+        "# /etc/ssh/sshd_config.d/99-pqc.conf \u2014 Transitional",
         "KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org",
         "",
         "Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com",
@@ -94,7 +94,7 @@
     },
     "templates": {
       "hybrid": [
-        "# tailscale-pqc-audit.sh — Tailscale v1.106.4+ ML-KEM-768 (Noise IKhfs)",
+        "# tailscale-pqc-audit.sh \u2014 Tailscale v1.106.4+ ML-KEM-768 (Noise IKhfs)",
         "# Released Dec 2, 2026: hybrid ML-KEM-768 is enabled automatically when both peers >= v1.106.3",
         "",
         "# 1. Upgrade local node (Linux / macOS / Windows CLI) and enable auto-updates",
@@ -123,7 +123,7 @@
         "  jq -r '.devices[] | select(.clientVersion | split(\"-\")[0] | split(\".\") | map(tonumber) < [1,106,3]) | \"STALE: \\(.hostname) (\\(.clientVersion))\"'"
       ],
       "compat": [
-        "# tailscale-pqc-audit.sh — Transitional Rollout",
+        "# tailscale-pqc-audit.sh \u2014 Transitional Rollout",
         "# Tailscale v1.106.3+ interoperates transparently with older peers (falling back to Noise IK)",
         "# Prioritize upgrading Exit Nodes and Subnet Routers first:",
         "sudo tailscale update --yes",
@@ -158,7 +158,7 @@
       "mceliece",
       "ml-kem"
     ],
-    "summary": "Pairs WireGuard’s X25519 Noise handshake with Rosenpass (Classic McEliece + ML-KEM) rotating fresh PQ preshared keys every ~2 minutes.",
+    "summary": "Pairs WireGuard\u2019s X25519 Noise handshake with Rosenpass (Classic McEliece + ML-KEM) rotating fresh PQ preshared keys every ~2 minutes.",
     "note": "Allow UDP 9999 alongside WireGuard UDP 51820. Lower wg0 MTU to 1380 across restrictive WAN links.",
     "verify": {
       "hybrid": "sudo wg show wg0 preshared-keys && systemctl status rosenpass",
@@ -167,7 +167,7 @@
     },
     "templates": {
       "hybrid": [
-        "# rosenpass-wg-pqc.sh — Post-Quantum WireGuard via Rosenpass",
+        "# rosenpass-wg-pqc.sh \u2014 Post-Quantum WireGuard via Rosenpass",
         "# 1. Generate Classic McEliece + ML-KEM keypair",
         "rp genkey /etc/rosenpass/server.rosenpass-secret",
         "rp pubkey /etc/rosenpass/server.rosenpass-secret /etc/rosenpass/server.rosenpass-public",
@@ -194,7 +194,7 @@
         "  allowed-ips 10.200.0.2/32"
       ],
       "compat": [
-        "# rosenpass-wg-pqc.sh — Post-Quantum WireGuard Sidecar",
+        "# rosenpass-wg-pqc.sh \u2014 Post-Quantum WireGuard Sidecar",
         "rp genkey /etc/rosenpass/server.rosenpass-secret",
         "rp pubkey /etc/rosenpass/server.rosenpass-secret /etc/rosenpass/server.rosenpass-public",
         "",
@@ -222,7 +222,7 @@
     "category": "infra",
     "lang": "ini",
     "filename": "swanctl-pqc.conf",
-    "minVersion": "strongSwan 6.0+ · ml plugin",
+    "minVersion": "strongSwan 6.0+ \u00b7 ml plugin",
     "support": "Native RFC 9370 ML-KEM",
     "cnsa2Kem": "configured",
     "supportTone": "emerald",
@@ -243,7 +243,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/swanctl/conf.d/pqc-vpn.conf — strongSwan 6.0+ RFC 9370 (Hybrid Modern)",
+        "# /etc/swanctl/conf.d/pqc-vpn.conf \u2014 strongSwan 6.0+ RFC 9370 (Hybrid Modern)",
         "connections {",
         "  pqc-tunnel {",
         "    version = 2",
@@ -266,7 +266,7 @@
         "}"
       ],
       "cnsa2": [
-        "# /etc/swanctl/conf.d/pqc-vpn.conf — strongSwan 6.0+ (CNSA 2.0 Level 5)",
+        "# /etc/swanctl/conf.d/pqc-vpn.conf \u2014 strongSwan 6.0+ (CNSA 2.0 Level 5)",
         "connections {",
         "  pqc-tunnel {",
         "    version = 2",
@@ -289,7 +289,7 @@
         "}"
       ],
       "compat": [
-        "# /etc/swanctl/conf.d/pqc-vpn.conf — strongSwan 6.0+ (Transitional)",
+        "# /etc/swanctl/conf.d/pqc-vpn.conf \u2014 strongSwan 6.0+ (Transitional)",
         "connections {",
         "  pqc-tunnel {",
         "    version = 2",
@@ -329,7 +329,7 @@
     "category": "infra",
     "lang": "ini",
     "filename": "postfix-dovecot-pqc.cf",
-    "minVersion": "Postfix 3.10+ · Dovecot 2.4+ · OpenSSL 3.5+",
+    "minVersion": "Postfix 3.10+ \u00b7 Dovecot 2.4+ \u00b7 OpenSSL 3.5+",
     "support": "Native OpenSSL 3.5+",
     "cnsa2Kem": "mixed",
     "supportTone": "emerald",
@@ -350,7 +350,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/postfix/main.cf — Postfix 3.10+ with OpenSSL 3.5+ (Hybrid Modern)",
+        "# /etc/postfix/main.cf \u2014 Postfix 3.10+ with OpenSSL 3.5+ (Hybrid Modern)",
         "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
         "",
         "smtpd_tls_security_level      = may",
@@ -367,7 +367,7 @@
         "# ssl_curve_list = X25519MLKEM768:X25519:prime256v1"
       ],
       "cnsa2": [
-        "# /etc/postfix/main.cf — Postfix 3.10+ (CNSA 2.0 Curves)",
+        "# /etc/postfix/main.cf \u2014 Postfix 3.10+ (CNSA 2.0 Curves)",
         "tls_eecdh_auto_curves = SecP384r1MLKEM1024 X25519MLKEM768 secp384r1",
         "",
         "smtpd_tls_security_level      = encrypt",
@@ -382,7 +382,7 @@
         "# ssl_curve_list = SecP384r1MLKEM1024:MLKEM1024"
       ],
       "compat": [
-        "# /etc/postfix/main.cf — Postfix 3.10+ (Transitional)",
+        "# /etc/postfix/main.cf \u2014 Postfix 3.10+ (Transitional)",
         "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
         "",
         "smtpd_tls_security_level      = may",
@@ -409,7 +409,7 @@
     "category": "infra",
     "lang": "ruby",
     "filename": "gitlab-pqc.rb",
-    "minVersion": "GitLab 18.2.4+ · OpenSSL 3.5+ (or External Proxy)",
+    "minVersion": "GitLab 18.2.4+ \u00b7 OpenSSL 3.5+ (or External Proxy)",
     "support": "ML-KEM SSH + Bundled/External TLS",
     "cnsa2Kem": "mixed",
     "supportTone": "emerald",
@@ -431,7 +431,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/gitlab/gitlab.rb — Self-Hosted GitLab Omnibus (Hybrid Modern)",
+        "# /etc/gitlab/gitlab.rb \u2014 Self-Hosted GitLab Omnibus (Hybrid Modern)",
         "# Apply with: sudo gitlab-ctl reconfigure",
         "",
         "external_url 'https://{{domain}}'",
@@ -449,7 +449,7 @@
         "pages_nginx['ssl_protocols'] = \"TLSv1.3\"",
         "pages_nginx['ssl_ecdh_curve'] = \"X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1\"",
         "",
-        "# 2. GitLab Shell SSH (gitlab-sshd — Go 1.24+ ML-KEM KEX in GitLab 18.2.4+)",
+        "# 2. GitLab Shell SSH (gitlab-sshd \u2014 Go 1.24+ ML-KEM KEX in GitLab 18.2.4+)",
         "# Note: gitlab-sshd does NOT read /etc/ssh/sshd_config!",
         "gitlab_sshd['enable'] = true",
         "gitlab_sshd['kex_algorithms'] = %w(",
@@ -463,7 +463,7 @@
         ")"
       ],
       "cnsa2": [
-        "# /etc/gitlab/gitlab.rb — Self-Hosted GitLab Omnibus (CNSA 2.0)",
+        "# /etc/gitlab/gitlab.rb \u2014 Self-Hosted GitLab Omnibus (CNSA 2.0)",
         "# Apply with: sudo gitlab-ctl reconfigure",
         "external_url 'https://{{domain}}'",
         "",
@@ -483,7 +483,7 @@
         "gitlab_sshd['macs'] = %w(hmac-sha2-512-etm@openssh.com)"
       ],
       "compat": [
-        "# /etc/gitlab/gitlab.rb — Transitional / External PQ-TLS Proxy Offload",
+        "# /etc/gitlab/gitlab.rb \u2014 Transitional / External PQ-TLS Proxy Offload",
         "# Use this if Omnibus bundled OpenSSL is < 3.5 and an external OpenSSL 3.5+ NGINX/HAProxy/ALB",
         "# terminates HTTPS (X25519MLKEM768) in front of GitLab:",
         "external_url 'https://{{domain}}'",
@@ -517,7 +517,7 @@
     "category": "infra",
     "lang": "conf",
     "filename": "freeradius-eap-tls-pqc.conf",
-    "minVersion": "FreeRADIUS 3.2+ · OpenSSL 3.5+ · WPA3-Enterprise 192-bit",
+    "minVersion": "FreeRADIUS 3.2+ \u00b7 OpenSSL 3.5+ \u00b7 WPA3-Enterprise 192-bit",
     "support": "EAP-TLS 1.3 + GCMP-256 (802.11 PQC Pending)",
     "cnsa2Kem": "configured",
     "supportTone": "amber",
@@ -539,7 +539,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/freeradius/3.0/mods-enabled/eap — Hybrid Modern EAP-TLS 1.3",
+        "# /etc/freeradius/3.0/mods-enabled/eap \u2014 Hybrid Modern EAP-TLS 1.3",
         "# Requires: FreeRADIUS 3.2+ linked against OpenSSL 3.5+",
         "eap {",
         "    default_eap_type = tls",
@@ -565,7 +565,7 @@
         "}"
       ],
       "cnsa2": [
-        "# /etc/freeradius/3.0/mods-enabled/eap — CNSA 2.0 / WPA3-Enterprise 192-bit",
+        "# /etc/freeradius/3.0/mods-enabled/eap \u2014 CNSA 2.0 / WPA3-Enterprise 192-bit",
         "# Pair with AP Suite-B 192-bit (GCMP-256) + P-384 / ML-DSA private CA",
         "eap {",
         "    default_eap_type = tls",
@@ -587,7 +587,7 @@
         "}"
       ],
       "compat": [
-        "# /etc/freeradius/3.0/mods-enabled/eap — Transitional Enterprise Wi-Fi",
+        "# /etc/freeradius/3.0/mods-enabled/eap \u2014 Transitional Enterprise Wi-Fi",
         "# Allows TLS 1.2 legacy supplicants while preferring TLS 1.3 hybrid ML-KEM",
         "eap {",
         "    default_eap_type = tls",
@@ -625,7 +625,7 @@
     "category": "infra",
     "lang": "ini",
     "filename": "krb5-pqc.conf",
-    "minVersion": "MIT krb5 1.17+ · Windows Server 2025 (RFC 8009) · SSSD",
+    "minVersion": "MIT krb5 1.17+ \u00b7 Windows Server 2025 (RFC 8009) \u00b7 SSSD",
     "support": "Symmetric AES-256-SHA384 + FAST Ready (PKINIT PQC Draft)",
     "cnsa2Kem": "not-key-exchange",
     "supportTone": "emerald",
@@ -640,7 +640,7 @@
       "smartcard"
     ],
     "summary": "Hardens Kerberos password and smartcard (PKINIT) authentication to RFC 8009 aes256-cts-hmac-sha384-192 with symmetric FAST armoring (RFC 6113) and TCP transport ahead of ML-KEM/ML-DSA PKINIT.",
-    "note": "Core Kerberos tickets using `aes256-cts-hmac-sha384-192` + symmetric machine-armored `FAST` (`RFC 6113`) are already quantum-resistant. Do NOT rely on ECC `SPAKE` or anonymous PKINIT alone for PQ security—wrap classical `PKINIT` inside symmetric `FAST` or a hybrid `X25519MLKEM768` TLS 1.3 `KKDCP` proxy until `draft-ietf-kitten-pkinit-pqc` ships.",
+    "note": "Core Kerberos tickets using `aes256-cts-hmac-sha384-192` + symmetric machine-armored `FAST` (`RFC 6113`) are already quantum-resistant. Do NOT rely on ECC `SPAKE` or anonymous PKINIT alone for PQ security\u2014wrap classical `PKINIT` inside symmetric `FAST` or a hybrid `X25519MLKEM768` TLS 1.3 `KKDCP` proxy until `draft-ietf-kitten-pkinit-pqc` ships.",
     "verify": {
       "hybrid": "kinit -k -t /etc/krb5.keytab -c /tmp/armor.cc && kinit -T /tmp/armor.cc user@{{domain}} && klist -e",
       "cnsa2": "klist -e | grep -i 'aes256-cts-hmac-sha384-192'",
@@ -648,7 +648,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/krb5.conf — Post-Quantum Hardened Kerberos (RFC 8009 + Symmetric FAST)",
+        "# /etc/krb5.conf \u2014 Post-Quantum Hardened Kerberos (RFC 8009 + Symmetric FAST)",
         "# Password auth with symmetric FAST machine armor has zero classical asymmetric crypto.",
         "[libdefaults]",
         "    default_realm = EXAMPLE.COM",
@@ -658,7 +658,7 @@
         "    # Force TCP over UDP (prevents fragmentation for future ML-KEM/ML-DSA PKINIT)",
         "    udp_preference_limit = 1",
         "",
-        "    # RFC 8009 AES-256 + HMAC-SHA-384 (etype 20 — Grover-safe & CNSA 2.0 aligned)",
+        "    # RFC 8009 AES-256 + HMAC-SHA-384 (etype 20 \u2014 Grover-safe & CNSA 2.0 aligned)",
         "    permitted_enctypes   = aes256-cts-hmac-sha384-192",
         "    default_tkt_enctypes = aes256-cts-hmac-sha384-192",
         "    default_tgs_enctypes = aes256-cts-hmac-sha384-192",
@@ -667,7 +667,7 @@
         "    EXAMPLE.COM = {",
         "        kdc = kdc.{{domain}}",
         "        admin_server = kdc.{{domain}}",
-        "        # Require symmetric FAST armoring (machine keytab TGT) — disable bare timestamps",
+        "        # Require symmetric FAST armoring (machine keytab TGT) \u2014 disable bare timestamps",
         "        disable_encrypted_timestamp = true",
         "",
         "        # Interim PKINIT smartcard hardening until draft-ietf-kitten-pkinit-pqc ships:",
@@ -677,7 +677,7 @@
         "    }"
       ],
       "cnsa2": [
-        "# /etc/krb5.conf — CNSA 2.0 Kerberos (RFC 8009 AES-256-SHA384 + Mandatory FAST)",
+        "# /etc/krb5.conf \u2014 CNSA 2.0 Kerberos (RFC 8009 AES-256-SHA384 + Mandatory FAST)",
         "# Pair with Windows Server 2025 Kerberos Armoring (FAST) GPO & AES-256-SHA384 enabled.",
         "[libdefaults]",
         "    default_realm = EXAMPLE.COM",
@@ -701,7 +701,7 @@
         "    }"
       ],
       "compat": [
-        "# /etc/krb5.conf — Transitional Mixed Realm (Server 2025 + Pre-2025 AD / Linux SSSD)",
+        "# /etc/krb5.conf \u2014 Transitional Mixed Realm (Server 2025 + Pre-2025 AD / Linux SSSD)",
         "# Disables RC4 & AES-128 while preferring RFC 8009 AES-256-SHA384 over AES-256-SHA1",
         "[libdefaults]",
         "    default_realm = EXAMPLE.COM",
@@ -763,14 +763,14 @@
       "SecP384r1MLKEM1024"
     ],
     "summary": "Enforces TLS 1.3 with JDK 27+ (JEP 527) hybrid ML-KEM key exchange (X25519MLKEM768 / SecP384r1MLKEM1024) on Kafka broker listeners, inter-broker replication, and Java clients.",
-    "note": "SunJSSE TLS 1.3 hybrid ML-KEM was added in OpenJDK JEP 527 (JDK 27, with backports to LTS updates) — JEP 496 (JDK 24) only added JCA APIs, NOT JSSE TLS. Pin `jdk.tls.namedGroups` in `KAFKA_OPTS` with exact RFC 10024 casing (`SecP256r1MLKEM768` / `SecP384r1MLKEM1024`) and upgrade librdkafka/Python/Go clients to OpenSSL `3.5+` or Go `1.24+`.",
+    "note": "SunJSSE TLS 1.3 hybrid ML-KEM was added in OpenJDK JEP 527 (JDK 27, with backports to LTS updates) \u2014 JEP 496 (JDK 24) only added JCA APIs, NOT JSSE TLS. Pin `jdk.tls.namedGroups` in `KAFKA_OPTS` with exact RFC 10024 casing (`SecP256r1MLKEM768` / `SecP384r1MLKEM1024`) and upgrade librdkafka/Python/Go clients to OpenSSL `3.5+` or Go `1.24+`.",
     "verify": {
       "hybrid": "openssl s_client -connect {{domain}}:9093 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
       "compat": "openssl s_client -connect {{domain}}:9093 -servername {{domain}} -groups X25519MLKEM768:X25519 -brief"
     },
     "templates": {
       "hybrid": [
-        "# server.properties — Apache Kafka Hybrid Modern PQC TLS (JDK 27+ / JEP 527)",
+        "# server.properties \u2014 Apache Kafka Hybrid Modern PQC TLS (JDK 27+ / JEP 527)",
         "listeners=SSL://0.0.0.0:9093",
         "advertised.listeners=SSL://{{domain}}:9093",
         "security.inter.broker.protocol=SSL",
@@ -789,7 +789,7 @@
         "# export KAFKA_OPTS=\"-Djdk.tls.namedGroups=X25519MLKEM768,SecP256r1MLKEM768,x25519,secp256r1\""
       ],
       "cnsa2": [
-        "# server.properties — Apache Kafka CNSA 2.0",
+        "# server.properties \u2014 Apache Kafka CNSA 2.0",
         "listeners=SSL://0.0.0.0:9093",
         "advertised.listeners=SSL://{{domain}}:9093",
         "security.inter.broker.protocol=SSL",
@@ -804,7 +804,7 @@
         "# export KAFKA_OPTS=\"-Djdk.tls.namedGroups=SecP384r1MLKEM1024,X25519MLKEM768\""
       ],
       "compat": [
-        "# server.properties — Transitional (TLS 1.3 Hybrid + TLS 1.2 Legacy Clients)",
+        "# server.properties \u2014 Transitional (TLS 1.3 Hybrid + TLS 1.2 Legacy Clients)",
         "listeners=SSL://0.0.0.0:9093",
         "advertised.listeners=SSL://{{domain}}:9093",
         "security.inter.broker.protocol=SSL",
@@ -852,7 +852,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/openvpn/server/server.conf — Hybrid Modern (OpenSSL 3.5+)",
+        "# /etc/openvpn/server/server.conf \u2014 Hybrid Modern (OpenSSL 3.5+)",
         "port 1194",
         "proto udp",
         "dev tun",
@@ -871,7 +871,7 @@
         "key /etc/openvpn/server/{{domain}}.key"
       ],
       "cnsa2": [
-        "# /etc/openvpn/server/server.conf — CNSA 2.0 (ML-KEM-1024 + AES-256-GCM)",
+        "# /etc/openvpn/server/server.conf \u2014 CNSA 2.0 (ML-KEM-1024 + AES-256-GCM)",
         "port 1194",
         "proto udp",
         "dev tun",
@@ -887,7 +887,7 @@
         "key /etc/openvpn/server/{{domain}}.key"
       ],
       "compat": [
-        "# /etc/openvpn/server/server.conf — Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
+        "# /etc/openvpn/server/server.conf \u2014 Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
         "port 1194",
         "proto udp",
         "dev tun",
@@ -947,7 +947,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/dovecot/conf.d/10-ssl-pqc.conf — Dovecot 2.4+ Hybrid Modern (OpenSSL 3.5+)",
+        "# /etc/dovecot/conf.d/10-ssl-pqc.conf \u2014 Dovecot 2.4+ Hybrid Modern (OpenSSL 3.5+)",
         "ssl = required",
         "ssl_server_cert_file = /etc/ssl/certs/{{domain}}-fullchain.pem",
         "ssl_server_key_file = /etc/ssl/private/{{domain}}-privkey.pem",
@@ -957,7 +957,7 @@
         "ssl_server_prefer_ciphers = no"
       ],
       "cnsa2": [
-        "# /etc/dovecot/conf.d/10-ssl-pqc.conf — Dovecot 2.4+ CNSA 2.0 (ML-KEM-1024)",
+        "# /etc/dovecot/conf.d/10-ssl-pqc.conf \u2014 Dovecot 2.4+ CNSA 2.0 (ML-KEM-1024)",
         "ssl = required",
         "ssl_server_cert_file = /etc/ssl/certs/{{domain}}-fullchain.pem",
         "ssl_server_key_file = /etc/ssl/private/{{domain}}-privkey.pem",
@@ -968,7 +968,7 @@
         "ssl_server_prefer_ciphers = yes"
       ],
       "compat": [
-        "# /etc/dovecot/conf.d/10-ssl-pqc.conf — Dovecot 2.4+ Transitional (TLS 1.3 Hybrid + TLS 1.2)",
+        "# /etc/dovecot/conf.d/10-ssl-pqc.conf \u2014 Dovecot 2.4+ Transitional (TLS 1.3 Hybrid + TLS 1.2)",
         "ssl = required",
         "ssl_server_cert_file = /etc/ssl/certs/{{domain}}-fullchain.pem",
         "ssl_server_key_file = /etc/ssl/private/{{domain}}-privkey.pem",
@@ -1019,7 +1019,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/unbound/unbound.conf.d/pqc-dot.conf — Hybrid Modern DoT (OpenSSL 3.5+)",
+        "# /etc/unbound/unbound.conf.d/pqc-dot.conf \u2014 Hybrid Modern DoT (OpenSSL 3.5+)",
         "server:",
         "    interface: 0.0.0.0@853",
         "    interface: ::0@853",
@@ -1037,7 +1037,7 @@
         "    forward-addr: 1.0.0.1@853#cloudflare-dns.com"
       ],
       "cnsa2": [
-        "# /etc/unbound/unbound.conf.d/pqc-dot.conf — CNSA 2.0 DoT",
+        "# /etc/unbound/unbound.conf.d/pqc-dot.conf \u2014 CNSA 2.0 DoT",
         "# Pin Groups = SecP384r1MLKEM1024:X25519MLKEM768 in /etc/ssl/openssl.cnf",
         "server:",
         "    interface: 0.0.0.0@853",
@@ -1047,7 +1047,7 @@
         "    tls-system-cert: yes"
       ],
       "compat": [
-        "# /etc/unbound/unbound.conf.d/pqc-dot.conf — Transitional DoT + Local DNS",
+        "# /etc/unbound/unbound.conf.d/pqc-dot.conf \u2014 Transitional DoT + Local DNS",
         "server:",
         "    interface: 0.0.0.0@853",
         "    interface: 127.0.0.1@53",
@@ -1098,7 +1098,7 @@
     },
     "templates": {
       "hybrid": [
-        "# etcd (Go 1.24+) — /etc/etcd/etcd.conf.yml",
+        "# etcd (Go 1.24+) \u2014 /etc/etcd/etcd.conf.yml",
         "listen-client-urls: https://0.0.0.0:2379",
         "listen-peer-urls: https://0.0.0.0:2380",
         "tls-min-version: TLS1.3",
@@ -1113,7 +1113,7 @@
         "  trusted-ca-file: /etc/etcd/pki/ca.crt",
         "  client-cert-auth: true",
         "",
-        "# NATS Server (Go 1.24+) — /etc/nats/nats-server.conf",
+        "# NATS Server (Go 1.24+) \u2014 /etc/nats/nats-server.conf",
         "# tls {",
         "#   cert_file: \"/etc/nats/pki/{{domain}}.crt\"",
         "#   key_file:  \"/etc/nats/pki/{{domain}}.key\"",
@@ -1132,7 +1132,7 @@
         "  client-cert-auth: true"
       ],
       "compat": [
-        "# Transitional — Allow TLS 1.2 + TLS 1.3 (Go 1.24+ prefers X25519MLKEM768 on TLS 1.3)",
+        "# Transitional \u2014 Allow TLS 1.2 + TLS 1.3 (Go 1.24+ prefers X25519MLKEM768 on TLS 1.3)",
         "tls-min-version: TLS1.2",
         "tls-max-version: TLS1.3"
       ]
@@ -1179,7 +1179,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/rabbitmq/rabbitmq.conf — Strict TLS 1.3 AMQPS + Management",
+        "# /etc/rabbitmq/rabbitmq.conf \u2014 Strict TLS 1.3 AMQPS + Management",
         "listeners.tcp = none",
         "listeners.ssl.default = 5671",
         "ssl_options.cacertfile = /etc/rabbitmq/certs/ca_certificate.pem",
@@ -1194,7 +1194,7 @@
         "# For immediate hybrid X25519MLKEM768 on AMQPS 5671, front RabbitMQ with HAProxy 3.2+ / Envoy (OpenSSL 3.5+)"
       ],
       "cnsa2": [
-        "# /etc/rabbitmq/rabbitmq.conf — CNSA 2.0 (TLS 1.3 AES-256-GCM + HAProxy ML-KEM-1024 Frontend)",
+        "# /etc/rabbitmq/rabbitmq.conf \u2014 CNSA 2.0 (TLS 1.3 AES-256-GCM + HAProxy ML-KEM-1024 Frontend)",
         "listeners.tcp = none",
         "listeners.ssl.default = 127.0.0.1:5672",
         "ssl_options.versions.1 = tlsv1.3",
@@ -1203,7 +1203,7 @@
         "ssl_options.fail_if_no_peer_cert = true"
       ],
       "compat": [
-        "# /etc/rabbitmq/rabbitmq.conf — Transitional (TLS 1.3 + TLS 1.2 Legacy AMQP Clients)",
+        "# /etc/rabbitmq/rabbitmq.conf \u2014 Transitional (TLS 1.3 + TLS 1.2 Legacy AMQP Clients)",
         "listeners.ssl.default = 5671",
         "ssl_options.versions.1 = tlsv1.3",
         "ssl_options.versions.2 = tlsv1.2",
@@ -1232,7 +1232,7 @@
     "lang": "conf",
     "filename": "named-pqc-tls.conf",
     "minVersion": "BIND 9.18 / 9.20+ (OpenSSL 3.5+)",
-    "support": "Hybrid PQ DoT/DoH/XFR · DNSSEC Classical",
+    "support": "Hybrid PQ DoT/DoH/XFR \u00b7 DNSSEC Classical",
     "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
     "tags": [
@@ -1253,7 +1253,7 @@
     },
     "templates": {
       "hybrid": [
-        "// /etc/bind/named.conf.options — BIND 9 Hybrid Modern DoT / XoT (OpenSSL 3.5+)",
+        "// /etc/bind/named.conf.options \u2014 BIND 9 Hybrid Modern DoT / XoT (OpenSSL 3.5+)",
         "tls pqc-tls {",
         "    cert-file \"/etc/ssl/certs/{{domain}}-fullchain.pem\";",
         "    key-file  \"/etc/ssl/private/{{domain}}-privkey.pem\";",
@@ -1269,7 +1269,7 @@
         "};"
       ],
       "cnsa2": [
-        "// /etc/bind/named.conf.options — BIND 9 CNSA 2.0 DoT / XoT",
+        "// /etc/bind/named.conf.options \u2014 BIND 9 CNSA 2.0 DoT / XoT",
         "// Pin Groups = SecP384r1MLKEM1024:X25519MLKEM768 in /etc/ssl/openssl.cnf",
         "tls pqc-cnsa2 {",
         "    cert-file \"/etc/ssl/certs/{{domain}}-fullchain.pem\";",
@@ -1279,7 +1279,7 @@
         "};"
       ],
       "compat": [
-        "// /etc/bind/named.conf.options — Transitional DoT + Classical Fallback",
+        "// /etc/bind/named.conf.options \u2014 Transitional DoT + Classical Fallback",
         "tls pqc-compat {",
         "    cert-file \"/etc/ssl/certs/{{domain}}-fullchain.pem\";",
         "    key-file  \"/etc/ssl/private/{{domain}}-privkey.pem\";",
@@ -1330,12 +1330,12 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/default/pveproxy — Proxmox VE 9 (Debian 13 / OpenSSL 3.5+) Hybrid Modern",
+        "# /etc/default/pveproxy \u2014 Proxmox VE 9 (Debian 13 / OpenSSL 3.5+) Hybrid Modern",
         "CIPHERS=\"ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384\"",
         "CIPHERSUITES=\"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256\"",
         "HONOR_CIPHER_ORDER=0",
         "",
-        "# /etc/ssl/openssl.cnf ([system_default_sect] — inherited by pveproxy & PBS):",
+        "# /etc/ssl/openssl.cnf ([system_default_sect] \u2014 inherited by pveproxy & PBS):",
         "# MinProtocol = TLSv1.3",
         "# Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1",
         "",
@@ -1345,7 +1345,7 @@
         "# Apply: systemctl restart pveproxy ssh"
       ],
       "cnsa2": [
-        "# /etc/default/pveproxy — CNSA 2.0 Profile (OpenSSL 3.5+ ML-KEM-1024)",
+        "# /etc/default/pveproxy \u2014 CNSA 2.0 Profile (OpenSSL 3.5+ ML-KEM-1024)",
         "CIPHERSUITES=\"TLS_AES_256_GCM_SHA384\"",
         "HONOR_CIPHER_ORDER=0",
         "",
@@ -1359,7 +1359,7 @@
         "# Apply: systemctl restart pveproxy ssh"
       ],
       "compat": [
-        "# /etc/default/pveproxy — Transitional (TLS 1.3 Hybrid + Legacy Management Fallback)",
+        "# /etc/default/pveproxy \u2014 Transitional (TLS 1.3 Hybrid + Legacy Management Fallback)",
         "CIPHERSUITES=\"TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256\"",
         "HONOR_CIPHER_ORDER=0",
         "",
@@ -1390,7 +1390,7 @@
     "category": "infra",
     "lang": "ini",
     "filename": "ansible.cfg",
-    "minVersion": "Ansible Core 2.18+ · Control Node OpenSSH 10.1+ (for WarnWeakCrypto)",
+    "minVersion": "Ansible Core 2.18+ \u00b7 Control Node OpenSSH 10.1+ (for WarnWeakCrypto)",
     "support": "Fleet SSH Hybrid ML-KEM-768",
     "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
@@ -1411,7 +1411,7 @@
     },
     "templates": {
       "hybrid": [
-        "# ansible.cfg — Enforce OpenSSH 10+ Hybrid ML-KEM-768 Across Managed Fleets",
+        "# ansible.cfg \u2014 Enforce OpenSSH 10+ Hybrid ML-KEM-768 Across Managed Fleets",
         "[defaults]",
         "transport = ssh",
         "host_key_checking = True",
@@ -1421,7 +1421,7 @@
         "ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256 -o Ciphers=aes256-gcm@openssh.com,chacha20-poly1305@openssh.com"
       ],
       "cnsa2": [
-        "# ansible.cfg — Strict Post-Quantum SSH KEX Only (Fails Closed Against Legacy Hosts)",
+        "# ansible.cfg \u2014 Strict Post-Quantum SSH KEX Only (Fails Closed Against Legacy Hosts)",
         "[defaults]",
         "transport = ssh",
         "host_key_checking = True",
@@ -1431,7 +1431,7 @@
         "ssh_args = -o ControlMaster=auto -o ControlPersist=60s -o KexAlgorithms=mlkem768x25519-sha256 -o Ciphers=aes256-gcm@openssh.com -o WarnWeakCrypto=yes"
       ],
       "compat": [
-        "# ansible.cfg — Fleet Audit Mode (Prefer Hybrid ML-KEM, Log Classical Fallbacks)",
+        "# ansible.cfg \u2014 Fleet Audit Mode (Prefer Hybrid ML-KEM, Log Classical Fallbacks)",
         "[defaults]",
         "transport = ssh",
         "",
@@ -1457,7 +1457,7 @@
     "category": "infra",
     "lang": "toml",
     "filename": "rosenpass.toml",
-    "minVersion": "Rosenpass 0.2+ · WireGuard (kernel or wireguard-go)",
+    "minVersion": "Rosenpass 0.2+ \u00b7 WireGuard (kernel or wireguard-go)",
     "support": "PQ PSK Injection",
     "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
@@ -1479,7 +1479,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/rosenpass/rosenpass.toml — Rosenpass PQ PSK rotation for WireGuard wg0",
+        "# /etc/rosenpass/rosenpass.toml \u2014 Rosenpass PQ PSK rotation for WireGuard wg0",
         "# 1. Generate keys:  rosenpass gen-keys --secret-key /etc/rosenpass/rp-secret-key --public-key /etc/rosenpass/rp-public-key",
         "# 2. Exchange public keys with the peer out of band.",
         "# 3. Start:          rosenpass exchange-config /etc/rosenpass/rosenpass.toml",
@@ -1497,7 +1497,7 @@
         "# wg set wg0 peer <peer-wireguard-public-key> preshared-key /run/rosenpass/peer-psk"
       ],
       "cnsa2": [
-        "# /etc/rosenpass/rosenpass.toml — strict profile: dedicated management interface only",
+        "# /etc/rosenpass/rosenpass.toml \u2014 strict profile: dedicated management interface only",
         "# Note: Rosenpass uses Classic McEliece + ML-KEM based exchange, not CNSA 2.0 ML-KEM-1024 parameters.",
         "# For CNSA 2.0 national-security use, prefer IPsec with RFC 9370 hybrid ML-KEM-1024 (strongSwan).",
         "public_key = \"/etc/rosenpass/rp-public-key\"",
@@ -1511,7 +1511,7 @@
         "key_out = \"/run/rosenpass/peer-psk\""
       ],
       "compat": [
-        "# /etc/rosenpass/rosenpass.toml — transitional: log more while rolling out to a fleet",
+        "# /etc/rosenpass/rosenpass.toml \u2014 transitional: log more while rolling out to a fleet",
         "public_key = \"/etc/rosenpass/rp-public-key\"",
         "secret_key = \"/etc/rosenpass/rp-secret-key\"",
         "listen = [\"0.0.0.0:9999\"]",
@@ -1540,7 +1540,7 @@
     "category": "infra",
     "lang": "bash",
     "filename": "pqc-passive-detect.sh",
-    "minVersion": "Wireshark/tshark 4.4+ · Zeek 6+",
+    "minVersion": "Wireshark/tshark 4.4+ \u00b7 Zeek 6+",
     "support": "Live Weak-Crypto Detection",
     "cnsa2Kem": "not-key-exchange",
     "supportTone": "emerald",
@@ -1564,7 +1564,7 @@
     "templates": {
       "hybrid": [
         "#!/usr/bin/env bash",
-        "# pqc-passive-detect.sh — count negotiated TLS 1.3 groups from a capture or live interface",
+        "# pqc-passive-detect.sh \u2014 count negotiated TLS 1.3 groups from a capture or live interface",
         "set -euo pipefail",
         "SRC=\"${1:-capture.pcap}\"   # use -i eth0 -a duration:60 for a live 60s sample",
         "",
@@ -1587,7 +1587,7 @@
         "  | sort | uniq -c | sort -rn | head -n 50"
       ],
       "compat": [
-        "# /opt/zeek/share/zeek/site/pqc-groups.zeek — log hybrid key shares seen in ClientHello (Zeek 6+)",
+        "# /opt/zeek/share/zeek/site/pqc-groups.zeek \u2014 log hybrid key shares seen in ClientHello (Zeek 6+)",
         "# Load with: @load pqc-groups  (add to local.zeek)",
         "event ssl_extension_key_share(c: connection, is_client: bool, curves: index_vec)",
         "    {",
@@ -1644,14 +1644,14 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/prometheus/web-config.yml — Prometheus (Go 1.24+ Hybrid Modern)",
+        "# /etc/prometheus/web-config.yml \u2014 Prometheus (Go 1.24+ Hybrid Modern)",
         "tls_server_config:",
         "  cert_file: /etc/prometheus/certs/{{domain}}-fullchain.pem",
         "  key_file: /etc/prometheus/certs/{{domain}}-privkey.pem",
         "  min_version: TLS13",
         "  # Do NOT set curve_preferences: Go 1.24+ already offers X25519MLKEM768 by default",
         "",
-        "# /etc/grafana/grafana.ini — Grafana server section",
+        "# /etc/grafana/grafana.ini \u2014 Grafana server section",
         "# [server]",
         "# protocol = https",
         "# cert_file = /etc/grafana/certs/{{domain}}-fullchain.pem",
@@ -1659,7 +1659,7 @@
         "# min_tls_version = TLS1.3"
       ],
       "cnsa2": [
-        "# /etc/prometheus/web-config.yml — strict mTLS for scrape and remote-write endpoints",
+        "# /etc/prometheus/web-config.yml \u2014 strict mTLS for scrape and remote-write endpoints",
         "tls_server_config:",
         "  cert_file: /etc/prometheus/certs/{{domain}}-fullchain.pem",
         "  key_file: /etc/prometheus/certs/{{domain}}-privkey.pem",
@@ -1669,7 +1669,7 @@
         "# Note: Go 1.24+ ships X25519MLKEM768; terminate SecP384r1MLKEM1024 on an OpenSSL 3.5+ proxy if CNSA 2.0 Level 5 is mandatory."
       ],
       "compat": [
-        "# /etc/prometheus/web-config.yml — transitional (TLS 1.2 floor for legacy exporters)",
+        "# /etc/prometheus/web-config.yml \u2014 transitional (TLS 1.2 floor for legacy exporters)",
         "tls_server_config:",
         "  cert_file: /etc/prometheus/certs/{{domain}}-fullchain.pem",
         "  key_file: /etc/prometheus/certs/{{domain}}-privkey.pem",
@@ -1716,7 +1716,7 @@
     },
     "templates": {
       "hybrid": [
-        "! Arista EOS 4.36.2F+ — Hybrid Modern TLS 1.3 SSL Profile (eAPI + gNMI)",
+        "! Arista EOS 4.36.2F+ \u2014 Hybrid Modern TLS 1.3 SSL Profile (eAPI + gNMI)",
         "management security",
         "   ssl profile PQC_HYBRID",
         "      tls versions 1.3",
@@ -1733,7 +1733,7 @@
         "   no shutdown"
       ],
       "cnsa2": [
-        "! Arista EOS 4.36.2F+ — CNSA 2.0 Level 5 SSL Profile (SecP384r1MLKEM1024 / MLKEM1024)",
+        "! Arista EOS 4.36.2F+ \u2014 CNSA 2.0 Level 5 SSL Profile (SecP384r1MLKEM1024 / MLKEM1024)",
         "management security",
         "   ssl profile PQC_CNSA2",
         "      tls versions 1.3",
@@ -1750,7 +1750,7 @@
         "   no shutdown"
       ],
       "compat": [
-        "! Arista EOS 4.36.2F+ — Transitional (TLS 1.3 Hybrid + TLS 1.2 Management Fallback)",
+        "! Arista EOS 4.36.2F+ \u2014 Transitional (TLS 1.3 Hybrid + TLS 1.2 Management Fallback)",
         "management security",
         "   ssl profile PQC_COMPAT",
         "      tls versions 1.2 1.3",
@@ -1779,7 +1779,7 @@
     "category": "infra",
     "lang": "bash",
     "filename": "panos-pqc-ikev2.set",
-    "minVersion": "PAN-OS 11.2+ (PQ-PPK / AKE) · PAN-OS 12.1+ (FIPS 203 ML-KEM & TLS Cipher Translation)",
+    "minVersion": "PAN-OS 11.2+ (PQ-PPK / AKE) \u00b7 PAN-OS 12.1+ (FIPS 203 ML-KEM & TLS Cipher Translation)",
     "support": "Native RFC 9370 ML-KEM + RFC 8784 PQ-PPK",
     "cnsa2Kem": "configured",
     "supportTone": "emerald",
@@ -1805,7 +1805,7 @@
     },
     "templates": {
       "hybrid": [
-        "# PAN-OS 12.1+ CLI (set format) — Hybrid Modern IKEv2 (RFC 9370 ML-KEM-768 + RFC 8784 PQ-PPK)",
+        "# PAN-OS 12.1+ CLI (set format) \u2014 Hybrid Modern IKEv2 (RFC 9370 ML-KEM-768 + RFC 8784 PQ-PPK)",
         "# Note: On PAN-OS 11.2, substitute kyber-768 if ml-kem-768 is not yet present.",
         "",
         "# 1. Enable Additional Key Exchange (AKE Round 1) on the IKE Crypto Profile",
@@ -1825,7 +1825,7 @@
         "set network ike gateway {{domain_slug}}-ike-gw protocol ikev2 pq-ppk keys {{domain_slug}}-ppk1 enabled yes"
       ],
       "cnsa2": [
-        "# PAN-OS 12.1+ CLI (set format) — CNSA 2.0 Level 5 Aligned (Hybrid ML-KEM-1024 + Mandatory PQ-PPK)",
+        "# PAN-OS 12.1+ CLI (set format) \u2014 CNSA 2.0 Level 5 Aligned (Hybrid ML-KEM-1024 + Mandatory PQ-PPK)",
         "# Note: PAN-OS IKEv2 uses RFC 9370 hybrid (classical DH + ml-kem-1024), not standalone pure ML-KEM-1024.",
         "",
         "# 1. Pin ML-KEM-1024 (NIST Level 5) in IKE Crypto Profile AKE Round 1",
@@ -1846,7 +1846,7 @@
         "set network ike gateway {{domain_slug}}-ike-gw protocol ikev2 pq-ppk keys {{domain_slug}}-ppk1 enabled yes"
       ],
       "compat": [
-        "# PAN-OS 11.2+ / 12.1+ CLI (set format) — Transitional Mixed-Peer Rollout",
+        "# PAN-OS 11.2+ / 12.1+ CLI (set format) \u2014 Transitional Mixed-Peer Rollout",
         "set network ike crypto-profiles ike-crypto-profiles {{domain_slug}}-ike-compat ake enabled yes",
         "set network ike crypto-profiles ike-crypto-profiles {{domain_slug}}-ike-compat ake ake-1 [ ml-kem-768 ]",
         "",
@@ -1905,7 +1905,7 @@
     },
     "templates": {
       "hybrid": [
-        "# FortiOS 7.6.1+ CLI — Hybrid Modern IPsec IKEv2 (RFC 9370 ML-KEM-768/1024 + RFC 8784 PPK)",
+        "# FortiOS 7.6.1+ CLI \u2014 Hybrid Modern IPsec IKEv2 (RFC 9370 ML-KEM-768/1024 + RFC 8784 PPK)",
         "config vpn ipsec phase1-interface",
         "    edit \"{{domain_slug}}-pqc\"",
         "        set interface \"wan1\"",
@@ -1933,7 +1933,7 @@
         "end"
       ],
       "cnsa2": [
-        "# FortiOS 7.6.1+ CLI — CNSA 2.0 Level 5 Aligned (Hybrid DH21 + ML-KEM-1024 + Mandatory PPK)",
+        "# FortiOS 7.6.1+ CLI \u2014 CNSA 2.0 Level 5 Aligned (Hybrid DH21 + ML-KEM-1024 + Mandatory PPK)",
         "# Note: FortiOS uses RFC 9370 hybrid (dhgrp 21 + ml-kem-1024), not pure standalone ML-KEM-1024.",
         "config vpn ipsec phase1-interface",
         "    edit \"{{domain_slug}}-pqc\"",
@@ -1962,7 +1962,7 @@
         "end"
       ],
       "compat": [
-        "# FortiOS 7.6.1+ CLI — Transitional (Hybrid ML-KEM-768 with Optional PPK Fallback)",
+        "# FortiOS 7.6.1+ CLI \u2014 Transitional (Hybrid ML-KEM-768 with Optional PPK Fallback)",
         "config vpn ipsec phase1-interface",
         "    edit \"{{domain_slug}}-pqc\"",
         "        set interface \"wan1\"",
@@ -2011,7 +2011,7 @@
     "category": "infra",
     "lang": "bash",
     "filename": "checkpoint-r82-qske.sh",
-    "minVersion": "Check Point R82 · R82 JHA Take 41 / R82.10+ (FIPS 203 ML-KEM)",
+    "minVersion": "Check Point R82 \u00b7 R82 JHA Take 41 / R82.10+ (FIPS 203 ML-KEM)",
     "support": "Native RFC 9370 QSKE (ML-KEM / Kyber)",
     "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
@@ -2038,7 +2038,7 @@
     },
     "templates": {
       "hybrid": [
-        "# Check Point R82 Management Server (mgmt_cli) — Hybrid Modern QSKE (RFC 9370)",
+        "# Check Point R82 Management Server (mgmt_cli) \u2014 Hybrid Modern QSKE (RFC 9370)",
         "# 1. Create custom Multiple Key Exchanges profile (ECDH + Kyber-768 / ML-KEM-768)",
         "mgmt_cli add multiple-key-exchanges \\",
         "  name \"{{domain_slug}}-qske-hybrid\" \\",
@@ -2054,7 +2054,7 @@
         "# fw ctl set -f int use_mlkem_over_kyber 1"
       ],
       "cnsa2": [
-        "# Check Point R82 (JHA Take 41 / R82.10+) — CNSA 2.0 Level 5 Aligned (Hybrid ML-KEM-1024)",
+        "# Check Point R82 (JHA Take 41 / R82.10+) \u2014 CNSA 2.0 Level 5 Aligned (Hybrid ML-KEM-1024)",
         "# Note: Check Point R82 QSKE uses RFC 9370 hybrid (ECDH + ML-KEM-1024), not standalone pure ML-KEM-1024.",
         "",
         "# 1. Define Level 5 Multiple Key Exchanges profile via Management API (mgmt_cli)",
@@ -2072,7 +2072,7 @@
         "fw ctl set -f int use_mlkem_over_kyber 1"
       ],
       "compat": [
-        "# Check Point R82 — Default QSKE Profile & Transitional Gateway Rollout",
+        "# Check Point R82 \u2014 Default QSKE Profile & Transitional Gateway Rollout",
         "mgmt_cli set vpn-community-star \\",
         "  name \"{{domain_slug}}-star\" \\",
         "  quantum-safe-encryption true",
@@ -2102,8 +2102,8 @@
     "category": "infra",
     "lang": "bash",
     "filename": "iosxe-pqc-ikev2.cfg",
-    "minVersion": "IOS XE 17.x (RFC 8784 PPK) · IOS XE 26.1+ (RFC 9370 ML-KEM)",
-    "support": "RFC 8784 PPK (17.x) · Native ML-KEM (26.1+)",
+    "minVersion": "IOS XE 17.x (RFC 8784 PPK) \u00b7 IOS XE 26.1+ (RFC 9370 ML-KEM)",
+    "support": "RFC 8784 PPK (17.x) \u00b7 Native ML-KEM (26.1+)",
     "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
@@ -2127,7 +2127,7 @@
     },
     "templates": {
       "hybrid": [
-        "! Cisco IOS XE 26.1+ — Hybrid Modern IKEv2 (RFC 9370 ML-KEM-768 + RFC 8784 PPK)",
+        "! Cisco IOS XE 26.1+ \u2014 Hybrid Modern IKEv2 (RFC 9370 ML-KEM-768 + RFC 8784 PPK)",
         "! On IOS XE 17.x (pre-26.1), omit 'pqc mlkem768' and use the RFC 8784 PPK keyring/profile below.",
         "crypto ikev2 fragmentation mtu 1400",
         "!",
@@ -2153,7 +2153,7 @@
         " keyring ppk {{domain_slug}}-ppk-kr"
       ],
       "cnsa2": [
-        "! Cisco IOS XE 26.1+ — CNSA 2.0 Level 5 Aligned (Hybrid DH21 + Mandatory ML-KEM-1024 + Mandatory PPK)",
+        "! Cisco IOS XE 26.1+ \u2014 CNSA 2.0 Level 5 Aligned (Hybrid DH21 + Mandatory ML-KEM-1024 + Mandatory PPK)",
         "! Note: IOS XE IKEv2 uses RFC 9370 hybrid (group 21 + mlkem1024), not standalone pure ML-KEM-1024.",
         "crypto ikev2 fragmentation mtu 1400",
         "!",
@@ -2179,7 +2179,7 @@
         " keyring ppk {{domain_slug}}-ppk-kr"
       ],
       "compat": [
-        "! Cisco IOS XE 17.x / 26.1+ — Transitional Rollout (RFC 8784 PPK + Optional ML-KEM Fallback)",
+        "! Cisco IOS XE 17.x / 26.1+ \u2014 Transitional Rollout (RFC 8784 PPK + Optional ML-KEM Fallback)",
         "! On IOS XE 17.x, omit 'pqc mlkem768 optional'; PPK alone protects against HNDL.",
         "crypto ikev2 fragmentation mtu 1400",
         "!",
@@ -2226,7 +2226,7 @@
     "category": "infra",
     "lang": "bash",
     "filename": "junos-srx-pqc-ipsec.set",
-    "minVersion": "Junos OS 22.4R1+ (SRX · optional junos-ike package)",
+    "minVersion": "Junos OS 22.4R1+ (SRX \u00b7 optional junos-ike package)",
     "support": "RFC 8784 PPK Only (ML-KEM Not Yet Shipped)",
     "cnsa2Kem": "not-explicit",
     "supportTone": "amber",
@@ -2250,7 +2250,7 @@
     },
     "templates": {
       "hybrid": [
-        "# Juniper Junos OS 22.4R1+ (SRX) — RFC 8784 Static Post-Quantum Pre-Shared Key (PPK)",
+        "# Juniper Junos OS 22.4R1+ (SRX) \u2014 RFC 8784 Static Post-Quantum Pre-Shared Key (PPK)",
         "# Note: Junos OS does not yet ship RFC 9370 ML-KEM; RFC 8784 PPK provides HNDL protection today.",
         "# Prerequisite (operational mode): request system software add optional://junos-ike.tgz",
         "",
@@ -2279,7 +2279,7 @@
         "set security ipsec vpn {{domain_slug}}-vpn ike ipsec-policy {{domain_slug}}-ipsec-pol"
       ],
       "cnsa2": [
-        "# Juniper Junos OS 22.4R1+ (SRX) — CNSA 2.0 Bridge (RFC 8784 PPK / QKD + AES-256-GCM + DH21)",
+        "# Juniper Junos OS 22.4R1+ (SRX) \u2014 CNSA 2.0 Bridge (RFC 8784 PPK / QKD + AES-256-GCM + DH21)",
         "# Note: Junos OS does not yet ship RFC 9370 ML-KEM-1024; pair RFC 8784 PPK with high-entropy keys or ETSI QKD.",
         "set security key-manager profiles {{domain_slug}}-ppk static key-id ascii-text \"{{domain_slug}}-ppk1\"",
         "set security key-manager profiles {{domain_slug}}-ppk static key ascii-text \"<256-bit-out-of-band-ppk>\"",
@@ -2312,7 +2312,7 @@
         "set security ipsec vpn {{domain_slug}}-vpn ike ipsec-policy {{domain_slug}}-ipsec-pol"
       ],
       "compat": [
-        "# Juniper Junos OS 22.4R1+ (SRX) — Transitional RFC 8784 PPK Rollout",
+        "# Juniper Junos OS 22.4R1+ (SRX) \u2014 Transitional RFC 8784 PPK Rollout",
         "# Apply ppk-profile on both peers simultaneously (strict PPK mismatches abort IKEv2 negotiation).",
         "set security key-manager profiles {{domain_slug}}-ppk static key-id ascii-text \"{{domain_slug}}-ppk1\"",
         "set security key-manager profiles {{domain_slug}}-ppk static key ascii-text \"<256-bit-out-of-band-ppk>\"",
@@ -2352,7 +2352,7 @@
     "category": "infra",
     "lang": "ini",
     "filename": "99-pqc-opnsense-swanctl.conf",
-    "minVersion": "OPNsense 26.4.2+ / 26.7+ (strongSwan 6.1.0+ · ml plugin)",
+    "minVersion": "OPNsense 26.4.2+ / 26.7+ (strongSwan 6.1.0+ \u00b7 ml plugin)",
     "support": "Native RFC 9370 ML-KEM + RFC 8784 PPK",
     "cnsa2Kem": "configured",
     "supportTone": "emerald",
@@ -2379,7 +2379,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /usr/local/etc/swanctl/conf.d/99-pqc-{{domain_slug}}.conf — OPNsense 26.4+ / strongSwan 6.1+ (Hybrid Modern)",
+        "# /usr/local/etc/swanctl/conf.d/99-pqc-{{domain_slug}}.conf \u2014 OPNsense 26.4+ / strongSwan 6.1+ (Hybrid Modern)",
         "# Apply via: swanctl --load-all (or configure matching proposals in VPN -> IPsec -> Connections)",
         "connections {",
         "  {{domain_slug}}-pqc {",
@@ -2409,7 +2409,7 @@
         "}"
       ],
       "cnsa2": [
-        "# /usr/local/etc/swanctl/conf.d/99-pqc-{{domain_slug}}.conf — OPNsense 26.4+ / CNSA 2.0 Level 5 Aligned",
+        "# /usr/local/etc/swanctl/conf.d/99-pqc-{{domain_slug}}.conf \u2014 OPNsense 26.4+ / CNSA 2.0 Level 5 Aligned",
         "# Combines RFC 9370 hybrid (ecp384 + ke1_mlkem1024) with mandatory RFC 8784 PPK",
         "connections {",
         "  {{domain_slug}}-cnsa2 {",
@@ -2448,7 +2448,7 @@
         "}"
       ],
       "compat": [
-        "# /usr/local/etc/swanctl/conf.d/99-pqc-{{domain_slug}}.conf — OPNsense Transitional Rollout",
+        "# /usr/local/etc/swanctl/conf.d/99-pqc-{{domain_slug}}.conf \u2014 OPNsense Transitional Rollout",
         "# Prefers hybrid ML-KEM-768 with classical X25519 fallback and optional RFC 8784 PPK",
         "connections {",
         "  {{domain_slug}}-compat {",
@@ -2523,7 +2523,7 @@
       "openssl.cnf"
     ],
     "summary": "Hardens FreeBSD `15.0+` base OpenSSL `3.5` (`/etc/ssl/openssl.cnf`) and base OpenSSH `10` (`/etc/ssh/sshd_config`) for hybrid `ML-KEM` TLS 1.3 and SSH key exchange.",
-    "note": "FreeBSD `15.0-RELEASE` base ships OpenSSL `3.5.4` and OpenSSH `10.0p2` with `X25519MLKEM768` and `mlkem768x25519-sha256` enabled by default. `WarnWeakCrypto` was introduced in OpenSSH `10.1` — leave it commented on base `10.0p2` or install `security/openssh-portable` (`10.1+`) before enabling it.",
+    "note": "FreeBSD `15.0-RELEASE` base ships OpenSSL `3.5.4` and OpenSSH `10.0p2` with `X25519MLKEM768` and `mlkem768x25519-sha256` enabled by default. `WarnWeakCrypto` was introduced in OpenSSH `10.1` \u2014 leave it commented on base `10.0p2` or install `security/openssh-portable` (`10.1+`) before enabling it.",
     "verify": {
       "hybrid": "openssl version && openssl list -kem-algorithms && sshd -T | grep -i kexalgorithms",
       "cnsa2": "openssl version && sshd -T | grep -i kexalgorithms",
@@ -2531,7 +2531,7 @@
     },
     "templates": {
       "hybrid": [
-        "# FreeBSD 15.0+ Base PQC Hardening — Hybrid Modern",
+        "# FreeBSD 15.0+ Base PQC Hardening \u2014 Hybrid Modern",
         "# Base system ships OpenSSL 3.5.4 and OpenSSH 10.0p2.",
         "",
         "# --- Part 1: /etc/ssl/openssl.cnf ---",
@@ -2556,7 +2556,7 @@
         "# Reload sshd after validating syntax: sshd -t && service sshd reload"
       ],
       "cnsa2": [
-        "# FreeBSD 15.0+ Base PQC Hardening — CNSA 2.0 profile",
+        "# FreeBSD 15.0+ Base PQC Hardening \u2014 CNSA 2.0 profile",
         "# Offers ML-KEM-1024 and classical P-384 for TLS 1.3. SSH uses hybrid key exchange.",
         "",
         "# --- Part 1: /etc/ssl/openssl.cnf ---",
@@ -2582,7 +2582,7 @@
         "# WarnWeakCrypto yes  # Requires OpenSSH 10.1+ (security/openssh-portable)"
       ],
       "compat": [
-        "# FreeBSD 15.0+ Base PQC Hardening — Transitional",
+        "# FreeBSD 15.0+ Base PQC Hardening \u2014 Transitional",
         "# --- Part 1: /etc/ssl/openssl.cnf ---",
         "openssl_conf = openssl_init",
         "",
@@ -2626,7 +2626,7 @@
     "category": "infra",
     "lang": "yaml",
     "filename": ".github/workflows/pqc-tls-audit.yml",
-    "minVersion": "GitHub Actions · Alpine 3.22 (OpenSSL 3.5+)",
+    "minVersion": "GitHub Actions \u00b7 Alpine 3.22 (OpenSSL 3.5+)",
     "support": "CI/CD Gate (OpenSSL 3.5+ Container)",
     "cnsa2Kem": "configured",
     "supportTone": "emerald",
@@ -2649,7 +2649,7 @@
     },
     "templates": {
       "hybrid": [
-        "# .github/workflows/pqc-tls-audit.yml — Hybrid Modern PQC TLS & P-256 CA Gate",
+        "# .github/workflows/pqc-tls-audit.yml \u2014 Hybrid Modern PQC TLS & P-256 CA Gate",
         "name: PQC TLS & CA Chain Audit",
         "on:",
         "  schedule:",
@@ -2693,7 +2693,7 @@
         "          echo \"OK: No P-256 intermediate/CA certificates detected in presented chain.\""
       ],
       "cnsa2": [
-        "# .github/workflows/pqc-tls-audit.yml — CNSA 2.0 (ML-KEM-1024 + AES-256-GCM + No TLS 1.2)",
+        "# .github/workflows/pqc-tls-audit.yml \u2014 CNSA 2.0 (ML-KEM-1024 + AES-256-GCM + No TLS 1.2)",
         "name: CNSA 2.0 PQC TLS Audit",
         "on:",
         "  schedule:",
@@ -2730,7 +2730,7 @@
         "          echo \"OK: TLS 1.2 rejected.\""
       ],
       "compat": [
-        "# .github/workflows/pqc-tls-audit.yml — Non-Blocking Multi-Endpoint Rollout Audit",
+        "# .github/workflows/pqc-tls-audit.yml \u2014 Non-Blocking Multi-Endpoint Rollout Audit",
         "name: PQC TLS Readiness Report",
         "on:",
         "  schedule:",
@@ -2787,7 +2787,7 @@
     "lang": "yaml",
     "filename": "filebeat-pqc.yml",
     "minVersion": "Elastic Beats 9.x (Go 1.24+ crypto/tls)",
-    "support": "Native X25519MLKEM768 · SecP384r1MLKEM1024",
+    "support": "Native X25519MLKEM768 \u00b7 SecP384r1MLKEM1024",
     "cnsa2Kem": "configured",
     "supportTone": "emerald",
     "tags": [
@@ -2809,7 +2809,7 @@
     },
     "templates": {
       "hybrid": [
-        "# filebeat.yml — Hybrid Modern (TLS 1.3 + X25519MLKEM768 / SecP384r1MLKEM1024)",
+        "# filebeat.yml \u2014 Hybrid Modern (TLS 1.3 + X25519MLKEM768 / SecP384r1MLKEM1024)",
         "output.elasticsearch:",
         "  hosts: [\"https://{{domain}}:9200\"]",
         "  ssl.enabled: true",
@@ -2822,7 +2822,7 @@
         "    - \"X25519\""
       ],
       "cnsa2": [
-        "# filebeat.yml — CNSA 2.0 Level 5 Aligned (TLS 1.3 + SecP384r1MLKEM1024)",
+        "# filebeat.yml \u2014 CNSA 2.0 Level 5 Aligned (TLS 1.3 + SecP384r1MLKEM1024)",
         "output.elasticsearch:",
         "  hosts: [\"https://{{domain}}:9200\"]",
         "  ssl.enabled: true",
@@ -2834,7 +2834,7 @@
         "    - \"P-384\""
       ],
       "compat": [
-        "# filebeat.yml — Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
+        "# filebeat.yml \u2014 Transitional (TLS 1.3 Hybrid + TLS 1.2 Fallback)",
         "output.elasticsearch:",
         "  hosts: [\"https://{{domain}}:9200\"]",
         "  ssl.enabled: true",
@@ -2888,7 +2888,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/exim/exim.conf — Hybrid Modern (Exim 4.98+ / OpenSSL 3.5+)",
+        "# /etc/exim/exim.conf \u2014 Hybrid Modern (Exim 4.98+ / OpenSSL 3.5+)",
         "# Main configuration (inbound SMTP / submission):",
         "tls_advertise_hosts = *",
         "tls_certificate = /etc/letsencrypt/live/{{domain}}/fullchain.pem",
@@ -2905,7 +2905,7 @@
         "#   tls_eccurve = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1"
       ],
       "cnsa2": [
-        "# /etc/exim/exim.conf — CNSA 2.0 / Strict PQ TLS 1.3 Only (Exim 4.98+ / OpenSSL 3.5+)",
+        "# /etc/exim/exim.conf \u2014 CNSA 2.0 / Strict PQ TLS 1.3 Only (Exim 4.98+ / OpenSSL 3.5+)",
         "# WARNING: Strict TLS 1.3 + PQ-only will reject legacy SMTP peers; use on dedicated MSA/internal relays.",
         "tls_advertise_hosts = *",
         "tls_certificate = /etc/letsencrypt/live/{{domain}}/fullchain.pem",
@@ -2919,7 +2919,7 @@
         "#   tls_eccurve = SecP384r1MLKEM1024:X25519MLKEM768"
       ],
       "compat": [
-        "# /etc/exim/exim.conf — Transitional MX (Maximizes Internet SMTP Interoperability)",
+        "# /etc/exim/exim.conf \u2014 Transitional MX (Maximizes Internet SMTP Interoperability)",
         "tls_advertise_hosts = *",
         "tls_certificate = /etc/letsencrypt/live/{{domain}}/fullchain.pem",
         "tls_privatekey = /etc/letsencrypt/live/{{domain}}/privkey.pem",
@@ -2935,15 +2935,15 @@
     },
     "references": [
       {
-        "label": "Exim Specification — Main Configuration (tls_eccurve, openssl_options)",
+        "label": "Exim Specification \u2014 Main Configuration (tls_eccurve, openssl_options)",
         "url": "https://www.exim.org/exim-html-current/doc/html/spec_html/ch-main_configuration.html"
       },
       {
-        "label": "Exim Specification — The smtp Transport (tls_eccurve)",
+        "label": "Exim Specification \u2014 The smtp Transport (tls_eccurve)",
         "url": "https://www.exim.org/exim-html-current/doc/html/spec_html/ch-the_smtp_transport.html"
       },
       {
-        "label": "Exim Specification — Encrypted SMTP Connections Using TLS/SSL",
+        "label": "Exim Specification \u2014 Encrypted SMTP Connections Using TLS/SSL",
         "url": "https://www.exim.org/exim-html-current/doc/html/spec_html/ch-encrypted_smtp_connections_using_tlsssl.html"
       }
     ]
@@ -2968,7 +2968,7 @@
       "openssl 3.5"
     ],
     "summary": "Configures OpenLDAP slapd (cn=config) for hybrid ML-KEM TLS 1.3 key exchange via olcTLSECName, olcTLSProtocolMin, and optional OPENSSL_CONF policy on OpenSSL 3.5+.",
-    "note": "Verify slapd is linked against OpenSSL (`ldd $(which slapd) | grep libssl`) — GnuTLS builds (e.g. default Debian/Ubuntu packages) ignore `olcTLSECName` and `olcTLSProtocolMin`. In OpenSSL 3.5+, `olcTLSECName` maps to `SSL_CTX_set1_curves_list()` (alias of `SSL_CTX_set1_groups_list()`).",
+    "note": "Verify slapd is linked against OpenSSL (`ldd $(which slapd) | grep libssl`) \u2014 GnuTLS builds (e.g. default Debian/Ubuntu packages) ignore `olcTLSECName` and `olcTLSProtocolMin`. In OpenSSL 3.5+, `olcTLSECName` maps to `SSL_CTX_set1_curves_list()` (alias of `SSL_CTX_set1_groups_list()`).",
     "verify": {
       "hybrid": "echo | openssl s_client -connect {{domain}}:636 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'",
       "cnsa2": "echo | openssl s_client -connect {{domain}}:636 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 2>&1 | grep -E 'Protocol|Cipher|Negotiated TLS1.3 group'",
@@ -2976,7 +2976,7 @@
     },
     "templates": {
       "hybrid": [
-        "# openldap-tls-pqc.ldif — Hybrid Modern (OpenLDAP 2.6+ / OpenSSL 3.5+)",
+        "# openldap-tls-pqc.ldif \u2014 Hybrid Modern (OpenLDAP 2.6+ / OpenSSL 3.5+)",
         "# Apply via: sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f openldap-tls-pqc.ldif",
         "dn: cn=config",
         "changetype: modify",
@@ -3006,7 +3006,7 @@
         "# Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1"
       ],
       "cnsa2": [
-        "# openldap-tls-pqc.ldif — CNSA 2.0 / Strict PQ TLS 1.3 Only (OpenLDAP 2.6+ / OpenSSL 3.5+)",
+        "# openldap-tls-pqc.ldif \u2014 CNSA 2.0 / Strict PQ TLS 1.3 Only (OpenLDAP 2.6+ / OpenSSL 3.5+)",
         "# Apply via: sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f openldap-tls-pqc.ldif",
         "dn: cn=config",
         "changetype: modify",
@@ -3035,7 +3035,7 @@
         "# Groups = SecP384r1MLKEM1024:X25519MLKEM768"
       ],
       "compat": [
-        "# openldap-tls-pqc.ldif — Transitional (Supports Legacy LDAP Clients + PQ TLS 1.3)",
+        "# openldap-tls-pqc.ldif \u2014 Transitional (Supports Legacy LDAP Clients + PQ TLS 1.3)",
         "# Apply via: sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f openldap-tls-pqc.ldif",
         "dn: cn=config",
         "changetype: modify",
@@ -3055,11 +3055,11 @@
         "url": "https://www.openldap.org/software/man.cgi?query=slapd-config&sektion=5&apropos=0&manpath=OpenLDAP+2.6-Release"
       },
       {
-        "label": "OpenLDAP 2.6 Administrator's Guide — Using TLS",
+        "label": "OpenLDAP 2.6 Administrator's Guide \u2014 Using TLS",
         "url": "https://www.openldap.org/doc/admin26/tls.html"
       },
       {
-        "label": "OpenLDAP Source — libraries/libldap/tls_o.c (OpenSSL Backend)",
+        "label": "OpenLDAP Source \u2014 libraries/libldap/tls_o.c (OpenSSL Backend)",
         "url": "https://git.openldap.org/openldap/openldap/-/blob/master/libraries/libldap/tls_o.c"
       },
       {
@@ -3101,7 +3101,7 @@
     },
     "templates": {
       "hybrid": [
-        "# mikrotik-routeros-pqc.rsc — Hybrid PQ Tunneling (RouterOS v7.21+)",
+        "# mikrotik-routeros-pqc.rsc \u2014 Hybrid PQ Tunneling (RouterOS v7.21+)",
         "# Part 1: IKEv2 IPsec with one-time 256-bit Post-Quantum Pre-shared Keys (PPK)",
         "/ip ipsec key psk generate count=10 key-size=32",
         "/ip ipsec profile add name=pqc-profile ppk=psk",
@@ -3115,7 +3115,7 @@
         "/interface/wireguard/peers add interface=wireguard1 public-key=\"REPLACE_WITH_PEER_PUBLIC_KEY\" preshared-key=\"REPLACE_WITH_BASE64_256BIT_PSK\" allowed-address=10.1.101.0/24,10.255.255.2/32 endpoint-address={{domain}} endpoint-port=13231 persistent-keepalive=25s"
       ],
       "cnsa2": [
-        "# mikrotik-routeros-pqc.rsc — Dynamic QKD IPsec PPK (RouterOS v7.21+)",
+        "# mikrotik-routeros-pqc.rsc \u2014 Dynamic QKD IPsec PPK (RouterOS v7.21+)",
         "# Note: RouterOS uses RFC 8784/9867 PPK (QKD/PSK) rather than RFC 9370 ML-KEM-1024.",
         "# 1. Import CA and SAE client certificates for the QKD Key Management Entity (KME)",
         "/certificate import file-name=ca.crt.pem",
@@ -3136,7 +3136,7 @@
         "/system logging add topics=ipsec,debug action=memory"
       ],
       "compat": [
-        "# mikrotik-routeros-pqc.rsc — Transitional (Initial IKE SA PPK + WireGuard PSK)",
+        "# mikrotik-routeros-pqc.rsc \u2014 Transitional (Initial IKE SA PPK + WireGuard PSK)",
         "# Uses psk-ike-initial to apply one-time 256-bit PPK on initial IKE SA only (reduces key consumption)",
         "/ip ipsec key psk generate count=10 key-size=32",
         "/ip ipsec profile add name=pqc-compat-profile ppk=psk-ike-initial",
@@ -3151,15 +3151,15 @@
     },
     "references": [
       {
-        "label": "MikroTik RouterOS Documentation — QKD Integration in RouterOS IPsec (PPK)",
+        "label": "MikroTik RouterOS Documentation \u2014 QKD Integration in RouterOS IPsec (PPK)",
         "url": "https://help.mikrotik.com/docs/spaces/ROS/pages/341770268/QKD+Integration+in+RouterOS+IPsec+PPK"
       },
       {
-        "label": "MikroTik RouterOS Documentation — WireGuard (preshared-key)",
+        "label": "MikroTik RouterOS Documentation \u2014 WireGuard (preshared-key)",
         "url": "https://help.mikrotik.com/docs/spaces/ROS/pages/69664792/WireGuard"
       },
       {
-        "label": "RFC 8784 — Mixing Preshared Keys in IKEv2 for Post-quantum Security",
+        "label": "RFC 8784 \u2014 Mixing Preshared Keys in IKEv2 for Post-quantum Security",
         "url": "https://www.rfc-editor.org/rfc/rfc8784"
       }
     ]
@@ -3170,7 +3170,7 @@
     "category": "infra",
     "lang": "ini",
     "filename": "mosquitto-pqc.conf",
-    "minVersion": "Mosquitto 2.0+ · OpenSSL 3.5+",
+    "minVersion": "Mosquitto 2.0+ \u00b7 OpenSSL 3.5+",
     "support": "Native via OpenSSL 3.5+",
     "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
@@ -3191,7 +3191,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/mosquitto/conf.d/pqc-{{domain_slug}}.conf — Hybrid Modern (Mosquitto 2.0+ / OpenSSL 3.5+)",
+        "# /etc/mosquitto/conf.d/pqc-{{domain_slug}}.conf \u2014 Hybrid Modern (Mosquitto 2.0+ / OpenSSL 3.5+)",
         "listener 8883",
         "allow_anonymous false",
         "password_file /etc/mosquitto/passwd",
@@ -3202,7 +3202,7 @@
         "ciphers_tls1.3 TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
       ],
       "cnsa2": [
-        "# /etc/mosquitto/conf.d/pqc-{{domain_slug}}.conf — CNSA 2.0 (Mosquitto 2.0+ / OpenSSL 3.5+)",
+        "# /etc/mosquitto/conf.d/pqc-{{domain_slug}}.conf \u2014 CNSA 2.0 (Mosquitto 2.0+ / OpenSSL 3.5+)",
         "listener 8883",
         "allow_anonymous false",
         "require_certificate true",
@@ -3215,7 +3215,7 @@
         "# Pin Groups = SecP384r1MLKEM1024:MLKEM1024 in OPENSSL_CONF [system_default_sect]"
       ],
       "compat": [
-        "# /etc/mosquitto/conf.d/pqc-{{domain_slug}}.conf — Transitional (TLS 1.3 PQ + TLS 1.2 IoT Fallback)",
+        "# /etc/mosquitto/conf.d/pqc-{{domain_slug}}.conf \u2014 Transitional (TLS 1.3 PQ + TLS 1.2 IoT Fallback)",
         "listener 8883",
         "allow_anonymous false",
         "password_file /etc/mosquitto/passwd",
@@ -3248,7 +3248,7 @@
     "category": "infra",
     "lang": "ini",
     "filename": "stunnel-pqc.conf",
-    "minVersion": "stunnel 5.74+ · OpenSSL 3.5+ (5.76+ default)",
+    "minVersion": "stunnel 5.74+ \u00b7 OpenSSL 3.5+ (5.76+ default)",
     "support": "Native OpenSSL 3.5+",
     "cnsa2Kem": "configured",
     "supportTone": "emerald",
@@ -3271,7 +3271,7 @@
     },
     "templates": {
       "hybrid": [
-        "; /etc/stunnel/stunnel-pqc.conf — Hybrid Modern (stunnel 5.74+ / OpenSSL 3.5+)",
+        "; /etc/stunnel/stunnel-pqc.conf \u2014 Hybrid Modern (stunnel 5.74+ / OpenSSL 3.5+)",
         "[{{domain_slug}}-tls]",
         "client = no",
         "accept = 0.0.0.0:8443",
@@ -3284,7 +3284,7 @@
         "options = NO_TICKET"
       ],
       "cnsa2": [
-        "; /etc/stunnel/stunnel-pqc.conf — CNSA 2.0 (stunnel 5.74+ / OpenSSL 3.5+)",
+        "; /etc/stunnel/stunnel-pqc.conf \u2014 CNSA 2.0 (stunnel 5.74+ / OpenSSL 3.5+)",
         "[{{domain_slug}}-cnsa2]",
         "client = no",
         "accept = 0.0.0.0:8443",
@@ -3297,7 +3297,7 @@
         "options = NO_TICKET"
       ],
       "compat": [
-        "; /etc/stunnel/stunnel-pqc.conf — Transitional (TLS 1.3 PQ + TLS 1.2 Fallback)",
+        "; /etc/stunnel/stunnel-pqc.conf \u2014 Transitional (TLS 1.3 PQ + TLS 1.2 Fallback)",
         "[{{domain_slug}}-compat]",
         "client = no",
         "accept = 0.0.0.0:8443",
@@ -3332,7 +3332,7 @@
     "category": "infra",
     "lang": "caddy",
     "filename": "Corefile",
-    "minVersion": "CoreDNS (Go 1.24+ · v1.14.2+ Go 1.26)",
+    "minVersion": "CoreDNS (Go 1.24+ \u00b7 v1.14.2+ Go 1.26)",
     "support": "Default (Go 1.24+ crypto/tls)",
     "cnsa2Kem": "not-explicit",
     "supportTone": "emerald",
@@ -3354,7 +3354,7 @@
     },
     "templates": {
       "hybrid": [
-        "# /etc/coredns/Corefile — Hybrid Modern DoT (CoreDNS built with Go 1.24+)",
+        "# /etc/coredns/Corefile \u2014 Hybrid Modern DoT (CoreDNS built with Go 1.24+)",
         "tls://.:853 {",
         "    tls /etc/coredns/certs/{{domain}}-fullchain.pem /etc/coredns/certs/{{domain}}-privkey.pem",
         "    forward . tls://1.1.1.1 tls://1.0.0.1 {",
@@ -3367,7 +3367,7 @@
         "}"
       ],
       "cnsa2": [
-        "# /etc/coredns/Corefile — Go 1.26+ (CoreDNS v1.14.2+) SecP384r1MLKEM1024 + mTLS",
+        "# /etc/coredns/Corefile \u2014 Go 1.26+ (CoreDNS v1.14.2+) SecP384r1MLKEM1024 + mTLS",
         "tls://.:853 {",
         "    tls /etc/coredns/certs/{{domain}}-fullchain.pem /etc/coredns/certs/{{domain}}-privkey.pem /etc/coredns/certs/ca.pem {",
         "        client_auth require_and_verify",
@@ -3382,7 +3382,7 @@
         "}"
       ],
       "compat": [
-        "# /etc/coredns/Corefile — Transitional DoT (PQ TLS 1.3 + TLS 1.2 Fallback)",
+        "# /etc/coredns/Corefile \u2014 Transitional DoT (PQ TLS 1.3 + TLS 1.2 Fallback)",
         "tls://.:853 {",
         "    tls /etc/coredns/certs/{{domain}}-fullchain.pem /etc/coredns/certs/{{domain}}-privkey.pem",
         "    forward . tls://9.9.9.9 tls://149.112.112.112 {",
@@ -3414,6 +3414,282 @@
       {
         "label": "Go 1.26 Release Notes (SecP384r1MLKEM1024)",
         "url": "https://go.dev/doc/go1.26"
+      }
+    ]
+  },
+  {
+    "id": "consul-connect-pqc",
+    "name": "HashiCorp Consul & Connect (TLS 1.3)",
+    "category": "infra",
+    "lang": "hcl",
+    "filename": "consul-pqc-tls.hcl",
+    "minVersion": "Consul (Go 1.24+ \u00b7 v2.1+ tls_ecdh_curves)",
+    "support": "Default (Go 1.24+) \u00b7 Explicit (v2.1+)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Consul v2.1+ tls_ecdh_curves accepts X25519MLKEM768 alongside classical curves and does not expose SecP384r1MLKEM1024. Leave tls_ecdh_curves unset on Go 1.26+ builds to inherit crypto/tls defaults, or front external CNSA 2.0 ingress with an OpenSSL 3.5+ proxy.",
+      "url": "https://developer.hashicorp.com/consul/docs/reference/agent/configuration-file/tls"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "consul",
+      "hashicorp",
+      "connect",
+      "service-mesh",
+      "mtls",
+      "tls_min_version",
+      "tls_ecdh_curves",
+      "X25519MLKEM768"
+    ],
+    "summary": "Enforces TLS 1.3 across Consul HTTPS (8501), internal RPC (8300), and gRPC TLS (8503) via `tls.defaults.tls_min_version = \"TLSv1_3\"` for Go 1.24+ automatic `X25519MLKEM768` key exchange.",
+    "note": "Setting `tls_min_version = \"TLSv1_3\"` under `tls.defaults` propagates to HTTPS, internal RPC, and gRPC TLS. Do not set legacy TLS 1.2 `tls_cipher_suites` alongside `TLSv1_3`.",
+    "verify": {
+      "hybrid": "consul version && echo | openssl s_client -connect {{domain}}:8501 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "consul version && echo | openssl s_client -connect {{domain}}:8501 -servername {{domain}} -tls1_3 -brief",
+      "compat": "consul version && echo | openssl s_client -connect {{domain}}:8501 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/consul.d/consul-pqc.hcl \u2014 Hybrid Modern (Consul Go 1.24+)",
+        "ports { http = -1; https = 8501; grpc = -1; grpc_tls = 8503 }",
+        "connect { enabled = true }",
+        "tls {",
+        "  defaults {",
+        "    ca_file         = \"/etc/consul.d/certs/consul-agent-ca.pem\"",
+        "    cert_file       = \"/etc/consul.d/certs/dc1-server-consul-0.pem\"",
+        "    key_file        = \"/etc/consul.d/certs/dc1-server-consul-0-key.pem\"",
+        "    verify_incoming = true",
+        "    verify_outgoing = true",
+        "    tls_min_version = \"TLSv1_3\"",
+        "  }",
+        "  internal_rpc { verify_server_hostname = true }",
+        "}"
+      ],
+      "cnsa2": [
+        "# /etc/consul.d/consul-pqc.hcl \u2014 Strict TLS 1.3 mTLS (Consul Go 1.26+)",
+        "# Leaving tls_ecdh_curves unset on Go 1.26+ lets crypto/tls offer ML-KEM-1024 alongside 768.",
+        "ports { http = -1; https = 8501; grpc = -1; grpc_tls = 8503 }",
+        "connect { enabled = true }",
+        "tls {",
+        "  defaults {",
+        "    ca_file         = \"/etc/consul.d/certs/consul-agent-ca.pem\"",
+        "    cert_file       = \"/etc/consul.d/certs/dc1-server-consul-0.pem\"",
+        "    key_file        = \"/etc/consul.d/certs/dc1-server-consul-0-key.pem\"",
+        "    verify_incoming = true",
+        "    verify_outgoing = true",
+        "    tls_min_version = \"TLSv1_3\"",
+        "  }",
+        "  internal_rpc { verify_server_hostname = true }",
+        "  https { verify_incoming = true }",
+        "}"
+      ],
+      "compat": [
+        "# /etc/consul.d/consul-pqc.hcl \u2014 Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)",
+        "ports { http = -1; https = 8501; grpc = -1; grpc_tls = 8503 }",
+        "connect { enabled = true }",
+        "tls {",
+        "  defaults {",
+        "    ca_file         = \"/etc/consul.d/certs/consul-agent-ca.pem\"",
+        "    cert_file       = \"/etc/consul.d/certs/dc1-server-consul-0.pem\"",
+        "    key_file        = \"/etc/consul.d/certs/dc1-server-consul-0-key.pem\"",
+        "    verify_incoming = true",
+        "    verify_outgoing = true",
+        "    tls_min_version = \"TLSv1_2\"",
+        "  }",
+        "  internal_rpc { verify_server_hostname = true; tls_min_version = \"TLSv1_3\" }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "HashiCorp Consul Docs: Agent TLS Configuration Parameters",
+        "url": "https://developer.hashicorp.com/consul/docs/reference/agent/configuration-file/tls"
+      },
+      {
+        "label": "Go 1.24 Release Notes (crypto/tls X25519MLKEM768)",
+        "url": "https://go.dev/doc/go1.24"
+      }
+    ]
+  },
+  {
+    "id": "nomad-tls-pqc",
+    "name": "HashiCorp Nomad (TLS 1.3 mTLS)",
+    "category": "infra",
+    "lang": "hcl",
+    "filename": "nomad-pqc-tls.hcl",
+    "minVersion": "Nomad 1.8.3+ (tls13) \u00b7 Go 1.24+",
+    "support": "Default (Go 1.24+ crypto/tls)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Nomad's tls {} stanza has no curve selection directive; TLS 1.3 key exchange is inherited from Go crypto/tls (X25519MLKEM768 on Go 1.24+; plus SecP384r1MLKEM1024 on Go 1.26+). Front HTTPS (4646) with an OpenSSL 3.5+ proxy for strict ML-KEM-1024-only enforcement.",
+      "url": "https://developer.hashicorp.com/nomad/docs/configuration/tls"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "nomad",
+      "hashicorp",
+      "mtls",
+      "rpc",
+      "raft",
+      "tls_min_version",
+      "tls13",
+      "go",
+      "X25519MLKEM768"
+    ],
+    "summary": "Enforces TLS 1.3 (`tls_min_version = \"tls13\"`) for HashiCorp Nomad HTTP API (4646) and RPC/Raft mTLS (4647) so Go 1.24+ builds negotiate `X25519MLKEM768` automatically.",
+    "note": "Nomad uses lowercase `\"tls13\"` (unlike Consul's `\"TLSv1_3\"`). Do not specify TLS 1.2 `tls_cipher_suites` alongside `tls13`.",
+    "verify": {
+      "hybrid": "nomad version && echo | openssl s_client -connect {{domain}}:4646 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "nomad version && echo | openssl s_client -connect {{domain}}:4646 -servername {{domain}} -tls1_3 -brief",
+      "compat": "nomad version && echo | openssl s_client -connect {{domain}}:4646 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/nomad.d/tls-pqc.hcl \u2014 Hybrid Modern (Nomad on Go 1.24+)",
+        "tls {",
+        "  http                   = true",
+        "  rpc                    = true",
+        "  ca_file                = \"/etc/nomad.d/certs/nomad-agent-ca.pem\"",
+        "  cert_file              = \"/etc/nomad.d/certs/global-server-nomad.pem\"",
+        "  key_file               = \"/etc/nomad.d/certs/global-server-nomad-key.pem\"",
+        "  verify_server_hostname = true",
+        "  verify_https_client    = true",
+        "  tls_min_version        = \"tls13\"",
+        "}"
+      ],
+      "cnsa2": [
+        "# /etc/nomad.d/tls-pqc.hcl \u2014 Strict TLS 1.3 mTLS (Nomad on Go 1.26+)",
+        "tls {",
+        "  http                   = true",
+        "  rpc                    = true",
+        "  ca_file                = \"/etc/nomad.d/certs/nomad-agent-ca.pem\"",
+        "  cert_file              = \"/etc/nomad.d/certs/global-server-nomad.pem\"",
+        "  key_file               = \"/etc/nomad.d/certs/global-server-nomad-key.pem\"",
+        "  verify_server_hostname = true",
+        "  verify_https_client    = true",
+        "  tls_min_version        = \"tls13\"",
+        "}"
+      ],
+      "compat": [
+        "# /etc/nomad.d/tls-pqc.hcl \u2014 Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)",
+        "tls {",
+        "  http                   = true",
+        "  rpc                    = true",
+        "  ca_file                = \"/etc/nomad.d/certs/nomad-agent-ca.pem\"",
+        "  cert_file              = \"/etc/nomad.d/certs/global-server-nomad.pem\"",
+        "  key_file               = \"/etc/nomad.d/certs/global-server-nomad-key.pem\"",
+        "  verify_server_hostname = true",
+        "  verify_https_client    = false",
+        "  tls_min_version        = \"tls12\"",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "HashiCorp Nomad Docs: tls Block in Agent Configuration",
+        "url": "https://developer.hashicorp.com/nomad/docs/configuration/tls"
+      },
+      {
+        "label": "Go 1.24 Release Notes (crypto/tls X25519MLKEM768)",
+        "url": "https://go.dev/doc/go1.24"
+      },
+      {
+        "label": "Go 1.26 Release Notes (SecP384r1MLKEM1024)",
+        "url": "https://go.dev/doc/go1.26"
+      }
+    ]
+  },
+  {
+    "id": "squid-tls-pqc",
+    "name": "Squid Proxy (https_port TLS 1.3 / OpenSSL 3.5+)",
+    "category": "infra",
+    "lang": "ini",
+    "filename": "squid-pqc.conf",
+    "minVersion": "Squid 6+ / 7+ \u00b7 OpenSSL 3.5+",
+    "support": "Native via OpenSSL 3.5+",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "squid",
+      "proxy",
+      "https_port",
+      "tls_outgoing_options",
+      "openssl 3.5",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Hardens Squid `https_port` and `tls_outgoing_options` to TLS 1.3 and pairs them with `OPENSSL_CONF` (`[system_default_sect]`) so OpenSSL 3.5+ negotiates `X25519MLKEM768` or `SecP384r1MLKEM1024`.",
+    "note": "Squid has no `tls-ecdh-curve` directive (`src/security/ServerOptions.cc` only implements legacy single-NID `tls-dh=`, and `tls-cipher=` targets TLS <= 1.2). Omit `tls-dh=` on TLS 1.3 listeners and pin `Groups` / `Ciphersuites` via `OPENSSL_CONF`.",
+    "verify": {
+      "hybrid": "squid -v | grep -i openssl && echo | openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "squid -v | grep -i openssl && echo | openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "squid -v | grep -i openssl && echo | openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# Squid Proxy Hybrid Modern PQC TLS (Squid 6+/7+ linked against OpenSSL 3.5+)",
+        "https_port 443 accel defaultsite={{domain}} tls-cert=/etc/letsencrypt/live/{{domain}}/fullchain.pem tls-key=/etc/letsencrypt/live/{{domain}}/privkey.pem tls-min-version=1.3 tls-options=NO_SSLv3,NO_TICKET",
+        "tls_outgoing_options min-version=1.3 options=NO_SSLv3,NO_TICKET",
+        "",
+        "# /etc/squid/openssl-pqc.cnf (Environment=OPENSSL_CONF=/etc/squid/openssl-pqc.cnf):",
+        "openssl_conf = openssl_init",
+        "[openssl_init]",
+        "ssl_conf = ssl_sect",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1",
+        "Ciphersuites = TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
+      ],
+      "cnsa2": [
+        "# Squid Proxy CNSA 2.0 Level 5 (Squid 6+/7+ linked against OpenSSL 3.5+)",
+        "https_port 443 accel defaultsite={{domain}} tls-cert=/etc/letsencrypt/live/{{domain}}/fullchain.pem tls-key=/etc/letsencrypt/live/{{domain}}/privkey.pem tls-min-version=1.3 tls-options=NO_SSLv3,NO_TICKET",
+        "tls_outgoing_options min-version=1.3 options=NO_SSLv3,NO_TICKET",
+        "",
+        "# /etc/squid/openssl-pqc.cnf (Environment=OPENSSL_CONF=/etc/squid/openssl-pqc.cnf):",
+        "openssl_conf = openssl_init",
+        "[openssl_init]",
+        "ssl_conf = ssl_sect",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Groups = SecP384r1MLKEM1024:MLKEM1024",
+        "Ciphersuites = TLS_AES_256_GCM_SHA384"
+      ],
+      "compat": [
+        "# Squid Proxy Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)",
+        "https_port 443 accel defaultsite={{domain}} tls-cert=/etc/letsencrypt/live/{{domain}}/fullchain.pem tls-key=/etc/letsencrypt/live/{{domain}}/privkey.pem tls-min-version=1.2 tls-cipher=ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384 tls-options=NO_SSLv3,NO_TICKET",
+        "tls_outgoing_options min-version=1.2 cipher=ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384 options=NO_SSLv3,NO_TICKET",
+        "",
+        "# /etc/squid/openssl-pqc.cnf:",
+        "openssl_conf = openssl_init",
+        "[openssl_init]",
+        "ssl_conf = ssl_sect",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.2",
+        "Groups = X25519MLKEM768:X25519:prime256v1:secp384r1"
+      ]
+    },
+    "references": [
+      {
+        "label": "Squid Configuration Reference: https_port",
+        "url": "https://www.squid-cache.org/Doc/config/https_port/"
+      },
+      {
+        "label": "Squid Configuration Reference: tls_outgoing_options",
+        "url": "https://www.squid-cache.org/Doc/config/tls_outgoing_options/"
+      },
+      {
+        "label": "Squid Source: src/security/ServerOptions.cc",
+        "url": "https://github.com/squid-cache/squid/blob/master/src/security/ServerOptions.cc"
+      },
+      {
+        "label": "OpenSSL 3.5 config(5) Manual",
+        "url": "https://docs.openssl.org/3.5/man5/config/"
       }
     ]
   }

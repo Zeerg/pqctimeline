@@ -1,0 +1,42 @@
+{
+  "id": "sonarqube",
+  "name": "Sonar / SonarQube",
+  "group": "net-sec",
+  "cryptoStack": "SonarQube Advanced Security (CBOM / Cryptographic Posture) \u00b7 Java 21 / 25 JVM",
+  "posture": "SonarQube Cloud ships CycloneDX CBOM and Cryptographic Posture Management for PQC readiness; self-hosted SonarQube Server runs on Java 21/25 (pre-JDK 27 JEP 527)",
+  "roadmapUrl": "https://docs.sonarsource.com/sonarqube-cloud/advanced-security/cryptographic-posture",
+  "updated": "2026-12-18",
+  "summary": "Sonar ships Cryptographic Posture Management and CycloneDX CBOM generation in SonarQube Cloud Advanced Security to inventory quantum-vulnerable cryptography against NIST, CNSA 2.0, ANSSI, BSI, and EU PQC timelines, while self-hosted SonarQube Server runs on Java `21`/`25` (prior to `JDK 27` `JEP 527` TLS `X25519MLKEM768`) and requires a PQC-capable reverse proxy.",
+  "products": [
+    {
+      "name": "SonarQube Cloud (CBOM & Cryptographic Posture Management)",
+      "type": "SAST / CBOM / Crypto Posture",
+      "surface": "Code-Level Crypto Inventory \u00b7 PQC Readiness Policies",
+      "status": "ready",
+      "statusLabel": "CBOM & PQC Policies GA",
+      "details": [
+        "Detects cryptographic calls, keys, and libraries across CI/CD scans, exports CycloneDX CBOMs, and scores readiness against PQC transition frameworks."
+      ]
+    },
+    {
+      "name": "SonarQube Server Runtime (Java 21 / 25)",
+      "type": "Self-Hosted SAST Server",
+      "surface": "JVM TLS \u00b7 HTTPS Ingress",
+      "status": "impacted",
+      "statusLabel": "Java 21/25 \u00b7 Reverse Proxy Required",
+      "details": [
+        "Native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in `JDK 27` (`JEP 527`); terminate self-hosted SonarQube HTTPS behind an OpenSSL `3.5+` reverse proxy."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "SonarQube Cloud Docs: Cryptographic Posture & CBOM",
+      "url": "https://docs.sonarsource.com/sonarqube-cloud/advanced-security/cryptographic-posture"
+    },
+    {
+      "label": "GitHub: SonarSource/sonarqube Releases",
+      "url": "https://github.com/SonarSource/sonarqube/releases"
+    }
+  ]
+}
