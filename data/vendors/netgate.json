@@ -1,0 +1,66 @@
+{
+  "id": "netgate",
+  "name": "Netgate (pfSense & TNSR)",
+  "group": "net-sec",
+  "cryptoStack": "pfSense Plus 26.03+ SSH PQC KEX · strongSwan 6.0.3 (25.11+) · IPsec ML-KEM Staged (26.10 TBD)",
+  "posture": "pfSense Plus 26.03 (Apr 1, 2026) ships post-quantum SSH key exchange; unified pfSense 26.10 (TBD) lists IPsec ML-KEM (#17390), while TNSR 26.10 does not document PQC IPsec",
+  "roadmapUrl": "https://docs.netgate.com/pfsense/en/latest/releases/26-10.html",
+  "updated": "2026-12-18",
+  "summary": "Netgate builds the FreeBSD-based `pfSense` firewall/VPN platform and the VPP/FRR/strongSwan-based `TNSR` software router. `pfSense Plus 26.03` (released April 1, 2026) added post-quantum key exchange algorithms to its SSH daemon while pruning older weak algorithms; `pfSense Plus 25.11` (December 11, 2025) previously upgraded `strongSwan` to `6.0.3` (`#16509`). Release notes for the upcoming unified `pfSense 26.10` (`Released: TBD` in the versions table; current GA is `26.07.2` from November 19, 2026) list `ML-KEM` post-quantum key exchange methods for IPsec (`#17390`). `TNSR 26.10` (November 10, 2026) does not document PQC support.",
+  "products": [
+    {
+      "name": "pfSense Plus 26.03+ SSH Daemon",
+      "type": "Firewall Appliance Management Plane (SSH)",
+      "surface": "OpenSSH Post-Quantum Key Exchange",
+      "status": "ready",
+      "statusLabel": "Shipped (v26.03, Apr 2026)",
+      "details": [
+        "Release `26.03` (April 1, 2026) updated the SSH daemon algorithm list to include post-quantum key exchange algorithms and remove older, weaker algorithms.",
+        "Current GA branch `26.07.2` / `CE 2.9.2` shipped November 19, 2026."
+      ]
+    },
+    {
+      "name": "pfSense 26.10 IPsec VPN (Unified One pfSense)",
+      "type": "Firewall Appliance IPsec VPN",
+      "surface": "strongSwan 6.0.3+ · IKE ML-KEM Key Exchange",
+      "status": "in-progress",
+      "statusLabel": "Upcoming Release (26.10 TBD)",
+      "details": [
+        "`pfSense Plus 25.11` (December 11, 2025) upgraded `strongSwan` to `6.0.3` (`#16509`).",
+        "The unified `pfSense 26.10` release notes (`Released: TBD` in Netgate's versions table) list `Added: Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM) Post-Quantum Key Exchange Methods for IPsec` (`#17390`), which is not yet GA."
+      ]
+    },
+    {
+      "name": "TNSR 26.10",
+      "type": "High-Speed Software Router (VPP / FRR / strongSwan)",
+      "surface": "strongSwan IKE · NETCONF / RESTCONF",
+      "status": "impacted",
+      "statusLabel": "Classical / Not Documented",
+      "details": [
+        "Released November 10, 2026 using `strongSwan` for IKE; Netgate's release blog does not document `ML-KEM` or post-quantum key exchange methods for TNSR IPsec tunnels."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Netgate Docs: pfSense 26.03 Release Notes (SSH Algorithms)",
+      "url": "https://docs.netgate.com/pfsense/en/latest/releases/26-03.html"
+    },
+    {
+      "label": "Netgate Docs: pfSense 26.10 Release Notes (IPsec ML-KEM #17390)",
+      "url": "https://docs.netgate.com/pfsense/en/latest/releases/26-10.html"
+    },
+    {
+      "label": "Netgate Docs: pfSense Plus 25.11 Release Notes (strongSwan 6.0.3 #16509)",
+      "url": "https://docs.netgate.com/pfsense/en/latest/releases/rn-plus-25-11.html"
+    },
+    {
+      "label": "Netgate Docs: Versions of pfSense Software and FreeBSD",
+      "url": "https://docs.netgate.com/pfsense/en/latest/releases/versions.html"
+    },
+    {
+      "label": "Netgate Blog: TNSR Software Version 26.10 (Nov 10, 2026)",
+      "url": "https://www.netgate.com/blog/netgate-releases-tnsr-software-version-26.10"
+    }
+  ]
+}

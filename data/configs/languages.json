@@ -3117,5 +3117,192 @@
         "url": "https://cryptography.io/en/latest/changelog/"
       }
     ]
+  },
+  {
+    "id": "gcp-cpp-pqc",
+    "name": "Google Cloud C++ Client Libraries (gRPC & REST PQC)",
+    "category": "lang",
+    "lang": "cpp",
+    "filename": "gcp_cpp_pqc.cc",
+    "minVersion": "libcurl >= 7.73.0 + BoringSSL or OpenSSL >= 3.5.0",
+    "support": "Default On (X25519MLKEM768 gRPC & REST)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "google-cloud-cpp automatically prioritizes X25519MLKEM768 on REST (CURLOPT_SSL_EC_CURVES) and gRPC without exposing a built-in ML-KEM-1024 default toggle; opt-out uses GOOGLE_CLOUD_CPP_DISABLE_PQC (REST) or custom gRPC TlsChannelCredentialsOptions.",
+      "url": "https://docs.cloud.google.com/cpp/docs/reference/help/post-quantum-cryptography"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "google cloud",
+      "cpp",
+      "grpc",
+      "rest",
+      "libcurl",
+      "boringssl",
+      "X25519MLKEM768",
+      "GOOGLE_CLOUD_CPP_DISABLE_PQC"
+    ],
+    "summary": "Documents default hybrid X25519MLKEM768 behavior in Google Cloud C++ Client Libraries across gRPC and REST transports, plus the documented REST env-var opt-out and custom gRPC channel credentials override.",
+    "note": "No code changes are needed to negotiate `X25519MLKEM768` when built against BoringSSL or OpenSSL >= 3.5.0 (with `libcurl >= 7.73.0` for REST). Important: `GOOGLE_CLOUD_CPP_DISABLE_PQC` applies ONLY to REST clients — neither `google-cloud-cpp` nor upstream C++ gRPC provides an environment variable to disable `X25519MLKEM768` on default gRPC credentials.",
+    "verify": {
+      "hybrid": "openssl version && curl --version | head -n 2",
+      "cnsa2": "openssl version && openssl s_client -connect storage.googleapis.com:443 -servername storage.googleapis.com -tls1_3 -brief",
+      "compat": "openssl version && curl --version | head -n 2"
+    },
+    "templates": {
+      "hybrid": [
+        "// gcp_cpp_pqc.cc — Default Behavior (X25519MLKEM768 on gRPC & REST)",
+        "// Requires: gRPC with BoringSSL or OpenSSL >= 3.5.0;",
+        "//           REST with libcurl >= 7.73.0 + BoringSSL or OpenSSL >= 3.5.0.",
+        "// Runtime inspects libcurl/TLS libraries and prepends X25519MLKEM768 to",
+        "// CURLOPT_SSL_EC_CURVES automatically; falls back with INFO log if unsupported.",
+        "#include \"google/cloud/common_options.h\"",
+        "",
+        "google::cloud::Options DefaultPqcOptions() {",
+        "  // Leave GOOGLE_CLOUD_CPP_DISABLE_PQC unset so both gRPC and REST prefer X25519MLKEM768.",
+        "  return google::cloud::Options{};",
+        "}"
+      ],
+      "cnsa2": [
+        "// gcp_cpp_pqc.cc — Default gRPC/REST TLS 1.3 (No Built-in ML-KEM-1024 Default Toggle)",
+        "// Verify the linked OpenSSL/BoringSSL build and endpoint TLS 1.3 posture separately.",
+        "#include \"google/cloud/common_options.h\"",
+        "",
+        "google::cloud::Options DefaultClientOptions() {",
+        "  return google::cloud::Options{};",
+        "}"
+      ],
+      "compat": [
+        "// gcp_cpp_pqc.cc — Opt-Out for Legacy Middleboxes (REST Env Var + gRPC Credentials)",
+        "// REST only: export GOOGLE_CLOUD_CPP_DISABLE_PQC=\"true\" before starting the binary.",
+        "// gRPC requires explicit custom TlsChannelCredentialsOptions via GrpcCredentialOption:",
+        "#include \"google/cloud/common_options.h\"",
+        "#include \"google/cloud/grpc_options.h\"",
+        "#include <grpcpp/grpcpp.h>",
+        "#include <grpcpp/security/tls_credentials_options.h>",
+        "",
+        "google::cloud::Options ConfigureClassicalTlsForGrpc(",
+        "    std::shared_ptr<grpc::CallCredentials> call_credentials) {",
+        "  grpc::experimental::TlsChannelCredentialsOptions tls_options;",
+        "  tls_options.set_key_exchange_groups({",
+        "      GRPC_TLS_KEY_EXCHANGE_GROUP_X25519,",
+        "      GRPC_TLS_KEY_EXCHANGE_GROUP_SECP256R1,",
+        "  });",
+        "  auto channel_credentials = grpc::CompositeChannelCredentials(",
+        "      grpc::experimental::TlsCredentials(tls_options),",
+        "      std::move(call_credentials));",
+        "  return google::cloud::Options{}.set<google::cloud::GrpcCredentialOption>(",
+        "      std::move(channel_credentials));",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Google Cloud C++ Client Libraries: Post-Quantum Cryptography (PQC)",
+        "url": "https://docs.cloud.google.com/cpp/docs/reference/help/post-quantum-cryptography"
+      },
+      {
+        "label": "googleapis/google-cloud-cpp Repository (GitHub)",
+        "url": "https://github.com/googleapis/google-cloud-cpp"
+      }
+    ]
+  },
+  {
+    "id": "libcrux-rust-pqc",
+    "name": "libcrux (Formally Verified Rust ML-KEM & ML-DSA)",
+    "category": "lang",
+    "lang": "rust",
+    "filename": "libcrux_pqc.rs",
+    "minVersion": "libcrux-ml-kem 0.0.13 · libcrux-ml-dsa 0.0.13",
+    "support": "FIPS 203 ML-KEM & FIPS 204 ML-DSA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "rust",
+      "libcrux",
+      "formal verification",
+      "ml-kem",
+      "ml-dsa",
+      "ML-KEM-1024",
+      "ML-DSA-87",
+      "simd"
+    ],
+    "summary": "Formally verified Rust APIs for FIPS 203 ML-KEM-768/1024 and FIPS 204 ML-DSA-65/87 using `libcrux-ml-kem` and `libcrux-ml-dsa` with portable, AVX2, and NEON runtime dispatch.",
+    "note": "Notice the naming difference in Cargo vs Rust modules: crate features drop underscores (`mldsa65`, `mldsa87`), while module paths keep them (`ml_dsa_65`, `ml_dsa_87`). Always validate serialized public keys (`validate_public_key`) before encapsulating for FIPS 203 compliance, and seed keygen/encapsulation/signing with a vetted CSPRNG/DRBG rather than calling unbuffered OS entropy blindly.",
+    "verify": {
+      "hybrid": "cargo test --features mlkem768,mldsa65",
+      "cnsa2": "cargo test --features mlkem1024,mldsa87",
+      "compat": "cargo test --features mlkem768"
+    },
+    "templates": {
+      "hybrid": [
+        "// Cargo.toml: libcrux-ml-kem = { version = \"0.0.13\", features = [\"mlkem768\"] }",
+        "//             libcrux-ml-dsa = { version = \"0.0.13\", features = [\"mldsa65\"] }",
+        "use libcrux_ml_dsa::ml_dsa_65;",
+        "use libcrux_ml_kem::mlkem768;",
+        "",
+        "pub fn roundtrip_level3(kgen: [u8; 64], enc: [u8; 32], skgen: [u8; 32], srnd: [u8; 32], msg: &[u8]) {",
+        "    let kp = mlkem768::generate_key_pair(kgen);",
+        "    assert!(mlkem768::validate_public_key(kp.public_key()));",
+        "    let (ct, ss_tx) = mlkem768::encapsulate(kp.public_key(), enc);",
+        "    let ss_rx = mlkem768::decapsulate(kp.private_key(), &ct);",
+        "    assert_eq!(ss_tx, ss_rx);",
+        "",
+        "    let sig_kp = ml_dsa_65::generate_key_pair(skgen);",
+        "    let sig = ml_dsa_65::sign(&sig_kp.signing_key, msg, b\"pqctimeline\", srnd).unwrap();",
+        "    ml_dsa_65::verify(&sig_kp.verification_key, msg, b\"pqctimeline\", &sig).unwrap();",
+        "}"
+      ],
+      "cnsa2": [
+        "// Cargo.toml: libcrux-ml-kem = { version = \"0.0.13\", features = [\"mlkem1024\"] }",
+        "//             libcrux-ml-dsa = { version = \"0.0.13\", features = [\"mldsa87\"] }",
+        "use libcrux_ml_dsa::ml_dsa_87;",
+        "use libcrux_ml_kem::mlkem1024;",
+        "",
+        "pub fn roundtrip_cnsa2(kgen: [u8; 64], enc: [u8; 32], skgen: [u8; 32], srnd: [u8; 32], msg: &[u8]) {",
+        "    let kp = mlkem1024::generate_key_pair(kgen);",
+        "    assert!(mlkem1024::validate_public_key(kp.public_key()));",
+        "    let (ct, ss_tx) = mlkem1024::encapsulate(kp.public_key(), enc);",
+        "    let ss_rx = mlkem1024::decapsulate(kp.private_key(), &ct);",
+        "    assert_eq!(ss_tx, ss_rx);",
+        "",
+        "    let sig_kp = ml_dsa_87::generate_key_pair(skgen);",
+        "    let sig = ml_dsa_87::sign(&sig_kp.signing_key, msg, b\"cnsa2\", srnd).unwrap();",
+        "    ml_dsa_87::verify(&sig_kp.verification_key, msg, b\"cnsa2\", &sig).unwrap();",
+        "}"
+      ],
+      "compat": [
+        "// Portable + runtime CPU feature detection (override build with LIBCRUX_ENABLE_SIMD128=1 or SIMD256=1)",
+        "// Cargo.toml: libcrux-ml-kem = { version = \"0.0.13\", features = [\"mlkem768\"] }",
+        "use libcrux_ml_kem::mlkem768;",
+        "",
+        "pub fn encapsulate_portable(pk: &mlkem768::MlKem768PublicKey, enc: [u8; 32]) -> (mlkem768::MlKem768Ciphertext, [u8; 32]) {",
+        "    assert!(mlkem768::validate_public_key(pk));",
+        "    mlkem768::portable::encapsulate(pk, enc)",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "celabshq/libcrux Repository (Formally Verified Crypto)",
+        "url": "https://github.com/celabshq/libcrux"
+      },
+      {
+        "label": "docs.rs: libcrux-ml-kem (FIPS 203 Overview & Usage)",
+        "url": "https://docs.rs/libcrux-ml-kem/latest/libcrux_ml_kem/"
+      },
+      {
+        "label": "docs.rs: libcrux_ml_kem::mlkem1024",
+        "url": "https://docs.rs/libcrux-ml-kem/latest/libcrux_ml_kem/mlkem1024/index.html"
+      },
+      {
+        "label": "docs.rs: libcrux_ml_dsa::ml_dsa_87",
+        "url": "https://docs.rs/libcrux-ml-dsa/latest/libcrux_ml_dsa/ml_dsa_87/index.html"
+      },
+      {
+        "label": "docs.rs: libcrux_ml_dsa::ml_dsa_65",
+        "url": "https://docs.rs/libcrux-ml-dsa/latest/libcrux_ml_dsa/ml_dsa_65/index.html"
+      }
+    ]
   }
 ]

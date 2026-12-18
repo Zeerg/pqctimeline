@@ -2,21 +2,32 @@
   "id": "gnupg-openpgp",
   "name": "GnuPG & Sequoia PGP (OpenPGP)",
   "group": "os-linux",
-  "cryptoStack": "IETF RFC 9980 · GnuPG 2.5+ · Sequoia PGP (Rust)",
-  "posture": "IETF RFC 9980 finalized OpenPGP PQC (ML-KEM / ML-DSA); client/ecosystem rollout & interop still progressing",
+  "cryptoStack": "IETF RFC 9980 · GnuPG 2.5.25 (OpenPGP + gpgsm) · Sequoia PGP (Rust)",
+  "posture": "GnuPG 2.5.25 (Dec 9, 2026) adds gpgsm ML-DSA certs/signing & pre-prod ML-KEM+ECC plus kyber768_bp384 default; RFC 9980 OpenPGP interop & existing keys still migrating",
   "roadmapUrl": "https://datatracker.ietf.org/doc/html/rfc9980",
-  "updated": "2026-12-06",
-  "summary": "The IETF published `RFC 9980` (*Post-Quantum Cryptography in OpenPGP*) defining hybrid `ML-KEM` encryption and `ML-DSA`/`SLH-DSA` signatures. GnuPG `2.5+` and Sequoia PGP are tracking/implementing PQC key types, while millions of existing PGP email keys, Linux package signing rings, and encrypted backups remain classical RSA/ECC.",
+  "updated": "2026-12-18",
+  "summary": "The IETF published `RFC 9980` (*Post-Quantum Cryptography in OpenPGP*) defining hybrid `ML-KEM` encryption and `ML-DSA`/`SLH-DSA` signatures. GnuPG `2.5.25` (December 9, 2026) updated the default `pqc` algorithm to `kyber768_bp384`, enabled composite Kyber key protection (`T8599`), and added `gpgsm` S/MIME support for `ML-DSA` certificates/signing and pre-production `ML-KEM+ECC` decryption; Sequoia PGP implements `RFC 9980` while legacy email/APT/RPM keyrings remain classical.",
   "products": [
     {
-      "name": "GnuPG (gpg 2.4 / 2.5+) & Sequoia PGP",
+      "name": "GnuPG (gpg 2.5.25) & Sequoia PGP (OpenPGP)",
       "type": "OpenPGP CLI & Libraries",
-      "surface": "RFC 9980 Hybrid ML-KEM · ML-DSA · Package Signing",
+      "surface": "RFC 9980 Hybrid ML-KEM · ML-DSA · SLH-DSA",
       "status": "in-progress",
-      "statusLabel": "RFC 9980 Final · Interop Rolling Out",
+      "statusLabel": "GnuPG 2.5.25 · Interop Rolling Out",
       "details": [
-        "IETF `RFC 9980` specifies standardized post-quantum hybrid encryption (`ML-KEM-768+X25519` / `ML-KEM-1024+X448`) and signatures for OpenPGP.",
-        "For immediate HNDL-proof file/backup encryption before full GPG/OpenPGP client interop matures, migrate archives to `age` v1.3+ (`mlkem768x25519`) or symmetric `AES-256`."
+        "GnuPG `2.5.24` (Sep 23, 2026) and `2.5.25` (Dec 9, 2026) ship `ML-KEM` (Kyber/FIPS 203) composite encryption, switch default `pqc` algo to `kyber768_bp384`, fix `RFC 9980` `--with-colons` curve output, and enable protection for the Kyber part of composite keys (`T8599`).",
+        "IETF `RFC 9980` standardizes hybrid encryption (`ML-KEM-768+X25519` / `ML-KEM-1024+X448`) and signatures; note GnuPG `2.4` has reached end-of-life."
+      ]
+    },
+    {
+      "name": "GnuPG gpgsm (S/MIME PQC)",
+      "type": "S/MIME CLI Engine",
+      "surface": "ML-DSA Certs/Signing · Pre-Prod ML-KEM+ECC",
+      "status": "in-progress",
+      "statusLabel": "Experimental in 2.5.25 (Dec 2026)",
+      "details": [
+        "GnuPG `2.5.25` (Dec 9, 2026) added `gpgsm` support for importing `ML-DSA`-signed certificates and `ML-DSA` signing/verification (`T8517`), plus `ML-KEM+ECC` encryption/decryption and composite key import/export (`T8541`, explicitly marked not yet well tested for production).",
+        "Also switched `gpgsm` default cipher to `AES256-GCM` and signing fallback hash from SHA-1 to SHA-256."
       ]
     },
     {
@@ -31,6 +42,14 @@
     }
   ],
   "references": [
+    {
+      "label": "GnuPG Announce: GnuPG 2.5.25 Released (Dec 9, 2026)",
+      "url": "https://lists.gnupg.org/pipermail/gnupg-announce/2026q4/000518.html"
+    },
+    {
+      "label": "GnuPG Announce: GnuPG 2.5.24 and Gpg4win 5.1.1 (Sep 23, 2026)",
+      "url": "https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000516.html"
+    },
     {
       "label": "IETF RFC 9980 (Post-Quantum Cryptography in OpenPGP)",
       "url": "https://datatracker.ietf.org/doc/html/rfc9980"

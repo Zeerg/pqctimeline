@@ -2475,5 +2475,198 @@
         "url": "https://docs.haproxy.org/3.2/configuration.html"
       }
     ]
+  },
+  {
+    "id": "gcp-service-mesh-pqc",
+    "name": "Google Cloud Service Mesh (1.32+ Default PQ-TLS)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "gcp-service-mesh-pqc.yaml",
+    "minVersion": "In-cluster Cloud Service Mesh 1.32+",
+    "support": "Default On (X25519MLKEM768)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "In-cluster Cloud Service Mesh 1.32+ enables X25519MLKEM768 by default and documents only a boolean opt-out (envoy.reloadable_features.pqc_default_ecdh_curves: \"false\"), with no built-in ML-KEM-1024 toggle.",
+      "url": "https://docs.cloud.google.com/service-mesh/docs/enable-optional-features-in-cluster"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "gcp",
+      "cloud service mesh",
+      "istio",
+      "envoy",
+      "X25519MLKEM768",
+      "mtls",
+      "pmtud"
+    ],
+    "summary": "Enforces STRICT mTLS alongside Cloud Service Mesh 1.32+'s default hybrid X25519MLKEM768 key exchange, and provides the documented mesh-wide and per-pod opt-out overlays for legacy middleboxes or PMTUD blackholes.",
+    "note": "Post-quantum TLS 1.3 `ClientHello` messages are roughly 1.5–2 KB and span two TCP segments on standard 1,460–1,500-byte MTUs. Watch Envoy counters `upstream_cx_connect_timeout` and `downstream_listener_filter_remote_close` if DPI middleboxes or firewalls sit in cross-cluster, gateway, or egress paths; apply the `compat` opt-out overlay only while remediating affected network devices.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "kubectl get peerauthentication --all-namespaces -o wide",
+      "compat": "kubectl exec deploy/<workload> -c istio-proxy -- curl -s localhost:15000/stats | grep -E 'upstream_cx_connect_timeout|downstream_listener_filter_remote_close'"
+    },
+    "templates": {
+      "hybrid": [
+        "# Cloud Service Mesh 1.32+ — Hybrid Modern (Default X25519MLKEM768 + STRICT mTLS)",
+        "# In-cluster Cloud Service Mesh 1.32+ enables X25519MLKEM768 over TLS 1.3 by default.",
+        "apiVersion: security.istio.io/v1",
+        "kind: PeerAuthentication",
+        "metadata:",
+        "  name: default",
+        "  namespace: istio-system",
+        "spec:",
+        "  mtls:",
+        "    mode: STRICT",
+        "---",
+        "# Optional explicit keep-on setting (also pairs with recommended distroless proxy images)",
+        "apiVersion: install.istio.io/v1alpha1",
+        "kind: IstioOperator",
+        "spec:",
+        "  meshConfig:",
+        "    defaultConfig:",
+        "      runtimeValues:",
+        "        envoy.reloadable_features.pqc_default_ecdh_curves: \"true\"",
+        "      image:",
+        "        imageType: distroless"
+      ],
+      "cnsa2": [
+        "# Cloud Service Mesh — Enforce STRICT mTLS (No Built-in ML-KEM-1024-Only Toggle)",
+        "# Check negotiated curves and FIPS 140-3 data-plane build requirements per cluster.",
+        "apiVersion: security.istio.io/v1",
+        "kind: PeerAuthentication",
+        "metadata:",
+        "  name: default",
+        "  namespace: istio-system",
+        "spec:",
+        "  mtls:",
+        "    mode: STRICT"
+      ],
+      "compat": [
+        "# Cloud Service Mesh 1.32+ — Transitional Opt-Out for Legacy Middleboxes / PMTUD Blackholes",
+        "# Option A: Mesh-wide IstioOperator overlay (restart workload pods after applying)",
+        "apiVersion: install.istio.io/v1alpha1",
+        "kind: IstioOperator",
+        "spec:",
+        "  meshConfig:",
+        "    defaultConfig:",
+        "      runtimeValues:",
+        "        envoy.reloadable_features.pqc_default_ecdh_curves: \"false\"",
+        "---",
+        "# Option B: Per-pod annotation to isolate a single affected workload (restart deployment)",
+        "apiVersion: apps/v1",
+        "kind: Deployment",
+        "metadata:",
+        "  name: {{domain_slug}}",
+        "spec:",
+        "  template:",
+        "    metadata:",
+        "      annotations:",
+        "        proxy.istio.io/config: |",
+        "          runtimeValues:",
+        "            envoy.reloadable_features.pqc_default_ecdh_curves: \"false\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Google Cloud Service Mesh: Security Overview (1.32+ X25519MLKEM768 Default)",
+        "url": "https://docs.cloud.google.com/service-mesh/docs/security/security-overview"
+      },
+      {
+        "label": "Google Cloud Service Mesh: Enable Optional Features (PQC Opt-Out Overlay)",
+        "url": "https://docs.cloud.google.com/service-mesh/docs/enable-optional-features-in-cluster"
+      },
+      {
+        "label": "Google Cloud Service Mesh: Troubleshoot PQC TLS Handshake Failures",
+        "url": "https://docs.cloud.google.com/service-mesh/docs/troubleshooting/troubleshoot-traffic"
+      }
+    ]
+  },
+  {
+    "id": "azure-aks-pqc",
+    "name": "Azure Kubernetes Service (AKS PQ-TLS Audit)",
+    "category": "k8s",
+    "lang": "bash",
+    "filename": "azure-aks-pqc-audit.sh",
+    "minVersion": "AKS K8s 1.38+ (or Apr 30, 2027 rollout)",
+    "support": "Mandatory Default Rollout (X25519MLKEM768)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "AKS managed components (kubelet, containerd, add-ons) adopt X25519MLKEM768 (0x11EC) automatically with no customer opt-out and no ML-KEM-1024 selector.",
+      "url": "https://github.com/Azure/AKS/issues/6087"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "azure",
+      "aks",
+      "kubernetes",
+      "X25519MLKEM768",
+      "firewall",
+      "nva",
+      "resource-graph"
+    ],
+    "summary": "Identifies AKS clusters routing outbound traffic through third-party firewalls, NVAs, proxies, or IPS devices ahead of AKS's mandatory post-quantum TLS 1.3 rollout (K8s 1.38+ and April 30, 2027 00:00 UTC).",
+    "note": "Azure services (AKS API server, Microsoft Entra ID, Microsoft Artifact Registry) and Azure Firewall already support these handshakes. Failures occur when third-party firewalls, NVAs, TLS-inspecting proxies, or IPS devices reset/drop multi-segment >=1.5 KB ClientHello packets, `X25519MLKEM768` (`0x11EC`), or ML-DSA signature algorithm offers (`0x0904`–`0x0906`). You cannot opt AKS-managed components out — do not modify managed add-on images.",
+    "verify": {
+      "hybrid": "az aks show --resource-group <rg> --name <cluster> --query '{k8s:currentKubernetesVersion,outbound:networkProfile.outboundType,autoUpgrade:autoUpgradeProfile.upgradeChannel}'",
+      "cnsa2": "az aks get-upgrades --resource-group <rg> --name <cluster> -o table",
+      "compat": "az graph query -q \"resources | where type =~ 'microsoft.containerservice/managedclusters' | project name, resourceGroup, location, outboundType=properties.networkProfile.outboundType\""
+    },
+    "templates": {
+      "hybrid": [
+        "# azure-aks-pqc-audit.sh — Find AKS Clusters With Inspected Egress Paths (Azure/AKS#6087)",
+        "# Clusters on userDefinedRouting, none, or HTTP/HTTPS proxy must pass PQ-TLS path checks",
+        "# before Kubernetes 1.38 or April 30, 2027 00:00 UTC (whichever comes first).",
+        "",
+        "az graph query -q \"",
+        "resources",
+        "| where type =~ 'microsoft.containerservice/managedclusters'",
+        "| extend outboundType = tostring(properties.networkProfile.outboundType),",
+        "         httpProxy = tostring(properties.httpProxyConfig.httpProxy),",
+        "         httpsProxy = tostring(properties.httpProxyConfig.httpsProxy)",
+        "| where outboundType in~ ('userDefinedRouting', 'none') or isnotempty(httpProxy) or isnotempty(httpsProxy)",
+        "| project name, resourceGroup, subscriptionId, location, outboundType",
+        "\" -o table"
+      ],
+      "cnsa2": [
+        "# azure-aks-pqc-audit.sh — Check Upgrade Channel & Middlebox Requirements",
+        "# AKS components offer X25519MLKEM768 (0x11EC) and ML-DSA signature algorithms (0x0904-0x0906).",
+        "# No customer setting exists to force ML-KEM-1024 on AKS-managed components.",
+        "",
+        "# 1. Check current Kubernetes version and auto-upgrade channel (rapid moves to 1.38+ first)",
+        "az aks show --resource-group <rg> --name <cluster> \\",
+        "  --query '{k8s:currentKubernetesVersion,autoUpgrade:autoUpgradeProfile.upgradeChannel,outbound:networkProfile.outboundType}'",
+        "",
+        "# 2. Confirm every firewall, NVA, IPS, or TLS-inspecting proxy in node/pod/private-endpoint paths:",
+        "#    - Accepts >= 1.5 KB TLS 1.3 ClientHello messages across multiple TCP segments",
+        "#    - Allows key share 0x11EC without resetting connections",
+        "#    - Does not drop ClientHello listing signature_algorithms 0x0904 to 0x0906"
+      ],
+      "compat": [
+        "# azure-aks-pqc-audit.sh — List Clusters Using Private/Custom Egress During Remediation",
+        "# Note: You cannot opt AKS-managed components out; AKS reverts changes to managed add-ons.",
+        "# While upgrading third-party firewalls/IPS, ask security teams for narrowly scoped",
+        "# TLS-inspection or signature exclusions covering AKS-required outbound endpoints.",
+        "",
+        "az aks list --query \"[].{name:name,rg:resourceGroup,k8s:currentKubernetesVersion,outbound:networkProfile.outboundType,proxy:httpProxyConfig.httpsProxy}\" -o table",
+        "",
+        "# Use the Go 1.27 validation program linked in Azure/AKS#6087 from a node or same egress path",
+        "# (AKS notes curl and openssl s_client send a different TLS handshake fingerprint)."
+      ]
+    },
+    "references": [
+      {
+        "label": "Azure/AKS Issue #6087: AKS Is Adopting Post-Quantum TLS (Action Required)",
+        "url": "https://github.com/Azure/AKS/issues/6087"
+      },
+      {
+        "label": "Microsoft Learn: Control Egress Traffic for AKS (Outbound Rules)",
+        "url": "https://learn.microsoft.com/en-us/azure/aks/outbound-rules-control-egress"
+      },
+      {
+        "label": "Microsoft Learn: Automatically Upgrade an AKS Cluster (Channels)",
+        "url": "https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster"
+      }
+    ]
   }
 ]

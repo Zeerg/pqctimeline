@@ -1,0 +1,51 @@
+{
+  "id": "defguard",
+  "name": "Defguard",
+  "group": "net-sec",
+  "cryptoStack": "WireGuard (Curve25519) · Per-Session Symmetric PSK (Defguard 2.2 MFA/Posture) · Hybrid ML-KEM Delivery Planned",
+  "posture": "Defguard 2.2 assigns a fresh WireGuard PSK per session for MFA or posture-checked locations, but PSKs still traverse standard TLS; hybrid ML-KEM delivery is tracked in issue #4176",
+  "roadmapUrl": "https://docs.defguard.net/compliance/defguard-and-post-quantum-safety-where-we-stand",
+  "updated": "2026-12-18",
+  "summary": "Defguard is an open-source, WireGuard-based zero-trust VPN and identity platform separating control plane (`Core`) from data plane (`Gateways`). In `Defguard 2.2` (documented December 17, 2026), VPN locations enforcing MFA or device posture checks automatically receive a fresh symmetric WireGuard pre-shared key (`PSK`) per session. However, Defguard explicitly states that the PSK is currently delivered over a standard encrypted connection rather than a hybrid `ML-KEM` (FIPS 203) channel, and non-MFA/non-posture locations or standard WireGuard apps receive no PSK.",
+  "products": [
+    {
+      "name": "Defguard 2.2 VPN (MFA & Posture-Checked Locations)",
+      "type": "Zero-Trust WireGuard Enterprise VPN",
+      "surface": "Control Plane PSK Delivery · WireGuard Symmetric PSK",
+      "status": "in-progress",
+      "statusLabel": "PSK Active · ML-KEM Planned (#4176)",
+      "details": [
+        "Locations enforcing MFA or device posture checks (Enterprise plan; Desktop Client `2.1.0+` or Mobile Client `1.7.0+`) receive a fresh symmetric WireGuard `PSK` for every session.",
+        "Defguard explicitly cautions that PSKs are currently delivered over a standard encrypted connection; moving PSK delivery onto a hybrid `ML-KEM` (FIPS 203) key exchange, hardening PSK storage/verification, and supporting standard WireGuard apps are tracked in public GitHub issue `#4176`."
+      ]
+    },
+    {
+      "name": "Defguard Non-MFA Locations & Standard WireGuard Clients",
+      "type": "WireGuard Remote Access Tunnels",
+      "surface": "Curve25519 Handshake (No PSK)",
+      "status": "impacted",
+      "statusLabel": "Classical Curve25519 Only",
+      "details": [
+        "Devices connected to locations without MFA or posture checks, and devices using standard WireGuard apps, receive no pre-shared key and rely solely on classical `Curve25519` key agreement."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Defguard Blog: Post-Quantum Safety for WireGuard VPN (Dec 17, 2026)",
+      "url": "https://defguard.net/blog/defguard-post-quantum-safety/"
+    },
+    {
+      "label": "Defguard Docs: Defguard and Post-Quantum Safety — Where We Stand",
+      "url": "https://docs.defguard.net/compliance/defguard-and-post-quantum-safety-where-we-stand"
+    },
+    {
+      "label": "Defguard Docs: Platform Architecture",
+      "url": "https://docs.defguard.net/2.0/in-depth/architecture"
+    },
+    {
+      "label": "GitHub: DefGuard/defguard Issue #4176 — Post-Quantum Readiness: Short-Term Fixes",
+      "url": "https://github.com/DefGuard/defguard/issues/4176"
+    }
+  ]
+}

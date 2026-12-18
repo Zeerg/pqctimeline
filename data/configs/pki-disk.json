@@ -3353,5 +3353,73 @@
         "url": "https://docs.rs/sequoia-openpgp/latest/sequoia_openpgp/cert/enum.CipherSuite.html"
       }
     ]
+  },
+  {
+    "id": "thales-luna-hsm-pqc",
+    "name": "Thales Luna Network HSM (7.9.1+ NTLS PQC & PKCS#11)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "thales-luna-hsm-pqc.sh",
+    "minVersion": "Appliance 7.9.1+ · Client 10.9.2+ · FW 7.9.0+",
+    "support": "NTLS PQ Groups + PKCS#11 CKK_ML_KEM",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "thales",
+      "luna hsm",
+      "ntls",
+      "pkcs11",
+      "CKK_ML_KEM",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "MLKEM1024"
+    ],
+    "summary": "Configures hybrid and pure ML-KEM TLS key-exchange groups on Thales Luna Network HSM 7 appliances via LunaSH (`sysconf tls groups set`) and documents PKCS#11 `CKK_ML_KEM` / `CA_EncapsulateKey` object sizes.",
+    "note": "`sysconf tls groups set` requires the Admin role, minimum Luna Appliance Software 7.9.1 and Luna HSM Client 10.9.2, accepts a colon-separated list up to 255 characters, and automatically restarts NTLS, STCD, and CBS services (prompting `proceed` unless `-force` is passed). Selected groups apply to NTLS, STC outer tunnel, RBS, and PED vector connections. On the PKCS#11 API (FW 7.9.0 / Client 10.9.0+), Thales exposes `CKK_ML_KEM` with `CKP_ML_KEM_512`/`768`/`1024` and proprietary `CA_EncapsulateKey`/`CA_DecapsulateKey` pending final PKCS#11 v3.2 alignment.",
+    "verify": {
+      "hybrid": "sysconf tls groups show",
+      "cnsa2": "sysconf tls groups show",
+      "compat": "sysconf tls groups show"
+    },
+    "templates": {
+      "hybrid": [
+        "# LunaSH — Hybrid Modern (X25519MLKEM768 + MLKEM1024 for NTLS, STCD, CBS)",
+        "# Requires: Luna Appliance Software 7.9.1+, Luna HSM Client 10.9.2+, Admin role",
+        "sysconf tls groups show",
+        "sysconf tls groups set -list X25519MLKEM768:MLKEM1024",
+        "# Type 'proceed' when prompted to restart NTLS, STC, and CBS services",
+        "",
+        "# PKCS#11 reference (FW 7.9.0+ / Client 10.9.0+): CKK_ML_KEM / CKP_ML_KEM_768",
+        "# Sizes (bytes): public=1184, private=2400, ciphertext=1088, shared_secret=32"
+      ],
+      "cnsa2": [
+        "# LunaSH — CNSA 2.0 (SecP384r1MLKEM1024 / MLKEM1024 + P-384 interop)",
+        "# Classical P-384 remains listed for interop; remove P-384 only after verifying all clients.",
+        "sysconf tls groups set -list SecP384r1MLKEM1024:MLKEM1024:P-384",
+        "sysconf tls groups show",
+        "",
+        "# PKCS#11 reference (FW 7.9.0+ / Client 10.9.0+): CKK_ML_KEM / CKP_ML_KEM_1024",
+        "# Sizes (bytes): public=1568, private=3168, ciphertext=1568, shared_secret=32"
+      ],
+      "compat": [
+        "# LunaSH — Transitional (Hybrid PQ + Classical EC Interop)",
+        "sysconf tls groups set -list X25519MLKEM768:SecP256r1MLKEM768:x25519:secp256r1:secp384r1",
+        "sysconf tls groups show"
+      ]
+    },
+    "references": [
+      {
+        "label": "Thales Luna Network HSM 7 Docs: sysconf tls groups set",
+        "url": "https://www.thalesdocs.com/gphsm/luna/7/docs/network/Content/lunash/commands/sysconf/sysconf_tls_groups_set.htm"
+      },
+      {
+        "label": "Thales Luna Network HSM 7 Docs: sysconf tls groups show",
+        "url": "https://www.thalesdocs.com/gphsm/luna/7/docs/network/Content/lunash/commands/sysconf/sysconf_tls_groups_show.htm"
+      },
+      {
+        "label": "Thales Luna Network HSM 7 Docs: ML-KEM Programming Guide (CKK_ML_KEM)",
+        "url": "https://www.thalesdocs.com/gphsm/luna/7/docs/network/Content/sdk/extensions/pqc/ML-KEM_programming_guide.htm"
+      }
+    ]
   }
 ]

@@ -1,0 +1,43 @@
+{
+  "id": "libvirt",
+  "name": "libvirt",
+  "group": "os-linux",
+  "cryptoStack": "GnuTLS Multi-Cert X.509 · ML-DSA-44 / 65 / 87 · Hybrid & Exclusive PQC TLS",
+  "posture": "libvirt 11.10.0 (Dec 1, 2025) shipped multiple X.509 certificate identity loading for remote daemon & client to enable hybrid and exclusive ML-DSA TLS via GnuTLS",
+  "roadmapUrl": "https://libvirt.org/kbase/tlscerts.html",
+  "updated": "2026-12-18",
+  "summary": "libvirt is the open-source virtualization management library and daemon powering Linux/KVM, QEMU, Xen, and Bhyve clouds. In **`libvirt 11.10.0`** (December 1, 2025), the remote daemon and client added **multiple X.509 certificate identity loading** specifically to facilitate the PQC transition. With a sufficiently recent `GnuTLS` and OS crypto policy, libvirt supports **exclusive** and **hybrid** PQC TLS using `certtool --key-type=mldsa65` (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`).",
+  "products": [
+    {
+      "name": "libvirt 11.10.0+ Remote Daemon & Client Multi-Cert PQC TLS",
+      "type": "Virtualization Control-Plane Transport",
+      "surface": "GnuTLS · ML-DSA-44 / 65 / 87 · Hybrid & Exclusive X.509 Identities",
+      "status": "ready",
+      "statusLabel": "Shipped (v11.10.0, Dec 1, 2025)",
+      "details": [
+        "`libvirt 11.10.0` (December 1, 2025) added support for loading multiple parallel X.509 certificate identities in both the remote daemon and client to facilitate gradual migration to post-quantum algorithms.",
+        "Official TLS documentation covers `exclusive` mode (single PQC certificate set) and `hybrid` mode (indexed parallel certificate sets pairing classical and PQC identities) using GnuTLS `certtool --key-type=mldsa65` (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`)."
+      ]
+    },
+    {
+      "name": "OS Crypto-Policy & GnuTLS Dependency",
+      "type": "Host Runtime Prerequisite",
+      "surface": "Host GnuTLS & Crypto Policy Default",
+      "status": "in-progress",
+      "statusLabel": "Host Stack Dependent",
+      "details": [
+        "Actual PQC key exchange and signature negotiation depend on the host distribution shipping a sufficiently modern `GnuTLS` release and enabling PQC in OS crypto policies; libvirt also documents priority overrides to force-disable PQC when needed."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "libvirt Docs — TLS x509 Certificates & Configuring for Post-Quantum Cryptography (ML-DSA)",
+      "url": "https://libvirt.org/kbase/tlscerts.html"
+    },
+    {
+      "label": "libvirt Announce — Release of libvirt-11.10.0 (Multiple Cert Support for PQC, Dec 1, 2025)",
+      "url": "https://lists.libvirt.org/archives/list/announce@lists.libvirt.org/message/O7LXXQGTY63Q7P5WEHKRB7TBTP34OXMG/"
+    }
+  ]
+}

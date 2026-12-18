@@ -1,0 +1,49 @@
+{
+  "id": "clever-cloud",
+  "name": "Clever Cloud",
+  "group": "cloud-tech",
+  "cryptoStack": "Secret & Keys KMS (ML-KEM-512/768/1024, Hybrid X-Wing & ML-KEM-1024/P-384) · LUKS2 aes-xts",
+  "posture": "Secret & Keys (KMS, private access) supports pure FIPS 203 ML-KEM-512/768/1024 and hybrid ML-KEM-768+X25519 / ML-KEM-1024+P-384 Transit keys; add-on encryption at rest is opt-in LUKS2 aes-xts",
+  "roadmapUrl": "https://www.clever.cloud/developers/doc/security/kms/post-quantum/",
+  "updated": "2026-12-18",
+  "summary": "European cloud PaaS provider Clever Cloud documents post-quantum encryption keys in its Vault Transit-compatible Secret & Keys (KMS) service (currently in private access): pure `ML-KEM` (`FIPS 203`) with parameter sets `512`, `768`, and `1024`, plus hybrid `ML-KEM-768 + X25519` (X-Wing) and `ML-KEM-1024 + P-384` keys for encrypt, decrypt, rewrap, and data-key operations (with public-key export for third-party encapsulation). Clever Cloud explicitly warns these keys are a one-way decision incompatible with upstream HashiCorp Vault and OpenBao Transit engines. Disk encryption at rest is opt-in via `cryptsetup`/`LUKS2` (`aes-xts`).",
+  "products": [
+    {
+      "name": "Secret & Keys (KMS) — Post-Quantum Transit Keys",
+      "type": "Managed Cloud KMS",
+      "surface": "FIPS 203 ML-KEM & Hybrid Key Encapsulation",
+      "status": "in-progress",
+      "statusLabel": "Private Access · ML-KEM & Hybrid (X-Wing / P-384)",
+      "details": [
+        "Supports pure `ML-KEM` keys (`type: \"ml-kem\"`, `parameter_set: \"512\" | \"768\" | \"1024\"`) and hybrid keys (`ML-KEM-768 + X25519` X-Wing and `ML-KEM-1024 + P-384`) on `/v1/transit/keys/...` for encrypt, decrypt, rewrap, data keys, and batches (sign/verify/HMAC return HTTP 400).",
+        "Returns `public_key` (PEM) for pure `ML-KEM` keys and `hybrid_public_key` (base64) for hybrid keys so third parties can encapsulate payloads without KMS credentials; adds 0.8 to 1.7 KB overhead vs 61 bytes for AES.",
+        "Marked as **private access** in Clever Cloud docs, and documented as a one-way decision because upstream HashiCorp Vault and OpenBao Transit engines do not support `ML-KEM` key types."
+      ]
+    },
+    {
+      "name": "Add-on Disk Encryption at Rest",
+      "type": "Managed Database / Storage Encryption",
+      "surface": "LUKS2 Block Encryption",
+      "status": "impacted",
+      "statusLabel": "Opt-In · Disabled By Default",
+      "details": [
+        "Clever Cloud documents that data stored on disk is not encrypted by default unless enabled in application code or via opt-in add-on encryption at rest.",
+        "When enabled, disks use `cryptsetup` (`LUKS2` with `aes-xts`), with per-add-on encryption keys fetched over HTTPS at boot."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Clever Cloud Docs: Post-Quantum Keys with ML-KEM (Secret & Keys KMS)",
+      "url": "https://www.clever.cloud/developers/doc/security/kms/post-quantum/"
+    },
+    {
+      "label": "Clever Cloud Docs: Key Management with Transit (Secret & Keys KMS)",
+      "url": "https://www.clever.cloud/developers/doc/security/kms/keys/"
+    },
+    {
+      "label": "Clever Cloud Docs: Encryption at Rest (LUKS2 / aes-xts)",
+      "url": "https://www.clever.cloud/developers/doc/security/encryption-at-rest/"
+    }
+  ]
+}

@@ -2,10 +2,10 @@
   "id": "nxp",
   "name": "NXP Semiconductors",
   "group": "hw-pki",
-  "cryptoStack": "EdgeLock Secure Elements · SmartMX3 · i.MX HAB",
-  "posture": "2026–2030 PQC transition roadmap for EdgeLock/EUCC secure elements; deployed IoT & automotive chips lag",
+  "cryptoStack": "EdgeLock (SE05x / Enclave) · MCUXpresso 26.12 · SPT ECC+MLDSA",
+  "posture": "MCUXpresso SPT 26.12 adds ECC+MLDSA post-quantum-safe signed boot images and SDK 26.12 ships sgi_pkc_pqc (ML-KEM / ML-DSA) + ele_pqc; deployed IoT & automotive chips lag",
   "roadmapUrl": "https://mcuxpresso.nxp.com/mcuxsdk/26.06.00/html/examples/secure-subsystem_examples/ele_pqc/readme.html",
-  "updated": "2026-12-06",
+  "updated": "2026-12-18",
   "summary": "NXP powers smart cards, ePassports, automotive ECUs, and industrial IoT secure elements. NXP is integrating PQC into S32N/S32K5 automotive, i.MX 94/95 industrial, select MCX microcontroller, and next-generation secure element silicon with side-channel masking, while deployed hardware faces long field replacement timelines.",
   "products": [
     {
@@ -15,8 +15,8 @@
       "status": "in-progress",
       "statusLabel": "2026–2030 Roadmap",
       "details": [
-        "Next-generation secure elements and EUCC-certified controllers target side-channel-resistant `ML-KEM`, `ML-DSA`, and hash-based firmware verification with dedicated PQC hardware support.",
-        "Deployed `SE050`/`SE051` chips in field IoT devices remain classical RSA/ECC."
+        "MCUXpresso SDK `26.06.00` ships `ele_pqc` (EdgeLock Secure Subsystem PQC operations via SSSAPI) and SDK `26.12.00-pvw2` adds `sgi_pkc_pqc` validating `ML-KEM` and `ML-DSA-44/65/87` keygen/sign/verify.",
+        "2026–2030 PQC transition roadmap covers EdgeLock/EUCC secure elements while fielded SE05x/SmartMX3 devices require lifecycle refresh."
       ]
     },
     {
@@ -26,8 +26,8 @@
       "status": "impacted",
       "statusLabel": "Long Hardware Lifecycle",
       "details": [
-        "NXP reports PQC support across automotive `S32N` / `S32K5`, industrial `i.MX 94` / `i.MX 95`, and select `MCX` microcontroller families, with high-order masking countermeasures against side-channel attacks on `ML-KEM` implementations.",
-        "Vehicles and industrial gateways stay deployed 10-15+ years with ROM-fused classical signature verification; prioritize `LMS`/`XMSS` or `ML-DSA` bootloader support on all new 2026-2027 hardware designs."
+        "MCUXpresso Secure Provisioning Tool `26.12` supports `ECC+MLDSA` post-quantum-safe authentication key schemes for plain signed bootable images.",
+        "Existing automotive and industrial deployments with classical HAB/ELE roots face long hardware replacement cycles."
       ]
     }
   ],
@@ -39,6 +39,14 @@
     {
       "label": "NIST PQC Standardization Project (FIPS 203/204/205)",
       "url": "https://csrc.nist.gov/projects/post-quantum-cryptography"
+    },
+    {
+      "label": "NXP MCUXpresso SPT 26.12: ECC+MLDSA Plain Signed Boot Workflow",
+      "url": "https://mcuxpresso.nxp.com/secure/latest/06_processor_specific_workflow.html"
+    },
+    {
+      "label": "NXP MCUXpresso SDK 26.12: sgi_pkc_pqc (ML-KEM / ML-DSA Example)",
+      "url": "https://mcuxpresso.nxp.com/mcuxsdk/latest/examples/sgi_pkc_examples/sgi_pkc_pqc/readme.html"
     }
   ]
 }

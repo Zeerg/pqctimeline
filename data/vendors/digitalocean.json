@@ -3,9 +3,9 @@
   "name": "DigitalOcean",
   "group": "cloud-tech",
   "cryptoStack": "Cloudflare Edge · Managed K8s (DOKS) · Linux Droplets",
-  "posture": "Published official PQC readiness plan aligned with NIST ML-KEM & ML-DSA across platform infrastructure and Spaces CDN; customer Droplets/DOKS can deploy OpenSSL 3.5 / Go 1.24+ today",
+  "posture": "Official PQC post states PQC-safe ciphers are supported on DigitalOcean domains including Spaces Object Storage CDN and Secrets Manager uses AES-256-GCM; managed LB docs lack explicit ML-KEM controls",
   "roadmapUrl": "https://www.digitalocean.com/blog/post-quantum-cryptography-at-digitalocean",
-  "updated": "2026-12-06",
+  "updated": "2026-12-18",
   "summary": "DigitalOcean published its post-quantum cryptography readiness roadmap aligned with NIST ML-KEM and ML-DSA across platform infrastructure and Spaces CDN, while customers running Ubuntu 26.04 / Go 1.24+ on Droplets and DOKS can enable hybrid X25519MLKEM768 today.",
   "products": [
     {
@@ -26,7 +26,8 @@
       "status": "in-progress",
       "statusLabel": "Audit Edge / AES-256",
       "details": [
-        "Spaces and Managed Databases encrypt storage at rest with `AES-256`; probe managed Load Balancer and DB endpoints with `openssl s_client -groups X25519MLKEM768` or terminate via Cloudflare / self-managed Envoy."
+        "DigitalOcean's PQC blog reports support for PQC-safe ciphers on all DigitalOcean domains, including Spaces Object Storage CDN, while Secrets Manager uses `AES-256-GCM` at rest.",
+        "Managed Load Balancer SSL termination docs do not yet expose explicit `X25519MLKEM768` / `SecP384r1MLKEM1024` group controls."
       ]
     }
   ],
