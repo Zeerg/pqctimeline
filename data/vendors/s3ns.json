@@ -1,0 +1,48 @@
+{
+  "id": "s3ns",
+  "name": "S3NS",
+  "group": "cloud-tech",
+  "cryptoStack": "PREMI3NS Trusted Cloud (SecNumCloud 3.2) · Load Balancing X25519MLKEM768 · Cloud KMS",
+  "posture": "REST API v2026-11-01 documents Cloud Load Balancing postQuantumKeyExchange (DEFAULT enables X25519MLKEM768 after Oct 2026; ENABLED/DEFERRED controls); no public PQC KMS docs yet",
+  "roadmapUrl": "https://documentation.s3ns.fr/compute/docs/reference/rest/2026-11-01/sslPolicies/patch",
+  "updated": "2026-12-18",
+  "summary": "S3NS is a French sovereign cloud subsidiary of Thales built on Google Cloud technology, operating the ANSSI SecNumCloud 3.2-qualified `PREMI3NS` offering across three independent data centers in France (ISO 27001 and HDS certified). Its Compute Engine `2026-11-01` REST API explicitly documents `postQuantumKeyExchange` on Cloud Load Balancing SSL policies (`DEFAULT`, `ENABLED`, `DEFERRED`) to control hybrid `X25519MLKEM768` TLS negotiation, enabling it by default after October 2026. Public S3NS Cloud KMS documentation does not yet document `ML-KEM` or `ML-DSA` key types.",
+  "products": [
+    {
+      "name": "S3NS Cloud Load Balancing (SSL Policies)",
+      "type": "Sovereign Cloud Load Balancer",
+      "surface": "TLS 1.3 Hybrid Key Exchange",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 (Default After Oct 2026)",
+      "details": [
+        "Compute Engine REST API `2026-11-01` (`sslPolicies.patch`) exposes `postQuantumKeyExchange` with enum values `DEFAULT`, `ENABLED`, and `DEFERRED` controlling `X25519MLKEM768` negotiation.",
+        "When set to `DEFAULT` or when no SSL policy is attached, the load balancer disallows `X25519MLKEM768` before October 2026 and allows it afterward; `ENABLED` turns it on explicitly, and `DEFERRED` holds it off until October 2027."
+      ]
+    },
+    {
+      "name": "PREMI3NS Trusted Cloud & Cloud KMS",
+      "type": "SecNumCloud 3.2 Cloud & KMS",
+      "surface": "Key Management & Data Sovereignty",
+      "status": "impacted",
+      "statusLabel": "No Public PQC KMS Documentation",
+      "details": [
+        "`PREMI3NS` is SecNumCloud 3.2 qualified by ANSSI and operated by Thales-controlled S3NS using Thales cybersecurity technologies.",
+        "Public S3NS Cloud KMS documentation does not yet list `ML-KEM` or `ML-DSA` key-protection algorithms."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "S3NS Docs: Compute Engine REST API 2026-11-01 — sslPolicies.patch (postQuantumKeyExchange)",
+      "url": "https://documentation.s3ns.fr/compute/docs/reference/rest/2026-11-01/sslPolicies/patch"
+    },
+    {
+      "label": "S3NS: PREMI3NS Trusted Cloud (SecNumCloud 3.2)",
+      "url": "https://www.s3ns.io/en/offers/premi3ns-trusted-cloud"
+    },
+    {
+      "label": "S3NS Docs: Cloud Key Management Service",
+      "url": "https://documentation.s3ns.fr/kms/docs"
+    }
+  ]
+}

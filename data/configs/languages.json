@@ -2625,5 +2625,684 @@
         "url": "https://github.com/oven-sh/bun/blob/main/test/js/node/crypto/crypto-pqc.test.ts"
       }
     ]
+  },
+  {
+    "id": "libressl-pqc",
+    "name": "LibreSSL (4.2+ ML-KEM API & 4.4+ libtls X25519MLKEM768)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "libressl-mlkem-pqc.c",
+    "minVersion": "LibreSSL 4.2.0 (API) / 4.4.0 (libtls default)",
+    "support": "Native ML-KEM-768/1024 C API & X25519MLKEM768",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "libressl",
+      "openbsd",
+      "libtls",
+      "c",
+      "ml-kem",
+      "mlkem1024",
+      "X25519MLKEM768"
+    ],
+    "summary": "Uses LibreSSL's native <openssl/mlkem.h> API (MLKEM768_RANK / MLKEM1024_RANK) alongside libtls tls_config_set_ecdhecurves() with comma-separated X25519MLKEM768 preference.",
+    "note": "LibreSSL 4.2.0 (OpenBSD 7.8) introduced the public <openssl/mlkem.h> API for ML-KEM-768 and ML-KEM-1024 (no manpage yet); LibreSSL 4.3.0 added TLS keyshare support and ML-KEM benchmarks to openssl(1) speed; LibreSSL 4.4.0 (OpenBSD 8.0) made X25519MLKEM768 the preferred default TLS 1.3 group in libtls and zeroed failure_key in ML-KEM code. Note that tls_config_set_ecdhecurves(3) takes a comma-separated list (default: X25519MLKEM768, X25519, P-256, P-384) and does not document SecP384r1MLKEM1024—use MLKEM1024_RANK directly for Level 5 KEM operations.",
+    "verify": {
+      "hybrid": "cc -Wall -Wextra -o {{domain_slug}}-mlkem libressl-mlkem-pqc.c -ltls -lssl -lcrypto && ./{{domain_slug}}-mlkem",
+      "cnsa2": "cc -Wall -Wextra -o {{domain_slug}}-mlkem libressl-mlkem-pqc.c -lcrypto && ./{{domain_slug}}-mlkem",
+      "compat": "openssl speed ml-kem"
+    },
+    "templates": {
+      "hybrid": [
+        "/* libressl-mlkem-pqc.c — LibreSSL 4.4+ libtls X25519MLKEM768 & MLKEM768_RANK */",
+        "#include <openssl/mlkem.h>",
+        "#include <tls.h>",
+        "#include <stdint.h>",
+        "#include <stdlib.h>",
+        "#include <string.h>",
+        "",
+        "int main(void) {",
+        "    struct tls_config *cfg = tls_config_new();",
+        "    if (cfg == NULL) return 1;",
+        "    if (tls_config_set_protocols(cfg, TLS_PROTOCOL_TLSv1_3) != 0) return 1;",
+        "    if (tls_config_set_ecdhecurves(cfg, \"X25519MLKEM768,X25519,P-256,P-384\") != 0) return 1;",
+        "    tls_config_free(cfg);",
+        "",
+        "    MLKEM_private_key *sk = MLKEM_private_key_new(MLKEM768_RANK);",
+        "    MLKEM_public_key *pk = MLKEM_public_key_new(MLKEM768_RANK);",
+        "    uint8_t *ek = NULL, *seed = NULL, *ct = NULL, *ss_a = NULL, *ss_b = NULL;",
+        "    size_t ek_len = 0, seed_len = 0, ct_len = 0, ss_a_len = 0, ss_b_len = 0;",
+        "    int ok = sk && pk &&",
+        "        MLKEM_generate_key(sk, &ek, &ek_len, &seed, &seed_len) &&",
+        "        MLKEM_parse_public_key(pk, ek, ek_len) &&",
+        "        MLKEM_encap(pk, &ct, &ct_len, &ss_a, &ss_a_len) &&",
+        "        MLKEM_decap(sk, ct, ct_len, &ss_b, &ss_b_len) &&",
+        "        ss_a_len == ss_b_len && memcmp(ss_a, ss_b, ss_a_len) == 0;",
+        "    MLKEM_private_key_free(sk);",
+        "    MLKEM_public_key_free(pk);",
+        "    free(ek); free(seed); free(ct); free(ss_a); free(ss_b);",
+        "    return ok ? 0 : 1;",
+        "}"
+      ],
+      "cnsa2": [
+        "/* libressl-mlkem-pqc.c — LibreSSL 4.2+ ML-KEM-1024 (FIPS 203 Category 5) */",
+        "#include <openssl/mlkem.h>",
+        "#include <stdint.h>",
+        "#include <stdlib.h>",
+        "#include <string.h>",
+        "",
+        "int main(void) {",
+        "    MLKEM_private_key *sk = MLKEM_private_key_new(MLKEM1024_RANK);",
+        "    MLKEM_public_key *pk = MLKEM_public_key_new(MLKEM1024_RANK);",
+        "    uint8_t *ek = NULL, *seed = NULL, *ct = NULL, *ss_a = NULL, *ss_b = NULL;",
+        "    size_t ek_len = 0, seed_len = 0, ct_len = 0, ss_a_len = 0, ss_b_len = 0;",
+        "    int ok = sk && pk &&",
+        "        MLKEM_generate_key(sk, &ek, &ek_len, &seed, &seed_len) &&",
+        "        MLKEM_parse_public_key(pk, ek, ek_len) &&",
+        "        MLKEM_encap(pk, &ct, &ct_len, &ss_a, &ss_a_len) &&",
+        "        MLKEM_decap(sk, ct, ct_len, &ss_b, &ss_b_len) &&",
+        "        ss_a_len == ss_b_len && memcmp(ss_a, ss_b, ss_a_len) == 0;",
+        "    MLKEM_private_key_free(sk);",
+        "    MLKEM_public_key_free(pk);",
+        "    free(ek); free(seed); free(ct); free(ss_a); free(ss_b);",
+        "    return ok ? 0 : 1;",
+        "}"
+      ],
+      "compat": [
+        "/* libressl-mlkem-pqc.c — LibreSSL 4.4+ Transitional libtls (TLS 1.3 + TLS 1.2) */",
+        "#include <tls.h>",
+        "",
+        "int configure_libtls_compat(struct tls_config *cfg) {",
+        "    if (tls_config_set_protocols(cfg, TLS_PROTOCOL_TLSv1_2 | TLS_PROTOCOL_TLSv1_3) != 0) {",
+        "        return -1;",
+        "    }",
+        "    /* \"default\" enables X25519MLKEM768, X25519, P-256, and P-384 on LibreSSL 4.4+. */",
+        "    return tls_config_set_ecdhecurves(cfg, \"default\");",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "LibreSSL 4.2.0 Release Notes (Public ML-KEM API)",
+        "url": "https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.2.0-relnotes.txt"
+      },
+      {
+        "label": "LibreSSL 4.3.0 Release Notes (TLS MLKEM768_X25519 & Speed Benchmarks)",
+        "url": "https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.3.0-relnotes.txt"
+      },
+      {
+        "label": "LibreSSL 4.4.0 Release Notes (libtls X25519MLKEM768 Default)",
+        "url": "https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.4.0-relnotes.txt"
+      },
+      {
+        "label": "OpenBSD / LibreSSL Public Header: mlkem.h",
+        "url": "https://github.com/libressl/openbsd/blob/master/src/lib/libcrypto/mlkem/mlkem.h"
+      },
+      {
+        "label": "OpenBSD Manual: tls_config_set_ecdhecurves(3)",
+        "url": "https://man.openbsd.org/tls_config_set_ecdhecurves.3"
+      }
+    ]
+  },
+  {
+    "id": "noble-post-quantum-js",
+    "name": "@noble/post-quantum (JS/TS FIPS 203–205 & X-Wing)",
+    "category": "lang",
+    "lang": "javascript",
+    "filename": "noble-pqc.mjs",
+    "minVersion": "@noble/post-quantum v0.8.0",
+    "support": "Pure JS/TS ML-KEM, ML-DSA, SLH-DSA & Hybrid",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "javascript",
+      "typescript",
+      "noble",
+      "ml-kem",
+      "ml-dsa",
+      "slh-dsa",
+      "x-wing"
+    ],
+    "summary": "Pure JavaScript/TypeScript post-quantum cryptography using @noble/post-quantum sub-path imports for X-Wing (ml_kem768_x25519), ML-KEM-768/1024, ML-DSA-44/65/87, and SLH-DSA.",
+    "note": "Always import from algorithm sub-paths (for example @noble/post-quantum/ml-kem.js); wildcard root imports throw an error to preserve tree-shaking. In hybrid.js, X-Wing is exported as ml_kem768_x25519 (no separate XWing alias) alongside ml_kem768_p256 and ml_kem1024_p384. All implementations are tested against NIST ACVP and Wycheproof vectors; for production TLS key exchange, continue relying on native runtime TLS stacks.",
+    "verify": {
+      "hybrid": "node --input-type=module -e \"import { ml_kem768_x25519 } from '@noble/post-quantum/hybrid.js'; const k = ml_kem768_x25519.keygen(); console.log(k.publicKey.length);\"",
+      "cnsa2": "node --input-type=module -e \"import { ml_kem1024 } from '@noble/post-quantum/ml-kem.js'; const k = ml_kem1024.keygen(); console.log(k.publicKey.length);\"",
+      "compat": "node --input-type=module -e \"import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'; const k = ml_dsa65.keygen(); console.log(k.publicKey.length);\""
+    },
+    "templates": {
+      "hybrid": [
+        "// noble-pqc.mjs — Hybrid Modern (X-Wing ml_kem768_x25519 + ML-DSA-65)",
+        "// npm install @noble/post-quantum",
+        "import { ml_kem768_x25519 } from '@noble/post-quantum/hybrid.js';",
+        "import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';",
+        "import { equalBytes } from '@noble/post-quantum/utils.js';",
+        "",
+        "const alice = ml_kem768_x25519.keygen();",
+        "const { cipherText, sharedSecret: bobShared } = ml_kem768_x25519.encapsulate(alice.publicKey);",
+        "const aliceShared = ml_kem768_x25519.decapsulate(cipherText, alice.secretKey);",
+        "if (!equalBytes(bobShared, aliceShared)) throw new Error('KEM mismatch');",
+        "",
+        "const sigKeys = ml_dsa65.keygen();",
+        "const msg = new TextEncoder().encode('{{domain}}');",
+        "const sig = ml_dsa65.sign(msg, sigKeys.secretKey);",
+        "console.log({ kemBytes: bobShared.length, valid: ml_dsa65.verify(sig, msg, sigKeys.publicKey) });"
+      ],
+      "cnsa2": [
+        "// noble-pqc.mjs — CNSA 2.0 Parameter Sets (ML-KEM-1024 + ML-DSA-87)",
+        "// npm install @noble/post-quantum",
+        "import { ml_kem1024 } from '@noble/post-quantum/ml-kem.js';",
+        "import { ml_dsa87 } from '@noble/post-quantum/ml-dsa.js';",
+        "import { equalBytes, randomBytes } from '@noble/post-quantum/utils.js';",
+        "",
+        "const alice = ml_kem1024.keygen(randomBytes(64));",
+        "const { cipherText, sharedSecret: bobShared } = ml_kem1024.encapsulate(alice.publicKey);",
+        "const aliceShared = ml_kem1024.decapsulate(cipherText, alice.secretKey);",
+        "if (!equalBytes(bobShared, aliceShared)) throw new Error('KEM mismatch');",
+        "",
+        "const sigKeys = ml_dsa87.keygen(randomBytes(32));",
+        "const msg = new TextEncoder().encode('{{domain}}');",
+        "const sig = ml_dsa87.sign(msg, sigKeys.secretKey);",
+        "console.log({ kemBytes: bobShared.length, valid: ml_dsa87.verify(sig, msg, sigKeys.publicKey) });"
+      ],
+      "compat": [
+        "// noble-pqc.mjs — Transitional (ML-KEM-768 + SLH-DSA-SHA2-128s)",
+        "// npm install @noble/post-quantum",
+        "import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';",
+        "import { slh_dsa_sha2_128s } from '@noble/post-quantum/slh-dsa.js';",
+        "import { equalBytes } from '@noble/post-quantum/utils.js';",
+        "",
+        "const alice = ml_kem768.keygen();",
+        "const { cipherText, sharedSecret: bobShared } = ml_kem768.encapsulate(alice.publicKey);",
+        "const aliceShared = ml_kem768.decapsulate(cipherText, alice.secretKey);",
+        "if (!equalBytes(bobShared, aliceShared)) throw new Error('KEM mismatch');",
+        "",
+        "const slhKeys = slh_dsa_sha2_128s.keygen();",
+        "const msg = new TextEncoder().encode('{{domain}}');",
+        "const sig = slh_dsa_sha2_128s.sign(msg, slhKeys.secretKey);",
+        "console.log({ kemBytes: bobShared.length, valid: slh_dsa_sha2_128s.verify(sig, msg, slhKeys.publicKey) });"
+      ]
+    },
+    "references": [
+      {
+        "label": "GitHub: paulmillr/noble-post-quantum",
+        "url": "https://github.com/paulmillr/noble-post-quantum"
+      },
+      {
+        "label": "noble-post-quantum v0.8.0 Release Notes",
+        "url": "https://github.com/paulmillr/noble-post-quantum/releases/tag/0.8.0"
+      },
+      {
+        "label": "noble-post-quantum Upstream README (Sub-path API Reference)",
+        "url": "https://raw.githubusercontent.com/paulmillr/noble-post-quantum/main/README.md"
+      }
+    ]
+  },
+  {
+    "id": "google-tink-pqc",
+    "name": "Google Tink (tink-go v2.9+ HPKE ML-KEM / X-Wing & ML-DSA)",
+    "category": "lang",
+    "lang": "go",
+    "filename": "tink_pqc.go",
+    "minVersion": "tink-go v2.9.0 (Go 1.24+)",
+    "support": "HPKE (X-Wing / ML-KEM-768 / 1024) & ML-DSA / SLH-DSA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "go",
+      "google tink",
+      "hpke",
+      "x-wing",
+      "ml-kem",
+      "ml-dsa",
+      "slh-dsa"
+    ],
+    "summary": "Uses Google Tink's 2026 Config API (hybridconfig.Config2026 and signatureconfig.Config2026) with HPKE X-Wing, ML-KEM-768/1024, and ML-DSA-44/65/87 keysets.",
+    "note": "tink-go's HPKE package exposes hpke.X_WING, hpke.ML_KEM768, and hpke.ML_KEM1024 (backed by Go's stdlib crypto/mlkem) through hpke.NewParameters and keyset.NewHandleFromParameters. Use hybridconfig.Config2026() and signatureconfig.Config2026() instead of legacy KeyTemplate helpers, which do not define ML-KEM or X-Wing shortcuts. tink-go v2.9.0 also supports composite ML-DSA (MLDSA44-Ed25519-SHA512 and MLDSA44-ECDSA-P256-SHA256) and SLH-DSA SHA2-128S.",
+    "verify": {
+      "hybrid": "go build ./... && go run .",
+      "cnsa2": "go build ./... && go run .",
+      "compat": "go test ./..."
+    },
+    "templates": {
+      "hybrid": [
+        "// tink_pqc.go — Hybrid Modern (tink-go v2.9+ HPKE X-Wing + ML-DSA-65)",
+        "package main",
+        "",
+        "import (",
+        "    \"log\"",
+        "    \"github.com/tink-crypto/tink-go/v2/config/hybridconfig\"",
+        "    \"github.com/tink-crypto/tink-go/v2/config/signatureconfig\"",
+        "    \"github.com/tink-crypto/tink-go/v2/hybrid\"",
+        "    \"github.com/tink-crypto/tink-go/v2/hybrid/hpke\"",
+        "    \"github.com/tink-crypto/tink-go/v2/keyset\"",
+        "    \"github.com/tink-crypto/tink-go/v2/signature\"",
+        "    \"github.com/tink-crypto/tink-go/v2/signature/mldsa\"",
+        ")",
+        "",
+        "func main() {",
+        "    hCfg := hybridconfig.Config2026()",
+        "    hp, err := hpke.NewParameters(hpke.ParametersOpts{",
+        "        KEMID: hpke.X_WING, KDFID: hpke.HKDFSHA256, AEADID: hpke.AES256GCM, Variant: hpke.VariantTink,",
+        "    })",
+        "    if err != nil { log.Fatal(err) }",
+        "    priv, err := keyset.NewHandleFromParameters(hp, hCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    pub, err := priv.Public()",
+        "    if err != nil { log.Fatal(err) }",
+        "    enc, err := hybrid.NewHybridEncryptWithConfig(pub, hCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    dec, err := hybrid.NewHybridDecryptWithConfig(priv, hCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    ct, err := enc.Encrypt([]byte(\"payload\"), []byte(\"{{domain}}\"))",
+        "    if err != nil { log.Fatal(err) }",
+        "    if _, err := dec.Decrypt(ct, []byte(\"{{domain}}\")); err != nil { log.Fatal(err) }",
+        "",
+        "    sCfg := signatureconfig.Config2026()",
+        "    sp, err := mldsa.NewParameters(mldsa.MLDSA65, mldsa.VariantTink)",
+        "    if err != nil { log.Fatal(err) }",
+        "    sk, err := keyset.NewHandleFromParameters(sp, sCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    signer, err := signature.NewSignerWithConfig(sk, sCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    sig, err := signer.Sign([]byte(\"{{domain}}\"))",
+        "    if err != nil { log.Fatal(err) }",
+        "    pk, err := sk.Public()",
+        "    if err != nil { log.Fatal(err) }",
+        "    verifier, err := signature.NewVerifierWithConfig(pk, sCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    if err := verifier.Verify(sig, []byte(\"{{domain}}\")); err != nil { log.Fatal(err) }",
+        "}"
+      ],
+      "cnsa2": [
+        "// tink_pqc.go — CNSA 2.0 Parameter Sets (tink-go v2.9+ HPKE ML-KEM-1024 + ML-DSA-87)",
+        "package main",
+        "",
+        "import (",
+        "    \"log\"",
+        "    \"github.com/tink-crypto/tink-go/v2/config/hybridconfig\"",
+        "    \"github.com/tink-crypto/tink-go/v2/config/signatureconfig\"",
+        "    \"github.com/tink-crypto/tink-go/v2/hybrid\"",
+        "    \"github.com/tink-crypto/tink-go/v2/hybrid/hpke\"",
+        "    \"github.com/tink-crypto/tink-go/v2/keyset\"",
+        "    \"github.com/tink-crypto/tink-go/v2/signature\"",
+        "    \"github.com/tink-crypto/tink-go/v2/signature/mldsa\"",
+        ")",
+        "",
+        "func main() {",
+        "    hCfg := hybridconfig.Config2026()",
+        "    hp, err := hpke.NewParameters(hpke.ParametersOpts{",
+        "        KEMID: hpke.ML_KEM1024, KDFID: hpke.HKDFSHA384, AEADID: hpke.AES256GCM, Variant: hpke.VariantTink,",
+        "    })",
+        "    if err != nil { log.Fatal(err) }",
+        "    priv, err := keyset.NewHandleFromParameters(hp, hCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    pub, err := priv.Public()",
+        "    if err != nil { log.Fatal(err) }",
+        "    enc, err := hybrid.NewHybridEncryptWithConfig(pub, hCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    dec, err := hybrid.NewHybridDecryptWithConfig(priv, hCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    ct, err := enc.Encrypt([]byte(\"payload\"), []byte(\"{{domain}}\"))",
+        "    if err != nil { log.Fatal(err) }",
+        "    if _, err := dec.Decrypt(ct, []byte(\"{{domain}}\")); err != nil { log.Fatal(err) }",
+        "",
+        "    sCfg := signatureconfig.Config2026()",
+        "    sp, err := mldsa.NewParameters(mldsa.MLDSA87, mldsa.VariantTink)",
+        "    if err != nil { log.Fatal(err) }",
+        "    sk, err := keyset.NewHandleFromParameters(sp, sCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    signer, err := signature.NewSignerWithConfig(sk, sCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    sig, err := signer.Sign([]byte(\"{{domain}}\"))",
+        "    if err != nil { log.Fatal(err) }",
+        "    pk, err := sk.Public()",
+        "    if err != nil { log.Fatal(err) }",
+        "    verifier, err := signature.NewVerifierWithConfig(pk, sCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    if err := verifier.Verify(sig, []byte(\"{{domain}}\")); err != nil { log.Fatal(err) }",
+        "}"
+      ],
+      "compat": [
+        "// tink_pqc.go — Transitional (tink-go v2.9+ HPKE ML-KEM-768 + ML-DSA-44)",
+        "package main",
+        "",
+        "import (",
+        "    \"log\"",
+        "    \"github.com/tink-crypto/tink-go/v2/config/hybridconfig\"",
+        "    \"github.com/tink-crypto/tink-go/v2/config/signatureconfig\"",
+        "    \"github.com/tink-crypto/tink-go/v2/hybrid\"",
+        "    \"github.com/tink-crypto/tink-go/v2/hybrid/hpke\"",
+        "    \"github.com/tink-crypto/tink-go/v2/keyset\"",
+        "    \"github.com/tink-crypto/tink-go/v2/signature\"",
+        "    \"github.com/tink-crypto/tink-go/v2/signature/mldsa\"",
+        ")",
+        "",
+        "func main() {",
+        "    hCfg := hybridconfig.Config2026()",
+        "    hp, err := hpke.NewParameters(hpke.ParametersOpts{",
+        "        KEMID: hpke.ML_KEM768, KDFID: hpke.HKDFSHA256, AEADID: hpke.AES256GCM, Variant: hpke.VariantTink,",
+        "    })",
+        "    if err != nil { log.Fatal(err) }",
+        "    priv, err := keyset.NewHandleFromParameters(hp, hCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    pub, err := priv.Public()",
+        "    if err != nil { log.Fatal(err) }",
+        "    enc, err := hybrid.NewHybridEncryptWithConfig(pub, hCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    if _, err := enc.Encrypt([]byte(\"payload\"), []byte(\"{{domain}}\")); err != nil { log.Fatal(err) }",
+        "",
+        "    sCfg := signatureconfig.Config2026()",
+        "    sp, err := mldsa.NewParameters(mldsa.MLDSA44, mldsa.VariantTink)",
+        "    if err != nil { log.Fatal(err) }",
+        "    sk, err := keyset.NewHandleFromParameters(sp, sCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    signer, err := signature.NewSignerWithConfig(sk, sCfg)",
+        "    if err != nil { log.Fatal(err) }",
+        "    if _, err := signer.Sign([]byte(\"{{domain}}\")); err != nil { log.Fatal(err) }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Google Tink Docs: Supported Key Types by Language (ML-DSA, SLH-DSA, HPKE X-Wing / ML-KEM)",
+        "url": "https://developers.google.com/tink/supported-key-types"
+      },
+      {
+        "label": "Google Tink Roadmap (Post-Quantum Cryptography)",
+        "url": "https://developers.google.com/tink/roadmap"
+      },
+      {
+        "label": "tink-crypto/tink-go v2.9.0 Release Notes",
+        "url": "https://github.com/tink-crypto/tink-go/releases/tag/v2.9.0"
+      },
+      {
+        "label": "tink-crypto/tink-go hybrid/hpke/parameters.go",
+        "url": "https://github.com/tink-crypto/tink-go/blob/main/hybrid/hpke/parameters.go"
+      }
+    ]
+  },
+  {
+    "id": "pyca-cryptography-pqc",
+    "name": "Python pyca/cryptography (ML-KEM / ML-DSA)",
+    "category": "lang",
+    "lang": "python",
+    "filename": "pyca_cryptography_pqc.py",
+    "minVersion": "cryptography 47.0.0+ (OpenSSL 3.5+)",
+    "support": "Native FIPS 203 & FIPS 204",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "python",
+      "cryptography",
+      "pyca",
+      "ml-kem-768",
+      "ml-kem-1024",
+      "ml-dsa-65",
+      "ml-dsa-87",
+      "fips 203",
+      "fips 204"
+    ],
+    "summary": "Uses pyca/cryptography 47.0.0+ native hazmat primitives for FIPS 203 ML-KEM encapsulation and FIPS 204 ML-DSA context-bound signatures.",
+    "note": "`MLKEM768PrivateKey`, `MLKEM1024PrivateKey`, `MLDSA44PrivateKey`, `MLDSA65PrivateKey`, and `MLDSA87PrivateKey` were added in `cryptography 47.0.0` (April 24, 2026), requiring an OpenSSL 3.5+ backend (otherwise raising `UnsupportedAlgorithm`). The `is_supported()` helper was added in `52.0.0`. Note that `cryptography.hazmat` exposes standalone FIPS 203/204 primitives — pair with X25519 or HKDF explicitly when building hybrid KEMs.",
+    "verify": {
+      "hybrid": "python3 -c \"from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM768PrivateKey; k=MLKEM768PrivateKey.generate(); ss,ct=k.public_key().encapsulate(); assert k.decapsulate(ct)==ss; print('OK ML-KEM-768')\"",
+      "cnsa2": "python3 -c \"from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM1024PrivateKey; k=MLKEM1024PrivateKey.generate(); ss,ct=k.public_key().encapsulate(); assert k.decapsulate(ct)==ss; print('OK ML-KEM-1024')\"",
+      "compat": "python3 -c \"import cryptography; from cryptography.hazmat.primitives.asymmetric import mlkem, mldsa; print(cryptography.__version__, hasattr(mlkem, 'MLKEM768PrivateKey'), hasattr(mldsa, 'MLDSA65PrivateKey'))\""
+    },
+    "templates": {
+      "hybrid": [
+        "# Requires: cryptography >= 47.0.0 linked with OpenSSL 3.5+",
+        "from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM768PrivateKey",
+        "from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey",
+        "",
+        "# FIPS 203 ML-KEM-768 key encapsulation",
+        "kem_priv = MLKEM768PrivateKey.generate()",
+        "kem_pub = kem_priv.public_key()",
+        "shared_secret, ciphertext = kem_pub.encapsulate()",
+        "assert kem_priv.decapsulate(ciphertext) == shared_secret",
+        "",
+        "# FIPS 204 ML-DSA-65 signing with domain-separation context (<= 255 bytes)",
+        "ctx = b\"{{domain}}-v1\"",
+        "sig_priv = MLDSA65PrivateKey.generate()",
+        "payload = b\"release-manifest\"",
+        "signature = sig_priv.sign(payload, ctx)",
+        "sig_priv.public_key().verify(signature, payload, ctx)"
+      ],
+      "cnsa2": [
+        "# Requires: cryptography >= 47.0.0 linked with OpenSSL 3.5+",
+        "from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM1024PrivateKey",
+        "from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA87PrivateKey",
+        "",
+        "# FIPS 203 ML-KEM-1024 (CNSA 2.0 parameter set; 1568-byte ciphertext, 32-byte secret)",
+        "kem_priv = MLKEM1024PrivateKey.generate()",
+        "seed = kem_priv.private_bytes_raw()",
+        "restored_priv = MLKEM1024PrivateKey.from_seed_bytes(seed)",
+        "shared_secret, ciphertext = kem_priv.public_key().encapsulate()",
+        "assert restored_priv.decapsulate(ciphertext) == shared_secret",
+        "",
+        "# FIPS 204 ML-DSA-87 (CNSA 2.0 parameter set) with context string",
+        "ctx = b\"{{domain}}-cnsa2-v1\"",
+        "sig_priv = MLDSA87PrivateKey.generate()",
+        "payload = b\"signed-artifact\"",
+        "signature = sig_priv.sign(payload, ctx)",
+        "sig_priv.public_key().verify(signature, payload, ctx)"
+      ],
+      "compat": [
+        "# Transitional fallback for runtimes where OpenSSL may predate 3.5",
+        "from cryptography.exceptions import UnsupportedAlgorithm",
+        "from cryptography.hazmat.primitives.asymmetric import mlkem, x25519",
+        "",
+        "def generate_kem_key():",
+        "    try:",
+        "        return (\"ml-kem-768\", mlkem.MLKEM768PrivateKey.generate())",
+        "    except UnsupportedAlgorithm:",
+        "        return (\"x25519\", x25519.X25519PrivateKey.generate())",
+        "",
+        "algo, key = generate_kem_key()",
+        "print(f\"{{domain}}: selected {algo}\")"
+      ]
+    },
+    "references": [
+      {
+        "label": "pyca/cryptography Docs: ML-KEM Key Encapsulation (FIPS 203)",
+        "url": "https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mlkem/"
+      },
+      {
+        "label": "pyca/cryptography Docs: ML-DSA Signing (FIPS 204)",
+        "url": "https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mldsa/"
+      },
+      {
+        "label": "pyca/cryptography Changelog (47.0.0 release, Apr 2026)",
+        "url": "https://cryptography.io/en/latest/changelog/"
+      }
+    ]
+  },
+  {
+    "id": "gcp-cpp-pqc",
+    "name": "Google Cloud C++ Client Libraries (gRPC & REST PQC)",
+    "category": "lang",
+    "lang": "cpp",
+    "filename": "gcp_cpp_pqc.cc",
+    "minVersion": "libcurl >= 7.73.0 + BoringSSL or OpenSSL >= 3.5.0",
+    "support": "Default On (X25519MLKEM768 gRPC & REST)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "google-cloud-cpp automatically prioritizes X25519MLKEM768 on REST (CURLOPT_SSL_EC_CURVES) and gRPC without exposing a built-in ML-KEM-1024 default toggle; opt-out uses GOOGLE_CLOUD_CPP_DISABLE_PQC (REST) or custom gRPC TlsChannelCredentialsOptions.",
+      "url": "https://docs.cloud.google.com/cpp/docs/reference/help/post-quantum-cryptography"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "google cloud",
+      "cpp",
+      "grpc",
+      "rest",
+      "libcurl",
+      "boringssl",
+      "X25519MLKEM768",
+      "GOOGLE_CLOUD_CPP_DISABLE_PQC"
+    ],
+    "summary": "Documents default hybrid X25519MLKEM768 behavior in Google Cloud C++ Client Libraries across gRPC and REST transports, plus the documented REST env-var opt-out and custom gRPC channel credentials override.",
+    "note": "No code changes are needed to negotiate `X25519MLKEM768` when built against BoringSSL or OpenSSL >= 3.5.0 (with `libcurl >= 7.73.0` for REST). Important: `GOOGLE_CLOUD_CPP_DISABLE_PQC` applies ONLY to REST clients — neither `google-cloud-cpp` nor upstream C++ gRPC provides an environment variable to disable `X25519MLKEM768` on default gRPC credentials.",
+    "verify": {
+      "hybrid": "openssl version && curl --version | head -n 2",
+      "cnsa2": "openssl version && openssl s_client -connect storage.googleapis.com:443 -servername storage.googleapis.com -tls1_3 -brief",
+      "compat": "openssl version && curl --version | head -n 2"
+    },
+    "templates": {
+      "hybrid": [
+        "// gcp_cpp_pqc.cc — Default Behavior (X25519MLKEM768 on gRPC & REST)",
+        "// Requires: gRPC with BoringSSL or OpenSSL >= 3.5.0;",
+        "//           REST with libcurl >= 7.73.0 + BoringSSL or OpenSSL >= 3.5.0.",
+        "// Runtime inspects libcurl/TLS libraries and prepends X25519MLKEM768 to",
+        "// CURLOPT_SSL_EC_CURVES automatically; falls back with INFO log if unsupported.",
+        "#include \"google/cloud/common_options.h\"",
+        "",
+        "google::cloud::Options DefaultPqcOptions() {",
+        "  // Leave GOOGLE_CLOUD_CPP_DISABLE_PQC unset so both gRPC and REST prefer X25519MLKEM768.",
+        "  return google::cloud::Options{};",
+        "}"
+      ],
+      "cnsa2": [
+        "// gcp_cpp_pqc.cc — Default gRPC/REST TLS 1.3 (No Built-in ML-KEM-1024 Default Toggle)",
+        "// Verify the linked OpenSSL/BoringSSL build and endpoint TLS 1.3 posture separately.",
+        "#include \"google/cloud/common_options.h\"",
+        "",
+        "google::cloud::Options DefaultClientOptions() {",
+        "  return google::cloud::Options{};",
+        "}"
+      ],
+      "compat": [
+        "// gcp_cpp_pqc.cc — Opt-Out for Legacy Middleboxes (REST Env Var + gRPC Credentials)",
+        "// REST only: export GOOGLE_CLOUD_CPP_DISABLE_PQC=\"true\" before starting the binary.",
+        "// gRPC requires explicit custom TlsChannelCredentialsOptions via GrpcCredentialOption:",
+        "#include \"google/cloud/common_options.h\"",
+        "#include \"google/cloud/grpc_options.h\"",
+        "#include <grpcpp/grpcpp.h>",
+        "#include <grpcpp/security/tls_credentials_options.h>",
+        "",
+        "google::cloud::Options ConfigureClassicalTlsForGrpc(",
+        "    std::shared_ptr<grpc::CallCredentials> call_credentials) {",
+        "  grpc::experimental::TlsChannelCredentialsOptions tls_options;",
+        "  tls_options.set_key_exchange_groups({",
+        "      GRPC_TLS_KEY_EXCHANGE_GROUP_X25519,",
+        "      GRPC_TLS_KEY_EXCHANGE_GROUP_SECP256R1,",
+        "  });",
+        "  auto channel_credentials = grpc::CompositeChannelCredentials(",
+        "      grpc::experimental::TlsCredentials(tls_options),",
+        "      std::move(call_credentials));",
+        "  return google::cloud::Options{}.set<google::cloud::GrpcCredentialOption>(",
+        "      std::move(channel_credentials));",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Google Cloud C++ Client Libraries: Post-Quantum Cryptography (PQC)",
+        "url": "https://docs.cloud.google.com/cpp/docs/reference/help/post-quantum-cryptography"
+      },
+      {
+        "label": "googleapis/google-cloud-cpp Repository (GitHub)",
+        "url": "https://github.com/googleapis/google-cloud-cpp"
+      }
+    ]
+  },
+  {
+    "id": "libcrux-rust-pqc",
+    "name": "libcrux (Formally Verified Rust ML-KEM & ML-DSA)",
+    "category": "lang",
+    "lang": "rust",
+    "filename": "libcrux_pqc.rs",
+    "minVersion": "libcrux-ml-kem 0.0.13 · libcrux-ml-dsa 0.0.13",
+    "support": "FIPS 203 ML-KEM & FIPS 204 ML-DSA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "rust",
+      "libcrux",
+      "formal verification",
+      "ml-kem",
+      "ml-dsa",
+      "ML-KEM-1024",
+      "ML-DSA-87",
+      "simd"
+    ],
+    "summary": "Formally verified Rust APIs for FIPS 203 ML-KEM-768/1024 and FIPS 204 ML-DSA-65/87 using `libcrux-ml-kem` and `libcrux-ml-dsa` with portable, AVX2, and NEON runtime dispatch.",
+    "note": "Notice the naming difference in Cargo vs Rust modules: crate features drop underscores (`mldsa65`, `mldsa87`), while module paths keep them (`ml_dsa_65`, `ml_dsa_87`). Always validate serialized public keys (`validate_public_key`) before encapsulating for FIPS 203 compliance, and seed keygen/encapsulation/signing with a vetted CSPRNG/DRBG rather than calling unbuffered OS entropy blindly.",
+    "verify": {
+      "hybrid": "cargo test --features mlkem768,mldsa65",
+      "cnsa2": "cargo test --features mlkem1024,mldsa87",
+      "compat": "cargo test --features mlkem768"
+    },
+    "templates": {
+      "hybrid": [
+        "// Cargo.toml: libcrux-ml-kem = { version = \"0.0.13\", features = [\"mlkem768\"] }",
+        "//             libcrux-ml-dsa = { version = \"0.0.13\", features = [\"mldsa65\"] }",
+        "use libcrux_ml_dsa::ml_dsa_65;",
+        "use libcrux_ml_kem::mlkem768;",
+        "",
+        "pub fn roundtrip_level3(kgen: [u8; 64], enc: [u8; 32], skgen: [u8; 32], srnd: [u8; 32], msg: &[u8]) {",
+        "    let kp = mlkem768::generate_key_pair(kgen);",
+        "    assert!(mlkem768::validate_public_key(kp.public_key()));",
+        "    let (ct, ss_tx) = mlkem768::encapsulate(kp.public_key(), enc);",
+        "    let ss_rx = mlkem768::decapsulate(kp.private_key(), &ct);",
+        "    assert_eq!(ss_tx, ss_rx);",
+        "",
+        "    let sig_kp = ml_dsa_65::generate_key_pair(skgen);",
+        "    let sig = ml_dsa_65::sign(&sig_kp.signing_key, msg, b\"pqctimeline\", srnd).unwrap();",
+        "    ml_dsa_65::verify(&sig_kp.verification_key, msg, b\"pqctimeline\", &sig).unwrap();",
+        "}"
+      ],
+      "cnsa2": [
+        "// Cargo.toml: libcrux-ml-kem = { version = \"0.0.13\", features = [\"mlkem1024\"] }",
+        "//             libcrux-ml-dsa = { version = \"0.0.13\", features = [\"mldsa87\"] }",
+        "use libcrux_ml_dsa::ml_dsa_87;",
+        "use libcrux_ml_kem::mlkem1024;",
+        "",
+        "pub fn roundtrip_cnsa2(kgen: [u8; 64], enc: [u8; 32], skgen: [u8; 32], srnd: [u8; 32], msg: &[u8]) {",
+        "    let kp = mlkem1024::generate_key_pair(kgen);",
+        "    assert!(mlkem1024::validate_public_key(kp.public_key()));",
+        "    let (ct, ss_tx) = mlkem1024::encapsulate(kp.public_key(), enc);",
+        "    let ss_rx = mlkem1024::decapsulate(kp.private_key(), &ct);",
+        "    assert_eq!(ss_tx, ss_rx);",
+        "",
+        "    let sig_kp = ml_dsa_87::generate_key_pair(skgen);",
+        "    let sig = ml_dsa_87::sign(&sig_kp.signing_key, msg, b\"cnsa2\", srnd).unwrap();",
+        "    ml_dsa_87::verify(&sig_kp.verification_key, msg, b\"cnsa2\", &sig).unwrap();",
+        "}"
+      ],
+      "compat": [
+        "// Portable + runtime CPU feature detection (override build with LIBCRUX_ENABLE_SIMD128=1 or SIMD256=1)",
+        "// Cargo.toml: libcrux-ml-kem = { version = \"0.0.13\", features = [\"mlkem768\"] }",
+        "use libcrux_ml_kem::mlkem768;",
+        "",
+        "pub fn encapsulate_portable(pk: &mlkem768::MlKem768PublicKey, enc: [u8; 32]) -> (mlkem768::MlKem768Ciphertext, [u8; 32]) {",
+        "    assert!(mlkem768::validate_public_key(pk));",
+        "    mlkem768::portable::encapsulate(pk, enc)",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "celabshq/libcrux Repository (Formally Verified Crypto)",
+        "url": "https://github.com/celabshq/libcrux"
+      },
+      {
+        "label": "docs.rs: libcrux-ml-kem (FIPS 203 Overview & Usage)",
+        "url": "https://docs.rs/libcrux-ml-kem/latest/libcrux_ml_kem/"
+      },
+      {
+        "label": "docs.rs: libcrux_ml_kem::mlkem1024",
+        "url": "https://docs.rs/libcrux-ml-kem/latest/libcrux_ml_kem/mlkem1024/index.html"
+      },
+      {
+        "label": "docs.rs: libcrux_ml_dsa::ml_dsa_87",
+        "url": "https://docs.rs/libcrux-ml-dsa/latest/libcrux_ml_dsa/ml_dsa_87/index.html"
+      },
+      {
+        "label": "docs.rs: libcrux_ml_dsa::ml_dsa_65",
+        "url": "https://docs.rs/libcrux-ml-dsa/latest/libcrux_ml_dsa/ml_dsa_65/index.html"
+      }
+    ]
   }
 ]

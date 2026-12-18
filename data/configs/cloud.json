@@ -1958,5 +1958,339 @@
         "url": "https://learn.microsoft.com/en-us/cli/azure/webapp/config?view=azure-cli-latest"
       }
     ]
+  },
+  {
+    "id": "flyio-pqc",
+    "name": "Fly.io (fly-proxy & 6PN)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "flyio-pqc.sh",
+    "minVersion": "flyctl v0.5.33+ (PSK) · v0.5.35+ (P-384/RSA-3072 certs)",
+    "support": "Automatic X25519MLKEM768 + 6PN PSK",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "fly-proxy negotiates X25519MLKEM768 by default with P-384 fallback and exposes no setting to restrict TLS key exchange strictly to ML-KEM-1024; flyctl v0.5.35 only configures managed certificate key types (ecdsa-p384 / rsa-3072).",
+      "url": "https://fly.io/changelog/post-quantum-cryptography-in-fly-proxy-and-6pn/"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "fly.io",
+      "fly-proxy",
+      "6pn",
+      "wireguard",
+      "preshared-key",
+      "X25519MLKEM768",
+      "ecdsa-p384"
+    ],
+    "summary": "Enables Fly.io managed ECDSA P-384 / RSA-3072 certificates and WireGuard pre-shared keys (PSKs) for 6PN private network peers alongside automatic X25519MLKEM768 on fly-proxy.",
+    "note": "As of December 15, 2026, fly-proxy negotiates `X25519MLKEM768` by default for Fly App public services (with P-384 fallback) and the internal 6PN WireGuard mesh uses pre-shared keys. Check your issuing CA separately with the verify command — switching the leaf key to `ecdsa-p384` alone does not replace an untrusted P-256 issuing CA.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID'",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# Fly.io — Hybrid Modern (fly-proxy auto X25519MLKEM768 + 6PN WireGuard PSK + P-384 certs)",
+        "# Requires: flyctl v0.5.33+ (--preshared-key) and v0.5.35+ (fly certs update)",
+        "",
+        "# Create a static 6PN WireGuard peer with a post-quantum pre-shared key",
+        "fly wireguard create personal ord {{domain_slug}}-peer ./{{domain_slug}}-wg.conf --preshared-key",
+        "",
+        "# Upgrade Fly-managed TLS certificate key types to ECDSA P-384 + RSA-3072",
+        "fly certs update {{domain}} -a {{domain_slug}} --key-type ecdsa-p384,rsa-3072 -y",
+        "",
+        "# Inspect active certificate key type",
+        "fly certs check {{domain}} -a {{domain_slug}}"
+      ],
+      "cnsa2": [
+        "# Fly.io — ECDSA P-384 Leaf Certificate + 6PN PSK (No Explicit ML-KEM-1024 Control)",
+        "# GAP: fly-proxy defaults to X25519MLKEM768 with no user knob to enforce ML-KEM-1024.",
+        "",
+        "# Restrict Fly-managed certificate to ECDSA P-384 only (drops RSA cert)",
+        "fly certs update {{domain}} -a {{domain_slug}} --key-type ecdsa-p384 -y",
+        "",
+        "# Provision 6PN peer with WireGuard pre-shared key",
+        "fly wireguard create personal ord {{domain_slug}}-peer ./{{domain_slug}}-wg.conf --preshared-key",
+        "",
+        "# Verify issued certificate key type",
+        "fly certs check {{domain}} -a {{domain_slug}}"
+      ],
+      "compat": [
+        "# Fly.io — Transitional (ECDSA P-384 + RSA-2048 fallback + 6PN PSK)",
+        "# fly-proxy still negotiates X25519MLKEM768 automatically for supporting TLS 1.3 clients.",
+        "fly certs update {{domain}} -a {{domain_slug}} --key-type ecdsa-p384,rsa-2048 -y",
+        "",
+        "# Optional: revert to platform defaults (ecdsa-p256 and rsa-2048)",
+        "# fly certs update {{domain}} -a {{domain_slug}} --default-key-types -y",
+        "",
+        "fly wireguard create personal ord {{domain_slug}}-peer ./{{domain_slug}}-wg.conf --preshared-key"
+      ]
+    },
+    "references": [
+      {
+        "label": "Fly.io Changelog: Post-quantum cryptography in fly-proxy and 6PN (Dec 2026)",
+        "url": "https://fly.io/changelog/post-quantum-cryptography-in-fly-proxy-and-6pn/"
+      },
+      {
+        "label": "Fly.io Blog: Blue Collar Security in the Quantum Age",
+        "url": "https://fly.io/blog/post-quantum-blue-collar-security/"
+      },
+      {
+        "label": "flyctl v0.5.33 Release Notes (WireGuard PSK)",
+        "url": "https://github.com/superfly/flyctl/releases/tag/v0.5.33"
+      },
+      {
+        "label": "flyctl v0.5.35 Release Notes (Certificate Key Types)",
+        "url": "https://github.com/superfly/flyctl/releases/tag/v0.5.35"
+      },
+      {
+        "label": "flyctl PR #6107: --key-type for fly certs add/update",
+        "url": "https://github.com/superfly/flyctl/pull/6107"
+      }
+    ]
+  },
+  {
+    "id": "aws-s3-pqc",
+    "name": "Amazon S3 (PQ-TLS & CloudTrail Audit)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "aws-s3-pqc-audit.sh",
+    "minVersion": "AWS CLI 2.40+ / Go 1.24+ / Node.js 22.20+",
+    "support": "X25519MLKEM768 / SecP256r1MLKEM768 + CloudTrail",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Amazon S3 documents hybrid X25519MLKEM768 and SecP256r1MLKEM768 on TLS 1.3 endpoints (excluding Multi-Region Access Points) and exposes no bucket policy condition or endpoint setting to enforce ML-KEM-1024.",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryptionInTransit.PQ-TLS.html"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "aws",
+      "s3",
+      "cloudtrail",
+      "tlsDetails",
+      "privatelink",
+      "X25519MLKEM768",
+      "SecP256r1MLKEM768"
+    ],
+    "summary": "Audits hybrid post-quantum TLS key exchange on Amazon S3 (regional, S3 Express One Zone, S3 Tables, S3 Vectors, and PrivateLink endpoints) via CloudTrail tlsDetails.keyExchange and enforces TLS 1.3 via bucket policy.",
+    "note": "S3 server access logs record the TLS version and cipher suite, NOT the negotiated key exchange — use CloudTrail management/data events (`tlsDetails.keyExchange`) to distinguish `X25519MLKEM768` / `SecP256r1MLKEM768` from classical `x25519` or `secp256r1`. Hybrid PQ-TLS is supported in all AWS Regions across general purpose, directory, table, and vector buckets plus PrivateLink interface endpoints, but is NOT supported on Multi-Region Access Points. Standard CloudTrail pricing applies for S3 data events.",
+    "verify": {
+      "hybrid": "openssl s_client -connect s3.us-east-2.amazonaws.com:443 -servername s3.us-east-2.amazonaws.com -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "aws s3api get-bucket-policy --bucket {{domain_slug}}",
+      "compat": "openssl s_client -connect s3.us-east-2.amazonaws.com:443 -servername s3.us-east-2.amazonaws.com -tls1_3 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# aws-s3-pqc-audit.sh — Amazon S3 PQ-TLS Verification & CloudTrail Audit",
+        "# Covers regional S3, S3 Tables, S3 Express One Zone, S3 Vectors, and PrivateLink.",
+        "# Multi-Region Access Points are excluded.",
+        "",
+        "# 1. Probe regional S3 endpoint directly with OpenSSL 3.5+",
+        "openssl s_client -connect s3.us-east-2.amazonaws.com:443 \\",
+        "  -servername s3.us-east-2.amazonaws.com -tls1_3 -groups X25519MLKEM768 -brief",
+        "",
+        "# 2. Query CloudTrail Lake for S3 keyExchange distribution (replace <event_data_store_id>)",
+        "cat <<'SQL'",
+        "SELECT",
+        "  tlsDetails.tlsVersion,",
+        "  tlsDetails.keyExchange,",
+        "  userAgent,",
+        "  COUNT(*) AS request_count",
+        "FROM <event_data_store_id>",
+        "WHERE eventSource = 's3.amazonaws.com'",
+        "GROUP BY 1, 2, 3",
+        "ORDER BY request_count DESC;",
+        "SQL",
+        "",
+        "# 3. Verify AWS CLI / SDK versions negotiating PQ-TLS by default",
+        "aws --version"
+      ],
+      "cnsa2": [
+        "# aws-s3-pqc-audit.sh — Enforce TLS 1.3 Floor & Flag Classical S3 Clients",
+        "# Note: S3 bucket policies can enforce TLS 1.3 via s3:TlsVersion, not a specific ML-KEM group.",
+        "",
+        "cat <<'JSON' > s3-tls13-policy.json",
+        "{",
+        "  \"Version\": \"2012-10-17\",",
+        "  \"Statement\": [",
+        "    {",
+        "      \"Sid\": \"DenyBelowTLS13\",",
+        "      \"Effect\": \"Deny\",",
+        "      \"Principal\": \"*\",",
+        "      \"Action\": \"s3:*\",",
+        "      \"Resource\": [",
+        "        \"arn:aws:s3:::{{domain_slug}}\",",
+        "        \"arn:aws:s3:::{{domain_slug}}/*\"",
+        "      ],",
+        "      \"Condition\": {",
+        "        \"NumericLessThan\": {",
+        "          \"s3:TlsVersion\": \"1.3\"",
+        "        }",
+        "      }",
+        "    }",
+        "  ]",
+        "}",
+        "JSON",
+        "",
+        "# Apply bucket policy (test against staging first to avoid breaking legacy TLS 1.2 clients)",
+        "aws s3api put-bucket-policy --bucket {{domain_slug}} --policy file://s3-tls13-policy.json",
+        "",
+        "# CloudTrail Lake query: list non-PQ S3 callers to upgrade",
+        "cat <<'SQL'",
+        "SELECT userAgent, userIdentity.arn, tlsDetails.keyExchange, COUNT(*) AS requests",
+        "FROM <event_data_store_id>",
+        "WHERE eventSource = 's3.amazonaws.com'",
+        "  AND (tlsDetails.keyExchange IS NULL OR tlsDetails.keyExchange NOT LIKE '%MLKEM%')",
+        "GROUP BY 1, 2, 3",
+        "ORDER BY requests DESC;",
+        "SQL"
+      ],
+      "compat": [
+        "# aws-s3-pqc-audit.sh — Transitional Client Inventory (Keep TLS 1.2 Default Floor)",
+        "# S3 endpoints automatically negotiate the strongest key exchange the client supports.",
+        "# Server access logs omit keyExchange; enable CloudTrail data events for object-level visibility.",
+        "",
+        "# Enforce HTTPS-only while upgrading SDKs (Go 1.24+, Node.js 22.20+/24.9.0+, Rust SDK post-2025-08-29)",
+        "cat <<'JSON' > s3-https-only-policy.json",
+        "{",
+        "  \"Version\": \"2012-10-17\",",
+        "  \"Statement\": [",
+        "    {",
+        "      \"Sid\": \"DenyInsecureTransport\",",
+        "      \"Effect\": \"Deny\",",
+        "      \"Principal\": \"*\",",
+        "      \"Action\": \"s3:*\",",
+        "      \"Resource\": [",
+        "        \"arn:aws:s3:::{{domain_slug}}\",",
+        "        \"arn:aws:s3:::{{domain_slug}}/*\"",
+        "      ],",
+        "      \"Condition\": {",
+        "        \"Bool\": {",
+        "          \"aws:SecureTransport\": \"false\"",
+        "        }",
+        "      }",
+        "    }",
+        "  ]",
+        "}",
+        "JSON",
+        "aws s3api put-bucket-policy --bucket {{domain_slug}} --policy file://s3-https-only-policy.json"
+      ]
+    },
+    "references": [
+      {
+        "label": "Amazon S3 User Guide: Using Hybrid Post-Quantum TLS",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryptionInTransit.PQ-TLS.html"
+      },
+      {
+        "label": "AWS What's New (Nov 17, 2026): S3 Vectors & PrivateLink PQ-TLS Support",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-post-quantum-tls-key-exchange-support/"
+      },
+      {
+        "label": "AWS What's New (Nov 17, 2026): S3 PQ-TLS Key Exchange in CloudTrail",
+        "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-post-quantum-tls-aws-cloudtrail/"
+      },
+      {
+        "label": "AWS SDKs and Tools Reference Guide: Enabling Hybrid Post-Quantum TLS",
+        "url": "https://docs.aws.amazon.com/sdkref/latest/guide/pqtls-details.html"
+      },
+      {
+        "label": "AWS CloudTrail User Guide: Record Contents (tlsDetails)",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html"
+      }
+    ]
+  },
+  {
+    "id": "vercel-pqc",
+    "name": "Vercel (Edge PQ-TLS, ECH & P-384 Certs)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "vercel-pqc.sh",
+    "minVersion": "Platform-managed (Default On)",
+    "support": "Automatic X25519MLKEM768 + ECH + ECDSA P-384",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Vercel terminates TLS at its edge with default X25519MLKEM768, platform-managed ECH, and ECDSA P-384 leaf keys; it exposes no customer control to restrict key exchange exclusively to ML-KEM-1024.",
+      "url": "https://vercel.com/docs/cdn-security/encryption"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "vercel",
+      "cdn",
+      "edge",
+      "ech",
+      "ecdsa-p384",
+      "X25519MLKEM768",
+      "tls1.3"
+    ],
+    "summary": "Documents and verifies Vercel's platform-managed TLS 1.3 X25519MLKEM768 hybrid key exchange, Encrypted Client Hello (ECH), and default ECDSA P-384 custom-domain certificates paired with HSTS headers in vercel.json.",
+    "note": "Vercel enables `X25519MLKEM768` by default for TLS 1.3 handshakes (Chrome 131+, Firefox 132+, Safari 26+), manages ECH automatically using `vercel-ech.com` (toggle `Auto`/`Off` in Domains dashboard if a DNS zone is hosted on Vercel), and since December 16, 2026 issues/renews custom-domain leaf certificates with ECDSA P-384 keys by default. Check the issuing CA separately — a P-384 leaf key does not by itself resolve CA distrust.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_2 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# vercel-pqc.sh — Verify Vercel Edge X25519MLKEM768, ECH & Configure HSTS",
+        "# Vercel enables X25519MLKEM768 and ECH (Auto) automatically with no extra config.",
+        "",
+        "# 1. Optional: add HSTS in vercel.json",
+        "cat <<'JSON' > vercel.json",
+        "{",
+        "  \"headers\": [",
+        "    {",
+        "      \"source\": \"/(.*)\",",
+        "      \"headers\": [",
+        "        {",
+        "          \"key\": \"Strict-Transport-Security\",",
+        "          \"value\": \"max-age=63072000; includeSubDomains; preload\"",
+        "        }",
+        "      ]",
+        "    }",
+        "  ]",
+        "}",
+        "JSON",
+        "",
+        "# 2. Confirm TLS 1.3 hybrid X25519MLKEM768 handshake on custom domain",
+        "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+        "",
+        "# 3. Inspect HTTPS DNS record for ECH advertisement (domains using Vercel DNS)",
+        "dig HTTPS {{domain}} +short"
+      ],
+      "cnsa2": [
+        "# vercel-pqc.sh — Inspect Leaf Certificate (ECDSA P-384 Default) & Issuing CA",
+        "# Vercel exposes no TLS group knob to restrict edge key exchange exclusively to ML-KEM-1024.",
+        "",
+        "# 1. Check leaf certificate public key algorithm (default ECDSA P-384 as of Dec 16, 2026)",
+        "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 </dev/null 2>/dev/null \\",
+        "  | openssl x509 -noout -text | grep -E 'Public Key Algorithm|ASN1 OID|Public-Key:'",
+        "",
+        "# 2. Check the issuing CA (2nd certificate in chain)",
+        "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -showcerts </dev/null 2>/dev/null \\",
+        "  | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' \\",
+        "  | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID|Public-Key:'"
+      ],
+      "compat": [
+        "# vercel-pqc.sh — Transitional Compatibility Check (TLS 1.2 + ECH Fallback)",
+        "# Vercel serves TLS 1.2 and TLS 1.3 with strong forward-secret ECDHE/AEAD ciphers.",
+        "# If a client or enterprise network breaks on ECH, set Encrypted Client Hello to Off",
+        "# in Team Dashboard -> Domains -> {{domain}} -> Details (requires Vercel DNS zone).",
+        "",
+        "# Confirm TLS 1.2 fallback succeeds alongside TLS 1.3 hybrid",
+        "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_2 -brief",
+        "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+      ]
+    },
+    "references": [
+      {
+        "label": "Vercel Docs: Encryption and TLS (X25519MLKEM768 & ECH)",
+        "url": "https://vercel.com/docs/cdn-security/encryption"
+      },
+      {
+        "label": "Vercel Changelog (Dec 16, 2026): ECDSA P-384 Default TLS Certificates",
+        "url": "https://vercel.com/changelog/ecdsa-p-384-is-now-the-default-for-tls-certificates-on-vercel"
+      }
+    ]
   }
 ]

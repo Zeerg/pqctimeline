@@ -3091,5 +3091,335 @@
         "url": "https://github.com/open-quantum-safe/oqs-provider/blob/main/ALGORITHMS.md"
       }
     ]
+  },
+  {
+    "id": "java-keytool-pqc",
+    "name": "Java keytool (JDK 24+ ML-DSA & ML-KEM Keystores)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "keytool-pqc.sh",
+    "minVersion": "OpenJDK 24+ (JEP 496 / JEP 497)",
+    "support": "Native FIPS 203 ML-KEM & FIPS 204 ML-DSA Keystores",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "java",
+      "openjdk",
+      "keytool",
+      "pkcs12",
+      "ml-kem",
+      "ml-dsa",
+      "jep 496",
+      "jep 497"
+    ],
+    "summary": "Generates PKCS #12 keystores containing FIPS 204 ML-DSA signing keys and FIPS 203 ML-KEM certificates using JDK 24+ keytool (-keyalg, -groupname, -signer) and PKCS #8 seed encoding properties.",
+    "note": "JEP 496 (ML-KEM-512/768/1024) and JEP 497 (ML-DSA-44/65/87) landed in JDK 24; TLS 1.3 hybrid key exchange (X25519MLKEM768) arrived later in JDK 27 (JEP 527). Because ML-KEM is a key-encapsulation mechanism rather than a signature algorithm, an ML-KEM key pair cannot self-sign its own certificate—always pass -signer pointing to an ML-DSA or EC signing alias. Use jdk.mlkem.pkcs8.encoding and jdk.mldsa.pkcs8.encoding (seed, expandedKey, or both) to control PKCS #8 private-key format. Replace the placeholder 'changeit' store password before production use.",
+    "verify": {
+      "hybrid": "keytool -list -v -keystore {{domain_slug}}-hybrid.p12 -alias mlkem768",
+      "cnsa2": "keytool -list -v -keystore {{domain_slug}}-cnsa2.p12 -alias mlkem1024",
+      "compat": "keytool -list -v -keystore {{domain_slug}}-compat.p12 -alias mlkem768"
+    },
+    "templates": {
+      "hybrid": [
+        "# keytool-pqc.sh — Hybrid / Standard Security (JDK 24+ ML-DSA-65 + ML-KEM-768)",
+        "# Replace 'changeit' with a secret loaded from your keystore secret store.",
+        "keytool -keystore {{domain_slug}}-hybrid.p12 -storepass changeit \\",
+        "  -genkeypair -alias mldsa65-ca \\",
+        "  -keyalg ML-DSA -groupname ML-DSA-65 \\",
+        "  -dname \"CN={{domain}} CA\" -ext bc -validity 365",
+        "",
+        "# ML-KEM cannot self-sign; sign its X.509 certificate with the ML-DSA-65 CA alias.",
+        "keytool -keystore {{domain_slug}}-hybrid.p12 -storepass changeit \\",
+        "  -genkeypair -alias mlkem768 \\",
+        "  -keyalg ML-KEM -groupname ML-KEM-768 \\",
+        "  -dname \"CN={{domain}}\" -signer mldsa65-ca -validity 365"
+      ],
+      "cnsa2": [
+        "# keytool-pqc.sh — CNSA 2.0 Level 5 (JDK 24+ ML-DSA-87 + ML-KEM-1024, seed PKCS #8)",
+        "# Set -J-Djdk.*.pkcs8.encoding=seed (default in modern OpenJDK java.security) for compact keys.",
+        "keytool -J-Djdk.mldsa.pkcs8.encoding=seed \\",
+        "  -keystore {{domain_slug}}-cnsa2.p12 -storepass changeit \\",
+        "  -genkeypair -alias mldsa87-ca \\",
+        "  -keyalg ML-DSA-87 \\",
+        "  -dname \"CN={{domain}} CNSA 2.0 CA\" -ext bc -validity 365",
+        "",
+        "keytool -J-Djdk.mlkem.pkcs8.encoding=seed \\",
+        "  -keystore {{domain_slug}}-cnsa2.p12 -storepass changeit \\",
+        "  -genkeypair -alias mlkem1024 \\",
+        "  -keyalg ML-KEM -groupname ML-KEM-1024 \\",
+        "  -dname \"CN={{domain}}\" -signer mldsa87-ca -validity 365"
+      ],
+      "compat": [
+        "# keytool-pqc.sh — Transitional (EC P-384 Signer + ML-KEM-768 & ML-DSA-65)",
+        "# Keeps a classical EC P-384 CA alias while onboarding ML-KEM-768 and ML-DSA-65 entries.",
+        "keytool -keystore {{domain_slug}}-compat.p12 -storepass changeit \\",
+        "  -genkeypair -alias ec-ca \\",
+        "  -keyalg EC -groupname secp384r1 \\",
+        "  -dname \"CN={{domain}} EC CA\" -ext bc -validity 365",
+        "",
+        "keytool -keystore {{domain_slug}}-compat.p12 -storepass changeit \\",
+        "  -genkeypair -alias mlkem768 \\",
+        "  -keyalg ML-KEM -groupname ML-KEM-768 \\",
+        "  -dname \"CN={{domain}}\" -signer ec-ca -validity 365",
+        "",
+        "keytool -keystore {{domain_slug}}-compat.p12 -storepass changeit \\",
+        "  -genkeypair -alias mldsa65 \\",
+        "  -keyalg ML-DSA-65 \\",
+        "  -dname \"CN={{domain}}\" -validity 365"
+      ]
+    },
+    "references": [
+      {
+        "label": "OpenJDK JEP 496: Quantum-Resistant Module-Lattice-Based KEM (ML-KEM)",
+        "url": "https://openjdk.org/jeps/496"
+      },
+      {
+        "label": "OpenJDK JEP 497: Quantum-Resistant Module-Lattice-Based Digital Signature (ML-DSA)",
+        "url": "https://openjdk.org/jeps/497"
+      },
+      {
+        "label": "Oracle JDK 24 keytool Manual",
+        "url": "https://docs.oracle.com/en/java/javase/24/docs/specs/man/keytool.html"
+      },
+      {
+        "label": "OpenJDK java.security (jdk.mlkem.pkcs8.encoding & jdk.mldsa.pkcs8.encoding)",
+        "url": "https://github.com/openjdk/jdk/blob/master/src/java.base/share/conf/security/java.security"
+      }
+    ]
+  },
+  {
+    "id": "scylladb-manager-pqc",
+    "name": "ScyllaDB Manager (TLS 1.3 & FIPS)",
+    "category": "pki-disk",
+    "lang": "yaml",
+    "filename": "scylla-manager-pqc.yaml",
+    "minVersion": "ScyllaDB Manager 3.14.1+ (Go FIPS 140-3 module v1.0.0)",
+    "support": "Default TLS 1.3 SecP384r1MLKEM1024 + P-384",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "ScyllaDB Manager 3.14.1 hardcodes P-384 and SecP384r1MLKEM1024 as its TLS 1.3 default with no YAML directive to select a specific group or exclude classical P-384; TLS 1.3 cipher suites are not configurable in Go.",
+      "url": "https://manager.docs.scylladb.com/branch-3.14/config/index.html"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "scylladb",
+      "database",
+      "tls 1.3",
+      "fips 140-3",
+      "SecP384r1MLKEM1024",
+      "p-384"
+    ],
+    "summary": "Configures ScyllaDB Manager 3.14.1+ HTTPS (port 5443) and Agent (port 10001) listeners defaulting to TLS 1.3 with P-384 and SecP384r1MLKEM1024 in FIPS 140-3 mode.",
+    "note": "ScyllaDB Manager 3.14.1 (December 17, 2026) ships compiled with Go Cryptographic Module v1.0.0 in FIPS 140-3 mode by default and generates ECDSA P-384 self-signed certs when `tls_cert_file` is omitted. Legacy TLS 1.2 proxies between Manager and Agents require `agent_client.tls_version: TLSv1.2`, and X25519/ChaCha20-only clients require `GODEBUG=fips140=off`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:5443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:5443 -servername {{domain}} -tls1_3 -brief",
+      "compat": "openssl s_client -connect {{domain}}:5443 -servername {{domain}} -tls1_2 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/scylla-manager/scylla-manager.yaml — ScyllaDB Manager 3.14.1+ Default PQ TLS 1.3",
+        "# Server HTTPS default port is 5443; Agent HTTPS default port is 10001.",
+        "# Built with Go Cryptographic Module v1.0.0 (FIPS 140-3 mode enabled by default).",
+        "https: 0.0.0.0:5443",
+        "tls_version: TLSv1.3",
+        "tls_cert_file: /etc/scylla-manager/tls/{{domain}}.crt",
+        "tls_key_file: /etc/scylla-manager/tls/{{domain}}.key"
+      ],
+      "cnsa2": [
+        "# /etc/scylla-manager/scylla-manager.yaml — Strict TLS 1.3 Baseline (No Explicit Group Knob)",
+        "# GAP: Manager 3.14.1 restricts TLS 1.3 key exchange to P-384 and SecP384r1MLKEM1024",
+        "# via built-in defaults; there is no YAML setting to disable classical P-384.",
+        "https: 0.0.0.0:5443",
+        "tls_version: TLSv1.3",
+        "# Omit tls_cert_file/tls_key_file only for auto-generated ECDSA P-384 self-signed certs",
+        "tls_cert_file: /etc/scylla-manager/tls/{{domain}}.crt",
+        "tls_key_file: /etc/scylla-manager/tls/{{domain}}.key",
+        "agent_client:",
+        "  tls_version: TLSv1.3"
+      ],
+      "compat": [
+        "# /etc/scylla-manager/scylla-manager.yaml — Transitional (TLS 1.2 Proxy/Client Interop)",
+        "# In FIPS mode (default), ChaCha20-Poly1305 and plain X25519 remain unavailable.",
+        "# For X25519-only clients, also set environment variable GODEBUG=fips140=off.",
+        "# For OpenSSL 1.0.2 clients without Extended Master Secret, set GODEBUG=fips140ems=0.",
+        "https: 0.0.0.0:5443",
+        "tls_version: TLSv1.2",
+        "tls_cert_file: /etc/scylla-manager/tls/{{domain}}.crt",
+        "tls_key_file: /etc/scylla-manager/tls/{{domain}}.key",
+        "agent_client:",
+        "  tls_version: TLSv1.2"
+      ]
+    },
+    "references": [
+      {
+        "label": "ScyllaDB Community Forum: ScyllaDB Manager 3.14.1 Release Notes (Dec 2026)",
+        "url": "https://forum.scylladb.com/t/release-scylladb-manager-3-14-1/12863"
+      },
+      {
+        "label": "ScyllaDB Manager 3.14 Configuration Docs (TLS & FIPS 140-3)",
+        "url": "https://manager.docs.scylladb.com/branch-3.14/config/index.html"
+      },
+      {
+        "label": "scylla-manager PR #5010 (TLS 1.3 & SecP384r1MLKEM1024)",
+        "url": "https://github.com/scylladb/scylla-manager/pull/5010"
+      },
+      {
+        "label": "scylla-manager PR #5012 (FIPS 140-3 Go module mode)",
+        "url": "https://github.com/scylladb/scylla-manager/pull/5012"
+      }
+    ]
+  },
+  {
+    "id": "sequoia-pgp-pqc",
+    "name": "Sequoia PGP (sq · RFC 9980)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "sequoia-sq-pqc.sh",
+    "minVersion": "Sequoia sq (PQC / RFC 9980) · OpenSSL 3.5+ backend",
+    "support": "Native hybrid ML-DSA + ML-KEM",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "openpgp",
+      "sequoia",
+      "sq",
+      "rfc 9980",
+      "ml-kem-768",
+      "ml-kem-1024",
+      "ml-dsa-65",
+      "ml-dsa-87"
+    ],
+    "summary": "Generates RFC 9980 / RFC 9580 hybrid post-quantum OpenPGP keys (ML-DSA-65+Ed25519 / ML-KEM-768+X25519 and ML-DSA-87+Ed448 / ML-KEM-1024+X448) using the Sequoia sq CLI.",
+    "note": "RFC 9980 pairs post-quantum algorithms with classical elliptic curves (`ML-DSA-65+Ed25519`, `ML-DSA-87+Ed448`, `ML-KEM-768+X25519`, `ML-KEM-1024+X448`) and requires `--profile rfc9580` for v6 key material (except `ML-KEM-768+X25519`). Note that composite keys retain Ed448/X448 alongside ML-DSA-87/ML-KEM-1024; pure CNSA 2.0 prohibits elliptic-curve composites. Use a `SEQUOIA_HOME` scratch directory when testing pre-release builds.",
+    "verify": {
+      "hybrid": "sq inspect --cert-email \"ops@{{domain}}\"",
+      "cnsa2": "sq inspect --cert-email \"ops@{{domain}}\"",
+      "compat": "sq inspect --cert-email \"ops@{{domain}}\""
+    },
+    "templates": {
+      "hybrid": [
+        "# Sequoia PGP (sq) — Hybrid Modern (RFC 9980 / RFC 9580)",
+        "# Generates ML-DSA-65+Ed25519 signing/auth keys + ML-KEM-768+X25519 encryption subkey",
+        "sq key generate \\",
+        "  --email \"ops@{{domain}}\" \\",
+        "  --cipher-suite mldsa65-ed25519 \\",
+        "  --profile rfc9580 \\",
+        "  --own-key",
+        "",
+        "# Inspect the generated certificate and subkey algorithms",
+        "sq inspect --cert-email \"ops@{{domain}}\""
+      ],
+      "cnsa2": [
+        "# Sequoia PGP (sq) — Level-5 Hybrid (ML-DSA-87+Ed448 & ML-KEM-1024+X448)",
+        "# Note: RFC 9980 composites retain classical Ed448/X448 alongside FIPS 203/204 algorithms.",
+        "sq key generate \\",
+        "  --email \"ops@{{domain}}\" \\",
+        "  --cipher-suite mldsa87-ed448 \\",
+        "  --encryption-algorithm mlkem1024-x448 \\",
+        "  --profile rfc9580 \\",
+        "  --own-key",
+        "",
+        "# Inspect the generated certificate and subkey algorithms",
+        "sq inspect --cert-email \"ops@{{domain}}\""
+      ],
+      "compat": [
+        "# Sequoia PGP (sq) — Transitional (Classical Ed25519 signing + ML-KEM-768+X25519 encryption)",
+        "sq key generate \\",
+        "  --email \"ops@{{domain}}\" \\",
+        "  --cipher-suite cv25519 \\",
+        "  --encryption-algorithm mlkem768-x25519 \\",
+        "  --profile rfc9580 \\",
+        "  --own-key",
+        "",
+        "sq inspect --cert-email \"ops@{{domain}}\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Sequoia PGP Blog: Post-Quantum Cryptography in Sequoia PGP (Nov 2025)",
+        "url": "https://sequoia-pgp.org/blog/2025/11/15/202511-post-quantum-cryptography/"
+      },
+      {
+        "label": "Sequoia sq Manual: sq-key-generate(1) (--cipher-suite & --encryption-algorithm)",
+        "url": "https://sequoia-pgp.gitlab.io/sequoia-sq/man/sq-key-generate.1.html"
+      },
+      {
+        "label": "IETF RFC 9980: Post-Quantum Cryptography in OpenPGP",
+        "url": "https://www.rfc-editor.org/rfc/rfc9980.html"
+      },
+      {
+        "label": "docs.rs: sequoia_openpgp::cert::CipherSuite",
+        "url": "https://docs.rs/sequoia-openpgp/latest/sequoia_openpgp/cert/enum.CipherSuite.html"
+      }
+    ]
+  },
+  {
+    "id": "thales-luna-hsm-pqc",
+    "name": "Thales Luna Network HSM (7.9.1+ NTLS PQC & PKCS#11)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "thales-luna-hsm-pqc.sh",
+    "minVersion": "Appliance 7.9.1+ · Client 10.9.2+ · FW 7.9.0+",
+    "support": "NTLS PQ Groups + PKCS#11 CKK_ML_KEM",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "thales",
+      "luna hsm",
+      "ntls",
+      "pkcs11",
+      "CKK_ML_KEM",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "MLKEM1024"
+    ],
+    "summary": "Configures hybrid and pure ML-KEM TLS key-exchange groups on Thales Luna Network HSM 7 appliances via LunaSH (`sysconf tls groups set`) and documents PKCS#11 `CKK_ML_KEM` / `CA_EncapsulateKey` object sizes.",
+    "note": "`sysconf tls groups set` requires the Admin role, minimum Luna Appliance Software 7.9.1 and Luna HSM Client 10.9.2, accepts a colon-separated list up to 255 characters, and automatically restarts NTLS, STCD, and CBS services (prompting `proceed` unless `-force` is passed). Selected groups apply to NTLS, STC outer tunnel, RBS, and PED vector connections. On the PKCS#11 API (FW 7.9.0 / Client 10.9.0+), Thales exposes `CKK_ML_KEM` with `CKP_ML_KEM_512`/`768`/`1024` and proprietary `CA_EncapsulateKey`/`CA_DecapsulateKey` pending final PKCS#11 v3.2 alignment.",
+    "verify": {
+      "hybrid": "sysconf tls groups show",
+      "cnsa2": "sysconf tls groups show",
+      "compat": "sysconf tls groups show"
+    },
+    "templates": {
+      "hybrid": [
+        "# LunaSH — Hybrid Modern (X25519MLKEM768 + MLKEM1024 for NTLS, STCD, CBS)",
+        "# Requires: Luna Appliance Software 7.9.1+, Luna HSM Client 10.9.2+, Admin role",
+        "sysconf tls groups show",
+        "sysconf tls groups set -list X25519MLKEM768:MLKEM1024",
+        "# Type 'proceed' when prompted to restart NTLS, STC, and CBS services",
+        "",
+        "# PKCS#11 reference (FW 7.9.0+ / Client 10.9.0+): CKK_ML_KEM / CKP_ML_KEM_768",
+        "# Sizes (bytes): public=1184, private=2400, ciphertext=1088, shared_secret=32"
+      ],
+      "cnsa2": [
+        "# LunaSH — CNSA 2.0 (SecP384r1MLKEM1024 / MLKEM1024 + P-384 interop)",
+        "# Classical P-384 remains listed for interop; remove P-384 only after verifying all clients.",
+        "sysconf tls groups set -list SecP384r1MLKEM1024:MLKEM1024:P-384",
+        "sysconf tls groups show",
+        "",
+        "# PKCS#11 reference (FW 7.9.0+ / Client 10.9.0+): CKK_ML_KEM / CKP_ML_KEM_1024",
+        "# Sizes (bytes): public=1568, private=3168, ciphertext=1568, shared_secret=32"
+      ],
+      "compat": [
+        "# LunaSH — Transitional (Hybrid PQ + Classical EC Interop)",
+        "sysconf tls groups set -list X25519MLKEM768:SecP256r1MLKEM768:x25519:secp256r1:secp384r1",
+        "sysconf tls groups show"
+      ]
+    },
+    "references": [
+      {
+        "label": "Thales Luna Network HSM 7 Docs: sysconf tls groups set",
+        "url": "https://www.thalesdocs.com/gphsm/luna/7/docs/network/Content/lunash/commands/sysconf/sysconf_tls_groups_set.htm"
+      },
+      {
+        "label": "Thales Luna Network HSM 7 Docs: sysconf tls groups show",
+        "url": "https://www.thalesdocs.com/gphsm/luna/7/docs/network/Content/lunash/commands/sysconf/sysconf_tls_groups_show.htm"
+      },
+      {
+        "label": "Thales Luna Network HSM 7 Docs: ML-KEM Programming Guide (CKK_ML_KEM)",
+        "url": "https://www.thalesdocs.com/gphsm/luna/7/docs/network/Content/sdk/extensions/pqc/ML-KEM_programming_guide.htm"
+      }
+    ]
   }
 ]

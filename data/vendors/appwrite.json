@@ -1,0 +1,59 @@
+{
+  "id": "appwrite",
+  "name": "Appwrite",
+  "group": "cloud-tech",
+  "cryptoStack": "Hybrid X25519MLKEM768 (Traefik 3.8) · ML-DSA-44/65/87 Passkeys (Cloud) · ES256 Fallback",
+  "posture": "X25519MLKEM768 enabled by default on Appwrite Cloud and self-hosted (bundled Traefik 3.8); ML-DSA-44/65/87 passkeys live across all Appwrite Cloud regions (Dec 9, 2026), pending next self-hosted release",
+  "roadmapUrl": "https://appwrite.io/blog/post/announcing-post-quantum-passkeys",
+  "updated": "2026-12-18",
+  "summary": "Appwrite enables hybrid `X25519MLKEM768` post-quantum key exchange by default across all Appwrite Cloud regions and self-hosted deployments (via the bundled `Traefik 3.8` proxy). On December 9, 2026, Appwrite Cloud also shipped automatic `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` passkey registration and verification in Appwrite Auth with graceful `ES256` fallback; self-hosted Appwrite `2.8` does not yet include `ML-DSA` passkeys.",
+  "products": [
+    {
+      "name": "Appwrite Cloud & Self-Hosted Transport TLS",
+      "type": "Backend-as-a-Service (BaaS) Transport",
+      "surface": "Client-to-Appwrite TLS · Traefik 3.8 · X25519MLKEM768",
+      "status": "ready",
+      "statusLabel": "Hybrid X25519MLKEM768 Default",
+      "details": [
+        "Hybrid post-quantum key exchange (`X25519MLKEM768`) is enabled by default for Appwrite Cloud in every region and for self-hosted Appwrite via its bundled `Traefik 3.8` proxy.",
+        "Self-hosted operators should avoid overriding Traefik TLS key-exchange settings unless the configured list retains `X25519MLKEM768`."
+      ]
+    },
+    {
+      "name": "Appwrite Auth Passkeys (Appwrite Cloud)",
+      "type": "Authentication & Passwordless Sign-In",
+      "surface": "WebAuthn / Passkeys · ML-DSA-44 / ML-DSA-65 / ML-DSA-87",
+      "status": "ready",
+      "statusLabel": "ML-DSA Live on Cloud (Dec 9, 2026)",
+      "details": [
+        "Live across all Appwrite Cloud regions since December 9, 2026 with zero code or project-setting changes: new passkey registrations request a post-quantum `ML-DSA` passkey first and fall back to classical `ES256` when unsupported by the device or password manager.",
+        "Supports `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` (FIPS 204), recording the algorithm per passkey. Tested end-to-end with KeePassDX on Android using `ML-DSA-44` and `ML-DSA-87`."
+      ]
+    },
+    {
+      "name": "Self-Hosted Passkeys (<= 2.8) & Internal Service Connections",
+      "type": "Self-Hosted Auth & Platform Hardening",
+      "surface": "Self-Hosted Appwrite 2.8 · Internal Transport & Signing Keys",
+      "status": "in-progress",
+      "statusLabel": "Pending Post-2.8 Release",
+      "details": [
+        "`ML-DSA` passkey support is not included in self-hosted Appwrite `2.8` and is slated for the next self-hosted release.",
+        "Appwrite is actively upgrading internal platform connections, at-rest encryption, and additional signing keys in coordination with CDN, certificate, and cloud partners."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Appwrite Blog: Announcing Post-Quantum Passkeys — ML-DSA Signatures in Appwrite Auth (Dec 14, 2026)",
+      "url": "https://appwrite.io/blog/post/announcing-post-quantum-passkeys"
+    },
+    {
+      "label": "Appwrite Blog: What Recent AI Advances Mean for Encryption, and How Appwrite Is Preparing (Dec 3, 2026)",
+      "url": "https://appwrite.io/blog/post/ai-advances-post-quantum-encryption"
+    },
+    {
+      "label": "Appwrite Docs: Passkeys",
+      "url": "https://appwrite.io/docs/products/auth/passkeys"
+    }
+  ]
+}

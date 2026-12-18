@@ -1,0 +1,49 @@
+{
+  "id": "qnu-labs",
+  "name": "QNu Labs",
+  "group": "hw-pki",
+  "cryptoStack": "QHSM (FPGA ML-KEM / ML-DSA / SLH-DSA + QRNG) · PKCS#11 v3.2 · Armos (QKD) · Tropos (QRNG)",
+  "posture": "QHSM built with in-module ML-KEM, ML-DSA, SLH-DSA, QRNG, and PQC secure boot (FIPS 140-3 L3 & EAL4+ validation in progress); Armos QKD & Tropos QRNG shipped",
+  "roadmapUrl": "https://www.qnulabs.com/blog/pqc-and-hsm-what-changes",
+  "updated": "2026-12-18",
+  "summary": "QNu Labs is an Indian full-stack quantum security vendor offering **`QNu QHSM`** (a quantum hardware security module), **`Armos`** (QKD), and **`Tropos`** (QRNG). Per QNu's December 15, 2026 technical publication, `QHSM` combines reprogrammable FPGA cores for **`ML-KEM`**, **`ML-DSA`**, and **`AES-GCM`** (alongside **`SLH-DSA`**) with an internal QRNG, PQC secure boot, Shamir M-of-N key custody, and **`PKCS#11 v3.2`**. `FIPS 140-3 Level 3` and `Common Criteria EAL4+` validations are in progress.",
+  "products": [
+    {
+      "name": "QNu QHSM (Quantum Hardware Security Module)",
+      "type": "Network-Attached PQC & Quantum-Entropy HSM",
+      "surface": "FPGA ML-KEM / ML-DSA · SLH-DSA · PKCS#11 v3.2 · QRNG",
+      "status": "in-progress",
+      "statusLabel": "Validation In Progress (FIPS 140-3 L3 / EAL4+)",
+      "details": [
+        "Two-zone architecture separates network-facing control (`Black Zone`) from key-holding crypto (`Red Zone`), using mutually authenticated PQC `TLS 1.3` across internal zones and three-node clusters.",
+        "Reprogrammable FPGA cores accelerate `ML-KEM`, `ML-DSA` (15K+ `ML-DSA-44` sign ops/sec), and `AES-GCM` alongside `SLH-DSA`, `RSA` (20K+ RSA-2048 sign ops/sec), `ECDSA`, `SHA-2`, and `SHA-3`; an internal QRNG with fail-closed health tests seeds a NIST DRBG.",
+        "Protected by post-quantum secure boot and a TPM root of trust with memory-only master key split into Shamir M-of-N custodian shares; designed to `FIPS 140-3 Level 3` and `Common Criteria EAL4+` (validation in progress)."
+      ]
+    },
+    {
+      "name": "Armos (QKD) & Tropos (QRNG)",
+      "type": "Quantum Key Distribution & Entropy Hardware",
+      "surface": "QKD Fiber Key Distribution · Quantum Random Number Generation",
+      "status": "ready",
+      "statusLabel": "Commercial Hardware",
+      "details": [
+        "Commercial quantum-physics security hardware listed for government and enterprise procurement (including India's GeM portal), complementing mathematical PQC migrations with quantum entropy and QKD links.",
+        "QNu's December 2026 hybrid HSM migration playbook outlines four-phase coexistence (`CBOM` discovery, parallel classical+PQC run, new keys on PQC, retirement)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "QNu Labs: PQC and HSMs — What Changes Inside the Box (Dec 15, 2026)",
+      "url": "https://www.qnulabs.com/blog/pqc-and-hsm-what-changes"
+    },
+    {
+      "label": "QNu Labs: Legacy HSM to Quantum-Safe — A Hybrid Migration Playbook (Dec 15, 2026)",
+      "url": "https://www.qnulabs.com/blog/legacy-hsm-to-quantum-safe-migration"
+    },
+    {
+      "label": "QNu Labs: PQC HSM Evaluation — A Hands-On Test Plan",
+      "url": "https://www.qnulabs.com/blog/pqc-hsm-evaluation-test-plan"
+    }
+  ]
+}

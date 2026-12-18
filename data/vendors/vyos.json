@@ -1,0 +1,60 @@
+{
+  "id": "vyos",
+  "name": "VyOS",
+  "group": "net-sec",
+  "cryptoStack": "IPsec ML-KEM (mlkem512/768/1024) · IKEv2 PPK (RFC 8784) · OpenSSL FIPS Groundwork",
+  "posture": "VyOS added selectable mlkem512/768/1024 post-quantum key exchange for IPsec IKE/ESP proposals (June–July 2026) and supports IKEv2 PPK (RFC 8784); FIPS certification scope is in progress",
+  "roadmapUrl": "https://blog.vyos.io/vyos-project-june-july-2026",
+  "updated": "2026-12-18",
+  "summary": "VyOS is an open-source Debian-based network operating system providing routing, firewalling, and `strongSwan`-backed IPsec VPNs. In its June–July 2026 project update, VyOS documented post-quantum IPsec key exchange supporting `mlkem512`, `mlkem768`, and `mlkem1024` in IKE and ESP group proposals, complementing rolling-release `IKEv2` Post-Quantum Preshared Keys (`PPK`, `RFC 8784`, tracked in `T8136`). Full FIPS compliance (starting with an OpenSSL FIPS-mode CLI switch in `T8529`) remains in progress.",
+  "products": [
+    {
+      "name": "VyOS IPsec VPN (ML-KEM Key Exchange)",
+      "type": "Network OS / Router IPsec VPN",
+      "surface": "IKE & ESP Group Proposals (mlkem512, mlkem768, mlkem1024)",
+      "status": "ready",
+      "statusLabel": "Shipped in Rolling (Mid-2026)",
+      "details": [
+        "June–July 2026 VyOS project update confirms IPsec now offers `mlkem512`, `mlkem768`, and `mlkem1024` selectable in IKE and ESP group proposals to defend tunnels against harvest-now-decrypt-later attacks."
+      ]
+    },
+    {
+      "name": "VyOS IPsec IKEv2 PPK (RFC 8784)",
+      "type": "Router IPsec Quantum-Resistant PSK",
+      "surface": "strongSwan IKEv2 · vpn ipsec authentication ppk",
+      "status": "ready",
+      "statusLabel": "Supported (T8136 Resolved)",
+      "details": [
+        "Rolling documentation and resolved task `T8136` support Post-Quantum Preshared Keys (`RFC 8784`) under `vpn ipsec authentication ppk` when `ML-KEM` key exchange is unavailable."
+      ]
+    },
+    {
+      "name": "VyOS OpenSSL FIPS Mode (T8529)",
+      "type": "Compliance / Cryptographic Policy",
+      "surface": "OpenSSL FIPS-Compatible Modules CLI Switch",
+      "status": "in-progress",
+      "statusLabel": "Groundwork / Certification Pending",
+      "details": [
+        "Resolved task `T8529` adds a CLI switch for FIPS-compatible OpenSSL modules, which the June–July 2026 update explicitly notes is not yet full FIPS certification."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "VyOS Blog: Project June & July 2026 Update (IPsec ML-KEM & FIPS Groundwork)",
+      "url": "https://blog.vyos.io/vyos-project-june-july-2026"
+    },
+    {
+      "label": "VyOS Docs (Rolling): IPsec General Information & IKEv2 PPK (RFC 8784)",
+      "url": "https://docs.vyos.io/en/rolling/configuration/vpn/ipsec/ipsec_general.html"
+    },
+    {
+      "label": "VyOS Issue Tracker: T8136 — IPsec PPK Support (Closed, Resolved)",
+      "url": "https://vyos.dev/T8136"
+    },
+    {
+      "label": "VyOS Issue Tracker: T8529 — CLI to Enable FIPS-Compatible OpenSSL Modules",
+      "url": "https://vyos.dev/T8529"
+    }
+  ]
+}

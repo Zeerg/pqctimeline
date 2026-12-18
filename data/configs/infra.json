@@ -4144,5 +4144,491 @@
         "url": "https://www.emqx.com/en/blog/post-quantum-tls-mqtt-emqx-cloud"
       }
     ]
+  },
+  {
+    "id": "netbird-mlkem-pqc",
+    "name": "NetBird (v0.85.0+ Native ML-KEM-1024 WireGuard)",
+    "category": "infra",
+    "lang": "bash",
+    "filename": "netbird-mlkem.sh",
+    "minVersion": "NetBird v0.85.0+",
+    "support": "Native Hybrid X25519 + ML-KEM-1024 PSK (Experimental)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "NetBird's CLI flags (--enable-pq-mlkem, --pq-mlkem-strict) and daemon env vars do not take a selectable KEM parameter token, though NetBird v0.85.0+ runs hybrid X25519 + ML-KEM-1024 exclusively for WireGuard PSK derivation; peer authentication still relies on classical X25519 WireGuard and Signal keys.",
+      "url": "https://docs.netbird.io/client/post-quantum-key-exchange"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "netbird",
+      "wireguard",
+      "vpn",
+      "mesh",
+      "ml-kem",
+      "ml-kem-1024",
+      "zero-trust"
+    ],
+    "summary": "Enables NetBird's native experimental X25519 + ML-KEM-1024 post-quantum WireGuard PSK exchange (replacing deprecated Rosenpass) via CLI flags, daemon environment variables, or Docker.",
+    "note": "ML-KEM support in NetBird v0.85.0+ is experimental and off by default; both peers must run v0.85.0+ (and Management v0.85.0+ for account-wide pq_mlkem_mode). Client-to-control-plane connections (Management, Signal, Relay) also use hybrid TLS since v0.60.3 when the server supports it. A connected client ignores netbird up flags, so run netbird down first. Do not run Rosenpass alongside ML-KEM (ML-KEM takes precedence and Rosenpass is deprecated). In strict mode, no traffic flows to peers without ML-KEM.",
+    "verify": {
+      "hybrid": "netbird status -d",
+      "cnsa2": "netbird status -d",
+      "compat": "netbird status"
+    },
+    "templates": {
+      "hybrid": [
+        "# netbird-mlkem.sh — Permissive Mode (NetBird v0.85.0+ X25519 + ML-KEM-1024 PSK)",
+        "# Disconnect first because a connected client ignores netbird up flags.",
+        "netbird down",
+        "netbird up --enable-pq-mlkem --pq-mlkem-strict=false",
+        "",
+        "# Or persist via daemon environment variables (overrides saved profile setting):",
+        "sudo netbird service reconfigure --service-env NB_ENABLE_PQ_MLKEM=true,NB_PQ_MLKEM_STRICT=false",
+        "",
+        "# Inspect peer-level protection (expect 'Quantum resistance: true'):",
+        "netbird status -d"
+      ],
+      "cnsa2": [
+        "# netbird-mlkem.sh — Strict Mode (blocks traffic until ML-KEM exchange completes)",
+        "# Enable strict mode only after every reachable peer runs NetBird v0.85.0+ with ML-KEM.",
+        "netbird down",
+        "netbird up --enable-pq-mlkem --pq-mlkem-strict",
+        "",
+        "# Daemon environment variables for Linux/macOS/Windows services:",
+        "sudo netbird service reconfigure --service-env NB_ENABLE_PQ_MLKEM=true,NB_PQ_MLKEM_STRICT=true",
+        "",
+        "# Docker container deployment (strict enforcement):",
+        "docker run -d --cap-add=NET_ADMIN --device /dev/net/tun \\",
+        "  -e NB_SETUP_KEY=<setup-key> \\",
+        "  -e NB_ENABLE_PQ_MLKEM=true \\",
+        "  -e NB_PQ_MLKEM_STRICT=true \\",
+        "  -v netbird-client:/var/lib/netbird \\",
+        "  netbirdio/netbird:latest"
+      ],
+      "compat": [
+        "# netbird-mlkem.sh — Transitional Fleet Rollout (Permissive Mode)",
+        "# Allows legacy peers without ML-KEM to stay connected while upgraded pairs use ML-KEM.",
+        "netbird down",
+        "netbird up --enable-pq-mlkem --pq-mlkem-strict=false",
+        "",
+        "# Optional: raise ML-KEM exchange log verbosity (trace, debug, info, warn, error)",
+        "sudo netbird service reconfigure --service-env NB_ENABLE_PQ_MLKEM=true,NB_PQ_MLKEM_STRICT=false,NB_PQ_MLKEM_LOG_LEVEL=info",
+        "",
+        "# Note: Enable ML-KEM replaces deprecated Rosenpass ('Enable Rosenpass' toggle)."
+      ]
+    },
+    "references": [
+      {
+        "label": "NetBird Docs: Enable Quantum-Resistance (ML-KEM Flags & Env Vars)",
+        "url": "https://docs.netbird.io/client/post-quantum-key-exchange"
+      },
+      {
+        "label": "NetBird Docs: Post-Quantum Key Exchange (X25519 + ML-KEM-1024)",
+        "url": "https://docs.netbird.io/concepts/post-quantum-key-exchange"
+      },
+      {
+        "label": "NetBird v0.85.0 Release Notes (Experimental ML-KEM Key Exchange)",
+        "url": "https://github.com/netbirdio/netbird/releases/tag/v0.85.0"
+      }
+    ]
+  },
+  {
+    "id": "stalwart-mail-pqc",
+    "name": "Stalwart Mail Server (v1.2.3+ Hybrid TLS 1.3)",
+    "category": "infra",
+    "lang": "json",
+    "filename": "stalwart-listener-pqc.json",
+    "minVersion": "Stalwart v1.2.3+ (rustls)",
+    "support": "Default Inbound & Outbound X25519MLKEM768",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Stalwart's TLS documentation states that listeners offer a fixed, non-configurable set of key exchange groups (X25519MLKEM768, X25519, SECP256R1, SECP384R1); SecP384r1MLKEM1024 cannot be selected.",
+      "url": "https://stalw.art/docs/server/tls/"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "stalwart",
+      "email",
+      "smtp",
+      "imap",
+      "jmap",
+      "rustls",
+      "X25519MLKEM768"
+    ],
+    "summary": "Configures Stalwart Mail Server v1.2.3+ JSON listener policies for TLS 1.3-only submission/IMAP with automatic X25519MLKEM768 hybrid key exchange (inbound and outbound SMTP).",
+    "note": "Stalwart v1.2.3 (Dec 3, 2026) switched outbound TLS (server-to-server SMTP and smart-host relay) to propose X25519MLKEM768 first in the TLS 1.3 ClientHello key share. Every listener with TLS 1.3 offers the fixed group list X25519MLKEM768, X25519, SECP256R1, and SECP384R1 (client preference selects the group on inbound connections; tlsIgnoreClientOrder applies to cipher suites only). Disable tls12 on managed submission/IMAP listeners, but keep TLS 1.2 enabled on public port 25 MX listeners so legacy MTAs do not fall back to plaintext. Stalwart v1.0.2+ also supports RFC 9980 OpenPGP and RFC 9936 S/MIME post-quantum encryption at rest.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:587 -servername {{domain}} -starttls smtp -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:587 -servername {{domain}} -starttls smtp -tls1_3 -brief",
+      "compat": "openssl s_client -connect {{domain}}:25 -servername {{domain}} -starttls smtp -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "{",
+        "  \"name\": \"submission\",",
+        "  \"protocol\": \"smtp\",",
+        "  \"bind\": { \"[::]:587\": true },",
+        "  \"useTls\": true,",
+        "  \"implicitTls\": false,",
+        "  \"tlsDisableProtocols\": { \"tls12\": true }",
+        "}"
+      ],
+      "cnsa2": [
+        "{",
+        "  \"name\": \"submission\",",
+        "  \"protocol\": \"smtp\",",
+        "  \"bind\": { \"[::]:587\": true },",
+        "  \"useTls\": true,",
+        "  \"implicitTls\": false,",
+        "  \"tlsDisableProtocols\": { \"tls12\": true },",
+        "  \"tlsDisableCipherSuites\": {",
+        "    \"tls13-aes-128-gcm-sha256\": true,",
+        "    \"tls13-chacha20-poly1305-sha256\": true",
+        "  }",
+        "}"
+      ],
+      "compat": [
+        "{",
+        "  \"name\": \"smtp\",",
+        "  \"protocol\": \"smtp\",",
+        "  \"bind\": { \"[::]:25\": true },",
+        "  \"useTls\": true,",
+        "  \"implicitTls\": false,",
+        "  \"tlsDisableProtocols\": {}",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Stalwart Blog: Post-Quantum Cryptography in Stalwart (TLS, At Rest, DKIM2)",
+        "url": "https://stalw.art/blog/post-quantum-transition/"
+      },
+      {
+        "label": "Stalwart Docs: Server TLS Listener Settings & Fixed Key Exchange Groups",
+        "url": "https://stalw.art/docs/server/tls/"
+      },
+      {
+        "label": "Stalwart Mail Server v1.2.3 Release Notes",
+        "url": "https://github.com/stalwartlabs/stalwart/releases/tag/v1.2.3"
+      }
+    ]
+  },
+  {
+    "id": "rsyslog-tls-pqc",
+    "name": "rsyslog (TLS / Syslog)",
+    "category": "infra",
+    "lang": "conf",
+    "filename": "rsyslog-pqc-tls.conf",
+    "minVersion": "rsyslog 8 (ossl / gtls) · OpenSSL 3.5+ (Fedora 43+, Debian 13+)",
+    "support": "Native distro OpenSSL 3.5 / GnuTLS",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "rsyslog",
+      "syslog",
+      "tls 1.3",
+      "ossl",
+      "gtls",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Enables native hybrid post-quantum TLS 1.3 key exchange for rsyslog imtcp collectors and omfwd forwarders using gnutlsPriorityString.",
+    "note": "rsyslog follows a native-only PQC policy: run hybrid PQ groups only on distributions whose regular OpenSSL (3.5+, e.g., Fedora 43+, Debian 13+) or GnuTLS packages ship them — do not rely on external provider shims. Both `ossl` and `gtls` share the `gnutlsPriorityString` parameter name, but the syntax is library-specific (OpenSSL `SSL_CONF_cmd` vs GnuTLS priority strings).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:6514 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:6514 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:6514 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/rsyslog.d/50-pqc-tls.conf — Hybrid Modern (OpenSSL ossl driver)",
+        "# Requires: native OpenSSL 3.5+ (e.g., Fedora 43+, Debian 13+)",
+        "# For GnuTLS (StreamDriver=\"gtls\"), replace gnutlsPriorityString with:",
+        "#   \"NORMAL:-GROUP-ALL:+GROUP-X25519-MLKEM768:+GROUP-X25519\"",
+        "global(",
+        "    defaultNetstreamDriverCAFile=\"/etc/rsyslog.d/ca.pem\"",
+        "    defaultNetstreamDriverCertFile=\"/etc/rsyslog.d/server-cert.pem\"",
+        "    defaultNetstreamDriverKeyFile=\"/etc/rsyslog.d/server-key.pem\"",
+        ")",
+        "",
+        "module(",
+        "    load=\"imtcp\"",
+        "    gnutlsPriorityString=\"MinProtocol=TLSv1.3 MaxProtocol=TLSv1.3 Groups=X25519MLKEM768:SecP256r1MLKEM768:X25519\"",
+        ")",
+        "",
+        "input(",
+        "    type=\"imtcp\"",
+        "    port=\"6514\"",
+        "    StreamDriver.Name=\"ossl\"",
+        "    StreamDriver.Mode=\"1\"",
+        "    StreamDriver.AuthMode=\"x509/certvalid\"",
+        ")",
+        "",
+        "# Client forwarder example",
+        "action(",
+        "    type=\"omfwd\"",
+        "    target=\"{{domain}}\"",
+        "    port=\"6514\"",
+        "    protocol=\"tcp\"",
+        "    StreamDriver=\"ossl\"",
+        "    StreamDriverMode=\"1\"",
+        "    StreamDriverAuthMode=\"x509/certvalid\"",
+        "    StreamDriver.CAFile=\"/etc/rsyslog.d/ca.pem\"",
+        "    StreamDriver.CertFile=\"/etc/rsyslog.d/client-cert.pem\"",
+        "    StreamDriver.KeyFile=\"/etc/rsyslog.d/client-key.pem\"",
+        "    gnutlsPriorityString=\"MinProtocol=TLSv1.3 MaxProtocol=TLSv1.3 Groups=X25519MLKEM768\"",
+        ")"
+      ],
+      "cnsa2": [
+        "# /etc/rsyslog.d/50-pqc-tls-cnsa2.conf — ML-KEM-1024 Hybrid (OpenSSL ossl driver)",
+        "# Classical secp384r1 remains allowed for interop; check negotiated group on port 6514.",
+        "global(",
+        "    defaultNetstreamDriverCAFile=\"/etc/rsyslog.d/ca.pem\"",
+        "    defaultNetstreamDriverCertFile=\"/etc/rsyslog.d/server-cert.pem\"",
+        "    defaultNetstreamDriverKeyFile=\"/etc/rsyslog.d/server-key.pem\"",
+        ")",
+        "",
+        "module(",
+        "    load=\"imtcp\"",
+        "    gnutlsPriorityString=\"MinProtocol=TLSv1.3 MaxProtocol=TLSv1.3 Ciphersuites=TLS_AES_256_GCM_SHA384 Groups=SecP384r1MLKEM1024:secp384r1\"",
+        ")",
+        "",
+        "input(",
+        "    type=\"imtcp\"",
+        "    port=\"6514\"",
+        "    StreamDriver.Name=\"ossl\"",
+        "    StreamDriver.Mode=\"1\"",
+        "    StreamDriver.AuthMode=\"x509/certvalid\"",
+        ")",
+        "",
+        "action(",
+        "    type=\"omfwd\"",
+        "    target=\"{{domain}}\"",
+        "    port=\"6514\"",
+        "    protocol=\"tcp\"",
+        "    StreamDriver=\"ossl\"",
+        "    StreamDriverMode=\"1\"",
+        "    StreamDriverAuthMode=\"x509/certvalid\"",
+        "    StreamDriver.CAFile=\"/etc/rsyslog.d/ca.pem\"",
+        "    StreamDriver.CertFile=\"/etc/rsyslog.d/client-cert.pem\"",
+        "    StreamDriver.KeyFile=\"/etc/rsyslog.d/client-key.pem\"",
+        "    gnutlsPriorityString=\"MinProtocol=TLSv1.3 MaxProtocol=TLSv1.3 Ciphersuites=TLS_AES_256_GCM_SHA384 Groups=SecP384r1MLKEM1024\"",
+        ")"
+      ],
+      "compat": [
+        "# /etc/rsyslog.d/50-pqc-tls-compat.conf — Transitional (TLS 1.2 + TLS 1.3 Hybrid)",
+        "global(",
+        "    defaultNetstreamDriverCAFile=\"/etc/rsyslog.d/ca.pem\"",
+        "    defaultNetstreamDriverCertFile=\"/etc/rsyslog.d/server-cert.pem\"",
+        "    defaultNetstreamDriverKeyFile=\"/etc/rsyslog.d/server-key.pem\"",
+        ")",
+        "",
+        "module(",
+        "    load=\"imtcp\"",
+        "    gnutlsPriorityString=\"MinProtocol=TLSv1.2 MaxProtocol=TLSv1.3 Groups=X25519MLKEM768:X25519:prime256v1:secp384r1\"",
+        ")",
+        "",
+        "input(",
+        "    type=\"imtcp\"",
+        "    port=\"6514\"",
+        "    StreamDriver.Name=\"ossl\"",
+        "    StreamDriver.Mode=\"1\"",
+        "    StreamDriver.AuthMode=\"x509/certvalid\"",
+        ")"
+      ]
+    },
+    "references": [
+      {
+        "label": "rsyslog Documentation: Native Post-Quantum TLS Tutorial",
+        "url": "https://docs.rsyslog.com/doc/tutorials/post_quantum_tls.html"
+      },
+      {
+        "label": "rsyslog Documentation: openssl (ossl) Network Stream Driver",
+        "url": "https://docs.rsyslog.com/doc/concepts/ns_ossl.html"
+      },
+      {
+        "label": "rsyslog Documentation: gtls Network Stream Driver",
+        "url": "https://docs.rsyslog.com/doc/concepts/ns_gtls.html"
+      },
+      {
+        "label": "rsyslog Reference: imtcp gnutlsPriorityString",
+        "url": "https://docs.rsyslog.com/doc/reference/parameters/imtcp-gnutlsprioritystring.html"
+      }
+    ]
+  },
+  {
+    "id": "mullvad-vpn-pqc",
+    "name": "Mullvad VPN (WireGuard PQ)",
+    "category": "infra",
+    "lang": "ini",
+    "filename": "mullvad-wireguard-pqc.conf",
+    "minVersion": "Mullvad VPN app (default on) · mullvad-upgrade-tunnel v1.0.0+",
+    "support": "ML-KEM-1024 + HQC-256 (app) / Classic McEliece (wg-quick)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "The Mullvad VPN app CLI (`mullvad tunnel set quantum-resistant on`) combines ML-KEM-1024 and HQC-256 without a switch to disable HQC-256; standalone `mullvad-upgrade-tunnel` accepts `-kem mlkem` (ML-KEM-1024) but is not a pure CNSA 2.0 TLS/IKE endpoint.",
+      "url": "https://mullvad.net/en/blog/the-new-post-quantum-guidance"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "mullvad",
+      "wireguard",
+      "vpn",
+      "psk",
+      "ml-kem-1024",
+      "hqc-256",
+      "mullvad-upgrade-tunnel"
+    ],
+    "summary": "Enables Mullvad VPN post-quantum WireGuard pre-shared key negotiation via the app CLI and standalone wg-quick PostUp helper.",
+    "note": "In the Mullvad VPN app, quantum-resistant tunnels are enabled by default and combine ML-KEM-1024 and HQC-256 (replacing Classic McEliece in newer app releases, and removing the old `Automatic` mode). The Mullvad app API itself also requires `X25519MLKEM768` for TLS. For static `wg-quick` configs, `mullvad-upgrade-tunnel` supports `-kem cme-mlkem` (default), `mlkem-cme`, `mlkem`, and `cme`.",
+    "verify": {
+      "hybrid": "mullvad status -v",
+      "cnsa2": "mullvad status -v",
+      "compat": "mullvad tunnel get"
+    },
+    "templates": {
+      "hybrid": [
+        "; Mullvad VPN — Hybrid Modern (App CLI + wg-quick static config)",
+        "; App CLI (combines ML-KEM-1024 + HQC-256 for ephemeral WireGuard PSK):",
+        ";   mullvad tunnel set quantum-resistant on",
+        ";   mullvad status -v",
+        "",
+        "; Static WireGuard config (wg-quick on Linux/macOS):",
+        "[Interface]",
+        "PrivateKey = <YOUR_WIREGUARD_PRIVATE_KEY>",
+        "Address = 10.64.0.2/32,fc00:bbbb:bbbb:bb01::2/128",
+        "DNS = 10.64.0.1",
+        "; Default -kem is cme-mlkem (Classic McEliece 460896 Round3 + ML-KEM-1024)",
+        "PostUp = mullvad-upgrade-tunnel -wg-interface %i",
+        "",
+        "[Peer]",
+        "PublicKey = <MULLVAD_RELAY_PUBLIC_KEY>",
+        "AllowedIPs = 0.0.0.0/0,::0/0",
+        "Endpoint = <RELAY_IP>:51820"
+      ],
+      "cnsa2": [
+        "; Mullvad VPN — Static wg-quick helper selecting ML-KEM-1024 PSK exchange (-kem mlkem)",
+        "; GAP: App CLI combines ML-KEM-1024 + HQC-256 with no ML-KEM-1024-only toggle.",
+        "; Replace %i with %WIREGUARD_TUNNEL_NAME% on Windows WireGuard.",
+        "[Interface]",
+        "PrivateKey = <YOUR_WIREGUARD_PRIVATE_KEY>",
+        "Address = 10.64.0.2/32,fc00:bbbb:bbbb:bb01::2/128",
+        "DNS = 10.64.0.1",
+        "PostUp = mullvad-upgrade-tunnel -kem mlkem -wg-interface %i",
+        "",
+        "[Peer]",
+        "PublicKey = <MULLVAD_RELAY_PUBLIC_KEY>",
+        "AllowedIPs = 0.0.0.0/0,::0/0",
+        "Endpoint = <RELAY_IP>:51820"
+      ],
+      "compat": [
+        "; Mullvad VPN — Transitional / Troubleshooting (App CLI)",
+        "; Quantum-resistant tunnel state supports `on` (default) or `off`.",
+        "; Keep enabled unless diagnosing an incompatible router or legacy tunnel:",
+        ";   mullvad tunnel set quantum-resistant on",
+        ";   mullvad tunnel get",
+        "",
+        "; Explicit dual-KEM ordering in static wg-quick (default cme-mlkem):",
+        "[Interface]",
+        "PrivateKey = <YOUR_WIREGUARD_PRIVATE_KEY>",
+        "Address = 10.64.0.2/32,fc00:bbbb:bbbb:bb01::2/128",
+        "DNS = 10.64.0.1",
+        "PostUp = mullvad-upgrade-tunnel -kem cme-mlkem -wg-interface %i"
+      ]
+    },
+    "references": [
+      {
+        "label": "Mullvad Blog: The new post-quantum guidance (Dec 2026)",
+        "url": "https://mullvad.net/en/blog/the-new-post-quantum-guidance"
+      },
+      {
+        "label": "Mullvad Help: Quantum-resistant tunnels with WireGuard (mullvad-upgrade-tunnel)",
+        "url": "https://mullvad.net/en/help/quantum-resistant-tunnels-with-wireguard"
+      },
+      {
+        "label": "Mullvad VPN App CHANGELOG (ML-KEM-1024 + HQC & API X25519MLKEM768)",
+        "url": "https://github.com/mullvad/mullvadvpn-app/blob/main/CHANGELOG.md"
+      },
+      {
+        "label": "Mullvad wgephemeralpeer Releases (GitHub)",
+        "url": "https://github.com/mullvad/wgephemeralpeer/releases"
+      }
+    ]
+  },
+  {
+    "id": "rhel-crypto-policies-pqc",
+    "name": "RHEL 9.7 / 10.x (update-crypto-policies PQC)",
+    "category": "infra",
+    "lang": "bash",
+    "filename": "rhel-crypto-policies-pqc.sh",
+    "minVersion": "RHEL 9.7+ (DEFAULT:PQ) · RHEL 10.1+ (DEFAULT)",
+    "support": "Default On (RHEL 10.1+) / Subpolicy (RHEL 9.7+)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "System-wide crypto-policies (DEFAULT on RHEL 10.1+, DEFAULT:PQ on RHEL 9.7+, DEFAULT:TEST-PQ preview on RHEL 10.0) bundle X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024 without a built-in ML-KEM-1024-only policy module.",
+      "url": "https://www.redhat.com/en/blog/whats-new-post-quantum-cryptography-rhel-101"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "rhel",
+      "red hat",
+      "crypto-policies",
+      "update-crypto-policies",
+      "rpm6",
+      "ML-DSA-87",
+      "X25519MLKEM768"
+    ],
+    "summary": "Configures system-wide post-quantum cryptography across OpenSSL, GnuTLS, NSS, and OpenSSH using RHEL update-crypto-policies (`DEFAULT`, `DEFAULT:PQ`, `DEFAULT:TEST-PQ`) and verifies RHEL 10.1+ hybrid `ML-DSA-87+Ed448` RPM v6 signatures.",
+    "note": "On RHEL 10.1+, `DEFAULT` enables and prefers PQC automatically without needing `TEST-PQ` or `crypto-policies-pq-preview`. On RHEL 9.7+, opt in for OpenSSL/NSS applications via `DEFAULT:PQ`. RHEL 10.0 requires the `crypto-policies-pq-preview` technology-preview package and `DEFAULT:TEST-PQ`. Restart long-running daemons (or reboot) after switching policies so active processes pick up the updated crypto configuration.",
+    "verify": {
+      "hybrid": "update-crypto-policies --show && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "update-crypto-policies --show && fips-mode-setup --check",
+      "compat": "update-crypto-policies --show && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# rhel-crypto-policies-pqc.sh — RHEL 10.1+ DEFAULT & RHEL 9.7+ DEFAULT:PQ",
+        "# On RHEL 10.1+: DEFAULT enables and prefers hybrid PQC system-wide automatically",
+        "sudo update-crypto-policies --set DEFAULT",
+        "",
+        "# On RHEL 9.7+: opt in via the PQ subpolicy module (OpenSSL & NSS)",
+        "# sudo update-crypto-policies --set DEFAULT:PQ",
+        "",
+        "# Confirm active policy",
+        "update-crypto-policies --show",
+        "",
+        "# Verify RHEL 10.1+ dual-signed RPM v6 package signature (ML-DSA-87+Ed448/SHA512 + RSA)",
+        "dnf download ipmitool",
+        "rpm -Kv ipmitool-*.rpm | head -n 4"
+      ],
+      "cnsa2": [
+        "# rhel-crypto-policies-pqc.sh — Inspect Active Policy & FIPS Mode",
+        "# Note: update-crypto-policies exposes no built-in ML-KEM-1024-only policy module.",
+        "# Verify negotiated TLS 1.3 group per service after enabling FIPS or custom subpolicies.",
+        "sudo update-crypto-policies --set FIPS",
+        "fips-mode-setup --check",
+        "update-crypto-policies --show"
+      ],
+      "compat": [
+        "# rhel-crypto-policies-pqc.sh — RHEL 10.0 Tech Preview Opt-In & Rollback",
+        "# Only required on RHEL 10.0 (RHEL 10.1+ enables PQC in DEFAULT automatically)",
+        "sudo dnf install -y crypto-policies-pq-preview crypto-policies-scripts",
+        "sudo update-crypto-policies --set DEFAULT:TEST-PQ",
+        "update-crypto-policies --show",
+        "",
+        "# Roll back on RHEL 10.0 if legacy peers fail handshake:",
+        "# sudo update-crypto-policies --set DEFAULT"
+      ]
+    },
+    "references": [
+      {
+        "label": "Red Hat Blog: What's New in Post-Quantum Cryptography in RHEL 10.1 (DEFAULT:PQ & RPM v6)",
+        "url": "https://www.redhat.com/en/blog/whats-new-post-quantum-cryptography-rhel-101"
+      },
+      {
+        "label": "Red Hat Blog: Post-Quantum Cryptography in RHEL 10 (TEST-PQ & Hybrid Groups)",
+        "url": "https://www.redhat.com/en/blog/post-quantum-cryptography-red-hat-enterprise-linux-10"
+      }
+    ]
   }
 ]

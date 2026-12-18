@@ -2,21 +2,21 @@
   "id": "pulumi",
   "name": "Pulumi",
   "group": "cloud-tech",
-  "cryptoStack": "Go 1.25/1.26 Engine & ESC (crypto/tls) \u00b7 AWS KMS CMKs \u00b7 pulumi-tls",
-  "posture": "Go 1.25/1.26 ESC/CLI inherits client-side X25519MLKEM768; Pulumi Cloud lacks a PQC doc and pulumi-tls supports classical keys only",
-  "roadmapUrl": "https://www.pulumi.com/docs/esc/concepts/customer-managed-keys/",
-  "updated": "2026-12-08",
-  "summary": "Pulumi's Go-based ESC and CLI toolchains inherit Go `crypto/tls` client-side `X25519MLKEM768` on outbound calls to PQ-capable cloud APIs, while Pulumi Cloud lacks a server-side PQC TLS notice and `pulumi-tls` supports only classical `RSA`, `ECDSA`, and `ED25519` keys.",
+  "cryptoStack": "Pulumi Cloud PQ TLS · Go 1.24+/CLI v3.202.0+ · AES-256 · RSA-4096 OIDC/SAML · pulumi-tls",
+  "posture": "Pulumi Cloud and CLI v3.202.0+ negotiate hybrid PQ key exchange (since 2025); OIDC/SAML use RSA-4096 while pulumi-tls remains classical",
+  "roadmapUrl": "https://www.pulumi.com/blog/pulumi-statement-on-post-quantum-cryptography-guidance/",
+  "updated": "2026-12-18",
+  "summary": "Per Pulumi's December 10, 2026 statement, Pulumi Cloud has preferred post-quantum key exchange since 2025, `Pulumi CLI v3.202.0+` (Oct 10, 2025) and providers negotiate PQ key exchange to capable endpoints, secrets/backups use `AES-256`, and OIDC/SAML signing keys use `RSA-4096`. `pulumi-tls` remains classical-only.",
   "products": [
     {
       "name": "Pulumi CLI, ESC & Pulumi Cloud",
       "type": "Infrastructure as Code & Secrets Management",
-      "surface": "Go Client TLS \u00b7 AWS KMS CMKs \u00b7 Cloud API",
-      "status": "in-progress",
-      "statusLabel": "Go Client Inherited \u00b7 Cloud Undocumented",
+      "surface": "Cloud API PQ TLS · CLI v3.202.0+ · AWS KMS AES-256",
+      "status": "ready",
+      "statusLabel": "PQ KEX Live (CLI v3.202.0+ / Cloud)",
       "details": [
-        "Go `1.25+` `pulumi/esc` builds negotiate `X25519MLKEM768` on outbound `crypto/tls` calls, and ESC supports AWS KMS Customer-Managed Keys via OIDC.",
-        "Pulumi Cloud (`api.pulumi.com`) has no published server-side hybrid `ML-KEM` TLS commitment."
+        "Connections to Pulumi Cloud from modern browsers or `Pulumi CLI v3.202.0+` (released October 10, 2025) negotiate post-quantum key exchange (live across Pulumi services since 2025), and CLI/providers prefer PQ key exchange outbound.",
+        "Stack secrets, ESC secrets, S3 storage, and DB backups use `AES-256`; OIDC and SAML signing keys are `RSA-4096` pending standardized PQ identity signatures."
       ]
     },
     {
@@ -32,16 +32,20 @@
   ],
   "references": [
     {
+      "label": "Pulumi Blog: Statement on Post-Quantum Cryptography Guidance (Dec 10, 2026)",
+      "url": "https://www.pulumi.com/blog/pulumi-statement-on-post-quantum-cryptography-guidance/"
+    },
+    {
+      "label": "GitHub: pulumi/pulumi Release v3.202.0 (Oct 10, 2025)",
+      "url": "https://github.com/pulumi/pulumi/releases/tag/v3.202.0"
+    },
+    {
       "label": "Pulumi ESC Docs: Customer-Managed Keys (AWS KMS)",
       "url": "https://www.pulumi.com/docs/esc/concepts/customer-managed-keys/"
     },
     {
       "label": "Pulumi Registry: tls.PrivateKey API Docs",
       "url": "https://www.pulumi.com/registry/packages/tls/api-docs/privatekey/"
-    },
-    {
-      "label": "GitHub: pulumi/esc go.mod",
-      "url": "https://github.com/pulumi/esc/blob/main/go.mod"
     }
   ]
 }

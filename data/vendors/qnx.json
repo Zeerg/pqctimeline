@@ -1,0 +1,48 @@
+{
+  "id": "qnx",
+  "name": "QNX (BlackBerry)",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.0.20 (Default) · OpenSSL 3.5 (Side-by-Side) · qcrypto (3.0 Plugin Only)",
+  "posture": "QNX OS 8.0 ships OpenSSL 3.5 alongside default OpenSSL 3.0.20, while the qcrypto OpenSSL plugin supports 3.0 only",
+  "roadmapUrl": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/crypto_integrators.html",
+  "updated": "2026-12-18",
+  "summary": "QNX OS (BlackBerry) is a safety-critical microkernel RTOS widely deployed in automotive, medical, industrial, and aerospace systems. Official **QNX OS 8.0** integrator documentation confirms it ships **OpenSSL `3.0` as the default** (`3.0.20` in SDP `8.0.4`, May 26, 2026) alongside **OpenSSL `3.5`** (`libcrypto.so.35` / `libssl.so.35`). However, the unified **`qcrypto`** shim's OpenSSL plugin (`qcrypto-openssl-3.so`) supports OpenSSL `3.0` only and lists classical algorithms.",
+  "products": [
+    {
+      "name": "QNX OS 8.0 Side-by-Side OpenSSL 3.5",
+      "type": "Optional RTOS TLS & Crypto Library",
+      "surface": "libcrypto.so.35 · libssl.so.35",
+      "status": "in-progress",
+      "statusLabel": "Side-by-Side (3.5)",
+      "details": [
+        "QNX OS 8.0 documentation (updated December 15, 2026) confirms OpenSSL `3.5` ships alongside default `3.0` as `libcrypto.so.35` and `libssl.so.35` for applications and networking utilities.",
+        "OpenSSL `3.5` enables native `ML-KEM`, `ML-DSA`, `SLH-DSA`, and hybrid `X25519MLKEM768`, but QNX has not published a separate OS-level PQC migration guide or default switch."
+      ]
+    },
+    {
+      "name": "Default OpenSSL 3.0 & qcrypto Plugin (SDP 8.0.4)",
+      "type": "Default RTOS Crypto Abstraction & Library",
+      "surface": "OpenSSL 3.0.20 · qcrypto-openssl-3.so (Classical)",
+      "status": "impacted",
+      "statusLabel": "OpenSSL 3.0 Default",
+      "details": [
+        "QNX SDP `8.0.4` security release notes (May 26, 2026) update the default `com.qnx.qnx800.target.security.crypto.openssl3` library package to **`3.0.20`** (classical only).",
+        "The `qcrypto` OpenSSL plugin (`qcrypto-openssl-3.so`) supports OpenSSL `3.0` only; documented algorithms cover AES, ChaCha20-Poly1305, RSA, DSA, EC, Ed25519, Ed448, SHA-2/3, and BLAKE2/3."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "QNX OS 8.0 Docs: Security Features for System Integrators (OpenSSL 3.0 & 3.5)",
+      "url": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/crypto_integrators.html"
+    },
+    {
+      "label": "QNX SDP 8.0 Docs: qcrypto OpenSSL 3.0 Plugin Reference",
+      "url": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxos.qcrypto/topic/manual/qcrypto_openssl_plugin.html"
+    },
+    {
+      "label": "QNX SDP 8.0.4 Release Notes: Security Updates (OpenSSL 3.0.20, May 26, 2026)",
+      "url": "https://www.qnx.com/developers/docs/relnotes8.0/com.qnx.doc.release_notes/topic/8.0.4_prod_release_notes/8.0.4_security.html"
+    }
+  ]
+}

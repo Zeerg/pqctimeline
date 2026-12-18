@@ -1,0 +1,48 @@
+{
+  "id": "gcore",
+  "name": "Gcore",
+  "group": "cloud-tech",
+  "cryptoStack": "CDN TLS 1.2/1.3 (Legacy Opt-Out) · DoH/DoT (gcoredns.com) · No Public PQC Group Controls",
+  "posture": "EU edge, CDN, and cloud provider recommending TLSv1.2/TLSv1.3 opt-in restrictions on CDN resources and EU-jurisdiction DoH/DoT DNS; documentation does not specify hybrid ML-KEM key exchange or a PQC roadmap",
+  "roadmapUrl": "https://docs.gcore.com/cdn/cdn-resource-options/security/choose-tls-versions",
+  "updated": "2026-12-18",
+  "summary": "Luxembourg-headquartered edge, CDN, DNS, and cloud provider Gcore lets customers restrict CDN TLS versions (`TLSv1.2` and `TLSv1.3` recommended; older protocols permitted when the toggle is left disabled) and operates EU-jurisdiction Public DNS over HTTPS and DNS over TLS (`gcoredns.com`). Gcore's technical docs do not publish `X25519MLKEM768` / `ML-KEM` support, cipher/group controls for PQC, or a PQC migration schedule.",
+  "products": [
+    {
+      "name": "Gcore CDN (TLS Termination)",
+      "type": "Edge CDN & Security",
+      "surface": "Client-to-Edge HTTPS TLS Versions",
+      "status": "impacted",
+      "statusLabel": "No Documented PQC Group Support",
+      "details": [
+        "Per Gcore CDN docs (updated December 17, 2026), the *Change TLS versions* option is disabled by default (allowing `SSLv3`, `TLSv1`, `TLSv1.1`, `TLSv1.2`, and `TLSv1.3`); enabling it defaults to `TLSv1.2` and `TLSv1.3`.",
+        "Documentation exposes no hybrid `X25519MLKEM768` or post-quantum key-exchange policy setting or commitment."
+      ]
+    },
+    {
+      "name": "Gcore Public DNS (DoH & DoT)",
+      "type": "Authoritative & Recursive DNS",
+      "surface": "DNS over HTTPS (443) · DNS over TLS (853)",
+      "status": "impacted",
+      "statusLabel": "Classical Encrypted DNS · No PQC Docs",
+      "details": [
+        "Supports encrypted DNS queries via DoH (port 443) and DoT (port 853, hostname `gcoredns.com`), anonymized and processed under EU jurisdiction.",
+        "No post-quantum TLS key-exchange or `ML-DSA` DNSSEC signing roadmap is documented."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Gcore Docs: Specify TLS Versions Allowed for Content Requests from the CDN",
+      "url": "https://docs.gcore.com/cdn/cdn-resource-options/security/choose-tls-versions"
+    },
+    {
+      "label": "Gcore Docs: Configure DNS over HTTPS and DNS over TLS",
+      "url": "https://docs.gcore.com/dns/configure-doh-and-dot"
+    },
+    {
+      "label": "Gcore Learning: Cybersecurity Solutions and Quantum-Safe Cryptography Overview",
+      "url": "https://gcore.com/learning/cybersecurity-solutions-overview"
+    }
+  ]
+}

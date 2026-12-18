@@ -1,0 +1,58 @@
+{
+  "id": "ory",
+  "name": "Ory",
+  "group": "net-sec",
+  "cryptoStack": "X25519MLKEM768 · SecP256r1MLKEM768 · SecP384r1MLKEM1024 · ML-DSA-44/65/87 (RFC 9964, AKP)",
+  "posture": "Ory Kratos OEL v26.4.32+ ships hybrid ML-KEM TLS 1.3 (including SecP384r1MLKEM1024), v26.4.31+ verifies ML-DSA OIDC ID tokens including FIPS 140-3 builds, and session-to-JWT supports ML-DSA signing",
+  "roadmapUrl": "https://www.ory.com/docs/self-hosted/oel/kratos/changelog",
+  "updated": "2026-12-18",
+  "summary": "Ory builds open-source and enterprise identity and access management (`Kratos`, `Hydra`, `Oathkeeper`, `Keto`). `Ory Kratos OEL v26.4.32` enabled hybrid post-quantum key exchanges (`X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`) on public and admin TLS endpoints and added `tls.curve` tracing on outbound HTTP and SMTP connections. `OEL v26.4.31` (including FIPS 140-3 builds using Go Cryptographic Module `v1.26.0`) accepts `ML-DSA-44`/`65`/`87` OIDC ID tokens (`RFC 9964`, `\"kty\": \"AKP\"`), and session-to-JWT issuance supports `ML-DSA` signing.",
+  "products": [
+    {
+      "name": "Ory Kratos OEL (v26.4.32+) TLS Endpoints & Tracing",
+      "type": "Identity & Authentication Server",
+      "surface": "TLS 1.3 (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024)",
+      "status": "ready",
+      "statusLabel": "Production GA (v26.4.32+)",
+      "details": [
+        "When Kratos terminates TLS directly, public and admin endpoints offer `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` with classical fallback for older clients.",
+        "Traces for outbound HTTP and SMTP connections now record the negotiated key exchange in `tls.curve` to identify classical-only peers."
+      ]
+    },
+    {
+      "name": "Ory Kratos OEL (v26.4.31+) OIDC ML-DSA Verification",
+      "type": "OIDC Relying Party & FIPS 140-3 Build",
+      "surface": "ML-DSA-44 · ML-DSA-65 · ML-DSA-87 (RFC 9964, \"kty\": \"AKP\")",
+      "status": "ready",
+      "statusLabel": "Production GA (v26.4.31+)",
+      "details": [
+        "Accepts generic OpenID Connect ID tokens signed with `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` (`RFC 9964`) when published in JWKS with `\"kty\": \"AKP\"` and listed in `id_token_signing_alg_values_supported`.",
+        "Supported in the OEL `FIPS 140-3` build via Go Cryptographic Module `v1.26.0`."
+      ]
+    },
+    {
+      "name": "Ory Session-to-JWT Token Issuance",
+      "type": "Identity Token Signing",
+      "surface": "JWT Signing (ML-DSA-44, ML-DSA-65, ML-DSA-87)",
+      "status": "ready",
+      "statusLabel": "ML-DSA Signing Supported",
+      "details": [
+        "Ory documentation specifies support for issuing session JSON Web Tokens signed with post-quantum `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` alongside classical RSA, ECDSA, and Ed25519 algorithms."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Ory Docs: Ory Kratos OEL Changelog (v26.4.31 ML-DSA & v26.4.32 Hybrid TLS)",
+      "url": "https://www.ory.com/docs/self-hosted/oel/kratos/changelog"
+    },
+    {
+      "label": "Ory Docs: Generic OpenID Connect Social Sign-In (RFC 9964 ML-DSA / AKP)",
+      "url": "https://www.ory.com/docs/kratos/social-signin/generic"
+    },
+    {
+      "label": "Ory Docs: Issue JWTs for Ory Sessions (ML-DSA-44/65/87)",
+      "url": "https://www.ory.com/docs/identities/session-to-jwt-cors"
+    }
+  ]
+}

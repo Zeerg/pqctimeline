@@ -1,0 +1,62 @@
+{
+  "id": "harness",
+  "name": "Harness",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 (RFC 10024 Edge) · RSA-2048/ECDSA-P256 Leaf Certs · CycloneDX 1.6 CBOM",
+  "posture": "Sample external probe (Dec 7, 2026) shows 25/25 reachable harness.io public hosts negotiating X25519MLKEM768; Cosmos & open-source PQC migration skill generate CycloneDX 1.6 CBOMs and CI/CD guardrails; WebPKI certs remain classical",
+  "roadmapUrl": "https://cosmos.harness.io/post-quantum/report/sample-harness-io",
+  "updated": "2026-12-18",
+  "summary": "Harness published a December 7, 2026 Cosmos external TLS readiness report covering 25 reachable `harness.io` public hosts (all negotiating TLS 1.3 `X25519MLKEM768`, while noting classical fallback, CDN-to-origin, internal mTLS, SSH, and data-at-rest legs are outside that edge probe) and released its open-source `post-quantum-crypto-migration-skill` for evidence-gated `CycloneDX 1.6` CBOM export and CI/STO regression guardrails. Public leaf certificates remain `RSA-2048` or `ECDSA-P256`.",
+  "products": [
+    {
+      "name": "Harness Public Web & API Edge (harness.io)",
+      "type": "CI/CD & Software Delivery SaaS",
+      "surface": "TLS 1.3 · RFC 10024 X25519MLKEM768",
+      "status": "ready",
+      "statusLabel": "25/25 Probed Hosts Hybrid KEM",
+      "details": [
+        "Cosmos by Harness's December 7, 2026 Go `crypto/tls` sample report records 25 of 25 reachable `harness.io` hosts (including `app.harness.io`, `developer.harness.io`, `docs.harness.io`, `idp.harness.io`, `cd.harness.io`, `appsec.harness.io`, and `gcr.harness.io`) negotiating TLS 1.3 `X25519MLKEM768`.",
+        "As the report explicitly notes, this single-handshake public edge probe does not test classical-only fallback retention, CDN-to-origin legs, internal mTLS, SSH, signing roots, or data at rest."
+      ]
+    },
+    {
+      "name": "Cosmos & Open-Source PQC Migration Toolkit",
+      "type": "Developer CBOM & Migration Tooling",
+      "surface": "CycloneDX 1.6 CBOM · Harness CI/STO & CD Gates",
+      "status": "ready",
+      "statusLabel": "Open-Source Skill & Cosmos Live",
+      "details": [
+        "Ships the open-source `harness/post-quantum-crypto-migration-skill` for evidence-gated `CycloneDX 1.6` `cbom.json` inventory and reviewable migration PR generation inside Cosmos and coding agents (with human approval gates).",
+        "Pairs with Harness CI/STO guardrails to block regressions reintroducing classical-only curves and Harness CD checks to verify runtime hybrid PQC negotiation."
+      ]
+    },
+    {
+      "name": "Public WebPKI Leaf Certificates & Internal Estate",
+      "type": "Certificates & Signing Infrastructure",
+      "surface": "RSA-2048 / ECDSA-P256 Public WebPKI",
+      "status": "impacted",
+      "statusLabel": "Classical Leaf Certs",
+      "details": [
+        "All 25 probed `harness.io` public hosts present classical `RSA-2048` or `ECDSA-P256` leaf certificates pending public CA and browser trust program support for post-quantum website certificates."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Cosmos by Harness: PQC Readiness Sample Report — harness.io (Dec 7, 2026)",
+      "url": "https://cosmos.harness.io/post-quantum/report/sample-harness-io"
+    },
+    {
+      "label": "Cosmos by Harness: Post-Quantum Cryptography, Explained for Engineering Teams (Dec 2026)",
+      "url": "https://cosmos.harness.io/post-quantum/blog"
+    },
+    {
+      "label": "Harness Blog: Post-Quantum Readiness — What Enterprises Should Do Now (Dec 7, 2026)",
+      "url": "https://www.harness.io/blog/post-quantum-readiness"
+    },
+    {
+      "label": "GitHub: harness/post-quantum-crypto-migration-skill",
+      "url": "https://github.com/harness/post-quantum-crypto-migration-skill"
+    }
+  ]
+}

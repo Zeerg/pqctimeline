@@ -2118,5 +2118,555 @@
         "url": "https://github.com/spiffe/spire/blob/v1.16.1/pkg/common/tlspolicy/tlspolicy.go"
       }
     ]
+  },
+  {
+    "id": "kgateway-pqc",
+    "name": "kgateway (Kubernetes Gateway API / Envoy)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "kgateway-pqc.yaml",
+    "minVersion": "kgateway v2.1+ (Envoy)",
+    "support": "Hybrid TLS 1.3 (Listener & Backend)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "kgateway's TLS listener documentation specifies X25519MLKEM768 via kgateway.dev/ecdh-curves (and upstream BackendConfigPolicy tls.parameters.ecdhCurves), without documenting SecP384r1MLKEM1024.",
+      "url": "https://kgateway.dev/docs/envoy/latest/setup/listeners/tls-settings/"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "kubernetes",
+      "kgateway",
+      "gateway api",
+      "envoy",
+      "X25519MLKEM768",
+      "ecdh-curves",
+      "backend-tls"
+    ],
+    "summary": "Configures hybrid post-quantum TLS 1.3 on kgateway HTTPS Gateway listeners via kgateway.dev/ecdh-curves and on upstream connections via BackendConfigPolicy tls.parameters.ecdhCurves.",
+    "note": "If kgateway.dev/ecdh-curves is unset, kgateway defaults to Envoy's classical X25519 and P-256 curves. Place X25519MLKEM768 first in the comma-delimited listener option list so modern clients negotiate hybrid PQC while older clients fall back cleanly. kgateway's docs also note that specifying X25519MLKEM768 alone enforces PQ-only key exchange, which breaks clients without ML-KEM support. Setting kgateway.dev/cipher-suites affects TLS 1.2 only; TLS 1.3 suites are not configurable through that option.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# kgateway-pqc.yaml — Hybrid Modern (Downstream Gateway + Upstream BackendConfigPolicy)",
+        "apiVersion: gateway.networking.k8s.io/v1",
+        "kind: Gateway",
+        "metadata:",
+        "  name: {{domain_slug}}-gateway",
+        "  namespace: default",
+        "spec:",
+        "  gatewayClassName: kgateway",
+        "  listeners:",
+        "    - name: https",
+        "      hostname: \"{{domain}}\"",
+        "      protocol: HTTPS",
+        "      port: 443",
+        "      tls:",
+        "        mode: Terminate",
+        "        certificateRefs:",
+        "          - name: {{domain_slug}}-tls",
+        "            kind: Secret",
+        "        options:",
+        "          kgateway.dev/ecdh-curves: \"X25519MLKEM768,X25519,P-256\"",
+        "          kgateway.dev/min-tls-version: \"1.3\"",
+        "          kgateway.dev/max-tls-version: \"1.3\"",
+        "          kgateway.dev/alpn-protocols: \"h2,http/1.1\"",
+        "---",
+        "apiVersion: gateway.kgateway.dev/v1alpha1",
+        "kind: BackendConfigPolicy",
+        "metadata:",
+        "  name: {{domain_slug}}-backend-tls",
+        "  namespace: default",
+        "spec:",
+        "  targetRefs:",
+        "    - group: \"\"",
+        "      kind: Service",
+        "      name: backend-svc",
+        "  tls:",
+        "    sni: \"{{domain}}\"",
+        "    secretRef:",
+        "      name: backend-ca",
+        "    parameters:",
+        "      ecdhCurves:",
+        "        - X25519MLKEM768",
+        "        - X25519",
+        "        - P-256",
+        "      minVersion: \"1.3\"",
+        "      maxVersion: \"1.3\"",
+        "      signatureAlgorithms:",
+        "        - ecdsa_secp384r1_sha384",
+        "        - ecdsa_secp256r1_sha256",
+        "    alpnProtocols:",
+        "      - h2",
+        "      - http/1.1",
+        "    verifySubjectAltNames:",
+        "      - \"{{domain}}\""
+      ],
+      "cnsa2": [
+        "# kgateway-pqc.yaml — CNSA 2.0 TLS 1.3 Hardening (no explicit SecP384r1MLKEM1024 in kgateway docs)",
+        "# kgateway.dev listener TLS docs list X25519MLKEM768 only; pin TLS 1.3 and P-384 signatures here.",
+        "apiVersion: gateway.networking.k8s.io/v1",
+        "kind: Gateway",
+        "metadata:",
+        "  name: {{domain_slug}}-gateway",
+        "  namespace: default",
+        "spec:",
+        "  gatewayClassName: kgateway",
+        "  listeners:",
+        "    - name: https",
+        "      hostname: \"{{domain}}\"",
+        "      protocol: HTTPS",
+        "      port: 443",
+        "      tls:",
+        "        mode: Terminate",
+        "        certificateRefs:",
+        "          - name: {{domain_slug}}-tls-p384",
+        "            kind: Secret",
+        "        options:",
+        "          kgateway.dev/min-tls-version: \"1.3\"",
+        "          kgateway.dev/max-tls-version: \"1.3\"",
+        "          kgateway.dev/signature-algorithms: \"ecdsa_secp384r1_sha384\"",
+        "          kgateway.dev/alpn-protocols: \"h2\""
+      ],
+      "compat": [
+        "# kgateway-pqc.yaml — Transitional (TLS 1.3 Hybrid PQ + Hardened TLS 1.2 Fallback)",
+        "apiVersion: gateway.networking.k8s.io/v1",
+        "kind: Gateway",
+        "metadata:",
+        "  name: {{domain_slug}}-gateway",
+        "  namespace: default",
+        "spec:",
+        "  gatewayClassName: kgateway",
+        "  listeners:",
+        "    - name: https",
+        "      hostname: \"{{domain}}\"",
+        "      protocol: HTTPS",
+        "      port: 443",
+        "      tls:",
+        "        mode: Terminate",
+        "        certificateRefs:",
+        "          - name: {{domain_slug}}-tls",
+        "            kind: Secret",
+        "        options:",
+        "          kgateway.dev/ecdh-curves: \"X25519MLKEM768,X25519,P-256\"",
+        "          kgateway.dev/min-tls-version: \"1.2\"",
+        "          kgateway.dev/max-tls-version: \"1.3\"",
+        "          kgateway.dev/cipher-suites: \"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\"",
+        "          kgateway.dev/signature-algorithms: \"ecdsa_secp256r1_sha256,rsa_pss_rsae_sha256\"",
+        "          kgateway.dev/alpn-protocols: \"h2,http/1.1\""
+      ]
+    },
+    "references": [
+      {
+        "label": "kgateway Docs: Listener TLS Settings (kgateway.dev/ecdh-curves)",
+        "url": "https://kgateway.dev/docs/envoy/latest/setup/listeners/tls-settings/"
+      },
+      {
+        "label": "kgateway Docs: Backend TLS (BackendConfigPolicy ecdhCurves)",
+        "url": "https://kgateway.dev/docs/envoy/latest/security/backend-tls/"
+      }
+    ]
+  },
+  {
+    "id": "f5-nginx-ingress-pqc",
+    "name": "F5 NGINX Ingress Controller (5.8+ / OpenSSL 3.5+)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "nginx-ingress-configmap-pqc.yaml",
+    "minVersion": "nginx/kubernetes-ingress v5.8.1 (OpenSSL 3.5.9)",
+    "support": "Default Hybrid TLS 1.3 + Snippet Override",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "kubernetes",
+      "f5",
+      "nginx",
+      "ingress",
+      "openssl 3.5",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Configures F5's actively maintained NGINX Ingress Controller (distinct from EOL community ingress-nginx) with OpenSSL 3.5+ hybrid X25519MLKEM768 defaults and optional SecP384r1MLKEM1024 via ConfigMap http-snippets.",
+    "note": "F5 NGINX Ingress Controller 5.8.1 Debian 13 (trixie) and Alpine 3.24 images ship NGINX 1.31.10 with OpenSSL 3.5.9, which negotiates X25519MLKEM768 automatically for TLS 1.3 clients and nginx.org/ssl-services backends. Because the controller does not set ssl_ecdh_curve by default, override it through http-snippets only when pinning groups (such as SecP384r1MLKEM1024:MLKEM1024 for CNSA 2.0). Never place TLS 1.3 TLS_AES_* suites inside ssl-ciphers; use ssl_conf_command Ciphersuites instead. The Go 1.24+ controller binary also uses X25519MLKEM768 by default when talking to the Kubernetes API server.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "kubectl exec -n nginx-ingress deploy/nginx-ingress -c nginx -- nginx -V"
+    },
+    "templates": {
+      "hybrid": [
+        "# nginx-ingress-configmap-pqc.yaml — Hybrid Modern (F5 NGINX Ingress Controller 5.8+)",
+        "# Enable snippets on the controller deployment (-enable-snippets) before applying http-snippets.",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: nginx-config",
+        "  namespace: nginx-ingress",
+        "data:",
+        "  ssl-protocols: \"TLSv1.3\"",
+        "  http-snippets: |",
+        "    ssl_ecdh_curve X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1;",
+        "    proxy_ssl_protocols TLSv1.3;"
+      ],
+      "cnsa2": [
+        "# nginx-ingress-configmap-pqc.yaml — CNSA 2.0 (F5 NGINX Ingress Controller 5.8+ / OpenSSL 3.5+)",
+        "# Pins TLS 1.3, Level 5 ML-KEM-1024 groups, and TLS_AES_256_GCM_SHA384 via ssl_conf_command.",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: nginx-config",
+        "  namespace: nginx-ingress",
+        "data:",
+        "  ssl-protocols: \"TLSv1.3\"",
+        "  http-snippets: |",
+        "    ssl_ecdh_curve SecP384r1MLKEM1024:MLKEM1024;",
+        "    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384;",
+        "    proxy_ssl_protocols TLSv1.3;"
+      ],
+      "compat": [
+        "# nginx-ingress-configmap-pqc.yaml — Transitional (TLS 1.3 Hybrid PQ + Hardened TLS 1.2 Fallback)",
+        "# Keep only TLS 1.2 suites in ssl-ciphers (never TLS_AES_*).",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: nginx-config",
+        "  namespace: nginx-ingress",
+        "data:",
+        "  ssl-protocols: \"TLSv1.2 TLSv1.3\"",
+        "  ssl-prefer-server-ciphers: \"True\"",
+        "  ssl-ciphers: \"ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305\"",
+        "  http-snippets: |",
+        "    ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;"
+      ]
+    },
+    "references": [
+      {
+        "label": "NGINX Blog: Post-Quantum TLS in NGINX Ingress Controller 5.8",
+        "url": "https://blog.nginx.org/blog/post-quantum-tls-in-nginx-ingress-controller"
+      },
+      {
+        "label": "F5 NGINX Ingress Controller ConfigMap Resource Reference",
+        "url": "https://docs.f5.com/nginx-ingress-controller/configuration/global-configuration/configmap-resource/"
+      },
+      {
+        "label": "nginx/kubernetes-ingress v5.8.1 Release Notes",
+        "url": "https://github.com/nginx/kubernetes-ingress/releases/tag/v5.8.1"
+      },
+      {
+        "label": "NGINX ngx_http_ssl_module Reference (ssl_ecdh_curve)",
+        "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+      }
+    ]
+  },
+  {
+    "id": "haproxy-k8s-ingress-pqc",
+    "name": "HAProxy Kubernetes Ingress (Global CRD)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "haproxy-k8s-ingress-global-pqc.yaml",
+    "minVersion": "HAProxy KIC (Global CRD v1) · OpenSSL 3.5+",
+    "support": "Native Global CRD ssl_default_bind_curves",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "kubernetes",
+      "haproxy",
+      "ingress",
+      "crd",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Configures frontend and backend TLS 1.3 post-quantum key-exchange groups via the typed HAProxy Kubernetes Ingress Controller Global CRD.",
+    "note": "The `Global` CRD (`ingress.v1.haproxy.org/v1`) schema defines typed fields `ssl_default_bind_curves`, `ssl_default_server_curves`, `ssl_default_bind_ciphersuites`, and `ssl_default_bind_options`, referenced by the controller ConfigMap key `cr-global`. Ensure the HAProxy container image links against OpenSSL 3.5+; older OpenSSL builds reject `X25519MLKEM768` and `SecP384r1MLKEM1024` during HAProxy config validation.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# HAProxy Kubernetes Ingress Controller — Hybrid Modern (Global CRD + ConfigMap)",
+        "# Requires: HAProxy linked against OpenSSL 3.5+",
+        "apiVersion: ingress.v1.haproxy.org/v1",
+        "kind: Global",
+        "metadata:",
+        "  name: pqc-global",
+        "  namespace: haproxy-controller",
+        "spec:",
+        "  config:",
+        "    ssl_default_bind_options: \"ssl-min-ver TLSv1.3 no-tls-tickets\"",
+        "    ssl_default_bind_ciphersuites: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "    ssl_default_bind_curves: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1\"",
+        "    ssl_default_server_options: \"ssl-min-ver TLSv1.3 no-tls-tickets\"",
+        "    ssl_default_server_curves: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1\"",
+        "---",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: haproxy-kubernetes-ingress",
+        "  namespace: haproxy-controller",
+        "data:",
+        "  cr-global: haproxy-controller/pqc-global"
+      ],
+      "cnsa2": [
+        "# HAProxy Kubernetes Ingress Controller — CNSA 2.0 (ML-KEM-1024 hybrid + P-384)",
+        "# Classical P-384 remains listed for interop; verify negotiated group per endpoint.",
+        "apiVersion: ingress.v1.haproxy.org/v1",
+        "kind: Global",
+        "metadata:",
+        "  name: pqc-global-cnsa2",
+        "  namespace: haproxy-controller",
+        "spec:",
+        "  config:",
+        "    ssl_default_bind_options: \"ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3 no-tls-tickets\"",
+        "    ssl_default_bind_ciphersuites: \"TLS_AES_256_GCM_SHA384\"",
+        "    ssl_default_bind_curves: \"SecP384r1MLKEM1024:P-384\"",
+        "    ssl_default_server_options: \"ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3 no-tls-tickets\"",
+        "    ssl_default_server_ciphersuites: \"TLS_AES_256_GCM_SHA384\"",
+        "    ssl_default_server_curves: \"SecP384r1MLKEM1024:P-384\"",
+        "---",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: haproxy-kubernetes-ingress",
+        "  namespace: haproxy-controller",
+        "data:",
+        "  cr-global: haproxy-controller/pqc-global-cnsa2"
+      ],
+      "compat": [
+        "# HAProxy Kubernetes Ingress Controller — Transitional (TLS 1.2 + TLS 1.3 Hybrid)",
+        "apiVersion: ingress.v1.haproxy.org/v1",
+        "kind: Global",
+        "metadata:",
+        "  name: pqc-global-compat",
+        "  namespace: haproxy-controller",
+        "spec:",
+        "  config:",
+        "    ssl_default_bind_options: \"ssl-min-ver TLSv1.2 no-tls-tickets\"",
+        "    ssl_default_bind_ciphersuites: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "    ssl_default_bind_ciphers: \"ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305\"",
+        "    ssl_default_bind_curves: \"X25519MLKEM768:X25519:prime256v1:secp384r1\"",
+        "    ssl_default_server_options: \"ssl-min-ver TLSv1.2 no-tls-tickets\"",
+        "    ssl_default_server_curves: \"X25519MLKEM768:X25519:prime256v1:secp384r1\"",
+        "---",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: haproxy-kubernetes-ingress",
+        "  namespace: haproxy-controller",
+        "data:",
+        "  cr-global: haproxy-controller/pqc-global-compat"
+      ]
+    },
+    "references": [
+      {
+        "label": "HAProxy KIC Global CRD Schema (ingress.v1.haproxy.org_globals.yaml)",
+        "url": "https://github.com/haproxytech/kubernetes-ingress/blob/master/crs/definition/ingress.v1.haproxy.org_globals.yaml"
+      },
+      {
+        "label": "HAProxy KIC Custom Resources Documentation (cr-global)",
+        "url": "https://raw.githubusercontent.com/haproxytech/kubernetes-ingress/master/documentation/custom-resources.md"
+      },
+      {
+        "label": "HAProxy 3.2 Configuration Manual (ssl-default-bind-curves)",
+        "url": "https://docs.haproxy.org/3.2/configuration.html"
+      }
+    ]
+  },
+  {
+    "id": "gcp-service-mesh-pqc",
+    "name": "Google Cloud Service Mesh (1.32+ Default PQ-TLS)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "gcp-service-mesh-pqc.yaml",
+    "minVersion": "In-cluster Cloud Service Mesh 1.32+",
+    "support": "Default On (X25519MLKEM768)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "In-cluster Cloud Service Mesh 1.32+ enables X25519MLKEM768 by default and documents only a boolean opt-out (envoy.reloadable_features.pqc_default_ecdh_curves: \"false\"), with no built-in ML-KEM-1024 toggle.",
+      "url": "https://docs.cloud.google.com/service-mesh/docs/enable-optional-features-in-cluster"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "gcp",
+      "cloud service mesh",
+      "istio",
+      "envoy",
+      "X25519MLKEM768",
+      "mtls",
+      "pmtud"
+    ],
+    "summary": "Enforces STRICT mTLS alongside Cloud Service Mesh 1.32+'s default hybrid X25519MLKEM768 key exchange, and provides the documented mesh-wide and per-pod opt-out overlays for legacy middleboxes or PMTUD blackholes.",
+    "note": "Post-quantum TLS 1.3 `ClientHello` messages are roughly 1.5–2 KB and span two TCP segments on standard 1,460–1,500-byte MTUs. Watch Envoy counters `upstream_cx_connect_timeout` and `downstream_listener_filter_remote_close` if DPI middleboxes or firewalls sit in cross-cluster, gateway, or egress paths; apply the `compat` opt-out overlay only while remediating affected network devices.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "kubectl get peerauthentication --all-namespaces -o wide",
+      "compat": "kubectl exec deploy/<workload> -c istio-proxy -- curl -s localhost:15000/stats | grep -E 'upstream_cx_connect_timeout|downstream_listener_filter_remote_close'"
+    },
+    "templates": {
+      "hybrid": [
+        "# Cloud Service Mesh 1.32+ — Hybrid Modern (Default X25519MLKEM768 + STRICT mTLS)",
+        "# In-cluster Cloud Service Mesh 1.32+ enables X25519MLKEM768 over TLS 1.3 by default.",
+        "apiVersion: security.istio.io/v1",
+        "kind: PeerAuthentication",
+        "metadata:",
+        "  name: default",
+        "  namespace: istio-system",
+        "spec:",
+        "  mtls:",
+        "    mode: STRICT",
+        "---",
+        "# Optional explicit keep-on setting (also pairs with recommended distroless proxy images)",
+        "apiVersion: install.istio.io/v1alpha1",
+        "kind: IstioOperator",
+        "spec:",
+        "  meshConfig:",
+        "    defaultConfig:",
+        "      runtimeValues:",
+        "        envoy.reloadable_features.pqc_default_ecdh_curves: \"true\"",
+        "      image:",
+        "        imageType: distroless"
+      ],
+      "cnsa2": [
+        "# Cloud Service Mesh — Enforce STRICT mTLS (No Built-in ML-KEM-1024-Only Toggle)",
+        "# Check negotiated curves and FIPS 140-3 data-plane build requirements per cluster.",
+        "apiVersion: security.istio.io/v1",
+        "kind: PeerAuthentication",
+        "metadata:",
+        "  name: default",
+        "  namespace: istio-system",
+        "spec:",
+        "  mtls:",
+        "    mode: STRICT"
+      ],
+      "compat": [
+        "# Cloud Service Mesh 1.32+ — Transitional Opt-Out for Legacy Middleboxes / PMTUD Blackholes",
+        "# Option A: Mesh-wide IstioOperator overlay (restart workload pods after applying)",
+        "apiVersion: install.istio.io/v1alpha1",
+        "kind: IstioOperator",
+        "spec:",
+        "  meshConfig:",
+        "    defaultConfig:",
+        "      runtimeValues:",
+        "        envoy.reloadable_features.pqc_default_ecdh_curves: \"false\"",
+        "---",
+        "# Option B: Per-pod annotation to isolate a single affected workload (restart deployment)",
+        "apiVersion: apps/v1",
+        "kind: Deployment",
+        "metadata:",
+        "  name: {{domain_slug}}",
+        "spec:",
+        "  template:",
+        "    metadata:",
+        "      annotations:",
+        "        proxy.istio.io/config: |",
+        "          runtimeValues:",
+        "            envoy.reloadable_features.pqc_default_ecdh_curves: \"false\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Google Cloud Service Mesh: Security Overview (1.32+ X25519MLKEM768 Default)",
+        "url": "https://docs.cloud.google.com/service-mesh/docs/security/security-overview"
+      },
+      {
+        "label": "Google Cloud Service Mesh: Enable Optional Features (PQC Opt-Out Overlay)",
+        "url": "https://docs.cloud.google.com/service-mesh/docs/enable-optional-features-in-cluster"
+      },
+      {
+        "label": "Google Cloud Service Mesh: Troubleshoot PQC TLS Handshake Failures",
+        "url": "https://docs.cloud.google.com/service-mesh/docs/troubleshooting/troubleshoot-traffic"
+      }
+    ]
+  },
+  {
+    "id": "azure-aks-pqc",
+    "name": "Azure Kubernetes Service (AKS PQ-TLS Audit)",
+    "category": "k8s",
+    "lang": "bash",
+    "filename": "azure-aks-pqc-audit.sh",
+    "minVersion": "AKS K8s 1.38+ (or Apr 30, 2027 rollout)",
+    "support": "Mandatory Default Rollout (X25519MLKEM768)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "AKS managed components (kubelet, containerd, add-ons) adopt X25519MLKEM768 (0x11EC) automatically with no customer opt-out and no ML-KEM-1024 selector.",
+      "url": "https://github.com/Azure/AKS/issues/6087"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "azure",
+      "aks",
+      "kubernetes",
+      "X25519MLKEM768",
+      "firewall",
+      "nva",
+      "resource-graph"
+    ],
+    "summary": "Identifies AKS clusters routing outbound traffic through third-party firewalls, NVAs, proxies, or IPS devices ahead of AKS's mandatory post-quantum TLS 1.3 rollout (K8s 1.38+ and April 30, 2027 00:00 UTC).",
+    "note": "Azure services (AKS API server, Microsoft Entra ID, Microsoft Artifact Registry) and Azure Firewall already support these handshakes. Failures occur when third-party firewalls, NVAs, TLS-inspecting proxies, or IPS devices reset/drop multi-segment >=1.5 KB ClientHello packets, `X25519MLKEM768` (`0x11EC`), or ML-DSA signature algorithm offers (`0x0904`–`0x0906`). You cannot opt AKS-managed components out — do not modify managed add-on images.",
+    "verify": {
+      "hybrid": "az aks show --resource-group <rg> --name <cluster> --query '{k8s:currentKubernetesVersion,outbound:networkProfile.outboundType,autoUpgrade:autoUpgradeProfile.upgradeChannel}'",
+      "cnsa2": "az aks get-upgrades --resource-group <rg> --name <cluster> -o table",
+      "compat": "az graph query -q \"resources | where type =~ 'microsoft.containerservice/managedclusters' | project name, resourceGroup, location, outboundType=properties.networkProfile.outboundType\""
+    },
+    "templates": {
+      "hybrid": [
+        "# azure-aks-pqc-audit.sh — Find AKS Clusters With Inspected Egress Paths (Azure/AKS#6087)",
+        "# Clusters on userDefinedRouting, none, or HTTP/HTTPS proxy must pass PQ-TLS path checks",
+        "# before Kubernetes 1.38 or April 30, 2027 00:00 UTC (whichever comes first).",
+        "",
+        "az graph query -q \"",
+        "resources",
+        "| where type =~ 'microsoft.containerservice/managedclusters'",
+        "| extend outboundType = tostring(properties.networkProfile.outboundType),",
+        "         httpProxy = tostring(properties.httpProxyConfig.httpProxy),",
+        "         httpsProxy = tostring(properties.httpProxyConfig.httpsProxy)",
+        "| where outboundType in~ ('userDefinedRouting', 'none') or isnotempty(httpProxy) or isnotempty(httpsProxy)",
+        "| project name, resourceGroup, subscriptionId, location, outboundType",
+        "\" -o table"
+      ],
+      "cnsa2": [
+        "# azure-aks-pqc-audit.sh — Check Upgrade Channel & Middlebox Requirements",
+        "# AKS components offer X25519MLKEM768 (0x11EC) and ML-DSA signature algorithms (0x0904-0x0906).",
+        "# No customer setting exists to force ML-KEM-1024 on AKS-managed components.",
+        "",
+        "# 1. Check current Kubernetes version and auto-upgrade channel (rapid moves to 1.38+ first)",
+        "az aks show --resource-group <rg> --name <cluster> \\",
+        "  --query '{k8s:currentKubernetesVersion,autoUpgrade:autoUpgradeProfile.upgradeChannel,outbound:networkProfile.outboundType}'",
+        "",
+        "# 2. Confirm every firewall, NVA, IPS, or TLS-inspecting proxy in node/pod/private-endpoint paths:",
+        "#    - Accepts >= 1.5 KB TLS 1.3 ClientHello messages across multiple TCP segments",
+        "#    - Allows key share 0x11EC without resetting connections",
+        "#    - Does not drop ClientHello listing signature_algorithms 0x0904 to 0x0906"
+      ],
+      "compat": [
+        "# azure-aks-pqc-audit.sh — List Clusters Using Private/Custom Egress During Remediation",
+        "# Note: You cannot opt AKS-managed components out; AKS reverts changes to managed add-ons.",
+        "# While upgrading third-party firewalls/IPS, ask security teams for narrowly scoped",
+        "# TLS-inspection or signature exclusions covering AKS-required outbound endpoints.",
+        "",
+        "az aks list --query \"[].{name:name,rg:resourceGroup,k8s:currentKubernetesVersion,outbound:networkProfile.outboundType,proxy:httpProxyConfig.httpsProxy}\" -o table",
+        "",
+        "# Use the Go 1.27 validation program linked in Azure/AKS#6087 from a node or same egress path",
+        "# (AKS notes curl and openssl s_client send a different TLS handshake fingerprint)."
+      ]
+    },
+    "references": [
+      {
+        "label": "Azure/AKS Issue #6087: AKS Is Adopting Post-Quantum TLS (Action Required)",
+        "url": "https://github.com/Azure/AKS/issues/6087"
+      },
+      {
+        "label": "Microsoft Learn: Control Egress Traffic for AKS (Outbound Rules)",
+        "url": "https://learn.microsoft.com/en-us/azure/aks/outbound-rules-control-egress"
+      },
+      {
+        "label": "Microsoft Learn: Automatically Upgrade an AKS Cluster (Channels)",
+        "url": "https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster"
+      }
+    ]
   }
 ]

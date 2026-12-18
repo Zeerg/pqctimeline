@@ -1,0 +1,55 @@
+{
+  "id": "clerk",
+  "name": "Clerk",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 · RSA-3072 (RS256) Interim Signing Keys · Planned ML-DSA Sessions",
+  "posture": "Hybrid X25519MLKEM768 TLS 1.3 live; new apps default to RSA-3072 signing keys (Dec 4, 2026) with opt-in rotation for existing apps; TLS certs moving off P-256 CAs by Jan 15, 2027; PQ session token signatures planned Q1 2027",
+  "roadmapUrl": "https://clerk.com/docs/guides/how-clerk-works/security/post-quantum-cryptography",
+  "updated": "2026-12-18",
+  "summary": "Clerk supports hybrid `X25519MLKEM768` key exchange over TLS 1.3 for connections to its APIs and Frontend API. On December 4, 2026, Clerk switched new applications to `RSA-3072` (`RS256`) signing keys as an interim measure with opt-in upgrades for existing apps, scheduled TLS certificate migration off `P-256` CAs by January 15, 2027, and targeted post-quantum session token signatures for Q1 2027.",
+  "products": [
+    {
+      "name": "Clerk API & Frontend API Transport",
+      "type": "Developer Authentication SaaS",
+      "surface": "TLS 1.3 · Hybrid X25519MLKEM768",
+      "status": "ready",
+      "statusLabel": "Hybrid X25519MLKEM768 Live",
+      "details": [
+        "Connections to Clerk support hybrid post-quantum key exchange (`X25519MLKEM768`) over TLS 1.3 with classical fallback for non-supporting clients.",
+        "Organizations proxying the Clerk Frontend API must ensure their proxy negotiates hybrid key exchange on both browser-facing and Clerk-facing legs."
+      ]
+    },
+    {
+      "name": "Session & JWT Template Signing Keys",
+      "type": "Token Signing & JWKS",
+      "surface": "RSA-3072 (RS256) · Planned Post-Quantum Signatures",
+      "status": "in-progress",
+      "statusLabel": "RSA-3072 Interim · PQ Q1 2027",
+      "details": [
+        "Since December 4, 2026, new Clerk applications receive `RSA-3072` (`RS256`) signing keys instead of `RSA-2048` (about 170 chars longer per token). Existing applications can opt in to `RSA-3072` rotation in the Dashboard (pinned `jwtKey`/`CLERK_JWT_KEY` verification requires `@clerk/backend` `3.36.0+` / `2.35.0+`, or `3.38.0+` / `2.36.0+` for multi-key pinning).",
+        "Post-quantum session token signatures are planned for Q1 2027; Clerk notes `ML-DSA-44` signatures (~3,200 characters) require changes to token delivery and SDKs to stay within the 4 KB cookie limit."
+      ]
+    },
+    {
+      "name": "TLS Certificates & Federated/M2M Tokens",
+      "type": "WebPKI & OAuth/OIDC Tokens",
+      "surface": "Domain TLS Chains · M2M / OAuth / OIDC",
+      "status": "impacted",
+      "statusLabel": "Classical Chains & Tokens",
+      "details": [
+        "Clerk is moving managed domain TLS certificates off `P-256` CA chains by January 15, 2027 ahead of Chrome's March 15, 2027 distrust deadline; operators proxying the Frontend API must audit their own proxy certificate chains.",
+        "M2M, OAuth, and OIDC tokens remain classical pending standards updates (OIDC requires RSA ID tokens); symmetric `HS256` custom JWT template keys are unaffected by Shor's algorithm."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Clerk Docs: Post-Quantum Cryptography at Clerk (Updated Dec 17, 2026)",
+      "url": "https://clerk.com/docs/guides/how-clerk-works/security/post-quantum-cryptography"
+    },
+    {
+      "label": "Clerk Changelog: 3072-Bit Signing Keys for New Applications (Dec 4, 2026)",
+      "url": "https://clerk.com/changelog/2026-12-04-rsa-3072-signing-keys"
+    }
+  ]
+}

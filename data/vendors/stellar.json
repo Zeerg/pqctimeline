@@ -1,0 +1,59 @@
+{
+  "id": "stellar",
+  "name": "Stellar",
+  "group": "cloud-tech",
+  "cryptoStack": "Protocol 30 / CAP-87 (ML-DSA-44/65/87 in Soroban) · Classical Ed25519 G... Accounts & SCP",
+  "posture": "Stage 1 live on mainnet since Protocol 30 (CAP-87): Soroban smart contracts verify FIPS 204 ML-DSA-44/65/87 for C... contract accounts; G... accounts planned Q1 2027; Ed25519 deprecation prep Q2 2027",
+  "roadmapUrl": "https://developers.stellar.org/docs/build/quantum-readiness",
+  "updated": "2026-12-18",
+  "summary": "The Stellar Development Foundation (SDF) shipped Stage 1 of its Quantum Preparedness Plan on Stellar mainnet in Protocol 30 (`CAP-87`), adding Soroban host functions that verify NIST FIPS 204 `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` signatures for smart-contract (`C...`) accounts. Classic `G...` accounts (including exchanges, custodians, anchors, and asset issuers) remain on `Ed25519` until Stage 2 (planned Q1 2027), with `Ed25519` deprecation prep planned by Q2 2027 and Stellar Consensus Protocol (SCP) validator upgrades unscheduled.",
+  "products": [
+    {
+      "name": "Soroban Smart Contracts (Stage 1 / CAP-87)",
+      "type": "Financial Blockchain Network",
+      "surface": "FIPS 204 ML-DSA Signature Verification",
+      "status": "ready",
+      "statusLabel": "ML-DSA-44/65/87 Live On Mainnet (Protocol 30)",
+      "details": [
+        "Protocol 30 (`CAP-87`) added native `ML-DSA` verification host functions to Soroban, enabling smart-contract (`C...`) wallets to enforce `ML-DSA-44`, `ML-DSA-65`, or `ML-DSA-87` authorization (and hybrid multisig combining `Ed25519` + `ML-DSA`).",
+        "Contracts authorizing users via `require_auth` work with `ML-DSA` contract accounts without changes; contracts calling `ed25519_verify` directly or assuming `G...` addresses must be reviewed."
+      ]
+    },
+    {
+      "name": "Classic Accounts (G... Addresses) — Stage 2 & 3",
+      "type": "Account & Asset Issuance Layer",
+      "surface": "Post-Quantum Transaction Signers",
+      "status": "in-progress",
+      "statusLabel": "Stage 2 Planned Q1 2027 · Stage 3 Prep Q2 2027",
+      "details": [
+        "Stage 2 plans to add post-quantum signers to classic `G...` accounts without changing the account's public key or moving balances (targeted for Q1 2027).",
+        "Stage 3 targets preparation for deprecating `Ed25519` for new transaction authorization by Q2 2027, with activation tied to quantum-computing progress and ecosystem readiness."
+      ]
+    },
+    {
+      "name": "Stellar Consensus Protocol (SCP) & Fee Relayers",
+      "type": "Consensus & Validator Network",
+      "surface": "Ed25519 Validator & Relayer Signatures",
+      "status": "impacted",
+      "statusLabel": "Classical Ed25519 · Upgrade Unscheduled",
+      "details": [
+        "Network consensus signatures are excluded from `CAP-87` and will require a separate future SCP upgrade with no published date.",
+        "Classic `G...` wallets, custodians, asset issuers, and relayers/fee payers remain on `Ed25519` today."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Stellar Docs: Quantum Readiness — Post-Quantum Signatures on Stellar",
+      "url": "https://developers.stellar.org/docs/build/quantum-readiness"
+    },
+    {
+      "label": "Stellar Docs: Upgrading Existing Accounts to ML-DSA",
+      "url": "https://developers.stellar.org/docs/build/quantum-readiness/upgrade-existing-accounts"
+    },
+    {
+      "label": "Stellar Protocol Meeting (Sep 17, 2026): CAP-87 Presentation",
+      "url": "https://developers.stellar.org/meetings/2026/09/17/protocol"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "cz-nic",
+  "name": "CZ.NIC (Knot DNS & Knot Resolver)",
+  "group": "net-sec",
+  "cryptoStack": "Knot DNS 3.6.3 · ML-DSA-44 DNSKEY (via GnuTLS + leancrypto) · GROUP-X25519-MLKEM768 TLS · libngtcp2 1.26.0",
+  "posture": "Knot DNS 3.6.3 (Dec 9, 2026) adds ML-DSA-44 DNSKEY signing (when GnuTLS links leancrypto) and GROUP-X25519-MLKEM768 TLS priority; Knot Resolver 6.5.1 lacks documented PQC configuration",
+  "roadmapUrl": "https://www.knot-dns.cz/2026-12-09-version-363.html",
+  "updated": "2026-12-18",
+  "summary": "CZ.NIC develops the open-source `Knot DNS` authoritative server and `Knot Resolver` recursive DNS resolver. `Knot DNS 3.6.3` (released December 9, 2026) added support for the post-quantum `ML-DSA-44` (`mldsa44`) DNSKEY signing algorithm in `knotd` and `libknot` (requiring GnuTLS linked against `leancrypto`), switched `libknot` TLS priority from `GROUP-X25519` to `GROUP-X25519-MLKEM768` where available, upgraded embedded `libngtcp2` to `1.26.0`, and resolved multiple DoQ/`kdig` issues reported by PQ Crypta. `Knot Resolver 6.5.1` documents DNSSEC validation and DoT/DoH/DoQ via GnuTLS without native PQC options.",
+  "products": [
+    {
+      "name": "Knot DNS 3.6.3 (knotd & libknot)",
+      "type": "Authoritative DNS Server & Library",
+      "surface": "DNSSEC Signing (ML-DSA-44) · DoT / DoH / DoQ TLS (X25519MLKEM768)",
+      "status": "ready",
+      "statusLabel": "Shipped (v3.6.3, Dec 2026)",
+      "details": [
+        "Added `ML-DSA-44` (`mldsa44`) DNSKEY algorithm support in both `knotd` (`policy.algorithm`) and `libknot`; the 3.6 reference manual notes `mldsa44` is available only when GnuTLS is linked against the `leancrypto` library.",
+        "Replaced `libknot`'s `GROUP-X25519` TLS priority with `GROUP-X25519-MLKEM768` when available, upgraded embedded `libngtcp2` to `1.26.0`, lowered TLS/QUIC session ticket lifetime to `600` seconds, and fixed DoQ/`kdig` TLS priority and SNI handling bugs reported by PQ Crypta."
+      ]
+    },
+    {
+      "name": "Knot Resolver 6.5.1",
+      "type": "Recursive DNS Resolver",
+      "surface": "DNSSEC Validation · DoT / DoH / DoQ (GnuTLS)",
+      "status": "impacted",
+      "statusLabel": "Classical / Not Documented",
+      "details": [
+        "Official `6.5.1` documentation covers strict DNSSEC validation (enabled by default since `4.0`) and encrypted DNS over DoT, DoH, and DoQ using GnuTLS.",
+        "Neither the TLS server configuration guide nor the DNSSEC documentation lists `ML-KEM` hybrid group tuning or `ML-DSA` DNSSEC validation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Knot DNS Release Notes: Version 3.6.3 (Dec 9, 2026)",
+      "url": "https://www.knot-dns.cz/2026-12-09-version-363.html"
+    },
+    {
+      "label": "Knot DNS 3.6 Reference Manual (policy.algorithm / mldsa44)",
+      "url": "https://www.knot-dns.cz/docs/3.6/html/reference.html"
+    },
+    {
+      "label": "Knot Resolver Docs: DoT, DoH and DoQ (Encrypted DNS)",
+      "url": "https://www.knot-resolver.cz/documentation/latest/config-network-server-tls.html"
+    },
+    {
+      "label": "Knot Resolver Docs: DNSSEC Validation",
+      "url": "https://www.knot-resolver.cz/documentation/latest/config-dnssec.html"
+    }
+  ]
+}
