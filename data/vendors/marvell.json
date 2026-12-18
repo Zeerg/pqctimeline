@@ -2,20 +2,21 @@
   "id": "marvell",
   "name": "Marvell (LiquidSecurity HSM)",
   "group": "hw-pki",
-  "cryptoStack": "LiquidSecurity PCIe HSM Adapters · Cloud HSM Fleets",
-  "posture": "High-density cloud HSM silicon; PQC (ML-KEM / ML-DSA) offload and firmware roadmap tracked, legacy cards need refresh",
-  "roadmapUrl": "https://investor.marvell.com/news-events/press-releases/detail/214/marvell-launches-liquidsecurity-2-module-to-empower-best-in-class-hsm-as-a-service-for-the-multi-cloud-era",
-  "summary": "Marvell LiquidSecurity HSM adapters provide high-density, multi-tenant PCIe hardware key custody for hyperscale cloud KMS and HSM services. Quantum-safe protection depends on firmware and silicon support for `ML-KEM` and `ML-DSA` offload and on retiring older cards that only accelerate classical RSA/ECC.",
+  "cryptoStack": "LiquidSecurity 2 PCIe HSM · FIPS 140-3 #4703 · ML-KEM / ML-DSA (Non-Approved Mode)",
+  "posture": "LS2 FIPS 140-3 #4703 security policy (Aug 2026) documents implemented ML-KEM, ML-DSA & hybrid ops pending FIPS approval; legacy cards impacted",
+  "roadmapUrl": "https://csrc.nist.gov/CSRC/media/projects/cryptographic-module-validation-program/documents/security-policies/140sp4703.pdf",
+  "updated": "2026-12-18",
+  "summary": "Marvell's **LiquidSecurity 2 (`LS2`) HSM** NIST FIPS 140-3 Certificate `#4703` Non-Proprietary Security Policy (Rev 1.0.5, August 25, 2026) explicitly documents implemented `ML-KEM`, `ML-DSA`, and hybrid `ML-DSA`+`ECDSA` primitives (`CN_PQC_GENERATE_KEY_PAIR`, `CN_PQC_CRYPTO_SIG_GEN`/`VERIFY`, `CN_PQC_CRYPTO_HYBRID_SIG_GEN`/`VERIFY`), currently designated `(non-compliant)` in FIPS approved mode pending PQC validation.",
   "products": [
     {
       "name": "LiquidSecurity HSM Adapters",
       "type": "Cloud-Scale PCIe HSM",
-      "surface": "Key Custody · RSA/ECC Offload · Partitioned Multi-Tenancy",
+      "surface": "Key Custody · ML-KEM / ML-DSA / Hybrid Ops · Multi-Tenant HSM",
       "status": "in-progress",
-      "statusLabel": "PQC Firmware Roadmap",
+      "statusLabel": "PQC Implemented · FIPS Approval Pending",
       "details": [
-        "OCTEON DPU-based LiquidSecurity 2 (`LS2`) modules are NIST FIPS 140-3 Level 3 certified and designed to be field-updated for post-quantum cryptography; confirm your cloud provider's FIPS 204 `ML-DSA` and FIPS 203 `ML-KEM` support status before migrating signing roots.",
-        "Prefer `LMS`/`XMSS` (NIST SP 800-208) firmware signing for long-lived HSM firmware until lattice signing is validated."
+        "FIPS 140-3 `#4703` Security Policy (Rev 1.0.5, Aug 25, 2026) lists `ML-KEM` keygen/encap/decap, `ML-DSA` keygen/sign/verify, and hybrid `ML-DSA`+`ECDSA` signing commands in the `LS2` firmware as `(non-compliant)` outside the FIPS-approved boundary pending validation.",
+        "Confirm your cloud HSM provider's production availability and FIPS 203/204 CAVP/CMVP validation status before migrating signing roots; prefer `LMS`/`XMSS` (`SP 800-208`) firmware signing until validated."
       ]
     },
     {
@@ -31,6 +32,10 @@
   ],
   "references": [
     {
+      "label": "NIST CMVP: Marvell LS2 HSM Family FIPS 140-3 #4703 Security Policy (Rev 1.0.5, Aug 25, 2026)",
+      "url": "https://csrc.nist.gov/CSRC/media/projects/cryptographic-module-validation-program/documents/security-policies/140sp4703.pdf"
+    },
+    {
       "label": "Marvell: LiquidSecurity 2 HSM Module (Field-Updatable PQC Architecture)",
       "url": "https://investor.marvell.com/news-events/press-releases/detail/214/marvell-launches-liquidsecurity-2-module-to-empower-best-in-class-hsm-as-a-service-for-the-multi-cloud-era"
     },
@@ -38,6 +43,5 @@
       "label": "Marvell: NIST FIPS 140-3 Level 3 LiquidSecurity HSM Integration in Azure",
       "url": "https://investor.marvell.com/news-events/press-releases/detail/131/microsoft-integrates-marvell-nist-fips-140-3-level-3-compliant-liquidsecurity-hsms-into-azure-key-vault-and-managed-hsm-services"
     }
-  ],
-  "updated": "2026-12-07"
+  ]
 }

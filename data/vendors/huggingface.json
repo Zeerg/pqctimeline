@@ -2,21 +2,21 @@
   "id": "huggingface",
   "name": "Hugging Face",
   "group": "cloud-tech",
-  "cryptoStack": "Hub HTTPS/TLS · Git over SSH · Inference Endpoints (TLS / PrivateLink)",
-  "posture": "No published PQC roadmap; Hub HTTPS, Git over SSH, and dedicated Inference Endpoints rely on classical TLS and SSH cryptography",
-  "roadmapUrl": "https://huggingface.co/docs/hub/en/security",
-  "updated": "2026-12-07",
-  "summary": "Hugging Face secures model repositories, Git over SSH, and dedicated Inference Endpoints with classical TLS/SSL, SSH public keys, and AWS/Azure PrivateLink, without a published post-quantum cryptography roadmap.",
+  "cryptoStack": "SSH (mlkem768x25519-sha256 · ssh-mldsa44-ed25519) · Hub HTTPS/TLS · PrivateLink",
+  "posture": "Hub, Spaces, and Jobs SSH shipped mlkem768x25519-sha256 KEX and ssh-mldsa44-ed25519 host/user keys (Dec 2026); Inference Endpoints lack PQC docs",
+  "roadmapUrl": "https://huggingface.co/blog/ssh-post-quantum",
+  "updated": "2026-12-18",
+  "summary": "In December 2026, Hugging Face deployed hybrid `mlkem768x25519-sha256` SSH key exchange (Dec 3), optional `ssh-mldsa44-ed25519` user authentication keys (Dec 7), and rotated SSH host keys including `ssh-mldsa44-ed25519` (Dec 9) across `hf.co`, `ssh.hf.space`, and `ssh.hf.jobs`, while retiring `ssh-dss` and SHA-1 `ssh-rsa`. Dedicated Inference Endpoints remain undocumented for PQC TLS.",
   "products": [
     {
       "name": "Hugging Face Hub & Git over SSH",
       "type": "AI Model Hub & Git Hosting",
-      "surface": "Web/API TLS · Git over SSH",
-      "status": "impacted",
-      "statusLabel": "Classical TLS & SSH",
+      "surface": "SSH KEX (mlkem768x25519-sha256) · Host/User Keys (ssh-mldsa44-ed25519)",
+      "status": "ready",
+      "statusLabel": "PQ SSH KEX & ML-DSA Host Keys (Dec 2026)",
       "details": [
-        "Hub repository transfers over HTTPS and Git over SSH (`ed25519`/`rsa` user keys) rely on classical TLS and SSH transport security.",
-        "No documented hybrid `X25519MLKEM768` TLS guarantee or post-quantum SSH (`mlkem768x25519-sha256`) support/roadmap has been published."
+        "`hf.co`, `ssh.hf.space`, and `ssh.hf.jobs` offer `mlkem768x25519-sha256` key exchange (live December 3, 2026), accept hybrid `ssh-mldsa44-ed25519` user keys (since December 7), and rotated host keys to include `ssh-mldsa44-ed25519` (December 9, 2026).",
+        "Legacy `ssh-dss` and SHA-1 `ssh-rsa` signatures are disabled; OpenSSH clients older than `10.6` should omit `ssh-mldsa44-ed25519` lines from `known_hosts`."
       ]
     },
     {
@@ -32,6 +32,10 @@
     }
   ],
   "references": [
+    {
+      "label": "Hugging Face Blog: Post-quantum SSH on the Hub (Dec 8, 2026)",
+      "url": "https://huggingface.co/blog/ssh-post-quantum"
+    },
     {
       "label": "Hugging Face Docs: Inference Endpoints Security & Compliance",
       "url": "https://huggingface.co/docs/inference-endpoints/en/security"

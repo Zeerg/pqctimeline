@@ -1,0 +1,70 @@
+{
+  "id": "aiven",
+  "name": "Aiven",
+  "group": "cloud-tech",
+  "cryptoStack": "Hybrid ML-KEM TLS (P-384/P-256/X25519) · IKEv2/IPsec ML-KEM+DH21 · LUKS2 AES-XTS · ECDSA P-384",
+  "posture": "Hybrid ML-KEM TLS live on Kafka, Valkey, OpenSearch, ClickHouse, and PostgreSQL (MySQL Dec 2026–Jan 2027); cluster IPsec uses hybrid ML-KEM+P-384 on new/maintained nodes; X.509 and SSH moving to ECDSA P-384 ahead of Q1 2027 ML-DSA SSH target",
+  "roadmapUrl": "https://aiven.io/blog/post-quantum-cryptography",
+  "updated": "2026-12-18",
+  "summary": "On December 11, 2026, Aiven (authored by Paul Wouters) announced that post-quantum hybrid TLS cipher suites combining `ML-KEM` with `P-384`, `P-256`, or `Curve25519` are live across Apache Kafka, Valkey, OpenSearch, ClickHouse, and PostgreSQL (with MySQL rolling out Dec 2026–Jan 2027), alongside hybrid `ML-KEM` + `DH21` (`P-384`) for node-to-node IKEv2/IPsec. Backup key-encryption keys remain `RSA-3072`, and X.509/SSH authentication is upgrading to `ECDSA P-384` pending `ML-DSA` standardization and OpenSSH adoption.",
+  "products": [
+    {
+      "name": "Managed Data Services TLS (Kafka, Valkey, OpenSearch, ClickHouse, PostgreSQL)",
+      "type": "Managed Cloud Data Platform",
+      "surface": "Client-to-Service TLS · Hybrid ML-KEM (P-384 / P-256 / Curve25519)",
+      "status": "ready",
+      "statusLabel": "Hybrid ML-KEM Live (Q3–Dec 2026)",
+      "details": [
+        "Hybrid post-quantum TLS cipher suites combining `ML-KEM` with `P-384`, `P-256`, or `Curve25519` began rolling out in Q3 2026 and are live on Aiven for Apache Kafka, Valkey, OpenSearch, ClickHouse, and PostgreSQL.",
+        "Classical algorithms remain accepted for backward compatibility; clients should enable the strongest supported hybrid option. Note that Aiven for Valkey allows operators to disable TLS."
+      ]
+    },
+    {
+      "name": "Aiven for MySQL TLS & Cluster Node IKEv2/IPsec",
+      "type": "Managed Database & Inter-Node Transport",
+      "surface": "MySQL TLS · IKEv2/IPsec ML-KEM + DH21 (P-384)",
+      "status": "in-progress",
+      "statusLabel": "MySQL Dec 2026–Jan 2027 · IPsec Rolling",
+      "details": [
+        "Aiven for MySQL is the final managed service receiving hybrid `ML-KEM` TLS cipher suites (rolling out December 2026 through January 2027); note that Aiven for MySQL does not enforce TLS by default unless configured via `ALTER USER ... REQUIRE SSL`.",
+        "Since December 4, 2026, every new cluster node and every node undergoing maintenance switches internal `IKEv2/IPsec` from `DH19` (`ECDH P-256`) to hybrid `ML-KEM` with `DH21` (`P-384`). Older nodes with maintenance disabled still permit `DH15` (`modp3072`)."
+      ]
+    },
+    {
+      "name": "At-Rest Volume Encryption & Offsite Backups",
+      "type": "Storage & Backup Encryption",
+      "surface": "LUKS2 aes-xts-plain64 (512-bit) · AES-256 CTR + RSA-3072 KEK",
+      "status": "in-progress",
+      "statusLabel": "AES-XTS Volumes · RSA-3072 Backup KEK",
+      "details": [
+        "Active service VMs use ephemeral per-volume `LUKS2` full-volume encryption (`aes-xts-plain64:sha256` with a 512-bit key, NIST SP 800-38E), requiring no symmetric change.",
+        "Offsite object storage backups encrypt files with `AES-256` CTR and `HMAC-SHA256`, but wrap per-file keys using a per-service classical `RSA-3072` key-encryption key pair."
+      ]
+    },
+    {
+      "name": "X.509 Certificates, REST API Auth & Node SSH",
+      "type": "Authentication & Management Plane PKI",
+      "surface": "TLS/IKEv2 X.509 · REST API · Management SSH",
+      "status": "in-progress",
+      "statusLabel": "ECDSA P-384 · ML-DSA SSH Planned Q1 2027",
+      "details": [
+        "Root CAs use `RSA-4096` or `ECDSA P-256`; Aiven is replacing end-entity and CA `ECDSA P-256` certificates with `ECDSA P-384` on new nodes and during maintenance windows while awaiting standardized post-quantum X.509 certificates.",
+        "REST API authentication does not yet use hybrid signatures. New and maintained management-plane SSH nodes switched from `ECDSA P-256` to `ECDSA P-384` on December 7, 2026, with hybrid `ML-DSA` SSH keys targeted for Q1 2027."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Aiven Blog: Post-Quantum Cryptography on the Aiven Platform (Dec 11, 2026)",
+      "url": "https://aiven.io/blog/post-quantum-cryptography"
+    },
+    {
+      "label": "Aiven Docs: Cloud Security",
+      "url": "https://aiven.io/docs/platform/concepts/cloud-security"
+    },
+    {
+      "label": "Aiven Docs: TLS/SSL Certificates",
+      "url": "https://aiven.io/docs/platform/concepts/tls-ssl-certificates"
+    }
+  ]
+}

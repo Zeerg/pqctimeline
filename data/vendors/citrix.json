@@ -2,20 +2,32 @@
   "id": "citrix",
   "name": "Citrix (Virtual Apps & Desktops / Workspace)",
   "group": "net-sec",
-  "cryptoStack": "TLS 1.2/1.3 · DTLS (EDT) · NetScaler 14.1 Edge PQC",
-  "posture": "CVAD, Citrix DaaS, and Workspace app use classical TLS/DTLS; hybrid X25519MLKEM768 requires NetScaler 14.1.51+ gateway termination",
-  "roadmapUrl": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/secure/tls",
-  "updated": "2026-12-08",
-  "summary": "While sibling NetScaler ADC (`14.1.51+`) ships hybrid `X25519MLKEM768` frontend TLS offloading, Citrix Virtual Apps and Desktops (`CVAD`), Citrix DaaS, and Citrix Workspace app have no documented native PQC key exchange and rely on classical `TLS 1.2/1.3` or `DTLS`.",
+  "cryptoStack": "Citrix DaaS Local 2603+ (OpenSSL PQC) · NetScaler 14.1.51+ · DTLS (EDT)",
+  "posture": "Citrix DaaS Local 2603+ and Platform for Public Sector ship pure and hybrid ML-KEM, ML-DSA & SLH-DSA; cloud DaaS in progress",
+  "roadmapUrl": "https://www.citrix.com/blogs/2026-12/the-post-quantum-timeline-just-got-shorter-here-is-how-citrix-can-help-you-prepare-for-the-change",
+  "updated": "2026-12-18",
+  "summary": "Per Citrix's December 4, 2026 update, **Citrix DaaS Local `2603+`** (April 2026) and **Citrix Platform for Public Sector** (GA May 2026) ship pure and hybrid `ML-KEM`, `ML-DSA`, and `SLH-DSA` using an OpenSSL-based module (independent of Windows Schannel), alongside `NetScaler 14.1.51+` frontend `X25519MLKEM768` GA. Cloud-hosted Citrix DaaS PQC remains in progress.",
   "products": [
     {
-      "name": "Citrix Virtual Apps & Desktops / DaaS",
-      "type": "VDI & Application Delivery",
-      "surface": "TLS 1.2/1.3 · DTLS (Adaptive Transport)",
-      "status": "impacted",
-      "statusLabel": "Classical TLS / DTLS",
+      "name": "Citrix DaaS Local (2603+) & Platform for Public Sector",
+      "type": "On-Premises & Public Sector VDI",
+      "surface": "OpenSSL PQC Module · ML-KEM / ML-DSA / SLH-DSA",
+      "status": "ready",
+      "statusLabel": "Pure & Hybrid PQC Shipped (Apr 2026)",
       "details": [
-        "Transport between Delivery Controllers, VDAs, and Workspace clients uses classical `TLS 1.2/1.3` (TCP) or `DTLS` (UDP Adaptive Transport) without native `ML-KEM` key exchange."
+        "Starting with release `2603` (April 2026), Citrix DaaS Local supports pure and hybrid `ML-KEM`, `ML-DSA`, and `SLH-DSA` via an OpenSSL-backed cryptographic module rather than Windows Schannel.",
+        "Citrix Platform for Public Sector (GA May 2026) includes the same post-quantum cryptography support."
+      ]
+    },
+    {
+      "name": "Citrix DaaS (Cloud) & Virtual Apps / Desktops",
+      "type": "Cloud VDI & Application Delivery",
+      "surface": "TLS 1.2/1.3 · DTLS (Adaptive Transport)",
+      "status": "in-progress",
+      "statusLabel": "Cloud DaaS In Progress",
+      "details": [
+        "Citrix states PQC support for cloud-hosted Citrix DaaS is in progress; pair external access with `NetScaler 14.1.51+` (`X25519_MLKEM768` enhanced SSL profile) for frontend hybrid PQ TLS.",
+        "NetScaler `ML-DSA` certificates, `P-256`+`ML-KEM-768`, and `P-384`+`ML-KEM-1024` are on Citrix's roadmap."
       ]
     },
     {
@@ -25,11 +37,19 @@
       "status": "impacted",
       "statusLabel": "Requires NetScaler 14.1 Edge",
       "details": [
-        "Direct VDA connections lack documented native `X25519MLKEM768`; terminate external Workspace sessions behind NetScaler `14.1.51+` for frontend hybrid PQ TLS."
+        "Direct legacy VDA connections lack documented universal Workspace endpoint `X25519MLKEM768`; terminate external Workspace sessions behind NetScaler `14.1.51+` for frontend hybrid PQ TLS."
       ]
     }
   ],
   "references": [
+    {
+      "label": "Citrix Blog: The post-quantum timeline just got shorter (Dec 4, 2026)",
+      "url": "https://www.citrix.com/blogs/2026-12/the-post-quantum-timeline-just-got-shorter-here-is-how-citrix-can-help-you-prepare-for-the-change"
+    },
+    {
+      "label": "Citrix News: Platform & Security Updates (Jul 2025)",
+      "url": "https://www.citrix.com/news/announcements/2025-07/citrix-empowers-enterprises-to-secure-the-work-today-and-tomorrow-with-two-powerful-new-innovations"
+    },
     {
       "label": "Citrix Docs: Transport Layer Security (TLS) in Virtual Apps and Desktops",
       "url": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/secure/tls"

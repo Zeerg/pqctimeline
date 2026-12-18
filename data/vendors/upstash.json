@@ -2,42 +2,43 @@
   "id": "upstash",
   "name": "Upstash (Redis, Vector & QStash)",
   "group": "cloud-tech",
-  "cryptoStack": "Managed TLS · HTTPS REST API · Redis TLS",
-  "posture": "Mandatory classical TLS across REST & Redis wire endpoints (no announced PQC roadmap); QStash uses symmetric HMAC-SHA256 signing",
-  "roadmapUrl": "https://upstash.com/docs/redis/features/security",
-  "updated": "2026-12-06",
-  "summary": "Upstash enforces mandatory TLS across its serverless HTTP REST APIs (`https://*.upstash.io`), QStash webhooks, and native Redis TLS (`6379`) connections with encryption at rest, requiring operators to verify hybrid `X25519MLKEM768` negotiation on both HTTP and Redis wire ports.",
+  "cryptoStack": "TLS 1.3 (X25519MLKEM768) · HTTPS REST API · Redis TLS · HMAC-SHA256",
+  "posture": "All Upstash products, APIs, console, and upstash.com prefer X25519MLKEM768 over TLS 1.3 (Dec 2026); TLS 1.2 and certificates remain classical",
+  "roadmapUrl": "https://upstash.com/blog/post-quantum-tls-is-live-on-every-upstash-product",
+  "updated": "2026-12-18",
+  "summary": "On December 8, 2026, Upstash announced that hybrid `X25519MLKEM768` TLS 1.3 key exchange is live and preferred across all Upstash products, APIs, the console, and `upstash.com` with no configuration change required. Clients must use a TLS 1.3 runtime with `ML-KEM` support; `TLS 1.2` fallback and server certificates remain classical.",
   "products": [
     {
       "name": "Upstash HTTP REST API & QStash",
       "type": "Serverless Data & Messaging API",
-      "surface": "HTTPS TLS Key Exchange",
-      "status": "impacted",
-      "statusLabel": "No Announced PQC TLS",
+      "surface": "HTTPS TLS 1.3 (X25519MLKEM768) · HMAC-SHA256",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Live (Dec 2026)",
       "details": [
-        "Enforces HTTPS across REST (`@upstash/redis`, `@upstash/vector`) and QStash endpoints; no primary Upstash doc announces hybrid `ML-KEM` TLS.",
-        "QStash webhook signing uses symmetric `HMAC-SHA256` (`Upstash-Signature` JWT), which is Grover-resistant with strong 256-bit keys."
+        "All Upstash REST endpoints (`@upstash/redis`, `@upstash/vector`), QStash, console, and `upstash.com` negotiate and prefer `X25519MLKEM768` via TLS 1.3 HelloRetryRequest when supported by the client runtime.",
+        "QStash webhook signing uses Grover-resistant symmetric `HMAC-SHA256` (`Upstash-Signature` JWT); `TLS 1.2` fallback and server certificates remain classical."
       ]
     },
     {
       "name": "Upstash Native Redis TLS (Port 6379)",
       "type": "Managed Redis Wire Protocol",
-      "surface": "TLS · At-Rest Encryption (Prod Pack / Enterprise)",
-      "status": "impacted",
-      "statusLabel": "No Announced PQC TLS",
+      "surface": "TLS 1.3 (X25519MLKEM768) · At-Rest Encryption (Prod/Ent)",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Live (Dec 2026)",
       "details": [
-        "Native Redis connections enforce classical TLS in transit; encryption at rest is available on **Prod Pack and Enterprise** plans (not enabled on all tiers)."
+        "Upstash confirms all products and APIs support and prefer `X25519MLKEM768` over TLS 1.3; ensure Redis client runtimes (`OpenSSL 3.5+`, `Go 1.24+`, `Node.js 22.20+/24.5+`, `rustls 0.23.22+` with `aws-lc-rs`, `JDK 27` / `Oracle JDK 25.0.5+`) negotiate TLS 1.3.",
+        "Encryption at rest is available on **Prod Pack and Enterprise** plans (not enabled on all tiers)."
       ]
     }
   ],
   "references": [
     {
-      "label": "Upstash Redis Security & TLS Docs",
-      "url": "https://upstash.com/docs/redis/features/security"
+      "label": "Upstash Blog: Post-Quantum TLS Is Live on Every Upstash Product (Dec 8, 2026)",
+      "url": "https://upstash.com/blog/post-quantum-tls-is-live-on-every-upstash-product"
     },
     {
-      "label": "Upstash REST API Documentation",
-      "url": "https://upstash.com/docs/redis/features/restapi"
+      "label": "Upstash Redis Security & TLS Docs",
+      "url": "https://upstash.com/docs/redis/features/security"
     },
     {
       "label": "Upstash QStash Security & Webhook Signing Docs",

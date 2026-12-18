@@ -1,0 +1,57 @@
+{
+  "id": "nozomi-networks",
+  "name": "Nozomi Networks",
+  "group": "net-sec",
+  "cryptoStack": "N2OS v26.6.0 · X25519MLKEM768 · SecP256r1MLKEM768 · mlkem768x25519-sha256",
+  "posture": "N2OS v26.6.0 ships hybrid ML-KEM key exchange for non-FIPS TLS and standard-profile SSH; FIPS mode and restricted SSH profiles remain classical",
+  "roadmapUrl": "https://technicaldocs.nozominetworks.com/n2os-release-notes/products/n2os/release-notes/26.6.0/r_n2os_release_highlights.html",
+  "updated": "2026-12-18",
+  "summary": "Nozomi Networks secures operational technology (`OT`), `ICS`, and `IoT` environments. Starting with `N2OS v26.6.0` (published Dec 17, 2026), non-FIPS deployments enable hybrid post-quantum key exchange based on `ML-KEM` for the web console, outbound `TLS` connections (`X25519MLKEM768` and `SecP256r1MLKEM768`), and `SSH` standard profile (`mlkem768x25519-sha256`), while `FIPS` mode and restricted SSH profiles remain unchanged.",
+  "products": [
+    {
+      "name": "N2OS v26.6.0 (Non-FIPS Web Console, Outbound TLS & Standard SSH)",
+      "type": "OT/ICS/IoT Security Appliance OS (Guardian / CMC)",
+      "surface": "TLS (X25519MLKEM768, SecP256r1MLKEM768) · SSH (mlkem768x25519-sha256)",
+      "status": "ready",
+      "statusLabel": "Production GA (v26.6.0)",
+      "details": [
+        "Enabled hybrid post-quantum key exchange in non-FIPS mode for the web console, outbound `TLS` connections, and `SSH` (`standard` profile) in `N2OS v26.6.0` (published Dec 17, 2026).",
+        "`TLS` uses `ML-KEM`-based `X25519MLKEM768` and `SecP256r1MLKEM768` groups; `SSH` adds `mlkem768x25519-sha256`, keeping classical algorithms available for backward compatibility."
+      ]
+    },
+    {
+      "name": "N2OS FIPS Mode & Restricted SSH Profiles",
+      "type": "OT/ICS/IoT Regulated Appliance Profiles",
+      "surface": "FIPS Mode · pre256 · ccn · legacy · fips SSH Profiles",
+      "status": "impacted",
+      "statusLabel": "Unchanged / Classical",
+      "details": [
+        "`N2OS v26.6.0` release notes explicitly state that `FIPS` mode and the `pre256`, `ccn`, `legacy`, and `fips` SSH profiles remain unchanged without hybrid `ML-KEM` key exchange."
+      ]
+    },
+    {
+      "name": "Vantage Cloud & Arc Endpoints",
+      "type": "Cloud OT Platform & Endpoint Sensors",
+      "surface": "SaaS Control Plane · Field OT/PLC Ecosystem",
+      "status": "impacted",
+      "statusLabel": "Classical / Not Documented",
+      "details": [
+        "No separate `N2OS v26.6.0`-equivalent hybrid PQC transport release note is cited for Vantage Cloud SaaS or Arc endpoint agents; Nozomi's Dec 7, 2026 OT guidance urges requesting vendor `CBOM`s and verifying hardware root-of-trust upgrades across field devices."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Nozomi Networks Docs: N2OS v26.6.0 Release Highlights (Dec 17, 2026)",
+      "url": "https://technicaldocs.nozominetworks.com/n2os-release-notes/products/n2os/release-notes/26.6.0/r_n2os_release_highlights.html"
+    },
+    {
+      "label": "Nozomi Networks Docs: N2OS v26.6.0 Base OS Release Notes (ML-KEM Details)",
+      "url": "https://technicaldocs.nozominetworks.com/n2os-release-notes/products/n2os/release-notes/26.6.0/r_n2os_release_base_os.html"
+    },
+    {
+      "label": "Nozomi Networks Blog: NSA Says Move to PQC Now — What That Means for OT (Dec 7, 2026)",
+      "url": "https://www.nozominetworks.com/blog/nsa-says-move-to-post-quantum-cryptography-now-heres-what-that-means-for-ot"
+    }
+  ]
+}

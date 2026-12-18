@@ -1,0 +1,59 @@
+{
+  "id": "descope",
+  "name": "Descope",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 · Opt-In ML-DSA-44 JWTs (RFC 9964) · RS256 / RS384 · AES-256",
+  "posture": "Hybrid X25519MLKEM768 TLS live across APIs and hosted pages; opt-in ML-DSA-44 session/refresh token signatures shipped via /v3/keys; OIDC, OAuth, FAPI 2.0, SAML, and TLS certificates remain classical",
+  "roadmapUrl": "https://docs.descope.com/additional-security-features-in-descope/post-quantum-support",
+  "updated": "2026-12-18",
+  "summary": "Descope negotiates hybrid `X25519MLKEM768` over TLS 1.3 across its APIs and hosted pages and has shipped opt-in `ML-DSA-44` (`FIPS 204`, `RFC 9964`) signing for session and refresh tokens alongside classical `RS256`/`RS384` (3072-bit, CNSA 1.0) keys. OIDC, OAuth, FAPI 2.0, SAML, and workload tokens stay classical pending relying-party standards, and Descope notes `ML-DSA-44` is not part of CNSA 2.0 (`ML-DSA-87`).",
+  "products": [
+    {
+      "name": "Descope APIs & Hosted Pages TLS Transport",
+      "type": "CIAM & Authentication Cloud",
+      "surface": "TLS 1.3 · Hybrid X25519MLKEM768 · AES-256 At Rest",
+      "status": "ready",
+      "statusLabel": "Hybrid X25519MLKEM768 Live",
+      "details": [
+        "Descope APIs and hosted authentication pages negotiate hybrid `X25519MLKEM768` (`X25519` + `ML-KEM-768`, FIPS 203) over TLS 1.3 when offered by the client; TLS 1.2 clients fall back to classical key exchange.",
+        "Data at rest uses `AES-256` and webhook/HTTP connector signatures use `HMAC` or customer-configured keys."
+      ]
+    },
+    {
+      "name": "Session & Refresh Token Signatures (ML-DSA-44)",
+      "type": "JWT Token Signing & Verification",
+      "surface": "Opt-In ML-DSA-44 (RFC 9964) · /v3/keys · RS384 Interim",
+      "status": "ready",
+      "statusLabel": "Opt-In ML-DSA-44 Live",
+      "details": [
+        "Projects can add an opt-in `ML-DSA-44` signing key (up to 10 unrevoked keys) alongside `RS256` (default) or `RS384` (3072-bit RSA, CNSA 1.0); Descope does not offer `ES256` (`P-256`) for session signing keys. Clients sending `x-descope-protocol-version: 2` receive `ML-DSA-44` session and refresh tokens (~2.4 KB signature; session tokens return in the response body rather than cookies).",
+        "ML-DSA-44 public keys publish exclusively at `/v3/keys` (not `/v1/keys`, `/v2/keys`, or `.well-known/jwks.json`). Verification requires `Node.js 24.7+`, `PHP 8.4+` or Ruby with `OpenSSL 3.5+`, Python `cryptography 48+`, or Java `BouncyCastle 1.79+`. Note that `ML-DSA-44` is not part of CNSA 2.0 (`ML-DSA-87`)."
+      ]
+    },
+    {
+      "name": "OIDC, OAuth, FAPI 2.0, SAML & TLS Certificates",
+      "type": "Federated Identity & WebPKI",
+      "surface": "RS256 / PS256 / RSA SAML · TLS Cert Chains · Passkeys",
+      "status": "impacted",
+      "statusLabel": "Classical Only",
+      "details": [
+        "OIDC, OAuth, MCP server, FAPI 2.0 (`PS256`), Entra EAM, ID-JAG, workload, trusted-device, and SAML assertions remain classical RSA (the last `RS256` key cannot be revoked) because external standards do not yet define post-quantum variants.",
+        "TLS certificates are moving to stronger algorithms ahead of Chrome's March 15, 2027 `P-256` CA distrust deadline, and post-quantum passkeys await authenticator support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Descope Docs: Post-Quantum Support",
+      "url": "https://docs.descope.com/additional-security-features-in-descope/post-quantum-support"
+    },
+    {
+      "label": "Descope Blog: How Descope Is Moving to Post-Quantum Cryptography (Dec 6, 2026)",
+      "url": "https://www.descope.com/blog/post/descope-post-quantum-cryptography"
+    },
+    {
+      "label": "Descope: Post-Quantum Cryptography Customer Statement (Dec 5, 2026)",
+      "url": "https://www.descope.com/post-quantum-cryptography-statement"
+    }
+  ]
+}
