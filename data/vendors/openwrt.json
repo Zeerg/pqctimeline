@@ -1,0 +1,62 @@
+{
+  "id": "openwrt",
+  "name": "OpenWrt",
+  "group": "os-linux",
+  "cryptoStack": "Mbed TLS 3.6.7 (Default) · OpenSSL 3.5.9 (Optional) · wolfSSL 5.9.4 (Optional)",
+  "posture": "Default router TLS uses classical libustream-mbedtls (3.6.7); OpenWrt 25.12 ships optional OpenSSL 3.5.9 alongside wolfSSL 5.9.4 without explicit PQC build flags",
+  "roadmapUrl": "https://github.com/openwrt/openwrt/releases/tag/v25.12.6",
+  "updated": "2026-12-18",
+  "summary": "OpenWrt is the dominant open-source embedded Linux distribution for routers and gateways. In **`OpenWrt 25.12`** (`v25.12.0` through `v25.12.6`, October 18, 2026), the default image TLS provider in `include/target.mk` remains **`libustream-mbedtls`** (Mbed TLS `3.6.7`, classical TLS 1.3), while the optional `libopenssl` package upgraded from `3.0.x` (`v24.10.8`) to **OpenSSL `3.5.5`–`3.5.9`**.",
+  "products": [
+    {
+      "name": "Default Image TLS (libustream-mbedtls)",
+      "type": "Default Embedded Router TLS Stack",
+      "surface": "Mbed TLS 3.6.7 (v25.12.6) / 3.6.6 (v24.10.8)",
+      "status": "impacted",
+      "statusLabel": "Classical Default",
+      "details": [
+        "`include/target.mk` selects `libustream-mbedtls` by default across OpenWrt router targets for flash-size efficiency.",
+        "Both `v25.12.6` (Mbed TLS `3.6.7`) and `v24.10.8` (Mbed TLS `3.6.6`) provide classical TLS 1.3 without native hybrid `X25519MLKEM768`."
+      ]
+    },
+    {
+      "name": "Optional libopenssl Package (OpenWrt 25.12)",
+      "type": "Optional System TLS & Crypto Library",
+      "surface": "OpenSSL 3.5.5–3.5.9 (25.12) vs 3.0.21 (24.10.8)",
+      "status": "in-progress",
+      "statusLabel": "Optional Package (3.5.9)",
+      "details": [
+        "`v25.12.0` moved `package/libs/openssl` to the OpenSSL 3.5 LTS line (`3.5.5`), and `v25.12.6` (October 18, 2026) updated it to **`3.5.9`** without disabling `ML-KEM`, `ML-DSA`, or `SLH-DSA` in the Makefile.",
+        "`v24.10.8` remains on classical OpenSSL `3.0.21`. Default OpenWrt images do not ship `libopenssl` unless selected or pulled in by packages."
+      ]
+    },
+    {
+      "name": "Optional libwolfssl Package",
+      "type": "Optional Embedded TLS Library",
+      "surface": "wolfSSL 5.9.4 (v25.12.6) / 5.9.1 (v24.10.8)",
+      "status": "in-progress",
+      "statusLabel": "No PQC Build Flags",
+      "details": [
+        "`v25.12.6` ships wolfSSL `5.9.4` (up from `5.8.4` in `v25.12.0`), but `package/libs/wolfssl/Makefile` does not expose or pass PQC enablement flags (`--enable-mlkem` / `--enable-mldsa`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub Releases: OpenWrt v25.12.6 (OpenSSL 3.5.9 & wolfSSL 5.9.4, Oct 18, 2026)",
+      "url": "https://github.com/openwrt/openwrt/releases/tag/v25.12.6"
+    },
+    {
+      "label": "GitHub Releases: OpenWrt v25.12.0 (OpenSSL 3.5.5 baseline)",
+      "url": "https://github.com/openwrt/openwrt/releases/tag/v25.12.0"
+    },
+    {
+      "label": "GitHub Releases: OpenWrt v24.10.8 (OpenSSL 3.0.21 legacy stable)",
+      "url": "https://github.com/openwrt/openwrt/releases/tag/v24.10.8"
+    },
+    {
+      "label": "OpenWrt v25.12.6 Source: include/target.mk (Default libustream-mbedtls)",
+      "url": "https://raw.githubusercontent.com/openwrt/openwrt/v25.12.6/include/target.mk"
+    }
+  ]
+}

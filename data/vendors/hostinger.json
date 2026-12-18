@@ -1,0 +1,54 @@
+{
+  "id": "hostinger",
+  "name": "Hostinger",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 (CDN + Origin) · AES-256 At Rest · Classical Email/SSH/FTP",
+  "posture": "Visitor-to-CDN X25519MLKEM768 live since Nov 2025; CDN-to-origin and account/login/webmail live Dec 2026; direct hosting, email, SSH, FTP, and internal systems targeting Jun–Dec 2027",
+  "roadmapUrl": "https://www.hostinger.com/blog/post-quantum-encryption/",
+  "updated": "2026-12-18",
+  "summary": "Hostinger rolled out hybrid `X25519MLKEM768` TLS 1.3 key exchange for visitor-to-CDN traffic in November 2025 and extended it to CDN-to-origin hosting connections, `hostinger.com`, dashboard, login, and webmail in December 2026. Direct non-CDN hosting, email, SSH, and FTP are slated for migration between June and December 2027; Hostinger also published a December 2026 scan of 365.8M domains tracking web PQC readiness.",
+  "products": [
+    {
+      "name": "Hostinger CDN & Account Portal / Webmail",
+      "type": "Web Hosting CDN & Control Plane",
+      "surface": "TLS 1.3 · X25519MLKEM768 (Visitor-to-CDN & CDN-to-Origin)",
+      "status": "ready",
+      "statusLabel": "Hybrid X25519MLKEM768 Live",
+      "details": [
+        "Visitor-to-CDN connections on Hostinger CDN negotiated `X25519MLKEM768` since November 2025; in December 2026 Hostinger added `X25519MLKEM768` on CDN-to-origin hosting server connections (with final data-center handoffs staying on Hostinger's private internal network).",
+        "`hostinger.com`, the Hostinger dashboard, login, and webmail negotiate `X25519MLKEM768` with classical TLS 1.3 fallback; data at rest uses `AES-256`."
+      ]
+    },
+    {
+      "name": "Direct Hosting (Non-CDN), Email, SSH, FTP & VPS",
+      "type": "Shared/Cloud Hosting & Self-Managed VPS",
+      "surface": "Direct HTTPS · SMTP/IMAP · SSH · FTP",
+      "status": "in-progress",
+      "statusLabel": "Platform Target Jun–Dec 2027",
+      "details": [
+        "Direct visitor-to-hosting traffic without Hostinger CDN, plus email, SSH, and FTP connections, do not yet use post-quantum key exchange. Target milestones: Jun 30, 2027 (hosting, internal, SSO, data-encryption keys), Sep 30, 2027 (SSH keys, certs, email signing), and Dec 31, 2027 (remaining systems).",
+        "Self-managed VPS customers are responsible for their own stack updates (`OpenSSL 3.5+` for `X25519MLKEM768`, `OpenSSH 9.9+` for `mlkem768x25519-sha256`)."
+      ]
+    },
+    {
+      "name": "Public WebPKI Certificates, DNSSEC & Email Signing",
+      "type": "Trust Chains & Domain Signing",
+      "surface": "Public TLS Certs · DNSSEC · DKIM",
+      "status": "impacted",
+      "statusLabel": "Classical Only · Pending Standards",
+      "details": [
+        "Hostinger notes no standardized post-quantum options are yet deployed for public website certificates, DNSSEC, or email signing."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Hostinger Blog: Where Hostinger Stands on Post-Quantum Encryption (Dec 4, 2026)",
+      "url": "https://www.hostinger.com/blog/post-quantum-encryption/"
+    },
+    {
+      "label": "Hostinger Blog: How Post-Quantum Ready Is the Web? 365.8M Domain Scan (Dec 16, 2026)",
+      "url": "https://www.hostinger.com/blog/post-quantum-readiness-data/"
+    }
+  ]
+}

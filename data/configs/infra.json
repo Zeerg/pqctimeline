@@ -4144,5 +4144,173 @@
         "url": "https://www.emqx.com/en/blog/post-quantum-tls-mqtt-emqx-cloud"
       }
     ]
+  },
+  {
+    "id": "netbird-mlkem-pqc",
+    "name": "NetBird (v0.85.0+ Native ML-KEM-1024 WireGuard)",
+    "category": "infra",
+    "lang": "bash",
+    "filename": "netbird-mlkem.sh",
+    "minVersion": "NetBird v0.85.0+",
+    "support": "Native Hybrid X25519 + ML-KEM-1024 PSK (Experimental)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "NetBird's CLI flags (--enable-pq-mlkem, --pq-mlkem-strict) and daemon env vars do not take a selectable KEM parameter token, though NetBird v0.85.0+ runs hybrid X25519 + ML-KEM-1024 exclusively for WireGuard PSK derivation; peer authentication still relies on classical X25519 WireGuard and Signal keys.",
+      "url": "https://docs.netbird.io/client/post-quantum-key-exchange"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "netbird",
+      "wireguard",
+      "vpn",
+      "mesh",
+      "ml-kem",
+      "ml-kem-1024",
+      "zero-trust"
+    ],
+    "summary": "Enables NetBird's native experimental X25519 + ML-KEM-1024 post-quantum WireGuard PSK exchange (replacing deprecated Rosenpass) via CLI flags, daemon environment variables, or Docker.",
+    "note": "ML-KEM support in NetBird v0.85.0+ is experimental and off by default; both peers must run v0.85.0+ (and Management v0.85.0+ for account-wide pq_mlkem_mode). Client-to-control-plane connections (Management, Signal, Relay) also use hybrid TLS since v0.60.3 when the server supports it. A connected client ignores netbird up flags, so run netbird down first. Do not run Rosenpass alongside ML-KEM (ML-KEM takes precedence and Rosenpass is deprecated). In strict mode, no traffic flows to peers without ML-KEM.",
+    "verify": {
+      "hybrid": "netbird status -d",
+      "cnsa2": "netbird status -d",
+      "compat": "netbird status"
+    },
+    "templates": {
+      "hybrid": [
+        "# netbird-mlkem.sh — Permissive Mode (NetBird v0.85.0+ X25519 + ML-KEM-1024 PSK)",
+        "# Disconnect first because a connected client ignores netbird up flags.",
+        "netbird down",
+        "netbird up --enable-pq-mlkem --pq-mlkem-strict=false",
+        "",
+        "# Or persist via daemon environment variables (overrides saved profile setting):",
+        "sudo netbird service reconfigure --service-env NB_ENABLE_PQ_MLKEM=true,NB_PQ_MLKEM_STRICT=false",
+        "",
+        "# Inspect peer-level protection (expect 'Quantum resistance: true'):",
+        "netbird status -d"
+      ],
+      "cnsa2": [
+        "# netbird-mlkem.sh — Strict Mode (blocks traffic until ML-KEM exchange completes)",
+        "# Enable strict mode only after every reachable peer runs NetBird v0.85.0+ with ML-KEM.",
+        "netbird down",
+        "netbird up --enable-pq-mlkem --pq-mlkem-strict",
+        "",
+        "# Daemon environment variables for Linux/macOS/Windows services:",
+        "sudo netbird service reconfigure --service-env NB_ENABLE_PQ_MLKEM=true,NB_PQ_MLKEM_STRICT=true",
+        "",
+        "# Docker container deployment (strict enforcement):",
+        "docker run -d --cap-add=NET_ADMIN --device /dev/net/tun \\",
+        "  -e NB_SETUP_KEY=<setup-key> \\",
+        "  -e NB_ENABLE_PQ_MLKEM=true \\",
+        "  -e NB_PQ_MLKEM_STRICT=true \\",
+        "  -v netbird-client:/var/lib/netbird \\",
+        "  netbirdio/netbird:latest"
+      ],
+      "compat": [
+        "# netbird-mlkem.sh — Transitional Fleet Rollout (Permissive Mode)",
+        "# Allows legacy peers without ML-KEM to stay connected while upgraded pairs use ML-KEM.",
+        "netbird down",
+        "netbird up --enable-pq-mlkem --pq-mlkem-strict=false",
+        "",
+        "# Optional: raise ML-KEM exchange log verbosity (trace, debug, info, warn, error)",
+        "sudo netbird service reconfigure --service-env NB_ENABLE_PQ_MLKEM=true,NB_PQ_MLKEM_STRICT=false,NB_PQ_MLKEM_LOG_LEVEL=info",
+        "",
+        "# Note: Enable ML-KEM replaces deprecated Rosenpass ('Enable Rosenpass' toggle)."
+      ]
+    },
+    "references": [
+      {
+        "label": "NetBird Docs: Enable Quantum-Resistance (ML-KEM Flags & Env Vars)",
+        "url": "https://docs.netbird.io/client/post-quantum-key-exchange"
+      },
+      {
+        "label": "NetBird Docs: Post-Quantum Key Exchange (X25519 + ML-KEM-1024)",
+        "url": "https://docs.netbird.io/concepts/post-quantum-key-exchange"
+      },
+      {
+        "label": "NetBird v0.85.0 Release Notes (Experimental ML-KEM Key Exchange)",
+        "url": "https://github.com/netbirdio/netbird/releases/tag/v0.85.0"
+      }
+    ]
+  },
+  {
+    "id": "stalwart-mail-pqc",
+    "name": "Stalwart Mail Server (v1.2.3+ Hybrid TLS 1.3)",
+    "category": "infra",
+    "lang": "json",
+    "filename": "stalwart-listener-pqc.json",
+    "minVersion": "Stalwart v1.2.3+ (rustls)",
+    "support": "Default Inbound & Outbound X25519MLKEM768",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Stalwart's TLS documentation states that listeners offer a fixed, non-configurable set of key exchange groups (X25519MLKEM768, X25519, SECP256R1, SECP384R1); SecP384r1MLKEM1024 cannot be selected.",
+      "url": "https://stalw.art/docs/server/tls/"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "stalwart",
+      "email",
+      "smtp",
+      "imap",
+      "jmap",
+      "rustls",
+      "X25519MLKEM768"
+    ],
+    "summary": "Configures Stalwart Mail Server v1.2.3+ JSON listener policies for TLS 1.3-only submission/IMAP with automatic X25519MLKEM768 hybrid key exchange (inbound and outbound SMTP).",
+    "note": "Stalwart v1.2.3 (Dec 3, 2026) switched outbound TLS (server-to-server SMTP and smart-host relay) to propose X25519MLKEM768 first in the TLS 1.3 ClientHello key share. Every listener with TLS 1.3 offers the fixed group list X25519MLKEM768, X25519, SECP256R1, and SECP384R1 (client preference selects the group on inbound connections; tlsIgnoreClientOrder applies to cipher suites only). Disable tls12 on managed submission/IMAP listeners, but keep TLS 1.2 enabled on public port 25 MX listeners so legacy MTAs do not fall back to plaintext. Stalwart v1.0.2+ also supports RFC 9980 OpenPGP and RFC 9936 S/MIME post-quantum encryption at rest.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:587 -servername {{domain}} -starttls smtp -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:587 -servername {{domain}} -starttls smtp -tls1_3 -brief",
+      "compat": "openssl s_client -connect {{domain}}:25 -servername {{domain}} -starttls smtp -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "{",
+        "  \"name\": \"submission\",",
+        "  \"protocol\": \"smtp\",",
+        "  \"bind\": { \"[::]:587\": true },",
+        "  \"useTls\": true,",
+        "  \"implicitTls\": false,",
+        "  \"tlsDisableProtocols\": { \"tls12\": true }",
+        "}"
+      ],
+      "cnsa2": [
+        "{",
+        "  \"name\": \"submission\",",
+        "  \"protocol\": \"smtp\",",
+        "  \"bind\": { \"[::]:587\": true },",
+        "  \"useTls\": true,",
+        "  \"implicitTls\": false,",
+        "  \"tlsDisableProtocols\": { \"tls12\": true },",
+        "  \"tlsDisableCipherSuites\": {",
+        "    \"tls13-aes-128-gcm-sha256\": true,",
+        "    \"tls13-chacha20-poly1305-sha256\": true",
+        "  }",
+        "}"
+      ],
+      "compat": [
+        "{",
+        "  \"name\": \"smtp\",",
+        "  \"protocol\": \"smtp\",",
+        "  \"bind\": { \"[::]:25\": true },",
+        "  \"useTls\": true,",
+        "  \"implicitTls\": false,",
+        "  \"tlsDisableProtocols\": {}",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Stalwart Blog: Post-Quantum Cryptography in Stalwart (TLS, At Rest, DKIM2)",
+        "url": "https://stalw.art/blog/post-quantum-transition/"
+      },
+      {
+        "label": "Stalwart Docs: Server TLS Listener Settings & Fixed Key Exchange Groups",
+        "url": "https://stalw.art/docs/server/tls/"
+      },
+      {
+        "label": "Stalwart Mail Server v1.2.3 Release Notes",
+        "url": "https://github.com/stalwartlabs/stalwart/releases/tag/v1.2.3"
+      }
+    ]
   }
 ]
