@@ -1,0 +1,62 @@
+{
+  "id": "docusign",
+  "name": "Docusign",
+  "group": "cloud-tech",
+  "cryptoStack": "PDF RSA-4096 Signatures (ML-DSA in progress) · AES-256 At Rest · TLS 1.2/1.3",
+  "posture": "AES-256 at rest; actively implementing FIPS 204 ML-DSA for PDF digital signatures & platform seals while external verifier ecosystem matures",
+  "roadmapUrl": "https://www.docusign.com/en-gb/blog/post-quantum-cryptography-how-docusign-is-securing-digital-agreements-for",
+  "updated": "2026-12-18",
+  "summary": "Docusign currently protects downloaded PDF agreements with classical `RSA-4096` digital signatures and encrypts stored agreement data with `AES-256`. Docusign has publicly confirmed active engineering work to migrate digital signatures and platform seals to NIST FIPS 204 `ML-DSA` (and is evaluating hybrid approaches), noting transition dates depend on external PDF reader and verifier readiness.",
+  "products": [
+    {
+      "name": "Downloaded PDF Digital Signatures & Platform Seals",
+      "type": "eSignature & Trust Products",
+      "surface": "PAdES / PDF Signature Cryptography",
+      "status": "in-progress",
+      "statusLabel": "ML-DSA Implementation Underway",
+      "details": [
+        "Downloaded PDFs are currently sealed with classical `RSA-4096` digital signatures, which face long-term forgery risk once cryptographically relevant quantum computers exist.",
+        "Docusign states it has begun implementing NIST FIPS 204 `ML-DSA` and is considering hybrid approaches to preserve long-term agreement validity, with migration timing tied to external PDF reader and validator support for `ML-DSA`."
+      ]
+    },
+    {
+      "name": "Agreement Data Storage (At-Rest Encryption)",
+      "type": "Document Vault & Persistence",
+      "surface": "Stored Agreements & Artifacts",
+      "status": "ready",
+      "statusLabel": "AES-256 Quantum-Safe",
+      "details": [
+        "Agreement data uploaded to Docusign is automatically encrypted at rest using `AES-256` (Grover-resistant symmetric encryption)."
+      ]
+    },
+    {
+      "name": "Docusign Web, API & Email Transport",
+      "type": "SaaS & API Transport",
+      "surface": "HTTPS TLS 1.2 / 1.3",
+      "status": "in-progress",
+      "statusLabel": "TLS 1.2/1.3; No PQ-TLS SLA",
+      "details": [
+        "Docusign supports TLS 1.2 and TLS 1.3 in transit, per Docusign's Trust documentation and developer community confirmation (Jan 2025).",
+        "No public Docusign documentation currently guarantees hybrid `X25519MLKEM768` across all customer API and outbound mail endpoints."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Docusign Blog: Post Quantum Cryptography & Securing Digital Agreements (2026)",
+      "url": "https://www.docusign.com/en-gb/blog/post-quantum-cryptography-how-docusign-is-securing-digital-agreements-for"
+    },
+    {
+      "label": "Docusign Engineering Blog: Meet the Engineer — Peleg Atar (PQC for Trust Products, Oct 2026)",
+      "url": "https://www.docusign.com/blog/meet-the-engineer-peleg-atar"
+    },
+    {
+      "label": "Docusign Trust Center: Data Management & Privacy (AES-256 at Rest)",
+      "url": "https://www.docusign.com/trust/privacy/data-mgmt-privacy"
+    },
+    {
+      "label": "Docusign Developer Community: TLS 1.3 Support Confirmation",
+      "url": "https://community.docusign.com/developer-tools-175/docusign-tls1-3-support-22517"
+    }
+  ]
+}

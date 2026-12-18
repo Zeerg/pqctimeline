@@ -2,12 +2,23 @@
   "id": "shopify",
   "name": "Shopify",
   "group": "cloud-tech",
-  "cryptoStack": "Cloudflare Edge (X25519MLKEM768) · GCP · PCI DSS",
-  "posture": "TLS 1.2/1.3 & automated SSL certificates documented; no official Shopify post-quantum cryptography documentation published yet",
-  "roadmapUrl": "https://help.shopify.com/en/manual/privacy-and-security/account-security/tls",
-  "updated": "2026-12-06",
-  "summary": "Shopify documents TLS 1.2/1.3 transport encryption and automated SSL certificates for storefronts, checkout, and APIs, but has not published an official post-quantum cryptography migration statement or product-level PQC commitment.",
+  "cryptoStack": "Cloudflare Edge (X25519MLKEM768) · App Assertions (ML-DSA-65 / RFC 9964) · PCI DSS",
+  "posture": "Shopify accepts ML-DSA-65 (RFC 9964 / AKP JWK) for app client assertions; storefront/checkout TLS benefits from edge proxy without a separate Shopify PQC TLS doc",
+  "roadmapUrl": "https://shopify.dev/docs/apps/build/authentication-authorization/application-only-access-tokens",
+  "updated": "2026-12-18",
+  "summary": "Shopify accepts post-quantum `ML-DSA-65` (`RFC 9964`, `AKP` JWK key type) for JWT client assertions when requesting application-only access tokens, while storefronts, checkout, and admin TLS 1.2/1.3 continue without a separate Shopify-published transport PQC roadmap.",
   "products": [
+    {
+      "name": "Shopify App Client Assertions (Application-Only Access Tokens)",
+      "type": "Developer OAuth / API Auth",
+      "surface": "JWS / JWK Signatures (ML-DSA-65 · RFC 9964)",
+      "status": "ready",
+      "statusLabel": "ML-DSA-65 Accepted",
+      "details": [
+        "Shopify explicitly accepts `ML-DSA-65` (FIPS 204) for JWT `client_assertion` authentication when apps request application-only access tokens, using JWS `alg: \"ML-DSA-65\"` and JWK `kty: \"AKP\"` per `RFC 9964`.",
+        "Requires `OpenSSL 3.5+`, `Node.js 24.7+`, and `jose 6.1+` to generate and sign assertions locally."
+      ]
+    },
     {
       "name": "Shopify Storefronts, Checkout & Admin Edge",
       "type": "Commerce Platform / Edge",
@@ -33,12 +44,20 @@
   ],
   "references": [
     {
+      "label": "Shopify Dev Docs: Application-Only Access Tokens (ML-DSA-65 Client Assertions)",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/application-only-access-tokens"
+    },
+    {
       "label": "Shopify Help Center: Transport Layer Security (TLS)",
       "url": "https://help.shopify.com/en/manual/privacy-and-security/account-security/tls"
     },
     {
       "label": "Shopify Dev: Security Requirements for App Store Review",
       "url": "https://shopify.dev/docs/apps/build/security/app-store-requirements"
+    },
+    {
+      "label": "IETF RFC 9964 (ML-DSA for JOSE & COSE)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9964"
     }
   ]
 }

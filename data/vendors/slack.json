@@ -2,21 +2,21 @@
   "id": "slack",
   "name": "Slack (Salesforce)",
   "group": "cloud-tech",
-  "cryptoStack": "TLS 1.2/1.3 · DTLS-SRTP (Huddles) · AES-256 · AWS KMS (EKM)",
-  "posture": "TLS 1.2/1.3 in transit and Huddles DTLS-SRTP remain classical; data at rest uses AES-256 with optional AWS KMS EKM",
-  "roadmapUrl": "https://slack.com/security-practices",
-  "updated": "2026-12-08",
-  "summary": "Slack encrypts customer traffic in transit with classical TLS 1.2/1.3 and protects messages, files, and backups at rest with FIPS 140-2+ AES-256 (plus optional AWS KMS customer-managed keys via Enterprise Key Management), with no Slack-specific hybrid `X25519MLKEM768` rollout published yet.",
+  "cryptoStack": "Hybrid PQ Transport TLS (Dec 2026 Rollout) · DTLS-SRTP (Huddles) · AES-256 · AWS KMS (EKM)",
+  "posture": "Completed global hybrid post-quantum encryption rollout across all regions on Dec 17, 2026; Huddles DTLS-SRTP remains classical; at-rest uses AES-256 / AWS KMS EKM",
+  "roadmapUrl": "https://slack-status.com/2026-12/fba5a1806dc01de1",
+  "updated": "2026-12-18",
+  "summary": "Between December 9 and December 17, 2026, Slack completed a phased global rollout of hybrid post-quantum encryption for Slack connections across all regions (confirmed resolved on Slack System Status). Data at rest uses FIPS 140-2+ `AES-256` with optional AWS KMS customer-managed keys (EKM), while Huddles real-time media (`DTLS-SRTP`) remains classical.",
   "products": [
     {
       "name": "Slack Messaging & Web/API Transport",
       "type": "Enterprise Messaging SaaS",
-      "surface": "Client-to-Slack TLS 1.2/1.3 · WebSockets",
-      "status": "impacted",
-      "statusLabel": "Classical TLS Only",
+      "surface": "Client-to-Slack Hybrid PQ TLS · WebSockets",
+      "status": "ready",
+      "statusLabel": "Hybrid PQ Live (Dec 17, 2026)",
       "details": [
-        "Data in transit uses `TLS 1.2+` with classical key exchange; Slack endpoints have no published hybrid `X25519MLKEM768` rollout.",
-        "Monitor parent Salesforce's Post-Quantum Cryptography program for future Enterprise Grid / GovSlack transport upgrades."
+        "Slack completed its global phased rollout (`Hybrid Post-Quantum Encryption Updates`, Dec 9–17, 2026) upgrading connection encryption across all regions to hybrid post-quantum encryption.",
+        "Enterprises using IP allowlisting or inspecting corporate proxies should follow Slack domain allowlisting guidance and ensure modern TLS compatibility."
       ]
     },
     {
@@ -41,6 +41,10 @@
     }
   ],
   "references": [
+    {
+      "label": "Slack System Status: Hybrid Post-Quantum Encryption Updates (Resolved Dec 17, 2026)",
+      "url": "https://slack-status.com/2026-12/fba5a1806dc01de1"
+    },
     {
       "label": "Slack Legal: Security Practices",
       "url": "https://slack.com/security-practices"

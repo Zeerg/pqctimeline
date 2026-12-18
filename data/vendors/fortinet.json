@@ -2,31 +2,33 @@
   "id": "fortinet",
   "name": "Fortinet",
   "group": "net-sec",
-  "cryptoStack": "FortiOS Crypto / SPU",
-  "posture": "FortiOS 7.6.1+ ships RFC 9370 ML-KEM IKEv2 and 7.6.5+ adds proxy/agentless VPN PQC (FIPS-CC caveat applies)",
-  "roadmapUrl": "https://docs.fortinet.com/document/fortigate/7.6.0/new-features/229631/enhancing-security-with-post-quantum-cryptography-for-ipsec-key-exchange-7-6-1",
-  "updated": "2026-12-06",
-  "summary": "FortiGate firewalls introduced hybrid ML-KEM IKEv2 support in recent FortiOS releases, while legacy branches and campus hardware require upgrade planning.",
+  "cryptoStack": "FortiOS 7.6.1+ / 8.0.x (OpenSSL / SPU) · FortiClient 8.0.x",
+  "posture": "FortiOS 8.0.x adds proxy/flow ML-DSA TLS auth, PQC-classical key-exchange translation & RFC 7427 ML-DSA/SLH-DSA IKEv2 auth; FortiClient 8.0.1 adds PPK & ADDKE1-7 ML-KEM (FIPS-CC caveat applies)",
+  "roadmapUrl": "https://docs.fortinet.com/document/fortigate/8.0.0/new-features/771310/support-for-hybrid-pqc-ssl-deep-inspection-in-proxy-mode",
+  "updated": "2026-12-18",
+  "summary": "Fortinet expanded post-quantum cryptography across FortiOS `7.6.1+`/`8.0.x` and FortiClient `8.0.x` — adding proxy/flow-mode hybrid `ML-KEM` and `ML-DSA` SSL deep inspection, PQC-classical TLS key-exchange translation, `RFC 7427` IKEv2 `ML-DSA`/`SLH-DSA` certificate authentication, and endpoint `PPK`/`ADDKE` `ML-KEM-512/768/1024` tunnels.",
   "products": [
     {
-      "name": "FortiGate / FortiOS (7.6.1+)",
+      "name": "FortiGate / FortiOS (7.6.1+ / 8.0.0–8.0.1)",
       "type": "NGFW / IPsec VPN",
-      "surface": "IKEv2 ML-KEM · Proxy SSL Inspection",
+      "surface": "IKEv2 ML-KEM & ML-DSA/SLH-DSA · SSL Deep Inspection",
       "status": "ready",
-      "statusLabel": "IKEv2 & Proxy PQC (7.6.1+)",
+      "statusLabel": "FortiOS 8.0.x Full PQC",
       "details": [
-        "FortiOS `7.6.1+` ships RFC 9370 IKEv2 `addke1` (`ml-kem-512`, `ml-kem-768`, `ml-kem-1024`), and FortiOS `7.6.5+` extends hybrid `ML-KEM` to proxy-mode SSL/agentless VPN.",
-        "Caveat: FortiOS FIPS-CC mode currently restricts non-validated PQC key-exchange groups; test deep SSL inspection against ~1.6 KB `X25519MLKEM768` ClientHellos."
+        "FortiOS `7.6.1+` ships `RFC 9370` IKEv2 `addke1` (`ml-kem-512`, `ml-kem-768`, `ml-kem-1024`), and `7.6.5+` extends hybrid `ML-KEM` to proxy-mode SSL/agentless VPN.",
+        "FortiOS `8.0.0` adds proxy-mode hybrid & pure PQC SSL deep inspection (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM512/768/1024`) and `RFC 7427` IKEv2 signature authentication with `ML-DSA` (`FIPS 204`) and `SLH-DSA` (`FIPS 205`).",
+        "FortiOS `8.0.1` adds PQC-classical TLS key-exchange translation in proxy-mode SSL deep inspection and `ml-dsa-44`/`65`/`87` TLS authentication support in both flow- and proxy-based inspection; note FIPS-CC mode still restricts non-validated PQC groups."
       ]
     },
     {
-      "name": "FortiClient VPN",
+      "name": "FortiClient VPN (8.0.0 / 8.0.1+)",
       "type": "Remote Access Client",
-      "surface": "IPsec / SSL VPN",
-      "status": "in-progress",
-      "statusLabel": "Rolling Out",
+      "surface": "IKEv2 PPK · ADDKE1–ADDKE7 ML-KEM",
+      "status": "ready",
+      "statusLabel": "8.0.1 ML-KEM & PPK GA",
       "details": [
-        "Migrate off legacy SSL-VPN toward IPsec IKEv2 with hybrid `ML-KEM` on current FortiClient builds."
+        "FortiClient `8.0.0` introduced IKEv2 Post-Quantum Preshared Key (`PPK`) support (`Disable`/`Allow`/`Require`).",
+        "FortiClient `8.0.1` adds `ADDKE1`–`ADDKE7` additional key exchanges with FIPS 203 `ML-KEM-512`, `ML-KEM-768`, and `ML-KEM-1024` configurable via FortiClient EMS for IPsec VPN tunnels."
       ]
     },
     {
@@ -52,6 +54,26 @@
     {
       "label": "Fortinet Docs: Post-Quantum Cryptography for Agentless VPN (FortiOS 7.6.5)",
       "url": "https://docs.fortinet.com/document/fortigate/7.6.0/new-features/43632/post-quantum-cryptography-for-agentless-vpn-7-6-5"
+    },
+    {
+      "label": "Fortinet Docs: Hybrid PQC SSL Deep Inspection in Proxy Mode (FortiOS 8.0.0)",
+      "url": "https://docs.fortinet.com/document/fortigate/8.0.0/new-features/771310/support-for-hybrid-pqc-ssl-deep-inspection-in-proxy-mode"
+    },
+    {
+      "label": "Fortinet Docs: PQC-Classical TLS Key Exchange Translation (FortiOS 8.0.1)",
+      "url": "https://docs.fortinet.com/document/fortigate/8.0.0/new-features/338552/support-pqc-classical-tls-key-exchange-translation-in-proxy-mode-ssl-deep-inspection-8-0-1"
+    },
+    {
+      "label": "Fortinet Docs: Post-Quantum TLS Authentication for Deep Inspection (FortiOS 8.0.1)",
+      "url": "https://docs.fortinet.com/document/fortigate/8.0.0/new-features/702800/post-quantum-tls-authentication-support-for-deep-inspection-in-flow-and-proxy-mode-8-0-1"
+    },
+    {
+      "label": "Fortinet Docs: Signature Authentication for VPNs Using PQC (FortiOS 8.0.0)",
+      "url": "https://docs.fortinet.com/document/fortigate/8.0.0/new-features/316673/signature-authentication-for-vpns-using-post-quantum-cryptography"
+    },
+    {
+      "label": "Fortinet Docs: FortiClient 8.0.1 Post-Quantum Cryptography (PPK & ML-KEM ADDKE)",
+      "url": "https://docs.fortinet.com/document/forticlient/8.0.0/new-features/286265/post-quantum-cryptography-pqc-support-8-0-1"
     }
   ]
 }

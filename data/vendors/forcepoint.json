@@ -1,0 +1,44 @@
+{
+  "id": "forcepoint",
+  "name": "Forcepoint",
+  "group": "net-sec",
+  "cryptoStack": "Forcepoint FlexEdge SD-WAN / Security Engine IKEv2 · SMC",
+  "posture": "FlexEdge SD-WAN / Security Engine 7.3+ ships RFC 8784 Post-quantum Pre-Shared Keys (PPK) for IKEv2 VPN tunnels; VPN broker tunnels and older engines lack PPK support",
+  "roadmapUrl": "https://help.forcepoint.com/flexedge/sd-wan/en-us/7.3.0/onlinehelp/7A7C43CB-34F6-4C4B-AFF3-858C82265BE7.html",
+  "updated": "2026-12-18",
+  "summary": "Forcepoint FlexEdge SD-WAN (Security Engine `7.3+`) and SMC SaaS document `RFC 8784` Post-quantum Pre-Shared Keys (PPK) to harden IKEv2 VPN tunnels against harvest-now, decrypt-later attacks; asymmetric `ML-KEM` IKEv2 is not yet documented on these pages.",
+  "products": [
+    {
+      "name": "FlexEdge SD-WAN / Security Engine 7.3+ (IKEv2 PPK)",
+      "type": "NGFW / SD-WAN VPN",
+      "surface": "IKEv2 · Route-Based & Policy-Based Tunnels",
+      "status": "ready",
+      "statusLabel": "RFC 8784 PPK GA",
+      "details": [
+        "Adds a symmetric Post-quantum Pre-Shared Key (Key ID + pre-shared secret per `RFC 8784`) alongside Diffie-Hellman in IKEv2 to defend recorded VPN sessions against quantum decryption.",
+        "Requires Security Engine `7.3` or later on both tunnel endpoints; Security Management Center (SMC) can auto-generate and assign PPK elements for policy-based VPNs between SMC-managed gateways."
+      ]
+    },
+    {
+      "name": "VPN Broker Tunnels & Pre-7.3 Engines",
+      "type": "Legacy / Brokered VPN",
+      "surface": "IKEv2 Broker · Engine < 7.3",
+      "status": "impacted",
+      "statusLabel": "PPK Not Supported",
+      "details": [
+        "Forcepoint explicitly documents that RFC 8784 PPK is not supported for VPN broker tunnels or Security Engine versions prior to `7.3`.",
+        "RFC 8784 relies on manually or SMC-distributed symmetric keys rather than asymmetric `ML-KEM` key encapsulation (`RFC 9370`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Forcepoint FlexEdge SD-WAN 7.3.0 Docs: Configuring Post-quantum Pre-Shared Key (RFC 8784)",
+      "url": "https://help.forcepoint.com/flexedge/sd-wan/en-us/7.3.0/onlinehelp/7A7C43CB-34F6-4C4B-AFF3-858C82265BE7.html"
+    },
+    {
+      "label": "Forcepoint SMC SaaS Docs: Post-quantum Security (PPK)",
+      "url": "https://help.forcepoint.com/smcaas/onlinehelp/7A7C43CB-34F6-4C4B-AFF3-858C82265BE7.html"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "openbsd",
+  "name": "OpenBSD",
+  "group": "os-linux",
+  "cryptoStack": "LibreSSL (libtls X25519MLKEM768) · OpenSSH 10.0–10.6",
+  "posture": "OpenBSD 8.0 prefers X25519MLKEM768 in libtls and adds experimental mldsa44-ed25519 in OpenSSH 10.6",
+  "roadmapUrl": "https://www.openbsd.org/80.html",
+  "updated": "2026-12-18",
+  "summary": "OpenBSD drives post-quantum adoption in both `OpenSSH` and `LibreSSL`: `7.7` shipped OpenSSH `10.0` with default `mlkem768x25519-sha256`, `7.8` added `WarnWeakCrypto` and LibreSSL's public `ML-KEM` API, `7.9` added `MLKEM768_X25519` TLS keyshare support, and **`8.0`** prefers **`X25519MLKEM768` by default in `libtls`** while adding experimental `mldsa44-ed25519` composite signatures in OpenSSH `10.6`.",
+  "products": [
+    {
+      "name": "OpenBSD 8.0 (libtls & OpenSSH 10.6)",
+      "type": "BSD Operating System",
+      "surface": "libtls X25519MLKEM768 · OpenSSH 10.6",
+      "status": "ready",
+      "statusLabel": "Default On (TLS & SSH KEX)",
+      "details": [
+        "`libtls` uses `X25519MLKEM768` as the preferred group for TLSv1.3 connections by default (and zeroes `failure_key` in `ML-KEM` handling).",
+        "OpenSSH `10.6` defaults to `mlkem768x25519-sha256` key exchange and adds experimental `ssh(1)` support for the composite post-quantum `mldsa44-ed25519` signature scheme."
+      ]
+    },
+    {
+      "name": "OpenBSD 7.7 – 7.9",
+      "type": "BSD Operating System (Recent Releases)",
+      "surface": "OpenSSH 10.0–10.3 · LibreSSL ML-KEM",
+      "status": "ready",
+      "statusLabel": "SSH KEX Default (7.7+)",
+      "details": [
+        "`7.7` shipped OpenSSH `10.0` (default `mlkem768x25519-sha256`) and imported `ML-KEM 768`/`1024` internally in LibreSSL.",
+        "`7.8` shipped OpenSSH `10.2` (`WarnWeakCrypto` enabled by default, legacy `XMSS` key support removed) and exposed LibreSSL's public `ML-KEM` API; `7.9` added `MLKEM768_X25519` keyshare support in LibreSSL TLS."
+      ]
+    },
+    {
+      "name": "OpenBSD 7.6 & Older / Experimental PQC Auth",
+      "type": "Legacy Releases & SSH Signatures",
+      "surface": "Classical SSH/TLS · mldsa44-ed25519 Experimental",
+      "status": "impacted",
+      "statusLabel": "Upgrade / Auth Experimental",
+      "details": [
+        "Releases prior to `7.7` lack OpenSSH `10.0` default `mlkem768x25519-sha256` and LibreSSL `ML-KEM` TLS support.",
+        "Composite `mldsa44-ed25519` SSH signatures remain marked experimental in OpenSSH `10.6`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "OpenBSD 8.0 Release Notes (libtls X25519MLKEM768 & OpenSSH 10.6)",
+      "url": "https://www.openbsd.org/80.html"
+    },
+    {
+      "label": "OpenBSD 7.9 Release Notes (LibreSSL MLKEM768_X25519 & OpenSSH 10.3)",
+      "url": "https://www.openbsd.org/79.html"
+    },
+    {
+      "label": "OpenBSD 7.8 Release Notes (LibreSSL ML-KEM API & OpenSSH 10.2)",
+      "url": "https://www.openbsd.org/78.html"
+    },
+    {
+      "label": "OpenBSD 7.7 Release Notes (OpenSSH 10.0 Default mlkem768x25519-sha256)",
+      "url": "https://www.openbsd.org/77.html"
+    },
+    {
+      "label": "OpenBSD Manual: ssh_config(5)",
+      "url": "https://man.openbsd.org/ssh_config.5"
+    }
+  ]
+}

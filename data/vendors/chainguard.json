@@ -1,0 +1,63 @@
+{
+  "id": "chainguard",
+  "name": "Chainguard",
+  "group": "os-linux",
+  "cryptoStack": "Wolfi · Chainguard FIPS Provider (OpenSSL 3.6, CMVP #5523)",
+  "posture": "FIPS 140-3 Level 1 CMVP #5523 validates hybrid PQC key exchange; standard images enable X25519MLKEM768 by default",
+  "roadmapUrl": "https://www.chainguard.dev/solutions/pqc-readiness",
+  "updated": "2026-12-18",
+  "summary": "Chainguard ships minimal container images with `X25519MLKEM768` TLS 1.3 key exchange enabled by default and achieved NIST CMVP **FIPS 140-3 Level 1 validation (`#5523`)** on September 24, 2026 for the **Chainguard FIPS Provider for OpenSSL v3.6**, including `ML-KEM`, `ML-DSA`, `SLH-DSA`, and 3 approved hybrid key-exchange groups.",
+  "products": [
+    {
+      "name": "Chainguard FIPS Provider for OpenSSL v3.6 (CMVP #5523)",
+      "type": "Validated FIPS 140-3 Crypto Module",
+      "surface": "ML-KEM · ML-DSA · SLH-DSA · 3 Hybrid Groups",
+      "status": "ready",
+      "statusLabel": "FIPS 140-3 #5523",
+      "details": [
+        "NIST CMVP Certificate **`#5523`** (Active, FIPS 140-3 Level 1, sunset `2031-09-14`) covers `ML-KEM`, `ML-DSA`, and `SLH-DSA` algorithms alongside 3 approved hybrid key-exchange groups.",
+        "Chainguard documents `cgr.dev/chainguard/nginx-fips` using `SecP384r1MLKEM1024` hybrid key exchange and `ML-DSA-87` signatures for CNSA 2.0-aligned workloads."
+      ]
+    },
+    {
+      "name": "Chainguard Containers (Standard Images)",
+      "type": "Minimal Container OS / Images",
+      "surface": "X25519MLKEM768 · FIPS 203/204/205",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": [
+        "Standard images (such as `cgr.dev/chainguard/nginx`) enable `X25519MLKEM768` TLS 1.3 key exchange out of the box.",
+        "Provides NIST FIPS 203 (`ML-KEM`), 204 (`ML-DSA`), and 205 (`SLH-DSA`) support directly from the base image."
+      ]
+    },
+    {
+      "name": "Pinned Pre-3.5 / Legacy FIPS Images",
+      "type": "Legacy Container Base Images",
+      "surface": "Pre-CMVP #5523 OpenSSL",
+      "status": "impacted",
+      "statusLabel": "Rebuild / Upgrade Tag",
+      "details": [
+        "Workloads pinned to older image digests using pre-3.5 OpenSSL or legacy FIPS providers lack validated hybrid `ML-KEM` TLS support.",
+        "Rebuild against current Chainguard image tags to pick up OpenSSL PQC defaults or CMVP `#5523`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Chainguard Solutions: Post-Quantum Cryptography (PQC) Readiness",
+      "url": "https://www.chainguard.dev/solutions/pqc-readiness"
+    },
+    {
+      "label": "Chainguard Unchained: Validated FIPS 140-3 Module with PQC Readiness (Sep 24, 2026)",
+      "url": "https://www.chainguard.dev/unchained/announcing-chainguards-industry-first-validated-fips-140-3-module-delivering-post-quantum-readiness"
+    },
+    {
+      "label": "Chainguard Unchained: Chainguard Containers Enabled with PQC Support",
+      "url": "https://www.chainguard.dev/unchained/chainguard-containers-enabled-with-pqc-support"
+    },
+    {
+      "label": "NIST CMVP Certificate #5523: Chainguard FIPS Provider for OpenSSL",
+      "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5523"
+    }
+  ]
+}

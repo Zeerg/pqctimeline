@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "stages": [
     {
       "id": "blocked",
@@ -232,7 +232,7 @@
           "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/"
         },
         {
-          "label": "IETF ACME Profiles Extension (Submitted to IESG)",
+          "label": "IETF ACME Profiles Extension (IESG Evaluation, rev -03, Dec 2026)",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-acme-profiles/"
         },
         {
@@ -488,7 +488,7 @@
           "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-pqc-kem/"
         },
         {
-          "label": "IETF Draft: SLH-DSA for JOSE & COSE (IESG Approved, Dec 2026)",
+          "label": "IETF Draft: SLH-DSA for JOSE & COSE (rev -12, IESG Approved — announcement pending, Dec 17, 2026)",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/"
         }
       ]
@@ -597,6 +597,10 @@
         {
           "label": "IETF Draft: Pure ML-KEM Key Agreement for TLS 1.3",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/"
+        },
+        {
+          "label": "IETF RFC 9954 (Hybrid Key Exchange in TLS 1.3, Jul 2026)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9954.html"
         },
         {
           "label": "ctlogs.dev: Post-Quantum TLS Certificates & Key Exchange Status",
@@ -720,6 +724,10 @@
         {
           "label": "IETF RFC 10082 (Composite ML-DSA for CMS)",
           "url": "https://datatracker.ietf.org/doc/html/rfc10082"
+        },
+        {
+          "label": "IETF RFC 9763 (Related Certificates for Multiple Authentications)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9763.html"
         },
         {
           "label": "IETF Draft: Composite ML-KEM for X.509 PKI (IESG Approved \u00b7 RFC Editor Queue)",
@@ -2102,6 +2110,93 @@
         {
           "label": "draft-peterson-stir-pq-agility-00 \u00b7 Draft text",
           "url": "https://www.ietf.org/archive/id/draft-peterson-stir-pq-agility-00.txt"
+        }
+      ]
+    },
+    {
+      "id": "ietf-rfc-9941-ssh-sntrup761",
+      "name": "OpenSSH Hybrid sntrup761 + X25519 KEX (RFC 9941)",
+      "shortName": "SSH sntrup761x25519 (RFC 9941)",
+      "domain": "Transport & Remote Access",
+      "body": "IETF / OpenSSH",
+      "specRef": "RFC 9941 (Apr 2026) \u00b7 sntrup761x25519-sha512",
+      "status": "shipped",
+      "stage": 4,
+      "statusLabel": "Shipped \u00b7 RFC 9941",
+      "targetWindow": "Shipped (OpenSSH 9.0 \u00b7 RFC 9941 Apr 2026)",
+      "wireImpact": "1,190 B pubkey / 1,071 B ct hybrid SSH KEX",
+      "replaces": "Classical curve25519-sha256 SSH Key Exchange",
+      "blocker": "None for transport confidentiality; superseded as default by `mlkem768x25519-sha256` (`RFC 10042`) in OpenSSH `10.0+` while remaining deployed across OpenSSH `9.0\u20139.9` and Junos OS Evolved `25.4R1`.",
+      "impactedEcosystem": "OpenSSH 9.x/10.x, RHEL 9/10, Ubuntu 24.04/26.04, Debian 12/13, Junos OS Evolved, Dropbear & Paramiko Peers",
+      "mitigationNow": "Prefer `mlkem768x25519-sha256` (`OpenSSH 10.0+`) first, keeping `sntrup761x25519-sha512` as the post-quantum fallback for OpenSSH `9.x` peers.",
+      "summary": "Informational IETF RFC published April 2026 documenting the widely deployed `sntrup761x25519-sha512` hybrid SSH key exchange that protected OpenSSH `9.0\u20139.9` deployments prior to `RFC 10042` (`mlkem768x25519-sha256`).",
+      "url": "https://www.rfc-editor.org/rfc/rfc9941.html",
+      "references": [
+        {
+          "label": "IETF RFC 9941 (Hybrid sntrup761 + X25519 SSH Key Exchange)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9941.html"
+        },
+        {
+          "label": "OpenSSH 9.0 Release Notes (Default Hybrid KEX)",
+          "url": "https://www.openssh.org/txt/release-9.0"
+        }
+      ]
+    },
+    {
+      "id": "ietf-rfc-9954-9955-hybrid-guidance",
+      "name": "Hybrid Key Exchange & Signature Spectrums (RFC 9954 / RFC 9955)",
+      "shortName": "Hybrid Frameworks (RFC 9954/9955)",
+      "domain": "Core Cryptography",
+      "body": "IETF TLS / PQUIP",
+      "specRef": "RFC 9954 (Jul 2026) \u00b7 RFC 9955 (Jul 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published RFC \u00b7 Design Guidance",
+      "targetWindow": "Published (Jul 2026)",
+      "wireImpact": "Defines security goals & combiner trade-offs (no new wire format)",
+      "replaces": "Ad-hoc hybrid protocol and signature security terminology",
+      "blocker": "Informational design specifications guiding protocol engineers and auditors evaluating hybrid TLS 1.3 key exchange (`RFC 10024`) and composite/dual-signature schemes (`RFC 10073`/`10082`).",
+      "impactedEcosystem": "TLS 1.3 Implementers, PKI Designers, Standards Working Groups & Cryptographic Auditors",
+      "mitigationNow": "Evaluate hybrid deployments against `RFC 9954` (key-exchange combiner security) and `RFC 9955` (proof composability, non-separability, and simultaneous verification).",
+      "summary": "Companion July 2026 Informational RFCs classifying hybrid TLS 1.3 key exchange design trade-offs (`RFC 9954`) and hybrid digital signature security properties (`RFC 9955`).",
+      "url": "https://www.rfc-editor.org/rfc/rfc9954.html",
+      "references": [
+        {
+          "label": "IETF RFC 9954 (Hybrid Key Exchange in TLS 1.3)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9954.html"
+        },
+        {
+          "label": "IETF RFC 9955 (Hybrid Signature Spectrums)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9955.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-rfc-9763-related-certs",
+      "name": "Related Certificates for Multiple Authentications (RFC 9763)",
+      "shortName": "Related Certs (RFC 9763)",
+      "domain": "Private PKI & Enterprise Auth",
+      "body": "IETF LAMPS WG",
+      "specRef": "RFC 9763 (Jun 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Spec Final \u00b7 Dual-Chain PKI",
+      "targetWindow": "Published (Jun 2025) \u00b7 Client Rollout",
+      "wireImpact": "Binds separate classical and PQC X.509 certificates via RelatedCertificate extension",
+      "replaces": "Unbound parallel classical + PQC certificate chains",
+      "blocker": "Published Proposed Standard awaiting broad CA, CSR tooling, and TLS/protocol client adoption for dual-certificate hybrid authentication.",
+      "impactedEcosystem": "Private CAs, Enterprise PKI, Dual-Cert TLS/IKEv2 Appliances & CMP/EST Enrollment Clients",
+      "mitigationNow": "Evaluate `RFC 9763` `relatedCertRequest` / `RelatedCertificate` bindings alongside composite `RFC 10073` certificates when planning transitional hybrid PKI architectures.",
+      "summary": "IETF LAMPS Proposed Standard defining a CSR attribute and X.509 extension linking two separate certificates (e.g., classical ECDSA and post-quantum `ML-DSA`) issued to the same entity for multi-authentication transitions.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9763.html",
+      "references": [
+        {
+          "label": "IETF RFC 9763 (Related Certificates for Multiple Authentications)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9763.html"
+        },
+        {
+          "label": "IETF RFC 10073 (Composite ML-DSA for X.509 PKI)",
+          "url": "https://www.rfc-editor.org/rfc/rfc10073.html"
         }
       ]
     }

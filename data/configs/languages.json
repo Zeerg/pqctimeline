@@ -1851,5 +1851,118 @@
         "url": "https://github.com/aws/aws-lc-rs/blob/main/aws-lc-rs/src/pqdsa/key_pair.rs"
       }
     ]
+  },
+  {
+    "id": "boringssl-c-pqc",
+    "name": "BoringSSL (C TLS & mlkem.h / mldsa.h)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "boringssl_pqc.c",
+    "minVersion": "BoringSSL (main · FIPS 203/204)",
+    "support": "Native C API (X25519MLKEM768 & MLKEM1024)",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "boringssl",
+      "c",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "MLKEM1024",
+      "ml-dsa",
+      "SSL_CTX_set1_groups_list"
+    ],
+    "summary": "Configures TLS 1.3 key-exchange groups with SSL_CTX_set1_groups_list and demonstrates BoringSSL's standalone openssl/mlkem.h and openssl/mldsa.h APIs.",
+    "note": "BoringSSL's ssl/ssl_key_share.cc registers named groups \"X25519MLKEM768\" (0x11ec) and pure \"MLKEM1024\" (0x0202); it does not currently register SecP384r1MLKEM1024. Do not mix OpenSSL 3.5 EVP_PKEY ML-KEM headers with BoringSSL's native mlkem.h/mldsa.h structs.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "/* BoringSSL — Hybrid Modern TLS 1.3 + ML-KEM-768 C API */",
+        "#include <openssl/mlkem.h>",
+        "#include <openssl/ssl.h>",
+        "",
+        "int configure_hybrid_tls(SSL_CTX *ctx) {",
+        "    if (!SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION)) {",
+        "        return 0;",
+        "    }",
+        "    return SSL_CTX_set1_groups_list(ctx, \"X25519MLKEM768:X25519:P-256\");",
+        "}",
+        "",
+        "void mlkem768_demo(void) {",
+        "    uint8_t pub_bytes[MLKEM768_PUBLIC_KEY_BYTES];",
+        "    uint8_t ct[MLKEM768_CIPHERTEXT_BYTES];",
+        "    uint8_t ss_enc[MLKEM_SHARED_SECRET_BYTES];",
+        "    uint8_t ss_dec[MLKEM_SHARED_SECRET_BYTES];",
+        "    struct MLKEM768_private_key priv;",
+        "    struct MLKEM768_public_key pub;",
+        "",
+        "    MLKEM768_generate_key(pub_bytes, NULL, &priv);",
+        "    MLKEM768_public_from_private(&pub, &priv);",
+        "    MLKEM768_encap(ct, ss_enc, &pub);",
+        "    MLKEM768_decap(ss_dec, ct, sizeof(ct), &priv);",
+        "}"
+      ],
+      "cnsa2": [
+        "/* BoringSSL — CNSA 2.0 Level 5 (pure MLKEM1024 TLS group + ML-DSA-87) */",
+        "/* Note: BoringSSL registers \"MLKEM1024\" (0x0202), not SecP384r1MLKEM1024. */",
+        "#include <openssl/mldsa.h>",
+        "#include <openssl/mlkem.h>",
+        "#include <openssl/ssl.h>",
+        "",
+        "int configure_cnsa2_tls(SSL_CTX *ctx) {",
+        "    if (!SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION)) {",
+        "        return 0;",
+        "    }",
+        "    return SSL_CTX_set1_groups_list(ctx, \"MLKEM1024\");",
+        "}",
+        "",
+        "void mlkem1024_keygen_and_encap(uint8_t ct[MLKEM1024_CIPHERTEXT_BYTES],",
+        "                                uint8_t ss_enc[MLKEM_SHARED_SECRET_BYTES],",
+        "                                uint8_t ss_dec[MLKEM_SHARED_SECRET_BYTES]) {",
+        "    uint8_t pub_bytes[MLKEM1024_PUBLIC_KEY_BYTES];",
+        "    struct MLKEM1024_private_key priv;",
+        "    struct MLKEM1024_public_key pub;",
+        "",
+        "    MLKEM1024_generate_key(pub_bytes, NULL, &priv);",
+        "    MLKEM1024_public_from_private(&pub, &priv);",
+        "    MLKEM1024_encap(ct, ss_enc, &pub);",
+        "    MLKEM1024_decap(ss_dec, ct, MLKEM1024_CIPHERTEXT_BYTES, &priv);",
+        "}",
+        "",
+        "/* ML-DSA-87 signing: MLDSA87_generate_key(...) / MLDSA87_sign(...) */"
+      ],
+      "compat": [
+        "/* BoringSSL — Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback) */",
+        "#include <openssl/ssl.h>",
+        "",
+        "int configure_compat_tls(SSL_CTX *ctx) {",
+        "    if (!SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION)) {",
+        "        return 0;",
+        "    }",
+        "    return SSL_CTX_set1_groups_list(ctx, \"X25519MLKEM768:X25519:P-256:P-384\");",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "BoringSSL include/openssl/ssl.h (SSL_CTX_set1_groups_list)",
+        "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/ssl.h"
+      },
+      {
+        "label": "BoringSSL include/openssl/mlkem.h (FIPS 203 ML-KEM)",
+        "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/mlkem.h"
+      },
+      {
+        "label": "BoringSSL include/openssl/mldsa.h (FIPS 204 ML-DSA)",
+        "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/mldsa.h"
+      },
+      {
+        "label": "BoringSSL ssl/ssl_key_share.cc (Registered Named Groups)",
+        "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/ssl/ssl_key_share.cc"
+      }
+    ]
   }
 ]

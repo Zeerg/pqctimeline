@@ -1,0 +1,54 @@
+{
+  "id": "railway",
+  "name": "Railway",
+  "group": "cloud-tech",
+  "cryptoStack": "Railway CDN TLS 1.3 (X25519MLKEM768) · AES-256 At Rest · WireGuard Private Net",
+  "posture": "CDN and public TLS 1.3 endpoints negotiate hybrid X25519MLKEM768 (Dec 2026); data at rest uses AES-256; internal WireGuard mesh remains classical",
+  "roadmapUrl": "https://blog.railway.com/p/railway-express-release",
+  "updated": "2026-12-18",
+  "summary": "On December 17, 2026, Railway announced in *Railway Express* that its CDN was upgraded to support hybrid post-quantum key exchange (`X25519MLKEM768` over TLS 1.3). Railway's enterprise security documentation confirms public endpoints require TLS 1.2 or 1.3 and negotiate `X25519MLKEM768` when supported by the client, while all stored data uses `AES-256` at rest and private inter-service traffic uses WireGuard.",
+  "products": [
+    {
+      "name": "Railway CDN & Public HTTPS Endpoints",
+      "type": "Cloud PaaS Edge & Ingress",
+      "surface": "HTTPS TLS 1.3 Key Exchange",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 TLS 1.3",
+      "details": [
+        "Public endpoints require HTTPS with TLS 1.2 or TLS 1.3 (plain HTTP is redirected), and TLS 1.3 connections negotiate hybrid `X25519MLKEM768` (`X25519` + `ML-KEM-768`) when clients support it.",
+        "Shipped as part of the December 17, 2026 *Railway Express* CDN upgrade (default for new signups; existing users can opt in ahead of early-2027 migration)."
+      ]
+    },
+    {
+      "name": "Volumes, Backups, Storage Buckets & Environment Variables",
+      "type": "Cloud Storage & Secrets",
+      "surface": "Encryption at Rest",
+      "status": "ready",
+      "statusLabel": "AES-256 At Rest",
+      "details": [
+        "All data stored on Railway across every region — including volumes, volume backups, point-in-time recovery archives, storage buckets, and environment variables — is encrypted at rest with `AES-256` (Grover-resistant symmetric encryption).",
+        "Environment variables receive an additional layer of envelope encryption."
+      ]
+    },
+    {
+      "name": "Railway Private Environment Networking (WireGuard)",
+      "type": "Internal Service Mesh",
+      "surface": "WireGuard Encrypted Tunnel",
+      "status": "impacted",
+      "statusLabel": "Classical WireGuard",
+      "details": [
+        "Inter-service traffic within the same environment flows over a private network encrypted with WireGuard; Railway docs do not document post-quantum pre-shared key rotation (e.g., Rosenpass) on the WireGuard mesh."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Railway Blog: Railway Express Release (Hybrid PQ Key Exchange, Dec 17, 2026)",
+      "url": "https://blog.railway.com/p/railway-express-release"
+    },
+    {
+      "label": "Railway Docs: Enterprise Security (TLS 1.3 X25519MLKEM768 & AES-256)",
+      "url": "https://docs.railway.com/enterprise/security"
+    }
+  ]
+}

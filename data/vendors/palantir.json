@@ -1,0 +1,66 @@
+{
+  "id": "palantir",
+  "name": "Palantir",
+  "group": "cloud-tech",
+  "cryptoStack": "Foundry Control Panel TLS 1.3 (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM512/768/1024)",
+  "posture": "Foundry provides PQC egress observability and enforceable TLS 1.3 PQ key exchange policies (including SecP384r1MLKEM1024), ingress observability with gated enforcement, and live pq.palantir.com checker",
+  "roadmapUrl": "https://www.palantir.com/docs/foundry/administration/post-quantum-cryptography-transition",
+  "updated": "2026-12-18",
+  "summary": "Palantir Foundry documents dedicated post-quantum cryptography transition controls in Control Panel for both network egress and network ingress over TLS 1.3, covering hybrid (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) and standalone (`MLKEM512`, `MLKEM768`, `MLKEM1024`) key exchange groups. Palantir also operates the public `pq.palantir.com` endpoint to test client TLS 1.3 PQC negotiation.",
+  "products": [
+    {
+      "name": "Foundry Network Egress PQC Policy & Observability",
+      "type": "Enterprise Data / AI Cloud Platform",
+      "surface": "Outbound HTTPS TLS 1.3 (Port 443)",
+      "status": "ready",
+      "statusLabel": "Enforceable PQ-TLS 1.3",
+      "details": [
+        "Control Panel Observability reports `PQC offer share` (how often Foundry clients offered PQC) and `PQC used` (how often external TLS 1.3 connections negotiated PQ key exchange) with connection logs over time.",
+        "Enabling `Enforce post-quantum key exchange` on eligible direct-connection HTTPS port 443 egress policies rejects connections unless TLS 1.3 negotiates `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM512`, `MLKEM768`, or `MLKEM1024`."
+      ]
+    },
+    {
+      "name": "Foundry Network Ingress PQC Observability & Enforcement",
+      "type": "Enterprise Data / AI Cloud Platform",
+      "surface": "Inbound Domain HTTPS TLS 1.3",
+      "status": "in-progress",
+      "statusLabel": "Gated Enforcement Rollout",
+      "details": [
+        "The Control Panel `Post-quantum observability` tab reports the share of requests negotiating PQ key exchange by domain and client user agent (subdomains do not inherit domain enforcement).",
+        "Docs note the ability to require post-quantum key exchange for an ingress domain may not yet be available for every enrollment; administrators must contact Palantir Support to request access."
+      ]
+    },
+    {
+      "name": "Palantir PQC Connection Checker (pq.palantir.com)",
+      "type": "Public Diagnostic Endpoint",
+      "surface": "HTTPS TLS 1.3 Handshake Test",
+      "status": "ready",
+      "statusLabel": "Live Test Endpoint",
+      "details": [
+        "Public HTTPS endpoint at `pq.palantir.com` reports whether connecting browsers or CLI clients negotiate TLS 1.3 post-quantum key exchange, flagging TLS 1.2 clients as not post-quantum."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Palantir Foundry Docs: Post-quantum cryptography transition",
+      "url": "https://www.palantir.com/docs/foundry/administration/post-quantum-cryptography-transition"
+    },
+    {
+      "label": "Palantir Foundry Docs: Configure network egress (Require PQC key exchange)",
+      "url": "https://www.palantir.com/docs/foundry/administration/configure-egress"
+    },
+    {
+      "label": "Palantir Foundry Docs: Network egress observability (PQC metrics)",
+      "url": "https://www.palantir.com/docs/foundry/administration/network-egress-observability"
+    },
+    {
+      "label": "Palantir Foundry Docs: Post-quantum key exchange for ingress",
+      "url": "https://www.palantir.com/docs/foundry/administration/post-quantum-key-exchange-ingress"
+    },
+    {
+      "label": "Palantir: pq.palantir.com Post-Quantum Connection Checker",
+      "url": "https://pq.palantir.com/"
+    }
+  ]
+}
