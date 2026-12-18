@@ -1,0 +1,59 @@
+{
+  "id": "fireworks-ai",
+  "name": "Fireworks AI",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 (Hybrid ML-KEM with X25519) · AES-256 at Rest + CMEK · Default ZDR · OIDC WIF",
+  "posture": "Public inference endpoints explicitly deploy TLS 1.3 with hybrid post-quantum key exchange (ML-KEM with X25519); AES-256 encryption at rest with optional CMEK and default ZDR",
+  "roadmapUrl": "https://fireworks.ai/security",
+  "updated": "2026-12-18",
+  "summary": "AI inference and training platform Fireworks AI explicitly documents hybrid post-quantum key exchange (`ML-KEM` with `X25519`) over TLS 1.3 on public endpoints (TLS 1.2 minimum; older versions rejected at handshake). Checkpoints, model weights, and stored customer data use `AES-256` at rest with optional Customer-Managed Encryption Keys (CMEK) on dedicated deployments, default Zero Data Retention (ZDR) on serverless and Nexus inference, and `SOC 2 Type 2`, `ISO 27001`, `ISO 27701`, and `ISO 42001` certifications.",
+  "products": [
+    {
+      "name": "Fireworks AI Public Inference Endpoints (Edge TLS)",
+      "type": "AI Inference Cloud",
+      "surface": "Public HTTPS TLS 1.3 Key Exchange",
+      "status": "ready",
+      "statusLabel": "Live · Hybrid ML-KEM + X25519",
+      "details": [
+        "Official security page states: \"Public endpoints use TLS 1.3 with hybrid post-quantum key exchange (ML-KEM with X25519). TLS 1.2 is the minimum, and older versions are rejected at the handshake.\"",
+        "Paired with DDoS protection, network firewalls, and web application firewalls at the edge."
+      ]
+    },
+    {
+      "name": "Storage Encryption, CMEK & Zero Data Retention (ZDR)",
+      "type": "AI Data Governance & Key Management",
+      "surface": "Symmetric Storage Encryption · KMS Integration",
+      "status": "ready",
+      "statusLabel": "Grover-Resistant AES-256 · Default ZDR",
+      "details": [
+        "Checkpoints, model weights, and stored customer data are encrypted at rest with `AES-256`; dedicated deployments support Customer-Managed Encryption Keys (CMEK) in AWS KMS, Google Cloud KMS, or Azure Key Vault.",
+        "Serverless inference and Fireworks Nexus run with Zero Data Retention by default (ephemeral processing without storing prompts or completions), backed by `SOC 2 Type 2`, `ISO 27001`, `ISO 27701`, and `ISO 42001`."
+      ]
+    },
+    {
+      "name": "API Access Controls (IP Allowlists & Workload Identity Federation)",
+      "type": "API Identity & Authentication",
+      "surface": "Federated OIDC Tokens & Network Restrictions",
+      "status": "impacted",
+      "statusLabel": "Launched Dec 15, 2026 · Classical Federated Signatures",
+      "details": [
+        "Launched December 15, 2026 to eliminate long-lived static API keys and mitigate LLMJacking using IP allowlists and Workload Identity Federation (WIF).",
+        "No post-quantum signature scheme (such as `ML-DSA`) is documented for federated identity tokens or API authentication assertions."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Fireworks AI: Platform Security (Post-Quantum TLS & AES-256 / CMEK)",
+      "url": "https://fireworks.ai/security"
+    },
+    {
+      "label": "Fireworks AI Docs: Zero Data Retention & Data Handling",
+      "url": "https://docs.fireworks.ai/guides/security_compliance/data_handling"
+    },
+    {
+      "label": "Fireworks AI Blog: IP Allowlists and Workload Identity Federation (Dec 15, 2026)",
+      "url": "https://fireworks.ai/blog/stronger-protection-for-api-access-ip-allowlist-and-workload-identity-federation"
+    }
+  ]
+}

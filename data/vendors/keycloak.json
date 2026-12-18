@@ -2,18 +2,18 @@
   "id": "keycloak",
   "name": "Keycloak (CNCF)",
   "group": "hw-pki",
-  "cryptoStack": "OpenJDK (JDK 24 JEP 496/497 JCA · JDK 27 JEP 527 TLS) · Quarkus · OIDC / SAML",
+  "cryptoStack": "OpenJDK (JDK 24 JEP 496/497 JCA \u00b7 JDK 27 JEP 527 TLS) \u00b7 Quarkus \u00b7 OIDC / SAML",
   "posture": "Active PQC readiness epic (#43690) tracking JDK 27 (JEP 527) hybrid TLS, OIDC ML-DSA tokens, and WebAuthn ML-DSA (#50084)",
   "roadmapUrl": "https://github.com/keycloak/keycloak/issues/43690",
-  "updated": "2026-12-06",
-  "summary": "Keycloak tracks post-quantum readiness under upstream Epic `#43690` (covering hybrid TLS, `RFC 9964` `ML-DSA` OIDC/SAML token signing, and `ML-DSA` WebAuthn passkeys in `#50084`). While JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only, native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`) — run JDK 27+ (or use Bouncy Castle BCJSSE / an OpenSSL `3.5+` reverse proxy on older LTS JVMs).",
+  "updated": "2026-12-18",
+  "summary": "Keycloak tracks post-quantum readiness under upstream Epic `#43690` (covering hybrid TLS, `RFC 9964` `ML-DSA` OIDC/SAML token signing, and `ML-DSA` WebAuthn passkeys in `#50084`). While JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only, native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`) \u2014 run JDK 27+ (or use Bouncy Castle BCJSSE / an OpenSSL `3.5+` reverse proxy on older LTS JVMs).",
   "products": [
     {
       "name": "Keycloak Server (Quarkus / JVM)",
       "type": "Open-Source IAM / SSO",
-      "surface": "TLS 1.3 · OIDC / OAuth 2.0 / SAML · WebAuthn",
+      "surface": "TLS 1.3 \u00b7 OIDC / OAuth 2.0 / SAML \u00b7 WebAuthn",
       "status": "in-progress",
-      "statusLabel": "Epic #43690 · JDK 27+ / PQ Proxy",
+      "statusLabel": "Epic #43690 \u00b7 JDK 27+ / PQ Proxy",
       "details": [
         "Native SunJSSE `X25519MLKEM768` TLS 1.3 landed in JDK 27 (`JEP 527`, configurable via `-Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp384r1`); JDK 24 (`JEP 496`/`497`) added `ML-KEM`/`ML-DSA` JCA APIs only, so front older LTS JVMs with an OpenSSL `3.5+` NGINX/Envoy proxy or BCJSSE.",
         "Upstream Epic `#43690` tracks OIDC/SAML `ML-DSA` signing (`RFC 9964`) and WebAuthn/Passkeys `ML-DSA` support (`#50084`)."

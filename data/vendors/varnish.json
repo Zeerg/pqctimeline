@@ -2,27 +2,27 @@
   "id": "varnish",
   "name": "Varnish Software (Varnish Cache & Hitch)",
   "group": "net-sec",
-  "cryptoStack": "System OpenSSL · Varnish Enterprise In-Process TLS (vmod-tls) · Hitch TLS Proxy",
-  "posture": "Open-source Varnish Cache has no native TLS; Hitch (v1.8.1) and Varnish Enterprise TLS depend on system OpenSSL with no explicit PQC docs",
-  "roadmapUrl": "https://docs.varnish-software.com/varnish-enterprise/vmods/tls/",
-  "updated": "2026-12-08",
-  "summary": "Open-source Varnish Cache is an HTTP-only accelerator that delegates TLS termination to a frontend proxy such as Hitch, NGINX, or HAProxy. Hitch `v1.8.1` makes OpenSSL `ENGINE` support optional for modern OpenSSL builds, while Varnish Enterprise provides in-process TLS (`vmod-tls`) linked against system OpenSSL without explicit `X25519MLKEM768` documentation.",
+  "cryptoStack": "OpenSSL 3.5+ (X25519MLKEM768) \u00b7 Varnish Enterprise In-Process TLS (vmod-tls) \u00b7 Hitch TLS Proxy",
+  "posture": "Varnish Enterprise 6.0.18r10 (Dec 15, 2026) enables OpenSSL 3.5+ post-quantum key exchange by default on new installs; Hitch stays OpenSSL-dependent; OSS Varnish Cache has no native TLS",
+  "roadmapUrl": "https://docs.varnish-software.com/releases/varnish-enterprise-6.0.18r10/",
+  "updated": "2026-12-18",
+  "summary": "Varnish Enterprise `6.0.18r10` (released December 15, 2026) updated its shipped `tls.cfg` to leave key exchange group selection to OpenSSL so new installations on OpenSSL `3.5+` negotiate `X25519MLKEM768` post-quantum hybrid TLS by default. Existing upgrades preserve older `tls.cfg` files and should remove or update `ecdh-curve` explicitly; open-source Varnish Cache remains HTTP-only.",
   "products": [
     {
       "name": "Varnish Enterprise (In-Process TLS & vmod-tls)",
       "type": "Commercial HTTP Accelerator & TLS Termination",
-      "surface": "Client & Backend TLS · VCL vmod-tls",
-      "status": "in-progress",
-      "statusLabel": "OpenSSL-Dependent / Unannounced",
+      "surface": "Client & Backend TLS \u00b7 VCL vmod-tls",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Default (6.0.18r10+)",
       "details": [
-        "Terminates client and backend TLS inside `varnishd` using system OpenSSL and exposes `tls.version()` and `tls.cipher()` inspection via `vmod-tls`.",
-        "No explicit `X25519MLKEM768` or `ML-DSA` documentation is published; deployments linked against OpenSSL `3.5+` inherit underlying library defaults unless restricted."
+        "Release `6.0.18r10` (December 15, 2026) updated the shipped `tls.cfg` to leave key exchange group selection to OpenSSL so new installs with OpenSSL `3.5+` negotiate hybrid `X25519MLKEM768` by default.",
+        "Upgrades preserve existing `tls.cfg` files; operators upgrading from older releases must remove custom classical-only `ecdh-curve` lines or add `X25519MLKEM768` explicitly."
       ]
     },
     {
       "name": "Hitch TLS Proxy (Open Source)",
       "type": "TLS Termination Proxy",
-      "surface": "TLS 1.2 / 1.3 · PROXYv2 to Varnish",
+      "surface": "TLS 1.2 / 1.3 \u00b7 PROXYv2 to Varnish",
       "status": "in-progress",
       "statusLabel": "OpenSSL-Dependent (v1.8.1)",
       "details": [
@@ -33,15 +33,19 @@
     {
       "name": "Varnish Cache (Open Source)",
       "type": "Open-Source HTTP Cache",
-      "surface": "HTTP Plaintext · PROXY Protocol",
+      "surface": "HTTP Plaintext \u00b7 PROXY Protocol",
       "status": "impacted",
-      "statusLabel": "No Native TLS · Proxy Required",
+      "statusLabel": "No Native TLS \u00b7 Proxy Required",
       "details": [
         "Open-source Varnish Cache does not terminate TLS natively and must sit behind a PQ-capable TLS terminator."
       ]
     }
   ],
   "references": [
+    {
+      "label": "Varnish Enterprise 6.0.18r10 Release Notes (Dec 15, 2026)",
+      "url": "https://docs.varnish-software.com/releases/varnish-enterprise-6.0.18r10/"
+    },
     {
       "label": "Varnish Enterprise Docs: vmod-tls Reference",
       "url": "https://docs.varnish-software.com/varnish-enterprise/vmods/tls/"
@@ -53,6 +57,10 @@
     {
       "label": "GitHub (varnish/hitch): CHANGES.rst",
       "url": "https://github.com/varnish/hitch/blob/master/CHANGES.rst"
+    },
+    {
+      "label": "Varnish Enterprise Docs: Client SSL/TLS Termination & ecdh-curve",
+      "url": "https://docs.varnish-software.com/varnish-enterprise/features/client-ssl/"
     }
   ]
 }

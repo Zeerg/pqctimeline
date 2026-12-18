@@ -3021,5 +3021,101 @@
         "url": "https://github.com/tink-crypto/tink-go/blob/main/hybrid/hpke/parameters.go"
       }
     ]
+  },
+  {
+    "id": "pyca-cryptography-pqc",
+    "name": "Python pyca/cryptography (ML-KEM / ML-DSA)",
+    "category": "lang",
+    "lang": "python",
+    "filename": "pyca_cryptography_pqc.py",
+    "minVersion": "cryptography 47.0.0+ (OpenSSL 3.5+)",
+    "support": "Native FIPS 203 & FIPS 204",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "python",
+      "cryptography",
+      "pyca",
+      "ml-kem-768",
+      "ml-kem-1024",
+      "ml-dsa-65",
+      "ml-dsa-87",
+      "fips 203",
+      "fips 204"
+    ],
+    "summary": "Uses pyca/cryptography 47.0.0+ native hazmat primitives for FIPS 203 ML-KEM encapsulation and FIPS 204 ML-DSA context-bound signatures.",
+    "note": "`MLKEM768PrivateKey`, `MLKEM1024PrivateKey`, `MLDSA44PrivateKey`, `MLDSA65PrivateKey`, and `MLDSA87PrivateKey` were added in `cryptography 47.0.0` (April 24, 2026), requiring an OpenSSL 3.5+ backend (otherwise raising `UnsupportedAlgorithm`). The `is_supported()` helper was added in `52.0.0`. Note that `cryptography.hazmat` exposes standalone FIPS 203/204 primitives — pair with X25519 or HKDF explicitly when building hybrid KEMs.",
+    "verify": {
+      "hybrid": "python3 -c \"from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM768PrivateKey; k=MLKEM768PrivateKey.generate(); ss,ct=k.public_key().encapsulate(); assert k.decapsulate(ct)==ss; print('OK ML-KEM-768')\"",
+      "cnsa2": "python3 -c \"from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM1024PrivateKey; k=MLKEM1024PrivateKey.generate(); ss,ct=k.public_key().encapsulate(); assert k.decapsulate(ct)==ss; print('OK ML-KEM-1024')\"",
+      "compat": "python3 -c \"import cryptography; from cryptography.hazmat.primitives.asymmetric import mlkem, mldsa; print(cryptography.__version__, hasattr(mlkem, 'MLKEM768PrivateKey'), hasattr(mldsa, 'MLDSA65PrivateKey'))\""
+    },
+    "templates": {
+      "hybrid": [
+        "# Requires: cryptography >= 47.0.0 linked with OpenSSL 3.5+",
+        "from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM768PrivateKey",
+        "from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey",
+        "",
+        "# FIPS 203 ML-KEM-768 key encapsulation",
+        "kem_priv = MLKEM768PrivateKey.generate()",
+        "kem_pub = kem_priv.public_key()",
+        "shared_secret, ciphertext = kem_pub.encapsulate()",
+        "assert kem_priv.decapsulate(ciphertext) == shared_secret",
+        "",
+        "# FIPS 204 ML-DSA-65 signing with domain-separation context (<= 255 bytes)",
+        "ctx = b\"{{domain}}-v1\"",
+        "sig_priv = MLDSA65PrivateKey.generate()",
+        "payload = b\"release-manifest\"",
+        "signature = sig_priv.sign(payload, ctx)",
+        "sig_priv.public_key().verify(signature, payload, ctx)"
+      ],
+      "cnsa2": [
+        "# Requires: cryptography >= 47.0.0 linked with OpenSSL 3.5+",
+        "from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM1024PrivateKey",
+        "from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA87PrivateKey",
+        "",
+        "# FIPS 203 ML-KEM-1024 (CNSA 2.0 parameter set; 1568-byte ciphertext, 32-byte secret)",
+        "kem_priv = MLKEM1024PrivateKey.generate()",
+        "seed = kem_priv.private_bytes_raw()",
+        "restored_priv = MLKEM1024PrivateKey.from_seed_bytes(seed)",
+        "shared_secret, ciphertext = kem_priv.public_key().encapsulate()",
+        "assert restored_priv.decapsulate(ciphertext) == shared_secret",
+        "",
+        "# FIPS 204 ML-DSA-87 (CNSA 2.0 parameter set) with context string",
+        "ctx = b\"{{domain}}-cnsa2-v1\"",
+        "sig_priv = MLDSA87PrivateKey.generate()",
+        "payload = b\"signed-artifact\"",
+        "signature = sig_priv.sign(payload, ctx)",
+        "sig_priv.public_key().verify(signature, payload, ctx)"
+      ],
+      "compat": [
+        "# Transitional fallback for runtimes where OpenSSL may predate 3.5",
+        "from cryptography.exceptions import UnsupportedAlgorithm",
+        "from cryptography.hazmat.primitives.asymmetric import mlkem, x25519",
+        "",
+        "def generate_kem_key():",
+        "    try:",
+        "        return (\"ml-kem-768\", mlkem.MLKEM768PrivateKey.generate())",
+        "    except UnsupportedAlgorithm:",
+        "        return (\"x25519\", x25519.X25519PrivateKey.generate())",
+        "",
+        "algo, key = generate_kem_key()",
+        "print(f\"{{domain}}: selected {algo}\")"
+      ]
+    },
+    "references": [
+      {
+        "label": "pyca/cryptography Docs: ML-KEM Key Encapsulation (FIPS 203)",
+        "url": "https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mlkem/"
+      },
+      {
+        "label": "pyca/cryptography Docs: ML-DSA Signing (FIPS 204)",
+        "url": "https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mldsa/"
+      },
+      {
+        "label": "pyca/cryptography Changelog (47.0.0 release, Apr 2026)",
+        "url": "https://cryptography.io/en/latest/changelog/"
+      }
+    ]
   }
 ]

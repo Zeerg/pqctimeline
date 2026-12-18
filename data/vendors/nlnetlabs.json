@@ -1,0 +1,52 @@
+{
+  "id": "nlnetlabs",
+  "name": "NLnet Labs",
+  "group": "net-sec",
+  "cryptoStack": "Unbound 1.24.0+ (OpenSSL 3.5+ DoQ/DoT/DoH) · DNSSEC PQC IETF Strategy Draft",
+  "posture": "Unbound 1.24.0+ supports OpenSSL 3.5.0+ natively for DoQ/DoT/DoH, inheriting X25519MLKEM768 from the linked OpenSSL build; DNSSEC signing remains classical while PQC strategy is in IETF draft",
+  "roadmapUrl": "https://unbound.docs.nlnetlabs.nl/en/latest/topics/privacy/dns-over-quic.html",
+  "updated": "2026-12-18",
+  "summary": "NLnet Labs develops open-source DNS and routing software including `Unbound`, `NSD`, and the Rust `domain` library. Starting in `Unbound 1.24.0`, downstream DNS-over-QUIC (`DoQ` via `libngtcp2`) supports `OpenSSL 3.5.0+` directly instead of the `openssl+quic` fork, and NLnet Labs community testing on `Unbound 1.23.0rc1` confirmed `DoT` and `DoH` negotiate `X25519MLKEM768` out of the box when linked against `OpenSSL 3.5.0`. DNSSEC remains classical while NLnet Labs co-authors `draft-sheth-pqc-dnssec-strategy-02`.",
+  "products": [
+    {
+      "name": "Unbound (1.24.0+ DoQ, DoT & DoH with OpenSSL 3.5+)",
+      "type": "Recursive DNS Resolver",
+      "surface": "TLS 1.3 / QUIC (X25519MLKEM768 via OpenSSL 3.5+)",
+      "status": "in-progress",
+      "statusLabel": "Runtime-Enabled via OpenSSL 3.5+",
+      "details": [
+        "`Unbound 1.24.0` documented direct `OpenSSL 3.5.0+` support for downstream `DoQ` (`libngtcp2`), replacing the prior `openssl+quic` fork requirement introduced in `1.22.0`.",
+        "Community verification on `Unbound 1.23.0rc1` compiled with `OpenSSL 3.5.0` confirmed `DoT` and `DoH` negotiate `X25519MLKEM768` automatically; PQC availability depends on the system/linked OpenSSL version rather than an Unbound-native KEM implementation."
+      ]
+    },
+    {
+      "name": "DNSSEC Signing & Validation (Unbound / NSD / domain)",
+      "type": "DNSSEC Software & Strategy",
+      "surface": "DNSSEC Signatures (Classical Only) · IETF Strategy Draft",
+      "status": "impacted",
+      "statusLabel": "Classical / Draft Strategy",
+      "details": [
+        "No production PQC DNSSEC signing algorithm is shipped yet; NLnet Labs' Benno Overeinder co-authors `draft-sheth-pqc-dnssec-strategy-02` (updated October 16, 2026) proposing a DNSSEC PQC migration strategy.",
+        "NLnet Labs is also investing in its Rust `domain` library as the foundation for future DNS software evolution."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "NLnet Labs Unbound Docs: DNS-over-QUIC (OpenSSL 3.5.0+ in 1.24.0)",
+      "url": "https://unbound.docs.nlnetlabs.nl/en/latest/topics/privacy/dns-over-quic.html"
+    },
+    {
+      "label": "NLnet Labs Community: Unbound 1.23.0rc1 Negotiating X25519MLKEM768 with OpenSSL 3.5.0",
+      "url": "https://community.nlnetlabs.nl/t/unbound-1-23-0rc1-pre-release/3252/3"
+    },
+    {
+      "label": "NLnet Labs Blog: Domain Foundations — Five-Year Vision (Jan 7, 2025)",
+      "url": "https://blog.nlnetlabs.nl/domain-foundations-the-first-of-our-five-year-vision/"
+    },
+    {
+      "label": "IETF Datatracker: draft-sheth-pqc-dnssec-strategy-02 (Oct 16, 2026)",
+      "url": "https://datatracker.ietf.org/doc/draft-sheth-pqc-dnssec-strategy/"
+    }
+  ]
+}

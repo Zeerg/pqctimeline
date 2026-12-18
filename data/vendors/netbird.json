@@ -5,7 +5,7 @@
   "cryptoStack": "WireGuard \u00b7 X25519 \u00b7 ML-KEM-1024",
   "posture": "NetBird 0.85 introduced experimental hybrid key exchange for peer tunnels.",
   "roadmapUrl": "https://docs.netbird.io/client/post-quantum-key-exchange",
-  "updated": "2026-12-13",
+  "updated": "2026-12-18",
   "summary": "NetBird derives a rotating WireGuard preshared key from X25519 and ML-KEM-1024. The feature is off by default and replaces the older Rosenpass integration.",
   "products": [
     {
@@ -15,8 +15,8 @@
       "status": "in-progress",
       "statusLabel": "Experimental \u00b7 Opt-in",
       "details": [
-        "The desktop app exposes ML-KEM settings from 0.85.1. Enabling ML-KEM disables Rosenpass on the same peer.",
-        "Strict mode blocks traffic until the post-quantum key is available. Permissive mode can still connect to peers without ML-KEM. Check peer coverage before requiring strict mode."
+        "NetBird `v0.85.0` (December 7, 2026) introduced opt-in, off-by-default hybrid `X25519` + `ML-KEM-1024` WireGuard PSK rotation (~3.2 KB exchange over UDP `51833`, via `--enable-pq-mlkem`, `NB_ENABLE_PQ_MLKEM=true`, MDM `mlkemEnabled`, or Management setting); enabling it disables Rosenpass on that peer.",
+        "Desktop client GUI toggles (Off, Permissive, Strict via `--pq-mlkem-strict`) shipped in `v0.85.1` (December 11, 2026); `v0.85.2` (December 17, 2026) made no PQC changes. Peer authentication still relies on classical `X25519` WireGuard and Signal keys."
       ]
     }
   ],
@@ -28,6 +28,14 @@
     {
       "label": "NetBird 0.85 \u00b7 Hybrid tunnel key exchange",
       "url": "https://netbird.io/knowledge-hub/quantum-proof-remote-access"
+    },
+    {
+      "label": "NetBird v0.85.0 Release Notes (ML-KEM-1024 Experimental)",
+      "url": "https://github.com/netbirdio/netbird/releases/tag/v0.85.0"
+    },
+    {
+      "label": "NetBird v0.85.1 Release Notes (Desktop ML-KEM GUI Settings)",
+      "url": "https://github.com/netbirdio/netbird/releases/tag/v0.85.1"
     }
   ]
 }

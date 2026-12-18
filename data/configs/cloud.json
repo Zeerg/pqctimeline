@@ -1958,5 +1958,96 @@
         "url": "https://learn.microsoft.com/en-us/cli/azure/webapp/config?view=azure-cli-latest"
       }
     ]
+  },
+  {
+    "id": "flyio-pqc",
+    "name": "Fly.io (fly-proxy & 6PN)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "flyio-pqc.sh",
+    "minVersion": "flyctl v0.5.33+ (PSK) · v0.5.35+ (P-384/RSA-3072 certs)",
+    "support": "Automatic X25519MLKEM768 + 6PN PSK",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "fly-proxy negotiates X25519MLKEM768 by default with P-384 fallback and exposes no setting to restrict TLS key exchange strictly to ML-KEM-1024; flyctl v0.5.35 only configures managed certificate key types (ecdsa-p384 / rsa-3072).",
+      "url": "https://fly.io/changelog/post-quantum-cryptography-in-fly-proxy-and-6pn/"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "fly.io",
+      "fly-proxy",
+      "6pn",
+      "wireguard",
+      "preshared-key",
+      "X25519MLKEM768",
+      "ecdsa-p384"
+    ],
+    "summary": "Enables Fly.io managed ECDSA P-384 / RSA-3072 certificates and WireGuard pre-shared keys (PSKs) for 6PN private network peers alongside automatic X25519MLKEM768 on fly-proxy.",
+    "note": "As of December 15, 2026, fly-proxy negotiates `X25519MLKEM768` by default for Fly App public services (with P-384 fallback) and the internal 6PN WireGuard mesh uses pre-shared keys. Check your issuing CA separately with the verify command — switching the leaf key to `ecdsa-p384` alone does not replace an untrusted P-256 issuing CA.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -showcerts </dev/null 2>/dev/null | awk '/BEGIN CERTIFICATE/{n++} n==2{print} /END CERTIFICATE/ && n==2{exit}' | openssl x509 -noout -text | grep -E 'Subject:|Issuer:|Public Key Algorithm|ASN1 OID'",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# Fly.io — Hybrid Modern (fly-proxy auto X25519MLKEM768 + 6PN WireGuard PSK + P-384 certs)",
+        "# Requires: flyctl v0.5.33+ (--preshared-key) and v0.5.35+ (fly certs update)",
+        "",
+        "# Create a static 6PN WireGuard peer with a post-quantum pre-shared key",
+        "fly wireguard create personal ord {{domain_slug}}-peer ./{{domain_slug}}-wg.conf --preshared-key",
+        "",
+        "# Upgrade Fly-managed TLS certificate key types to ECDSA P-384 + RSA-3072",
+        "fly certs update {{domain}} -a {{domain_slug}} --key-type ecdsa-p384,rsa-3072 -y",
+        "",
+        "# Inspect active certificate key type",
+        "fly certs check {{domain}} -a {{domain_slug}}"
+      ],
+      "cnsa2": [
+        "# Fly.io — ECDSA P-384 Leaf Certificate + 6PN PSK (No Explicit ML-KEM-1024 Control)",
+        "# GAP: fly-proxy defaults to X25519MLKEM768 with no user knob to enforce ML-KEM-1024.",
+        "",
+        "# Restrict Fly-managed certificate to ECDSA P-384 only (drops RSA cert)",
+        "fly certs update {{domain}} -a {{domain_slug}} --key-type ecdsa-p384 -y",
+        "",
+        "# Provision 6PN peer with WireGuard pre-shared key",
+        "fly wireguard create personal ord {{domain_slug}}-peer ./{{domain_slug}}-wg.conf --preshared-key",
+        "",
+        "# Verify issued certificate key type",
+        "fly certs check {{domain}} -a {{domain_slug}}"
+      ],
+      "compat": [
+        "# Fly.io — Transitional (ECDSA P-384 + RSA-2048 fallback + 6PN PSK)",
+        "# fly-proxy still negotiates X25519MLKEM768 automatically for supporting TLS 1.3 clients.",
+        "fly certs update {{domain}} -a {{domain_slug}} --key-type ecdsa-p384,rsa-2048 -y",
+        "",
+        "# Optional: revert to platform defaults (ecdsa-p256 and rsa-2048)",
+        "# fly certs update {{domain}} -a {{domain_slug}} --default-key-types -y",
+        "",
+        "fly wireguard create personal ord {{domain_slug}}-peer ./{{domain_slug}}-wg.conf --preshared-key"
+      ]
+    },
+    "references": [
+      {
+        "label": "Fly.io Changelog: Post-quantum cryptography in fly-proxy and 6PN (Dec 2026)",
+        "url": "https://fly.io/changelog/post-quantum-cryptography-in-fly-proxy-and-6pn/"
+      },
+      {
+        "label": "Fly.io Blog: Blue Collar Security in the Quantum Age",
+        "url": "https://fly.io/blog/post-quantum-blue-collar-security/"
+      },
+      {
+        "label": "flyctl v0.5.33 Release Notes (WireGuard PSK)",
+        "url": "https://github.com/superfly/flyctl/releases/tag/v0.5.33"
+      },
+      {
+        "label": "flyctl v0.5.35 Release Notes (Certificate Key Types)",
+        "url": "https://github.com/superfly/flyctl/releases/tag/v0.5.35"
+      },
+      {
+        "label": "flyctl PR #6107: --key-type for fly certs add/update",
+        "url": "https://github.com/superfly/flyctl/pull/6107"
+      }
+    ]
   }
 ]

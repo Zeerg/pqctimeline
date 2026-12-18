@@ -2360,5 +2360,120 @@
         "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
       }
     ]
+  },
+  {
+    "id": "haproxy-k8s-ingress-pqc",
+    "name": "HAProxy Kubernetes Ingress (Global CRD)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "haproxy-k8s-ingress-global-pqc.yaml",
+    "minVersion": "HAProxy KIC (Global CRD v1) · OpenSSL 3.5+",
+    "support": "Native Global CRD ssl_default_bind_curves",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "kubernetes",
+      "haproxy",
+      "ingress",
+      "crd",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Configures frontend and backend TLS 1.3 post-quantum key-exchange groups via the typed HAProxy Kubernetes Ingress Controller Global CRD.",
+    "note": "The `Global` CRD (`ingress.v1.haproxy.org/v1`) schema defines typed fields `ssl_default_bind_curves`, `ssl_default_server_curves`, `ssl_default_bind_ciphersuites`, and `ssl_default_bind_options`, referenced by the controller ConfigMap key `cr-global`. Ensure the HAProxy container image links against OpenSSL 3.5+; older OpenSSL builds reject `X25519MLKEM768` and `SecP384r1MLKEM1024` during HAProxy config validation.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# HAProxy Kubernetes Ingress Controller — Hybrid Modern (Global CRD + ConfigMap)",
+        "# Requires: HAProxy linked against OpenSSL 3.5+",
+        "apiVersion: ingress.v1.haproxy.org/v1",
+        "kind: Global",
+        "metadata:",
+        "  name: pqc-global",
+        "  namespace: haproxy-controller",
+        "spec:",
+        "  config:",
+        "    ssl_default_bind_options: \"ssl-min-ver TLSv1.3 no-tls-tickets\"",
+        "    ssl_default_bind_ciphersuites: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "    ssl_default_bind_curves: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1\"",
+        "    ssl_default_server_options: \"ssl-min-ver TLSv1.3 no-tls-tickets\"",
+        "    ssl_default_server_curves: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1\"",
+        "---",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: haproxy-kubernetes-ingress",
+        "  namespace: haproxy-controller",
+        "data:",
+        "  cr-global: haproxy-controller/pqc-global"
+      ],
+      "cnsa2": [
+        "# HAProxy Kubernetes Ingress Controller — CNSA 2.0 (ML-KEM-1024 hybrid + P-384)",
+        "# Classical P-384 remains listed for interop; verify negotiated group per endpoint.",
+        "apiVersion: ingress.v1.haproxy.org/v1",
+        "kind: Global",
+        "metadata:",
+        "  name: pqc-global-cnsa2",
+        "  namespace: haproxy-controller",
+        "spec:",
+        "  config:",
+        "    ssl_default_bind_options: \"ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3 no-tls-tickets\"",
+        "    ssl_default_bind_ciphersuites: \"TLS_AES_256_GCM_SHA384\"",
+        "    ssl_default_bind_curves: \"SecP384r1MLKEM1024:P-384\"",
+        "    ssl_default_server_options: \"ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3 no-tls-tickets\"",
+        "    ssl_default_server_ciphersuites: \"TLS_AES_256_GCM_SHA384\"",
+        "    ssl_default_server_curves: \"SecP384r1MLKEM1024:P-384\"",
+        "---",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: haproxy-kubernetes-ingress",
+        "  namespace: haproxy-controller",
+        "data:",
+        "  cr-global: haproxy-controller/pqc-global-cnsa2"
+      ],
+      "compat": [
+        "# HAProxy Kubernetes Ingress Controller — Transitional (TLS 1.2 + TLS 1.3 Hybrid)",
+        "apiVersion: ingress.v1.haproxy.org/v1",
+        "kind: Global",
+        "metadata:",
+        "  name: pqc-global-compat",
+        "  namespace: haproxy-controller",
+        "spec:",
+        "  config:",
+        "    ssl_default_bind_options: \"ssl-min-ver TLSv1.2 no-tls-tickets\"",
+        "    ssl_default_bind_ciphersuites: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "    ssl_default_bind_ciphers: \"ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305\"",
+        "    ssl_default_bind_curves: \"X25519MLKEM768:X25519:prime256v1:secp384r1\"",
+        "    ssl_default_server_options: \"ssl-min-ver TLSv1.2 no-tls-tickets\"",
+        "    ssl_default_server_curves: \"X25519MLKEM768:X25519:prime256v1:secp384r1\"",
+        "---",
+        "apiVersion: v1",
+        "kind: ConfigMap",
+        "metadata:",
+        "  name: haproxy-kubernetes-ingress",
+        "  namespace: haproxy-controller",
+        "data:",
+        "  cr-global: haproxy-controller/pqc-global-compat"
+      ]
+    },
+    "references": [
+      {
+        "label": "HAProxy KIC Global CRD Schema (ingress.v1.haproxy.org_globals.yaml)",
+        "url": "https://github.com/haproxytech/kubernetes-ingress/blob/master/crs/definition/ingress.v1.haproxy.org_globals.yaml"
+      },
+      {
+        "label": "HAProxy KIC Custom Resources Documentation (cr-global)",
+        "url": "https://raw.githubusercontent.com/haproxytech/kubernetes-ingress/master/documentation/custom-resources.md"
+      },
+      {
+        "label": "HAProxy 3.2 Configuration Manual (ssl-default-bind-curves)",
+        "url": "https://docs.haproxy.org/3.2/configuration.html"
+      }
+    ]
   }
 ]
