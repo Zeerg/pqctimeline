@@ -2,7 +2,7 @@
 
 > Complete inline export of all PQC configurations, OS readiness trackers, vendor impacted products, and NIST/CNSA 2.0 algorithms from https://pqctimeline.com/
 
-- Updated: 2026-12-17
+- Updated: 2026-12-18
 - Dataset Index: https://pqctimeline.com/data/index.json
 - NSA Dec 2, 2026 Advisory: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
 - GitHub Repository: https://github.com/Zeerg/pqctimeline
@@ -6760,6 +6760,202 @@ tls://.:853 {
 
 **References:** [CoreDNS tls Plugin Documentation](https://coredns.io/plugins/tls/), [CoreDNS forward Plugin Documentation](https://coredns.io/plugins/forward/), [CoreDNS v1.14.2 Release Notes (Go 1.26.1 Toolchain)](https://coredns.io/2026/03/06/coredns-1.14.2-release/), [Go Standard Library crypto/tls Package](https://pkg.go.dev/crypto/tls), [Go 1.26 Release Notes (SecP384r1MLKEM1024)](https://go.dev/doc/go1.26)
 
+#### HashiCorp Consul & Connect (TLS 1.3)
+- Minimum Version: Consul (Go 1.24+ · v2.1+ tls_ecdh_curves)
+- Support: Default (Go 1.24+) · Explicit (v2.1+)
+- Summary: Enforces TLS 1.3 across Consul HTTPS (8501), internal RPC (8300), and gRPC TLS (8503) via `tls.defaults.tls_min_version = "TLSv1_3"` for Go 1.24+ automatic `X25519MLKEM768` key exchange.
+- Note: Setting `tls_min_version = "TLSv1_3"` under `tls.defaults` propagates to HTTPS, internal RPC, and gRPC TLS. Do not set legacy TLS 1.2 `tls_cipher_suites` alongside `TLSv1_3`.
+
+**Hybrid Modern (Recommended):**
+```hcl
+# /etc/consul.d/consul-pqc.hcl — Hybrid Modern (Consul Go 1.24+)
+ports { http = -1; https = 8501; grpc = -1; grpc_tls = 8503 }
+connect { enabled = true }
+tls {
+  defaults {
+    ca_file         = "/etc/consul.d/certs/consul-agent-ca.pem"
+    cert_file       = "/etc/consul.d/certs/dc1-server-consul-0.pem"
+    key_file        = "/etc/consul.d/certs/dc1-server-consul-0-key.pem"
+    verify_incoming = true
+    verify_outgoing = true
+    tls_min_version = "TLSv1_3"
+  }
+  internal_rpc { verify_server_hostname = true }
+}
+```
+
+**CNSA 2.0 (No explicit ML-KEM-1024):**
+```hcl
+# /etc/consul.d/consul-pqc.hcl — Strict TLS 1.3 mTLS (Consul Go 1.26+)
+# Leaving tls_ecdh_curves unset on Go 1.26+ lets crypto/tls offer ML-KEM-1024 alongside 768.
+ports { http = -1; https = 8501; grpc = -1; grpc_tls = 8503 }
+connect { enabled = true }
+tls {
+  defaults {
+    ca_file         = "/etc/consul.d/certs/consul-agent-ca.pem"
+    cert_file       = "/etc/consul.d/certs/dc1-server-consul-0.pem"
+    key_file        = "/etc/consul.d/certs/dc1-server-consul-0-key.pem"
+    verify_incoming = true
+    verify_outgoing = true
+    tls_min_version = "TLSv1_3"
+  }
+  internal_rpc { verify_server_hostname = true }
+  https { verify_incoming = true }
+}
+```
+
+**Transitional (Legacy Fallback):**
+```hcl
+# /etc/consul.d/consul-pqc.hcl — Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)
+ports { http = -1; https = 8501; grpc = -1; grpc_tls = 8503 }
+connect { enabled = true }
+tls {
+  defaults {
+    ca_file         = "/etc/consul.d/certs/consul-agent-ca.pem"
+    cert_file       = "/etc/consul.d/certs/dc1-server-consul-0.pem"
+    key_file        = "/etc/consul.d/certs/dc1-server-consul-0-key.pem"
+    verify_incoming = true
+    verify_outgoing = true
+    tls_min_version = "TLSv1_2"
+  }
+  internal_rpc { verify_server_hostname = true; tls_min_version = "TLSv1_3" }
+}
+```
+
+**Verify (Hybrid):** `consul version && echo | openssl s_client -connect example.com:8501 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `consul version && echo | openssl s_client -connect example.com:8501 -servername example.com -tls1_3 -brief`
+
+**Verify (Transitional):** `consul version && echo | openssl s_client -connect example.com:8501 -servername example.com -tls1_3 -groups X25519MLKEM768:X25519 -brief`
+
+**References:** [HashiCorp Consul Docs: Agent TLS Configuration Parameters](https://developer.hashicorp.com/consul/docs/reference/agent/configuration-file/tls), [Go 1.24 Release Notes (crypto/tls X25519MLKEM768)](https://go.dev/doc/go1.24)
+
+#### HashiCorp Nomad (TLS 1.3 mTLS)
+- Minimum Version: Nomad 1.8.3+ (tls13) · Go 1.24+
+- Support: Default (Go 1.24+ crypto/tls)
+- Summary: Enforces TLS 1.3 (`tls_min_version = "tls13"`) for HashiCorp Nomad HTTP API (4646) and RPC/Raft mTLS (4647) so Go 1.24+ builds negotiate `X25519MLKEM768` automatically.
+- Note: Nomad uses lowercase `"tls13"` (unlike Consul's `"TLSv1_3"`). Do not specify TLS 1.2 `tls_cipher_suites` alongside `tls13`.
+
+**Hybrid Modern (Recommended):**
+```hcl
+# /etc/nomad.d/tls-pqc.hcl — Hybrid Modern (Nomad on Go 1.24+)
+tls {
+  http                   = true
+  rpc                    = true
+  ca_file                = "/etc/nomad.d/certs/nomad-agent-ca.pem"
+  cert_file              = "/etc/nomad.d/certs/global-server-nomad.pem"
+  key_file               = "/etc/nomad.d/certs/global-server-nomad-key.pem"
+  verify_server_hostname = true
+  verify_https_client    = true
+  tls_min_version        = "tls13"
+}
+```
+
+**CNSA 2.0 (No explicit ML-KEM-1024):**
+```hcl
+# /etc/nomad.d/tls-pqc.hcl — Strict TLS 1.3 mTLS (Nomad on Go 1.26+)
+tls {
+  http                   = true
+  rpc                    = true
+  ca_file                = "/etc/nomad.d/certs/nomad-agent-ca.pem"
+  cert_file              = "/etc/nomad.d/certs/global-server-nomad.pem"
+  key_file               = "/etc/nomad.d/certs/global-server-nomad-key.pem"
+  verify_server_hostname = true
+  verify_https_client    = true
+  tls_min_version        = "tls13"
+}
+```
+
+**Transitional (Legacy Fallback):**
+```hcl
+# /etc/nomad.d/tls-pqc.hcl — Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)
+tls {
+  http                   = true
+  rpc                    = true
+  ca_file                = "/etc/nomad.d/certs/nomad-agent-ca.pem"
+  cert_file              = "/etc/nomad.d/certs/global-server-nomad.pem"
+  key_file               = "/etc/nomad.d/certs/global-server-nomad-key.pem"
+  verify_server_hostname = true
+  verify_https_client    = false
+  tls_min_version        = "tls12"
+}
+```
+
+**Verify (Hybrid):** `nomad version && echo | openssl s_client -connect example.com:4646 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `nomad version && echo | openssl s_client -connect example.com:4646 -servername example.com -tls1_3 -brief`
+
+**Verify (Transitional):** `nomad version && echo | openssl s_client -connect example.com:4646 -servername example.com -tls1_3 -groups X25519MLKEM768:X25519 -brief`
+
+**References:** [HashiCorp Nomad Docs: tls Block in Agent Configuration](https://developer.hashicorp.com/nomad/docs/configuration/tls), [Go 1.24 Release Notes (crypto/tls X25519MLKEM768)](https://go.dev/doc/go1.24), [Go 1.26 Release Notes (SecP384r1MLKEM1024)](https://go.dev/doc/go1.26)
+
+#### Squid Proxy (https_port TLS 1.3 / OpenSSL 3.5+)
+- Minimum Version: Squid 6+ / 7+ · OpenSSL 3.5+
+- Support: Native via OpenSSL 3.5+
+- Summary: Hardens Squid `https_port` and `tls_outgoing_options` to TLS 1.3 and pairs them with `OPENSSL_CONF` (`[system_default_sect]`) so OpenSSL 3.5+ negotiates `X25519MLKEM768` or `SecP384r1MLKEM1024`.
+- Note: Squid has no `tls-ecdh-curve` directive (`src/security/ServerOptions.cc` only implements legacy single-NID `tls-dh=`, and `tls-cipher=` targets TLS <= 1.2). Omit `tls-dh=` on TLS 1.3 listeners and pin `Groups` / `Ciphersuites` via `OPENSSL_CONF`.
+
+**Hybrid Modern (Recommended):**
+```ini
+# Squid Proxy Hybrid Modern PQC TLS (Squid 6+/7+ linked against OpenSSL 3.5+)
+https_port 443 accel defaultsite=example.com tls-cert=/etc/letsencrypt/live/example.com/fullchain.pem tls-key=/etc/letsencrypt/live/example.com/privkey.pem tls-min-version=1.3 tls-options=NO_SSLv3,NO_TICKET
+tls_outgoing_options min-version=1.3 options=NO_SSLv3,NO_TICKET
+
+# /etc/squid/openssl-pqc.cnf (Environment=OPENSSL_CONF=/etc/squid/openssl-pqc.cnf):
+openssl_conf = openssl_init
+[openssl_init]
+ssl_conf = ssl_sect
+[ssl_sect]
+system_default = system_default_sect
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1
+Ciphersuites = TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256
+```
+
+**CNSA 2.0 (ML-KEM-1024 included):**
+```ini
+# Squid Proxy CNSA 2.0 Level 5 (Squid 6+/7+ linked against OpenSSL 3.5+)
+https_port 443 accel defaultsite=example.com tls-cert=/etc/letsencrypt/live/example.com/fullchain.pem tls-key=/etc/letsencrypt/live/example.com/privkey.pem tls-min-version=1.3 tls-options=NO_SSLv3,NO_TICKET
+tls_outgoing_options min-version=1.3 options=NO_SSLv3,NO_TICKET
+
+# /etc/squid/openssl-pqc.cnf (Environment=OPENSSL_CONF=/etc/squid/openssl-pqc.cnf):
+openssl_conf = openssl_init
+[openssl_init]
+ssl_conf = ssl_sect
+[ssl_sect]
+system_default = system_default_sect
+[system_default_sect]
+MinProtocol = TLSv1.3
+Groups = SecP384r1MLKEM1024:MLKEM1024
+Ciphersuites = TLS_AES_256_GCM_SHA384
+```
+
+**Transitional (Legacy Fallback):**
+```ini
+# Squid Proxy Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)
+https_port 443 accel defaultsite=example.com tls-cert=/etc/letsencrypt/live/example.com/fullchain.pem tls-key=/etc/letsencrypt/live/example.com/privkey.pem tls-min-version=1.2 tls-cipher=ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384 tls-options=NO_SSLv3,NO_TICKET
+tls_outgoing_options min-version=1.2 cipher=ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384 options=NO_SSLv3,NO_TICKET
+
+# /etc/squid/openssl-pqc.cnf:
+openssl_conf = openssl_init
+[openssl_init]
+ssl_conf = ssl_sect
+[ssl_sect]
+system_default = system_default_sect
+[system_default_sect]
+MinProtocol = TLSv1.2
+Groups = X25519MLKEM768:X25519:prime256v1:secp384r1
+```
+
+**Verify (Hybrid):** `squid -v | grep -i openssl && echo | openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768 -brief`
+
+**Verify (CNSA 2.0):** `squid -v | grep -i openssl && echo | openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups SecP384r1MLKEM1024 -brief`
+
+**Verify (Transitional):** `squid -v | grep -i openssl && echo | openssl s_client -connect example.com:443 -servername example.com -tls1_3 -groups X25519MLKEM768:X25519 -brief`
+
+**References:** [Squid Configuration Reference: https_port](https://www.squid-cache.org/Doc/config/https_port/), [Squid Configuration Reference: tls_outgoing_options](https://www.squid-cache.org/Doc/config/tls_outgoing_options/), [Squid Source: src/security/ServerOptions.cc](https://github.com/squid-cache/squid/blob/master/src/security/ServerOptions.cc), [OpenSSL 3.5 config(5) Manual](https://docs.openssl.org/3.5/man5/config/)
+
 ### Category: PKI, KMS, Disk & DB
 
 #### Windows Schannel & AD CS
@@ -10667,6 +10863,18 @@ fn main() -> Result<(), Unspecified> {
 - **Bitbucket Data Center HTTPS (Self-Hosted)** (Self-Hosted Web & Git HTTPS · JVM TLS / Reverse Proxy TLS 1.3) — **Requires PQ Reverse Proxy**
   - Terminate HTTPS on an OpenSSL `3.5+` NGINX/HAProxy or AWS ALB reverse proxy with `X25519MLKEM768` until running on JDK `27+` (`JEP 527`).
 
+### Bitdefender
+- Crypto Stack: GravityZone Risk Management · Encrypted Web Scan · Bitdefender VPN (WireGuard/OpenVPN/IKEv2)
+- Posture: GravityZone Risk Management surfaces endpoint risk posture; GravityZone TLS inspection and Bitdefender VPN remain classical
+- Summary: Bitdefender GravityZone Risk Management provides endpoint posture and risk visibility across Windows, macOS, and Linux fleets, while Bitdefender VPN (`WireGuard`, `OpenVPN`, `IKEv2`, `Hydra`) and endpoint TLS inspection rely on classical asymmetric key exchange.
+- Vendor Docs: https://www.bitdefender.com/business/support/en/77215-115132-risk-management.html
+- References: [Bitdefender Business Support: GravityZone Risk Management](https://www.bitdefender.com/business/support/en/77215-115132-risk-management.html), [Bitdefender Consumer Support: Bitdefender VPN Protocols Explained](https://www.bitdefender.com/consumer/support/answer/131796/)
+
+- **GravityZone Risk Management & Endpoint EDR** (Endpoint Security & Posture · Risk Assessment · TLS Telemetry · Code Signing) — **Risk Management · Classical TLS**
+  - GravityZone Risk Management tracks endpoint security and misconfiguration posture; agent telemetry and OS code signing remain classical.
+- **Bitdefender VPN** (Consumer / Endpoint VPN · WireGuard · OpenVPN · IKEv2 · Hydra) — **Classical VPN Protocols**
+  - Supports classical WireGuard, OpenVPN, IKEv2, and Hydra without documented `ML-KEM` or WireGuard PSK exchange.
+
 ### Bitvise
 - Crypto Stack: SSH · ML-KEM · Composite ML-DSA and Ed25519
 - Posture: Bitvise added hybrid SSH key exchange in 9.51 and composite signatures in later releases.
@@ -11216,8 +11424,8 @@ fn main() -> Result<(), Unspecified> {
 - Crypto Stack: Dynatrace Cryptographic Module v1.1 (FIPS 140-3 #4988) · OneAgent · ActiveGate · TLS 1.2/1.3 · AES-256
 - Posture: AES-256 encryption at rest across Grail/SaaS; OneAgent and ActiveGate embed FIPS 140-3 Level 1 module (#4988) over classical TLS 1.2/1.3 with no documented PQC telemetry support yet
 - Summary: Dynatrace encrypts observability data at rest across Grail, AppEngine, and cloud object storage using Grover-resistant `AES-256` with per-environment rotated keys. `OneAgent` and `ActiveGate` embed the NIST **FIPS 140-3 Level 1** validated **Dynatrace Cryptographic Module v1.1** (Certificate `#4988`) for classical `TLS 1.2`/`1.3` telemetry transport, with no vendor-documented `X25519MLKEM768` or `ML-DSA` support for agent/gateway channels yet.
-- Vendor Docs: https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls
-- References: [NIST CMVP Security Policy #4988: Dynatrace Cryptographic Module v1.1 (FIPS 140-3)](https://csrc.nist.gov/CSRC/media/projects/cryptographic-module-validation-program/documents/security-policies/140sp4988.pdf), [Dynatrace Documentation: Data Security Controls (AES-256 & TLS)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls), [Dynatrace Documentation: ActiveGate FIPS Compliance](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/activegate-fips-compliance)
+- Vendor Docs: https://docs.dynatrace.com/latest/administer/data-security
+- References: [NIST CMVP Security Policy #4988: Dynatrace Cryptographic Module v1.1 (FIPS 140-3)](https://csrc.nist.gov/CSRC/media/projects/cryptographic-module-validation-program/documents/security-policies/140sp4988.pdf), [Dynatrace Documentation: Data Security Controls (AES-256 & TLS)](https://docs.dynatrace.com/latest/administer/data-security), [Dynatrace Documentation: ActiveGate FIPS Compliance](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/activegate-fips-compliance)
 
 - **Dynatrace SaaS & Grail — Data-at-Rest Encryption** (Observability Storage · AES-256 · Per-Environment Key Rotation) — **AES-256 Safe at Rest**
   - Encrypts stored telemetry across Grail, AppEngine, AutomationEngine, and underlying cloud storage with Grover-resistant `AES-256` and regularly rotated per-environment keys.
@@ -11614,6 +11822,18 @@ fn main() -> Result<(), Unspecified> {
   - Caveat: Vault's ACME server does not yet support `ML-DSA`-backed CAs; use native Vault PKI APIs or keep short-lived automated rotation for ACME workflows.
 - **Consul Connect & Boundary** (Service Mesh & Privileged Access · mTLS (Envoy/Go) · SSH/Session Proxying) — **mTLS Ready on Modern Builds**
   - Envoy sidecars and Go `1.24+` binaries support hybrid `X25519MLKEM768` on TLS 1.3 mTLS hops.
+
+### Heroku (Salesforce)
+- Crypto Stack: Router 2.0 (Common Runtime) · Private Spaces (Fir & Cedar) · ACM (Let's Encrypt ECDSA P-384)
+- Posture: Common Runtime and Private Spaces TLS 1.3 routers ship hybrid X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024; ACM issues classical ECDSA P-384 / RSA certs
+- Summary: Heroku officially documents hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`, with classical fallback) across both Common Runtime (`Router 2.0`) and Private Spaces (`Fir` and `Cedar`), while Automated Certificate Management (`ACM`) provisions classical Let's Encrypt `ECDSA P-384` or `RSA` certificates.
+- Vendor Docs: https://devcenter.heroku.com/articles/http-routing
+- References: [Heroku Dev Center: HTTP Routing (Router 2.0 & Hybrid PQC TLS 1.3)](https://devcenter.heroku.com/articles/http-routing), [Heroku Dev Center: Routing in Private Spaces (Hybrid PQC Groups)](https://devcenter.heroku.com/articles/routing-in-private-spaces), [Heroku Dev Center: Automated Certificate Management (ECDSA P-384 / RSA)](https://devcenter.heroku.com/articles/automated-certificate-management)
+
+- **Heroku Common Runtime (Router 2.0) & Private Spaces** (Managed PaaS Edge Routing · TLS 1.3 Hybrid ML-KEM · HTTP/2) — **Hybrid ML-KEM Documented**
+  - Both HTTP Routing and Private Spaces docs explicitly confirm TLS 1.3 hybrid key exchange with `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` (falling back to classical curves for older clients).
+- **Automated Certificate Management (ACM)** (Managed Let's Encrypt TLS Certs · ECDSA P-384 / RSA-2048 X.509) — **Classical ECDSA P-384 / RSA**
+  - ACM provisions Let's Encrypt `ECDSA P-384` (`acm-ec-cert`) or `RSA` certificates; X.509 signatures remain classical pending WebPKI PQC roots.
 
 ### Hetzner
 - Crypto Stack: Managed NGINX/Apache TLS · Cloud Load Balancers · Storage Box SSH/SFTP
@@ -13417,6 +13637,18 @@ fn main() -> Result<(), Unspecified> {
   - Snyk Code's *Use of non-post-quantum cryptography* SAST rule flags quantum-vulnerable RSA/DH/ECC patterns across 21 programming languages, and Snyk Open Source identifies outdated `OpenSSL < 3.5`, `Bouncy Castle`, `Go`, and `PyCA` dependencies across repos and containers.
   - Exports CycloneDX/SPDX SBOMs and pairs with Snyk's CBOM workflow for NSA advisory inventory.
 
+### Sonar / SonarQube
+- Crypto Stack: SonarQube Advanced Security (CBOM / Cryptographic Posture) · Java 21 / 25 JVM
+- Posture: SonarQube Cloud ships CycloneDX CBOM and Cryptographic Posture Management for PQC readiness; self-hosted SonarQube Server runs on Java 21/25 (pre-JDK 27 JEP 527)
+- Summary: Sonar ships Cryptographic Posture Management and CycloneDX CBOM generation in SonarQube Cloud Advanced Security to inventory quantum-vulnerable cryptography against NIST, CNSA 2.0, ANSSI, BSI, and EU PQC timelines, while self-hosted SonarQube Server runs on Java `21`/`25` (prior to `JDK 27` `JEP 527` TLS `X25519MLKEM768`) and requires a PQC-capable reverse proxy.
+- Vendor Docs: https://docs.sonarsource.com/sonarqube-cloud/advanced-security/cryptographic-posture
+- References: [SonarQube Cloud Docs: Cryptographic Posture & CBOM](https://docs.sonarsource.com/sonarqube-cloud/advanced-security/cryptographic-posture), [GitHub: SonarSource/sonarqube Releases](https://github.com/SonarSource/sonarqube/releases)
+
+- **SonarQube Cloud (CBOM & Cryptographic Posture Management)** (SAST / CBOM / Crypto Posture · Code-Level Crypto Inventory · PQC Readiness Policies) — **CBOM & PQC Policies GA**
+  - Detects cryptographic calls, keys, and libraries across CI/CD scans, exports CycloneDX CBOMs, and scores readiness against PQC transition frameworks.
+- **SonarQube Server Runtime (Java 21 / 25)** (Self-Hosted SAST Server · JVM TLS · HTTPS Ingress) — **Java 21/25 · Reverse Proxy Required**
+  - Native SunJSSE hybrid `X25519MLKEM768` TLS 1.3 landed in `JDK 27` (`JEP 527`); terminate self-hosted SonarQube HTTPS behind an OpenSSL `3.5+` reverse proxy.
+
 ### SonicWall (NGFW & SMA VPN)
 - Crypto Stack: SonicOS · DPI-SSL · IKEv2 / SSL VPN
 - Posture: Perimeter DPI-SSL & VPN appliances require auditing for ~1.6 KB hybrid ClientHello compatibility and RFC 9370 IPsec roadmap
@@ -13659,6 +13891,18 @@ fn main() -> Result<(), Unspecified> {
 - **Teleport Cloud Public Web Certificates** (Managed SaaS Ingress · Public WebPKI Certificates) — **2027 (Web CA Dependent)**
   - Teleport Cloud public web endpoints currently rely on classical WebPKI certificates.
   - Switching Teleport Cloud to post-quantum web certificates is targeted for 2027, contingent on public Web CA partner ETAs.
+
+### Temporal Technologies
+- Crypto Stack: Go crypto/tls · AWS-LC (aws-lc-rs) · X25519MLKEM768 · AES-256-GCM
+- Posture: Temporal Cloud Namespace Endpoints and Temporal SDKs ship hybrid X25519MLKEM768 TLS 1.3 (Dec 2026); self-hosted Temporal Server inherits Go crypto/tls
+- Summary: On December 15, 2026, Temporal announced that Temporal Cloud Namespace Endpoints and Temporal SDKs support hybrid `X25519MLKEM768` TLS 1.3 key exchange on gRPC connections (with classical fallback). Self-hosted `temporalio/temporal` inherits Go `crypto/tls` hybrid defaults while mTLS X.509 namespace CAs remain classical.
+- Vendor Docs: https://trust.temporal.io/
+- References: [Temporal Trust Center: Post-Quantum Cryptography at Temporal (Dec 15, 2026)](https://trust.temporal.io/), [Temporal Docs: Temporal Cloud Security](https://docs.temporal.io/evaluate/cloud/security), [GitHub: temporalio/temporal go.mod](https://github.com/temporalio/temporal/blob/main/go.mod), [GitHub: temporalio/sdk-python 1.38.0 Release (AWS-LC & X25519MLKEM768)](https://github.com/temporalio/sdk-python/releases/tag/1.38.0)
+
+- **Temporal Cloud Namespace Endpoints & SDKs** (Managed Durable Execution Cloud & SDKs · gRPC/TLS 1.3 · X25519MLKEM768 · AWS-LC · AES-256-GCM) — **Hybrid ML-KEM (Dec 2026)**
+  - Temporal's Dec 15, 2026 Trust Center advisory confirms Temporal Cloud Namespace Endpoints and Core/AWS-LC-backed SDKs (including Python `1.38.0+`) negotiate hybrid `X25519MLKEM768` over TLS 1.3 with classical fallback.
+- **Temporal Server (Self-Hosted) & mTLS PKI** (Open-Source Execution Engine · Inter-Service & Client mTLS · X.509 CAs) — **Go Inherited / Classical CAs**
+  - Self-hosted `temporalio/temporal` inherits Go `crypto/tls` hybrid key exchange when TLS 1.3 is enabled; operator-issued mTLS X.509 CAs remain classical RSA/ECDSA.
 
 ### Tenable (Exposure Management & CBOM)
 - Crypto Stack: Tenable One · Nessus TLS/SSH Crypto Auditing
@@ -14170,7 +14414,7 @@ fn main() -> Result<(), Unspecified> {
 - Primary Blocker: `RFC 9964` standardized `ML-DSA` encoding for COSE/JOSE, but major Identity Providers, Relying Party SDKs, reverse-proxy HTTP header limits (8 KB cookies/headers), and SAML 2.0 XML-DSig remain classical.
 - Waiting On This: Okta, Auth0, Microsoft Entra ID, AWS Cognito, Keycloak, Supabase Auth, Firebase Auth, Salesforce
 - Mitigation Today: Keep OIDC/JWT access tokens short-lived (5-15 minutes), wrap all IdP endpoints in hybrid `ML-KEM` TLS 1.3, and verify reverse-proxy header buffer sizes can tolerate larger `ML-DSA` JWTs once IdPs enable them.
-- References: [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964), [IETF Draft: Post-Quantum KEMs for COSE (draft-ietf-cose-pqc-kem)](https://datatracker.ietf.org/doc/draft-ietf-cose-pqc-kem/), [IETF Draft: SLH-DSA for JOSE & COSE (IESG Evaluation)](https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/)
+- References: [IETF RFC 9964 (ML-DSA for JOSE & COSE)](https://datatracker.ietf.org/doc/html/rfc9964), [IETF Draft: Post-Quantum KEMs for COSE (draft-ietf-cose-pqc-kem)](https://datatracker.ietf.org/doc/draft-ietf-cose-pqc-kem/), [IETF Draft: SLH-DSA for JOSE & COSE (IESG Approved, Dec 2026)](https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/)
 
 ### S/MIME & OpenPGP PQC Email Interop — Spec Final · Clients Pending (Stage 3/4)
 - Governing Body: IETF LAMPS / OpenPGP WG (Email & Messaging)
@@ -14777,7 +15021,7 @@ Every upcoming government mandate, browser CA cutoff, and industry migration mil
 
 ## 8. Live IETF Draft & RFC Tracker
 
-- Updated: 2026-12-17
+- Updated: 2026-12-18
 - Source: https://datatracker.ietf.org/
 
 | Draft | Rev | State | IESG State | RFC Editor / RFC | Standards | Title |
@@ -14788,7 +15032,7 @@ Every upcoming government mandate, browser CA cutoff, and industry migration mil
 | [draft-ietf-acme-profiles](https://datatracker.ietf.org/doc/draft-ietf-acme-profiles/) | 03 | Active | IESG Evaluation | — | webpki-merkle-tree-certs | Automated Certificate Management Environment (ACME) Profiles Extension |
 | [draft-ietf-cose-hpke-pq-pqt](https://datatracker.ietf.org/doc/draft-ietf-cose-hpke-pq-pqt/) | 01 | Active | I-D Exists | — | ietf-hpke-xwing-pq | COSE HPKE PQ & PQ/T Algorithm Registrations |
 | [draft-ietf-cose-pqc-kem](https://datatracker.ietf.org/doc/draft-ietf-cose-pqc-kem/) | 01 | Active | I-D Exists | — | jose-oidc-saml-pqc | Post-Quantum Key Encapsulation Mechanisms (PQ KEMs) for COSE |
-| [draft-ietf-cose-sphincs-plus](https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/) | 12 | Active | IESG Evaluation | — | jose-oidc-saml-pqc | SLH-DSA for JOSE and COSE |
+| [draft-ietf-cose-sphincs-plus](https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/) | 12 | Active | Approved-announcement to be sent | — | jose-oidc-saml-pqc | SLH-DSA for JOSE and COSE |
 | [draft-ietf-dnsop-multi-alg-rules](https://datatracker.ietf.org/doc/draft-ietf-dnsop-multi-alg-rules/) | 00 | Active | I-D Exists | — | dnssec-pqc | Multiple Algorithm Rules in DNSSEC |
 | [draft-ietf-emu-hybrid-pqc-eapaka](https://datatracker.ietf.org/doc/draft-ietf-emu-hybrid-pqc-eapaka/) | 03 | Active | I-D Exists | — | ietf-emu-hybrid-eapaka | Enhancing Security in EAP-AKA' with Hybrid Post-Quantum Cryptography |
 | [draft-ietf-emu-pqc-eap-tls](https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eap-tls/) | 04 | Active | I-D Exists | — | ietf-emu-pqc-eap-tls | Post-Quantum Enhancements to TLS-Based EAP Methods |
