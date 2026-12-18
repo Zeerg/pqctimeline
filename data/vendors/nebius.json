@@ -1,0 +1,48 @@
+{
+  "id": "nebius",
+  "name": "Nebius",
+  "group": "cloud-tech",
+  "cryptoStack": "Nebius KMS (AES-256-GCM · RSA-4096 · ECDSA P-256/P-384) · Storage AES-128-XTS / AES-256 / XTS-AES-256",
+  "posture": "Operates a European AI cloud with native KMS (AES-256-GCM, RSA-4096, ECDSA P-256/P-384) and layered storage encryption; no published PQC ML-KEM or ML-DSA docs",
+  "roadmapUrl": "https://docs.nebius.com/kms/types-operations",
+  "updated": "2026-12-18",
+  "summary": "European AI cloud provider Nebius AI Cloud ships a native Key Management Service supporting `AES-256-GCM` symmetric keys and `RSA-4096` / `ECDSA` (`P-256`, `P-384`) asymmetric keys, paired with platform-managed KEK/DEK encryption across Compute storage, Object Storage, and WEKA filesystems. Public documentation does not list `ML-KEM`, `ML-DSA`, or a post-quantum TLS roadmap.",
+  "products": [
+    {
+      "name": "Nebius Key Management Service (KMS)",
+      "type": "Cloud Key Management Service",
+      "surface": "AES-256-GCM · RSA-4096-OAEP · ECDSA P-256/P-384",
+      "status": "impacted",
+      "statusLabel": "Classical Asymmetric Keys · No PQC Docs",
+      "details": [
+        "Symmetric keys use `AES-256-GCM` with additional authenticated data (AAD), envelope encryption (`Generate data key`), and manual or automatic rotation.",
+        "Asymmetric key algorithms are limited to `RSA_4096_ENC_OAEP_SHA_256`, `ECDSA_NIST_P256_SHA_256`, and `ECDSA_NIST_P384_SHA_384`; no FIPS 203 `ML-KEM` or FIPS 204 `ML-DSA` key types are documented."
+      ]
+    },
+    {
+      "name": "Compute Disks, Shared Filesystems, Object Storage & WEKA Encryption",
+      "type": "Cloud Storage Encryption",
+      "surface": "Platform-Managed KEK/DEK Encryption at Rest",
+      "status": "impacted",
+      "statusLabel": "Classical Storage Encryption · Local SSD Unencrypted",
+      "details": [
+        "Object Storage encrypts all classes with `AES-256` at service and infrastructure levels using KMS-managed KEKs; Shared Filesystems and standard Network SSDs encrypt by default at the infrastructure level.",
+        "Optional encryption uses `AES-128-XTS` on Network SSD Non-replicated / IO M3 disks and `XTS-AES-256` (two independent AES-256 keys, enabled only at creation) on WEKA filesystems; Local SSDs are not encrypted, and customer-managed KMS keys cannot be attached to these platform-managed storage resources."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Nebius Docs: Key Management Service Overview",
+      "url": "https://docs.nebius.com/kms"
+    },
+    {
+      "label": "Nebius Docs: KMS Key Types and Operations (AES-256-GCM / RSA-4096 / ECDSA)",
+      "url": "https://docs.nebius.com/kms/types-operations"
+    },
+    {
+      "label": "Nebius Docs: Encryption in Nebius AI Cloud",
+      "url": "https://docs.nebius.com/security/encryption"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "talos-linux",
+  "name": "Talos Linux (Sidero Labs)",
+  "group": "os-linux",
+  "cryptoStack": "Go 1.24+ TLS (X25519MLKEM768) · KubeSpan (WireGuard PSK) · ML-DSA-65/87 (1.15 RC)",
+  "posture": "Talos API & K8s TLS default to X25519MLKEM768 since 1.10; Talos 1.15.0-rc.0 adds ECDSA P-384 CAs and opt-in ML-DSA-65/87 Talos API CA",
+  "roadmapUrl": "https://www.siderolabs.com/blog/nsa-post-quantum-advisory-kubernetes-talos-linux",
+  "updated": "2026-12-18",
+  "summary": "Talos Linux is an immutable, API-driven Kubernetes operating system from Sidero Labs. Since **`Talos 1.10`** (`Go 1.24.2`, April 30, 2025), Talos API connections use hybrid **`X25519MLKEM768`** key exchange by default (alongside Kubernetes `1.33+`). In pre-release **`Talos v1.15.0-rc.0`** (December 9, 2026), newly generated cluster CAs move to `ECDSA P-384` and the Talos API CA gains opt-in **`ML-DSA-65`** (`ML-DSA-87` in FIPS mode) via `--with-pqc`.",
+  "products": [
+    {
+      "name": "Talos API & Kubernetes TLS Key Exchange (1.10+)",
+      "type": "Immutable Kubernetes Linux OS Transport",
+      "surface": "X25519MLKEM768 Default · KubeSpan WireGuard PSK",
+      "status": "ready",
+      "statusLabel": "Default On (1.10+)",
+      "details": [
+        "`Talos 1.10.0` (April 30, 2025, built with `Go 1.24.2`) enabled hybrid `X25519MLKEM768` post-quantum key exchange by default for Talos API connections, matching Kubernetes `1.33+`.",
+        "KubeSpan WireGuard tunnels configure a pre-shared key (`PSK`) by default since feature introduction to defend tunnel traffic against harvest-now, decrypt-later threats."
+      ]
+    },
+    {
+      "name": "Talos 1.15 Talos API CA (ML-DSA Opt-In)",
+      "type": "Control-Plane PKI & Certificate Authority",
+      "surface": "ML-DSA-65 / ML-DSA-87 (--with-pqc) · talosctl rotate-ca",
+      "status": "in-progress",
+      "statusLabel": "Pre-Release (1.15.0-rc.0)",
+      "details": [
+        "`v1.15.0-rc.0` (December 9, 2026 pre-release) adds opt-in `ML-DSA-65` (`ML-DSA-87` in FIPS mode) for the Talos API CA via `--with-pqc`, plus `talosctl rotate-ca --with-pqc` for migrating existing clusters once upgraded to `1.15+`.",
+        "Default generated Talos API CAs transition from `Ed25519` to `ECDSA P-384` (CNSA 1.0 interim baseline) when `--with-pqc` is not selected."
+      ]
+    },
+    {
+      "name": "Kubernetes & etcd Cluster CAs (Pre-1.15 / 1.15 RC)",
+      "type": "Internal Cluster PKI",
+      "surface": "ECDSA P-256 (Pre-1.15) · ECDSA P-384 (1.15+)",
+      "status": "impacted",
+      "statusLabel": "Classical CA Signatures",
+      "details": [
+        "Clusters created prior to `1.15` use `Ed25519` (Talos API) and `ECDSA P-256` (Kubernetes, front-proxy, etcd, and optional ECDSA service account keys).",
+        "`1.15.0-rc.0` upgrades Kubernetes, aggregator, and etcd CAs to `ECDSA P-384` (still classical); post-quantum signatures for Kubernetes and etcd CAs await broader ecosystem support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Sidero Labs Blog — Post-Quantum Certificates for the Talos API (Dec 10, 2026)",
+      "url": "https://www.siderolabs.com/blog/nsa-post-quantum-advisory-kubernetes-talos-linux"
+    },
+    {
+      "label": "GitHub Releases — Talos Linux v1.15.0-rc.0 (ECDSA P-384 & ML-DSA-65/87, Dec 9, 2026)",
+      "url": "https://github.com/siderolabs/talos/releases/tag/v1.15.0-rc.0"
+    },
+    {
+      "label": "GitHub Releases — Talos Linux v1.10.0 (Go 1.24.2, Apr 30, 2025)",
+      "url": "https://github.com/siderolabs/talos/releases/tag/v1.10.0"
+    }
+  ]
+}
