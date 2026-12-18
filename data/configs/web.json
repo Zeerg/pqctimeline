@@ -1610,5 +1610,223 @@
         "url": "https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/"
       }
     ]
+  },
+  {
+    "id": "apache-traffic-server-pqc",
+    "name": "Apache Traffic Server (ATS 10.2+ / 11.x)",
+    "category": "web",
+    "lang": "yaml",
+    "filename": "ats-records-pqc.yaml",
+    "minVersion": "ATS 10.2+ · OpenSSL 3.5+",
+    "support": "Native OpenSSL 3.5+",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "apache traffic server",
+      "ats",
+      "records.yaml",
+      "sni.yaml",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "openssl"
+    ],
+    "summary": "Configures hybrid and CNSA 2.0 ML-KEM TLS 1.3 groups globally in records.yaml and per-SNI in sni.yaml, with built-in negotiated-group telemetry.",
+    "note": "Build or link Traffic Server against OpenSSL 3.5+. Setting proxy.config.ssl.server.version.min to 3 enforces TLS 1.3 (2 is TLS 1.2). ATS tracks client hybrid negotiations under metric proxy.process.ssl.group.user_agent.X25519MLKEM768.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/trafficserver/records.yaml — Hybrid Modern (Recommended)",
+        "# Requires: Apache Traffic Server 10.2+ linked against OpenSSL 3.5+",
+        "records:",
+        "  ssl:",
+        "    server:",
+        "      version:",
+        "        min: 3 # 3 = TLS 1.3 only",
+        "      TLSv1_3:",
+        "        cipher_suites: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "      groups_list: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256\"",
+        "    client:",
+        "      groups_list: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256\"",
+        "",
+        "# Optional per-SNI override in /etc/trafficserver/sni.yaml:",
+        "# sni:",
+        "#   - fqdn: {{domain}}",
+        "#     server_groups_list: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256\"",
+        "#",
+        "# Monitor negotiated groups: traffic_ctl metric get proxy.process.ssl.group.user_agent.X25519MLKEM768"
+      ],
+      "cnsa2": [
+        "# /etc/trafficserver/records.yaml — CNSA 2.0 (Level 5 / ML-KEM-1024)",
+        "# Requires: Apache Traffic Server 10.2+ linked against OpenSSL 3.5+",
+        "records:",
+        "  ssl:",
+        "    server:",
+        "      version:",
+        "        min: 3 # 3 = TLS 1.3 only",
+        "      TLSv1_3:",
+        "        cipher_suites: \"TLS_AES_256_GCM_SHA384\"",
+        "      groups_list: \"SecP384r1MLKEM1024:MLKEM1024\"",
+        "    client:",
+        "      groups_list: \"SecP384r1MLKEM1024:MLKEM1024\"",
+        "",
+        "# Optional per-SNI override in /etc/trafficserver/sni.yaml:",
+        "# sni:",
+        "#   - fqdn: {{domain}}",
+        "#     server_groups_list: \"SecP384r1MLKEM1024:MLKEM1024\""
+      ],
+      "compat": [
+        "# /etc/trafficserver/records.yaml — Transitional (PQ + Hardened TLS 1.2)",
+        "records:",
+        "  ssl:",
+        "    server:",
+        "      version:",
+        "        min: 2 # 2 = TLS 1.2 minimum",
+        "      TLSv1_3:",
+        "        cipher_suites: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "      groups_list: \"X25519MLKEM768:X25519:P-256:P-384\"",
+        "    client:",
+        "      groups_list: \"X25519MLKEM768:X25519:P-256:P-384\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Apache Traffic Server records.yaml TLS Configuration",
+        "url": "https://docs.trafficserver.apache.org/en/latest/admin-guide/files/records.yaml.en.html"
+      },
+      {
+        "label": "Apache Traffic Server sni.yaml server_groups_list",
+        "url": "https://docs.trafficserver.apache.org/en/latest/admin-guide/files/sni.yaml.en.html"
+      },
+      {
+        "label": "Apache Traffic Server What's New (X25519MLKEM768 Metric)",
+        "url": "https://docs.trafficserver.apache.org/en/latest/release-notes/whats-new.en.html"
+      }
+    ]
+  },
+  {
+    "id": "spring-boot-jdk27-pqc",
+    "name": "Spring Boot (SSL Bundles + JDK 27 JEP 527)",
+    "category": "web",
+    "lang": "yaml",
+    "filename": "application-pqc.yaml",
+    "minVersion": "Spring Boot 3.1+ (PEM SSL Bundles) · JDK 27+ (JEP 527)",
+    "support": "Native via JDK 27 SunJSSE",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Spring Boot exposes server.ssl.bundle, enabled-protocols, and ciphers in application.yml, but has no property for TLS 1.3 named groups; CNSA 2.0 Level 5 requires passing -Djdk.tls.namedGroups=SecP384r1MLKEM1024 on JDK 27+ (JEP 527) at JVM launch.",
+      "url": "https://openjdk.org/jeps/527"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "spring boot",
+      "java",
+      "jdk 27",
+      "jep 527",
+      "ssl bundle",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Configures Spring Boot PEM SSL bundles with hot reload and TLS 1.3 policies; hybrid ML-KEM key exchange is inherited from JDK 27+ (JEP 527) SunJSSE and tuned via -Djdk.tls.namedGroups.",
+    "note": "JDK 24 (JEP 496/497) added ML-KEM/ML-DSA JCA APIs only; TLS 1.3 hybrid key exchange (X25519MLKEM768 default, plus SecP256r1MLKEM768 and SecP384r1MLKEM1024 opt-in) arrived in JDK 27 (JEP 527). Spring Boot's application.yml cannot set SunJSSE named groups directly, so pin them via -Djdk.tls.namedGroups on the java command line (or via SSLParameters::setNamedGroups in a customizer). Setting -Djdk.tls.namedGroups replaces JDK 27's default list.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -brief",
+      "compat": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# application-pqc.yaml — Hybrid Modern (Spring Boot 3.1+ on JDK 27+ / JEP 527)",
+        "# JDK 27 enables X25519MLKEM768 by default; no extra JVM flag is required for hybrid negotiation.",
+        "# Optional explicit pin: java -Djdk.tls.namedGroups=\"X25519MLKEM768,SecP256r1MLKEM768,x25519,secp256r1\" -jar app.jar",
+        "spring:",
+        "  ssl:",
+        "    bundle:",
+        "      pem:",
+        "        webserver:",
+        "          reload-on-update: true",
+        "          keystore:",
+        "            certificate: \"file:/etc/ssl/certs/{{domain}}-fullchain.pem\"",
+        "            private-key: \"file:/etc/ssl/private/{{domain}}-privkey.pem\"",
+        "",
+        "server:",
+        "  port: 8443",
+        "  ssl:",
+        "    bundle: \"webserver\"",
+        "    enabled-protocols:",
+        "      - \"TLSv1.3\"",
+        "    ciphers:",
+        "      - \"TLS_AES_256_GCM_SHA384\"",
+        "      - \"TLS_CHACHA20_POLY1305_SHA256\"",
+        "      - \"TLS_AES_128_GCM_SHA256\""
+      ],
+      "cnsa2": [
+        "# application-pqc.yaml — CNSA 2.0 TLS 1.3 Policy (requires JVM flag at startup)",
+        "# Launch the JAR on JDK 27+ with -Djdk.tls.namedGroups set to the Level 5 hybrid group (see JEP 527).",
+        "# Spring Boot application.yml does not expose a native named-groups key.",
+        "spring:",
+        "  ssl:",
+        "    bundle:",
+        "      pem:",
+        "        webserver:",
+        "          reload-on-update: true",
+        "          keystore:",
+        "            certificate: \"file:/etc/ssl/certs/{{domain}}-fullchain.pem\"",
+        "            private-key: \"file:/etc/ssl/private/{{domain}}-privkey.pem\"",
+        "",
+        "server:",
+        "  port: 8443",
+        "  ssl:",
+        "    bundle: \"webserver\"",
+        "    enabled-protocols:",
+        "      - \"TLSv1.3\"",
+        "    ciphers:",
+        "      - \"TLS_AES_256_GCM_SHA384\""
+      ],
+      "compat": [
+        "# application-pqc.yaml — Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback)",
+        "# JDK 27+ negotiates X25519MLKEM768 automatically for TLS 1.3 clients and falls back to TLS 1.2.",
+        "spring:",
+        "  ssl:",
+        "    bundle:",
+        "      pem:",
+        "        webserver:",
+        "          reload-on-update: true",
+        "          keystore:",
+        "            certificate: \"file:/etc/ssl/certs/{{domain}}-fullchain.pem\"",
+        "            private-key: \"file:/etc/ssl/private/{{domain}}-privkey.pem\"",
+        "",
+        "server:",
+        "  port: 8443",
+        "  ssl:",
+        "    bundle: \"webserver\"",
+        "    enabled-protocols:",
+        "      - \"TLSv1.3\"",
+        "      - \"TLSv1.2\"",
+        "    ciphers:",
+        "      - \"TLS_AES_256_GCM_SHA384\"",
+        "      - \"TLS_CHACHA20_POLY1305_SHA256\"",
+        "      - \"TLS_AES_128_GCM_SHA256\"",
+        "      - \"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\"",
+        "      - \"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\""
+      ]
+    },
+    "references": [
+      {
+        "label": "OpenJDK JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3 (JDK 27)",
+        "url": "https://openjdk.org/jeps/527"
+      },
+      {
+        "label": "Spring Boot Reference: SSL Bundles (PEM & Hot Reload)",
+        "url": "https://docs.spring.io/spring-boot/reference/features/ssl.html"
+      },
+      {
+        "label": "Spring Boot Common Application Properties (server.ssl.*)",
+        "url": "https://docs.spring.io/spring-boot/appendix/application-properties/index.html"
+      }
+    ]
   }
 ]

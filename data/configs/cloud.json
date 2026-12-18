@@ -1668,5 +1668,295 @@
         "url": "https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/kms_crypto_key"
       }
     ]
+  },
+  {
+    "id": "aws-apigateway-pqc",
+    "name": "AWS API Gateway (Custom Domain PQ Policies)",
+    "category": "cloud",
+    "lang": "yaml",
+    "filename": "apigateway-domain-pqc.yaml",
+    "minVersion": "REST API Custom Domains (2025-09 PQ Policies)",
+    "support": "Native Managed TLS (PQ opt-in)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "AWS API Gateway's documented SecurityPolicy values include SecurityPolicy_TLS13_1_2_*_PQ_2025_09 and SecurityPolicy_TLS13_1_3_FIPS_2025_09, without a separate TLS 1.3-only CNSA 2.0 / ML-KEM-1024 policy comparable to ALB's ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07. Verify negotiated groups directly or front with CloudFront/ALB where explicit CNSA 2.0 policy selection is required.",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/api/API_UpdateDomainName.html"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "aws",
+      "api gateway",
+      "cloudformation",
+      "security policy",
+      "fips",
+      "post-quantum"
+    ],
+    "summary": "Selects AWS API Gateway's enhanced 2025-09 post-quantum TLS security policies on custom domain names via CloudFormation or the UpdateDomainName API.",
+    "note": "API Gateway REST custom domain PQ policies are opt-in (default remains legacy TLS_1_0/TLS_1_2). Substitute your regional ACM certificate ARN before deploying, and confirm TLS 1.3 group negotiation after DNS cutover.",
+    "verify": {
+      "hybrid": "openssl s_client -connect api.{{domain}}:443 -servername api.{{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect api.{{domain}}:443 -servername api.{{domain}} -tls1_3 -brief",
+      "compat": "openssl s_client -connect api.{{domain}}:443 -servername api.{{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# CloudFormation — AWS::ApiGateway::DomainName (Hybrid PQ + PFS)",
+        "AWSTemplateFormatVersion: \"2010-09-09\"",
+        "Resources:",
+        "  ApiCustomDomain:",
+        "    Type: AWS::ApiGateway::DomainName",
+        "    Properties:",
+        "      DomainName: api.{{domain}}",
+        "      RegionalCertificateArn: arn:aws:acm:us-east-1:123456789012:certificate/REPLACE-ME",
+        "      EndpointConfiguration:",
+        "        Types:",
+        "          - REGIONAL",
+        "      SecurityPolicy: SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09"
+      ],
+      "cnsa2": [
+        "# CloudFormation — AWS::ApiGateway::DomainName (Closest FIPS + PFS + PQ Policy)",
+        "# Note: API Gateway does not yet publish a TLS 1.3-only CNSA 2.0 / ML-KEM-1024 policy.",
+        "AWSTemplateFormatVersion: \"2010-09-09\"",
+        "Resources:",
+        "  ApiCustomDomain:",
+        "    Type: AWS::ApiGateway::DomainName",
+        "    Properties:",
+        "      DomainName: api.{{domain}}",
+        "      RegionalCertificateArn: arn:aws:acm:us-east-1:123456789012:certificate/REPLACE-ME",
+        "      EndpointConfiguration:",
+        "        Types:",
+        "          - REGIONAL",
+        "      SecurityPolicy: SecurityPolicy_TLS13_1_2_FIPS_PFS_PQ_2025_09"
+      ],
+      "compat": [
+        "# CloudFormation — AWS::ApiGateway::DomainName (Broad PQ + TLS 1.2 Fallback)",
+        "AWSTemplateFormatVersion: \"2010-09-09\"",
+        "Resources:",
+        "  ApiCustomDomain:",
+        "    Type: AWS::ApiGateway::DomainName",
+        "    Properties:",
+        "      DomainName: api.{{domain}}",
+        "      RegionalCertificateArn: arn:aws:acm:us-east-1:123456789012:certificate/REPLACE-ME",
+        "      EndpointConfiguration:",
+        "        Types:",
+        "          - REGIONAL",
+        "      SecurityPolicy: SecurityPolicy_TLS13_1_2_PQ_2025_09"
+      ]
+    },
+    "references": [
+      {
+        "label": "AWS API Gateway UpdateDomainName API Reference",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/api/API_UpdateDomainName.html"
+      },
+      {
+        "label": "AWS CloudFormation AWS::ApiGateway::DomainName Reference",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-apigateway-domainname.html"
+      }
+    ]
+  },
+  {
+    "id": "exoscale-kms-pqc",
+    "name": "Exoscale KMS (FIPS 204 ML-DSA Signing)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "exoscale-kms-mldsa.sh",
+    "minVersion": "Exoscale CLI (exo) v1.104.0+ · OpenSSL 3.5+ (offline verify)",
+    "support": "Native Managed KMS (ML-DSA-65/87)",
+    "cnsa2Kem": "not-key-exchange",
+    "supportTone": "emerald",
+    "tags": [
+      "exoscale",
+      "kms",
+      "ml-dsa",
+      "ml-dsa-65",
+      "ml-dsa-87",
+      "fips 204",
+      "signing",
+      "cli"
+    ],
+    "summary": "Creates Exoscale KMS ML_DSA_65 and ML_DSA_87 asymmetric signing keys, signs raw artifacts with ML_DSA_SHAKE_256, and verifies signatures online or offline with OpenSSL 3.5+.",
+    "note": "Exoscale KMS uses key-spec ML_DSA_65 or ML_DSA_87 with signing-algorithm ML_DSA_SHAKE_256 (positional CLI argument). File input (file:// and fileb://) requires exo CLI v1.104.0+. ML-DSA hashes internally and accepts raw messages only; messages larger than 4096 bytes must be verified offline via the exported DER SPKI public key and OpenSSL 3.5+. Asymmetric KMS keys cannot be rotated — create a new key and redistribute its public key.",
+    "verify": {
+      "hybrid": "openssl pkeyutl -verify -pubin -inkey public-key.pem -rawin -in artifact.bin -sigfile signature.bin",
+      "cnsa2": "openssl pkeyutl -verify -pubin -inkey public-key.pem -rawin -in artifact.bin -sigfile signature.bin",
+      "compat": "openssl pkeyutl -verify -pubin -inkey public-key.pem -rawin -in artifact.bin -sigfile signature.bin"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# Exoscale KMS — ML-DSA-65 (FIPS 204 Level 3) Signing & Verification",
+        "set -euo pipefail",
+        "ZONE=\"ch-gva-2\"",
+        "",
+        "# 1. Create an asymmetric ML_DSA_65 signing key",
+        "KEY_ID=$(exo kms key create \"{{domain_slug}}-mldsa65\" \\",
+        "  --usage sign-verify \\",
+        "  --key-spec ML_DSA_65 \\",
+        "  --zone \"$ZONE\" \\",
+        "  --output-format json | jq -r '.id')",
+        "",
+        "# 2. Sign a raw artifact (exo CLI v1.104.0+ supports fileb://)",
+        "exo kms crypto sign \"$KEY_ID\" fileb://artifact.bin ML_DSA_SHAKE_256 \\",
+        "  --zone \"$ZONE\" \\",
+        "  --output-format json | jq -r '.signature' > signature.b64",
+        "",
+        "# 3. Verify via KMS (<= 4096 bytes)",
+        "exo kms crypto verify \"$KEY_ID\" fileb://artifact.bin file://signature.b64 ML_DSA_SHAKE_256 \\",
+        "  --zone \"$ZONE\""
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# Exoscale KMS — CNSA 2.0 ML-DSA-87 (FIPS 204 Level 5) Signing & Offline Verify",
+        "# Note: asymmetric signing only (no TLS key-exchange group configuration).",
+        "set -euo pipefail",
+        "ZONE=\"ch-gva-2\"",
+        "",
+        "# 1. Create an asymmetric ML_DSA_87 signing key",
+        "KEY_ID=$(exo kms key create \"{{domain_slug}}-mldsa87\" \\",
+        "  --usage sign-verify \\",
+        "  --key-spec ML_DSA_87 \\",
+        "  --zone \"$ZONE\" \\",
+        "  --output-format json | jq -r '.id')",
+        "",
+        "# 2. Sign raw payload with ML_DSA_SHAKE_256 and decode signature (4,627 bytes for ML-DSA-87)",
+        "exo kms crypto sign \"$KEY_ID\" fileb://artifact.bin ML_DSA_SHAKE_256 \\",
+        "  --zone \"$ZONE\" \\",
+        "  --output-format json | jq -r '.signature' > signature.b64",
+        "base64 -d signature.b64 > signature.bin",
+        "",
+        "# 3. Export X.509 SPKI public key and verify offline with OpenSSL 3.5+",
+        "exo kms key get-public-key \"$KEY_ID\" --zone \"$ZONE\" \\",
+        "  --output-format json | jq -r '.[\"public-key\"]' | base64 -d \\",
+        "  | openssl pkey -pubin -inform DER -out public-key.pem",
+        "openssl pkeyutl -verify -pubin -inkey public-key.pem -rawin -in artifact.bin -sigfile signature.bin"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# Exoscale KMS — Dual-Signing Transition (ML_DSA_65 + ECC_NIST_P384)",
+        "set -euo pipefail",
+        "ZONE=\"ch-gva-2\"",
+        "",
+        "# Post-quantum signature (FIPS 204 ML-DSA-65)",
+        "PQ_KEY=$(exo kms key create \"{{domain_slug}}-mldsa65\" \\",
+        "  --usage sign-verify --key-spec ML_DSA_65 --zone \"$ZONE\" --output-format json | jq -r '.id')",
+        "exo kms crypto sign \"$PQ_KEY\" fileb://artifact.bin ML_DSA_SHAKE_256 \\",
+        "  --zone \"$ZONE\" --output-format json | jq -r '.signature' > signature.mldsa.b64",
+        "",
+        "# Classical fallback signature for legacy verifiers (ECDSA P-384)",
+        "EC_KEY=$(exo kms key create \"{{domain_slug}}-p384\" \\",
+        "  --usage sign-verify --key-spec ECC_NIST_P384 --zone \"$ZONE\" --output-format json | jq -r '.id')",
+        "exo kms crypto sign \"$EC_KEY\" fileb://artifact.bin ECDSA_SHA_384 \\",
+        "  --zone \"$ZONE\" --output-format json | jq -r '.signature' > signature.p384.b64"
+      ]
+    },
+    "references": [
+      {
+        "label": "Exoscale KMS How-To: Sign and Verify with Asymmetric Keys (ML-DSA)",
+        "url": "https://community.exoscale.com/product/security/kms/how-to/sign-verify/"
+      },
+      {
+        "label": "Exoscale KMS Overview (FIPS 204 ML-DSA Support)",
+        "url": "https://community.exoscale.com/product/security/kms/overview/"
+      },
+      {
+        "label": "Exoscale Key Management Service Product Security Page",
+        "url": "https://www.exoscale.com/cloud-security/key-management-service/"
+      },
+      {
+        "label": "OpenSSL 3.5 openssl-pkeyutl(1) Manual",
+        "url": "https://docs.openssl.org/3.5/man1/openssl-pkeyutl/"
+      }
+    ]
+  },
+  {
+    "id": "azure-appservice-pqc",
+    "name": "Azure App Service & Functions (Platform PQ TLS 1.3)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "azure-appservice-pqc-tls.sh",
+    "minVersion": "Public Azure App Service (platform-managed)",
+    "support": "Auto X25519MLKEM768",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Azure App Service manages hybrid X25519MLKEM768 automatically on TLS 1.3 front ends in public Azure and exposes no customer setting to require post-quantum key exchange or select SecP384r1MLKEM1024. Neither Minimum TLS Cipher Suite nor FrontEndSSLCipherSuiteOrder controls TLS supported groups.",
+      "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-tls"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "azure",
+      "app service",
+      "azure functions",
+      "X25519MLKEM768",
+      "tls 1.3"
+    ],
+    "summary": "Platform-managed hybrid X25519MLKEM768 key exchange on Azure App Service and Functions TLS 1.3 front ends with minimum TLS version hardening.",
+    "note": "X25519MLKEM768 is a TLS 1.3 supported group, not a cipher suite — do not add it to Minimum TLS Cipher Suite or FrontEndSSLCipherSuiteOrder. TLS 1.3 cipher suites remain fixed (TLS_AES_256_GCM_SHA384 and TLS_AES_128_GCM_SHA256), and classical TLS 1.3 clients can still connect. App Service CLI reference text may still show '1.0', '1.1', '1.2' examples; set Minimum Inbound TLS Version to 1.3 via portal, ARM template, or updated Azure CLI.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# Azure App Service & Functions — Hybrid Modern (Platform-Managed)",
+        "# Public Azure negotiates X25519MLKEM768 automatically for compatible TLS 1.3 clients.",
+        "# Require TLS 1.3 so inbound connections stay on the TLS 1.3 handshake path:",
+        "APP_NAME=\"{{domain_slug}}\"",
+        "RESOURCE_GROUP=\"rg-prod-web\"",
+        "",
+        "az webapp config set \\",
+        "  --resource-group \"$RESOURCE_GROUP\" \\",
+        "  --name \"$APP_NAME\" \\",
+        "  --min-tls-version 1.3 \\",
+        "  --ftps-state Disabled",
+        "",
+        "# Enforce HTTPS-only redirection on the front end",
+        "az webapp update \\",
+        "  --resource-group \"$RESOURCE_GROUP\" \\",
+        "  --name \"$APP_NAME\" \\",
+        "  --https-only true"
+      ],
+      "cnsa2": [
+        "# Azure App Service & Functions — Strict TLS 1.3 Baseline (No Explicit ML-KEM-1024)",
+        "# GAP: App Service has no setting to restrict supported groups or require ML-KEM-1024.",
+        "# Do NOT place group names inside Minimum TLS Cipher Suite or FrontEndSSLCipherSuiteOrder.",
+        "APP_NAME=\"{{domain_slug}}\"",
+        "RESOURCE_GROUP=\"rg-prod-web\"",
+        "",
+        "az webapp config set \\",
+        "  --resource-group \"$RESOURCE_GROUP\" \\",
+        "  --name \"$APP_NAME\" \\",
+        "  --min-tls-version 1.3 \\",
+        "  --ftps-state Disabled",
+        "",
+        "# Inspect configured minimum TLS version (TLS 1.3 cipher suites are platform-fixed)",
+        "az webapp config show \\",
+        "  --resource-group \"$RESOURCE_GROUP\" \\",
+        "  --name \"$APP_NAME\" \\",
+        "  --query '{minTlsVersion:minTlsVersion, minTlsCipherSuite:minTlsCipherSuite}'"
+      ],
+      "compat": [
+        "# Azure App Service & Functions — Transitional (TLS 1.2+ with Auto PQ for TLS 1.3)",
+        "# TLS 1.2 is the default minimum; TLS 1.3 clients still negotiate X25519MLKEM768 automatically.",
+        "APP_NAME=\"{{domain_slug}}\"",
+        "RESOURCE_GROUP=\"rg-prod-web\"",
+        "",
+        "az webapp config set \\",
+        "  --resource-group \"$RESOURCE_GROUP\" \\",
+        "  --name \"$APP_NAME\" \\",
+        "  --min-tls-version 1.2 \\",
+        "  --ftps-state Disabled"
+      ]
+    },
+    "references": [
+      {
+        "label": "Microsoft Learn: Azure App Service TLS Overview (X25519MLKEM768)",
+        "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-tls"
+      },
+      {
+        "label": "Microsoft Learn: az webapp config CLI Reference",
+        "url": "https://learn.microsoft.com/en-us/cli/azure/webapp/config?view=azure-cli-latest"
+      }
+    ]
   }
 ]

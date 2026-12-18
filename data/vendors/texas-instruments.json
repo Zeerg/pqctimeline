@@ -1,0 +1,68 @@
+{
+  "id": "texas-instruments",
+  "name": "Texas Instruments",
+  "group": "hw-pki",
+  "cryptoStack": "Processor SDK Linux AM62x/AM62L · OpenSSL 3.5.5 · liboqs 0.15 / wolfSSL 5.9.1 (SDAA498)",
+  "posture": "AM62x/AM62L Linux SDKs ship native OpenSSL 3.5.5 software PQC (ML-KEM/ML-DSA/SLH-DSA) plus wolfSSL LMS/XMSS guide; SW-only on Cortex-A53",
+  "roadmapUrl": "https://software-dl.ti.com/processor-sdk-linux/esd/AM62X/latest/exports/docs/linux/Foundational_Components/System_Security/Post_Quantum_Cryptography.html",
+  "updated": "2026-12-18",
+  "summary": "Texas Instruments documents native software post-quantum cryptography in **Processor SDK Linux for AM62x (`12_02_00_07_05`)** via **`OpenSSL 3.5.5`** (`ML-KEM`, `X25519MLKEM768`, `ML-DSA`, `SLH-DSA`). In September 2026, TI published Application Note **`SDAA498`** detailing `OpenSSL 3.5`, `liboqs 0.15.0`/`oqs-provider 0.11.0`, and `wolfSSL 5.9.1` (`LMS`/`XMSS`, Cortex-A53 NEON) on AM62L.",
+  "products": [
+    {
+      "name": "Processor SDK Linux for AM62x (12_02_00_07_05)",
+      "type": "Embedded Processor Linux SDK",
+      "surface": "OpenSSL 3.5.5 Default Provider (ML-KEM · ML-DSA · SLH-DSA)",
+      "status": "ready",
+      "statusLabel": "Native OpenSSL 3.5.5",
+      "details": [
+        "Ships `OpenSSL 3.5.5` (27 Jan 2026) natively in the default provider with no external patches or Yocto layers required.",
+        "Lists `ML-KEM-512/768/1024`, `X25519MLKEM768`, `X448MLKEM1024`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `ML-DSA-44/65/87`, and all 12 `SLH-DSA` SHA2/SHAKE variants."
+      ]
+    },
+    {
+      "name": "AM62L Soft PQC Stack (SDAA498, Sep 2026)",
+      "type": "Reference Embedded PQC Stack",
+      "surface": "OpenSSL 3.5 · liboqs 0.15.0 · wolfSSL 5.9.1 (LMS/XMSS)",
+      "status": "ready",
+      "statusLabel": "Documented (Software / NEON)",
+      "details": [
+        "Documents three co-existing Yocto integration paths on AM62L: native `OpenSSL 3.5`, `liboqs 0.15.0 + oqs-provider 0.11.0` (`x25519_mlkem512`, `p384_mlkem768`, FrodoKEM, BIKE), and `wolfSSL 5.9.1` (`ML-KEM`, `ML-DSA`, `LMS`, `XMSS` with `--enable-armasm` Cortex-A53 NEON acceleration).",
+        "Notes `wolfSSL` PQC is accessible only via the native `wolfCrypt` C API (not `wolfprovider`, which hooks classical crypto only)."
+      ]
+    },
+    {
+      "name": "Partner PQC Firmware (Uni-Sentry USIT-3P-SECIC-PQC)",
+      "type": "Third-Party Partner Library Listing",
+      "surface": "Automotive ARM/RISC-V MCUs · HSM Co-Optimization",
+      "status": "in-progress",
+      "statusLabel": "Third-Party Partner",
+      "details": [
+        "TI.com lists Shanghai Uni-Sentry's `USIT-3P-SECIC-PQC` partner firmware libraries (released December 8, 2026) covering `LMS`/`XMSS` (SP 800-208), `ML-KEM`, `ML-DSA`, and `SLH-DSA`."
+      ]
+    },
+    {
+      "name": "Dedicated PQC Hardware Silicon / Older SDKs",
+      "type": "Hardware Accelerators & Legacy BSPs",
+      "surface": "Classical Crypto Hardware · Pre-3.5 SDKs",
+      "status": "impacted",
+      "statusLabel": "Software-Only on Cortex-A53",
+      "details": [
+        "AM62x/AM62L SDK guidance covers software PQC execution on Cortex-A53 (NEON acceleration only) without documenting dedicated on-die PQC hardware accelerator silicon."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "TI Processor SDK Linux for AM62x: Post-Quantum Cryptography (OpenSSL 3.5.5)",
+      "url": "https://software-dl.ti.com/processor-sdk-linux/esd/AM62X/latest/exports/docs/linux/Foundational_Components/System_Security/Post_Quantum_Cryptography.html"
+    },
+    {
+      "label": "TI Application Note SDAA498: Enabling Soft Post-Quantum Cryptography (PQC) on AM62L (Sep 2026, PDF)",
+      "url": "https://www.ti.com/lit/an/sdaa498/sdaa498.pdf"
+    },
+    {
+      "label": "TI.com Third-Party Tool: Uni-Sentry USIT-3P-SECIC-PQC (Dec 8, 2026)",
+      "url": "https://www.ti.com/tool/USIT-3P-SECIC-PQC"
+    }
+  ]
+}

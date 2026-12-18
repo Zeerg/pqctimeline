@@ -2,21 +2,21 @@
   "id": "mullvad",
   "name": "Mullvad VPN",
   "group": "net-sec",
-  "cryptoStack": "WireGuard · DAITA · ML-KEM-1024 + Classic McEliece PQ-PSK",
-  "posture": "Industry pioneer: quantum-resistant WireGuard PQ-PSK (Classic McEliece + ML-KEM-1024) enabled by default on desktop and opt-in on iOS/Android",
+  "cryptoStack": "WireGuard · DAITA · ML-KEM-1024 + HQC-256 PQ-PSK",
+  "posture": "Quantum-resistant WireGuard PQ-PSK (ML-KEM-1024 + HQC-256) enabled by default across all Mullvad VPN platforms (desktop & mobile)",
   "roadmapUrl": "https://mullvad.net/en/help/quantum-resistant-tunnels-with-wireguard",
-  "updated": "2026-12-06",
-  "summary": "Mullvad was one of the earliest VPN providers to ship production quantum-resistant WireGuard tunnels, using an ephemeral hybrid post-quantum key exchange (`Classic McEliece 460896 Round3` + `ML-KEM-1024`, `cme-mlkem`) to derive a fresh WireGuard pre-shared key on every session — default-on for desktop apps and opt-in on iOS/Android.",
+  "updated": "2026-12-18",
+  "summary": "Mullvad VPN enables quantum-resistant WireGuard tunnels by default across all platforms (desktop and mobile, completed with app release `2025.2` on Windows). Per Mullvad's December 7, 2026 guidance, the current implementation combines `ML-KEM-1024` and `HQC-256` to derive an additional WireGuard pre-shared key before sending user traffic.",
   "products": [
     {
       "name": "Mullvad VPN Apps (Windows, macOS, Linux, iOS, Android)",
       "type": "Consumer & Privacy VPN",
       "surface": "WireGuard PQ-PSK Tunnel",
       "status": "ready",
-      "statusLabel": "Default On (Desktop) · Opt-In (Mobile)",
+      "statusLabel": "Default On (All Platforms)",
       "details": [
-        "Negotiates a fresh post-quantum WireGuard pre-shared key (`Classic McEliece 460896 Round3 + ML-KEM-1024`) inside an ephemeral tunnel before establishing the main WireGuard session.",
-        "Enabled by default on Desktop (Windows, macOS, Linux) and available as an opt-in setting on iOS and Android apps."
+        "Per Mullvad's December 7, 2026 PQC guidance, the current implementation combines `ML-KEM-1024` and `HQC-256` to establish an additional WireGuard pre-shared key before any user traffic is sent (an attacker must break both exchanges to recover the PSK).",
+        "Per Mullvad's December 30, 2025 annual review, release `2025.2` enabled quantum-resistant WireGuard by default on Windows as the final platform, making PQ-PSK default-on across all Mullvad apps (desktop and mobile)."
       ]
     },
     {
@@ -31,6 +31,14 @@
     }
   ],
   "references": [
+    {
+      "label": "Mullvad Blog: The New Post-Quantum Guidance (Dec 7, 2026 — ML-KEM-1024 + HQC-256)",
+      "url": "https://mullvad.net/en/blog/the-new-post-quantum-guidance"
+    },
+    {
+      "label": "Mullvad Blog: Mullvad Review of 2025 (Default-On Across All Platforms)",
+      "url": "https://mullvad.net/en/blog/mullvad-review-of-2025"
+    },
     {
       "label": "Mullvad Help: Quantum-Resistant Tunnels with WireGuard",
       "url": "https://mullvad.net/en/help/quantum-resistant-tunnels-with-wireguard"

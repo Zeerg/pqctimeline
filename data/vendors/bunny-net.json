@@ -1,0 +1,69 @@
+{
+  "id": "bunny-net",
+  "name": "bunny.net",
+  "group": "cloud-tech",
+  "cryptoStack": "Bunny CDN Edge TLS 1.3 (X25519MLKEM768) · Origin TLS HRR · RSA/ECDSA Certs",
+  "posture": "Hybrid X25519MLKEM768 enabled globally by default on CDN Pull Zones, Stream, Storage, Edge Scripting, Magic Containers, api.bunny.net, and origin TLS (Dec 2026); certs remain classical",
+  "roadmapUrl": "https://bunny.net/blog/post-quantum-cryptography-at-bunny-net-and-what-chromes-certificate-change-means-for-you/",
+  "updated": "2026-12-18",
+  "summary": "On December 4, 2026, bunny.net confirmed that hybrid post-quantum key exchange (`X25519MLKEM768` over TLS 1.3) is enabled globally by default across Bunny CDN Pull Zones, Bunny Stream, Bunny Storage served via Pull Zones, Magic Containers CDN endpoints, `bunny.run` Edge Scripting hostnames, `api.bunny.net`, and edge-to-origin HTTPS connections. TLS server certificates and custom uploaded certificate chains remain classical.",
+  "products": [
+    {
+      "name": "Bunny CDN Pull Zones, Stream, Storage, Edge Scripting & Magic Containers",
+      "type": "CDN, Media & Edge Compute",
+      "surface": "Visitor-to-Edge HTTPS TLS 1.3",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Default",
+      "details": [
+        "Hybrid post-quantum key exchange is enabled globally by default on every Pull Zone over TLS 1.3, covering Bunny Stream video delivery, Bunny Storage files served through a Pull Zone, Magic Containers CDN endpoints, and standalone Bunny Edge Scripting (`bunny.run`) hostnames.",
+        "New Pull Zones default to the `Modern only` TLS security profile, keeping TLS 1.2 (forward-secret AEAD suites) enabled for compatibility while negotiating hybrid PQ key exchange over TLS 1.3 with supporting clients."
+      ]
+    },
+    {
+      "name": "bunny.net Platform APIs (api.bunny.net)",
+      "type": "Control-Plane REST API",
+      "surface": "API HTTPS TLS 1.3",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Supported",
+      "details": [
+        "Compatible clients connecting to `api.bunny.net` negotiate `X25519MLKEM768` (`X25519` + `ML-KEM-768`) over TLS 1.3 across Core Platform, Shield, Edge Scripting, and Magic Containers APIs."
+      ]
+    },
+    {
+      "name": "Bunny CDN Origin TLS Connections",
+      "type": "Edge-to-Origin Transport",
+      "surface": "Outbound HTTPS TLS 1.3",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 via HRR",
+      "details": [
+        "Edge-to-origin HTTPS connections support `X25519MLKEM768` over TLS 1.3: the initial ClientHello carries an `X25519` key share and advertises `X25519MLKEM768` as a supported group to keep the first packet small, switching via `HelloRetryRequest` when the origin prefers `X25519MLKEM768`.",
+        "Legacy TLS 1.0/1.1 origins and servers lacking RFC 5746 secure renegotiation are still tolerated for compatibility, so origin operators should explicitly enforce TLS 1.3."
+      ]
+    },
+    {
+      "name": "Custom Uploaded TLS Certificates & CA Chains",
+      "type": "Server Authentication",
+      "surface": "X.509 RSA / ECDSA Chains",
+      "status": "impacted",
+      "statusLabel": "Classical Certs / P-256 CA Notice",
+      "details": [
+        "Certificate authentication remains classical (`RSA-2048` / `ECDSA P-384`) pending ecosystem CA support for `ML-DSA`.",
+        "bunny.net's December 4, 2026 advisory directs custom-certificate customers to replace any CA chain containing an `ECDSA P-256` CA key before Chrome's March 15, 2027 rejection deadline."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "bunny.net Blog: Post-quantum cryptography at bunny.net and Chrome's certificate change (Dec 4, 2026)",
+      "url": "https://bunny.net/blog/post-quantum-cryptography-at-bunny-net-and-what-chromes-certificate-change-means-for-you/"
+    },
+    {
+      "label": "bunny.net Docs: Origin TLS (X25519MLKEM768 & HelloRetryRequest)",
+      "url": "https://bunny.net/docs/cdn/security/origin-tls"
+    },
+    {
+      "label": "bunny.net Docs: Pull Zone SSL Settings",
+      "url": "https://bunny.net/docs/cdn/security/ssl"
+    }
+  ]
+}

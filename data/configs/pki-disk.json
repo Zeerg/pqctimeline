@@ -2696,5 +2696,400 @@
         "url": "https://www.rfc-editor.org/rfc/rfc4210"
       }
     ]
+  },
+  {
+    "id": "openbao-pqc",
+    "name": "OpenBao (v2.7+ TLS, PKI & Transit ML-DSA)",
+    "category": "pki-disk",
+    "lang": "hcl",
+    "filename": "openbao-pqc.hcl",
+    "minVersion": "OpenBao v2.7.0+",
+    "support": "Native ML-KEM TLS & ML-DSA PKI/Transit",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "openbao",
+      "secrets manager",
+      "pki",
+      "transit",
+      "ml-dsa",
+      "ml-kem",
+      "SecP384r1MLKEM1024",
+      "MLKEM1024"
+    ],
+    "summary": "Configures OpenBao v2.7+ TCP listener tls_key_exchange_preferences for hybrid or pure ML-KEM-1024 TLS 1.3, plus ML-DSA CA and Transit signing keys.",
+    "note": "OpenBao v2.7.0 (released Sep 23, 2026) added tls_key_exchange_preferences (accepted values: CurveP256, CurveP384, CurveP521, SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519, X25519MLKEM768, MLKEM1024), PKI ML-DSA (key_type=mldsa, key_bits=44|65|87), and Transit keys (mldsa-44|65|87). Go's OCSP implementation does not yet support ML-DSA issuers.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/openbao/openbao.hcl — Hybrid Modern (OpenBao v2.7+)",
+        "listener \"tcp\" {",
+        "  address                      = \"0.0.0.0:8200\"",
+        "  tls_cert_file                = \"/etc/openbao/tls/{{domain}}-fullchain.pem\"",
+        "  tls_key_file                 = \"/etc/openbao/tls/{{domain}}-privkey.pem\"",
+        "  tls_min_version              = \"tls13\"",
+        "  tls_key_exchange_preferences = [\"X25519MLKEM768\", \"SecP256r1MLKEM768\", \"X25519\", \"CurveP256\"]",
+        "}",
+        "",
+        "# CLI: Create ML-DSA-65 Transit signing key & PKI root CA",
+        "# bao write -f transit/keys/{{domain_slug}}-sign type=mldsa-65",
+        "# bao write pki/root/generate/internal common_name=\"{{domain}} Root CA\" key_type=mldsa key_bits=65"
+      ],
+      "cnsa2": [
+        "# /etc/openbao/openbao.hcl — CNSA 2.0 (OpenBao v2.7+ Level 5)",
+        "listener \"tcp\" {",
+        "  address                      = \"0.0.0.0:8200\"",
+        "  tls_cert_file                = \"/etc/openbao/tls/{{domain}}-fullchain.pem\"",
+        "  tls_key_file                 = \"/etc/openbao/tls/{{domain}}-privkey.pem\"",
+        "  tls_min_version              = \"tls13\"",
+        "  tls_key_exchange_preferences = [\"SecP384r1MLKEM1024\", \"MLKEM1024\"]",
+        "}",
+        "",
+        "# CLI: Create ML-DSA-87 Transit signing key & PKI root CA (note: OCSP unavailable for ML-DSA issuers)",
+        "# bao write -f transit/keys/{{domain_slug}}-sign type=mldsa-87",
+        "# bao write pki/root/generate/internal common_name=\"{{domain}} CNSA2 Root CA\" key_type=mldsa key_bits=87"
+      ],
+      "compat": [
+        "# /etc/openbao/openbao.hcl — Transitional (TLS 1.3 PQ + TLS 1.2 Fallback)",
+        "listener \"tcp\" {",
+        "  address                      = \"0.0.0.0:8200\"",
+        "  tls_cert_file                = \"/etc/openbao/tls/{{domain}}-fullchain.pem\"",
+        "  tls_key_file                 = \"/etc/openbao/tls/{{domain}}-privkey.pem\"",
+        "  tls_min_version              = \"tls12\"",
+        "  tls_key_exchange_preferences = [\"X25519MLKEM768\", \"X25519\", \"CurveP256\", \"CurveP384\"]",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "OpenBao v2.7.0 Release Notes (ML-DSA & Pure-PQC TLS)",
+        "url": "https://github.com/openbao/openbao/releases/tag/v2.7.0"
+      },
+      {
+        "label": "OpenBao TCP Listener Configuration (tls_key_exchange_preferences)",
+        "url": "https://openbao.org/docs/configuration/listener/tcp/"
+      },
+      {
+        "label": "OpenBao Transit Secrets Engine (mldsa-44/65/87)",
+        "url": "https://openbao.org/docs/secrets/transit/"
+      },
+      {
+        "label": "OpenBao PKI Secrets Engine Documentation",
+        "url": "https://openbao.org/docs/secrets/pki/"
+      }
+    ]
+  },
+  {
+    "id": "neo4j-tls-pqc",
+    "name": "Neo4j (Bolt TLS 1.3 + OpenSSL 3.5+ PQC)",
+    "category": "pki-disk",
+    "lang": "ini",
+    "filename": "neo4j-pqc.conf",
+    "minVersion": "Neo4j 2025.01+ · OpenSSL 3.5+ (Bolt)",
+    "support": "Native via OpenSSL 3.5+ Provider",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "neo4j",
+      "database",
+      "bolt",
+      "openssl 3.5",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "MLKEM1024"
+    ],
+    "summary": "Configures Neo4j Bolt TLS 1.3 with dbms.netty.ssl.provider=OPENSSL and host openssl.conf Groups for hybrid or CNSA 2.0 ML-KEM key exchange.",
+    "note": "Neo4j automatically negotiates post-quantum hybrid key exchange on Bolt when running with OpenSSL 3.5+ via dbms.netty.ssl.provider=OPENSSL. To enforce specific groups, Neo4j's official guide sets Groups in the host openssl.conf (shown below alongside neo4j.conf). With the OpenSSL provider, only Bolt supports PQ hybrid key exchange; HTTP uses the Java provider (which gains native hybrid TLS 1.3 in JDK 27 JEP 527; Neo4j's docs also reference Java 25.0.5+).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:7687 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:7687 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:7687 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "; --- /etc/neo4j/neo4j.conf (Hybrid Modern — Bolt + OpenSSL 3.5+) ---",
+        "server.bolt.tls_level=REQUIRED",
+        "dbms.netty.ssl.provider=OPENSSL",
+        "dbms.ssl.policy.bolt.enabled=true",
+        "dbms.ssl.policy.bolt.base_directory=certificates/bolt",
+        "dbms.ssl.policy.bolt.private_key=private.key",
+        "dbms.ssl.policy.bolt.public_certificate=public.crt",
+        "dbms.ssl.policy.bolt.client_auth=NONE",
+        "dbms.ssl.policy.bolt.tls_versions=TLSv1.3",
+        "",
+        "; --- Host OpenSSL config (OPENSSL_CONF=/etc/neo4j/openssl.conf) ---",
+        "openssl_conf = default_conf",
+        "[default_conf]",
+        "ssl_conf = ssl_sect",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Groups = X25519MLKEM768"
+      ],
+      "cnsa2": [
+        "; --- /etc/neo4j/neo4j.conf (CNSA 2.0 Level 5 — Bolt + OpenSSL 3.5+) ---",
+        "server.bolt.tls_level=REQUIRED",
+        "dbms.netty.ssl.provider=OPENSSL",
+        "dbms.ssl.policy.bolt.enabled=true",
+        "dbms.ssl.policy.bolt.base_directory=certificates/bolt",
+        "dbms.ssl.policy.bolt.private_key=private.key",
+        "dbms.ssl.policy.bolt.public_certificate=public.crt",
+        "dbms.ssl.policy.bolt.client_auth=REQUIRE",
+        "dbms.ssl.policy.bolt.tls_versions=TLSv1.3",
+        "",
+        "; --- Host OpenSSL config (OPENSSL_CONF=/etc/neo4j/openssl.conf) ---",
+        "openssl_conf = default_conf",
+        "[default_conf]",
+        "ssl_conf = ssl_sect",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Ciphersuites = TLS_AES_256_GCM_SHA384",
+        "Groups = SecP384r1MLKEM1024:MLKEM1024"
+      ],
+      "compat": [
+        "; --- /etc/neo4j/neo4j.conf (Transitional — TLS 1.3 PQ + TLS 1.2 Fallback) ---",
+        "server.bolt.tls_level=REQUIRED",
+        "dbms.netty.ssl.provider=OPENSSL",
+        "dbms.ssl.policy.bolt.enabled=true",
+        "dbms.ssl.policy.bolt.base_directory=certificates/bolt",
+        "dbms.ssl.policy.bolt.private_key=private.key",
+        "dbms.ssl.policy.bolt.public_certificate=public.crt",
+        "dbms.ssl.policy.bolt.client_auth=NONE",
+        "dbms.ssl.policy.bolt.tls_versions=TLSv1.2,TLSv1.3",
+        "",
+        "; --- Host OpenSSL config (OPENSSL_CONF=/etc/neo4j/openssl.conf) ---",
+        "openssl_conf = default_conf",
+        "[default_conf]",
+        "ssl_conf = ssl_sect",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "[system_default_sect]",
+        "Groups = X25519MLKEM768:X25519:prime256v1:secp384r1"
+      ]
+    },
+    "references": [
+      {
+        "label": "Neo4j Operations Manual: Configuring SSL for Post-Quantum Hybrid Key Exchange",
+        "url": "https://neo4j.com/docs/operations-manual/current/security/ssl-post-quantum/"
+      },
+      {
+        "label": "Neo4j Operations Manual: SSL Framework (Bolt & OpenSSL Provider)",
+        "url": "https://neo4j.com/docs/operations-manual/current/security/ssl-framework/"
+      },
+      {
+        "label": "OpenSSL 3.5 SSL_CONF_cmd(3) Manual",
+        "url": "https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/"
+      }
+    ]
+  },
+  {
+    "id": "oracle-database-pqc",
+    "name": "Oracle Database 19.32+ & 26ai (sqlnet.ora & orapki)",
+    "category": "pki-disk",
+    "lang": "ini",
+    "filename": "sqlnet-pqc.ora",
+    "minVersion": "Oracle DB 19c RU 19.32+ / 26ai · JDK 24+ for orapki",
+    "support": "Next-Gen Provider",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Oracle Net's TLS_KEY_EXCHANGE_GROUPS parameter accepts coarse categories (hybrid, ml-kem, ec, weak) rather than explicit TLS group names such as SecP384r1MLKEM1024 or ML-KEM-1024. Verify the negotiated group and parameter set on both server and client driver stacks.",
+      "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/transport-layer-security-parameters.html"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "oracle",
+      "oracle 26ai",
+      "oracle 19c",
+      "sqlnet.ora",
+      "orapki",
+      "ml-kem",
+      "ml-dsa"
+    ],
+    "summary": "Enables Oracle Net TLS 1.3 hybrid/ML-KEM key exchange via TLS_KEY_EXCHANGE_GROUPS and ML-DSA wallet certificates via orapki.",
+    "note": "Requires the next-generation cryptographic provider and TLS 1.3 (ML-KEM and ML-DSA certificates do not work with TLS 1.2). On Oracle 19.32, legacy provider support for TLS_KEY_EXCHANGE_GROUPS requires the bug 39829230 patch (included in 19.33+). Oracle notes that orapki-generated ML-DSA certs may hit encoding issues with Go and Rust drivers; use JDK 24+ keytool and import into Oracle Wallet if needed. ML-DSA is unsupported in Managed ODP.NET and the Go driver.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:2484 -servername {{domain}} -tls1_3 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:2484 -servername {{domain}} -tls1_3 -brief",
+      "compat": "openssl s_client -connect {{domain}}:2484 -servername {{domain}} -tls1_3 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# $ORACLE_HOME/network/admin/sqlnet.ora — Hybrid Modern (Next-Gen Provider)",
+        "# Requires: Oracle DB 19c RU 19.32+ or 26ai with next-gen crypto provider",
+        "TLS_VERSION=(1.3)",
+        "TLS_KEY_EXCHANGE_GROUPS=(hybrid,ml-kem)",
+        "TLS_CLIENT_AUTHENTICATION=TRUE",
+        "TLS_SERVER_DN_MATCH=TRUE",
+        "",
+        "# Optional: create an internal ML-DSA-65 root CA wallet (requires JDK 24+)",
+        "# orapki wallet create -wallet /opt/oracle/wallets/pqc-root -pwd <wallet_pwd> -auto_login",
+        "# orapki wallet add -wallet /opt/oracle/wallets/pqc-root \\",
+        "#   -dn \"CN={{domain}},O=Example,C=US\" \\",
+        "#   -asym_alg ML-DSA-65 -self_signed -validity 365 \\",
+        "#   -addext_basic_cons CA -addext_ku keyCertSign -addext_ski"
+      ],
+      "cnsa2": [
+        "# $ORACLE_HOME/network/admin/sqlnet.ora — Strict ML-KEM Mode (No Explicit ML-KEM-1024 Token)",
+        "# GAP: TLS_KEY_EXCHANGE_GROUPS accepts (hybrid, ec, weak, ml-kem), not ML-KEM-1024 by name.",
+        "TLS_VERSION=(1.3)",
+        "TLS_KEY_EXCHANGE_GROUPS=(ml-kem)",
+        "TLS_CLIENT_AUTHENTICATION=TRUE",
+        "TLS_SERVER_DN_MATCH=TRUE",
+        "",
+        "# Optional: internal ML-DSA-87 root CA wallet (TLS 1.3 only; requires JDK 24+)",
+        "# orapki wallet add -wallet /opt/oracle/wallets/pqc-root \\",
+        "#   -dn \"CN={{domain}},O=Example,C=US\" \\",
+        "#   -asym_alg ML-DSA-87 -self_signed -validity 365 \\",
+        "#   -addext_basic_cons CA -addext_ku keyCertSign -addext_ski"
+      ],
+      "compat": [
+        "# $ORACLE_HOME/network/admin/sqlnet.ora — Transitional (TLS 1.2 or 1.3)",
+        "# Permits hybrid ML-KEM, classical ECDHE, and pure ML-KEM on TLS 1.3 peers.",
+        "TLS_VERSION=(1.2 or 1.3)",
+        "TLS_KEY_EXCHANGE_GROUPS=(hybrid,ec,ml-kem)",
+        "TLS_CLIENT_AUTHENTICATION=TRUE"
+      ]
+    },
+    "references": [
+      {
+        "label": "Oracle Database 19c Security Guide: Configuring Post-Quantum Cryptography",
+        "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/config-post-quantum-crypto.html"
+      },
+      {
+        "label": "Oracle Database 19c Net Services: TLS_KEY_EXCHANGE_GROUPS & TLS_VERSION",
+        "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/transport-layer-security-parameters.html"
+      },
+      {
+        "label": "Oracle AI Database 26ai New Features: PQC Support (ML-KEM & ML-DSA)",
+        "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/nfcoa/encryption.html"
+      }
+    ]
+  },
+  {
+    "id": "oqs-provider-openssl",
+    "name": "OpenSSL oqs-provider (OpenSSL 3.0–3.4 Bridge)",
+    "category": "pki-disk",
+    "lang": "ini",
+    "filename": "openssl-oqs.cnf",
+    "minVersion": "OpenSSL 3.0+ · oqs-provider",
+    "support": "Provider Module",
+    "cnsa2Kem": "configured",
+    "supportTone": "amber",
+    "tags": [
+      "openssl",
+      "oqs-provider",
+      "liboqs",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "ml-dsa"
+    ],
+    "summary": "Activates Open Quantum Safe's oqsprovider module in openssl.cnf to expose ML-KEM, hybrid TLS 1.3 groups, and ML-DSA on OpenSSL 3.0–3.4 systems.",
+    "note": "Use this bridge only when upgrading to native OpenSSL 3.5+ is blocked. Exact group identifiers match oqs-provider ALGORITHMS.md (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, mlkem768, mlkem1024). Set OPENSSL_MODULES or the module = path if oqsprovider.so is not in OpenSSL's default lib/ossl-modules directory.",
+    "verify": {
+      "hybrid": "OPENSSL_CONF=./openssl-oqs.cnf openssl list -providers -verbose && OPENSSL_CONF=./openssl-oqs.cnf openssl list -kem-algorithms -provider oqsprovider | grep -i mlkem768",
+      "cnsa2": "OPENSSL_CONF=./openssl-oqs.cnf openssl list -kem-algorithms -provider oqsprovider | grep -i mlkem1024",
+      "compat": "OPENSSL_CONF=./openssl-oqs.cnf openssl list -signature-algorithms -provider oqsprovider | grep -i mldsa"
+    },
+    "templates": {
+      "hybrid": [
+        "# openssl-oqs.cnf — Hybrid Modern (OpenSSL 3.0–3.4 + oqs-provider)",
+        "openssl_conf = openssl_init",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "ssl_conf = ssl_sect",
+        "",
+        "[provider_sect]",
+        "default = default_sect",
+        "oqsprovider = oqsprovider_sect",
+        "",
+        "[default_sect]",
+        "activate = 1",
+        "",
+        "[oqsprovider_sect]",
+        "activate = 1",
+        "# module = /usr/local/lib/ossl-modules/oqsprovider.so",
+        "",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+      ],
+      "cnsa2": [
+        "# openssl-oqs.cnf — CNSA 2.0 Level 5 Groups (OpenSSL 3.0–3.4 + oqs-provider)",
+        "openssl_conf = openssl_init",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "ssl_conf = ssl_sect",
+        "",
+        "[provider_sect]",
+        "default = default_sect",
+        "oqsprovider = oqsprovider_sect",
+        "",
+        "[default_sect]",
+        "activate = 1",
+        "",
+        "[oqsprovider_sect]",
+        "activate = 1",
+        "# module = /usr/local/lib/ossl-modules/oqsprovider.so",
+        "",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Ciphersuites = TLS_AES_256_GCM_SHA384",
+        "Groups = SecP384r1MLKEM1024:mlkem1024"
+      ],
+      "compat": [
+        "# openssl-oqs.cnf — Transitional (TLS 1.2+ with Hybrid PQ First)",
+        "openssl_conf = openssl_init",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "ssl_conf = ssl_sect",
+        "",
+        "[provider_sect]",
+        "default = default_sect",
+        "oqsprovider = oqsprovider_sect",
+        "",
+        "[default_sect]",
+        "activate = 1",
+        "",
+        "[oqsprovider_sect]",
+        "activate = 1",
+        "",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.2",
+        "Groups = X25519MLKEM768:X25519:prime256v1:secp384r1"
+      ]
+    },
+    "references": [
+      {
+        "label": "Open Quantum Safe oqs-provider Repository",
+        "url": "https://github.com/open-quantum-safe/oqs-provider"
+      },
+      {
+        "label": "oqs-provider USAGE.md (openssl.cnf Activation & Groups)",
+        "url": "https://github.com/open-quantum-safe/oqs-provider/blob/main/USAGE.md"
+      },
+      {
+        "label": "oqs-provider ALGORITHMS.md (ML-KEM & ML-DSA Identifiers)",
+        "url": "https://github.com/open-quantum-safe/oqs-provider/blob/main/ALGORITHMS.md"
+      }
+    ]
   }
 ]

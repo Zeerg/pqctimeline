@@ -2,10 +2,10 @@
   "id": "mbedtls",
   "name": "Mbed TLS (Trusted Firmware / TF-PSA-Crypto)",
   "group": "os-linux",
-  "cryptoStack": "Mbed TLS 3.6 LTS (Classical + LMS Verify) · Mbed TLS 4.0 / TF-PSA-Crypto v1.2+ (Experimental mldsa-native)",
-  "posture": "Mbed TLS 3.6 LTS remains classical TLS 1.3; TF-PSA-Crypto v1.2.0+ added experimental ML-DSA-87 driver wrapper (mldsa-native), with ML-KEM & TLS 1.3 PQC on roadmap",
+  "cryptoStack": "Mbed TLS 3.6 LTS (Classical + LMS Verify) · Mbed TLS 4.3 / TF-PSA-Crypto 1.3 (Driver-Layer ML-DSA-87)",
+  "posture": "Mbed TLS 3.6 LTS & 4.3 remain classical TLS 1.3; TF-PSA-Crypto 1.3.0 (Nov 2026) adds limited driver-dispatch pure ML-DSA-87 multipart sign/verify (not yet exposed to apps)",
   "roadmapUrl": "https://mbed-tls.readthedocs.io/en/latest/project/roadmap/",
-  "updated": "2026-12-06",
+  "updated": "2026-12-18",
   "summary": "Mbed TLS (Trusted Firmware project) powers millions of Arm Cortex-M IoT/RTOS devices (`Zephyr`, `FreeRTOS`, `ESP-IDF`). Mbed TLS `3.6 LTS` remains classical TLS 1.3 today while `4.x` / `TF-PSA-Crypto` decouples the PSA Crypto API so silicon vendors can plug in hardware/software `ML-KEM`, `ML-DSA`, and `LMS` drivers.",
   "products": [
     {
@@ -20,13 +20,14 @@
       ]
     },
     {
-      "name": "Mbed TLS 4.x & TF-PSA-Crypto Architecture",
+      "name": "Mbed TLS 4.3 & TF-PSA-Crypto 1.3 Architecture",
       "type": "Next-Gen Embedded Crypto Stack",
       "surface": "PSA Crypto API · PQC Driver Pluggability",
       "status": "in-progress",
-      "statusLabel": "PSA PQC Architecture Active",
+      "statusLabel": "Driver-Layer ML-DSA-87 (Not App-Exposed)",
       "details": [
-        "Separating `TF-PSA-Crypto` enables Arm TrustZone / MCU hardware accelerators and post-quantum KEM/signature algorithms to be added without rewriting application TLS code."
+        "Separating `TF-PSA-Crypto` enables Arm TrustZone / MCU hardware accelerators and post-quantum KEM/signature algorithms to be added without rewriting application TLS code.",
+        "`TF-PSA-Crypto 1.3.0` (Nov 16, 2026, paired with `Mbed TLS 4.3.0`) exposes a limited subset of pure `ML-DSA-87` multipart sign/verify at the driver dispatch layer (`TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED`); `ML-DSA` is not yet exposed to applications."
       ]
     }
   ],
@@ -38,6 +39,14 @@
     {
       "label": "Mbed TLS GitHub #10834: Support for ML-DSA & ML-KEM Post-Quantum Crypto",
       "url": "https://github.com/Mbed-TLS/mbedtls/issues/10834"
+    },
+    {
+      "label": "TF-PSA-Crypto 1.3.0 Release Notes (Nov 16, 2026 — Driver-Layer ML-DSA-87)",
+      "url": "https://github.com/Mbed-TLS/TF-PSA-Crypto/releases/tag/tf-psa-crypto-1.3.0"
+    },
+    {
+      "label": "Mbed TLS 4.3.0 Release Notes (Nov 16, 2026)",
+      "url": "https://github.com/Mbed-TLS/mbedtls/releases/tag/mbedtls-4.3.0"
     }
   ]
 }

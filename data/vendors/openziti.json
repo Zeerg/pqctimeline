@@ -1,0 +1,57 @@
+{
+  "id": "openziti",
+  "name": "OpenZiti (NetFoundry)",
+  "group": "net-sec",
+  "cryptoStack": "X25519MLKEM768 · Go 1.24+ TLS 1.3 · OpenSSL 3.5+/3.6",
+  "posture": "OpenZiti 1.6+ and 2.0.x negotiate X25519MLKEM768 by default across controllers, routers, SDKs, and static tunnelers; OS-linked apt/yum packages fall back to classical X25519.",
+  "roadmapUrl": "https://blog.openziti.io/openziti-ml-kem-by-default",
+  "updated": "2026-12-18",
+  "summary": "OpenZiti (and commercial platform NetFoundry) inherit default-on `X25519MLKEM768` TLS 1.3 key exchange from Go `1.24+` and bundled OpenSSL starting in `1.6.x` and `2.0.x`, with live captures published December 8, 2026 confirming hybrid negotiation without HelloRetryRequest on tested paths except Ubuntu 24.04 `apt` packages.",
+  "products": [
+    {
+      "name": "Controllers, Routers, SDKs & Desktop/Mobile Edge (1.6+ / 2.0.x)",
+      "type": "Zero-Trust Mesh Overlay",
+      "surface": "Control & Data Plane TLS 1.3 · X25519MLKEM768",
+      "status": "ready",
+      "statusLabel": "Default On (1.6+)",
+      "details": [
+        "Live TLS handshake captures on `1.6.23` and `2.0.9` verified `X25519MLKEM768` without HelloRetryRequest across router-controller links, HA clusters, router-to-router links, SDK apps, CLI/management APIs, and static GitHub `ziti-edge-tunnel` builds.",
+        "Controllers and routers prefer `X25519MLKEM768` but cannot yet refuse classical-only clients, allowing older clients to fall back to `X25519`."
+      ]
+    },
+    {
+      "name": "ziti-edge-tunnel OS Packages (apt / yum)",
+      "type": "Linux Tunneler Package",
+      "surface": "System OpenSSL Linkage",
+      "status": "impacted",
+      "statusLabel": "OS-Dependent (Classical)",
+      "details": [
+        "Distribution packages on Ubuntu 22.04/24.04, Debian 12, and RHEL 9 link against older system OpenSSL (e.g., OpenSSL `3.0` on Ubuntu 24.04) and fall back to classical `X25519`; static GitHub builds bundle a PQC-capable OpenSSL (`3.6` in the Dec 2026 test report)."
+      ]
+    },
+    {
+      "name": "Application-Level End-to-End Encryption",
+      "type": "Inner Payload Encryption",
+      "surface": "Overlay E2EE · TLS 1.3 Migration",
+      "status": "in-progress",
+      "statusLabel": "Underway",
+      "details": [
+        "End-to-end encryption between applications rides inside the PQC-protected overlay tunnels; migrating inner E2EE directly to TLS 1.3 PQC key exchange is underway."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "OpenZiti Blog: OpenZiti Uses Post-Quantum ML-KEM by Default",
+      "url": "https://blog.openziti.io/openziti-ml-kem-by-default"
+    },
+    {
+      "label": "OpenZiti Blog: Check Your Own Site for Post-Quantum Readiness (Dec 2026 Tests)",
+      "url": "https://blog.openziti.io/check-your-own-site-for-post-quantum-readiness"
+    },
+    {
+      "label": "NetFoundry: Post-Quantum Security for Unpatchable Devices",
+      "url": "https://netfoundry.io/post-quantum/post-quantum-for-unpatchable-devices/"
+    }
+  ]
+}

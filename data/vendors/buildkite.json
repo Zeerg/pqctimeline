@@ -1,0 +1,59 @@
+{
+  "id": "buildkite",
+  "name": "Buildkite",
+  "group": "cloud-tech",
+  "cryptoStack": "Platform TLS 1.2+ · AES-256 at Rest · Cluster-Scoped Secrets · Agent v4.8.0+ (Go 1.27 Runtime)",
+  "posture": "Secures CI/CD control plane, agents, and Buildkite Secrets with TLS 1.2+ and AES-256 at rest; no published documentation announcing hybrid ML-KEM TLS or PQC signatures",
+  "roadmapUrl": "https://buildkite.com/about/security/",
+  "updated": "2026-12-18",
+  "summary": "Buildkite's AWS-hosted CI/CD platform protects data in transit with `TLS 1.2+` and data at rest with `AES-256`, supports outbound-only self-hosted agents on port 443, and encrypts cluster-scoped Buildkite Secrets at rest and in transit. Official Buildkite agent v4.8.0+ binaries note Go 1.27 compatibility defaults for certificate verification, but Buildkite documentation does not publish explicit `X25519MLKEM768` PQ TLS or `ML-DSA` support.",
+  "products": [
+    {
+      "name": "Buildkite Pipelines & Hosted Platform",
+      "type": "Enterprise CI/CD Control Plane",
+      "surface": "TLS 1.2+ Transport · AES-256 at Rest · SAML SSO / OIDC",
+      "status": "impacted",
+      "statusLabel": "Classical TLS · No Public PQC Docs",
+      "details": [
+        "Hosted on AWS with `TLS 1.2+` for data in transit and `AES-256` for data at rest, plus SAML SSO, SCIM (Enterprise), default MFA, and per-job OIDC federation.",
+        "Public security documentation does not specify hybrid `X25519MLKEM768` TLS key exchange or publish a post-quantum cryptography migration schedule."
+      ]
+    },
+    {
+      "name": "Self-Hosted Buildkite Agent & Network Transport",
+      "type": "CI/CD Runner & Edge API",
+      "surface": "Outbound HTTPS (Port 443) · Go 1.27 Compatibility Defaults",
+      "status": "impacted",
+      "statusLabel": "HTTPS 443 · No Explicit PQC Guarantee",
+      "details": [
+        "Self-hosted agents connect outbound only over HTTPS port 443 to `agent-edge.buildkite.com` (agent v3.122.0+ streaming/polling), `agent.buildkite.com` (older agents), and `buildkiteartifacts.com`.",
+        "Starting with agent v4.8.0, official binaries adopt Go 1.27 compatibility defaults affecting `SSL_CERT_FILE` / `SSL_CERT_DIR` certificate verification behavior; Buildkite docs do not explicitly claim post-quantum TLS negotiation or `ML-DSA` verification."
+      ]
+    },
+    {
+      "name": "Buildkite Secrets",
+      "type": "Cluster-Scoped Secrets Store",
+      "surface": "Encrypted KV Storage · Log Redaction",
+      "status": "impacted",
+      "statusLabel": "Encrypted At Rest/Transit · Classical",
+      "details": [
+        "Stores UTF-8 secrets up to 32 KB per entry scoped to a cluster with a unique per-cluster encryption key, decrypted by the Buildkite control plane on authorized agent access and redacted from build logs.",
+        "Documentation does not disclose post-quantum key-wrapping or asymmetric signature algorithms."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Buildkite: Platform Security Overview (TLS 1.2+ & AES-256)",
+      "url": "https://buildkite.com/about/security/"
+    },
+    {
+      "label": "Buildkite Docs: Self-Hosted Agent Network Requirements (Go 1.27 Defaults)",
+      "url": "https://buildkite.com/docs/agent/self-hosted/security/network-requirements"
+    },
+    {
+      "label": "Buildkite Docs: Buildkite Secrets",
+      "url": "https://buildkite.com/docs/pipelines/security/secrets/buildkite-secrets"
+    }
+  ]
+}

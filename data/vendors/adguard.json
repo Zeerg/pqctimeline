@@ -1,0 +1,67 @@
+{
+  "id": "adguard",
+  "name": "AdGuard (DNS & VPN)",
+  "group": "net-sec",
+  "cryptoStack": "X25519MLKEM768 · DnsLibs 2.7+ · DoT / DoH / DoQ · AdGuard VPN",
+  "posture": "AdGuard DNS v2.19+ and DnsLibs v2.7+ enable X25519MLKEM768 by default; AdGuard VPN apps offer opt-in hybrid PQC.",
+  "roadmapUrl": "https://adguard-dns.io/en/blog/adguard-dns-v2-19.html",
+  "updated": "2026-12-18",
+  "summary": "AdGuard ships hybrid `X25519MLKEM768` key exchange across AdGuard DNS v2.19+ (default-on for encrypted DNS protocols via `DnsLibs` 2.7+) and across AdGuard VPN apps (disabled by default to avoid handshake overhead on legacy paths).",
+  "products": [
+    {
+      "name": "AdGuard DNS (v2.19+)",
+      "type": "Encrypted DNS Security",
+      "surface": "DoT · DoH · DoQ · X25519MLKEM768",
+      "status": "ready",
+      "statusLabel": "Default On (via Apps)",
+      "details": [
+        "Enabled hybrid `X25519MLKEM768` by default starting with AdGuard DNS v2.19 (December 22, 2025) to protect client-to-resolver DNS-over-TLS, DNS-over-HTTPS, and DNS-over-QUIC sessions.",
+        "Because most operating systems do not natively negotiate `X25519MLKEM768` for system DNS yet, clients must connect through compatible AdGuard apps incorporating `DnsLibs` v2.7+."
+      ]
+    },
+    {
+      "name": "AdGuard DnsLibs (v2.7+)",
+      "type": "DNS Client Library",
+      "surface": "C · Android · Apple · Windows",
+      "status": "ready",
+      "statusLabel": "Default On",
+      "details": [
+        "Added `X25519 + ML-KEM-768` support in `DnsLibs` 2.7 (November 25, 2025), enabled by default on all platforms via `enable_post_quantum_cryptography` across C, Android, Apple, and Windows APIs."
+      ]
+    },
+    {
+      "name": "AdGuard VPN Apps",
+      "type": "Consumer VPN",
+      "surface": "Windows · macOS · Android · iOS",
+      "status": "ready",
+      "statusLabel": "Shipped · Opt-in",
+      "details": [
+        "All AdGuard VPN apps support hybrid `X25519MLKEM768` (since March 20, 2025), disabled by default under Advanced settings; adds roughly 1.2 KB per direction during handshake."
+      ]
+    },
+    {
+      "name": "AdGuard DNS over AdGuard VPN",
+      "type": "DNS / VPN Integration",
+      "surface": "AdGuard VPN App DNS Path",
+      "status": "in-progress",
+      "statusLabel": "Planned",
+      "details": [
+        "AdGuard DNS v2.19 release notes state that client-side PQC DNS is not yet available when connecting to AdGuard DNS through AdGuard VPN apps."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "AdGuard DNS v2.19 Release Blog: Post-Quantum Cryptography",
+      "url": "https://adguard-dns.io/en/blog/adguard-dns-v2-19.html"
+    },
+    {
+      "label": "AdGuard VPN Blog: Post-Quantum Cryptography in Apps",
+      "url": "https://adguard-vpn.com/en/blog/post-quantum-cryptography-in-apps.html"
+    },
+    {
+      "label": "AdGuardTeam/DnsLibs CHANGELOG (v2.7 ML-KEM-768)",
+      "url": "https://github.com/AdguardTeam/DnsLibs/blob/master/CHANGELOG.md"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "workos",
+  "name": "WorkOS",
+  "group": "cloud-tech",
+  "cryptoStack": "AuthKit / SSO JWTs (Interim RSA-3072/P-384 → PQC H1 2027) · Vault (AES-256-GCM / HSM KEKs) · HMAC-SHA256 Webhooks",
+  "posture": "Published Dec 4, 2026 PQC roadmap targeting interim RSA-3072/P-384 JWT signing in Dec 2026 and opt-in PQC signatures in H1 2027; Vault AES-256-GCM and HMAC-SHA256 webhooks are Grover-resistant",
+  "roadmapUrl": "https://workos.com/blog/workos-and-the-move-to-post-quantum-cryptography",
+  "updated": "2026-12-18",
+  "summary": "Following the December 2, 2026 NSA advisory and December 3 joint industry statement, WorkOS published its post-quantum migration plan (December 4, 2026): building crypto-agile opt-in JWT signing starting with interim `RSA-3072` and `P-384` by end of December 2026 and targeting PQC algorithms in the first half of 2027, while confirming `AES-256-GCM` Vault encryption, `HMAC-SHA256` webhooks, and `bcrypt` are unaffected by public-key guidance.",
+  "products": [
+    {
+      "name": "WorkOS JWT Signing, AuthKit & Enterprise SSO",
+      "type": "Enterprise Identity & Auth Platform",
+      "surface": "Access/ID Token Signatures · SAML / OIDC Verification",
+      "status": "in-progress",
+      "statusLabel": "Interim RSA-3072/P-384 · PQC Target H1 2027",
+      "details": [
+        "Dec 4, 2026 blog announces crypto-agility work with planned opt-in support for NSA-approved interim `RSA-3072` and `P-384` JWT signing by the end of December 2026.",
+        "Targets post-quantum signing algorithm support in the first half of 2027 while tracking upstream SAML, identity provider, CA, and cloud vendor PQC readiness for full SSO flows."
+      ]
+    },
+    {
+      "name": "WorkOS Edge & API Transport (TLS)",
+      "type": "Developer Platform API",
+      "surface": "HTTPS Port 443 (Cloudflare-Fronted)",
+      "status": "impacted",
+      "statusLabel": "Cloudflare-Fronted · Origin Not PQC-Documented",
+      "details": [
+        "WorkOS runs inbound HTTPS traffic (port 443) behind Cloudflare; per tracker sourcing rules, CDN edge termination alone is not treated as vendor-shipped origin or end-to-end post-quantum TLS readiness."
+      ]
+    },
+    {
+      "name": "WorkOS Vault & Webhooks (AES-256-GCM / HMAC-SHA256)",
+      "type": "Enterprise Key Management & Webhooks",
+      "surface": "Envelope Encryption · HSM-Backed KEKs · HMAC",
+      "status": "ready",
+      "statusLabel": "Grover-Resistant Symmetric Crypto",
+      "details": [
+        "WorkOS explicitly notes (Dec 4, 2026) that symmetric cryptography and hashing are unaffected by the public-key advisory: webhook signatures use `HMAC-SHA256`, Vault encrypts data with `AES-256-GCM`, and API keys and passwords use `bcrypt`.",
+        "Vault local encryption wraps a fresh single-use data encryption key (DEK) per operation under a per-context HSM-backed key encryption key (KEK), with bring-your-own-key (`BYOK`) support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "WorkOS Blog: WorkOS and the Move to Post-Quantum Cryptography (Dec 4, 2026)",
+      "url": "https://workos.com/blog/workos-and-the-move-to-post-quantum-cryptography"
+    },
+    {
+      "label": "WorkOS Blog: How WorkOS Vault's Local Encryption Works (Sep 14, 2026)",
+      "url": "https://workos.com/blog/how-vault-local-encryption-works"
+    },
+    {
+      "label": "WorkOS Blog: WorkOS Security Review (SOC 2, Data & Cloudflare Ranges)",
+      "url": "https://workos.com/blog/workos-security-review"
+    },
+    {
+      "label": "WorkOS Changelog: Trust Center",
+      "url": "https://workos.com/changelog/trust-center"
+    }
+  ]
+}

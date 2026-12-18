@@ -1,0 +1,53 @@
+{
+  "id": "modal",
+  "name": "Modal",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 (X25519MLKEM768) · ECDSA P-384 Certs · Rust/Python Stack · CSEK",
+  "posture": "Public endpoints negotiate hybrid X25519MLKEM768 over TLS 1.3; ECDSA P-384 certs awaiting publicly trusted ML-DSA CAs",
+  "roadmapUrl": "https://modal.com/docs/guide/security",
+  "updated": "2026-12-18",
+  "summary": "Serverless GPU and AI compute platform Modal documents that all public APIs use TLS 1.3 and that public-facing endpoints negotiate hybrid `X25519MLKEM768` with supporting clients. Server certificates remain `ECDSA P-384`, with Modal committing to adopt `ML-DSA` certificates once publicly trusted CAs support them.",
+  "products": [
+    {
+      "name": "Modal Public APIs & Endpoints",
+      "type": "Serverless AI / GPU Cloud",
+      "surface": "HTTPS TLS 1.3 Key Exchange",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Negotiated",
+      "details": [
+        "All public Modal APIs use TLS 1.3, and Modal's security docs explicitly confirm public-facing endpoints negotiate hybrid `X25519MLKEM768` with clients that support it.",
+        "Open-source CLI and Python/JS/Go clients connect over TLS and verify certificates on every connection."
+      ]
+    },
+    {
+      "name": "Modal Server TLS Certificates",
+      "type": "Transport Authentication",
+      "surface": "X.509 ECDSA P-384 Chains",
+      "status": "in-progress",
+      "statusLabel": "ECDSA P-384; ML-DSA Planned",
+      "details": [
+        "Modal currently serves `ECDSA P-384` certificates (already avoiding Chrome's ECDSA P-256 leaf recommendation) and states it will adopt `ML-DSA` certificates with advance customer notice once publicly trusted CAs support them."
+      ]
+    },
+    {
+      "name": "Encryption at Rest & Customer-Supplied Encryption Keys (CSEK)",
+      "type": "Snapshot & Data Encryption",
+      "surface": "Directory Snapshots & Storage",
+      "status": "in-progress",
+      "statusLabel": "Encrypted + CSEK (Cipher Undisclosed)",
+      "details": [
+        "Modal encrypts customer data in transit and at rest and supports non-persisted Customer-Supplied Encryption Keys (CSEK) for supported resources such as Directory Snapshots; public docs inspected do not specify symmetric key length or quantum-safe key-wrapping algorithm."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Modal Docs: Security and Privacy (Post-Quantum Cryptography section)",
+      "url": "https://modal.com/docs/guide/security"
+    },
+    {
+      "label": "Modal Docs: Customer Supplied Encryption Keys (CSEK)",
+      "url": "https://modal.com/docs/guide/customer-supplied-encryption-keys"
+    }
+  ]
+}

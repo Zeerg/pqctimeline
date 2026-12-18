@@ -1,0 +1,62 @@
+{
+  "id": "exoscale",
+  "name": "Exoscale",
+  "group": "cloud-tech",
+  "cryptoStack": "Exoscale KMS (ML-DSA-65/87, AES-256-GCM) · Storage AES-256 · Classical TLS",
+  "posture": "Exoscale KMS ships FIPS 204 ML-DSA-65 & ML-DSA-87 signing (including external-mu); storage uses AES-256; API/XKS TLS has no published ML-KEM docs",
+  "roadmapUrl": "https://www.exoscale.com/cloud-security/key-management-service/",
+  "updated": "2026-12-18",
+  "summary": "European sovereign cloud provider Exoscale ships post-quantum digital signatures in Exoscale KMS with FIPS 204 `ML-DSA-65` and `ML-DSA-87` (`ML_DSA_SHAKE_256`), including `--message-type external-mu` for large payloads and X.509 public-key export for offline OpenSSL verification. Compute, Block, and Object Storage default to `AES-256` at rest, while documented API and External Key Store (XKS) transport remains standard TLS 1.2/1.3.",
+  "products": [
+    {
+      "name": "Exoscale KMS Post-Quantum Signing (ML-DSA)",
+      "type": "Cloud Key Management Service",
+      "surface": "FIPS 204 Digital Signatures",
+      "status": "ready",
+      "statusLabel": "ML-DSA-65 / ML-DSA-87",
+      "details": [
+        "Supports `ML_DSA_65` and `ML_DSA_87` keys using the `ML_DSA_SHAKE_256` signing algorithm via the Exoscale CLI (`exo kms crypto sign`) and API for long-lived code, artifact, and document signatures.",
+        "Accepts raw messages up to 4,096 bytes and supports `--message-type external-mu` for signing larger payloads (note: KMS `verify` does not accept `external-mu`; verify externally with exported X.509 public keys and OpenSSL)."
+      ]
+    },
+    {
+      "name": "Compute Volumes, Block Storage, Object Storage & KMS AES-256-GCM",
+      "type": "Cloud Storage & Symmetric KMS",
+      "surface": "Encryption at Rest",
+      "status": "ready",
+      "statusLabel": "AES-256 By Default",
+      "details": [
+        "Compute root volumes, Block Storage volumes and snapshots, Object Storage, and instance snapshots/templates are encrypted at rest with server-side `AES-256` (existing legacy Block Storage volumes are not automatically re-encrypted).",
+        "KMS symmetric encryption uses key-committing `AES-256-GCM` with a fresh derived key per request."
+      ]
+    },
+    {
+      "name": "Exoscale APIs, External Key Store (XKS) & Classical KMS Keys",
+      "type": "API Transport & Asymmetric Encryption",
+      "surface": "TLS 1.2/1.3 · RSA-OAEP / ECDSA / Ed25519",
+      "status": "impacted",
+      "statusLabel": "Classical TLS & RSA-OAEP",
+      "details": [
+        "Exoscale documents API, service, and XKS traffic as TLS 1.2/1.3 and lists `RSA-OAEP` (3072/4096) for asymmetric encryption, with no published `X25519MLKEM768` TLS or `ML-KEM` KMS key-type documentation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Exoscale: Key Management Service (KMS) & XKS (ML-DSA-65 / ML-DSA-87)",
+      "url": "https://www.exoscale.com/cloud-security/key-management-service/"
+    },
+    {
+      "label": "Exoscale Docs: KMS Overview (FIPS 204 ML-DSA)",
+      "url": "https://community.exoscale.com/product/security/kms/overview/"
+    },
+    {
+      "label": "Exoscale Docs: KMS Sign & Verify (ML_DSA_SHAKE_256 & external-mu)",
+      "url": "https://community.exoscale.com/product/security/kms/how-to/sign-verify/"
+    },
+    {
+      "label": "Exoscale: Cloud Security, Encryption & Key Management",
+      "url": "https://www.exoscale.com/cloud-security/"
+    }
+  ]
+}

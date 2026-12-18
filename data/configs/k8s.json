@@ -1791,5 +1791,332 @@
         "url": "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto"
       }
     ]
+  },
+  {
+    "id": "nginx-gateway-fabric-pqc",
+    "name": "NGINX Gateway Fabric (SnippetsPolicy)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "ngf-snippetspolicy-pqc.yaml",
+    "minVersion": "NGF 2.x · OpenSSL 3.5+ data plane",
+    "support": "Via SnippetsPolicy + OpenSSL 3.5+",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "kubernetes",
+      "gateway api",
+      "nginx gateway fabric",
+      "snippetspolicy",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Official Gateway API successor to EOL ingress-nginx: injects TLS 1.3 and ML-KEM ssl_ecdh_curve directives into Gateway server blocks using SnippetsPolicy.",
+    "note": "Snippets APIs are disabled by default — enable with Helm flag --set nginxGateway.snippets.enable=true (or --snippets on manifests). Confirm the data-plane NGINX image links against OpenSSL 3.5+ before applying; older OpenSSL builds reject ML-KEM group names.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# Requires: NGINX Gateway Fabric 2.x with --set nginxGateway.snippets.enable=true",
+        "# Data plane NGINX must be linked against OpenSSL 3.5+",
+        "apiVersion: gateway.nginx.org/v1alpha1",
+        "kind: SnippetsPolicy",
+        "metadata:",
+        "  name: pqc-hybrid-tls",
+        "  namespace: nginx-gateway",
+        "spec:",
+        "  targetRefs:",
+        "    - group: gateway.networking.k8s.io",
+        "      kind: Gateway",
+        "      name: {{domain_slug}}-gateway",
+        "  snippets:",
+        "    - context: http.server",
+        "      value: |",
+        "        ssl_protocols TLSv1.3;",
+        "        ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256;",
+        "        ssl_ecdh_curve X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1;",
+        "        ssl_prefer_server_ciphers off;"
+      ],
+      "cnsa2": [
+        "# CNSA 2.0 (Level 5 / ML-KEM-1024) via SnippetsPolicy",
+        "# Requires: NGINX Gateway Fabric 2.x with snippets enabled and OpenSSL 3.5+",
+        "apiVersion: gateway.nginx.org/v1alpha1",
+        "kind: SnippetsPolicy",
+        "metadata:",
+        "  name: pqc-cnsa2-tls",
+        "  namespace: nginx-gateway",
+        "spec:",
+        "  targetRefs:",
+        "    - group: gateway.networking.k8s.io",
+        "      kind: Gateway",
+        "      name: {{domain_slug}}-gateway",
+        "  snippets:",
+        "    - context: http.server",
+        "      value: |",
+        "        ssl_protocols TLSv1.3;",
+        "        ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384;",
+        "        ssl_ecdh_curve SecP384r1MLKEM1024:MLKEM1024;",
+        "        ssl_prefer_server_ciphers on;"
+      ],
+      "compat": [
+        "# Transitional (TLS 1.3 Hybrid PQ + Hardened TLS 1.2 Fallback)",
+        "apiVersion: gateway.nginx.org/v1alpha1",
+        "kind: SnippetsPolicy",
+        "metadata:",
+        "  name: pqc-compat-tls",
+        "  namespace: nginx-gateway",
+        "spec:",
+        "  targetRefs:",
+        "    - group: gateway.networking.k8s.io",
+        "      kind: Gateway",
+        "      name: {{domain_slug}}-gateway",
+        "  snippets:",
+        "    - context: http.server",
+        "      value: |",
+        "        ssl_protocols TLSv1.2 TLSv1.3;",
+        "        ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;",
+        "        ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256;",
+        "        ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;"
+      ]
+    },
+    "references": [
+      {
+        "label": "NGINX Gateway Fabric Snippets Documentation",
+        "url": "https://docs.f5.com/nginx-gateway-fabric/2/traffic-management/snippets/"
+      },
+      {
+        "label": "NGINX Gateway Fabric HTTPS Termination Guide",
+        "url": "https://docs.f5.com/nginx-gateway-fabric/2/traffic-management/https-termination/"
+      },
+      {
+        "label": "NGINX Gateway Fabric SnippetsPolicy CRD Schema",
+        "url": "https://github.com/nginx/nginx-gateway-fabric/blob/main/config/crd/bases/gateway.nginx.org_snippetspolicies.yaml"
+      }
+    ]
+  },
+  {
+    "id": "talos-linux-pqc",
+    "name": "Talos Linux (v1.15 RC ML-DSA Talos API PKI)",
+    "category": "k8s",
+    "lang": "bash",
+    "filename": "talos-pqc-cluster.sh",
+    "minVersion": "Talos Linux v1.15.0-rc.0+ (pre-release) · Go 1.27+ clients",
+    "support": "Pre-Release Opt-In (ML-DSA-65/87 API PKI)",
+    "cnsa2Kem": "not-key-exchange",
+    "supportTone": "amber",
+    "tags": [
+      "talos",
+      "kubernetes",
+      "talosctl",
+      "ml-dsa",
+      "ml-dsa-65",
+      "ml-dsa-87",
+      "pki",
+      "fips 204"
+    ],
+    "summary": "Bootstraps or rotates a Talos Linux v1.15+ cluster's Talos API certificate authority to FIPS 204 ML-DSA using talosctl --with-pqc.",
+    "note": "Pre-release feature in Talos v1.15.0-rc.0 (Dec 2026). --with-pqc switches the Talos API CA to ML-DSA-65 (or ML-DSA-87 in FIPS-mode builds); etcd and Kubernetes CAs remain ECDSA P-384 because upstream components do not yet support ML-DSA. PEM-encoded Talos CA certs expand from ~0.5 KiB to ~7.5 KiB (ML-DSA-65) or ~10 KiB (ML-DSA-87), adding ~9–12.5 KiB to each base64 machine config—use --with-docs=false --with-examples=false near cloud user-data limits (e.g., AWS 16 KiB). ML-DSA requires TLS 1.3 and Go 1.27+ Talos API clients.",
+    "verify": {
+      "hybrid": "talosctl version --nodes {{domain}}",
+      "cnsa2": "talosctl version --nodes {{domain}}",
+      "compat": "talosctl version --nodes {{domain}}"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# Talos Linux v1.15.0-rc.0+ — Opt-in ML-DSA-65 Talos API PKI",
+        "set -euo pipefail",
+        "",
+        "# Generate secrets bundle with ML-DSA Talos API CA (etcd/Kubernetes CAs use ECDSA P-384)",
+        "talosctl gen secrets --with-pqc --talos-version v1.15 -o secrets.yaml",
+        "",
+        "# Strip docs/examples to keep machine configs compact under cloud user-data size limits",
+        "talosctl gen config \"{{domain_slug}}\" \"https://{{domain}}:6443\" \\",
+        "  --with-secrets secrets.yaml \\",
+        "  --talos-version v1.15 \\",
+        "  --with-pqc \\",
+        "  --with-docs=false \\",
+        "  --with-examples=false"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# Talos Linux v1.15.0-rc.0+ — FIPS-Mode ML-DSA-87 Talos API PKI Rotation",
+        "# Note: FIPS-mode Talos builds select ML-DSA-87 automatically when --with-pqc is set.",
+        "# --with-pqc configures signature CAs only (not TLS key-exchange groups).",
+        "set -euo pipefail",
+        "",
+        "# Rotate an existing Talos v1.15+ cluster's Talos API CA to ML-DSA (requires all nodes on v1.15+)",
+        "talosctl rotate-ca --with-pqc",
+        "",
+        "# Fresh cluster generation (use a FIPS-mode Talos v1.15+ installer image)",
+        "talosctl gen secrets --with-pqc --talos-version v1.15 -o secrets.yaml",
+        "talosctl gen config \"{{domain_slug}}\" \"https://{{domain}}:6443\" \\",
+        "  --with-secrets secrets.yaml \\",
+        "  --talos-version v1.15 \\",
+        "  --with-pqc \\",
+        "  --with-docs=false \\",
+        "  --with-examples=false"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# Talos Linux v1.15+ — Default ECDSA P-384 CA (for pre-Go-1.27 Talos API clients)",
+        "set -euo pipefail",
+        "",
+        "# Default Talos v1.15 PKI upgrades Talos API/etcd/Kubernetes CAs to ECDSA P-384 without ML-DSA",
+        "talosctl gen config \"{{domain_slug}}\" \"https://{{domain}}:6443\" \\",
+        "  --talos-version v1.15 \\",
+        "  --with-docs=false \\",
+        "  --with-examples=false",
+        "",
+        "# Roll back an existing ML-DSA Talos API CA to ECDSA P-384 if legacy clients cannot connect",
+        "# talosctl rotate-ca --with-pqc=false"
+      ]
+    },
+    "references": [
+      {
+        "label": "Talos Linux v1.15.0-rc.0 Release Notes (Post-Quantum Talos API PKI)",
+        "url": "https://github.com/siderolabs/talos/releases/tag/v1.15.0-rc.0"
+      },
+      {
+        "label": "Talos Linux v1.15 CLI Reference (--with-pqc)",
+        "url": "https://docs.siderolabs.com/talos/v1.15/reference/cli"
+      }
+    ]
+  },
+  {
+    "id": "spire-spiffe-pqc",
+    "name": "SPIFFE / SPIRE (TLS Policy & ML-DSA SVIDs)",
+    "category": "k8s",
+    "lang": "hcl",
+    "filename": "spire-server-pqc.conf",
+    "minVersion": "SPIRE v1.16.1+ (Go 1.27.4)",
+    "support": "Native TLS + ML-DSA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "spiffe",
+      "spire",
+      "workload identity",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "ml-dsa"
+    ],
+    "summary": "Configures SPIRE Server tls_config curve_preferences (X25519MLKEM768 / SecP384r1MLKEM1024) and v1.16.1+ ML-DSA CA, JWT, and workload SVID keys.",
+    "note": "In SPIRE v1.16.1 (built with Go 1.27.4), tls_config.curve_preferences accepts X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024 on inbound listeners. Do NOT enable experimental.require_pq_kem = true when pinning SecP384r1MLKEM1024 only, because require_pq_kem overrides curve_preferences to include X25519MLKEM768 and SecP256r1MLKEM768. The ml-dsa-44/65/87 key types are supported only by the disk and memory KeyManager plugins (not aws_kms, azure_key_vault, gcp_kms, hashicorp_vault, or kmip).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/spire/server/server.conf — Hybrid Modern (SPIRE v1.16.1+)",
+        "server {",
+        "    bind_address = \"0.0.0.0\"",
+        "    bind_port = \"8081\"",
+        "    trust_domain = \"{{domain}}\"",
+        "    data_dir = \"/opt/spire/data/server\"",
+        "    ca_key_type = \"ml-dsa-65\"",
+        "    jwt_key_type = \"ml-dsa-65\"",
+        "",
+        "    tls_config {",
+        "        min_tls_version = \"VersionTLS13\"",
+        "        curve_preferences = [",
+        "            \"X25519MLKEM768\",",
+        "            \"SecP256r1MLKEM768\",",
+        "            \"X25519\",",
+        "            \"secp256r1\"",
+        "        ]",
+        "    }",
+        "}",
+        "",
+        "plugins {",
+        "    KeyManager \"disk\" {",
+        "        plugin_data {",
+        "            keys_path = \"/opt/spire/data/server/keys.json\"",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "cnsa2": [
+        "# /etc/spire/server/server.conf — CNSA 2.0 Parameter Set (ML-KEM-1024 + ML-DSA-87)",
+        "# Omit experimental.require_pq_kem (it overrides curve_preferences to include 768 groups).",
+        "server {",
+        "    bind_address = \"0.0.0.0\"",
+        "    bind_port = \"8081\"",
+        "    trust_domain = \"{{domain}}\"",
+        "    data_dir = \"/opt/spire/data/server\"",
+        "    ca_key_type = \"ml-dsa-87\"",
+        "    jwt_key_type = \"ml-dsa-87\"",
+        "",
+        "    tls_config {",
+        "        min_tls_version = \"VersionTLS13\"",
+        "        curve_preferences = [",
+        "            \"SecP384r1MLKEM1024\"",
+        "        ]",
+        "    }",
+        "}",
+        "",
+        "plugins {",
+        "    KeyManager \"disk\" {",
+        "        plugin_data {",
+        "            keys_path = \"/opt/spire/data/server/keys.json\"",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "compat": [
+        "# /etc/spire/server/server.conf — Transitional (TLS 1.2+ with Hybrid PQ Preferred)",
+        "# SPIRE requires at least one classical curve when min_tls_version is VersionTLS12.",
+        "server {",
+        "    bind_address = \"0.0.0.0\"",
+        "    bind_port = \"8081\"",
+        "    trust_domain = \"{{domain}}\"",
+        "    data_dir = \"/opt/spire/data/server\"",
+        "    ca_key_type = \"ec-p256\"",
+        "",
+        "    tls_config {",
+        "        min_tls_version = \"VersionTLS12\"",
+        "        curve_preferences = [",
+        "            \"X25519MLKEM768\",",
+        "            \"X25519\",",
+        "            \"secp256r1\"",
+        "        ]",
+        "    }",
+        "}",
+        "",
+        "plugins {",
+        "    KeyManager \"disk\" {",
+        "        plugin_data {",
+        "            keys_path = \"/opt/spire/data/server/keys.json\"",
+        "        }",
+        "    }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "SPIRE Server Configuration Reference (tls_config & ML-DSA keys)",
+        "url": "https://spiffe.io/docs/latest/deploying/spire_server/"
+      },
+      {
+        "label": "SPIRE Agent Configuration Reference (tls_config & require_pq_kem)",
+        "url": "https://spiffe.io/docs/latest/deploying/spire_agent/"
+      },
+      {
+        "label": "SPIRE v1.16.1 Release Notes (ML-DSA Key Types & Go 1.27.4)",
+        "url": "https://github.com/spiffe/spire/releases/tag/v1.16.1"
+      },
+      {
+        "label": "SPIRE PR #7436: Add ML-DSA Key Support",
+        "url": "https://github.com/spiffe/spire/pull/7436"
+      },
+      {
+        "label": "SPIRE v1.16.1 pkg/common/tlspolicy/tlspolicy.go",
+        "url": "https://github.com/spiffe/spire/blob/v1.16.1/pkg/common/tlspolicy/tlspolicy.go"
+      }
+    ]
   }
 ]

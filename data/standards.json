@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "stages": [
     {
       "id": "blocked",
@@ -232,7 +232,7 @@
           "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/"
         },
         {
-          "label": "IETF ACME Profiles Extension (Submitted to IESG)",
+          "label": "IETF ACME Profiles Extension (IESG Evaluation, rev -03, Dec 2026)",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-acme-profiles/"
         },
         {
@@ -488,7 +488,7 @@
           "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-pqc-kem/"
         },
         {
-          "label": "IETF Draft: SLH-DSA for JOSE & COSE (IESG Approved, Dec 2026)",
+          "label": "IETF Draft: SLH-DSA for JOSE & COSE (rev -12, IESG Approved \u2014 announcement pending, Dec 17, 2026)",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/"
         }
       ]
@@ -531,6 +531,10 @@
         {
           "label": "IETF RFC 10082 (Composite ML-DSA for CMS)",
           "url": "https://datatracker.ietf.org/doc/html/rfc10082"
+        },
+        {
+          "label": "CA/Browser Forum Ballot SMC013 (S/MIME BR v1.0.11, Effective Aug 22, 2025)",
+          "url": "https://cabforum.org/2025/07/02/ballot-smc-013/"
         }
       ]
     },
@@ -597,6 +601,10 @@
         {
           "label": "IETF Draft: Pure ML-KEM Key Agreement for TLS 1.3",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/"
+        },
+        {
+          "label": "IETF RFC 9954 (Hybrid Key Exchange in TLS 1.3, Jul 2026)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9954.html"
         },
         {
           "label": "ctlogs.dev: Post-Quantum TLS Certificates & Key Exchange Status",
@@ -720,6 +728,10 @@
         {
           "label": "IETF RFC 10082 (Composite ML-DSA for CMS)",
           "url": "https://datatracker.ietf.org/doc/html/rfc10082"
+        },
+        {
+          "label": "IETF RFC 9763 (Related Certificates for Multiple Authentications)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9763.html"
         },
         {
           "label": "IETF Draft: Composite ML-KEM for X.509 PKI (IESG Approved \u00b7 RFC Editor Queue)",
@@ -964,6 +976,10 @@
         {
           "label": "ETSI TR 103 619: Migration Strategies and Recommendations to Quantum Safe Schemes (PDF)",
           "url": "https://www.etsi.org/deliver/etsi_tr/103600_103699/103619/01.01.01_60/tr_103619v010101p.pdf"
+        },
+        {
+          "label": "ETSI TR 103 966 V1.1.1 (Oct 2024): Deployment Considerations for Hybrid Schemes (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103966/01.01.01_60/tr_103966v010101p.pdf"
         }
       ]
     },
@@ -2102,6 +2118,411 @@
         {
           "label": "draft-peterson-stir-pq-agility-00 \u00b7 Draft text",
           "url": "https://www.ietf.org/archive/id/draft-peterson-stir-pq-agility-00.txt"
+        }
+      ]
+    },
+    {
+      "id": "ietf-rfc-9941-ssh-sntrup761",
+      "name": "OpenSSH Hybrid sntrup761 + X25519 KEX (RFC 9941)",
+      "shortName": "SSH sntrup761x25519 (RFC 9941)",
+      "domain": "Transport & Remote Access",
+      "body": "IETF / OpenSSH",
+      "specRef": "RFC 9941 (Apr 2026) \u00b7 sntrup761x25519-sha512",
+      "status": "shipped",
+      "stage": 4,
+      "statusLabel": "Shipped \u00b7 RFC 9941",
+      "targetWindow": "Shipped (OpenSSH 9.0 \u00b7 RFC 9941 Apr 2026)",
+      "wireImpact": "1,190 B pubkey / 1,071 B ct hybrid SSH KEX",
+      "replaces": "Classical curve25519-sha256 SSH Key Exchange",
+      "blocker": "None for transport confidentiality; superseded as default by `mlkem768x25519-sha256` (`RFC 10042`) in OpenSSH `10.0+` while remaining deployed across OpenSSH `9.0\u20139.9` and Junos OS Evolved `25.4R1`.",
+      "impactedEcosystem": "OpenSSH 9.x/10.x, RHEL 9/10, Ubuntu 24.04/26.04, Debian 12/13, Junos OS Evolved, Dropbear & Paramiko Peers",
+      "mitigationNow": "Prefer `mlkem768x25519-sha256` (`OpenSSH 10.0+`) first, keeping `sntrup761x25519-sha512` as the post-quantum fallback for OpenSSH `9.x` peers.",
+      "summary": "Informational IETF RFC published April 2026 documenting the widely deployed `sntrup761x25519-sha512` hybrid SSH key exchange that protected OpenSSH `9.0\u20139.9` deployments prior to `RFC 10042` (`mlkem768x25519-sha256`).",
+      "url": "https://www.rfc-editor.org/rfc/rfc9941.html",
+      "references": [
+        {
+          "label": "IETF RFC 9941 (Hybrid sntrup761 + X25519 SSH Key Exchange)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9941.html"
+        },
+        {
+          "label": "OpenSSH 9.0 Release Notes (Default Hybrid KEX)",
+          "url": "https://www.openssh.org/txt/release-9.0"
+        }
+      ]
+    },
+    {
+      "id": "ietf-rfc-9954-9955-hybrid-guidance",
+      "name": "Hybrid Key Exchange & Signature Spectrums (RFC 9954 / RFC 9955)",
+      "shortName": "Hybrid Frameworks (RFC 9954/9955)",
+      "domain": "Core Cryptography",
+      "body": "IETF TLS / PQUIP",
+      "specRef": "RFC 9954 (Jul 2026) \u00b7 RFC 9955 (Jul 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published RFC \u00b7 Design Guidance",
+      "targetWindow": "Published (Jul 2026)",
+      "wireImpact": "Defines security goals & combiner trade-offs (no new wire format)",
+      "replaces": "Ad-hoc hybrid protocol and signature security terminology",
+      "blocker": "Informational design specifications guiding protocol engineers and auditors evaluating hybrid TLS 1.3 key exchange (`RFC 10024`) and composite/dual-signature schemes (`RFC 10073`/`10082`).",
+      "impactedEcosystem": "TLS 1.3 Implementers, PKI Designers, Standards Working Groups & Cryptographic Auditors",
+      "mitigationNow": "Evaluate hybrid deployments against `RFC 9954` (key-exchange combiner security) and `RFC 9955` (proof composability, non-separability, and simultaneous verification).",
+      "summary": "Companion July 2026 Informational RFCs classifying hybrid TLS 1.3 key exchange design trade-offs (`RFC 9954`) and hybrid digital signature security properties (`RFC 9955`).",
+      "url": "https://www.rfc-editor.org/rfc/rfc9954.html",
+      "references": [
+        {
+          "label": "IETF RFC 9954 (Hybrid Key Exchange in TLS 1.3)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9954.html"
+        },
+        {
+          "label": "IETF RFC 9955 (Hybrid Signature Spectrums)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9955.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-rfc-9763-related-certs",
+      "name": "Related Certificates for Multiple Authentications (RFC 9763)",
+      "shortName": "Related Certs (RFC 9763)",
+      "domain": "Private PKI & Enterprise Auth",
+      "body": "IETF LAMPS WG",
+      "specRef": "RFC 9763 (Jun 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Spec Final \u00b7 Dual-Chain PKI",
+      "targetWindow": "Published (Jun 2025) \u00b7 Client Rollout",
+      "wireImpact": "Binds separate classical and PQC X.509 certificates via RelatedCertificate extension",
+      "replaces": "Unbound parallel classical + PQC certificate chains",
+      "blocker": "Published Proposed Standard awaiting broad CA, CSR tooling, and TLS/protocol client adoption for dual-certificate hybrid authentication.",
+      "impactedEcosystem": "Private CAs, Enterprise PKI, Dual-Cert TLS/IKEv2 Appliances & CMP/EST Enrollment Clients",
+      "mitigationNow": "Evaluate `RFC 9763` `relatedCertRequest` / `RelatedCertificate` bindings alongside composite `RFC 10073` certificates when planning transitional hybrid PKI architectures.",
+      "summary": "IETF LAMPS Proposed Standard defining a CSR attribute and X.509 extension linking two separate certificates (e.g., classical ECDSA and post-quantum `ML-DSA`) issued to the same entity for multi-authentication transitions.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9763.html",
+      "references": [
+        {
+          "label": "IETF RFC 9763 (Related Certificates for Multiple Authentications)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9763.html"
+        },
+        {
+          "label": "IETF RFC 10073 (Composite ML-DSA for X.509 PKI)",
+          "url": "https://www.rfc-editor.org/rfc/rfc10073.html"
+        }
+      ]
+    },
+    {
+      "id": "etsi-ts-104-015-kemac",
+      "name": "ETSI TS 104 015 \u2014 Quantum-Safe Hybrid Key Exchanges with Hidden Access Policies",
+      "shortName": "ETSI TS 104 015 (KEMAC)",
+      "domain": "Core Cryptography",
+      "body": "ETSI CYBER QSC",
+      "specRef": "ETSI TS 104 015 V1.1.1 (Feb 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Spec Final \u00b7 ETSI TS 104 015",
+      "targetWindow": "Shipped Spec (Feb 2025) \u00b7 Ecosystem Rollout",
+      "wireImpact": "Hybrid pre-quantum and post-quantum KEM ciphertexts carrying hidden access policies and optional traceability",
+      "replaces": "Classical attribute-based encryption and single-algorithm access-controlled key encapsulation",
+      "blocker": "Finalized in February 2025; broad library, HSM, and enterprise key-management adoption for attribute-based hybrid KEMAC remains early.",
+      "impactedEcosystem": "European enterprise data protection, cloud access control, HSM and cryptographic SDK vendors",
+      "mitigationNow": "Use `ML-KEM` hybrid TLS 1.3 (`RFC 10024`) and `AES-256` data encryption with KMS access controls while evaluating TS 104 015 implementations for attribute-based encryption workflows.",
+      "summary": "ETSI TC CYBER QSC technical specification (`V1.1.1`, Feb 2025) standardizing efficient quantum-safe hybrid key exchanges with hidden access policies, authentication, anonymity, and optional traceability.",
+      "url": "https://www.etsi.org/deliver/etsi_ts/104000_104099/104015/01.01.01_60/ts_104015v010101p.pdf",
+      "references": [
+        {
+          "label": "ETSI TS 104 015 V1.1.1 (Feb 2025): Quantum-Safe Hybrid Key Exchanges with Hidden Access Policies (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/104000_104099/104015/01.01.01_60/ts_104015v010101p.pdf"
+        },
+        {
+          "label": "ETSI TR 103 966 V1.1.1 (Oct 2024): Deployment Considerations for Hybrid Schemes (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103966/01.01.01_60/tr_103966v010101p.pdf"
+        }
+      ]
+    },
+    {
+      "id": "gsma-pq03-telecom-pqc",
+      "name": "GSMA PQ.03 \u2014 Post-Quantum Cryptography Guidelines for Telecom Use Cases",
+      "shortName": "GSMA PQ.03 v2.0",
+      "domain": "Network & Transport",
+      "body": "GSMA Post-Quantum Telco Network Task Force",
+      "specRef": "GSMA PQ.03 v2.0 (Oct 2024)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Guidelines Published \u00b7 v2.0",
+      "targetWindow": "Ongoing Operator Migrations (2025-2030+)",
+      "wireImpact": "Phased migration guidance spanning telecom IPsec, TLS, PKI, roaming, and SIM/eSIM interfaces",
+      "replaces": "Ad-hoc operator-specific PQC migration assessments lacking telecom use-case prioritization",
+      "blocker": "PQ.03 v2.0 provides migration guidelines and risk frameworks; normative protocol changes still depend on 3GPP SA3, IETF, and telecom equipment vendor implementations.",
+      "impactedEcosystem": "Mobile network operators (MNOs), 5G core and RAN vendors, roaming hubs (IPX/SEPP), SIM/eSIM suppliers",
+      "mitigationNow": "Inventory telecom IPsec, TLS, PKI, and subscriber-identity cryptography separately, prioritize HNDL-exposed interconnects, and enforce hybrid `ML-KEM` on management and transport gateways where supported.",
+      "summary": "GSMA Post-Quantum Telco Network Task Force guideline (`v2.0`, Oct 4, 2024) building on PQ.01 to deliver a phased migration approach, technical challenges, and standards analysis for telecom use cases.",
+      "url": "https://www.gsma.com/newsroom/gsma_resources/pq-03-post-quantum-cryptography-guidelines-for-telecom-use-cases/",
+      "references": [
+        {
+          "label": "GSMA PQ.03 v2.0: Post Quantum Cryptography Guidelines for Telecom Use Cases (Resource Page)",
+          "url": "https://www.gsma.com/newsroom/gsma_resources/pq-03-post-quantum-cryptography-guidelines-for-telecom-use-cases/"
+        },
+        {
+          "label": "GSMA PQ.03 v2.0 Full Guidelines (PDF)",
+          "url": "https://www.gsma.com/newsroom/wp-content/uploads/PQ.03-Post-Quantum-Cryptography-Guidelines-for-Telecom-Use-Cases-v2.0-2.pdf"
+        },
+        {
+          "label": "ETSI TS 103 744 v1.2.2 (Feb 2026): Quantum-Safe Hybrid Key Establishment (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/103700_103799/103744/01.02.02_60/ts_103744v010202p.pdf"
+        }
+      ]
+    },
+    {
+      "id": "cabf-smime-pqc-smc013",
+      "name": "CA/Browser Forum Ballot SMC013 \u2014 PQC Algorithms for S/MIME Certificates",
+      "shortName": "CA/B Forum SMC013 (S/MIME)",
+      "domain": "Email & Messaging",
+      "body": "CA/Browser Forum (S/MIME Cert WG)",
+      "specRef": "Ballot SMC013 \u00b7 S/MIME BR v1.0.11 (Aug 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Spec Final \u00b7 Adopted Aug 2025",
+      "targetWindow": "Effective Aug 22, 2025 \u00b7 Clients Pending",
+      "wireImpact": "Larger S/MIME certificate chains and PQC signatures/keys under S/MIME BR v1.0.11 profiles",
+      "replaces": "Classical-only RSA/ECDSA S/MIME certificate profiles",
+      "blocker": "S/MIME Baseline Requirements v1.0.11 took effect August 22, 2025, but mainstream mail clients (Outlook, Apple Mail, Gmail, Thunderbird) and public CAs still lack interoperable production PQC S/MIME ecosystems.",
+      "impactedEcosystem": "Public S/MIME CAs, enterprise email gateways, Microsoft Outlook, Apple Mail, Mozilla Thunderbird, Gmail",
+      "mitigationNow": "Enforce hybrid `X25519MLKEM768` over `SMTP STARTTLS` (`MTA-STS`/`DANE`) for email transport security while piloting PQC S/MIME issuance in controlled environments.",
+      "summary": "Adopted CA/Browser Forum ballot (`SMC013`, effective Aug 22, 2025, no IPR exclusions) updating S/MIME Baseline Requirements to `v1.0.11` to enable post-quantum cryptographic algorithms for S/MIME certificates.",
+      "url": "https://cabforum.org/2025/07/02/ballot-smc-013/",
+      "references": [
+        {
+          "label": "CA/Browser Forum Ballot SMC013: Enable PQC Algorithms for S/MIME",
+          "url": "https://cabforum.org/2025/07/02/ballot-smc-013/"
+        },
+        {
+          "label": "CA/Browser Forum S/MIME Baseline Requirements v1.0.11 (PDF)",
+          "url": "https://cabforum.org/uploads/CA-Browser-Forum-SMIMEBR-1.0.11.pdf"
+        },
+        {
+          "label": "IETF RFC 9882 (ML-DSA in CMS / S/MIME)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9882"
+        }
+      ]
+    },
+    {
+      "id": "nist-piv-pqc-sp800-73-78",
+      "name": "NIST PIV Standards PQC Updates (SP 800-73 & SP 800-78)",
+      "shortName": "NIST PIV PQC Drafts",
+      "domain": "Identity & Authentication",
+      "body": "NIST",
+      "specRef": "SP 800-73 Parts 1-2 \u00b7 SP 800-78 Working Drafts (Jun 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "In Draft \u00b7 Working Drafts Jun 2026",
+      "targetWindow": "2027+ Finalization & Smart Card Refresh",
+      "wireImpact": "New key references, certificate containers, and dual-stack data objects accommodating ML-DSA and ML-KEM alongside classical PIV keys",
+      "replaces": "Classical-only RSA/ECDSA PIV smart card credentials and command interfaces",
+      "blocker": "Published June 12, 2026 as preliminary working materials and gap analysis; formal public drafts, smart card silicon EEPROM/APDU validation, and OS/reader updates remain ahead.",
+      "impactedEcosystem": "US Federal Agencies, PIV/CAC smart card vendors, middleware and card reader vendors, Windows/macOS/Linux smart card stacks",
+      "mitigationNow": "Inventory deployed PIV cards, readers, and middleware for firmware/hardware refresh cycles and require vendors to align next-generation smart card procurements with NIST's dual-stack model.",
+      "summary": "Preliminary NIST working drafts (June 12, 2026) updating SP 800-73 Parts 1-2 and SP 800-78 to support `ML-DSA` and `ML-KEM` on PIV credentials via a backward-compatible dual-stack model.",
+      "url": "https://www.nist.gov/news-events/news/2026/06/working-drafts-post-quantum-cryptography-updates-piv-standards",
+      "references": [
+        {
+          "label": "NIST Working Drafts: PQC Updates to PIV Standards (Jun 12, 2026)",
+          "url": "https://www.nist.gov/news-events/news/2026/06/working-drafts-post-quantum-cryptography-updates-piv-standards"
+        },
+        {
+          "label": "NIST FIPS 203 (ML-KEM Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/203/final"
+        },
+        {
+          "label": "NIST FIPS 204 (ML-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        }
+      ]
+    },
+    {
+      "id": "nist-sp-800-52-tls-pqc",
+      "name": "NIST SP 800-52 Rev. 2 Planned Revision \u2014 TLS 1.3 & PQC Guidelines",
+      "shortName": "NIST SP 800-52 TLS PQC",
+      "domain": "Network & Transport",
+      "body": "NIST",
+      "specRef": "SP 800-52 Rev. 2 Revision Plan (Nov 19, 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "In Draft \u00b7 Revision Announced",
+      "targetWindow": "2027 Draft / Finalization",
+      "wireImpact": "TLS 1.3 baseline with post-quantum algorithms, 128-bit minimum strength, and deprecation of SHA-1, DSA, and static RSA KEX",
+      "replaces": "Classical-only TLS 1.2/1.3 recommendations in SP 800-52 Rev. 2",
+      "blocker": "NIST announced the revision on November 19, 2026 after reviewing SP 800-52 Rev. 2 comments; the draft updated text has not yet been released.",
+      "impactedEcosystem": "US Federal Agencies, FedRAMP CSPs, TLS libraries, reverse proxies, load balancers, and enterprise web servers",
+      "mitigationNow": "Enforce TLS 1.3 with hybrid `X25519MLKEM768` (or `SecP384r1MLKEM1024` for CNSA 2.0) today and remove TLS 1.0/1.1, SHA-1, DSA, and static RSA key exchange configurations.",
+      "summary": "NIST announcement (Nov 19, 2026) confirming a revision to SP 800-52 Rev. 2 to add post-quantum cryptographic algorithms, align with TLS 1.3, make TLS 1.2 optional, and raise minimum security strength to 128 bits.",
+      "url": "https://csrc.nist.gov/News/2026/nist-will-revise-tls-guidelines",
+      "references": [
+        {
+          "label": "NIST CSRC: NIST Will Revise SP 800-52 Rev. 2 (Nov 19, 2026)",
+          "url": "https://csrc.nist.gov/News/2026/nist-will-revise-tls-guidelines"
+        },
+        {
+          "label": "IETF RFC 10024 (Hybrid Key Exchange in TLS 1.3)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc10024"
+        }
+      ]
+    },
+    {
+      "id": "ietf-cose-slh-dsa",
+      "name": "SLH-DSA Stateless Hash-Based Signatures for JOSE and COSE",
+      "shortName": "JOSE/COSE SLH-DSA",
+      "domain": "Identity & Authentication",
+      "body": "IETF COSE",
+      "specRef": "draft-ietf-cose-sphincs-plus-12",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "IESG Approved \u00b7 Revised I-D Needed",
+      "targetWindow": "2027 RFC Publication",
+      "wireImpact": "Defines JOSE/COSE algorithm identifiers and key encodings for FIPS 205 SLH-DSA signatures (7.8 KB to 49.9 KB depending on parameter set)",
+      "replaces": "Classical EdDSA, ES256/ES384/ES512, and RS256/PS256 signatures in JOSE/COSE envelopes",
+      "blocker": "IESG status is `Approved-announcement to be sent::Revised I-D Needed` (updated December 17, 2026); final editorial revision and RFC Editor publication remain.",
+      "impactedEcosystem": "COSE/JOSE libraries, CWT/JWT ecosystems, firmware/supply-chain attestation (SCITT/SUIT), FIDO/WebAuthn research, constrained IoT verifiers",
+      "mitigationNow": "Use `ML-DSA` (RFC 9964) for general-purpose JOSE/COSE tokens today and reserve `SLH-DSA` for conservative hash-based firmware/root attestation.",
+      "summary": "IESG-approved IETF COSE specification (`draft-ietf-cose-sphincs-plus-12`, last updated Dec 17, 2026) bringing NIST FIPS 205 `SLH-DSA` stateless hash-based signatures to JOSE and COSE.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/",
+      "references": [
+        {
+          "label": "IETF Datatracker: draft-ietf-cose-sphincs-plus-12",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/"
+        },
+        {
+          "label": "RFC 9964: ML-DSA Signatures in JOSE and COSE",
+          "url": "https://www.rfc-editor.org/rfc/rfc9964.html"
+        },
+        {
+          "label": "NIST FIPS 205 (SLH-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/205/final"
+        }
+      ]
+    },
+    {
+      "id": "ietf-ipsecme-ikev2-pqc-auth",
+      "name": "Signature Authentication in IKEv2 Using PQC",
+      "shortName": "IKEv2 PQC Auth",
+      "domain": "Network & Transport",
+      "body": "IETF IPSECME",
+      "specRef": "draft-ietf-ipsecme-ikev2-pqc-auth-12",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "RFC Editor Queue",
+      "targetWindow": "Early 2027 RFC Publication",
+      "wireImpact": "Defines IKEv2 signature authentication using post-quantum algorithms (e.g., ML-DSA) with fragmentation/TCP transport considerations",
+      "replaces": "Classical RSA/ECDSA IKEv2 certificate authentication (RFC 7427)",
+      "blocker": "Entered the RFC Editor Queue (last updated November 3, 2026); RFC number assignment and broad firewall/VPN gateway interoperability remain ahead.",
+      "impactedEcosystem": "IPsec/IKEv2 gateways, SASE appliances, strongSwan, Libreswan, enterprise firewalls, 5G core N3/N9/SEPP security gateways",
+      "mitigationNow": "Deploy RFC 9370 (`ML-KEM`) hybrid key exchange or RFC 8784 post-quantum PSKs on IKEv2 tunnels now while tracking gateway support for PQC signature authentication.",
+      "summary": "IETF IPSECME standards-track draft in the RFC Editor Queue (`draft-ietf-ipsecme-ikev2-pqc-auth-12`, updated Nov 3, 2026) specifying post-quantum digital signature authentication for IKEv2.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/",
+      "references": [
+        {
+          "label": "IETF Datatracker: draft-ietf-ipsecme-ikev2-pqc-auth-12",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/"
+        },
+        {
+          "label": "RFC 9370: Multiple Key Exchanges in IKEv2",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9370"
+        },
+        {
+          "label": "RFC 9881: ML-DSA for X.509 Certificates",
+          "url": "https://www.rfc-editor.org/rfc/rfc9881.html"
+        }
+      ]
+    },
+    {
+      "id": "ieee-802-1areg-mldsa",
+      "name": "IEEE 802.1AReg \u2014 Secure Device Identity (DevID) ML-DSA Amendment",
+      "shortName": "IEEE 802.1AReg DevID",
+      "domain": "Hardware & Firmware",
+      "body": "IEEE 802.1",
+      "specRef": "IEEE Std 802.1AReg (ML-DSA-44 / 65 / 87)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Standard \u00b7 Silicon Rollout Pending",
+      "targetWindow": "2027+ Procurement & Hardware Refresh",
+      "wireImpact": "Adds FIPS 204 ML-DSA-44, ML-DSA-65, and ML-DSA-87 DevID certificate bindings using RFC 9881 ASN.1 OIDs",
+      "replaces": "Classical RSA/ECDSA-only IEEE 802.1AR unique per-device identifiers (IDevID / LDevID)",
+      "blocker": "IEEE 802.1 lists the amendment status as Standard, but hardware OEMs, TPMs, and network switches must ship silicon and firmware supporting ML-DSA DevIDs.",
+      "impactedEcosystem": "Enterprise switches, routers, industrial OT devices, TPM/secure element vendors, NAC/802.1X infrastructure, federal hardware suppliers",
+      "mitigationNow": "Include IEEE 802.1AReg `ML-DSA` DevID readiness questions in 2027+ hardware and network equipment RFPs.",
+      "summary": "IEEE 802.1 amendment adding `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` (FIPS 204, RFC 9881 ASN.1 OIDs) for quantum-resistant unique per-device identifiers (DevIDs) on local and metropolitan area networks.",
+      "url": "https://1.ieee802.org/802-1areg/",
+      "references": [
+        {
+          "label": "IEEE 802.1: 802.1AReg Support for ML-DSA",
+          "url": "https://1.ieee802.org/802-1areg/"
+        },
+        {
+          "label": "NIST FIPS 204 (ML-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+          "label": "RFC 9881: ML-DSA Signatures and Keys for X.509",
+          "url": "https://www.rfc-editor.org/rfc/rfc9881.html"
+        }
+      ]
+    },
+    {
+      "id": "itu-t-xstr-ac-pqc",
+      "name": "ITU-T XSTR.ac-pqc \u2014 Guidance on PQC-Based Advanced Cryptography",
+      "shortName": "ITU-T XSTR.ac-pqc",
+      "domain": "Telecom & IoT",
+      "body": "ITU-T",
+      "specRef": "ITU-T XSTR.ac-pqc (06/2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Technical Report Published",
+      "targetWindow": "Published Jun 2026 \u00b7 IMT-2020/2030 Adoption",
+      "wireImpact": "Guides integration of advanced cryptographic mechanisms built from lattice-based PQC primitives (aligned with NIST/ISO) rather than RSA/DLP/pairing schemes",
+      "replaces": "Classical RSA, discrete-log (DLP), and pairing-based advanced cryptographic constructions",
+      "blocker": "Informational technical report; normative protocol profiles across IMT-2020/2030, CPS, and large-scale IoT deployments require downstream standards and vendor implementation.",
+      "impactedEcosystem": "Telecom operators, 5G/6G standards bodies, cyber-physical systems (CPS), smart-city and large-scale IoT vendors",
+      "mitigationNow": "Align IoT and telecom advanced-cryptography roadmaps with NIST/ISO PQC primitives (`ML-KEM`, `ML-DSA`) rather than introducing new RSA/DLP or pairing-based designs.",
+      "summary": "ITU-T Technical Report `XSTR.ac-pqc` (published June 2026) providing guidance on using advanced cryptographic mechanisms built from PQC primitives (primarily lattice-based, aligned with NIST/ISO) for IMT-2020/2030, CPS, and large-scale IoT.",
+      "url": "https://www.itu.int/epublications/en/publication/itu-t-xstr-ac-pqc-2026-06-guidance-on-use-of-post-quantum-cryptography-pqc-based-advanced-cryptography/en",
+      "references": [
+        {
+          "label": "ITU-T Publication: XSTR.ac-pqc (06/2026)",
+          "url": "https://www.itu.int/epublications/en/publication/itu-t-xstr-ac-pqc-2026-06-guidance-on-use-of-post-quantum-cryptography-pqc-based-advanced-cryptography/en"
+        },
+        {
+          "label": "NIST FIPS 203 (ML-KEM Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/203/final"
+        },
+        {
+          "label": "NIST FIPS 204 (ML-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        }
+      ]
+    },
+    {
+      "id": "nist-fips-140-3-cmvp-pqc",
+      "name": "NIST FIPS 140-3 Implementation Guidance \u2014 PQC Self-Tests & Module Validation",
+      "shortName": "FIPS 140-3 IG (PQC)",
+      "domain": "Compliance & Validation",
+      "body": "NIST CMVP",
+      "specRef": "FIPS 140-3 IG (Dec 3, 2026) \u00b7 IG 10.3.A",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Active Guidance \u00b7 Dec 2026 Update",
+      "targetWindow": "Active \u00b7 Ongoing Module Validations",
+      "wireImpact": "Defines approved CAST / power-up self-test rules for FIPS 203/204/205 (`ML-KEM`, `ML-DSA`, `SLH-DSA`) inside FIPS 140-3 validated modules",
+      "replaces": "Classical-only FIPS 140-2 validations and legacy pre-PQC IG self-test rules",
+      "blocker": "Vendors must complete CAVP/ACVP algorithm testing and CMVP lab evaluations before shipping FIPS 140-3 validated PQC modules; new SP 800-90C RBG evidence applies May 20, 2028.",
+      "impactedEcosystem": "HSM vendors, cryptographic libraries (OpenSSL, wolfCrypt, BoringCrypto), cloud KMS, federal/FedRAMP contractors, defense suppliers",
+      "mitigationNow": "Track vendor CMVP validation status for FIPS 140-3 modules with `ML-KEM`/`ML-DSA`/`SLH-DSA` in the approved mode and plan off FIPS 140-2 modules for new procurements.",
+      "summary": "Official NIST CMVP FIPS 140-3 Implementation Guidance (updated December 3, 2026), detailing IG 10.3.A self-test rules for `ML-KEM`, `ML-DSA`, and `SLH-DSA` key generation and SP 800-90C RBG transition timelines.",
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/cryptographic-module-validation-program/documents/fips%20140-3/FIPS%20140-3%20IG.pdf",
+      "references": [
+        {
+          "label": "NIST CMVP: FIPS 140-3 Implementation Guidance PDF (Dec 3, 2026)",
+          "url": "https://csrc.nist.gov/CSRC/media/Projects/cryptographic-module-validation-program/documents/fips%20140-3/FIPS%20140-3%20IG.pdf"
+        },
+        {
+          "label": "NIST CMVP: FIPS 140-3 IG and RFG Announcements",
+          "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/fips-140-3-ig-announcements"
         }
       ]
     }

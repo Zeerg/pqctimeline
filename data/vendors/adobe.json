@@ -1,0 +1,59 @@
+{
+  "id": "adobe",
+  "name": "Adobe",
+  "group": "cloud-tech",
+  "cryptoStack": "Acrobat Sign (TLS 1.3 / mTLS) · Acrobat PAdES Signatures · Experience Platform Tags (TLS 1.2/1.3)",
+  "posture": "Supports classical TLS 1.3 and webhook mTLS in Acrobat Sign while noting TLS 1.3 as a future PQC foundation; Acrobat PDF digital signatures have no published PQC roadmap yet",
+  "roadmapUrl": "https://community.adobe.com/announcements-34/strengthening-acrobat-sign-security-with-modern-transport-layer-security-tls-20681",
+  "updated": "2026-12-18",
+  "summary": "Adobe supports classical `TLS 1.3` and webhook mTLS in Acrobat Sign and classical `secp256r1` TLS suites on Experience Platform Tags (`assets.adobedtm.com`), but has not shipped hybrid `X25519MLKEM768` transport or post-quantum PDF digital signatures (`ML-DSA` / `SLH-DSA`) in Acrobat.",
+  "products": [
+    {
+      "name": "Adobe Acrobat Sign (TLS & Webhook mTLS)",
+      "type": "e-Signature SaaS",
+      "surface": "HTTPS TLS 1.3 · Webhook mTLS",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.3 · No PQC Shipped",
+      "details": [
+        "Supports `TLS 1.3` as the latest transport protocol and mutual TLS (`mTLS`) for webhook event notifications on Acrobat Sign Solutions and Acrobat Sign for Government accounts.",
+        "Adobe's March 2025 announcement states that `TLS 1.3` provides a foundation for future post-quantum cryptography as standards mature, without documenting deployed hybrid `X25519MLKEM768` or a rollout date."
+      ]
+    },
+    {
+      "name": "Adobe Acrobat (PDF Digital Signatures)",
+      "type": "Document Security & PKI",
+      "surface": "PAdES / ISO 32000 PDF Signatures",
+      "status": "impacted",
+      "statusLabel": "Classical PAdES · No Acrobat PQC Roadmap",
+      "details": [
+        "An official Adobe Community answer (September 2025) confirms Acrobat does not support post-quantum PDF digital signatures and had no published plan or roadmap at that time.",
+        "Enterprise customers remain on classical certificate-based signing and long-term validation (`LTV`) pending native `ML-DSA` (FIPS 204) and `SLH-DSA` (FIPS 205) support."
+      ]
+    },
+    {
+      "name": "Adobe Experience Platform Tags (assets.adobedtm.com)",
+      "type": "Marketing & Tag Management CDN",
+      "surface": "TLS 1.2 / 1.3 Script Delivery",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2 / 1.3 (secp256r1)",
+      "details": [
+        "Experience League documentation (updated November 6, 2026) lists classical `TLS 1.2` and `TLS 1.3` cipher suites negotiated with `secp256r1` (`TLS_AKE_WITH_AES_128_GCM_SHA256`, `TLS_AKE_WITH_AES_256_GCM_SHA384`, `TLS_AKE_WITH_CHACHA20_POLY1305_SHA256`).",
+        "No hybrid post-quantum key-exchange group is documented on the hosted `assets.adobedtm.com` endpoint."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Adobe Community Announcement: Strengthening Acrobat Sign Security with Modern TLS (Mar 2025)",
+      "url": "https://community.adobe.com/announcements-34/strengthening-acrobat-sign-security-with-modern-transport-layer-security-tls-20681"
+    },
+    {
+      "label": "Adobe Experience League: Experience Platform Tags Transport Layer Security (Nov 2026)",
+      "url": "https://experienceleague.adobe.com/en/docs/experience-platform/tags/client-side/transport-layer-security"
+    },
+    {
+      "label": "Adobe Community: Post-Quantum Cryptography (PQC) in PDF Signatures",
+      "url": "https://community.adobe.com/questions-9/post-quantum-cryptography-pqc-in-pdf-signatures-1304833"
+    }
+  ]
+}

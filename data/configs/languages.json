@@ -1851,5 +1851,779 @@
         "url": "https://github.com/aws/aws-lc-rs/blob/main/aws-lc-rs/src/pqdsa/key_pair.rs"
       }
     ]
+  },
+  {
+    "id": "boringssl-c-pqc",
+    "name": "BoringSSL (C TLS & mlkem.h / mldsa.h)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "boringssl_pqc.c",
+    "minVersion": "BoringSSL (main · FIPS 203/204)",
+    "support": "Native C API (X25519MLKEM768 & MLKEM1024)",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "boringssl",
+      "c",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "MLKEM1024",
+      "ml-dsa",
+      "SSL_CTX_set1_groups_list"
+    ],
+    "summary": "Configures TLS 1.3 key-exchange groups with SSL_CTX_set1_groups_list and demonstrates BoringSSL's standalone openssl/mlkem.h and openssl/mldsa.h APIs.",
+    "note": "BoringSSL's ssl/ssl_key_share.cc registers named groups \"X25519MLKEM768\" (0x11ec) and pure \"MLKEM1024\" (0x0202); it does not currently register SecP384r1MLKEM1024. Do not mix OpenSSL 3.5 EVP_PKEY ML-KEM headers with BoringSSL's native mlkem.h/mldsa.h structs.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "/* BoringSSL — Hybrid Modern TLS 1.3 + ML-KEM-768 C API */",
+        "#include <openssl/mlkem.h>",
+        "#include <openssl/ssl.h>",
+        "",
+        "int configure_hybrid_tls(SSL_CTX *ctx) {",
+        "    if (!SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION)) {",
+        "        return 0;",
+        "    }",
+        "    return SSL_CTX_set1_groups_list(ctx, \"X25519MLKEM768:X25519:P-256\");",
+        "}",
+        "",
+        "void mlkem768_demo(void) {",
+        "    uint8_t pub_bytes[MLKEM768_PUBLIC_KEY_BYTES];",
+        "    uint8_t ct[MLKEM768_CIPHERTEXT_BYTES];",
+        "    uint8_t ss_enc[MLKEM_SHARED_SECRET_BYTES];",
+        "    uint8_t ss_dec[MLKEM_SHARED_SECRET_BYTES];",
+        "    struct MLKEM768_private_key priv;",
+        "    struct MLKEM768_public_key pub;",
+        "",
+        "    MLKEM768_generate_key(pub_bytes, NULL, &priv);",
+        "    MLKEM768_public_from_private(&pub, &priv);",
+        "    MLKEM768_encap(ct, ss_enc, &pub);",
+        "    MLKEM768_decap(ss_dec, ct, sizeof(ct), &priv);",
+        "}"
+      ],
+      "cnsa2": [
+        "/* BoringSSL — CNSA 2.0 Level 5 (pure MLKEM1024 TLS group + ML-DSA-87) */",
+        "/* Note: BoringSSL registers \"MLKEM1024\" (0x0202), not SecP384r1MLKEM1024. */",
+        "#include <openssl/mldsa.h>",
+        "#include <openssl/mlkem.h>",
+        "#include <openssl/ssl.h>",
+        "",
+        "int configure_cnsa2_tls(SSL_CTX *ctx) {",
+        "    if (!SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION)) {",
+        "        return 0;",
+        "    }",
+        "    return SSL_CTX_set1_groups_list(ctx, \"MLKEM1024\");",
+        "}",
+        "",
+        "void mlkem1024_keygen_and_encap(uint8_t ct[MLKEM1024_CIPHERTEXT_BYTES],",
+        "                                uint8_t ss_enc[MLKEM_SHARED_SECRET_BYTES],",
+        "                                uint8_t ss_dec[MLKEM_SHARED_SECRET_BYTES]) {",
+        "    uint8_t pub_bytes[MLKEM1024_PUBLIC_KEY_BYTES];",
+        "    struct MLKEM1024_private_key priv;",
+        "    struct MLKEM1024_public_key pub;",
+        "",
+        "    MLKEM1024_generate_key(pub_bytes, NULL, &priv);",
+        "    MLKEM1024_public_from_private(&pub, &priv);",
+        "    MLKEM1024_encap(ct, ss_enc, &pub);",
+        "    MLKEM1024_decap(ss_dec, ct, MLKEM1024_CIPHERTEXT_BYTES, &priv);",
+        "}",
+        "",
+        "/* ML-DSA-87 signing: MLDSA87_generate_key(...) / MLDSA87_sign(...) */"
+      ],
+      "compat": [
+        "/* BoringSSL — Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback) */",
+        "#include <openssl/ssl.h>",
+        "",
+        "int configure_compat_tls(SSL_CTX *ctx) {",
+        "    if (!SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION)) {",
+        "        return 0;",
+        "    }",
+        "    return SSL_CTX_set1_groups_list(ctx, \"X25519MLKEM768:X25519:P-256:P-384\");",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "BoringSSL include/openssl/ssl.h (SSL_CTX_set1_groups_list)",
+        "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/ssl.h"
+      },
+      {
+        "label": "BoringSSL include/openssl/mlkem.h (FIPS 203 ML-KEM)",
+        "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/mlkem.h"
+      },
+      {
+        "label": "BoringSSL include/openssl/mldsa.h (FIPS 204 ML-DSA)",
+        "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/mldsa.h"
+      },
+      {
+        "label": "BoringSSL ssl/ssl_key_share.cc (Registered Named Groups)",
+        "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/ssl/ssl_key_share.cc"
+      }
+    ]
+  },
+  {
+    "id": "s2n-tls-c-pqc",
+    "name": "AWS s2n-tls (C Library PQ & CNSA 2.0 Policies)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "s2n_tls_pqc.c",
+    "minVersion": "s2n-tls v1.6.0+ (default_pq / 20251014) · main (cnsa_2)",
+    "support": "Native Hybrid PQ & CNSA 2.0 Policies",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "s2n-tls",
+      "aws",
+      "aws-lc",
+      "c",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "MLKEM1024",
+      "cnsa 2.0"
+    ],
+    "summary": "Selects AWS s2n-tls named security policies for hybrid ML-KEM TLS 1.3 (default_pq), strict FIPS 140-3 CNSA 2.0 (cnsa_2 / pure MLKEM1024), and CNSA 1.0/2.0 interop.",
+    "note": "In s2n_security_policies.c, \"default_pq\" maps to security_policy_20251014 (min TLS 1.2; TLS 1.3 KEM groups X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024). \"cnsa_2\" maps to security_policy_20260219 (S2N_TLS13, S2N_FIPS_140_3, ecc_preferences_null, pure MLKEM1024 only). \"cnsa_1_2_interop\" maps to security_policy_20260220 (allows TLS 1.2 + P-384 fallback alongside MLKEM1024). Requires linking s2n-tls with AWS-LC.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "/* s2n_tls_pqc.c — Hybrid Modern (AWS s2n-tls default_pq / 20251014) */",
+        "#include <s2n.h>",
+        "#include <stdio.h>",
+        "#include <string.h>",
+        "",
+        "int configure_s2n_hybrid(struct s2n_config *config, struct s2n_connection *conn) {",
+        "    /* default_pq prefers X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 */",
+        "    if (s2n_config_set_cipher_preferences(config, \"default_pq\") != S2N_SUCCESS) {",
+        "        fprintf(stderr, \"s2n policy error: %s\\n\", s2n_strerror(s2n_errno, \"EN\"));",
+        "        return -1;",
+        "    }",
+        "    if (s2n_connection_set_config(conn, config) != S2N_SUCCESS) {",
+        "        return -1;",
+        "    }",
+        "    /* After handshake, confirm negotiated PQ group (returns \"NONE\" if classical) */",
+        "    const char *kem_group = s2n_connection_get_kem_group_name(conn);",
+        "    return (kem_group != NULL && strcmp(kem_group, \"NONE\") != 0) ? 0 : 1;",
+        "}"
+      ],
+      "cnsa2": [
+        "/* s2n_tls_pqc.c — CNSA 2.0 Strict (AWS s2n-tls cnsa_2 / security_policy_20260219) */",
+        "#include <s2n.h>",
+        "#include <stdio.h>",
+        "#include <string.h>",
+        "",
+        "int configure_s2n_cnsa2(struct s2n_config *config, struct s2n_connection *conn) {",
+        "    /* cnsa_2 enforces S2N_TLS13, S2N_FIPS_140_3, ecc_preferences_null, and pure MLKEM1024 */",
+        "    if (s2n_config_set_cipher_preferences(config, \"cnsa_2\") != S2N_SUCCESS) {",
+        "        fprintf(stderr, \"s2n policy error: %s\\n\", s2n_strerror(s2n_errno, \"EN\"));",
+        "        return -1;",
+        "    }",
+        "    if (s2n_connection_set_config(conn, config) != S2N_SUCCESS) {",
+        "        return -1;",
+        "    }",
+        "    /* After handshake, enforce pure MLKEM1024 group negotiation */",
+        "    const char *kem_group = s2n_connection_get_kem_group_name(conn);",
+        "    if (kem_group == NULL || strcmp(kem_group, \"MLKEM1024\") != 0) {",
+        "        fprintf(stderr, \"unexpected KEM group for {{domain}}: %s\\n\", kem_group ? kem_group : \"NULL\");",
+        "        return -1;",
+        "    }",
+        "    return 0;",
+        "}"
+      ],
+      "compat": [
+        "/* s2n_tls_pqc.c — Transitional CNSA 1.0/2.0 Interop (cnsa_1_2_interop / 20260220) */",
+        "#include <s2n.h>",
+        "#include <stdio.h>",
+        "",
+        "int configure_s2n_compat(struct s2n_config *config, struct s2n_connection *conn) {",
+        "    /* cnsa_1_2_interop permits TLS 1.2 + ECDHE fallback alongside TLS 1.3 MLKEM1024 */",
+        "    if (s2n_config_set_cipher_preferences(config, \"cnsa_1_2_interop\") != S2N_SUCCESS) {",
+        "        fprintf(stderr, \"s2n policy error: %s\\n\", s2n_strerror(s2n_errno, \"EN\"));",
+        "        return -1;",
+        "    }",
+        "    return s2n_connection_set_config(conn, config) == S2N_SUCCESS ? 0 : -1;",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "AWS s2n-tls Usage Guide: Security Policies",
+        "url": "https://aws.github.io/s2n-tls/usage-guide/ch06-security-policies.html"
+      },
+      {
+        "label": "AWS s2n-tls Source: s2n_security_policies.c (default_pq, cnsa_2, 20260720)",
+        "url": "https://raw.githubusercontent.com/aws/s2n-tls/main/tls/s2n_security_policies.c"
+      },
+      {
+        "label": "AWS s2n-tls Source: s2n_kem_preferences.c",
+        "url": "https://raw.githubusercontent.com/aws/s2n-tls/main/tls/s2n_kem_preferences.c"
+      },
+      {
+        "label": "AWS s2n-tls Source: s2n_kem.c (MLKEM1024 Group Name)",
+        "url": "https://raw.githubusercontent.com/aws/s2n-tls/main/tls/s2n_kem.c"
+      },
+      {
+        "label": "AWS s2n-tls Public API Header (s2n.h)",
+        "url": "https://raw.githubusercontent.com/aws/s2n-tls/main/api/s2n.h"
+      }
+    ]
+  },
+  {
+    "id": "nss-c-pqc",
+    "name": "Mozilla NSS (C Library Hybrid & ML-KEM TLS 1.3)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "nss_tls_pqc.c",
+    "minVersion": "NSS 3.118+ (mlkem768x25519 default, secp384r1mlkem1024 & mlkem1024)",
+    "support": "Native Hybrid & Pure ML-KEM TLS 1.3",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "nss",
+      "mozilla",
+      "c",
+      "tls 1.3",
+      "ssl_grp_kem_mlkem768x25519",
+      "ssl_grp_kem_secp384r1mlkem1024",
+      "ssl_grp_kem_mlkem1024"
+    ],
+    "summary": "Configures Mozilla NSS sockets via SSL_NamedGroupConfig() and SSL_VersionRangeSet() for hybrid ML-KEM-768 or CNSA 2.0 ML-KEM-1024 TLS 1.3 key exchange.",
+    "note": "NSS 3.118 made ssl_grp_kem_mlkem768x25519 (IANA 4588 / 0x11EC) the default and added ssl_grp_kem_secp256r1mlkem768 (4587), ssl_grp_kem_secp384r1mlkem1024 (4589), and ssl_grp_kem_mlkem1024 (514). Deprecated round-3 Kyber (ssl_grp_kem_xyber768d00) was removed. Note the exact NSS enum order: mlkem768x25519 (not x25519mlkem768).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "/* nss_tls_pqc.c — Hybrid Modern (Mozilla NSS 3.118+ TLS 1.3) */",
+        "#include <prtypes.h>",
+        "#include <ssl.h>",
+        "#include <sslproto.h>",
+        "#include <sslt.h>",
+        "",
+        "SECStatus configure_nss_hybrid(PRFileDesc *fd) {",
+        "    const SSLVersionRange vrange = {",
+        "        SSL_LIBRARY_VERSION_TLS_1_3,",
+        "        SSL_LIBRARY_VERSION_TLS_1_3",
+        "    };",
+        "    if (SSL_VersionRangeSet(fd, &vrange) != SECSuccess) {",
+        "        return SECFailure;",
+        "    }",
+        "    const SSLNamedGroup groups[] = {",
+        "        ssl_grp_kem_mlkem768x25519,",
+        "        ssl_grp_kem_secp256r1mlkem768,",
+        "        ssl_grp_ec_curve25519,",
+        "        ssl_grp_ec_secp256r1",
+        "    };",
+        "    return SSL_NamedGroupConfig(fd, groups, PR_ARRAY_SIZE(groups));",
+        "}"
+      ],
+      "cnsa2": [
+        "/* nss_tls_pqc.c — CNSA 2.0 Level 5 (Mozilla NSS 3.118+ TLS 1.3) */",
+        "#include <prtypes.h>",
+        "#include <ssl.h>",
+        "#include <sslproto.h>",
+        "#include <sslt.h>",
+        "",
+        "SECStatus configure_nss_cnsa2(PRFileDesc *fd) {",
+        "    const SSLVersionRange vrange = {",
+        "        SSL_LIBRARY_VERSION_TLS_1_3,",
+        "        SSL_LIBRARY_VERSION_TLS_1_3",
+        "    };",
+        "    if (SSL_VersionRangeSet(fd, &vrange) != SECSuccess) {",
+        "        return SECFailure;",
+        "    }",
+        "    const SSLNamedGroup groups[] = {",
+        "        ssl_grp_kem_secp384r1mlkem1024,",
+        "        ssl_grp_kem_mlkem1024",
+        "    };",
+        "    return SSL_NamedGroupConfig(fd, groups, PR_ARRAY_SIZE(groups));",
+        "}"
+      ],
+      "compat": [
+        "/* nss_tls_pqc.c — Transitional (TLS 1.3 Hybrid PQ + TLS 1.2 Fallback) */",
+        "#include <prtypes.h>",
+        "#include <ssl.h>",
+        "#include <sslproto.h>",
+        "#include <sslt.h>",
+        "",
+        "SECStatus configure_nss_compat(PRFileDesc *fd) {",
+        "    const SSLVersionRange vrange = {",
+        "        SSL_LIBRARY_VERSION_TLS_1_2,",
+        "        SSL_LIBRARY_VERSION_TLS_1_3",
+        "    };",
+        "    if (SSL_VersionRangeSet(fd, &vrange) != SECSuccess) {",
+        "        return SECFailure;",
+        "    }",
+        "    const SSLNamedGroup groups[] = {",
+        "        ssl_grp_kem_mlkem768x25519,",
+        "        ssl_grp_ec_curve25519,",
+        "        ssl_grp_ec_secp256r1,",
+        "        ssl_grp_ec_secp384r1",
+        "    };",
+        "    return SSL_NamedGroupConfig(fd, groups, PR_ARRAY_SIZE(groups));",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Mozilla NSS 3.118 Release Notes (ML-KEM-768/1024 & Default X25519MLKEM768)",
+        "url": "https://source.firefox.dev/docs/security/nss/releases/nss_3_118.html"
+      },
+      {
+        "label": "Mozilla NSS Source: lib/ssl/sslt.h (SSLNamedGroup Enums)",
+        "url": "https://hg-edge.mozilla.org/projects/nss/file/tip/lib/ssl/sslt.h"
+      },
+      {
+        "label": "Mozilla NSS Source: lib/ssl/ssl.h (SSL_NamedGroupConfig)",
+        "url": "https://hg-edge.mozilla.org/projects/nss/file/tip/lib/ssl/ssl.h"
+      }
+    ]
+  },
+  {
+    "id": "deno-webcrypto-pqc",
+    "name": "Deno (v2.8.2+ Web Crypto ML-KEM & ML-DSA)",
+    "category": "lang",
+    "lang": "javascript",
+    "filename": "deno-pqc-webcrypto.ts",
+    "minVersion": "Deno 2.8.2+",
+    "support": "Stdlib Web Crypto",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "deno",
+      "typescript",
+      "webcrypto",
+      "ML-KEM",
+      "ML-DSA",
+      "aws-lc-rs"
+    ],
+    "summary": "Uses Deno v2.8.2+ native globalThis.crypto.subtle APIs for FIPS 203 ML-KEM-512/768/1024 encapsulation and FIPS 204 ML-DSA-44/65/87 signatures.",
+    "note": "Deno v2.8.2 (June 2026) implemented the WICG Modern Algorithms Web Crypto surface in ext/crypto backed by aws-lc-rs (#34447 and #34448). Uses encapsulateBits/decapsulateBits (or encapsulateKey/decapsulateKey) and supports PKCS#8, SPKI, raw-seed, raw-public, and raw-private import/export.",
+    "verify": {
+      "hybrid": "deno --version && deno eval 'const kp = await crypto.subtle.generateKey({ name: \"ML-KEM-768\" }, true, [\"encapsulateBits\", \"decapsulateBits\"]); console.log(kp.publicKey.algorithm.name);'",
+      "cnsa2": "deno --version && deno eval 'const kp = await crypto.subtle.generateKey({ name: \"ML-KEM-1024\" }, true, [\"encapsulateBits\", \"decapsulateBits\"]); console.log(kp.publicKey.algorithm.name);'",
+      "compat": "deno --version && deno eval 'const kp = await crypto.subtle.generateKey({ name: \"ML-DSA-65\" }, true, [\"sign\", \"verify\"]); console.log(kp.publicKey.algorithm.name);'"
+    },
+    "templates": {
+      "hybrid": [
+        "// deno-pqc-webcrypto.ts — Deno 2.8.2+ ML-KEM-768 & ML-DSA-65 (Level 3)",
+        "const kemKeys = await crypto.subtle.generateKey(",
+        "  { name: \"ML-KEM-768\" },",
+        "  true,",
+        "  [\"encapsulateBits\", \"decapsulateBits\"],",
+        ");",
+        "const { ciphertext, sharedKey } = await crypto.subtle.encapsulateBits(",
+        "  { name: \"ML-KEM-768\" },",
+        "  kemKeys.publicKey,",
+        ");",
+        "const recovered = await crypto.subtle.decapsulateBits(",
+        "  { name: \"ML-KEM-768\" },",
+        "  kemKeys.privateKey,",
+        "  ciphertext,",
+        ");",
+        "console.log(\"ML-KEM-768 shared secret bytes:\", sharedKey.byteLength, recovered.byteLength);",
+        "",
+        "const sigKeys = await crypto.subtle.generateKey(",
+        "  { name: \"ML-DSA-65\" },",
+        "  true,",
+        "  [\"sign\", \"verify\"],",
+        ");",
+        "const msg = new TextEncoder().encode(\"{{domain}}\");",
+        "const sig = await crypto.subtle.sign({ name: \"ML-DSA-65\" }, sigKeys.privateKey, msg);",
+        "const ok = await crypto.subtle.verify({ name: \"ML-DSA-65\" }, sigKeys.publicKey, sig, msg);",
+        "console.log(\"ML-DSA-65 verified:\", ok);"
+      ],
+      "cnsa2": [
+        "// deno-pqc-webcrypto.ts — Deno 2.8.2+ CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
+        "const kemKeys = await crypto.subtle.generateKey(",
+        "  { name: \"ML-KEM-1024\" },",
+        "  false,",
+        "  [\"encapsulateBits\", \"decapsulateBits\"],",
+        ");",
+        "const { ciphertext, sharedKey } = await crypto.subtle.encapsulateBits(",
+        "  { name: \"ML-KEM-1024\" },",
+        "  kemKeys.publicKey,",
+        ");",
+        "const recovered = await crypto.subtle.decapsulateBits(",
+        "  { name: \"ML-KEM-1024\" },",
+        "  kemKeys.privateKey,",
+        "  ciphertext,",
+        ");",
+        "console.log(\"ML-KEM-1024 shared secret bytes:\", sharedKey.byteLength, recovered.byteLength);",
+        "",
+        "const sigKeys = await crypto.subtle.generateKey(",
+        "  { name: \"ML-DSA-87\" },",
+        "  false,",
+        "  [\"sign\", \"verify\"],",
+        ");",
+        "const msg = new TextEncoder().encode(\"{{domain}}\");",
+        "const sig = await crypto.subtle.sign({ name: \"ML-DSA-87\" }, sigKeys.privateKey, msg);",
+        "const ok = await crypto.subtle.verify({ name: \"ML-DSA-87\" }, sigKeys.publicKey, sig, msg);",
+        "console.log(\"ML-DSA-87 verified:\", ok);"
+      ],
+      "compat": [
+        "// deno-pqc-webcrypto.ts — Transitional Envelope (ML-KEM-768 + Key Derivation)",
+        "const kemKeys = await crypto.subtle.generateKey(",
+        "  { name: \"ML-KEM-768\" },",
+        "  true,",
+        "  [\"encapsulateKey\", \"decapsulateKey\"],",
+        ");",
+        "const { ciphertext, sharedKey } = await crypto.subtle.encapsulateKey(",
+        "  { name: \"ML-KEM-768\" },",
+        "  kemKeys.publicKey,",
+        "  { name: \"AES-GCM\", length: 256 },",
+        "  false,",
+        "  [\"encrypt\", \"decrypt\"],",
+        ");",
+        "const peerKey = await crypto.subtle.decapsulateKey(",
+        "  { name: \"ML-KEM-768\" },",
+        "  kemKeys.privateKey,",
+        "  ciphertext,",
+        "  { name: \"AES-GCM\", length: 256 },",
+        "  false,",
+        "  [\"encrypt\", \"decrypt\"],",
+        ");",
+        "console.log(\"Derived AES-256-GCM key types:\", sharedKey.type, peerKey.type);"
+      ]
+    },
+    "references": [
+      {
+        "label": "Deno v2.8.2 Release Notes (ML-KEM & ML-DSA in ext/crypto)",
+        "url": "https://github.com/denoland/deno/releases/tag/v2.8.2"
+      },
+      {
+        "label": "Deno PR #34447: Implement ML-KEM (FIPS 203) in Web Crypto",
+        "url": "https://github.com/denoland/deno/pull/34447"
+      },
+      {
+        "label": "Deno PR #34448: Add ML-DSA (FIPS 204) Post-Quantum Signatures",
+        "url": "https://github.com/denoland/deno/pull/34448"
+      }
+    ]
+  },
+  {
+    "id": "cloudflare-circl-pqc",
+    "name": "Cloudflare CIRCL (Go ML-KEM & ML-DSA)",
+    "category": "lang",
+    "lang": "go",
+    "filename": "circl_pqc.go",
+    "minVersion": "github.com/cloudflare/circl v1.6+",
+    "support": "Pure Go Library",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "go",
+      "circl",
+      "cloudflare",
+      "mlkem768",
+      "mlkem1024",
+      "mldsa65",
+      "mldsa87"
+    ],
+    "summary": "Pure-Go FIPS 203 (ML-KEM-768/1024) and FIPS 204 (ML-DSA-65/87) primitives from Cloudflare's Interoperable Reusable Cryptographic Library.",
+    "note": "Prefer Go 1.24+/1.26+ stdlib crypto/mlkem and crypto/tls for TLS and ML-KEM when available; use Cloudflare CIRCL when you need FIPS 204 ML-DSA signing, deterministic seeds, or cross-version Go compatibility.",
+    "verify": {
+      "hybrid": "go doc github.com/cloudflare/circl/kem/mlkem/mlkem768.GenerateKeyPair && go doc github.com/cloudflare/circl/sign/mldsa/mldsa65.SignTo",
+      "cnsa2": "go doc github.com/cloudflare/circl/kem/mlkem/mlkem1024.GenerateKeyPair && go doc github.com/cloudflare/circl/sign/mldsa/mldsa87.SignTo",
+      "compat": "go doc github.com/cloudflare/circl/kem/mlkem/mlkem768.Scheme"
+    },
+    "templates": {
+      "hybrid": [
+        "// circl_pqc.go — Cloudflare CIRCL ML-KEM-768 & ML-DSA-65 (NIST Level 3)",
+        "package main",
+        "",
+        "import (",
+        "    \"bytes\"",
+        "    \"crypto/rand\"",
+        "    \"fmt\"",
+        "    \"github.com/cloudflare/circl/kem/mlkem/mlkem768\"",
+        "    \"github.com/cloudflare/circl/sign/mldsa/mldsa65\"",
+        ")",
+        "",
+        "func main() {",
+        "    pk, sk, err := mlkem768.GenerateKeyPair(rand.Reader)",
+        "    if err != nil { panic(err) }",
+        "    ct := make([]byte, mlkem768.CiphertextSize)",
+        "    ssSend := make([]byte, mlkem768.SharedKeySize)",
+        "    seed := make([]byte, mlkem768.EncapsulationSeedSize)",
+        "    if _, err := rand.Read(seed); err != nil { panic(err) }",
+        "    pk.EncapsulateTo(ct, ssSend, seed)",
+        "    ssRecv := make([]byte, mlkem768.SharedKeySize)",
+        "    sk.DecapsulateTo(ssRecv, ct)",
+        "    fmt.Println(\"ML-KEM-768 match:\", bytes.Equal(ssSend, ssRecv))",
+        "",
+        "    pub, priv, err := mldsa65.GenerateKey(rand.Reader)",
+        "    if err != nil { panic(err) }",
+        "    msg := []byte(\"{{domain}}\")",
+        "    sig := make([]byte, mldsa65.SignatureSize)",
+        "    if err := mldsa65.SignTo(priv, msg, nil, false, sig); err != nil { panic(err) }",
+        "    fmt.Println(\"ML-DSA-65 valid:\", mldsa65.Verify(pub, msg, nil, sig))",
+        "}"
+      ],
+      "cnsa2": [
+        "// circl_pqc.go — Cloudflare CIRCL CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
+        "package main",
+        "",
+        "import (",
+        "    \"bytes\"",
+        "    \"crypto/rand\"",
+        "    \"fmt\"",
+        "    \"github.com/cloudflare/circl/kem/mlkem/mlkem1024\"",
+        "    \"github.com/cloudflare/circl/sign/mldsa/mldsa87\"",
+        ")",
+        "",
+        "func main() {",
+        "    pk, sk, err := mlkem1024.GenerateKeyPair(rand.Reader)",
+        "    if err != nil { panic(err) }",
+        "    ct := make([]byte, mlkem1024.CiphertextSize)",
+        "    ssSend := make([]byte, mlkem1024.SharedKeySize)",
+        "    seed := make([]byte, mlkem1024.EncapsulationSeedSize)",
+        "    if _, err := rand.Read(seed); err != nil { panic(err) }",
+        "    pk.EncapsulateTo(ct, ssSend, seed)",
+        "    ssRecv := make([]byte, mlkem1024.SharedKeySize)",
+        "    sk.DecapsulateTo(ssRecv, ct)",
+        "    fmt.Println(\"ML-KEM-1024 match:\", bytes.Equal(ssSend, ssRecv))",
+        "",
+        "    pub, priv, err := mldsa87.GenerateKey(rand.Reader)",
+        "    if err != nil { panic(err) }",
+        "    msg := []byte(\"{{domain}}\")",
+        "    sig := make([]byte, mldsa87.SignatureSize)",
+        "    if err := mldsa87.SignTo(priv, msg, nil, false, sig); err != nil { panic(err) }",
+        "    fmt.Println(\"ML-DSA-87 valid:\", mldsa87.Verify(pub, msg, nil, sig))",
+        "}"
+      ],
+      "compat": [
+        "// circl_pqc.go — Generic kem.Scheme Interface for Algorithm Agility",
+        "package main",
+        "",
+        "import (",
+        "    \"bytes\"",
+        "    \"fmt\"",
+        "    \"github.com/cloudflare/circl/kem/mlkem/mlkem768\"",
+        ")",
+        "",
+        "func main() {",
+        "    scheme := mlkem768.Scheme()",
+        "    pk, sk, err := scheme.GenerateKeyPair()",
+        "    if err != nil { panic(err) }",
+        "    ct, ssSend, err := scheme.Encapsulate(pk)",
+        "    if err != nil { panic(err) }",
+        "    ssRecv, err := scheme.Decapsulate(sk, ct)",
+        "    if err != nil { panic(err) }",
+        "    fmt.Println(scheme.Name(), \"match:\", bytes.Equal(ssSend, ssRecv))",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Cloudflare CIRCL GitHub Repository",
+        "url": "https://github.com/cloudflare/circl"
+      },
+      {
+        "label": "Go Package Docs: circl/kem/mlkem/mlkem768",
+        "url": "https://pkg.go.dev/github.com/cloudflare/circl/kem/mlkem/mlkem768"
+      },
+      {
+        "label": "Go Package Docs: circl/kem/mlkem/mlkem1024",
+        "url": "https://pkg.go.dev/github.com/cloudflare/circl/kem/mlkem/mlkem1024"
+      },
+      {
+        "label": "Go Package Docs: circl/sign/mldsa/mldsa65",
+        "url": "https://pkg.go.dev/github.com/cloudflare/circl/sign/mldsa/mldsa65"
+      },
+      {
+        "label": "Go Package Docs: circl/sign/mldsa/mldsa87",
+        "url": "https://pkg.go.dev/github.com/cloudflare/circl/sign/mldsa/mldsa87"
+      }
+    ]
+  },
+  {
+    "id": "rustcrypto-mlkem-pqc",
+    "name": "RustCrypto (ml-kem & ml-dsa Pure-Rust Crates)",
+    "category": "lang",
+    "lang": "rust",
+    "filename": "rustcrypto_pqc.rs",
+    "minVersion": "ml-kem 0.3.8 · ml-dsa 0.1.3 (Rust 1.89+/1.91+)",
+    "support": "Pure Rust no_std",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "rust",
+      "rustcrypto",
+      "ml-kem",
+      "ml-dsa",
+      "no_std",
+      "fips 203",
+      "fips 204"
+    ],
+    "summary": "Pure-Rust no_std implementations of FIPS 203 ML-KEM and FIPS 204 ML-DSA from RustCrypto using the standard kem and signature traits.",
+    "note": "Enable feature 'getrandom' for ml-kem (default enables 'alloc' only); ml-dsa enables 'alloc', 'getrandom', and 'pkcs8' by default. The RustCrypto ml-dsa README explicitly warns that the crate has not yet been independently audited — evaluate aws-lc-rs for FIPS-validated production workloads.",
+    "verify": {
+      "hybrid": "cargo check --features getrandom",
+      "cnsa2": "cargo check --features getrandom",
+      "compat": "cargo check --features getrandom"
+    },
+    "templates": {
+      "hybrid": [
+        "// Cargo.toml: ml-kem = { version = \"0.3.8\", features = [\"getrandom\", \"zeroize\"] }",
+        "//             ml-dsa = { version = \"0.1.3\", features = [\"zeroize\"] }",
+        "use ml_dsa::{Generate, Keypair, MlDsa65, Signer, SigningKey, Verifier};",
+        "use ml_kem::{MlKem768, kem::{Decapsulate, Encapsulate, Kem}};",
+        "",
+        "fn main() -> Result<(), ml_dsa::Error> {",
+        "    let (dk, ek) = MlKem768::generate_keypair();",
+        "    let (ct, k_send) = ek.encapsulate();",
+        "    let k_recv = dk.decapsulate(&ct);",
+        "    assert_eq!(k_send, k_recv);",
+        "",
+        "    let sk = SigningKey::<MlDsa65>::generate();",
+        "    let msg = b\"{{domain}}\";",
+        "    let sig = sk.sign(msg);",
+        "    sk.verifying_key().verify(msg, &sig)",
+        "}"
+      ],
+      "cnsa2": [
+        "// CNSA 2.0 Level 5 — RustCrypto MlKem1024 & MlDsa87",
+        "// Cargo.toml: ml-kem = { version = \"0.3.8\", features = [\"getrandom\", \"zeroize\"] }",
+        "//             ml-dsa = { version = \"0.1.3\", features = [\"zeroize\"] }",
+        "use ml_dsa::{Generate, Keypair, MlDsa87, Signer, SigningKey, Verifier};",
+        "use ml_kem::{MlKem1024, kem::{Decapsulate, Encapsulate, Kem}};",
+        "",
+        "fn main() -> Result<(), ml_dsa::Error> {",
+        "    let (dk, ek) = MlKem1024::generate_keypair();",
+        "    let (ct, k_send) = ek.encapsulate();",
+        "    let k_recv = dk.decapsulate(&ct);",
+        "    assert_eq!(k_send, k_recv);",
+        "",
+        "    let sk = SigningKey::<MlDsa87>::generate();",
+        "    let msg = b\"{{domain}}\";",
+        "    let sig = sk.sign(msg);",
+        "    sk.verifying_key().verify(msg, &sig)",
+        "}"
+      ],
+      "compat": [
+        "// Transitional no_std ML-KEM-768 with explicit feature gating",
+        "// Cargo.toml: ml-kem = { version = \"0.3.8\", default-features = false, features = [\"getrandom\"] }",
+        "use ml_kem::{MlKem768, kem::{Decapsulate, Encapsulate, Kem}};",
+        "",
+        "pub fn roundtrip() -> bool {",
+        "    let (dk, ek) = MlKem768::generate_keypair();",
+        "    let (ct, k_send) = ek.encapsulate();",
+        "    let k_recv = dk.decapsulate(&ct);",
+        "    k_send == k_recv",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "RustCrypto KEMs Repository (ml-kem)",
+        "url": "https://github.com/RustCrypto/KEMs"
+      },
+      {
+        "label": "docs.rs: ml-kem 0.3.8 Crate Documentation",
+        "url": "https://docs.rs/ml-kem/0.3.8/ml_kem/"
+      },
+      {
+        "label": "RustCrypto signatures Repository (ml-dsa)",
+        "url": "https://github.com/RustCrypto/signatures"
+      },
+      {
+        "label": "docs.rs: ml-dsa 0.1.3 Crate Documentation",
+        "url": "https://docs.rs/ml-dsa/0.1.3/ml_dsa/"
+      }
+    ]
+  },
+  {
+    "id": "bun-crypto-pqc",
+    "name": "Bun (node:crypto ML-KEM & ML-DSA via BoringSSL)",
+    "category": "lang",
+    "lang": "javascript",
+    "filename": "bun-pqc-crypto.ts",
+    "minVersion": "Bun main / PR #34549 (BoringSSL)",
+    "support": "node:crypto Keys & Sign",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "bun",
+      "javascript",
+      "typescript",
+      "node:crypto",
+      "boringssl",
+      "ml-kem",
+      "ml-dsa"
+    ],
+    "summary": "Generates ML-KEM-768/1024 and ML-DSA-44/65/87 KeyObjects, exports PEM/JWK (kty: AKP), and signs/verifies ML-DSA in Bun via vendored BoringSSL.",
+    "note": "PR #34549 (merged 2026-07-21) aligns Bun's node:crypto keygen, encrypted PKCS#8, PEM/JWK (kty: AKP) import/export, and ML-DSA sign/verify with Node.js v26.3.0 tests. Because vendored BoringSSL omits EVP paths for ML-KEM-512 and SLH-DSA, those variants are unsupported; crypto.encapsulate/decapsulate is not included in PR #34549.",
+    "verify": {
+      "hybrid": "bun -e 'const { generateKeyPairSync } = require(\"node:crypto\"); console.log(generateKeyPairSync(\"ml-kem-768\").publicKey.asymmetricKeyType);'",
+      "cnsa2": "bun -e 'const { generateKeyPairSync } = require(\"node:crypto\"); console.log(generateKeyPairSync(\"ml-kem-1024\").publicKey.asymmetricKeyType);'",
+      "compat": "bun -e 'const { generateKeyPairSync } = require(\"node:crypto\"); console.log(generateKeyPairSync(\"ml-dsa-65\").publicKey.asymmetricKeyType);'"
+    },
+    "templates": {
+      "hybrid": [
+        "// bun-pqc-crypto.ts — Bun node:crypto ML-KEM-768 & ML-DSA-65 (BoringSSL)",
+        "import { createPublicKey, generateKeyPairSync, sign, verify } from \"node:crypto\";",
+        "",
+        "const kem = generateKeyPairSync(\"ml-kem-768\");",
+        "const kemJwk = kem.publicKey.export({ format: \"jwk\" });",
+        "const kemPub = createPublicKey({ key: kemJwk, format: \"jwk\" });",
+        "console.log(kemPub.asymmetricKeyType, kemJwk.kty, kemJwk.alg);",
+        "",
+        "const dsa = generateKeyPairSync(\"ml-dsa-65\");",
+        "const payload = Buffer.from(\"{{domain}}\");",
+        "const signature = sign(undefined, payload, dsa.privateKey);",
+        "console.log(\"ML-DSA-65 valid:\", verify(undefined, payload, dsa.publicKey, signature));"
+      ],
+      "cnsa2": [
+        "// bun-pqc-crypto.ts — Bun node:crypto CNSA 2.0 Level 5 (ML-KEM-1024 & ML-DSA-87)",
+        "import { createPublicKey, generateKeyPairSync, sign, verify } from \"node:crypto\";",
+        "",
+        "const kem = generateKeyPairSync(\"ml-kem-1024\");",
+        "const kemJwk = kem.publicKey.export({ format: \"jwk\" });",
+        "const kemPub = createPublicKey({ key: kemJwk, format: \"jwk\" });",
+        "console.log(kemPub.asymmetricKeyType, kemJwk.kty, kemJwk.alg);",
+        "",
+        "const dsa = generateKeyPairSync(\"ml-dsa-87\");",
+        "const payload = Buffer.from(\"{{domain}}\");",
+        "const signature = sign(undefined, payload, dsa.privateKey);",
+        "console.log(\"ML-DSA-87 valid:\", verify(undefined, payload, dsa.publicKey, signature));"
+      ],
+      "compat": [
+        "// bun-pqc-crypto.ts — ML-DSA-44/65 KeyGen & Encrypted PKCS#8 Export",
+        "import { createPrivateKey, generateKeyPairSync } from \"node:crypto\";",
+        "",
+        "const { privateKey } = generateKeyPairSync(\"ml-dsa-65\");",
+        "const pem = privateKey.export({",
+        "  type: \"pkcs8\",",
+        "  format: \"pem\",",
+        "  cipher: \"aes-256-cbc\",",
+        "  passphrase: process.env.PQC_KEY_PASSPHRASE ?? \"change-me\",",
+        "});",
+        "const reloaded = createPrivateKey({",
+        "  key: pem,",
+        "  passphrase: process.env.PQC_KEY_PASSPHRASE ?? \"change-me\",",
+        "});",
+        "console.log(\"Reloaded key type:\", reloaded.asymmetricKeyType);"
+      ]
+    },
+    "references": [
+      {
+        "label": "Bun PR #34549: node:crypto ML-DSA and ML-KEM Key Support",
+        "url": "https://github.com/oven-sh/bun/pull/34549"
+      },
+      {
+        "label": "Bun crypto-pqc.test.ts (Upstream Node v26.3.0 PQC Test Suite)",
+        "url": "https://github.com/oven-sh/bun/blob/main/test/js/node/crypto/crypto-pqc.test.ts"
+      }
+    ]
   }
 ]

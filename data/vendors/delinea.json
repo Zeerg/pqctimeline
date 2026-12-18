@@ -1,0 +1,47 @@
+{
+  "id": "delinea",
+  "name": "Delinea",
+  "group": "net-sec",
+  "cryptoStack": "Secret Server QuantumLock (ML-KEM) · AES-256 Vault Encryption",
+  "posture": "Secret Server QuantumLock (Delinea Platform) adds an optional ML-KEM asymmetric layer for static high-value secrets; RPC-rotated credentials stay on classical vault crypto",
+  "roadmapUrl": "https://docs.delinea.com/online-help/secret-server/secret-operations/secret-access-workflow/quantumlocks/using-quantumlocks/index.htm",
+  "updated": "2026-12-18",
+  "summary": "Delinea introduced quantum-safe secret protection on the Delinea Platform in March 2024 and documents `QuantumLock` (formerly DoubleLock) in Secret Server to wrap high-value static credentials with `ML-KEM` (originally CRYSTALS-Kyber).",
+  "products": [
+    {
+      "name": "Secret Server QuantumLock (Delinea Platform)",
+      "type": "PAM / Secrets Vault",
+      "surface": "At-Rest Secret Encryption · SaaS & 12.4.x",
+      "status": "ready",
+      "statusLabel": "QuantumLock GA",
+      "details": [
+        "Adds an independent asymmetric encryption layer over Secret Server secrets using NIST-standardized `ML-KEM` (announced March 2024 as CRYSTALS-Kyber on the Delinea Platform).",
+        "Protects static high-value assets such as global admin and root passwords using a user-supplied password key separate from standard RBAC and vault administrator access."
+      ]
+    },
+    {
+      "name": "Automated Rotation & Heartbeat-Managed Secrets",
+      "type": "PAM Workflow Automation",
+      "surface": "Remote Password Changing (RPC) · Heartbeats",
+      "status": "impacted",
+      "statusLabel": "Incompatible with QuantumLock",
+      "details": [
+        "Enabling `QuantumLock` disables Remote Password Changing (RPC) and heartbeat checks, so frequently rotated privileged accounts cannot use this layer and remain protected by standard vault encryption."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Delinea Docs: Using QuantumLocks in Secret Server (12.4.x)",
+      "url": "https://docs.delinea.com/online-help/secret-server/secret-operations/secret-access-workflow/quantumlocks/using-quantumlocks/index.htm"
+    },
+    {
+      "label": "Delinea News: Quantum-Safe Encryption for Privileged Accounts (Mar 2024)",
+      "url": "https://delinea.com/news/delinea-industry-first-quantum-safe-encryption-privileged-accounts"
+    },
+    {
+      "label": "Delinea Blog: Transitioning to Quantum-Safe Encryption (QuantumLock & ML-KEM)",
+      "url": "https://delinea.com/blog/quantum-safe-encryption"
+    }
+  ]
+}
