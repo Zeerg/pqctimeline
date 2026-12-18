@@ -1,0 +1,63 @@
+{
+  "id": "caliptra",
+  "name": "Caliptra (CHIPS Alliance)",
+  "group": "hw-pki",
+  "cryptoStack": "Adams Bridge PQC Accelerator · ML-DSA-87 · ML-KEM · LMS",
+  "posture": "Open-source silicon Root of Trust: 2.0/2.1 add Adams Bridge ML-DSA & ML-KEM hardware; 1.1/1.3 add LMS HW & ML-DSA-87 SW",
+  "roadmapUrl": "https://github.com/chipsalliance/Caliptra",
+  "updated": "2026-12-18",
+  "summary": "CHIPS Alliance's open-source Caliptra integrated silicon Root of Trust IP and firmware progresses from hardware-accelerated `LMS` (`1.1`) and software `ML-DSA-87` `PQ.DevID` retrofit (`1.3`) to the `Adams Bridge` post-quantum hardware accelerator in `2.0` (`ML-DSA` firmware signatures) and `2.1` (`ML-KEM` and `ML-DSA` External-Mu mode).",
+  "products": [
+    {
+      "name": "Caliptra 2.0 / 2.1 (Adams Bridge PQC Accelerator)",
+      "type": "Silicon Root of Trust IP & Firmware",
+      "surface": "ML-DSA FW Sig · ML-KEM · External-Mu",
+      "status": "ready",
+      "statusLabel": "2.1 Spec & FW Released",
+      "details": [
+        "Caliptra `2.0` (`rom-2.0.x` / `fw-2.0.x`, RTL `2.0.2+`) adds `ML-DSA` firmware signature verification backed by the `Adams Bridge` PQC hardware accelerator.",
+        "Caliptra `2.1` (`rom-2.1.3-1` / `fw-2.1.5`) adds `ML-KEM` and `ML-DSA` External-Mu mode support in `Adams Bridge`."
+      ]
+    },
+    {
+      "name": "Caliptra 1.1 / 1.3 (LMS HW & ML-DSA-87 SW Retrofit)",
+      "type": "Silicon Root of Trust (1.x Generation)",
+      "surface": "LMS_SIGNATURE_VERIFY · PQ.DevID ML-DSA-87",
+      "status": "ready",
+      "statusLabel": "LMS HW / ML-DSA SW",
+      "details": [
+        "Caliptra `1.1` provides hardware-accelerated `LMS` verification and the `LMS_SIGNATURE_VERIFY` runtime mailbox command.",
+        "Caliptra `1.3` introduces a firmware-only retrofit of an `ML-DSA-87` (`FIPS 204`) `PQ.DevID` identity chain alongside ECDSA DICE (`MLDSA87_SIGNATURE_VERIFY`, `INVOKE_DPE_MLDSA87`, `CERTIFY_KEY_EXTENDED_MLDSA87`, `SIGN_WITH_EXPORTED_MLDSA`), advertised via `RT_MLDSA_ATTESTATION`."
+      ]
+    },
+    {
+      "name": "Caliptra 1.0 & 1.x Software-Only ML-DSA Latency",
+      "type": "Legacy RoT Silicon",
+      "surface": "No PQC HW Accelerator",
+      "status": "impacted",
+      "statusLabel": "Plan 2.x Silicon Upgrade",
+      "details": [
+        "Caliptra `1.0` predates hardware `LMS` acceleration and `ML-DSA-87` runtime commands.",
+        "Caliptra `1.3` runs `ML-DSA-87` purely in software without PQC hardware acceleration, resulting in significant tail latency on commands such as `CERTIFY_KEY_EXTENDED_MLDSA87`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "CHIPS Alliance Caliptra Repository (1.x / 2.0 / 2.1 Feature Matrix)",
+      "url": "https://github.com/chipsalliance/Caliptra"
+    },
+    {
+      "label": "Caliptra Documentation Site",
+      "url": "https://chipsalliance.github.io/Caliptra/"
+    },
+    {
+      "label": "Caliptra Software Releases (rom-2.1.x / fw-2.1.x)",
+      "url": "https://github.com/chipsalliance/caliptra-sw/releases"
+    },
+    {
+      "label": "CHIPS Alliance Caliptra Workgroup",
+      "url": "https://www.chipsalliance.org/workgroups/caliptra/"
+    }
+  ]
+}

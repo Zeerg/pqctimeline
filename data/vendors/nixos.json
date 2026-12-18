@@ -1,0 +1,66 @@
+{
+  "id": "nixos",
+  "name": "NixOS",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.5.9 / 4.1.1 · OpenSSH 10.6p2 · ML-DSA 44/Ed25519 Host Key",
+  "posture": "NixOS 26.11 ships OpenSSL 3.5/4.1, OpenSSH 10.6p2, and generates hybrid ML-DSA 44/Ed25519 SSH host keys by default",
+  "roadmapUrl": "https://nixos.org/manual/nixos/stable/release-notes",
+  "updated": "2026-12-18",
+  "summary": "NixOS `26.11` (\"Zokor\") packages OpenSSL `3.5.9`/`4.1.1` and OpenSSH `10.6p2`, and enables **default generation of hybrid post-quantum `ML-DSA 44`/`Ed25519` SSH host keys** (`/etc/ssh/ssh_host_mldsa44_ed25519_key`) in `services.openssh`. Nixpkgs also ships `services.rosenpass` for post-quantum WireGuard PSK rotation.",
+  "products": [
+    {
+      "name": "NixOS 26.11 (\"Zokor\") & 26.05 (\"Yarara\")",
+      "type": "Declarative Linux OS",
+      "surface": "OpenSSL 3.5 / 4.1 · OpenSSH 10.6p2 · ML-DSA 44/Ed25519",
+      "status": "ready",
+      "statusLabel": "Default On + Hybrid Host Key",
+      "details": [
+        "`nixos-26.11` packages OpenSSL `3.5.9` and `4.1.1` plus OpenSSH `10.6p2`; release notes document that `services.openssh` now generates `/etc/ssh/ssh_host_mldsa44_ed25519_key` by default.",
+        "`nixos-26.05` packages OpenSSL `3.5.10`/`3.6.5`/`4.0.4`/`4.1.1` and OpenSSH `10.6p2`; NixOS modules also include `services.rosenpass` for post-quantum WireGuard."
+      ]
+    },
+    {
+      "name": "NixOS 25.11 (\"Xantusia\")",
+      "type": "Declarative Linux OS (Previous Stable)",
+      "surface": "OpenSSL 3.6.2 / 4.0.1 · OpenSSH 10.3p1",
+      "status": "in-progress",
+      "statusLabel": "Upgrade to 26.11 for Host Key",
+      "details": [
+        "Ships OpenSSL `3.6.2`/`4.0.1` and OpenSSH `10.3p1` (with `mlkem768x25519-sha256`), predating the `26.11` default hybrid `ML-DSA 44`/`Ed25519` SSH host key generation."
+      ]
+    },
+    {
+      "name": "NixOS 25.05 (\"Warbler\") & Older Pinned Flakes",
+      "type": "Legacy NixOS Branches",
+      "surface": "OpenSSL 3.4.3 · OpenSSH 10.0p2",
+      "status": "impacted",
+      "statusLabel": "OpenSSL Pre-3.5",
+      "details": [
+        "`nixos-25.05` ships OpenSSL `3.4.3` (lacking native FIPS 203/204/205 support in OpenSSL), even though OpenSSH `10.0p2` is present.",
+        "Update flake inputs (`nixpkgs`) to `nixos-26.11` or `nixos-26.05` for native OpenSSL 3.5+/4.1 PQC support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "NixOS Stable Manual: Release Notes (services.openssh ML-DSA 44/Ed25519 Host Key)",
+      "url": "https://nixos.org/manual/nixos/stable/release-notes"
+    },
+    {
+      "label": "NixOS 26.11 Release Announcement (Zokor)",
+      "url": "https://nixos.org/blog/announcements/2026/nixos-2611/"
+    },
+    {
+      "label": "NixOS 26.05 Release Announcement (Yarara)",
+      "url": "https://nixos.org/blog/announcements/2026/nixos-2605/"
+    },
+    {
+      "label": "Nixpkgs nixos-26.11: openssl/default.nix",
+      "url": "https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/development/libraries/openssl/default.nix"
+    },
+    {
+      "label": "Nixpkgs nixos-26.11: openssh/default.nix",
+      "url": "https://github.com/NixOS/nixpkgs/blob/nixos-26.11/pkgs/tools/networking/openssh/default.nix"
+    }
+  ]
+}

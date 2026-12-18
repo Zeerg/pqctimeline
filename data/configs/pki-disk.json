@@ -2696,5 +2696,91 @@
         "url": "https://www.rfc-editor.org/rfc/rfc4210"
       }
     ]
+  },
+  {
+    "id": "openbao-pqc",
+    "name": "OpenBao (v2.7+ TLS, PKI & Transit ML-DSA)",
+    "category": "pki-disk",
+    "lang": "hcl",
+    "filename": "openbao-pqc.hcl",
+    "minVersion": "OpenBao v2.7.0+",
+    "support": "Native ML-KEM TLS & ML-DSA PKI/Transit",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "openbao",
+      "secrets manager",
+      "pki",
+      "transit",
+      "ml-dsa",
+      "ml-kem",
+      "SecP384r1MLKEM1024",
+      "MLKEM1024"
+    ],
+    "summary": "Configures OpenBao v2.7+ TCP listener tls_key_exchange_preferences for hybrid or pure ML-KEM-1024 TLS 1.3, plus ML-DSA CA and Transit signing keys.",
+    "note": "OpenBao v2.7.0 (released Sep 23, 2026) added tls_key_exchange_preferences (accepted values: CurveP256, CurveP384, CurveP521, SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519, X25519MLKEM768, MLKEM1024), PKI ML-DSA (key_type=mldsa, key_bits=44|65|87), and Transit keys (mldsa-44|65|87). Go's OCSP implementation does not yet support ML-DSA issuers.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:8200 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/openbao/openbao.hcl — Hybrid Modern (OpenBao v2.7+)",
+        "listener \"tcp\" {",
+        "  address                      = \"0.0.0.0:8200\"",
+        "  tls_cert_file                = \"/etc/openbao/tls/{{domain}}-fullchain.pem\"",
+        "  tls_key_file                 = \"/etc/openbao/tls/{{domain}}-privkey.pem\"",
+        "  tls_min_version              = \"tls13\"",
+        "  tls_key_exchange_preferences = [\"X25519MLKEM768\", \"SecP256r1MLKEM768\", \"X25519\", \"CurveP256\"]",
+        "}",
+        "",
+        "# CLI: Create ML-DSA-65 Transit signing key & PKI root CA",
+        "# bao write -f transit/keys/{{domain_slug}}-sign type=mldsa-65",
+        "# bao write pki/root/generate/internal common_name=\"{{domain}} Root CA\" key_type=mldsa key_bits=65"
+      ],
+      "cnsa2": [
+        "# /etc/openbao/openbao.hcl — CNSA 2.0 (OpenBao v2.7+ Level 5)",
+        "listener \"tcp\" {",
+        "  address                      = \"0.0.0.0:8200\"",
+        "  tls_cert_file                = \"/etc/openbao/tls/{{domain}}-fullchain.pem\"",
+        "  tls_key_file                 = \"/etc/openbao/tls/{{domain}}-privkey.pem\"",
+        "  tls_min_version              = \"tls13\"",
+        "  tls_key_exchange_preferences = [\"SecP384r1MLKEM1024\", \"MLKEM1024\"]",
+        "}",
+        "",
+        "# CLI: Create ML-DSA-87 Transit signing key & PKI root CA (note: OCSP unavailable for ML-DSA issuers)",
+        "# bao write -f transit/keys/{{domain_slug}}-sign type=mldsa-87",
+        "# bao write pki/root/generate/internal common_name=\"{{domain}} CNSA2 Root CA\" key_type=mldsa key_bits=87"
+      ],
+      "compat": [
+        "# /etc/openbao/openbao.hcl — Transitional (TLS 1.3 PQ + TLS 1.2 Fallback)",
+        "listener \"tcp\" {",
+        "  address                      = \"0.0.0.0:8200\"",
+        "  tls_cert_file                = \"/etc/openbao/tls/{{domain}}-fullchain.pem\"",
+        "  tls_key_file                 = \"/etc/openbao/tls/{{domain}}-privkey.pem\"",
+        "  tls_min_version              = \"tls12\"",
+        "  tls_key_exchange_preferences = [\"X25519MLKEM768\", \"X25519\", \"CurveP256\", \"CurveP384\"]",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "OpenBao v2.7.0 Release Notes (ML-DSA & Pure-PQC TLS)",
+        "url": "https://github.com/openbao/openbao/releases/tag/v2.7.0"
+      },
+      {
+        "label": "OpenBao TCP Listener Configuration (tls_key_exchange_preferences)",
+        "url": "https://openbao.org/docs/configuration/listener/tcp/"
+      },
+      {
+        "label": "OpenBao Transit Secrets Engine (mldsa-44/65/87)",
+        "url": "https://openbao.org/docs/secrets/transit/"
+      },
+      {
+        "label": "OpenBao PKI Secrets Engine Documentation",
+        "url": "https://openbao.org/docs/secrets/pki/"
+      }
+    ]
   }
 ]

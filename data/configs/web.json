@@ -1610,5 +1610,101 @@
         "url": "https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/"
       }
     ]
+  },
+  {
+    "id": "apache-traffic-server-pqc",
+    "name": "Apache Traffic Server (ATS 10.2+ / 11.x)",
+    "category": "web",
+    "lang": "yaml",
+    "filename": "ats-records-pqc.yaml",
+    "minVersion": "ATS 10.2+ · OpenSSL 3.5+",
+    "support": "Native OpenSSL 3.5+",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "apache traffic server",
+      "ats",
+      "records.yaml",
+      "sni.yaml",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "openssl"
+    ],
+    "summary": "Configures hybrid and CNSA 2.0 ML-KEM TLS 1.3 groups globally in records.yaml and per-SNI in sni.yaml, with built-in negotiated-group telemetry.",
+    "note": "Build or link Traffic Server against OpenSSL 3.5+. Setting proxy.config.ssl.server.version.min to 3 enforces TLS 1.3 (2 is TLS 1.2). ATS tracks client hybrid negotiations under metric proxy.process.ssl.group.user_agent.X25519MLKEM768.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/trafficserver/records.yaml — Hybrid Modern (Recommended)",
+        "# Requires: Apache Traffic Server 10.2+ linked against OpenSSL 3.5+",
+        "records:",
+        "  ssl:",
+        "    server:",
+        "      version:",
+        "        min: 3 # 3 = TLS 1.3 only",
+        "      TLSv1_3:",
+        "        cipher_suites: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "      groups_list: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256\"",
+        "    client:",
+        "      groups_list: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256\"",
+        "",
+        "# Optional per-SNI override in /etc/trafficserver/sni.yaml:",
+        "# sni:",
+        "#   - fqdn: {{domain}}",
+        "#     server_groups_list: \"X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256\"",
+        "#",
+        "# Monitor negotiated groups: traffic_ctl metric get proxy.process.ssl.group.user_agent.X25519MLKEM768"
+      ],
+      "cnsa2": [
+        "# /etc/trafficserver/records.yaml — CNSA 2.0 (Level 5 / ML-KEM-1024)",
+        "# Requires: Apache Traffic Server 10.2+ linked against OpenSSL 3.5+",
+        "records:",
+        "  ssl:",
+        "    server:",
+        "      version:",
+        "        min: 3 # 3 = TLS 1.3 only",
+        "      TLSv1_3:",
+        "        cipher_suites: \"TLS_AES_256_GCM_SHA384\"",
+        "      groups_list: \"SecP384r1MLKEM1024:MLKEM1024\"",
+        "    client:",
+        "      groups_list: \"SecP384r1MLKEM1024:MLKEM1024\"",
+        "",
+        "# Optional per-SNI override in /etc/trafficserver/sni.yaml:",
+        "# sni:",
+        "#   - fqdn: {{domain}}",
+        "#     server_groups_list: \"SecP384r1MLKEM1024:MLKEM1024\""
+      ],
+      "compat": [
+        "# /etc/trafficserver/records.yaml — Transitional (PQ + Hardened TLS 1.2)",
+        "records:",
+        "  ssl:",
+        "    server:",
+        "      version:",
+        "        min: 2 # 2 = TLS 1.2 minimum",
+        "      TLSv1_3:",
+        "        cipher_suites: \"TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256\"",
+        "      groups_list: \"X25519MLKEM768:X25519:P-256:P-384\"",
+        "    client:",
+        "      groups_list: \"X25519MLKEM768:X25519:P-256:P-384\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Apache Traffic Server records.yaml TLS Configuration",
+        "url": "https://docs.trafficserver.apache.org/en/latest/admin-guide/files/records.yaml.en.html"
+      },
+      {
+        "label": "Apache Traffic Server sni.yaml server_groups_list",
+        "url": "https://docs.trafficserver.apache.org/en/latest/admin-guide/files/sni.yaml.en.html"
+      },
+      {
+        "label": "Apache Traffic Server What's New (X25519MLKEM768 Metric)",
+        "url": "https://docs.trafficserver.apache.org/en/latest/release-notes/whats-new.en.html"
+      }
+    ]
   }
 ]

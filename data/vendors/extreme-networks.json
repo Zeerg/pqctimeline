@@ -1,0 +1,58 @@
+{
+  "id": "extreme-networks",
+  "name": "Extreme Networks",
+  "group": "net-sec",
+  "cryptoStack": "Switch Engine 34.1.1+ OpenSSH · TLS 1.3 (RadSec / Syslog TLS) · Fabric Engine MACsec",
+  "posture": "Switch Engine 34.1.1 ships mlkem768x25519-sha256 OpenSSH by default and hybrid PQC in RADIUS TLS / Syslog TLS across universal switches; Fabric Engine MACsec uses classical keying",
+  "roadmapUrl": "https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/content/documents/Switch_Operating_Systems/Common_EXOS_Switch_Engine/34.1.1/pqc_algorithms_in_openssh.shtml",
+  "updated": "2026-12-18",
+  "summary": "Extreme Networks added hybrid post-quantum key exchange (`mlkem768x25519-sha256`) for OpenSSH management and hybrid PQC for RADIUS over TLS (RadSec) and Syslog TLS in `Switch Engine 34.1.1` (December 2026).",
+  "products": [
+    {
+      "name": "Switch Engine 34.1.1+ OpenSSH PQC",
+      "type": "Enterprise Switch OS / Management",
+      "surface": "SSH Server & Client KEX",
+      "status": "ready",
+      "statusLabel": "Switch Engine 34.1.1+ GA",
+      "details": [
+        "Enables hybrid `mlkem768x25519-sha256` by default on all Switch Engine `34.1.1+` platforms (negotiated with OpenSSH 9.5+ peers or another `34.1.1+` switch; toggleable via `configure ssh2 enable post-quantum kex-algorithm mlkem768x25519-sha256`).",
+        "Operational caveat: `sshd` advertises only `ssh-rsa` (SHA-1) as its default host-key algorithm, which OpenSSH `8.8+` clients reject unless the switch host key is changed to `rsa-sha2-512` or the client passes `-o HostKeyAlgorithms=+ssh-rsa`."
+      ]
+    },
+    {
+      "name": "Switch Engine 34.1.1+ RADIUS TLS (RadSec) & Syslog TLS",
+      "type": "AAA / Telemetry Transport",
+      "surface": "TLS 1.3 · 4120–7720 Series Switches",
+      "status": "ready",
+      "statusLabel": "Switch Engine 34.1.1+ GA",
+      "details": [
+        "Hybrid post-quantum cryptography in RADIUS TLS and Syslog TLS shipped in Switch Engine `34.1.1` across the `4120`, `4220`, `5120`, `5320`, `5420`, `5520`, `5720`, `7520`, and `7720` Series.",
+        "Requires the RADIUS server to enforce TLS 1.3 only (`tls_min_version = \"1.3\"` and `tls_max_version = \"1.3\"`) for `ML-KEM` negotiation."
+      ]
+    },
+    {
+      "name": "Fabric Engine (VOSS) MACsec & Link Encryption",
+      "type": "Data-Plane Switching / Fabric",
+      "surface": "IEEE 802.1AE MACsec · MKA / CAK",
+      "status": "impacted",
+      "statusLabel": "Classical Keying Only",
+      "details": [
+        "Fabric Engine MACsec relies on IEEE 802.1AE with static CAK or MKA key agreement and GCM-AES cipher suites; no `ML-KEM` or `ML-DSA` support is documented in the reviewed Fabric Engine guide."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Extreme Networks: Switch Engine v34.1.1 User Guide — PQC Algorithms in OpenSSH",
+      "url": "https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/content/documents/Switch_Operating_Systems/Common_EXOS_Switch_Engine/34.1.1/pqc_algorithms_in_openssh.shtml"
+    },
+    {
+      "label": "Extreme Networks: Switch Engine v34.1.x Support Feature Matrix (RadSec & Syslog TLS PQC)",
+      "url": "https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.x%20Support%20Feature%20Matrix/Switch_Operating_Systems/Switch_Engine/Support_Feature_Matrix/commonfeaturetableconrefsource_gtoi_switchengineexos.shtml"
+    },
+    {
+      "label": "Extreme Networks: Fabric Engine User Guide — MACsec Fundamentals",
+      "url": "https://documentation.extremenetworks.com/FABRICENGINE/SW/902/FabricEngineUserGuide/GUID-797C664C-5A92-43EC-A463-A4F1DCB050E6.shtml"
+    }
+  ]
+}

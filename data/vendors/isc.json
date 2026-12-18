@@ -1,0 +1,48 @@
+{
+  "id": "isc",
+  "name": "ISC (BIND 9)",
+  "group": "net-sec",
+  "cryptoStack": "BIND 9 DNSSEC · OpenSSL 3 · Experimental liboqs / oqs-provider",
+  "posture": "Active PQC DNSSEC research and liboqs field testing in modified BIND 9; production DNSSEC releases remain classical-only pending IETF algorithm standards and UDP sizing solutions",
+  "roadmapUrl": "https://www.isc.org/blogs/2024-pqc-study/",
+  "updated": "2026-12-18",
+  "summary": "Internet Systems Consortium (ISC) maintains BIND 9 and participates in PQC DNSSEC field studies and protocol benchmarking, highlighting how large `ML-DSA`, `SLH-DSA`, Falcon, and XMSS signatures strain UDP transport and fragmentation limits.",
+  "products": [
+    {
+      "name": "BIND 9 PQC DNSSEC Research (liboqs / oqs-provider)",
+      "type": "Authoritative & Recursive DNS",
+      "surface": "Experimental DNSSEC Signing & Validation",
+      "status": "in-progress",
+      "statusLabel": "Field Study / Prototype",
+      "details": [
+        "Modified BIND 9 using Open Quantum Safe `liboqs` and `oqs-provider` (via OpenSSL 3) to test live DNSSEC zones signed with Falcon, Dilithium (`ML-DSA`), SPHINCS+ (`SLH-DSA`), and stateful XMSS.",
+        "ISC developer Ondřej Surý published updated 2025 PQC DNSSEC presentation materials evaluating DNS wire-size, TCP fallback, and protocol trade-offs ahead of standardized IETF code points."
+      ]
+    },
+    {
+      "name": "BIND 9 Production DNSSEC",
+      "type": "Production DNS Server",
+      "surface": "Zone Signing · Validation",
+      "status": "impacted",
+      "statusLabel": "Classical Algorithms Only",
+      "details": [
+        "Stable production BIND 9 releases document classical DNSSEC signing algorithms (RSA, ECDSA, and EdDSA) via `dnssec-policy` and `dnssec-keygen`.",
+        "Native PQC DNSSEC remains blocked on finalized IETF standards for algorithm IDs and large-signature transport over DNS."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "ISC Blog: BIND & liboqs — A PQC DNSSEC Field Study",
+      "url": "https://www.isc.org/blogs/2024-pqc-study/"
+    },
+    {
+      "label": "ISC Presentation: PQC for DNSSEC (Ondřej Surý, June 2025 PDF)",
+      "url": "https://www.isc.org/docs/osury_pqc_dnssec_presentation0625.pdf"
+    },
+    {
+      "label": "BIND 9 Stable Documentation: DNSSEC Guide",
+      "url": "https://bind9.readthedocs.io/en/stable/dnssec-guide.html"
+    }
+  ]
+}

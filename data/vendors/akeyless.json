@@ -1,0 +1,58 @@
+{
+  "id": "akeyless",
+  "name": "Akeyless",
+  "group": "net-sec",
+  "cryptoStack": "Go TLS 1.3 · Distributed Fragments Cryptography (DFC) · Classic Keys (FIPS 203/204)",
+  "posture": "Hybrid X25519MLKEM768 TLS 1.3 default on SaaS paths; Gateway 5.8.0+ ships ML-DSA and ML-KEM (via HPKE) Classic Keys; SLH-DSA planned for early 2027",
+  "roadmapUrl": "https://docs.akeyless.io/docs/gateway-pqc-support-reference",
+  "updated": "2026-12-18",
+  "summary": "Akeyless ships hybrid post-quantum TLS 1.3 (`X25519MLKEM768`) by default on SaaS connections and adds NIST FIPS 203 (`ML-KEM`) and FIPS 204 (`ML-DSA`) Classic Keys starting in Gateway `5.8.0`.",
+  "products": [
+    {
+      "name": "Akeyless SaaS & Gateway Hybrid TLS 1.3",
+      "type": "Secrets Manager / KMS Transport",
+      "surface": "Client-to-SaaS · Gateway-to-SaaS · Client-to-Gateway",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 GA",
+      "details": [
+        "Client-to-Akeyless SaaS and Gateway-to-Akeyless SaaS connections enable `X25519MLKEM768` hybrid TLS 1.3 key exchange by default with no customer configuration required.",
+        "Client-to-Gateway endpoints support `X25519MLKEM768` once `MIN_TLS_VERSION=TLSv1.3` is configured across the Gateway cluster (Go runtime negotiates the hybrid group automatically)."
+      ]
+    },
+    {
+      "name": "Post-Quantum Classic Keys (ML-DSA & ML-KEM)",
+      "type": "Managed Keys & HPKE Encryption",
+      "surface": "FIPS 204 Signing · FIPS 203 HPKE · DFC At-Rest",
+      "status": "ready",
+      "statusLabel": "Gateway 5.8.0+ GA",
+      "details": [
+        "Requires every connected Akeyless Gateway to run `5.8.0` or later; supports `MLDSA44`, `MLDSA65`, and `MLDSA87` (FIPS 204 signing, generation or import via `--key-data`).",
+        "Supports `MLKEM768`, `MLKEM1024`, and hybrid `MLKEM768X25519` (X-Wing) encryption via HPKE (RFC 9180); `ML-KEM` keys must be generated in Akeyless (key import is not supported). Stored secrets remain encrypted with `AES-256-GCM` under DFC."
+      ]
+    },
+    {
+      "name": "SLH-DSA (FIPS 205) Classic Keys",
+      "type": "Stateless Hash-Based Signatures",
+      "surface": "Long-Lived Signing · Certificates",
+      "status": "in-progress",
+      "statusLabel": "Slated Early 2027",
+      "details": [
+        "Akeyless documents `SLH-DSA` (NIST FIPS 205) hash-based signatures as slated for early 2027 in its PQC release roadmap."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Akeyless Docs: Gateway PQC Support Reference (X25519MLKEM768)",
+      "url": "https://docs.akeyless.io/docs/gateway-pqc-support-reference"
+    },
+    {
+      "label": "Akeyless Docs: Post-Quantum Classic Keys (ML-DSA & ML-KEM)",
+      "url": "https://docs.akeyless.io/docs/post-quantum-classic-keys"
+    },
+    {
+      "label": "Akeyless Blog: Post-Quantum Cryptography — How Akeyless Protects Data Today",
+      "url": "https://www.akeyless.io/blog/post-quantum-akeyless-hybrid-tls-1-3/"
+    }
+  ]
+}
