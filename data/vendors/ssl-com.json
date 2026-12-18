@@ -2,21 +2,31 @@
   "id": "ssl-com",
   "name": "SSL.com",
   "group": "hw-pki",
-  "cryptoStack": "Public WebPKI CA · eSigner Cloud Signing · S/MIME & Code Signing",
-  "posture": "Public TLS certificates remain classical (ECDSA/RSA); avoid P-256 CA chains before Chrome's Mar 15, 2027 cutoff",
-  "roadmapUrl": "https://www.ssl.com/article/securing-pki-with-quantum-resistant-solutions/",
-  "summary": "SSL.com issues public WebPKI, S/MIME, and code-signing certificates and operates the `eSigner` cloud signing service. Public TLS issuance stays classical until browsers adopt Merkle Tree Certificates or ML-DSA chains, so the immediate task is moving off `ECDSA P-256` CA keys ahead of Chrome's March 15, 2027 distrust date.",
+  "cryptoStack": "Public WebPKI CA \u00b7 eSigner Cloud Signing \u00b7 S/MIME & Code Signing",
+  "posture": "Private PKI supports FIPS 204 ML-DSA and FIPS 205 SLH-DSA (Dec 2026 docs); public TLS remains classical while replacing 4 P-256 subordinate CAs with P-384",
+  "roadmapUrl": "https://www.ssl.com/article/ssl-post-quantum-cryptography-recommendations/",
+  "summary": "SSL.com documents support for NIST-standardized `ML-DSA` (FIPS 204) and `SLH-DSA` (FIPS 205) signature algorithms in its Private PKI offering (December 16, 2026 guidance). Publicly trusted TLS certificates remain classical (`RSA-3072`/`4096`, `ECDSA P-384`) while SSL.com replaces four NIST `P-256` subordinate CAs with `P-384` subordinate CAs ahead of browser distrust deadlines.",
   "products": [
     {
-      "name": "Public TLS Certificates (DV/OV/EV)",
-      "type": "Public WebPKI CA",
-      "surface": "ECDSA / RSA Server Certificates",
-      "status": "in-progress",
-      "statusLabel": "Classical · Use P-384 / RSA-3072",
+      "name": "SSL.com Private PKI",
+      "type": "Enterprise Private Certificate Authority",
+      "surface": "Private X.509 Issuance \u00b7 ML-DSA & SLH-DSA",
+      "status": "ready",
+      "statusLabel": "ML-DSA & SLH-DSA Supported",
       "details": [
-        "Request `ECDSA P-384` or `RSA-3072` end-entity keys and verify the issuing chain does not rely on `P-256` CA keys before Chrome's March 15, 2027 cutoff.",
-        "Automate renewal via ACME to prepare for 47-day certificate lifetimes.",
-        "The `Cloudflare TLS Issuing ECC CA 4` (12.9M) and `CA 3` (1.8M) intermediates operated under SSL.com signed 14.7M Nov 2026 certificates and are among the 64 `P-256` issuing CAs affected by Chrome's March 15, 2027 distrust."
+        "SSL.com's December 16, 2026 PQC recommendations and FAQ confirm Private PKI supports NIST-standardized `ML-DSA` (FIPS 204) and `SLH-DSA` (FIPS 205) post-quantum signature algorithms.",
+        "Intended for private/internal PKI hierarchies while public WebPKI post-quantum root trust remains under CA/Browser Forum and browser root program development."
+      ]
+    },
+    {
+      "name": "Public TLS Certificates (DV/OV/EV)",
+      "type": "Public Certificate Authority",
+      "surface": "WebPKI X.509 \u00b7 ACME / ARI",
+      "status": "in-progress",
+      "statusLabel": "Classical \u00b7 Migrating 4 P-256 Sub-CAs",
+      "details": [
+        "Public TLS roots use `RSA-4096` or `ECDSA P-384` and standard issuing CAs use `RSA-3072` or `ECDSA P-384`; SSL.com discloses four subordinate CAs using `P-256` are being replaced with `P-384` subordinate CAs.",
+        "ACME supports RSA/ECDSA issuance with ACME Renewal Information (ARI); no publicly trusted post-quantum TLS certificate can be issued yet."
       ]
     },
     {
@@ -32,8 +42,12 @@
   ],
   "references": [
     {
-      "label": "SSL.com: Securing PKI with Quantum-Resistant Solutions",
-      "url": "https://www.ssl.com/article/securing-pki-with-quantum-resistant-solutions/"
+      "label": "SSL.com: Post-Quantum Cryptography at SSL (Dec 16, 2026)",
+      "url": "https://www.ssl.com/article/ssl-post-quantum-cryptography-recommendations/"
+    },
+    {
+      "label": "SSL.com: Post-Quantum Cryptography FAQ (Dec 16, 2026)",
+      "url": "https://www.ssl.com/faqs/post-quantum-cryptography/"
     },
     {
       "label": "SSL.com CP/CPS (ML-DSA-44/65/87 Specifications)",
@@ -44,5 +58,5 @@
       "url": "https://ctlogs.dev/blog/post-quantum-tls-certificates"
     }
   ],
-  "updated": "2026-12-07"
+  "updated": "2026-12-18"
 }

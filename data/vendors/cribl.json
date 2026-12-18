@@ -1,0 +1,54 @@
+{
+  "id": "cribl",
+  "name": "Cribl",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 (X25519MLKEM768 on Key Cribl.Cloud Endpoints) · TLS 1.2+ / mTLS · Classical Release Signing",
+  "posture": "Hybrid X25519MLKEM768 (RFC 10024) verified live on key Cribl.Cloud endpoints (cribl.io, login.cribl.cloud, manage.cribl.cloud); workspace/backend hops and self-managed nodes in progress; release signing remains classical",
+  "roadmapUrl": "https://cribl.io/blog/post-quantum-readiness-where-cribl-stands-and-how-were-preparing-for-whats-next/",
+  "updated": "2026-12-18",
+  "summary": "Telemetry and security data platform Cribl has maintained a formal PQC plan since 2024 aligned with NIST FIPS 203/204/205, NIST IR 8547, and NSA CNSA 2.0. On December 10, 2026, Cribl reported that hybrid `X25519MLKEM768` key exchange (RFC 10024) is live and verified on key Cribl.Cloud endpoints (`cribl.io`, `login.cribl.cloud`, `manage.cribl.cloud`), while workspace/backend hops, self-managed node-to-node links, and dual-signed software releases remain in progress.",
+  "products": [
+    {
+      "name": "Cribl.Cloud Core Service Endpoints",
+      "type": "Cloud Telemetry Platform",
+      "surface": "TLS 1.3 Key Exchange (`cribl.io`, `login.cribl.cloud`, `manage.cribl.cloud`)",
+      "status": "ready",
+      "statusLabel": "Live · X25519MLKEM768 Verified (Dec 2026)",
+      "details": [
+        "Disclosed December 10, 2026: hybrid `X25519MLKEM768` (RFC 10024) is live and verified via handshake testing that rules out silent classical fallback on `cribl.io`, `login.cribl.cloud`, and `manage.cribl.cloud`.",
+        "Cribl maintains an explicit cryptographic inventory distinguishing library capability from actually negotiated connections."
+      ]
+    },
+    {
+      "name": "Cribl.Cloud Workspaces, Backend Hops & Self-Managed Stream / Edge / Search",
+      "type": "Telemetry Pipelines & Edge Collectors",
+      "surface": "Data-Plane Transport · Node-to-Node TLS / mTLS",
+      "status": "in-progress",
+      "statusLabel": "Rollout & Evaluation Planned · TLS 1.2+ Default",
+      "details": [
+        "Expanding hybrid post-quantum key exchange across Cribl.Cloud workspace endpoints and backend hops is listed as next under Cribl's PQC plan.",
+        "For self-managed Stream, Edge, and Search, post-quantum node-to-node transport is under active evaluation; Cribl Stream supports TLS and mTLS for sources and destinations with TLS 1.2 as the minimum default."
+      ]
+    },
+    {
+      "name": "Cribl Software Release Signing",
+      "type": "Supply Chain & Code Signing",
+      "surface": "Package & Binary Signatures",
+      "status": "impacted",
+      "statusLabel": "Classical Signatures · Dual-Sign Track Planned",
+      "details": [
+        "Cribl software releases are currently signed with classical algorithms; Cribl is building crypto-agility to dual-sign packages (classical plus post-quantum) once platform signing authorities such as Windows Authenticode and Apple notarization offer PQC certificate paths."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Cribl Blog: Post-Quantum Cryptography (PQC) Readiness (Dec 10, 2026)",
+      "url": "https://cribl.io/blog/post-quantum-readiness-where-cribl-stands-and-how-were-preparing-for-whats-next/"
+    },
+    {
+      "label": "Cribl Docs: Secure Sources and Destinations with TLS and mTLS",
+      "url": "https://docs.cribl.io/stream/securing-sources-destinations-tls/"
+    }
+  ]
+}

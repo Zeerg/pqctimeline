@@ -1,0 +1,78 @@
+{
+  "id": "infisical",
+  "name": "Infisical",
+  "group": "net-sec",
+  "cryptoStack": "X25519MLKEM768 (TLS 1.3) · Hybrid SSH KEX · ML-DSA & Composite ML-DSA (RFC 10073) · SLH-DSA API",
+  "posture": "Infisical Cloud and dedicated instances offer X25519MLKEM768 TLS 1.3 (Dec 3, 2026), CLI v0.45.18 enables hybrid SSH gateway/relay KEX, and Certificate Manager & KMS support ML-DSA and RFC 10073 composite keys",
+  "roadmapUrl": "https://infisical.com/blog/post-quantum-advisories",
+  "updated": "2026-12-18",
+  "summary": "Infisical provides open-source and managed secrets management, internal PKI, and KMS. On December 3, 2026, Infisical moved Cloud (US and EU) and dedicated instances to AWS post-quantum TLS policies offering `X25519MLKEM768` on TLS 1.3, shipped `Infisical CLI v0.45.18` (hybrid SSH key exchange and mandatory TLS 1.3 on gateway/relay listeners), and shipped `Infisical v0.167.21` platform defaults for self-hosted deployments. Its Certificate Manager supports `ML-DSA`, RFC 10073 composite `ML-DSA`, and API-only `SLH-DSA`, while KMS supports `ML-DSA-44`/`65`/`87` signing keys.",
+  "products": [
+    {
+      "name": "Infisical Cloud (US/EU), Dedicated & Self-Hosted (v0.167.21+)",
+      "type": "Secrets Management SaaS & Platform",
+      "surface": "TLS 1.3 (X25519MLKEM768) · Self-Hosted Ingress Guidance",
+      "status": "ready",
+      "statusLabel": "Hybrid TLS 1.3 GA (Dec 3, 2026)",
+      "details": [
+        "Infisical Cloud (US and EU) and dedicated instances migrated on December 3, 2026 to AWS post-quantum TLS policies offering hybrid `X25519MLKEM768` on TLS 1.3 (e.g., `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`), with classical fallback for older clients.",
+        "Self-hosted deployments should upgrade to `Infisical v0.167.21+` and enable `X25519MLKEM768` on their front-end load balancer or ingress (e.g., NGINX with OpenSSL 3.5+)."
+      ]
+    },
+    {
+      "name": "Infisical CLI (v0.45.18+), Gateway & Relay",
+      "type": "Network Access Gateway & CLI",
+      "surface": "Hybrid SSH Key Exchange · TLS 1.3 Listeners",
+      "status": "ready",
+      "statusLabel": "Production GA (v0.45.18)",
+      "details": [
+        "Shipped December 3, 2026: gateways use hybrid SSH key exchange with relays that support it, and gateway/relay listeners require TLS 1.3."
+      ]
+    },
+    {
+      "name": "Infisical Certificate Manager (Internal CA & Inventory)",
+      "type": "Internal PKI & Certificate Lifecycle",
+      "surface": "ML-DSA · RFC 10073 Composite ML-DSA · SLH-DSA (API)",
+      "status": "ready",
+      "statusLabel": "ML-DSA & Composite CA GA",
+      "details": [
+        "Supports creating internal CAs and issuing certificates with `ML-DSA` (FIPS 204) via UI or API, plus RFC 10073 composite keys pairing `ML-DSA-44`/`65`/`87` with `ECDSA` (`P-256`/`P-384`), `RSA-3072`, or `Ed25519` backed by Infisical, HSM, or AWS KMS.",
+        "Certificate discovery recognizes `SLH-DSA` (FIPS 205) certificates in the PQC inventory; `SLH-DSA` is accepted via API for internal CA issuance (not supported for creating CAs or via UI certificate request forms)."
+      ]
+    },
+    {
+      "name": "Infisical KMS (sign-verify Keys)",
+      "type": "Key Management Service",
+      "surface": "ML-DSA-44 · ML-DSA-65 · ML-DSA-87",
+      "status": "ready",
+      "statusLabel": "ML-DSA Signing GA",
+      "details": [
+        "KMS `sign-verify` key usage supports `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` alongside classical `RSA-2048`/`4096`, `ECC-NIST-P256`/`P384`/`P521`, and `ED25519`."
+      ]
+    },
+    {
+      "name": "Legacy Project Encryption Scheme",
+      "type": "Legacy Secrets Encryption",
+      "surface": "Non-PQC Legacy Encryption Migration",
+      "status": "in-progress",
+      "statusLabel": "Migrating to KMS Encryption",
+      "details": [
+        "Infisical's December 14, 2026 advisory notes legacy projects using a non-post-quantum scheme are being migrated to KMS encryption (with a 60-day notice on Infisical Cloud where manual export/migration is needed; self-hosted projects are never auto-deleted)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Infisical Blog: Response to the Post-Quantum Advisories (Dec 14, 2026)",
+      "url": "https://infisical.com/blog/post-quantum-advisories"
+    },
+    {
+      "label": "Infisical Docs: Certificate Manager Post-Quantum Cryptography (PQC) Reference",
+      "url": "https://infisical.com/docs/documentation/platform/pki/reference/pqc-algorithms"
+    },
+    {
+      "label": "Infisical Docs: KMS — Create and Manage Keys (ML-DSA)",
+      "url": "https://infisical.com/docs/documentation/platform/kms/keys"
+    }
+  ]
+}

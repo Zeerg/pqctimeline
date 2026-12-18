@@ -3186,5 +3186,172 @@
         "url": "https://github.com/openjdk/jdk/blob/master/src/java.base/share/conf/security/java.security"
       }
     ]
+  },
+  {
+    "id": "scylladb-manager-pqc",
+    "name": "ScyllaDB Manager (TLS 1.3 & FIPS)",
+    "category": "pki-disk",
+    "lang": "yaml",
+    "filename": "scylla-manager-pqc.yaml",
+    "minVersion": "ScyllaDB Manager 3.14.1+ (Go FIPS 140-3 module v1.0.0)",
+    "support": "Default TLS 1.3 SecP384r1MLKEM1024 + P-384",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "ScyllaDB Manager 3.14.1 hardcodes P-384 and SecP384r1MLKEM1024 as its TLS 1.3 default with no YAML directive to select a specific group or exclude classical P-384; TLS 1.3 cipher suites are not configurable in Go.",
+      "url": "https://manager.docs.scylladb.com/branch-3.14/config/index.html"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "scylladb",
+      "database",
+      "tls 1.3",
+      "fips 140-3",
+      "SecP384r1MLKEM1024",
+      "p-384"
+    ],
+    "summary": "Configures ScyllaDB Manager 3.14.1+ HTTPS (port 5443) and Agent (port 10001) listeners defaulting to TLS 1.3 with P-384 and SecP384r1MLKEM1024 in FIPS 140-3 mode.",
+    "note": "ScyllaDB Manager 3.14.1 (December 17, 2026) ships compiled with Go Cryptographic Module v1.0.0 in FIPS 140-3 mode by default and generates ECDSA P-384 self-signed certs when `tls_cert_file` is omitted. Legacy TLS 1.2 proxies between Manager and Agents require `agent_client.tls_version: TLSv1.2`, and X25519/ChaCha20-only clients require `GODEBUG=fips140=off`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:5443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:5443 -servername {{domain}} -tls1_3 -brief",
+      "compat": "openssl s_client -connect {{domain}}:5443 -servername {{domain}} -tls1_2 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/scylla-manager/scylla-manager.yaml — ScyllaDB Manager 3.14.1+ Default PQ TLS 1.3",
+        "# Server HTTPS default port is 5443; Agent HTTPS default port is 10001.",
+        "# Built with Go Cryptographic Module v1.0.0 (FIPS 140-3 mode enabled by default).",
+        "https: 0.0.0.0:5443",
+        "tls_version: TLSv1.3",
+        "tls_cert_file: /etc/scylla-manager/tls/{{domain}}.crt",
+        "tls_key_file: /etc/scylla-manager/tls/{{domain}}.key"
+      ],
+      "cnsa2": [
+        "# /etc/scylla-manager/scylla-manager.yaml — Strict TLS 1.3 Baseline (No Explicit Group Knob)",
+        "# GAP: Manager 3.14.1 restricts TLS 1.3 key exchange to P-384 and SecP384r1MLKEM1024",
+        "# via built-in defaults; there is no YAML setting to disable classical P-384.",
+        "https: 0.0.0.0:5443",
+        "tls_version: TLSv1.3",
+        "# Omit tls_cert_file/tls_key_file only for auto-generated ECDSA P-384 self-signed certs",
+        "tls_cert_file: /etc/scylla-manager/tls/{{domain}}.crt",
+        "tls_key_file: /etc/scylla-manager/tls/{{domain}}.key",
+        "agent_client:",
+        "  tls_version: TLSv1.3"
+      ],
+      "compat": [
+        "# /etc/scylla-manager/scylla-manager.yaml — Transitional (TLS 1.2 Proxy/Client Interop)",
+        "# In FIPS mode (default), ChaCha20-Poly1305 and plain X25519 remain unavailable.",
+        "# For X25519-only clients, also set environment variable GODEBUG=fips140=off.",
+        "# For OpenSSL 1.0.2 clients without Extended Master Secret, set GODEBUG=fips140ems=0.",
+        "https: 0.0.0.0:5443",
+        "tls_version: TLSv1.2",
+        "tls_cert_file: /etc/scylla-manager/tls/{{domain}}.crt",
+        "tls_key_file: /etc/scylla-manager/tls/{{domain}}.key",
+        "agent_client:",
+        "  tls_version: TLSv1.2"
+      ]
+    },
+    "references": [
+      {
+        "label": "ScyllaDB Community Forum: ScyllaDB Manager 3.14.1 Release Notes (Dec 2026)",
+        "url": "https://forum.scylladb.com/t/release-scylladb-manager-3-14-1/12863"
+      },
+      {
+        "label": "ScyllaDB Manager 3.14 Configuration Docs (TLS & FIPS 140-3)",
+        "url": "https://manager.docs.scylladb.com/branch-3.14/config/index.html"
+      },
+      {
+        "label": "scylla-manager PR #5010 (TLS 1.3 & SecP384r1MLKEM1024)",
+        "url": "https://github.com/scylladb/scylla-manager/pull/5010"
+      },
+      {
+        "label": "scylla-manager PR #5012 (FIPS 140-3 Go module mode)",
+        "url": "https://github.com/scylladb/scylla-manager/pull/5012"
+      }
+    ]
+  },
+  {
+    "id": "sequoia-pgp-pqc",
+    "name": "Sequoia PGP (sq · RFC 9980)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "sequoia-sq-pqc.sh",
+    "minVersion": "Sequoia sq (PQC / RFC 9980) · OpenSSL 3.5+ backend",
+    "support": "Native hybrid ML-DSA + ML-KEM",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "openpgp",
+      "sequoia",
+      "sq",
+      "rfc 9980",
+      "ml-kem-768",
+      "ml-kem-1024",
+      "ml-dsa-65",
+      "ml-dsa-87"
+    ],
+    "summary": "Generates RFC 9980 / RFC 9580 hybrid post-quantum OpenPGP keys (ML-DSA-65+Ed25519 / ML-KEM-768+X25519 and ML-DSA-87+Ed448 / ML-KEM-1024+X448) using the Sequoia sq CLI.",
+    "note": "RFC 9980 pairs post-quantum algorithms with classical elliptic curves (`ML-DSA-65+Ed25519`, `ML-DSA-87+Ed448`, `ML-KEM-768+X25519`, `ML-KEM-1024+X448`) and requires `--profile rfc9580` for v6 key material (except `ML-KEM-768+X25519`). Note that composite keys retain Ed448/X448 alongside ML-DSA-87/ML-KEM-1024; pure CNSA 2.0 prohibits elliptic-curve composites. Use a `SEQUOIA_HOME` scratch directory when testing pre-release builds.",
+    "verify": {
+      "hybrid": "sq inspect --cert-email \"ops@{{domain}}\"",
+      "cnsa2": "sq inspect --cert-email \"ops@{{domain}}\"",
+      "compat": "sq inspect --cert-email \"ops@{{domain}}\""
+    },
+    "templates": {
+      "hybrid": [
+        "# Sequoia PGP (sq) — Hybrid Modern (RFC 9980 / RFC 9580)",
+        "# Generates ML-DSA-65+Ed25519 signing/auth keys + ML-KEM-768+X25519 encryption subkey",
+        "sq key generate \\",
+        "  --email \"ops@{{domain}}\" \\",
+        "  --cipher-suite mldsa65-ed25519 \\",
+        "  --profile rfc9580 \\",
+        "  --own-key",
+        "",
+        "# Inspect the generated certificate and subkey algorithms",
+        "sq inspect --cert-email \"ops@{{domain}}\""
+      ],
+      "cnsa2": [
+        "# Sequoia PGP (sq) — Level-5 Hybrid (ML-DSA-87+Ed448 & ML-KEM-1024+X448)",
+        "# Note: RFC 9980 composites retain classical Ed448/X448 alongside FIPS 203/204 algorithms.",
+        "sq key generate \\",
+        "  --email \"ops@{{domain}}\" \\",
+        "  --cipher-suite mldsa87-ed448 \\",
+        "  --encryption-algorithm mlkem1024-x448 \\",
+        "  --profile rfc9580 \\",
+        "  --own-key",
+        "",
+        "# Inspect the generated certificate and subkey algorithms",
+        "sq inspect --cert-email \"ops@{{domain}}\""
+      ],
+      "compat": [
+        "# Sequoia PGP (sq) — Transitional (Classical Ed25519 signing + ML-KEM-768+X25519 encryption)",
+        "sq key generate \\",
+        "  --email \"ops@{{domain}}\" \\",
+        "  --cipher-suite cv25519 \\",
+        "  --encryption-algorithm mlkem768-x25519 \\",
+        "  --profile rfc9580 \\",
+        "  --own-key",
+        "",
+        "sq inspect --cert-email \"ops@{{domain}}\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Sequoia PGP Blog: Post-Quantum Cryptography in Sequoia PGP (Nov 2025)",
+        "url": "https://sequoia-pgp.org/blog/2025/11/15/202511-post-quantum-cryptography/"
+      },
+      {
+        "label": "Sequoia sq Manual: sq-key-generate(1) (--cipher-suite & --encryption-algorithm)",
+        "url": "https://sequoia-pgp.gitlab.io/sequoia-sq/man/sq-key-generate.1.html"
+      },
+      {
+        "label": "IETF RFC 9980: Post-Quantum Cryptography in OpenPGP",
+        "url": "https://www.rfc-editor.org/rfc/rfc9980.html"
+      },
+      {
+        "label": "docs.rs: sequoia_openpgp::cert::CipherSuite",
+        "url": "https://docs.rs/sequoia-openpgp/latest/sequoia_openpgp/cert/enum.CipherSuite.html"
+      }
+    ]
   }
 ]

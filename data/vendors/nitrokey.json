@@ -2,7 +2,7 @@
   "id": "nitrokey",
   "name": "Nitrokey (Nitrokey 3 & NetHSM)",
   "group": "hw-pki",
-  "cryptoStack": "Nitrokey 3 (FIDO2 · OpenPGP · PIV) · NetHSM Open-Source HSM",
+  "cryptoStack": "Nitrokey 3 (FIDO2 \u00b7 OpenPGP \u00b7 PIV) \u00b7 NetHSM Open-Source HSM",
   "posture": "Open-source tokens and NetHSM are classical today; PQC depends on firmware and OpenPGP (RFC 9980) / ML-DSA support",
   "roadmapUrl": "https://github.com/Nitrokey/nethsm/issues/12",
   "summary": "Nitrokey builds open-source security keys (`Nitrokey 3` with FIDO2, OpenPGP, PIV) and the open-source `NetHSM` network HSM. Current key types are classical (Ed25519, ECDSA, RSA); PQC arrives through firmware updates, post-quantum OpenPGP (`RFC 9980`), and future `ML-DSA` signing support.",
@@ -12,20 +12,22 @@
       "type": "Hardware Security Key",
       "surface": "FIDO2 / OpenPGP Card / PIV",
       "status": "impacted",
-      "statusLabel": "Classical Only · No PQC Firmware",
+      "statusLabel": "Classical Only \u00b7 No PQC Firmware",
       "details": [
         "FIDO2/WebAuthn and OpenPGP card keys use classical Ed25519/ECDSA/RSA; use short-lived credentials and track firmware releases for post-quantum OpenPGP (`RFC 9980`) support.",
-        "Protect authentication today with phishing-resistant FIDO2 while PQC-capable credentials mature."
+        "Protect authentication today with phishing-resistant FIDO2 while PQC-capable credentials mature.",
+        "Nitrokey 3 firmware `v2.0.0` (November 24, 2026) release notes contain no `ML-KEM`, `ML-DSA`, or `SLH-DSA` support."
       ]
     },
     {
       "name": "NetHSM",
       "type": "Open-Source Network HSM",
-      "surface": "REST API Key Custody · TLS",
+      "surface": "REST API Key Custody \u00b7 TLS",
       "status": "impacted",
-      "statusLabel": "Classical Keys · PQC Unscheduled",
+      "statusLabel": "Classical Keys \u00b7 PQC Unscheduled",
       "details": [
-        "NetHSM cannot natively store or use PQC keys and `ML-DSA` support remains unscheduled (per maintainer update on `Nitrokey/nethsm#12`, Jan–Mar 2026); front the REST API with an OpenSSL `3.5+` proxy for hybrid `X25519MLKEM768` transport."
+        "NetHSM cannot natively store or use PQC keys and `ML-DSA` support remains unscheduled (per maintainer update on `Nitrokey/nethsm#12`, Jan\u2013Mar 2026); front the REST API with an OpenSSL `3.5+` proxy for hybrid `X25519MLKEM768` transport.",
+        "NetHSM `v5.1` (November 24, 2026) ships no PQC key support; `Nitrokey/nethsm#12` remains open as of December 2026."
       ]
     }
   ],
@@ -37,7 +39,15 @@
     {
       "label": "Nitrokey NetHSM FAQ & Roadmap",
       "url": "https://docs.nitrokey.com/nethsm/faq"
+    },
+    {
+      "label": "Nitrokey NetHSM v5.1 Release Notes (Nov 24, 2026)",
+      "url": "https://github.com/Nitrokey/nethsm/releases/tag/v5.1"
+    },
+    {
+      "label": "Nitrokey 3 Firmware v2.0.0 Release Notes (Nov 24, 2026)",
+      "url": "https://github.com/Nitrokey/nitrokey-3-firmware/releases/tag/v2.0.0"
     }
   ],
-  "updated": "2026-12-07"
+  "updated": "2026-12-18"
 }

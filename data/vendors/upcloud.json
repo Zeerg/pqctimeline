@@ -1,0 +1,44 @@
+{
+  "id": "upcloud",
+  "name": "UpCloud",
+  "group": "cloud-tech",
+  "cryptoStack": "AES-256 / LUKS2 aes-xts-plain64 (512-bit Key) at Rest · Classical SSH/API/Cloud Transport",
+  "posture": "European cloud (Finland) providing Grover-resistant AES-256 / LUKS2 encryption at rest; SSH docs reproduce OpenSSH's post-quantum warning without publishing default server PQ KEX or API X25519MLKEM768",
+  "roadmapUrl": "https://upcloud.com/docs/getting-started/encryption/",
+  "updated": "2026-12-18",
+  "summary": "Helsinki-headquartered European cloud provider UpCloud enforces always-on symmetric encryption at rest on Managed Databases (`LUKS2 aes-xts-plain64` 512-bit key + `AES-256 CTR` backups) and Managed Object Storage (`AES-256`), with optional `AES-256` on Block Storage, File Storage, and Managed Kubernetes. Its SSH documentation notes that newer OpenSSH clients print a post-quantum warning when a server does not offer PQ key exchange, and no default platform PQ TLS or OpenSSH `mlkem768x25519-sha256` rollout is documented.",
+  "products": [
+    {
+      "name": "Managed Databases, Object Storage & Block/File/Kubernetes Encryption at Rest",
+      "type": "Cloud Storage & Managed Databases",
+      "surface": "Symmetric Data-at-Rest Encryption",
+      "status": "ready",
+      "statusLabel": "Grover-Resistant AES-256 / LUKS2 512-bit",
+      "details": [
+        "Managed Databases (MySQL, PostgreSQL, Valkey, OpenSearch) enable always-on encryption with `LUKS2 aes-xts-plain64` (512-bit key) on service volumes and `AES-256` in CTR mode for backups.",
+        "Managed Object Storage enables `AES-256` by default; Block Storage, File Storage, and Managed Kubernetes (clusters, node groups, or PVs) offer optional `AES-256` encryption at rest with unique per-device keys."
+      ]
+    },
+    {
+      "name": "Cloud Servers SSH Access & Managed Cloud Endpoints",
+      "type": "Cloud Compute & Control Plane",
+      "surface": "OpenSSH Key Exchange · API & Load Balancer TLS",
+      "status": "impacted",
+      "statusLabel": "OpenSSH PQ Warning Noted · No Default PQ KEX Docs",
+      "details": [
+        "Official SSH key guide recommends `Ed25519` (or 4096-bit RSA) keys and shows OpenSSH's `\"connection is not using a post-quantum key exchange algorithm\"` warning, noting newer SSH clients display it when a server lacks PQ key exchange.",
+        "UpCloud docs do not publish a default `mlkem768x25519-sha256` template posture or `X25519MLKEM768` configuration for UpCloud APIs or Load Balancers."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "UpCloud Docs: Encryption at Rest by Product",
+      "url": "https://upcloud.com/docs/getting-started/encryption/"
+    },
+    {
+      "label": "UpCloud Docs: How to Generate and Use SSH Keys (OpenSSH PQ Warning)",
+      "url": "https://upcloud.com/docs/guides/use-ssh-keys-authentication/"
+    }
+  ]
+}

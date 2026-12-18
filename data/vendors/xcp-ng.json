@@ -1,0 +1,58 @@
+{
+  "id": "xcp-ng",
+  "name": "XCP-ng (Vates)",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSH 9.9p1 (mlkem768x25519-sha256 / sntrup761x25519-sha512) · rustls (X25519MLKEM768) · CentOS 7 dom0 Base",
+  "posture": "XCP-ng 8.3 LTS ships OpenSSH 9.9p1 with default hybrid PQ KEX; Xen Orchestra 6.10.0 fixed rustls X25519MLKEM768 downgrade (VSA-2026-052); dom0 base remains CentOS 7-derived",
+  "roadmapUrl": "https://docs.xcp-ng.org/guides/openssh/",
+  "updated": "2026-12-18",
+  "summary": "XCP-ng (developed by Vates) is an open-source Xen-based enterprise virtualization hypervisor OS paired with **Xen Orchestra**. **`XCP-ng 8.3 LTS`** (released October 7, 2024; LTS through November 30, 2028) ships **`OpenSSH 9.9p1`**, automatically negotiating hybrid post-quantum key exchange (`mlkem768x25519-sha256` or `sntrup761x25519-sha512`). In Xen Orchestra's `vectura` (`rustls`) component, `X25519MLKEM768` is listed first, and **`Xen Orchestra 6.10.0`** (October 29, 2026) patched `VSA-2026-052` (`RUSTSEC-2026-0349`) preventing classical key-share downgrade.",
+  "products": [
+    {
+      "name": "XCP-ng 8.3 LTS dom0 OpenSSH (9.9p1)",
+      "type": "Hypervisor OS Control-Domain SSH",
+      "surface": "mlkem768x25519-sha256 · sntrup761x25519-sha512",
+      "status": "ready",
+      "statusLabel": "Default On (8.3 LTS)",
+      "details": [
+        "Ships `OpenSSH 9.9p1` (with `openssh-9.9p1-33.3` hardening updates) in `dom0`, automatically negotiating hybrid post-quantum-resistant key exchange (`mlkem768x25519-sha256` or `sntrup761x25519-sha512`) whenever the SSH client supports it.",
+        "XCP-ng manages `/etc/ssh/sshd_config` and `/etc/ssh/ssh_config` centrally across updates and advises using drop-in files under `sshd_config.d/` without overriding shipped cryptographic defaults."
+      ]
+    },
+    {
+      "name": "Xen Orchestra / vectura (rustls TLS Client)",
+      "type": "Virtualization Management Plane TLS",
+      "surface": "TLS 1.3 (X25519MLKEM768) · VSA-2026-052 Patched",
+      "status": "ready",
+      "statusLabel": "Patched in 6.10.0 (Oct 2026)",
+      "details": [
+        "`vectura` (used for ESXi-to-Xen Orchestra migration/explorer connections) uses `rustls` with `X25519MLKEM768` ordered first in `supported_groups`.",
+        "Security advisory `VSA-2026-052` (October 29, 2026, `RUSTSEC-2026-0349`) remediated an unauthenticated `ServerHello` key-share cache downgrade in `Xen Orchestra 6.10.0` (`@xen-orchestra/vmware-explorer 1.1.0`) that could drop subsequent connections to classical `X25519`."
+      ]
+    },
+    {
+      "name": "XCP-ng 8.3 LTS dom0 Base Userland",
+      "type": "Hypervisor OS Control Domain",
+      "surface": "CentOS 7-Derived Userland · Linux 4.19 · Xen 4.17.5",
+      "status": "impacted",
+      "statusLabel": "Legacy Base (Backported Fixes)",
+      "details": [
+        "`XCP-ng 8.3 LTS` (LTS since June 16, 2025; supported until November 30, 2028) bases its `dom0` userland on CentOS 7 with backported security patches, Linux `4.19`, and Xen `4.17.5`, so legacy non-OpenSSH system TLS libraries remain classical."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "XCP-ng Docs: OpenSSH Configuration (8.3 OpenSSH 9.9p1 PQ KEX)",
+      "url": "https://docs.xcp-ng.org/guides/openssh/"
+    },
+    {
+      "label": "XCP-ng Docs: XCP-ng 8.3 LTS Release Details",
+      "url": "https://docs.xcp-ng.org/releases/release-8-3/"
+    },
+    {
+      "label": "Vates Security Advisory VSA-2026-052: Xen Orchestra rustls X25519MLKEM768 Downgrade (Oct 29, 2026)",
+      "url": "https://docs.vates.tech/security-advisories/advisories/2026/vates-sa-2026-052/"
+    }
+  ]
+}

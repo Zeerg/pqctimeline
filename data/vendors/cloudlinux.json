@@ -1,0 +1,66 @@
+{
+  "id": "cloudlinux",
+  "name": "CloudLinux (incl. TuxCare ELS)",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.5 (X25519MLKEM768) · OpenSSH 9.9 (mlkem768x25519-sha256) · System Crypto Policies",
+  "posture": "CloudLinux 10.1+ enables hybrid ML-KEM TLS 1.3 and SSH by default; CloudLinux 9.8+ offers opt-in DEFAULT:PQ; 7/8 targeted Q1–Q2 2027",
+  "roadmapUrl": "https://cloudlinux.com/blog/post-quantum-key-exchange-cloudlinux",
+  "updated": "2026-12-18",
+  "summary": "CloudLinux OS powers multi-tenant web hosting servers worldwide (often paired with `cPanel`, `Plesk`, and `DirectAdmin`). Per CloudLinux's December 11, 2026 disclosure, **`CloudLinux 10.1+`** enables hybrid post-quantum key exchange **on by default** for both HTTPS (`X25519MLKEM768` via `OpenSSL 3.5`) and SSH (`mlkem768x25519-sha256` via `OpenSSH 9.9`). **`CloudLinux 9.8+`** (GA May 27, 2026) ships it off by default via system crypto-policies, while **`CloudLinux 8` and `7`** (via TuxCare ELS) target Q1–Q2 2027.",
+  "products": [
+    {
+      "name": "CloudLinux OS 10.1+ (HTTPS & SSH)",
+      "type": "Enterprise Hosting Linux OS",
+      "surface": "TLS 1.3 (X25519MLKEM768) · SSH (mlkem768x25519-sha256)",
+      "status": "ready",
+      "statusLabel": "Default On (10.1+)",
+      "details": [
+        "Ships AlmaLinux-built `OpenSSL 3.5` and `OpenSSH 9.9` with hybrid `X25519MLKEM768` (TLS 1.3) and `mlkem768x25519-sha256` (SSH) enabled by default with no manual configuration required.",
+        "Services respecting system crypto policies pick up hybrid PQ key exchange automatically, including EasyApache 4's Apache on cPanel."
+      ]
+    },
+    {
+      "name": "CloudLinux OS 9.8+ (HTTPS & SSH)",
+      "type": "Enterprise Hosting Linux OS",
+      "surface": "Crypto-Policy Opt-In (DEFAULT:PQ / DEFAULT:SHA1:PQ)",
+      "status": "ready",
+      "statusLabel": "Opt-In (Off by Default)",
+      "details": [
+        "Tracks AlmaLinux 9.8 (released May 27, 2026; updated September 16, 2026) with `OpenSSL 3.5` and `OpenSSH 9.9` hybrid PQ key exchange available out of the box but disabled by default.",
+        "Administrators enable it system-wide via `update-crypto-policies --set DEFAULT:SHA1:PQ` on cPanel (followed by restarting Apache, Exim, and Dovecot) or `DEFAULT:PQ` on Plesk/DirectAdmin."
+      ]
+    },
+    {
+      "name": "CloudLinux OS for Ubuntu 22.04",
+      "type": "Hosting Linux Distribution Variant",
+      "surface": "SSH (sntrup761x25519-sha512) · HTTPS Classical (OpenSSL 3.0)",
+      "status": "in-progress",
+      "statusLabel": "SSH PQ Only (No PQ TLS)",
+      "details": [
+        "SSH enables hybrid post-quantum key exchange by default using `sntrup761x25519-sha512` (rather than NIST `ML-KEM`).",
+        "HTTPS does not support hybrid PQ TLS because Ubuntu 22.04 ships `OpenSSL 3.0`."
+      ]
+    },
+    {
+      "name": "CloudLinux OS 8, 7 (TuxCare ELS) & 6",
+      "type": "Legacy Enterprise Hosting Linux",
+      "surface": "Classical TLS & SSH (Planned Backport for 7/8)",
+      "status": "in-progress",
+      "statusLabel": "Q1–Q2 2027 (7/8) · EOL (6)",
+      "details": [
+        "Full hybrid PQC key exchange for CloudLinux 8 and CloudLinux 7 (delivered through TuxCare Endless Lifecycle Support) is in progress with availability expected in Q1–Q2 2027.",
+        "CloudLinux 6 has no PQC plan; CloudLinux advises migrating accounts to a newer CloudLinux release."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "CloudLinux Blog: Post-Quantum Key Exchange on CloudLinux — Now and Next (Dec 11, 2026)",
+      "url": "https://cloudlinux.com/blog/post-quantum-key-exchange-cloudlinux"
+    },
+    {
+      "label": "CloudLinux Blog: Introducing CloudLinux 9.8 Stable Release (May 27, 2026)",
+      "url": "https://cloudlinux.com/blog/introducing-cloudlinux-9-8-stable-release"
+    }
+  ]
+}

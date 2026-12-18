@@ -4312,5 +4312,247 @@
         "url": "https://github.com/stalwartlabs/stalwart/releases/tag/v1.2.3"
       }
     ]
+  },
+  {
+    "id": "rsyslog-tls-pqc",
+    "name": "rsyslog (TLS / Syslog)",
+    "category": "infra",
+    "lang": "conf",
+    "filename": "rsyslog-pqc-tls.conf",
+    "minVersion": "rsyslog 8 (ossl / gtls) · OpenSSL 3.5+ (Fedora 43+, Debian 13+)",
+    "support": "Native distro OpenSSL 3.5 / GnuTLS",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "rsyslog",
+      "syslog",
+      "tls 1.3",
+      "ossl",
+      "gtls",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Enables native hybrid post-quantum TLS 1.3 key exchange for rsyslog imtcp collectors and omfwd forwarders using gnutlsPriorityString.",
+    "note": "rsyslog follows a native-only PQC policy: run hybrid PQ groups only on distributions whose regular OpenSSL (3.5+, e.g., Fedora 43+, Debian 13+) or GnuTLS packages ship them — do not rely on external provider shims. Both `ossl` and `gtls` share the `gnutlsPriorityString` parameter name, but the syntax is library-specific (OpenSSL `SSL_CONF_cmd` vs GnuTLS priority strings).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:6514 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:6514 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:6514 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/rsyslog.d/50-pqc-tls.conf — Hybrid Modern (OpenSSL ossl driver)",
+        "# Requires: native OpenSSL 3.5+ (e.g., Fedora 43+, Debian 13+)",
+        "# For GnuTLS (StreamDriver=\"gtls\"), replace gnutlsPriorityString with:",
+        "#   \"NORMAL:-GROUP-ALL:+GROUP-X25519-MLKEM768:+GROUP-X25519\"",
+        "global(",
+        "    defaultNetstreamDriverCAFile=\"/etc/rsyslog.d/ca.pem\"",
+        "    defaultNetstreamDriverCertFile=\"/etc/rsyslog.d/server-cert.pem\"",
+        "    defaultNetstreamDriverKeyFile=\"/etc/rsyslog.d/server-key.pem\"",
+        ")",
+        "",
+        "module(",
+        "    load=\"imtcp\"",
+        "    gnutlsPriorityString=\"MinProtocol=TLSv1.3 MaxProtocol=TLSv1.3 Groups=X25519MLKEM768:SecP256r1MLKEM768:X25519\"",
+        ")",
+        "",
+        "input(",
+        "    type=\"imtcp\"",
+        "    port=\"6514\"",
+        "    StreamDriver.Name=\"ossl\"",
+        "    StreamDriver.Mode=\"1\"",
+        "    StreamDriver.AuthMode=\"x509/certvalid\"",
+        ")",
+        "",
+        "# Client forwarder example",
+        "action(",
+        "    type=\"omfwd\"",
+        "    target=\"{{domain}}\"",
+        "    port=\"6514\"",
+        "    protocol=\"tcp\"",
+        "    StreamDriver=\"ossl\"",
+        "    StreamDriverMode=\"1\"",
+        "    StreamDriverAuthMode=\"x509/certvalid\"",
+        "    StreamDriver.CAFile=\"/etc/rsyslog.d/ca.pem\"",
+        "    StreamDriver.CertFile=\"/etc/rsyslog.d/client-cert.pem\"",
+        "    StreamDriver.KeyFile=\"/etc/rsyslog.d/client-key.pem\"",
+        "    gnutlsPriorityString=\"MinProtocol=TLSv1.3 MaxProtocol=TLSv1.3 Groups=X25519MLKEM768\"",
+        ")"
+      ],
+      "cnsa2": [
+        "# /etc/rsyslog.d/50-pqc-tls-cnsa2.conf — ML-KEM-1024 Hybrid (OpenSSL ossl driver)",
+        "# Classical secp384r1 remains allowed for interop; check negotiated group on port 6514.",
+        "global(",
+        "    defaultNetstreamDriverCAFile=\"/etc/rsyslog.d/ca.pem\"",
+        "    defaultNetstreamDriverCertFile=\"/etc/rsyslog.d/server-cert.pem\"",
+        "    defaultNetstreamDriverKeyFile=\"/etc/rsyslog.d/server-key.pem\"",
+        ")",
+        "",
+        "module(",
+        "    load=\"imtcp\"",
+        "    gnutlsPriorityString=\"MinProtocol=TLSv1.3 MaxProtocol=TLSv1.3 Ciphersuites=TLS_AES_256_GCM_SHA384 Groups=SecP384r1MLKEM1024:secp384r1\"",
+        ")",
+        "",
+        "input(",
+        "    type=\"imtcp\"",
+        "    port=\"6514\"",
+        "    StreamDriver.Name=\"ossl\"",
+        "    StreamDriver.Mode=\"1\"",
+        "    StreamDriver.AuthMode=\"x509/certvalid\"",
+        ")",
+        "",
+        "action(",
+        "    type=\"omfwd\"",
+        "    target=\"{{domain}}\"",
+        "    port=\"6514\"",
+        "    protocol=\"tcp\"",
+        "    StreamDriver=\"ossl\"",
+        "    StreamDriverMode=\"1\"",
+        "    StreamDriverAuthMode=\"x509/certvalid\"",
+        "    StreamDriver.CAFile=\"/etc/rsyslog.d/ca.pem\"",
+        "    StreamDriver.CertFile=\"/etc/rsyslog.d/client-cert.pem\"",
+        "    StreamDriver.KeyFile=\"/etc/rsyslog.d/client-key.pem\"",
+        "    gnutlsPriorityString=\"MinProtocol=TLSv1.3 MaxProtocol=TLSv1.3 Ciphersuites=TLS_AES_256_GCM_SHA384 Groups=SecP384r1MLKEM1024\"",
+        ")"
+      ],
+      "compat": [
+        "# /etc/rsyslog.d/50-pqc-tls-compat.conf — Transitional (TLS 1.2 + TLS 1.3 Hybrid)",
+        "global(",
+        "    defaultNetstreamDriverCAFile=\"/etc/rsyslog.d/ca.pem\"",
+        "    defaultNetstreamDriverCertFile=\"/etc/rsyslog.d/server-cert.pem\"",
+        "    defaultNetstreamDriverKeyFile=\"/etc/rsyslog.d/server-key.pem\"",
+        ")",
+        "",
+        "module(",
+        "    load=\"imtcp\"",
+        "    gnutlsPriorityString=\"MinProtocol=TLSv1.2 MaxProtocol=TLSv1.3 Groups=X25519MLKEM768:X25519:prime256v1:secp384r1\"",
+        ")",
+        "",
+        "input(",
+        "    type=\"imtcp\"",
+        "    port=\"6514\"",
+        "    StreamDriver.Name=\"ossl\"",
+        "    StreamDriver.Mode=\"1\"",
+        "    StreamDriver.AuthMode=\"x509/certvalid\"",
+        ")"
+      ]
+    },
+    "references": [
+      {
+        "label": "rsyslog Documentation: Native Post-Quantum TLS Tutorial",
+        "url": "https://docs.rsyslog.com/doc/tutorials/post_quantum_tls.html"
+      },
+      {
+        "label": "rsyslog Documentation: openssl (ossl) Network Stream Driver",
+        "url": "https://docs.rsyslog.com/doc/concepts/ns_ossl.html"
+      },
+      {
+        "label": "rsyslog Documentation: gtls Network Stream Driver",
+        "url": "https://docs.rsyslog.com/doc/concepts/ns_gtls.html"
+      },
+      {
+        "label": "rsyslog Reference: imtcp gnutlsPriorityString",
+        "url": "https://docs.rsyslog.com/doc/reference/parameters/imtcp-gnutlsprioritystring.html"
+      }
+    ]
+  },
+  {
+    "id": "mullvad-vpn-pqc",
+    "name": "Mullvad VPN (WireGuard PQ)",
+    "category": "infra",
+    "lang": "ini",
+    "filename": "mullvad-wireguard-pqc.conf",
+    "minVersion": "Mullvad VPN app (default on) · mullvad-upgrade-tunnel v1.0.0+",
+    "support": "ML-KEM-1024 + HQC-256 (app) / Classic McEliece (wg-quick)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "The Mullvad VPN app CLI (`mullvad tunnel set quantum-resistant on`) combines ML-KEM-1024 and HQC-256 without a switch to disable HQC-256; standalone `mullvad-upgrade-tunnel` accepts `-kem mlkem` (ML-KEM-1024) but is not a pure CNSA 2.0 TLS/IKE endpoint.",
+      "url": "https://mullvad.net/en/blog/the-new-post-quantum-guidance"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "mullvad",
+      "wireguard",
+      "vpn",
+      "psk",
+      "ml-kem-1024",
+      "hqc-256",
+      "mullvad-upgrade-tunnel"
+    ],
+    "summary": "Enables Mullvad VPN post-quantum WireGuard pre-shared key negotiation via the app CLI and standalone wg-quick PostUp helper.",
+    "note": "In the Mullvad VPN app, quantum-resistant tunnels are enabled by default and combine ML-KEM-1024 and HQC-256 (replacing Classic McEliece in newer app releases, and removing the old `Automatic` mode). The Mullvad app API itself also requires `X25519MLKEM768` for TLS. For static `wg-quick` configs, `mullvad-upgrade-tunnel` supports `-kem cme-mlkem` (default), `mlkem-cme`, `mlkem`, and `cme`.",
+    "verify": {
+      "hybrid": "mullvad status -v",
+      "cnsa2": "mullvad status -v",
+      "compat": "mullvad tunnel get"
+    },
+    "templates": {
+      "hybrid": [
+        "; Mullvad VPN — Hybrid Modern (App CLI + wg-quick static config)",
+        "; App CLI (combines ML-KEM-1024 + HQC-256 for ephemeral WireGuard PSK):",
+        ";   mullvad tunnel set quantum-resistant on",
+        ";   mullvad status -v",
+        "",
+        "; Static WireGuard config (wg-quick on Linux/macOS):",
+        "[Interface]",
+        "PrivateKey = <YOUR_WIREGUARD_PRIVATE_KEY>",
+        "Address = 10.64.0.2/32,fc00:bbbb:bbbb:bb01::2/128",
+        "DNS = 10.64.0.1",
+        "; Default -kem is cme-mlkem (Classic McEliece 460896 Round3 + ML-KEM-1024)",
+        "PostUp = mullvad-upgrade-tunnel -wg-interface %i",
+        "",
+        "[Peer]",
+        "PublicKey = <MULLVAD_RELAY_PUBLIC_KEY>",
+        "AllowedIPs = 0.0.0.0/0,::0/0",
+        "Endpoint = <RELAY_IP>:51820"
+      ],
+      "cnsa2": [
+        "; Mullvad VPN — Static wg-quick helper selecting ML-KEM-1024 PSK exchange (-kem mlkem)",
+        "; GAP: App CLI combines ML-KEM-1024 + HQC-256 with no ML-KEM-1024-only toggle.",
+        "; Replace %i with %WIREGUARD_TUNNEL_NAME% on Windows WireGuard.",
+        "[Interface]",
+        "PrivateKey = <YOUR_WIREGUARD_PRIVATE_KEY>",
+        "Address = 10.64.0.2/32,fc00:bbbb:bbbb:bb01::2/128",
+        "DNS = 10.64.0.1",
+        "PostUp = mullvad-upgrade-tunnel -kem mlkem -wg-interface %i",
+        "",
+        "[Peer]",
+        "PublicKey = <MULLVAD_RELAY_PUBLIC_KEY>",
+        "AllowedIPs = 0.0.0.0/0,::0/0",
+        "Endpoint = <RELAY_IP>:51820"
+      ],
+      "compat": [
+        "; Mullvad VPN — Transitional / Troubleshooting (App CLI)",
+        "; Quantum-resistant tunnel state supports `on` (default) or `off`.",
+        "; Keep enabled unless diagnosing an incompatible router or legacy tunnel:",
+        ";   mullvad tunnel set quantum-resistant on",
+        ";   mullvad tunnel get",
+        "",
+        "; Explicit dual-KEM ordering in static wg-quick (default cme-mlkem):",
+        "[Interface]",
+        "PrivateKey = <YOUR_WIREGUARD_PRIVATE_KEY>",
+        "Address = 10.64.0.2/32,fc00:bbbb:bbbb:bb01::2/128",
+        "DNS = 10.64.0.1",
+        "PostUp = mullvad-upgrade-tunnel -kem cme-mlkem -wg-interface %i"
+      ]
+    },
+    "references": [
+      {
+        "label": "Mullvad Blog: The new post-quantum guidance (Dec 2026)",
+        "url": "https://mullvad.net/en/blog/the-new-post-quantum-guidance"
+      },
+      {
+        "label": "Mullvad Help: Quantum-resistant tunnels with WireGuard (mullvad-upgrade-tunnel)",
+        "url": "https://mullvad.net/en/help/quantum-resistant-tunnels-with-wireguard"
+      },
+      {
+        "label": "Mullvad VPN App CHANGELOG (ML-KEM-1024 + HQC & API X25519MLKEM768)",
+        "url": "https://github.com/mullvad/mullvadvpn-app/blob/main/CHANGELOG.md"
+      },
+      {
+        "label": "Mullvad wgephemeralpeer Releases (GitHub)",
+        "url": "https://github.com/mullvad/wgephemeralpeer/releases"
+      }
+    ]
   }
 ]

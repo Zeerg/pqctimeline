@@ -1,0 +1,47 @@
+{
+  "id": "ipfire",
+  "name": "IPFire",
+  "group": "net-sec",
+  "cryptoStack": "strongSwan 6.0.0 · IPsec ML-KEM (Default New Tunnels, Hybrid Patch Staged) · AES-256 / ChaCha20-Poly1305",
+  "posture": "IPFire 2.29 Core Update 193 (Apr 9, 2025) ships ML-KEM IPsec key exchange enabled by default for new tunnels via strongSwan 6.0.0; web UI and OpenVPN PQC transport are not documented",
+  "roadmapUrl": "https://www.ipfire.org/blog/ipfire-2-29-core-update-193-released",
+  "updated": "2026-12-18",
+  "summary": "IPFire is a hardened open-source Linux firewall and VPN appliance distribution. `IPFire 2.29 - Core Update 193` (released April 9, 2025) integrated `strongSwan 6.0.0` to ship `ML-KEM` post-quantum key exchange for IPsec tunnels, enabled by default for newly created tunnels (and opt-in for existing ones) alongside `Curve448`, `Curve25519`, NIST curves, `RSA-4096`/`RSA-3072`, and `AES-256`/`ChaCha20-Poly1305`. A subsequent staged patch in IPFire Patchwork switches `vpnmain.cgi` to offer `ML-KEM` strictly as a hybrid with `Curve25519`.",
+  "products": [
+    {
+      "name": "IPFire 2.29 IPsec VPN (Core Update 193+)",
+      "type": "Firewall Appliance IPsec VPN",
+      "surface": "strongSwan 6.0.0 · IKEv2 ML-KEM Key Exchange",
+      "status": "ready",
+      "statusLabel": "Production GA (Core Update 193)",
+      "details": [
+        "Shipped April 9, 2025 in `Core Update 193`: enables `ML-KEM` by default for new IPsec tunnels alongside `Curve448`, `Curve25519`, NIST elliptic curves, and `RSA-4096`/`RSA-3072`, with opt-in activation on existing tunnels.",
+        "Updated default ciphers for new tunnels to prefer `AES-256` (GCM/CBC) or `ChaCha20-Poly1305`; a staged follow-up patch (`5ed68a18b06ac84e994b1065398370533f59eea0`) configures `vpnmain.cgi` to use `ML-KEM` only as a hybrid with `Curve25519` via IKE intermediate key exchange."
+      ]
+    },
+    {
+      "name": "IPFire Web UI & OpenVPN Transport",
+      "type": "Firewall Management & Remote Access VPN",
+      "surface": "HTTPS Admin UI · OpenVPN TLS Control Channel",
+      "status": "impacted",
+      "statusLabel": "Classical / Not Documented",
+      "details": [
+        "No primary IPFire release note cited here documents hybrid `X25519MLKEM768` TLS for the management interface or OpenVPN remote-access tunnels."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "IPFire Blog: IPFire 2.29 - Core Update 193 Released (Apr 9, 2025)",
+      "url": "https://www.ipfire.org/blog/ipfire-2-29-core-update-193-released"
+    },
+    {
+      "label": "IPFire Blog: Introducing Post-Quantum Cryptography for IPsec in IPFire (Mar 26, 2025)",
+      "url": "https://www.ipfire.org/blog/introducing-post-quantum-cryptography-for-ipsec-in-ipfire"
+    },
+    {
+      "label": "IPFire Patchwork: vpnmain.cgi — Use ML-KEM Only as a Hybrid with Curve25519",
+      "url": "https://patchwork.ipfire.org/project/ipfire/patch/3d399f8b-3f71-4ca4-beaa-88c7c4ecbaf7@ipfire.org/"
+    }
+  ]
+}
