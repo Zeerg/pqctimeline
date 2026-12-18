@@ -1,0 +1,63 @@
+{
+  "id": "fortanix",
+  "name": "Fortanix",
+  "group": "hw-pki",
+  "cryptoStack": "Fortanix DSM (ML-KEM/ML-DSA/SLH-DSA/LMS/XMSS) · Key Insight PQC Central",
+  "posture": "DSM ships FIPS 203/204/205 plus SP 800-208 LMS/XMSS with policy controls; PQC Central inventories multi-cloud quantum risk",
+  "roadmapUrl": "https://support.fortanix.com/docs/dsm-algorithm-support",
+  "updated": "2026-12-18",
+  "summary": "Fortanix provides confidential-computing-backed **Data Security Manager (DSM)** (KMS/HSM) and **Key Insight**. DSM documents full production support for `ML-KEM`, `ML-DSA`, `SLH-DSA` (`RFC 9881`), `LMS`/`HSS`, and `XMSS`, while **PQC Central** (launched June 24, 2025) inventories quantum-vulnerable keys and certificates across AWS, Azure, GCP, OCI, on-premises, and vendor apps.",
+  "products": [
+    {
+      "name": "Fortanix Data Security Manager (DSM)",
+      "type": "Enterprise KMS / HSM",
+      "surface": "FIPS 203/204/205 · NIST SP 800-208 LMS/XMSS · Policy",
+      "status": "ready",
+      "statusLabel": "GA PQC Algorithms",
+      "details": [
+        "Supports `ML-KEM-512/768/1024` (FIPS 203) key encapsulation/decapsulation, `ML-DSA-44/65/87` (FIPS 204, pure/hash/external-Mu/hedged/deterministic, `RFC 9881`), and all `SLH-DSA` SHA2/SHAKE `128/192/256` `s`/`f` variants (FIPS 205, `RFC 9881`).",
+        "Supports stateful hash-based `LMS`/`HSS` (`L=1`/`2`, `LMS_SHA256_M{24,32}_H{5,10,15,20}`) and single-tree `XMSS-SHA2_{10,16}_{192,256}` (NIST SP 800-208).",
+        "Group-level cryptographic policies (updated November 2026) enforce permitted PQC key types, sizes, and allowed operations (`ENCAPSULATE`, `DECAPSULATE`, `SIGN`, `VERIFY`, `EXPORT`)."
+      ]
+    },
+    {
+      "name": "Fortanix Key Insight — PQC Central",
+      "type": "Cryptographic Discovery & Posture",
+      "surface": "Multi-Cloud Key/Cert Inventory · Sunburst Risk Dashboard",
+      "status": "ready",
+      "statusLabel": "GA (Jun 2025+)",
+      "details": [
+        "Announced June 24, 2025 (documentation updated October 8, 2026) to consolidate PQC readiness across AWS, Azure, GCP, OCI, on-premises infrastructure, external HSM/KMS, Fortanix DSM, and vendor apps such as CyberArk.",
+        "Classifies discovered keys, certificates, and resources as `PQC Ready` vs. `PQC Vulnerable` to prioritize migration roadmaps in IT Ops tools."
+      ]
+    },
+    {
+      "name": "Discovered Classical Keys & External Targets",
+      "type": "Managed Customer Assets",
+      "surface": "External RSA/ECC Keys · Legacy Applications",
+      "status": "impacted",
+      "statusLabel": "Customer Migration Needed",
+      "details": [
+        "Classical `RSA`/`ECC` keys flagged as `PQC Vulnerable` inside external cloud KMS, HSMs, or legacy apps require explicit rotation and application protocol upgrades—discovery alone does not make them quantum-safe."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Fortanix DSM Documentation: Algorithm Support (Updated Nov 24, 2026)",
+      "url": "https://support.fortanix.com/docs/dsm-algorithm-support"
+    },
+    {
+      "label": "Fortanix DSM Documentation: Group Cryptographic Policy (Updated Nov 17, 2026)",
+      "url": "https://support.fortanix.com/docs/fortanix-dsm-group-cryptographic-policy"
+    },
+    {
+      "label": "Fortanix Key Insight Documentation: PQC Central Concepts (Updated Oct 8, 2026)",
+      "url": "https://support.fortanix.com/docs/fortanix-key-insight-pqc-central-concepts"
+    },
+    {
+      "label": "Fortanix Press Release: Announces PQC Central to Accelerate Post-Quantum Readiness (Jun 24, 2025)",
+      "url": "https://www.fortanix.com/company/pr/2025/06/fortanix-announces-pqc-central-to-accelerate-post-quantum-readiness"
+    }
+  ]
+}

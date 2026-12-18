@@ -1,0 +1,63 @@
+{
+  "id": "backblaze",
+  "name": "Backblaze",
+  "group": "cloud-tech",
+  "cryptoStack": "B2 Cloud Storage (TLS · SSE-B2 / SSE-C AES-256) · Computer Backup (RSA-2048 · AES-128)",
+  "posture": "No published PQC roadmap; B2 object encryption at rest uses Grover-resistant AES-256, while B2 TLS transport and Computer Backup RSA-2048 key wrapping remain classical",
+  "roadmapUrl": "https://www.backblaze.com/docs/cloud-storage-security",
+  "updated": "2026-12-18",
+  "summary": "Backblaze B2 protects object data at rest with `AES-256` (`SSE-B2` and `SSE-C`) over classical TLS, while Backblaze Computer Backup uses a client-generated `2048-bit RSA` key pair to wrap per-session `128-bit AES` keys with no published post-quantum migration roadmap.",
+  "products": [
+    {
+      "name": "Backblaze B2 Cloud Storage (TLS Transport)",
+      "type": "Cloud Object Storage",
+      "surface": "B2 Native & S3-Compatible HTTPS TLS",
+      "status": "impacted",
+      "statusLabel": "Classical TLS · No Public PQC Roadmap",
+      "details": [
+        "All B2 uploads and downloads are transmitted over encrypted TLS connections via the B2 Native and S3-compatible APIs.",
+        "Public security docs (updated September 2026) encourage client-side encryption prior to upload but do not announce hybrid `X25519MLKEM768` or a PQC migration date."
+      ]
+    },
+    {
+      "name": "Backblaze B2 Server-Side Encryption (SSE-B2 / SSE-C)",
+      "type": "Cloud Storage Encryption at Rest",
+      "surface": "AES-256 (Managed & Customer Keys)",
+      "status": "ready",
+      "statusLabel": "Grover-Resistant AES-256",
+      "details": [
+        "Encrypts newly uploaded and copied object data at rest using `AES-256` under either default managed `SSE-B2` or customer-provided `SSE-C` keys.",
+        "Symmetric `AES-256` is not broken by Shor's algorithm and retains a 128-bit security margin against Grover's algorithm."
+      ]
+    },
+    {
+      "name": "Backblaze Computer Backup (Key Wrapping & Encryption)",
+      "type": "Endpoint Backup SaaS",
+      "surface": "RSA-2048 Public/Private Keys · AES-128 Session Keys",
+      "status": "impacted",
+      "statusLabel": "Classical RSA-2048 · AES-128 Session Key",
+      "details": [
+        "Generates a `2048-bit RSA` key pair on install (transmitting the private key to Backblaze over HTTPS) and encrypts each backup session with a random `128-bit AES` key wrapped under the RSA public key, with an optional Private Encryption Key (PEK).",
+        "`RSA-2048` key wrapping is vulnerable to Shor's algorithm, and `AES-128` falls below the `AES-256` margin typically recommended for long-lived post-quantum confidentiality."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Backblaze Docs: B2 Cloud Storage Security",
+      "url": "https://www.backblaze.com/docs/cloud-storage-security"
+    },
+    {
+      "label": "Backblaze Docs: B2 Server-Side Encryption (SSE-B2 / SSE-C)",
+      "url": "https://www.backblaze.com/docs/cloud-storage-server-side-encryption"
+    },
+    {
+      "label": "Backblaze Computer Backup Docs: Encryption Architecture",
+      "url": "https://www.backblaze.com/computer-backup/docs/encryption"
+    },
+    {
+      "label": "Backblaze Computer Backup Docs: Data Encryption and Passphrases",
+      "url": "https://www.backblaze.com/computer-backup/docs/data-encryption-and-passphrases"
+    }
+  ]
+}

@@ -2782,5 +2782,111 @@
         "url": "https://openbao.org/docs/secrets/pki/"
       }
     ]
+  },
+  {
+    "id": "neo4j-tls-pqc",
+    "name": "Neo4j (Bolt TLS 1.3 + OpenSSL 3.5+ PQC)",
+    "category": "pki-disk",
+    "lang": "ini",
+    "filename": "neo4j-pqc.conf",
+    "minVersion": "Neo4j 2025.01+ · OpenSSL 3.5+ (Bolt)",
+    "support": "Native via OpenSSL 3.5+ Provider",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "neo4j",
+      "database",
+      "bolt",
+      "openssl 3.5",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "MLKEM1024"
+    ],
+    "summary": "Configures Neo4j Bolt TLS 1.3 with dbms.netty.ssl.provider=OPENSSL and host openssl.conf Groups for hybrid or CNSA 2.0 ML-KEM key exchange.",
+    "note": "Neo4j automatically negotiates post-quantum hybrid key exchange on Bolt when running with OpenSSL 3.5+ via dbms.netty.ssl.provider=OPENSSL. To enforce specific groups, Neo4j's official guide sets Groups in the host openssl.conf (shown below alongside neo4j.conf). With the OpenSSL provider, only Bolt supports PQ hybrid key exchange; HTTP uses the Java provider (which gains native hybrid TLS 1.3 in JDK 27 JEP 527; Neo4j's docs also reference Java 25.0.5+).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:7687 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:7687 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:7687 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "; --- /etc/neo4j/neo4j.conf (Hybrid Modern — Bolt + OpenSSL 3.5+) ---",
+        "server.bolt.tls_level=REQUIRED",
+        "dbms.netty.ssl.provider=OPENSSL",
+        "dbms.ssl.policy.bolt.enabled=true",
+        "dbms.ssl.policy.bolt.base_directory=certificates/bolt",
+        "dbms.ssl.policy.bolt.private_key=private.key",
+        "dbms.ssl.policy.bolt.public_certificate=public.crt",
+        "dbms.ssl.policy.bolt.client_auth=NONE",
+        "dbms.ssl.policy.bolt.tls_versions=TLSv1.3",
+        "",
+        "; --- Host OpenSSL config (OPENSSL_CONF=/etc/neo4j/openssl.conf) ---",
+        "openssl_conf = default_conf",
+        "[default_conf]",
+        "ssl_conf = ssl_sect",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Groups = X25519MLKEM768"
+      ],
+      "cnsa2": [
+        "; --- /etc/neo4j/neo4j.conf (CNSA 2.0 Level 5 — Bolt + OpenSSL 3.5+) ---",
+        "server.bolt.tls_level=REQUIRED",
+        "dbms.netty.ssl.provider=OPENSSL",
+        "dbms.ssl.policy.bolt.enabled=true",
+        "dbms.ssl.policy.bolt.base_directory=certificates/bolt",
+        "dbms.ssl.policy.bolt.private_key=private.key",
+        "dbms.ssl.policy.bolt.public_certificate=public.crt",
+        "dbms.ssl.policy.bolt.client_auth=REQUIRE",
+        "dbms.ssl.policy.bolt.tls_versions=TLSv1.3",
+        "",
+        "; --- Host OpenSSL config (OPENSSL_CONF=/etc/neo4j/openssl.conf) ---",
+        "openssl_conf = default_conf",
+        "[default_conf]",
+        "ssl_conf = ssl_sect",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Ciphersuites = TLS_AES_256_GCM_SHA384",
+        "Groups = SecP384r1MLKEM1024:MLKEM1024"
+      ],
+      "compat": [
+        "; --- /etc/neo4j/neo4j.conf (Transitional — TLS 1.3 PQ + TLS 1.2 Fallback) ---",
+        "server.bolt.tls_level=REQUIRED",
+        "dbms.netty.ssl.provider=OPENSSL",
+        "dbms.ssl.policy.bolt.enabled=true",
+        "dbms.ssl.policy.bolt.base_directory=certificates/bolt",
+        "dbms.ssl.policy.bolt.private_key=private.key",
+        "dbms.ssl.policy.bolt.public_certificate=public.crt",
+        "dbms.ssl.policy.bolt.client_auth=NONE",
+        "dbms.ssl.policy.bolt.tls_versions=TLSv1.2,TLSv1.3",
+        "",
+        "; --- Host OpenSSL config (OPENSSL_CONF=/etc/neo4j/openssl.conf) ---",
+        "openssl_conf = default_conf",
+        "[default_conf]",
+        "ssl_conf = ssl_sect",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "[system_default_sect]",
+        "Groups = X25519MLKEM768:X25519:prime256v1:secp384r1"
+      ]
+    },
+    "references": [
+      {
+        "label": "Neo4j Operations Manual: Configuring SSL for Post-Quantum Hybrid Key Exchange",
+        "url": "https://neo4j.com/docs/operations-manual/current/security/ssl-post-quantum/"
+      },
+      {
+        "label": "Neo4j Operations Manual: SSL Framework (Bolt & OpenSSL Provider)",
+        "url": "https://neo4j.com/docs/operations-manual/current/security/ssl-framework/"
+      },
+      {
+        "label": "OpenSSL 3.5 SSL_CONF_cmd(3) Manual",
+        "url": "https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/"
+      }
+    ]
   }
 ]

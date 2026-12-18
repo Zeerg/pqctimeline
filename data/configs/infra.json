@@ -3976,5 +3976,173 @@
         "url": "https://doc.powerdns.com/recursor/settings.html"
       }
     ]
+  },
+  {
+    "id": "dropbear-ssh-pqc",
+    "name": "Dropbear SSH (Embedded / OpenWrt PQ KEX)",
+    "category": "infra",
+    "lang": "c",
+    "filename": "localoptions.h",
+    "minVersion": "Dropbear 2025.87+ (mlkem768x25519-sha256 default)",
+    "support": "Default-On Hybrid PQ KEX (ML-KEM-768)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Dropbear's src/common-algo.c implements DROPBEAR_MLKEM768 (mlkem768x25519-sha256) and DROPBEAR_SNTRUP761 (sntrup761x25519-sha512), with no ML-KEM-1024 or CNSA 2.0 hybrid key-exchange algorithm.",
+      "url": "https://github.com/mkj/dropbear/blob/main/src/common-algo.c"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "dropbear",
+      "ssh",
+      "openwrt",
+      "embedded",
+      "mlkem768x25519-sha256",
+      "sntrup761x25519-sha512"
+    ],
+    "summary": "Compile-time localoptions.h overrides for Dropbear 2025.87+ controlling default-on mlkem768x25519-sha256 and sntrup761x25519-sha512 hybrid SSH key exchange.",
+    "note": "Dropbear 2025.87 (Mar 5, 2025) added mlkem768x25519-sha256 (libcrux) and sntrup761x25519-sha512 (plus the @openssh.com alias) and disabled SHA-1 algorithms by default. Upstream src/default_options.h enables both and notes ML-KEM adds ~34 kB vs ~9 kB for sntrup761 on 32-bit armv7. Override via localoptions.h in the build root.",
+    "verify": {
+      "hybrid": "ssh -o KexAlgorithms=mlkem768x25519-sha256 -o BatchMode=yes {{domain}} true",
+      "cnsa2": "ssh -vvv -o BatchMode=yes {{domain}} true 2>&1 | grep -i 'kex: algorithm:'",
+      "compat": "ssh -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512 -o BatchMode=yes {{domain}} true"
+    },
+    "templates": {
+      "hybrid": [
+        "/* localoptions.h \u2014 Hybrid Modern (Dropbear 2025.87+, default-on PQ KEX) */",
+        "#ifndef DROPBEAR_LOCALOPTIONS_H_",
+        "#define DROPBEAR_LOCALOPTIONS_H_",
+        "",
+        "/* Advertises mlkem768x25519-sha256 (~34 kB on armv7) and sntrup761x25519-sha512 (~9 kB) */",
+        "#define DROPBEAR_MLKEM768 1",
+        "#define DROPBEAR_SNTRUP761 1",
+        "",
+        "#endif"
+      ],
+      "cnsa2": [
+        "/* localoptions.h \u2014 Strictest Available (Dropbear lacks ML-KEM-1024) */",
+        "#ifndef DROPBEAR_LOCALOPTIONS_H_",
+        "#define DROPBEAR_LOCALOPTIONS_H_",
+        "",
+        "/* Retains NIST-standardized ML-KEM-768 hybrid (mlkem768x25519-sha256) and disables sntrup761 */",
+        "#define DROPBEAR_MLKEM768 1",
+        "#define DROPBEAR_SNTRUP761 0",
+        "",
+        "#endif"
+      ],
+      "compat": [
+        "/* localoptions.h \u2014 Embedded Size-Constrained / Transitional */",
+        "#ifndef DROPBEAR_LOCALOPTIONS_H_",
+        "#define DROPBEAR_LOCALOPTIONS_H_",
+        "",
+        "/* Keep both hybrids where flash permits; set DROPBEAR_MLKEM768 to 0 only if flash-limited */",
+        "#define DROPBEAR_MLKEM768 1",
+        "#define DROPBEAR_SNTRUP761 1",
+        "",
+        "#endif"
+      ]
+    },
+    "references": [
+      {
+        "label": "Dropbear CHANGES (2025.87 Post-Quantum KEX Release Notes)",
+        "url": "https://matt.ucc.asn.au/dropbear/CHANGES"
+      },
+      {
+        "label": "Dropbear GitHub Release: DROPBEAR_2025.87",
+        "url": "https://github.com/mkj/dropbear/releases/tag/DROPBEAR_2025.87"
+      },
+      {
+        "label": "Dropbear Source: src/default_options.h (DROPBEAR_MLKEM768 / SNTRUP761)",
+        "url": "https://github.com/mkj/dropbear/blob/main/src/default_options.h"
+      },
+      {
+        "label": "Dropbear Source: src/common-algo.c (KEX Algorithm Table)",
+        "url": "https://github.com/mkj/dropbear/blob/main/src/common-algo.c"
+      }
+    ]
+  },
+  {
+    "id": "emqx-mqtt-pqc",
+    "name": "EMQX (MQTT over TLS 1.3 X25519MLKEM768)",
+    "category": "infra",
+    "lang": "conf",
+    "filename": "emqx-pqc.hocon",
+    "minVersion": "EMQX Enterprise 6.3.3+ (OTP 28 / OpenSSL 3.5+)",
+    "support": "Native Hybrid TLS 1.3 (Client-Selected)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "EMQX 6.3.3 supports X25519MLKEM768 (RFC 10024) on its default port 8883 TLS listener, but has no MQTT listener setting to restrict TLS 1.3 key-exchange groups and does not document SecP384r1MLKEM1024 or MLKEM1024. Terminate TLS at a front-end load balancer to enforce CNSA 2.0 groups.",
+      "url": "https://docs.emqx.com/en/emqx/latest/guides/network/post-quantum-cryptography.html"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "emqx",
+      "mqtt",
+      "iot",
+      "erlang",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "rfc 10024"
+    ],
+    "summary": "Restricts the EMQX Enterprise 6.3.3+ MQTT SSL listener (port 8883) to TLS 1.3 for X25519MLKEM768 hybrid key exchange and documents the client key-share caveat.",
+    "note": "Check node support with: emqx eval 'lists:member(x25519mlkem768, ssl:groups(default)).' Important EMQX 6.3.3 behavior: if a client sends key shares for both X25519MLKEM768 and X25519 in its ClientHello, the default listener picks classical X25519 even when the hybrid group is listed first. Clients must send only the hybrid key share (e.g., MQTT.js v5 with minVersion: 'TLSv1.3', ecdhCurve: 'X25519MLKEM768' on Node.js with OpenSSL 3.5+), or enforce groups at a TLS-terminating load balancer.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:8883 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:8883 -servername {{domain}} -tls1_3 -brief",
+      "compat": "openssl s_client -connect {{domain}}:8883 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/emqx/base.hocon \u2014 Hybrid Modern (EMQX Enterprise 6.3.3+)",
+        "# Confirm node support first: emqx eval 'lists:member(x25519mlkem768, ssl:groups(default)).'",
+        "listeners.ssl.default {",
+        "  bind = \"0.0.0.0:8883\"",
+        "  ssl_options {",
+        "    versions = [\"tlsv1.3\"]",
+        "    certfile = \"/etc/emqx/certs/{{domain}}-fullchain.pem\"",
+        "    keyfile  = \"/etc/emqx/certs/{{domain}}-privkey.pem\"",
+        "  }",
+        "}",
+        "# Client requirement: send only the X25519MLKEM768 key share (e.g., MQTT.js v5 ecdhCurve: 'X25519MLKEM768')"
+      ],
+      "cnsa2": [
+        "# /etc/emqx/base.hocon \u2014 TLS 1.3 Only (Group Enforcement Requires External LB)",
+        "# EMQX 6.3.3 provides no listener option to restrict TLS 1.3 key-exchange groups.",
+        "# Terminate CNSA 2.0 TLS 1.3 at a front-end LB/proxy (e.g., NGINX/HAProxy/Envoy) before forwarding to EMQX.",
+        "listeners.ssl.default {",
+        "  bind = \"127.0.0.1:8883\"",
+        "  ssl_options {",
+        "    versions = [\"tlsv1.3\"]",
+        "    ciphers  = [\"TLS_AES_256_GCM_SHA384\"]",
+        "    certfile = \"/etc/emqx/certs/{{domain}}-fullchain.pem\"",
+        "    keyfile  = \"/etc/emqx/certs/{{domain}}-privkey.pem\"",
+        "  }",
+        "}"
+      ],
+      "compat": [
+        "# /etc/emqx/base.hocon \u2014 Transitional (TLS 1.3 Hybrid + TLS 1.2 Legacy IoT)",
+        "listeners.ssl.default {",
+        "  bind = \"0.0.0.0:8883\"",
+        "  ssl_options {",
+        "    versions = [\"tlsv1.3\", \"tlsv1.2\"]",
+        "    certfile = \"/etc/emqx/certs/{{domain}}-fullchain.pem\"",
+        "    keyfile  = \"/etc/emqx/certs/{{domain}}-privkey.pem\"",
+        "  }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "EMQX Documentation: Enable Post-Quantum Cryptography for MQTT",
+        "url": "https://docs.emqx.com/en/emqx/latest/guides/network/post-quantum-cryptography.html"
+      },
+      {
+        "label": "EMQX Documentation: MQTT over TLS/SSL Guide",
+        "url": "https://docs.emqx.com/en/emqx/latest/guides/network/emqx-mqtt-tls.html"
+      },
+      {
+        "label": "EMQX Blog: Post-Quantum TLS for MQTT in EMQX Cloud",
+        "url": "https://www.emqx.com/en/blog/post-quantum-tls-mqtt-emqx-cloud"
+      }
+    ]
   }
 ]

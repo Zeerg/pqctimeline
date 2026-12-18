@@ -1,0 +1,48 @@
+{
+  "id": "wasabi",
+  "name": "Wasabi",
+  "group": "cloud-tech",
+  "cryptoStack": "S3 Storage API (TLS 1.2 / 1.3) · AES-256 (FIPS 197) · SSE-C Salted HMAC",
+  "posture": "No published PQC roadmap; enforces classical TLS 1.2/1.3 across S3 API and console, while AES-256 storage encryption and salted HMAC SSE-C key validation are Grover-resistant",
+  "roadmapUrl": "https://docs.wasabi.com/docs/versions-of-tls-ssl-wasabi-supports",
+  "updated": "2026-12-18",
+  "summary": "Wasabi enforces classical `TLS 1.2` and `TLS 1.3` across its S3-compatible API and Management Console with no published PQC migration timeline, while supporting NIST FIPS 197 `AES-256` data-at-rest encryption and `SSE-C` customer-provided keys validated via randomly salted `HMAC`.",
+  "products": [
+    {
+      "name": "Wasabi S3 Storage API & Management Console (TLS)",
+      "type": "Cloud Object Storage",
+      "surface": "S3-Compatible HTTPS TLS 1.2 / 1.3",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2 / 1.3 · No Public PQC Roadmap",
+      "details": [
+        "Enforces `TLS 1.2` as minimum and supports `TLS 1.3` on both S3-compatible endpoints and the Management Console, permanently disabling `TLS 1.0`, `TLS 1.1`, `SSL 2.0`, and `SSL 3.0`.",
+        "Public TLS documentation does not announce hybrid `X25519MLKEM768` key exchange or a post-quantum migration date."
+      ]
+    },
+    {
+      "name": "Wasabi Object Encryption (AES-256 & SSE-C)",
+      "type": "Cloud Storage Encryption at Rest",
+      "surface": "FIPS 197 AES-256 · Salted HMAC Validator",
+      "status": "ready",
+      "statusLabel": "Grover-Resistant AES-256 & HMAC",
+      "details": [
+        "Supports `AES-256` encryption at rest aligned with NIST FIPS 197 and server-side encryption with customer-provided keys (`SSE-C`).",
+        "Under `SSE-C`, Wasabi does not retain the encryption key and stores only a randomly salted `HMAC` value to validate subsequent requests; symmetric `AES-256` and `HMAC` resist Shor's algorithm."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Wasabi Docs: Versions of TLS/SSL Wasabi Supports",
+      "url": "https://docs.wasabi.com/docs/versions-of-tls-ssl-wasabi-supports"
+    },
+    {
+      "label": "Wasabi Docs: How Does SSE-C Encryption Work with Wasabi?",
+      "url": "https://docs.wasabi.com/docs/how-does-sse-c-encryption-work-with-wasabi"
+    },
+    {
+      "label": "Wasabi Docs: Malicious Encryption Protection (Jan 2026)",
+      "url": "https://docs.wasabi.com/docs/how-does-wasabi-protect-against-malicious-encryption"
+    }
+  ]
+}

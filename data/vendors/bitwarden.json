@@ -5,17 +5,18 @@
   "cryptoStack": "Bitwarden 2026.11.0+ v2 Accounts (ML-DSA-44 · XAES-GCM) · Legacy AES-256-CBC · RSA-2048 Org Sharing",
   "posture": "Bitwarden 2026.11.0 introduced v2 account encryption with ML-DSA-44 signatures & XAES-GCM for new accounts; Org/Emergency sharing still uses RSA-2048 with hybrid ML-KEM/X25519 planned",
   "roadmapUrl": "https://bitwarden.com/help/bitwarden-security-white-paper/",
-  "updated": "2026-12-06",
-  "summary": "Bitwarden 2026.11.0 introduced Version 2 account encryption for newly created accounts featuring NIST ML-DSA-44 post-quantum signatures and XAES-GCM symmetric encryption. Asymmetric organization and emergency sharing still relies on classical RSA-2048 with a confirmed roadmap to migrate to hybrid ML-KEM/X25519.",
+  "updated": "2026-12-18",
+  "summary": "Bitwarden `2026.11.0` introduced Version 2 account encryption for newly created accounts featuring NIST `ML-DSA` (`FIPS 204`) post-quantum signatures and transitioning from `AES-256-CBC`+`HMAC-SHA256` to per-item whole-item `XAES-256-GCM`. Per Bitwarden's Dec 7, 2026 PQC blog, organization signature keys arrive in **2027**, followed by automatic migration of key sharing and emergency access to hybrid `ML-KEM` (`FIPS 203`).",
   "products": [
     {
       "name": "Bitwarden Password Manager (Personal & Org Vaults)",
       "type": "Open-Source Password Manager",
-      "surface": "AES-256-CBC/HMAC · RSA-2048 Org Sharing",
+      "surface": "AES-256-CBC/HMAC · XAES-256-GCM · RSA-2048 Org Sharing",
       "status": "in-progress",
-      "statusLabel": "v2 Accounts ML-DSA-44 · AES-256",
+      "statusLabel": "v2 Accounts ML-DSA · Org/ML-KEM 2027",
       "details": [
-        "Bitwarden 2026.11.0 ships v2 account encryption (ML-DSA-44 + XAES-GCM) for new accounts; personal vaults use Grover-safe AES-256; legacy v1 migration is planned."
+        "Bitwarden `2026.11.0` ships v2 account encryption (`ML-DSA` signature key pairs + per-item `XAES-256-GCM`) for new accounts; existing vault items remain protected with Grover-safe client-side `AES-256`.",
+        "Organization `ML-DSA` signature keys are scheduled for **2027**, followed by automatic, zero-action migration of key sharing to hybrid `ML-KEM` (`FIPS 203`) paired with classical cryptography."
       ]
     },
     {
@@ -30,6 +31,10 @@
     }
   ],
   "references": [
+    {
+      "label": "Bitwarden Blog: Delivering Post-Quantum Cryptography (Dec 7, 2026)",
+      "url": "https://bitwarden.com/blog/delivering-post-quantum-cryptography/"
+    },
     {
       "label": "Bitwarden Security Whitepaper",
       "url": "https://bitwarden.com/help/bitwarden-security-white-paper/"

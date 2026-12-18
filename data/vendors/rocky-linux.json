@@ -1,0 +1,62 @@
+{
+  "id": "rocky-linux",
+  "name": "Rocky Linux",
+  "group": "os-linux",
+  "cryptoStack": "crypto-policies · Libreswan 5.4 (ML-KEM) · OpenSSH FIPS Hybrid · Sequoia PGP (RFC 9980)",
+  "posture": "Rocky Linux 10.1–10.3 enable PQC across all crypto-policies, adding Libreswan ML-KEM-768/1024, SSH FIPS hybrid, and audit PQC TLS",
+  "roadmapUrl": "https://docs.rockylinux.org/10/releases/release_notes/10_3/",
+  "updated": "2026-12-18",
+  "summary": "Rocky Linux 10 introduced system-wide PQC `crypto-policies` in `10.0`, enabled PQC across all policies by default in `10.1`, expanded FIPS-mode `ML-KEM` SSH/`libssh`/`p11-kit` support in `10.2`, and in **`10.3`** (November 16, 2026) rebased **Libreswan 5.4** (`ML-KEM-768`/`1024` IKEv2, RFC 9370), **`audit 4.2.1`** (TLS 1.3 + PQC), **`OpenSC 0.27.1`** (PKCS #11 v3.2), and **`rust-sequoia-sqv 1.5.0`** (RFC 9980).",
+  "products": [
+    {
+      "name": "Rocky Linux 10.1 – 10.3",
+      "type": "Enterprise Linux Distribution",
+      "surface": "crypto-policies · Libreswan 5.4 · OpenSSH FIPS · OpenSC · audit",
+      "status": "ready",
+      "statusLabel": "Default On (10.1–10.3)",
+      "details": [
+        "`10.1` enabled PQC algorithms in all system-wide `crypto-policies` by default and enabled Sequoia PGP RPM signing.",
+        "`10.2` added `ML-KEM` hybrid KEX in OpenSSH FIPS mode, PQ/T hybrid KEX in `libssh`, `p11-kit 0.26.1` PKCS #11 PQC definitions, and `podman-sequoia` composite PQ signatures.",
+        "`10.3` (Nov 16, 2026) added `libreswan 5.4` (`ML-KEM-768`/`1024` IKEv2 and `RFC 9370` multiple key exchanges), SSH FIPS preference for `mlkem768nistp256-sha256` and `mlkem1024nistp384-sha384`, `rust-sequoia-sqv 1.5.0` (`RFC 9980`), `audit 4.2.1` TLS 1.3 PQC remote logging, `OpenSC 0.27.1` PKCS #11 v3.2 + PQC, and Go `crypto/mldsa`."
+      ]
+    },
+    {
+      "name": "Rocky Linux 10.0",
+      "type": "Enterprise Linux Distribution (Initial 10.x)",
+      "surface": "Initial crypto-policies & Sequoia PGP",
+      "status": "in-progress",
+      "statusLabel": "Opt-In / Pre-10.1",
+      "details": [
+        "Initial `10.0` GA introduced `crypto-policies` enabling OpenSSL and OpenSSH PQC compatibility plus Sequoia PGP, before PQC was enabled across all system-wide policies by default in `10.1`."
+      ]
+    },
+    {
+      "name": "Rocky Linux 9.x & Older",
+      "type": "Legacy Enterprise Linux Releases",
+      "surface": "Classical System Crypto Stack",
+      "status": "impacted",
+      "statusLabel": "Upgrade to 10.3",
+      "details": [
+        "Releases prior to Rocky Linux 10 lack default PQC `crypto-policies`, Libreswan 5.4 `ML-KEM` IKEv2, SSH FIPS `ML-KEM` hybrids, and RFC 9980 OpenPGP tooling."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Rocky Linux Docs: Release 10.3 Notes (Libreswan 5.4, audit 4.2.1, SSH FIPS Hybrid, Nov 16, 2026)",
+      "url": "https://docs.rockylinux.org/10/releases/release_notes/10_3/"
+    },
+    {
+      "label": "Rocky Linux Docs: Release 10.2 Notes (OpenSSH/libssh ML-KEM, p11-kit 0.26.1)",
+      "url": "https://docs.rockylinux.org/10/releases/release_notes/10_2/"
+    },
+    {
+      "label": "Rocky Linux Docs: Release 10.1 Notes (Default PQC Policies)",
+      "url": "https://docs.rockylinux.org/10/releases/release_notes/10_1/"
+    },
+    {
+      "label": "Rocky Linux Docs: Release 10.0 Notes",
+      "url": "https://docs.rockylinux.org/10/releases/release_notes/10_0/"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "cohere",
+  "name": "Cohere",
+  "group": "cloud-tech",
+  "cryptoStack": "Model Vault Encrypted (Intel TDX / AMD SEV-SNP · NVIDIA CC · OHTTP Proxy) · Standard Vault TLS",
+  "posture": "Delivers confidential computing with hardware TEEs, SPDM CPU-GPU links, and client-side OHTTP encryption in Model Vault Encrypted; no published PQC ML-KEM or hybrid TLS roadmap",
+  "roadmapUrl": "https://docs.cohere.com/docs/model-vault/encrypted/encryption-key-management",
+  "updated": "2026-12-18",
+  "summary": "Cohere's Model Vault Encrypted protects inference prompts in use inside CPU and GPU Trusted Execution Environments (`Intel TDX` / `AMD SEV-SNP` and NVIDIA confidential computing) behind a client-side Oblivious HTTP (`OHTTP`) proxy with Zero Data Retention, while public docs do not announce post-quantum `ML-KEM` encapsulation or hybrid `X25519MLKEM768` TLS.",
+  "products": [
+    {
+      "name": "Model Vault Encrypted (OHTTP & Hardware TEEs)",
+      "type": "Confidential AI Inference Platform",
+      "surface": "OHTTP Proxy · Remote Attestation · SPDM",
+      "status": "impacted",
+      "statusLabel": "TEE + OHTTP · Classical Public-Key Layer",
+      "details": [
+        "Runs model inference inside CPU confidential VMs (`Intel TDX` or `AMD SEV-SNP`) paired with NVIDIA GPUs in confidential-computing mode over authenticated, encrypted `SPDM` links, with Zero Data Retention (`ZDR`) enabled by default.",
+        "The client-side Cohere `OHTTP` proxy verifies remote attestation and encrypts requests to a per-VM ephemeral `OHTTP` public key generated inside TEE memory; docs do not announce post-quantum `ML-KEM` or hybrid key exchange for `OHTTP` or attestation."
+      ]
+    },
+    {
+      "name": "Model Vault Standard & Hosted APIs",
+      "type": "Enterprise AI API Platform",
+      "surface": "Dedicated Serving · TLS Transport",
+      "status": "impacted",
+      "statusLabel": "Classical TLS · No Public PQC Roadmap",
+      "details": [
+        "Provides isolated serving infrastructure with `ZDR` enabled by default, without documented customer-configurable hybrid `X25519MLKEM768` TLS groups or a published post-quantum migration schedule."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Cohere Docs: Model Vault Overview",
+      "url": "https://docs.cohere.com/docs/model-vault"
+    },
+    {
+      "label": "Cohere Docs: Encrypted Vault Overview",
+      "url": "https://docs.cohere.com/docs/model-vault/encrypted"
+    },
+    {
+      "label": "Cohere Docs: Encrypted Vault Encryption & Key Management",
+      "url": "https://docs.cohere.com/docs/model-vault/encrypted/encryption-key-management"
+    },
+    {
+      "label": "Cohere Docs: Encrypted Vault Security Model",
+      "url": "https://docs.cohere.com/docs/model-vault/encrypted/security-model"
+    }
+  ]
+}
