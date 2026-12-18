@@ -3,10 +3,10 @@
   "name": "GitLab (Self-Hosted & Cloud)",
   "group": "os-linux",
   "cryptoStack": "Omnibus OpenSSL 3.6.x (18.11+) · Go 1.24+ (gitlab-sshd / Runner) · Ruby OpenSSL",
-  "posture": "Omnibus 18.11+ bundles OpenSSL 3.6.x for native X25519MLKEM768 web TLS; gitlab-sshd 18.2.4+ ships ML-KEM SSH KEX",
+  "posture": "Omnibus 18.11+ bundles OpenSSL 3.6.x for native X25519MLKEM768 web TLS; gitlab-sshd 18.2.4+ ships ML-KEM KEX; GitLab 19.7 adds ssh-mldsa44-ed25519 SSH keys",
   "roadmapUrl": "https://docs.gitlab.com/omnibus/settings/ssl/",
-  "updated": "2026-12-07",
-  "summary": "Self-hosted GitLab combines a Ruby/Rails application core, bundled NGINX, and Go-based `gitlab-sshd` / GitLab Runner. Omnibus GitLab `18.11+` upgraded bundled OpenSSL to `3.6.1`/`3.6.3` for native `X25519MLKEM768` HTTPS TLS, and `gitlab-sshd` `18.2.4+` ships hybrid `mlkem768x25519-sha256` SSH KEX.",
+  "updated": "2026-12-18",
+  "summary": "Self-hosted GitLab combines a Ruby/Rails application core, bundled NGINX, and Go-based `gitlab-sshd` / GitLab Runner. Omnibus GitLab `18.11+` upgraded bundled OpenSSL to `3.6.1`/`3.6.3` for native `X25519MLKEM768` HTTPS TLS, `gitlab-sshd` `18.2.4+` ships hybrid `mlkem768x25519-sha256` SSH KEX, and **GitLab `19.7` (Dec 17, 2026)** added hybrid `ssh-mldsa44-ed25519` user SSH keys for push/pull, commit signing, and group SSH CA keys.",
   "products": [
     {
       "name": "Self-Hosted GitLab (Omnibus & Helm)",
@@ -46,15 +46,19 @@
       "name": "Commit & Artifact Signing (GPG / SSH / X.509)",
       "type": "Supply Chain Integrity",
       "surface": "Digital Signatures",
-      "status": "impacted",
-      "statusLabel": "Classical Signatures",
+      "status": "in-progress",
+      "statusLabel": "Hybrid SSH (19.7) · GPG Classical",
       "details": [
-        "Signed commits, tags, and releases currently rely on classical RSA, Ed25519, or ECDSA keys.",
-        "Monitor OpenPGP PQC, OpenSSH PQ host/user keys, and Sigstore/Cosign `ML-DSA` support for long-lived release signing."
+        "**GitLab `19.7` (Dec 17, 2026)** added hybrid post-quantum `ssh-mldsa44-ed25519` SSH keys (`ML-DSA-44` + `Ed25519`, generated with OpenSSH `10.6+` via `ssh-keygen -t mldsa44-ed25519`) for Git push/pull, commit signing, and group SSH CA keys (GitLab.com Premium/Ultimate; Self-Managed/Dedicated admin toggle; unavailable in FIPS mode).",
+        "GPG and X.509 commit, tag, and release signatures remain classical until OpenPGP PQC (`RFC 9980`) and Sigstore/Cosign `ML-DSA` support ship."
       ]
     }
   ],
   "references": [
+    {
+      "label": "GitLab 19.7 Release Notes: Post-Quantum SSH Keys (ssh-mldsa44-ed25519, Dec 17, 2026)",
+      "url": "https://docs.gitlab.com/releases/19/gitlab-19-7-released/"
+    },
     {
       "label": "GitLab Issue #568265: OpenSSH 10.1 Post-Quantum Key Agreement",
       "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/568265"

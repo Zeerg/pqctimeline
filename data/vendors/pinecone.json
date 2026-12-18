@@ -1,0 +1,52 @@
+{
+  "id": "pinecone",
+  "name": "Pinecone",
+  "group": "cloud-tech",
+  "cryptoStack": "HTTPS & gRPC (TLS 1.2) · AES-256 at Rest · AWS KMS CMEK · BYOC",
+  "posture": "No published PQC roadmap; public security page specifies classical TLS 1.2 for HTTPS/gRPC data in transit, while AES-256 storage encryption is Grover-resistant",
+  "roadmapUrl": "https://www.pinecone.io/security/",
+  "updated": "2026-12-18",
+  "summary": "Pinecone secures HTTPS and gRPC data in transit with classical `TLS 1.2` (`AES-256` cipher suites) and encrypts stored vector data at rest with `AES-256`, adding Enterprise AWS KMS Customer-Managed Encryption Keys (`CMEK`) and zero-access Bring Your Own Cloud (`BYOC`), with no published post-quantum cryptography roadmap.",
+  "products": [
+    {
+      "name": "Pinecone Managed Vector Database (TLS & gRPC)",
+      "type": "Managed Vector Database",
+      "surface": "HTTPS & gRPC TLS 1.2 Transport",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2 · No Public PQC Roadmap",
+      "details": [
+        "Public security documentation states Pinecone uses `TLS 1.2` with `AES-256` encryption for data in transit across HTTPS and gRPC connections.",
+        "No hybrid `X25519MLKEM768` / `TLS 1.3` post-quantum policy or PQC migration timeline is documented."
+      ]
+    },
+    {
+      "name": "Pinecone Data at Rest, CMEK & BYOC",
+      "type": "Storage Encryption & Deployment Isolation",
+      "surface": "AES-256 · AWS KMS CMEK · Pull-Based BYOC",
+      "status": "ready",
+      "statusLabel": "Grover-Resistant AES-256 at Rest",
+      "details": [
+        "Encrypts stored vector data at rest with `AES-256`, which is resistant to Shor's algorithm.",
+        "Enterprise plans support AWS KMS Customer-Managed Encryption Keys (`CMEK`) for hosted projects and a zero-access, pull-based `BYOC` model where data is encrypted with the customer's cloud KMS; underlying KMS key-wrapping PKI remains governed by the cloud provider."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Pinecone Security & FAQ (TLS 1.2 & AES-256)",
+      "url": "https://www.pinecone.io/security/"
+    },
+    {
+      "label": "Pinecone Docs: Security Overview",
+      "url": "https://docs.pinecone.io/admin/security/security-overview"
+    },
+    {
+      "label": "Pinecone Docs: Configure Customer-Managed Encryption Keys (CMEK)",
+      "url": "https://docs.pinecone.io/guides/production/configure-cmek"
+    },
+    {
+      "label": "Pinecone Docs: Bring Your Own Cloud (BYOC)",
+      "url": "https://docs.pinecone.io/guides/production/bring-your-own-cloud"
+    }
+  ]
+}

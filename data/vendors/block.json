@@ -1,0 +1,59 @@
+{
+  "id": "block",
+  "name": "Block (Square)",
+  "group": "cloud-tech",
+  "cryptoStack": "Square APIs (TLS 1.3 / 1.2) · HMAC-SHA-256 Webhooks · Tink AEAD Column Encryption",
+  "posture": "Recommends classical TLS 1.3 for Square APIs with no public PQC TLS roadmap; HMAC-SHA-256 webhooks and internal Tink AEAD database column encryption use quantum-resilient symmetric primitives",
+  "roadmapUrl": "https://developer.squareup.com/docs/build-basics/general-considerations/tls-and-https",
+  "updated": "2026-12-18",
+  "summary": "Block requires HTTPS and recommends classical `TLS 1.3` across Square APIs (no published hybrid `X25519MLKEM768` roadmap), validates Square webhooks with Grover-resistant `HMAC-SHA-256`, and operates Tink `AEAD` application-layer column encryption across Hibernate and jOOQ services.",
+  "products": [
+    {
+      "name": "Square APIs (TLS Transport)",
+      "type": "Payments & Commerce API",
+      "surface": "HTTPS TLS 1.3 / 1.2 Key Exchange",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.3 / 1.2 · No Public PQC Roadmap",
+      "details": [
+        "Requires HTTPS for all Square API endpoints and advises developers to use `TLS 1.3`, while keeping `TLS 1.2` enabled and disabling `TLS 1.1`.",
+        "Public Square developer docs do not announce hybrid post-quantum key exchange (`X25519MLKEM768`) or a PQC migration schedule."
+      ]
+    },
+    {
+      "name": "Square Webhooks (HMAC-SHA-256)",
+      "type": "Webhook Verification",
+      "surface": "Symmetric HMAC-SHA-256",
+      "status": "ready",
+      "statusLabel": "Grover-Resistant HMAC-SHA-256",
+      "details": [
+        "Signs outbound webhook notifications using `HMAC-SHA-256` in the `x-square-hmacsha256-signature` header over the notification URL and raw request body with the subscription signature key.",
+        "Symmetric `HMAC-SHA-256` authentication is not broken by Shor's algorithm; webhook receivers should enable `X25519MLKEM768` on their own inbound TLS endpoints."
+      ]
+    },
+    {
+      "name": "Block Application-Layer Encryption (Tink AEAD)",
+      "type": "Internal Data Protection Framework",
+      "surface": "Hibernate & jOOQ Column Encryption",
+      "status": "ready",
+      "statusLabel": "Symmetric Tink AEAD (18 TB/day)",
+      "details": [
+        "Block Engineering (August 28, 2026) wires Hibernate and jOOQ ORMs to transparently encrypt database columns with Tink's symmetric `AEAD` primitive and column-level context binding across infrastructure encrypting 18 TB/day.",
+        "Symmetric `AEAD` data encryption resists Shor's algorithm; any underlying key-wrapping asymmetric transport remains governed by classical PKI unless upgraded separately."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Square Developer Docs: TLS and HTTPS",
+      "url": "https://developer.squareup.com/docs/build-basics/general-considerations/tls-and-https"
+    },
+    {
+      "label": "Square Developer Docs: Verify and Validate a Webhook Notification (HMAC-SHA-256)",
+      "url": "https://developer.squareup.com/docs/webhooks/step3validate"
+    },
+    {
+      "label": "Block Engineering Blog: Application Layer Encryption Part 4 — Database Integration (Aug 2026)",
+      "url": "https://engineering.block.xyz/blog/application-layer-encryption-part-4-database-integration"
+    }
+  ]
+}

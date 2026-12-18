@@ -1,0 +1,61 @@
+{
+  "id": "powerdns",
+  "name": "PowerDNS",
+  "group": "net-sec",
+  "cryptoStack": "DNSdist (X25519MLKEM768) · Auth 5.2 Alpha / Recursor 5.5 RC (ML-DSA-44) · OpenSSL 3.5+",
+  "posture": "DNSdist negotiates X25519MLKEM768 for DoT/DoH/DoH3/DoQ today; Auth 5.2 (Alpha) and Recursor 5.5 (RC) implement ML-DSA-44 DNSSEC (IANA alg 18) via OpenSSL 3.5+, while GA DNSSEC remains classical",
+  "roadmapUrl": "https://blog.powerdns.com/nsas-post-quantum-announcements-and-powerdns",
+  "updated": "2026-12-18",
+  "summary": "PowerDNS ships hybrid post-quantum `X25519MLKEM768` transport key exchange in `DNSdist` (`DoT`, `DoH`, `DoH/3`, `DoQ`) and pre-release `ML-DSA-44` DNSSEC (`IANA` algorithm 18) support in Authoritative Server 5.2 Alpha and Recursor 5.5 RC using `OpenSSL 3.5+`, following multi-year PQC DNSSEC field studies with deSEC and SandboxAQ.",
+  "products": [
+    {
+      "name": "DNSdist Encrypted DNS Proxy",
+      "type": "DNS Load Balancer / Proxy",
+      "surface": "DoT · DoH · DoH/3 · DoQ · X25519MLKEM768",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Ready",
+      "details": [
+        "Per PowerDNS's December 8, 2026 guidance, `DNSdist` already negotiates `X25519MLKEM768` hybrid post-quantum key exchange for `DoT`, `DoH`, `DoH/3`, and `DoQ` whenever the connecting client supports it."
+      ]
+    },
+    {
+      "name": "PowerDNS Authoritative 5.2 (Alpha) & Recursor 5.5 (RC) — ML-DSA-44",
+      "type": "DNS Server / Resolver",
+      "surface": "DNSSEC Alg 18 (FIPS 204) · OpenSSL 3.5+",
+      "status": "in-progress",
+      "statusLabel": "Pre-Release (Alpha / RC)",
+      "details": [
+        "Implements `ML-DSA-44` DNSSEC signing and validation using `IANA` algorithm number 18 (assigned August 2026) via `OpenSSL 3.5+` (shipped in Enterprise Linux 9+, Ubuntu 26.04, and Debian 13).",
+        "PowerDNS advises operators not to deploy `ML-DSA-44` or dual-signed zones in production yet because large packets force TCP transport and most public validators cannot validate `ML-DSA-44`."
+      ]
+    },
+    {
+      "name": "PowerDNS GA DNSSEC Deployments",
+      "type": "DNS Server / Resolver",
+      "surface": "DNSSEC Zone Signing & Validation",
+      "status": "impacted",
+      "statusLabel": "Classical ECDSA / RSA",
+      "details": [
+        "Widely deployed production DNSSEC relies on classical algorithms such as `ECDSA P-256`, `ECDSA P-384`, and `RSA`, none of which appear in CNSA 2.0."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "PowerDNS Blog: NSA's post-quantum announcements and PowerDNS (Dec 2026)",
+      "url": "https://blog.powerdns.com/nsas-post-quantum-announcements-and-powerdns"
+    },
+    {
+      "label": "PowerDNS Blog: Preparing for Post Quantum DNSSEC with PowerDNS (Oct 2026)",
+      "url": "https://blog.powerdns.com/preparing-for-post-quantum-dnssec-with-powerdns"
+    },
+    {
+      "label": "PowerDNS Blog: More PQC in PowerDNS — A DNSSEC Field Study (Jul 2024)",
+      "url": "https://blog.powerdns.com/2024/07/15/more-pqc-in-powerdns-a-dnssec-field-study"
+    },
+    {
+      "label": "PowerDNS Blog: FALCON-512 in PowerDNS (Apr 2022)",
+      "url": "https://blog.powerdns.com/2022/04/07/falcon-512-in-powerdns"
+    }
+  ]
+}
