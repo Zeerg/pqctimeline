@@ -1,0 +1,48 @@
+{
+  "id": "quad9",
+  "name": "Quad9",
+  "group": "net-sec",
+  "cryptoStack": "DoH3 / DoQ (TLS 1.3 via QUIC) · DoT / DoH (TLS 1.2+) · Strict Universal DNSSEC (RFC 4033)",
+  "posture": "Quad9 shipped global DoH3/DoQ (Mar 31, 2026) and strict DNSSEC validation on all endpoints (Jun 15, 2026), with no documented ML-KEM transport or ML-DSA DNSSEC support",
+  "roadmapUrl": "https://quad9.net/news/blog/quad9-enables-dns-over-http-3-and-dns-over-quic/",
+  "updated": "2026-12-18",
+  "summary": "Quad9 is a Swiss non-profit global recursive DNS resolver service. On March 31, 2026, Quad9 enabled `DoH3` and `DoQ` across its global resolver network (requiring `TLS 1.3` over QUIC, complementing its existing `DoT` and `TLS 1.2+` `DoH` endpoints). On April 9, 2026, Quad9 announced universal strict `DNSSEC` validation across every resolver endpoint—including `9.9.9.10` and `9.9.9.12`—effective June 15, 2026. Neither rollout announcement nor Quad9's FAQ documents hybrid `X25519MLKEM768` transport key exchange or `ML-DSA` DNSSEC validation.",
+  "products": [
+    {
+      "name": "Quad9 Encrypted DNS (DoH3 / DoQ / DoT / DoH)",
+      "type": "Public Recursive DNS Transport",
+      "surface": "QUIC / TLS 1.3 (DoH3, DoQ) · TCP / TLS 1.2+ (DoT, DoH)",
+      "status": "impacted",
+      "statusLabel": "No PQC Key Exchange Documented",
+      "details": [
+        "Enabled `DoH3` and `DoQ` globally on March 31, 2026 (requiring `TLS 1.3` over QUIC), alongside existing `DoT` and `DoH` (`TLS 1.2` minimum).",
+        "Primary rollout posts and support FAQ do not document hybrid `X25519MLKEM768` or other post-quantum key exchange groups on Quad9 resolver endpoints."
+      ]
+    },
+    {
+      "name": "Quad9 DNSSEC Validation",
+      "type": "DNSSEC Validating Recursive Resolver",
+      "surface": "All Endpoints (9.9.9.9, 9.9.9.10, 9.9.9.12)",
+      "status": "impacted",
+      "statusLabel": "Classical DNSSEC Only",
+      "details": [
+        "Effective June 15, 2026 (announced April 9, 2026), strict `DNSSEC` validation (RFC 4033) is enabled by default on every Quad9 endpoint, including previously non-validating `9.9.9.10` and ECS-only `9.9.9.12`.",
+        "No `ML-DSA` or post-quantum DNSSEC signature validation is documented."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Quad9 Blog: Quad9 Enables DNS Over HTTP/3 and DNS Over QUIC (Mar 31, 2026)",
+      "url": "https://quad9.net/news/blog/quad9-enables-dns-over-http-3-and-dns-over-quic/"
+    },
+    {
+      "label": "Quad9 Blog: Quad9 Enables DNSSEC on All Service Endpoints (Apr 9, 2026)",
+      "url": "https://quad9.net/news/blog/quad9-enables-dnssec-on-all-service-endpoints/"
+    },
+    {
+      "label": "Quad9 Support: Frequently Asked Questions",
+      "url": "https://quad9.net/support/faq/"
+    }
+  ]
+}

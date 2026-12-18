@@ -1,0 +1,48 @@
+{
+  "id": "qemu",
+  "name": "QEMU",
+  "group": "os-linux",
+  "cryptoStack": "GnuTLS (>= 3.7.5) · Multi-Cert X.509 · ML-DSA-44 / 65 / 87 · Hybrid & Exclusive PQC TLS",
+  "posture": "QEMU 10.2.0 (Dec 24, 2025) shipped multiple X.509 cert+key identity loading and dropped obsolete key-encipherment checks for EC/PQC; supports ML-DSA-44/65/87 via GnuTLS",
+  "roadmapUrl": "https://www.qemu.org/docs/master/system/tls.html",
+  "updated": "2026-12-18",
+  "summary": "QEMU is the open-source machine emulator and virtualizer used across KVM, cloud hypervisors, and embedded simulation. **`QEMU 10.2.0`** (December 24, 2025) raised minimum `GnuTLS` to `3.7.5`, added **multiple X.509 certificate+key identity loading** to enable incremental PQC migration, and removed the obsolete `key encipherment` key-purpose check that blocked elliptic curve and PQC certificates. Official docs cover **`ML-DSA-44`**, **`ML-DSA-65`**, and **`ML-DSA-87`** plus `NO_MLDSA` / `NO_MLKEM` priority overrides.",
+  "products": [
+    {
+      "name": "QEMU 10.2.0+ Network Services Multi-Cert PQC TLS",
+      "type": "Hypervisor / Emulator Transport Security (VNC, Migration, NBD)",
+      "surface": "GnuTLS >= 3.7.5 · ML-DSA-44 / 65 / 87 · Hybrid & Exclusive Modes",
+      "status": "ready",
+      "statusLabel": "Shipped (v10.2.0, Dec 24, 2025)",
+      "details": [
+        "`QEMU 10.2.0` (December 24, 2025) added loading of multiple indexed X.509 cert+key identities alongside traditional certificate files to allow parallel classical and post-quantum identities during incremental migration.",
+        "Removed the obsolete `key encipherment` sanity check that rejected elliptic curve and post-quantum certificates, and deprecated external `dh-params.pem` in favor of `RFC 7919` DH negotiation.",
+        "Official TLS documentation specifies `certtool --key-type=mldsa65` (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`) and documents `tls-creds-x509` priority overrides (`-SIGN-ML-DSA-*`, `-GROUP-X25519-MLKEM768`, `-GROUP-SECP256R1-MLKEM768`, `-GROUP-SECP384R1-MLKEM1024`) if PQC must be force-disabled."
+      ]
+    },
+    {
+      "name": "Host GnuTLS & System Crypto-Policy Runtime",
+      "type": "Underlying Cryptographic Library Dependency",
+      "surface": "GnuTLS Version & OS Crypto Policy",
+      "status": "in-progress",
+      "statusLabel": "Host Stack Dependent",
+      "details": [
+        "Actual `ML-DSA` and `ML-KEM` hybrid TLS negotiation requires a host build linked against a newer `GnuTLS` release with OS crypto-policy enablement beyond the `3.7.5` compile-time minimum."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "QEMU Docs — TLS Setup for Network Services (Post-Quantum Certificates & ML-DSA)",
+      "url": "https://www.qemu.org/docs/master/system/tls.html"
+    },
+    {
+      "label": "QEMU Wiki — ChangeLog/10.2 (Multiple X.509 Identities & PQC Certificate Checks)",
+      "url": "https://wiki.qemu.org/ChangeLog/10.2"
+    },
+    {
+      "label": "QEMU — Version 10.2.0 Release Announcement (Dec 24, 2025)",
+      "url": "https://www.qemu.org/2025/12/24/qemu-10-2-0/"
+    }
+  ]
+}

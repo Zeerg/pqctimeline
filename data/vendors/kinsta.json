@@ -1,0 +1,47 @@
+{
+  "id": "kinsta",
+  "name": "Kinsta",
+  "group": "cloud-tech",
+  "cryptoStack": "Managed Hosting · SSH (ecdsa-sha2-nistp384 / ssh-rsa 4096) · Classical Edge Notes",
+  "posture": "Published December 2026 advisory stating Kinsta is enabling post-quantum cryptography; instructs customers to migrate SSH keys to 384-bit ECDSA or 4096-bit RSA ahead of phasing out Ed25519 and 3072-bit RSA",
+  "roadmapUrl": "https://kinsta.com/security-notices/",
+  "updated": "2026-12-18",
+  "summary": "Managed cloud WordPress hosting provider Kinsta published a December 2026 security advisory responding to the December 2, 2026 ONCD/NSA/CISA joint statements. Kinsta states it is actively in the process of enabling post-quantum cryptography and instructs customers to replace SSH keys in MyKinsta with `ecdsa-sha2-nistp384` (384-bit) or `ssh-rsa` (4096-bit), announcing an upcoming phase-out of `Ed25519` and 3072-bit RSA keys. Kinsta does not yet document shipped hybrid `X25519MLKEM768` or `mlkem768x25519-sha256` endpoints directly in its advisory.",
+  "products": [
+    {
+      "name": "Kinsta Platform & MyKinsta SSH Access",
+      "type": "Managed Cloud Hosting",
+      "surface": "SSH Key Policy & Platform PQC Rollout",
+      "status": "in-progress",
+      "statusLabel": "PQC Rollout In Progress · SSH Key Phase-Out",
+      "details": [
+        "December 2026 security advisory states Kinsta is \"in the process of enabling post-quantum cryptography\" without specifying a completion date or algorithm names such as `mlkem768x25519-sha256`.",
+        "Advises customers to configure MyKinsta SSH keys as 384-bit ECDSA (`ecdsa-sha2-nistp384`) or 4096-bit RSA (`ssh-rsa`), noting that only 384-bit ECDSA is accepted and announcing an upcoming phase-out of both `Ed25519` (not listed in NSA recommendations) and 3072-bit RSA keys."
+      ]
+    },
+    {
+      "name": "Kinsta SSH API Management",
+      "type": "Hosting Developer API",
+      "surface": "SSH / SFTP Access Control",
+      "status": "impacted",
+      "statusLabel": "Classical Key Auth · No PQC SSH KEX Documented",
+      "details": [
+        "Public SSH connection and Kinsta API documentation cover classical SSH key authentication and access toggling without documenting post-quantum key exchange negotiation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Kinsta: Security Advisories & Notices — PQC SSH Key Preparation (Dec 2026)",
+      "url": "https://kinsta.com/security-notices/"
+    },
+    {
+      "label": "Kinsta Docs: Connect to SSH (WordPress Hosting)",
+      "url": "https://kinsta.com/docs/wordpress-hosting/connect-to-ssh/"
+    },
+    {
+      "label": "Kinsta Community: Manage SSH and SFTP Access with the Kinsta API",
+      "url": "https://community.kinsta.com/t/manage-ssh-and-sftp-access-with-the-kinsta-api/5582"
+    }
+  ]
+}

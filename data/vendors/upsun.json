@@ -1,0 +1,66 @@
+{
+  "id": "upsun",
+  "name": "Upsun",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 (X25519MLKEM768) · SSH/Git (mlkem768x25519-sha256) · AES-256 at Rest",
+  "posture": "Default hybrid X25519MLKEM768 HTTPS since May 2025, mlkem768x25519-sha256 SSH/Git since Mar 2026, AES-256 at rest; adding SecP384r1MLKEM1024 and planning P-384/RSA-3072 renewals and ML-DSA token signing",
+  "roadmapUrl": "https://developer.upsun.com/posts/security/upsun-and-post-quantum-cryptography",
+  "updated": "2026-12-18",
+  "summary": "Cloud application PaaS provider Upsun published on December 10, 2026 that hybrid post-quantum key exchange is on by default across its platform: `X25519MLKEM768` for incoming HTTPS traffic (customer apps, API, Console, and authentication endpoints) since May 2025, and `mlkem768x25519-sha256` for SSH and Git operations since March 2026 (`OpenSSH 9.9+`). Data at rest uses `AES-256` (with documented exceptions on some Dedicated Gen 2 clusters and FR-3). Upsun is adding `SecP384r1MLKEM1024` and plans ECDSA P-384 / RSA-3072 renewals, outbound runtime guidance, and future `ML-DSA` token signing.",
+  "products": [
+    {
+      "name": "Upsun HTTPS Edge, API, Console & Auth Endpoints",
+      "type": "Cloud Application Platform (PaaS)",
+      "surface": "TLS 1.3 Hybrid Key Exchange",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Default (Since May 2025)",
+      "details": [
+        "All Upsun endpoints require at least TLS 1.2 and support TLS 1.3.",
+        "Hybrid post-quantum key exchange `X25519MLKEM768` has been enabled by default for incoming HTTPS traffic to customer applications, API, Console, and authentication endpoints since May 2025 with no customer configuration required."
+      ]
+    },
+    {
+      "name": "Upsun SSH & Git Operations",
+      "type": "Developer Git / SSH Transport",
+      "surface": "OpenSSH Hybrid Key Exchange",
+      "status": "ready",
+      "statusLabel": "mlkem768x25519-sha256 Default (Since Mar 2026)",
+      "details": [
+        "SSH connections, including Git operations, have used hybrid `mlkem768x25519-sha256` by default since March 2026 for compatible clients such as OpenSSH 9.9 and later."
+      ]
+    },
+    {
+      "name": "Upsun Data at Rest (Ephemeral Storage)",
+      "type": "Managed Storage Encryption",
+      "surface": "Symmetric Block Cipher",
+      "status": "ready",
+      "statusLabel": "AES-256 By Default (With Region Exceptions)",
+      "details": [
+        "Application data at rest is encrypted by default with `AES-256`, which Upsun notes satisfies CNSA 2.0 symmetric requirements.",
+        "Trust Center encryption docs (updated Sep 3, 2025) note that some Dedicated Gen 2 clusters and the `FR-3` region do not have full encryption at rest."
+      ]
+    },
+    {
+      "name": "CNSA 2.0 Key Exchange, Certificates & Token Signing",
+      "type": "Platform Roadmap",
+      "surface": "SecP384r1MLKEM1024 · P-384 / RSA-3072 · ML-DSA",
+      "status": "in-progress",
+      "statusLabel": "Adding SecP384r1MLKEM1024 · ML-DSA Planned",
+      "details": [
+        "Actively adding `SecP384r1MLKEM1024` hybrid key exchange and faster single-algorithm kill-switches.",
+        "Plans in the coming weeks to renew TLS certificates, SSH host keys (with published fingerprints prior to rotation), and token-signing keys to ECDSA P-384 or RSA-3072, and to review outbound PQC support across runtime images.",
+        "Longer-term roadmap covers post-quantum certificates once CA/browser/library support arrives and `ML-DSA` token-signing keys once token standards mature."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Upsun Developer Blog: Upsun and Post-Quantum Cryptography (Dec 10, 2026)",
+      "url": "https://developer.upsun.com/posts/security/upsun-and-post-quantum-cryptography"
+    },
+    {
+      "label": "Upsun Trust Center: Encryption (Data in Transit & at Rest)",
+      "url": "https://upsun.com/trust-center/security/encryption/"
+    }
+  ]
+}

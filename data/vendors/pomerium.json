@@ -1,0 +1,47 @@
+{
+  "id": "pomerium",
+  "name": "Pomerium",
+  "group": "net-sec",
+  "cryptoStack": "TLS 1.2 / 1.3 · X25519 & NIST P-256 (Documented) · Go Runtime Dependent",
+  "posture": "Pomerium security docs list classical X25519 and NIST P-256 curves for TLS 1.2/1.3 without documented hybrid ML-KEM support; Zero Trust Academy provides PQC migration guidance",
+  "roadmapUrl": "https://www.pomerium.com/docs/internals/security",
+  "updated": "2026-12-18",
+  "summary": "Pomerium is a Go-based zero-trust, identity-aware proxy and access platform (`Pomerium Zero`). Its internal security documentation specifies TLS `1.2` minimum (with TLS `1.3` preferred on the Pomerium Zero console and used between proxies and the hosted control plane) and lists classical `X25519` and `NIST P-256` elliptic curves. Pomerium's Zero Trust Academy publishes guidance on post-quantum cryptography and cryptographic agility referencing finalized NIST standards, without documenting native `X25519MLKEM768` controls or release commitments.",
+  "products": [
+    {
+      "name": "Pomerium Proxy & Pomerium Zero Console",
+      "type": "Identity-Aware Proxy & Zero-Trust Access",
+      "surface": "Downstream / Upstream TLS 1.2–1.3 · Hosted Control Plane",
+      "status": "impacted",
+      "statusLabel": "Classical Curves Documented",
+      "details": [
+        "Security docs list TLS `1.2` as minimum (TLS `1.3` preferred on the hosted web console and required between the proxy and hosted control plane) with elliptic curves `X25519` and `NIST P-256` in that order.",
+        "No Pomerium doc cited here documents explicit `X25519MLKEM768` hybrid TLS enablement, configuration flags, or post-quantum certificate verification."
+      ]
+    },
+    {
+      "name": "Pomerium Zero Trust Academy (PQC & Crypto-Agility Guidance)",
+      "type": "Security Migration Documentation",
+      "surface": "Customer Architecture & Inventory Guidance",
+      "status": "in-progress",
+      "statusLabel": "Educational Guidance",
+      "details": [
+        "Publishes Zero Trust Academy guides on post-quantum cryptography and cryptographic agility covering NIST-standardized key establishment and signatures, inventorying algorithm dependencies, and evaluating runtime/library boundaries."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Pomerium Docs: Security Internals (TLS Versions, Ciphers & Elliptic Curves)",
+      "url": "https://www.pomerium.com/docs/internals/security"
+    },
+    {
+      "label": "Pomerium Zero Trust Academy: Post-Quantum Cryptography",
+      "url": "https://www.pomerium.com/learn/post-quantum-cryptography"
+    },
+    {
+      "label": "Pomerium Zero Trust Academy: Cryptographic Agility",
+      "url": "https://www.pomerium.com/learn/cryptographic-agility"
+    }
+  ]
+}

@@ -4554,5 +4554,81 @@
         "url": "https://github.com/mullvad/wgephemeralpeer/releases"
       }
     ]
+  },
+  {
+    "id": "rhel-crypto-policies-pqc",
+    "name": "RHEL 9.7 / 10.x (update-crypto-policies PQC)",
+    "category": "infra",
+    "lang": "bash",
+    "filename": "rhel-crypto-policies-pqc.sh",
+    "minVersion": "RHEL 9.7+ (DEFAULT:PQ) · RHEL 10.1+ (DEFAULT)",
+    "support": "Default On (RHEL 10.1+) / Subpolicy (RHEL 9.7+)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "System-wide crypto-policies (DEFAULT on RHEL 10.1+, DEFAULT:PQ on RHEL 9.7+, DEFAULT:TEST-PQ preview on RHEL 10.0) bundle X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024 without a built-in ML-KEM-1024-only policy module.",
+      "url": "https://www.redhat.com/en/blog/whats-new-post-quantum-cryptography-rhel-101"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "rhel",
+      "red hat",
+      "crypto-policies",
+      "update-crypto-policies",
+      "rpm6",
+      "ML-DSA-87",
+      "X25519MLKEM768"
+    ],
+    "summary": "Configures system-wide post-quantum cryptography across OpenSSL, GnuTLS, NSS, and OpenSSH using RHEL update-crypto-policies (`DEFAULT`, `DEFAULT:PQ`, `DEFAULT:TEST-PQ`) and verifies RHEL 10.1+ hybrid `ML-DSA-87+Ed448` RPM v6 signatures.",
+    "note": "On RHEL 10.1+, `DEFAULT` enables and prefers PQC automatically without needing `TEST-PQ` or `crypto-policies-pq-preview`. On RHEL 9.7+, opt in for OpenSSL/NSS applications via `DEFAULT:PQ`. RHEL 10.0 requires the `crypto-policies-pq-preview` technology-preview package and `DEFAULT:TEST-PQ`. Restart long-running daemons (or reboot) after switching policies so active processes pick up the updated crypto configuration.",
+    "verify": {
+      "hybrid": "update-crypto-policies --show && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "update-crypto-policies --show && fips-mode-setup --check",
+      "compat": "update-crypto-policies --show && openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# rhel-crypto-policies-pqc.sh — RHEL 10.1+ DEFAULT & RHEL 9.7+ DEFAULT:PQ",
+        "# On RHEL 10.1+: DEFAULT enables and prefers hybrid PQC system-wide automatically",
+        "sudo update-crypto-policies --set DEFAULT",
+        "",
+        "# On RHEL 9.7+: opt in via the PQ subpolicy module (OpenSSL & NSS)",
+        "# sudo update-crypto-policies --set DEFAULT:PQ",
+        "",
+        "# Confirm active policy",
+        "update-crypto-policies --show",
+        "",
+        "# Verify RHEL 10.1+ dual-signed RPM v6 package signature (ML-DSA-87+Ed448/SHA512 + RSA)",
+        "dnf download ipmitool",
+        "rpm -Kv ipmitool-*.rpm | head -n 4"
+      ],
+      "cnsa2": [
+        "# rhel-crypto-policies-pqc.sh — Inspect Active Policy & FIPS Mode",
+        "# Note: update-crypto-policies exposes no built-in ML-KEM-1024-only policy module.",
+        "# Verify negotiated TLS 1.3 group per service after enabling FIPS or custom subpolicies.",
+        "sudo update-crypto-policies --set FIPS",
+        "fips-mode-setup --check",
+        "update-crypto-policies --show"
+      ],
+      "compat": [
+        "# rhel-crypto-policies-pqc.sh — RHEL 10.0 Tech Preview Opt-In & Rollback",
+        "# Only required on RHEL 10.0 (RHEL 10.1+ enables PQC in DEFAULT automatically)",
+        "sudo dnf install -y crypto-policies-pq-preview crypto-policies-scripts",
+        "sudo update-crypto-policies --set DEFAULT:TEST-PQ",
+        "update-crypto-policies --show",
+        "",
+        "# Roll back on RHEL 10.0 if legacy peers fail handshake:",
+        "# sudo update-crypto-policies --set DEFAULT"
+      ]
+    },
+    "references": [
+      {
+        "label": "Red Hat Blog: What's New in Post-Quantum Cryptography in RHEL 10.1 (DEFAULT:PQ & RPM v6)",
+        "url": "https://www.redhat.com/en/blog/whats-new-post-quantum-cryptography-rhel-101"
+      },
+      {
+        "label": "Red Hat Blog: Post-Quantum Cryptography in RHEL 10 (TEST-PQ & Hybrid Groups)",
+        "url": "https://www.redhat.com/en/blog/post-quantum-cryptography-red-hat-enterprise-linux-10"
+      }
+    ]
   }
 ]
