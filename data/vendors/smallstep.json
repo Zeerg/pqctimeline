@@ -2,21 +2,22 @@
   "id": "smallstep",
   "name": "Smallstep (step-ca)",
   "group": "hw-pki",
-  "cryptoStack": "Go crypto/tls (ML-KEM) · step-ca · ACME · TPM 2.0",
-  "posture": "step-ca & step CLI negotiate hybrid X25519MLKEM768 TLS 1.3; short-lived automated certs bridge the ML-DSA & TPM 2.0 transition",
-  "roadmapUrl": "https://smallstep.com/blog/post-quantum-cryptography-at-smallstep/",
-  "updated": "2026-12-07",
-  "summary": "Smallstep's open-source `step-ca` and commercial Device Identity platform run on modern Go (`X25519MLKEM768` transport TLS) and emphasize short-lived, automated X.509/SSH lifecycles to achieve crypto-agility while X.509 `ML-DSA` and hardware TPM 2.0 PQC specs mature.",
+  "cryptoStack": "Go crypto/tls (ML-KEM) · step-ca (ML-DSA Certs) · ACME · TPM 2.0",
+  "posture": "step-ca & step CLI ship X25519MLKEM768 hybrid TLS 1.3 and ML-DSA certificates; hardware TPM 2.0 device attestation remains classical",
+  "roadmapUrl": "https://smallstep.com/product/solutions/pqc-readiness/",
+  "updated": "2026-12-18",
+  "summary": "Smallstep's `step-ca`, `step` CLI, and hosted CA endpoints ship hybrid `X25519MLKEM768` TLS 1.3 and now support `ML-DSA` certificates (with `P-384` planned as default in Q1 2027), alongside a December 2026 hands-on PQC challenge (`Operation Silent Night`), while existing TPM 2.0 device attestation roots remain classical.",
   "products": [
     {
       "name": "step-ca & step CLI (Private PKI / ACME Server)",
       "type": "Open-Source Internal CA",
       "surface": "TLS 1.3 Transport · ACME Automation",
       "status": "ready",
-      "statusLabel": "PQ TLS Only (No ML-DSA Certs)",
+      "statusLabel": "Hybrid PQ TLS & ML-DSA Certs",
       "details": [
-        "Built on Go `1.24+` (`step-ca` v0.28.3+ / `step-cli` v0.28.6+) with hybrid `X25519MLKEM768` TLS 1.3 enabled by default on CA API and ACME endpoints.",
-        "X.509 `ML-DSA` certificate issuance and key generation are not yet shipped (tracked in `smallstep/certificates#2717`, targeting Go `1.27` `crypto/mldsa`); automating 24-hour certs prepares zero-downtime rollover."
+        "`step-ca`, the `step` CLI, and Smallstep hosted CA endpoints ship hybrid `X25519MLKEM768` TLS 1.3 to protect transport connections against HNDL.",
+        "Smallstep's PQC readiness page confirms `ML-DSA` certificates are available today (with `P-384` by default planned in Q1 and `RSA-3072` as an option), plus hands-on `ML-DSA` certificate exercises in December 2026's Operation Silent Night.",
+        "See historical tracking in `smallstep/certificates#2717` for upstream Go `crypto/mldsa` integration details; automated short-lived certs prepare zero-downtime rollover."
       ]
     },
     {
@@ -32,6 +33,14 @@
     }
   ],
   "references": [
+    {
+      "label": "Smallstep PQC Readiness (Hybrid ML-KEM & ML-DSA Certificates)",
+      "url": "https://smallstep.com/product/solutions/pqc-readiness/"
+    },
+    {
+      "label": "Smallstep Blog: 2026 Holiday Project — Operation Silent Night (ML-DSA & Hybrid TLS)",
+      "url": "https://smallstep.com/blog/2026-holiday-project/"
+    },
     {
       "label": "Smallstep: Post-Quantum Cryptography at Smallstep (Preparing for Q-Day)",
       "url": "https://smallstep.com/blog/post-quantum-cryptography-at-smallstep/"

@@ -1,0 +1,58 @@
+{
+  "id": "stalwart",
+  "name": "Stalwart",
+  "group": "net-sec",
+  "cryptoStack": "X25519MLKEM768 · OpenPGP RFC 9980 · S/MIME RFC 9936 · DKIM2 ML-DSA-44",
+  "posture": "Stalwart 1.2.3+ proposes X25519MLKEM768 first on outbound SMTP TLS 1.3, encrypts at rest with ML-KEM OpenPGP/S/MIME, and implements draft DKIM2 ML-DSA-44.",
+  "roadmapUrl": "https://stalw.art/blog/post-quantum-transition/",
+  "updated": "2026-12-18",
+  "summary": "Rust-based mail and collaboration server Stalwart ships `X25519MLKEM768` hybrid TLS 1.3 (prioritized first on outbound SMTP in `1.2.3`, released December 3, 2026), post-quantum OpenPGP (`RFC 9980`) and S/MIME (`RFC 9936`) mailbox encryption at rest and gateway support (`v1.0.2+`), and draft `DKIM2` `ML-DSA-44` signing.",
+  "products": [
+    {
+      "name": "TLS 1.3 Listeners & Outbound SMTP (v1.2.3+)",
+      "type": "Mail Transfer Agent / TLS",
+      "surface": "SMTP · IMAP · JMAP · X25519MLKEM768",
+      "status": "ready",
+      "statusLabel": "Default On (1.2.3+)",
+      "details": [
+        "Offers `X25519MLKEM768` on every TLS 1.3 listener; Stalwart `1.2.3` (December 3, 2026) proposes `X25519MLKEM768` first with a ready key share on outbound SMTP, relay, and service TLS connections.",
+        "TLS 1.2 remains available by default on port 25 for interoperability with legacy mail servers and can be disabled on controlled submission/IMAP listeners via `tlsDisableProtocols`."
+      ]
+    },
+    {
+      "name": "Encryption at Rest & Outbound Gateway (v1.0.2+)",
+      "type": "Email Encryption Gateway",
+      "surface": "OpenPGP RFC 9980 · S/MIME RFC 9936 / RFC 9629",
+      "status": "ready",
+      "statusLabel": "Server Ready (v1.0.2+)",
+      "details": [
+        "Supports hybrid OpenPGP (`RFC 9980`: `ML-KEM-768`+`X25519` and `ML-KEM-1024`+`X448` with `AES-256`) and S/MIME (`RFC 9936`: `ML-KEM-512`/`768`/`1024` via `RFC 9629` with `AES-256-GCM`) using public keys only.",
+        "Client ecosystem caveat: Thunderbird and default GnuPG cannot yet decrypt PQC OpenPGP (Sequoia, rPGP, OpenPGP.js, GopenPGP, and opt-in GnuPG 2.5 can), and mainstream S/MIME clients and public CAs do not yet support `ML-KEM` certificates."
+      ]
+    },
+    {
+      "name": "DKIM2 Post-Quantum Signing (mail-auth)",
+      "type": "Email Authentication",
+      "surface": "draft-ietf-dkim-dkim2-spec-09 · ML-DSA-44",
+      "status": "in-progress",
+      "statusLabel": "IETF Draft Implementation",
+      "details": [
+        "Implements `draft-ietf-dkim-dkim2-spec-09` and `draft-ietf-dkim-dkim2-dns-03` with automated `ML-DSA-44` key generation, DNS publishing, and rotation (`Dkim2MlDsa44`) alongside `Ed25519` and `RSA`; DKIM2 remains an Internet-Draft subject to change."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Stalwart Blog: Post-Quantum Cryptography in Stalwart (v1.2.3, Dec 3, 2026)",
+      "url": "https://stalw.art/blog/post-quantum-transition/"
+    },
+    {
+      "label": "Stalwart Blog: Encryption Gateway and Post-Quantum Email Encryption",
+      "url": "https://stalw.art/blog/encryption-gateway-post-quantum/"
+    },
+    {
+      "label": "stalwartlabs/mail-auth README (DKIM2 ML-DSA-44)",
+      "url": "https://github.com/stalwartlabs/mail-auth/blob/main/README.md"
+    }
+  ]
+}

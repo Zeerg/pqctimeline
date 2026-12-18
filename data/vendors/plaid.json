@@ -1,0 +1,59 @@
+{
+  "id": "plaid",
+  "name": "Plaid",
+  "group": "cloud-tech",
+  "cryptoStack": "Post-Quantum Key Exchange (production.plaid.com) · TLS 1.2+ / mTLS · DigiCert Global Root G2 / RSA4096 Root G5",
+  "posture": "Shipped post-quantum key exchange on primary public API (production.plaid.com); remaining Dashboard, mTLS, and outbound FI connections targeted by end of March 2027",
+  "roadmapUrl": "https://plaid.com/blog/post-quantum-cryptography/",
+  "updated": "2026-12-18",
+  "summary": "On December 15, 2026, Plaid CISO Sean Cassidy announced a company-wide PQC acceleration following NSA guidance, confirming post-quantum key exchange is live on the primary public API (`production.plaid.com`), which carries the majority of public API and financial institution integration traffic. Remaining Plaid-controlled external endpoints—including the Plaid Dashboard, mutual TLS (`mTLS`) endpoints, and outbound financial institution integrations—are targeted for post-quantum key exchange by the end of March 2027 alongside internal certificate, communications, and signature migrations.",
+  "products": [
+    {
+      "name": "Plaid Primary Public API (production.plaid.com)",
+      "type": "Financial Data & Open Finance API",
+      "surface": "TLS Post-Quantum Key Exchange · DigiCert Certificates",
+      "status": "ready",
+      "statusLabel": "PQ Key Exchange Live (Dec 2026)",
+      "details": [
+        "Plaid enabled post-quantum key exchange on `production.plaid.com`, covering the majority of traffic across its public API and financial institution integrations; compatible TLS clients negotiate it automatically with no breaking changes.",
+        "API certificates are issued by DigiCert chaining to `DigiCert Global Root G2` or `DigiCert TLS RSA4096 Root G5`; Plaid warns against pinning leaf or intermediate certificates due to multiple annual rotations and recommends testing against `sandbox.plaid.com`."
+      ]
+    },
+    {
+      "name": "Plaid Dashboard, mTLS Endpoints & Outbound FI Integrations",
+      "type": "External Connections & Partner Links",
+      "surface": "TLS · Mutual TLS (mTLS) · Internal Certificates & Signatures",
+      "status": "in-progress",
+      "statusLabel": "Target: End of March 2027",
+      "details": [
+        "Planned rollout extends post-quantum key exchange to the Plaid Dashboard, mutual TLS (`mTLS`) endpoints, and outbound integrations with financial institutions by the end of March 2027.",
+        "A parallel migration program covers internal communications, certificates, and digital signatures, plus partner readiness outreach across financial institutions."
+      ]
+    },
+    {
+      "name": "Plaid Core Exchange",
+      "type": "Financial Institution Open Finance Gateway",
+      "surface": "TLS 1.2+ · Production mTLS · JWKS / PKCE",
+      "status": "in-progress",
+      "statusLabel": "Classical mTLS Today · PQC Rollout Active",
+      "details": [
+        "Core Exchange docs enforce `TLS 1.2+` and Production `mTLS` with scoped tokens, PKCE, JWKS signature verification, and key rotation.",
+        "Mutual TLS endpoints and outbound financial institution connections are included in Plaid's end-of-March 2027 post-quantum key exchange target."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Plaid Blog: Accelerating Plaid's Transition to Post-Quantum Cryptography (Dec 15, 2026)",
+      "url": "https://plaid.com/blog/post-quantum-cryptography/"
+    },
+    {
+      "label": "Plaid Docs: API Overview & TLS Certificates",
+      "url": "https://plaid.com/docs/api/"
+    },
+    {
+      "label": "Plaid Docs: Core Exchange Security Best Practices",
+      "url": "https://plaid.com/core-exchange/docs/security/"
+    }
+  ]
+}

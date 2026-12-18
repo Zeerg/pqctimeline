@@ -1,0 +1,47 @@
+{
+  "id": "windscribe",
+  "name": "Windscribe",
+  "group": "net-sec",
+  "cryptoStack": "WireGuard · X25519MLKEM768 (TLS 1.3 PSK Delivery)",
+  "posture": "Windscribe apps deliver rotating WireGuard PresharedKeys over TLS 1.3 with X25519MLKEM768; manual static configs do not rotate automatically.",
+  "roadmapUrl": "https://windscribe.com/blog/post-quantum-vpn/",
+  "updated": "2026-12-18",
+  "summary": "Windscribe VPN ships post-quantum-resistant WireGuard across Desktop (`2.17.9+`), Android (`3.93.1835+`), and iOS (`3.9.4+`) by delivering and rotating a WireGuard `PresharedKey` over TLS 1.3 using `X25519MLKEM768` on every app login.",
+  "products": [
+    {
+      "name": "Windscribe Apps (WireGuard)",
+      "type": "Consumer VPN",
+      "surface": "Desktop 2.17.9+ · Android 3.93.1835+ · iOS 3.9.4+",
+      "status": "ready",
+      "statusLabel": "Shipped (Re-Login Required)",
+      "details": [
+        "Exchanges and rotates the WireGuard `PresharedKey` over TLS 1.3 negotiated with hybrid `X25519MLKEM768` upon each app login, combining classical Curve25519 with post-quantum key protection.",
+        "Users already logged in before upgrading must log out and back in once per device to activate post-quantum WireGuard."
+      ]
+    },
+    {
+      "name": "Manual Static WireGuard Configurations",
+      "type": "Generated VPN Config Files",
+      "surface": "Third-Party WireGuard Clients",
+      "status": "impacted",
+      "statusLabel": "No Auto Rotation",
+      "details": [
+        "Manually downloaded static WireGuard configuration files do not receive the automated post-quantum `PresharedKey` rotation provided by the official app login flow."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Windscribe Blog: Post-Quantum VPN Encryption is Now Supported",
+      "url": "https://windscribe.com/blog/post-quantum-vpn/"
+    },
+    {
+      "label": "Windscribe Blog: Is Your VPN Ready for Quantum Computers and AI Browser Agents?",
+      "url": "https://windscribe.com/blog/quantum-computers-ai-browser-agents/"
+    },
+    {
+      "label": "Windscribe Blog: VPN Encryption Explained",
+      "url": "https://windscribe.com/blog/what-is-vpn-encryption/"
+    }
+  ]
+}

@@ -5,7 +5,7 @@
   "cryptoStack": "System OpenSSL · Queryable Encryption / CSFLE (AES-256)",
   "posture": "Queryable Encryption AES-256 is quantum-resistant at rest; no native MongoDB/Atlas PQC TLS roadmap (host OpenSSL dependent)",
   "roadmapUrl": "https://www.mongodb.com/docs/manual/core/security-transport-encryption/",
-  "updated": "2026-12-06",
+  "updated": "2026-12-18",
   "summary": "MongoDB’s Queryable Encryption and Client-Side Field Level Encryption (CSFLE) use AES-256 symmetric encryption (quantum-safe at rest), while wire TLS relies on the underlying OpenSSL library and KMS key wrapping.",
   "products": [
     {
@@ -16,7 +16,8 @@
       "statusLabel": "Classical TLS · OS OpenSSL Dependent",
       "details": [
         "Self-hosted `mongod` linked against OpenSSL `3.5+` (Ubuntu 26.04 / Debian 13 / RHEL 10) negotiates `X25519MLKEM768` on TLS 1.3.",
-        "Disable `TLS1_0`, `TLS1_1`, and `TLS1_2` in `net.tls.disabledProtocols` where drivers support TLS 1.3."
+        "Disable `TLS1_0`, `TLS1_1`, and `TLS1_2` in `net.tls.disabledProtocols` where drivers support TLS 1.3.",
+        "MongoDB Atlas for Government (`FedRAMP Class D`) automatically enables `FIPS 140-3` for MongoDB-managed infrastructure with TLS `1.2`/`1.3` enforced, though MongoDB docs still publish no native PQC TLS group configuration."
       ]
     },
     {
@@ -43,6 +44,10 @@
     {
       "label": "MongoDB Queryable Encryption with KMIP Tutorial",
       "url": "https://www.mongodb.com/docs/v7.0/core/queryable-encryption/tutorials/kmip/kmip-automatic/"
+    },
+    {
+      "label": "MongoDB Atlas for Government Security Docs (FIPS 140-3 & TLS 1.2/1.3)",
+      "url": "https://www.mongodb.com/docs/atlas/government/security/"
     }
   ]
 }

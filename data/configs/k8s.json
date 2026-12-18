@@ -1984,5 +1984,139 @@
         "url": "https://docs.siderolabs.com/talos/v1.15/reference/cli"
       }
     ]
+  },
+  {
+    "id": "spire-spiffe-pqc",
+    "name": "SPIFFE / SPIRE (TLS Policy & ML-DSA SVIDs)",
+    "category": "k8s",
+    "lang": "hcl",
+    "filename": "spire-server-pqc.conf",
+    "minVersion": "SPIRE v1.16.1+ (Go 1.27.4)",
+    "support": "Native TLS + ML-DSA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "spiffe",
+      "spire",
+      "workload identity",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "ml-dsa"
+    ],
+    "summary": "Configures SPIRE Server tls_config curve_preferences (X25519MLKEM768 / SecP384r1MLKEM1024) and v1.16.1+ ML-DSA CA, JWT, and workload SVID keys.",
+    "note": "In SPIRE v1.16.1 (built with Go 1.27.4), tls_config.curve_preferences accepts X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024 on inbound listeners. Do NOT enable experimental.require_pq_kem = true when pinning SecP384r1MLKEM1024 only, because require_pq_kem overrides curve_preferences to include X25519MLKEM768 and SecP256r1MLKEM768. The ml-dsa-44/65/87 key types are supported only by the disk and memory KeyManager plugins (not aws_kms, azure_key_vault, gcp_kms, hashicorp_vault, or kmip).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/spire/server/server.conf — Hybrid Modern (SPIRE v1.16.1+)",
+        "server {",
+        "    bind_address = \"0.0.0.0\"",
+        "    bind_port = \"8081\"",
+        "    trust_domain = \"{{domain}}\"",
+        "    data_dir = \"/opt/spire/data/server\"",
+        "    ca_key_type = \"ml-dsa-65\"",
+        "    jwt_key_type = \"ml-dsa-65\"",
+        "",
+        "    tls_config {",
+        "        min_tls_version = \"VersionTLS13\"",
+        "        curve_preferences = [",
+        "            \"X25519MLKEM768\",",
+        "            \"SecP256r1MLKEM768\",",
+        "            \"X25519\",",
+        "            \"secp256r1\"",
+        "        ]",
+        "    }",
+        "}",
+        "",
+        "plugins {",
+        "    KeyManager \"disk\" {",
+        "        plugin_data {",
+        "            keys_path = \"/opt/spire/data/server/keys.json\"",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "cnsa2": [
+        "# /etc/spire/server/server.conf — CNSA 2.0 Parameter Set (ML-KEM-1024 + ML-DSA-87)",
+        "# Omit experimental.require_pq_kem (it overrides curve_preferences to include 768 groups).",
+        "server {",
+        "    bind_address = \"0.0.0.0\"",
+        "    bind_port = \"8081\"",
+        "    trust_domain = \"{{domain}}\"",
+        "    data_dir = \"/opt/spire/data/server\"",
+        "    ca_key_type = \"ml-dsa-87\"",
+        "    jwt_key_type = \"ml-dsa-87\"",
+        "",
+        "    tls_config {",
+        "        min_tls_version = \"VersionTLS13\"",
+        "        curve_preferences = [",
+        "            \"SecP384r1MLKEM1024\"",
+        "        ]",
+        "    }",
+        "}",
+        "",
+        "plugins {",
+        "    KeyManager \"disk\" {",
+        "        plugin_data {",
+        "            keys_path = \"/opt/spire/data/server/keys.json\"",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "compat": [
+        "# /etc/spire/server/server.conf — Transitional (TLS 1.2+ with Hybrid PQ Preferred)",
+        "# SPIRE requires at least one classical curve when min_tls_version is VersionTLS12.",
+        "server {",
+        "    bind_address = \"0.0.0.0\"",
+        "    bind_port = \"8081\"",
+        "    trust_domain = \"{{domain}}\"",
+        "    data_dir = \"/opt/spire/data/server\"",
+        "    ca_key_type = \"ec-p256\"",
+        "",
+        "    tls_config {",
+        "        min_tls_version = \"VersionTLS12\"",
+        "        curve_preferences = [",
+        "            \"X25519MLKEM768\",",
+        "            \"X25519\",",
+        "            \"secp256r1\"",
+        "        ]",
+        "    }",
+        "}",
+        "",
+        "plugins {",
+        "    KeyManager \"disk\" {",
+        "        plugin_data {",
+        "            keys_path = \"/opt/spire/data/server/keys.json\"",
+        "        }",
+        "    }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "SPIRE Server Configuration Reference (tls_config & ML-DSA keys)",
+        "url": "https://spiffe.io/docs/latest/deploying/spire_server/"
+      },
+      {
+        "label": "SPIRE Agent Configuration Reference (tls_config & require_pq_kem)",
+        "url": "https://spiffe.io/docs/latest/deploying/spire_agent/"
+      },
+      {
+        "label": "SPIRE v1.16.1 Release Notes (ML-DSA Key Types & Go 1.27.4)",
+        "url": "https://github.com/spiffe/spire/releases/tag/v1.16.1"
+      },
+      {
+        "label": "SPIRE PR #7436: Add ML-DSA Key Support",
+        "url": "https://github.com/spiffe/spire/pull/7436"
+      },
+      {
+        "label": "SPIRE v1.16.1 pkg/common/tlspolicy/tlspolicy.go",
+        "url": "https://github.com/spiffe/spire/blob/v1.16.1/pkg/common/tlspolicy/tlspolicy.go"
+      }
+    ]
   }
 ]

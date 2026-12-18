@@ -1,0 +1,58 @@
+{
+  "id": "naver-cloud",
+  "name": "NAVER Cloud Platform",
+  "group": "cloud-tech",
+  "cryptoStack": "Ncloud KMS API v1/v2 (Global & KR/JP Isolated Keys) · Object Storage SSE AES256 · Secret Manager",
+  "posture": "Provides regional cloud KMS with KR/JP key isolation, SSE-S3 AES256 object storage encryption, and VPC Secret Manager; no published PQC ML-KEM or ML-DSA documentation",
+  "roadmapUrl": "https://api.ncloud-docs.com/docs/en/security-kms",
+  "updated": "2026-12-18",
+  "summary": "South Korean cloud provider NAVER Cloud Platform offers Key Management Service (KMS) REST APIs (v1 and v2, adding Korea and Japan region-isolation key endpoints in June 2025), S3-compatible Object Storage server-side `AES256` encryption, and VPC Secret Manager. Public API documentation does not announce post-quantum `ML-KEM`, `ML-DSA`, or hybrid `X25519MLKEM768` TLS support.",
+  "products": [
+    {
+      "name": "NAVER Cloud Key Management Service (KMS API v1 & v2)",
+      "type": "Cloud Key Management Service",
+      "surface": "REST API (Encrypt / Decrypt / Sign / Verify)",
+      "status": "impacted",
+      "statusLabel": "Classical KMS · KR/JP Key Isolation",
+      "details": [
+        "API v1 (`kms.apigw.ntruss.com`) provides 6 core operations (`Encrypt`, `Decrypt`, `Create Custom Key`, `Re-encrypt`, `Sign`, `Verify`) with up to 200 TPS shared; API v2 adds token authentication, per-key IP ACLs, up to 300 TPS per key, and full console-equivalent key management.",
+        "Added region-isolation key endpoints on June 19, 2025 (`ocapi-kr.ncloud.com` for Korea, `ocapi-jp.ncloud.com` for Japan alongside global `ocapi.ncloud.com`); documentation lists no `ML-KEM` or `ML-DSA` key types."
+      ]
+    },
+    {
+      "name": "Ncloud Storage Server-Side Encryption (PutBucketEncryption)",
+      "type": "Cloud Object Storage",
+      "surface": "SSE-S3 AES256 Encryption at Rest",
+      "status": "impacted",
+      "statusLabel": "AES256 At Rest · No PQC TLS Docs",
+      "details": [
+        "Supports default bucket server-side encryption via `PUT /?encryption` with `SSEAlgorithm` set to `AES256` on endpoints such as `bucket.kr.ncloudstorage.com`.",
+        "Public API documentation does not announce post-quantum TLS key exchange for storage endpoints."
+      ]
+    },
+    {
+      "name": "NAVER Cloud Secret Manager",
+      "type": "VPC Secrets Management",
+      "surface": "Managed Password & Secret Storage",
+      "status": "impacted",
+      "statusLabel": "Classical API · No Public PQC Roadmap",
+      "details": [
+        "VPC-available service for securely storing and managing application secrets and passwords; API documentation does not publish post-quantum encryption or signature algorithms."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "NAVER Cloud API Docs: Key Management Service Overview (v1 & v2)",
+      "url": "https://api.ncloud-docs.com/docs/en/security-kms"
+    },
+    {
+      "label": "NAVER Cloud API Docs: Ncloud Storage PutBucketEncryption (AES256)",
+      "url": "https://api.ncloud-docs.com/docs/en/ncloudstorage-putbucketencryption"
+    },
+    {
+      "label": "NAVER Cloud API Docs: Secret Manager Overview",
+      "url": "https://api.ncloud-docs.com/docs/en/secretmanager-api-overview"
+    }
+  ]
+}

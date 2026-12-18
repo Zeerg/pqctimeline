@@ -1,0 +1,48 @@
+{
+  "id": "mistral",
+  "name": "Mistral AI",
+  "group": "cloud-tech",
+  "cryptoStack": "AES-256 at Rest · TLS 1.2+ in Transit · Workflows Client-Side AES-256-GCM Payload Encryption",
+  "posture": "Encrypts platform data with AES-256 at rest and TLS 1.2+ in transit, and offers client-side AES-256-GCM payload encryption for Workflows; no published PQC roadmap",
+  "roadmapUrl": "https://help.mistral.ai/en/articles/347626-how-does-mistral-ensure-that-my-data-remains-encrypted-and-secure-in-transit-and-at-rest",
+  "updated": "2026-12-18",
+  "summary": "European frontier AI platform Mistral AI encrypts platform data at rest with `AES-256` and in transit with `TLS 1.2+`, and ships optional worker-side `AES-256-GCM` payload encryption in Mistral Workflows so the orchestrator stores only ciphertext. Public security and developer documentation does not announce hybrid `X25519MLKEM768` TLS or post-quantum `ML-KEM`/`ML-DSA` support.",
+  "products": [
+    {
+      "name": "Mistral Platform & Inference APIs",
+      "type": "Enterprise AI / LLM Platform",
+      "surface": "TLS 1.2+ Transport · AES-256 Storage",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2+ · No Public PQC Docs",
+      "details": [
+        "Mistral Help Center documentation (updated August 12, 2026) states all data is encrypted at rest with `AES-256` and in transit with `TLS 1.2+`.",
+        "Public documentation does not specify post-quantum `X25519MLKEM768` hybrid TLS groups, `ML-KEM` key exchange, or a PQC migration schedule."
+      ]
+    },
+    {
+      "name": "Mistral Workflows Payload Encryption",
+      "type": "Client-Side Workflow Encryption",
+      "surface": "AES-256-GCM Worker-Side Payloads",
+      "status": "impacted",
+      "statusLabel": "AES-256-GCM Symmetric · Classical Key Transport",
+      "details": [
+        "SDK extra `mistralai[workflow-payload-encryption]` encrypts workflow inputs, activity I/O, and signal data client-side with a customer-managed 256-bit `AES-GCM` key (`TEMPORAL_PAYLOAD_ENCRYPTION__MAIN_KEY`) before leaving the worker.",
+        "Supports `full` mode (all payloads) and `partial` mode (fields typed as `EncryptedStrField`), running encryption last after compression and offloading; no post-quantum key-wrapping or signature scheme is documented."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Mistral Help Center: Data Encryption in Transit and at Rest",
+      "url": "https://help.mistral.ai/en/articles/347626-how-does-mistral-ensure-that-my-data-remains-encrypted-and-secure-in-transit-and-at-rest"
+    },
+    {
+      "label": "Mistral Docs: Workflows Client-Side AES-GCM Payload Encryption",
+      "url": "https://docs.mistral.ai/studio/workflows/building-workflows/encryption"
+    },
+    {
+      "label": "Mistral Docs: Workflow Workers",
+      "url": "https://docs.mistral.ai/studio/workflows/concepts/workers"
+    }
+  ]
+}
