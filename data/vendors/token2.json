@@ -1,0 +1,49 @@
+{
+  "id": "token2",
+  "name": "Token2",
+  "group": "hw-pki",
+  "cryptoStack": "ES256 / EdDSA (FIDO2) · RSA-3072/4096 & P-384 (PIV/OpenPGP) · ML-DSA-44/65/87 (PoC & Demo)",
+  "posture": "Published Dec 6, 2026 PQC roadmap citing working ML-DSA PoC and live WebAuthn demo; shipping FIDO2/PIV/OpenPGP keys remain classical pending final specs and hardware",
+  "roadmapUrl": "https://www.token2.com/blog/105",
+  "updated": "2026-12-23",
+  "summary": "Token2 is a Swiss vendor of FIDO2 security keys, programmable TOTP hardware tokens, and smartcard readers. On **December 6, 2026**, Token2 published a detailed post-quantum and post-AI cryptography statement confirming a **working PQC PoC** and outlining hardware, attestation-chain, and FIDO Alliance / PIV / OpenPGP specification blockers before shipping commercial **`ML-DSA`** tokens. Its live `fido2-demo` tool already exposes **`ML-DSA-44`**, **`ML-DSA-65`**, and **`ML-DSA-87`** testing presets.",
+  "products": [
+    {
+      "name": "Token2 PQC Authenticator PoC & FIDO2 Demo Tool",
+      "type": "WebAuthn / FIDO2 PQC Testing & Hardware PoC",
+      "surface": "ML-DSA-44 / ML-DSA-65 / ML-DSA-87 (Test Tool & Working PoC)",
+      "status": "in-progress",
+      "statusLabel": "PoC & Demo Only",
+      "details": [
+        "December 6, 2026 statement confirms a working PQC-capable key proof-of-concept, while waiting for finalized FIDO Alliance PQC certification rules and OpenPGP/PIV PQC token specifications.",
+        "Notes that current secure elements in Token2's price tier lack `ML-DSA`/`ML-KEM` support and keys are not field-firmware-updatable, so PQC requires a new hardware generation alongside retained `ECDSA` attestation CAs (full `ML-DSA` chains exceed USB registration size limits).",
+        "Token2's public WebAuthn demo tool (`tools/fido2-demo`) includes `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` algorithm presets for compatibility testing."
+      ]
+    },
+    {
+      "name": "Token2 Shipping FIDO2, PIV & OpenPGP Security Keys",
+      "type": "Hardware Authenticators & Smartcards",
+      "surface": "ES256 / EdDSA (FIDO2) · RSA-3072/4096 & ECC P-384 (PIV / OpenPGP)",
+      "status": "impacted",
+      "statusLabel": "Classical Crypto",
+      "details": [
+        "Shipping FIDO2 keys use classical `ES256` (`ECDSA P-256`) and `EdDSA` (`Ed25519`); latest PIV and OpenPGP applets support `RSA-3072/4096` and `ECC P-384` (still quantum-vulnerable per NIST IR 8547).",
+        "Token2 OTP applets use symmetric `HMAC` for code generation, which Token2 notes has no meaningful quantum exposure (aside from optional classical ECC PIN-protection over USB/NFC)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Token2 Blog: Token2 Keys and Post-Quantum and Post-AI Cryptography (Dec 6, 2026)",
+      "url": "https://www.token2.com/blog/105"
+    },
+    {
+      "label": "Token2 Tools: FIDO2 / Passkeys Demo (incl. ML-DSA-44/65/87 Presets)",
+      "url": "https://www.token2.com/tools/fido2-demo"
+    },
+    {
+      "label": "Token2: PIN & Firmware Feature Support Matrix (OpenPGP, FIDO2, OTP, PIV)",
+      "url": "https://www.token2.com/pages/pin-firmware-feature-support-matrix-openpgp-fido2-otp-and-piv-across-releases"
+    }
+  ]
+}

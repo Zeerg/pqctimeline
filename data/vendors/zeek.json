@@ -1,0 +1,58 @@
+{
+  "id": "zeek",
+  "name": "Zeek",
+  "group": "net-sec",
+  "cryptoStack": "Zeek LTS 9.0.2 · base/protocols/ssl/consts.zeek · zkg PQC Discovery & Observatory Packages",
+  "posture": "Shipped IANA PQC TLS key-exchange group constants (including X25519MLKEM768, SecP384r1MLKEM1024, ML-KEM) in Zeek 9.0.2 LTS plus zkg passive PQC discovery packages; cluster/Broker control-plane PQC is not documented",
+  "roadmapUrl": "https://docs.zeek.org/en/lts/scripts/base/protocols/ssl/consts.zeek.html",
+  "updated": "2026-12-23",
+  "summary": "Zeek (formerly Bro) is an open-source network security monitoring framework widely used as the passive telemetry engine for NDR deployments. Zeek LTS `9.0.2` natively defines TLS key-exchange constants in `base/protocols/ssl/consts.zeek` for `MLKEM512` (`512`), `MLKEM768` (`513`), `MLKEM1024` (`514`), `SecP256r1MLKEM768` (`4587`), `X25519MLKEM768` (`4588`), `SecP384r1MLKEM1024` (`4589`), `curveSM2MLKEM768` (`4590`), and legacy Kyber drafts (`25497`/`25498`). Community Zeek Package Manager (`zkg`) packages add `is_pqc` logging and classical-fallback observatory telemetry. No Zeek control-plane/Broker PQC transport is documented in the reviewed docs.",
+  "products": [
+    {
+      "name": "Zeek Core TLS Constants (base/protocols/ssl/consts.zeek)",
+      "type": "Open-Source Network Security Monitor",
+      "surface": "TLS Key-Exchange Group Mappings (Zeek LTS 9.0.2)",
+      "status": "ready",
+      "statusLabel": "Discovery Constants Ready",
+      "details": [
+        "`base/protocols/ssl/consts.zeek` in Zeek LTS `9.0.2` maps `X25519MLKEM768` (`4588`), `SecP256r1MLKEM768` (`4587`), `SecP384r1MLKEM1024` (`4589`), `curveSM2MLKEM768` (`4590`), `MLKEM512` (`512`), `MLKEM768` (`513`), and `MLKEM1024` (`514`).",
+        "Also retains legacy draft mappings `X25519Kyber768Draft00` (`25497`) and `SecP256r1Kyber768Draft00` (`25498`) to detect pre-standard deployments."
+      ]
+    },
+    {
+      "name": "Zeek Package Manager PQC Packages (zeek-pqc & Observatory)",
+      "type": "Passive TLS/SSH PQC Telemetry Extensions (zkg)",
+      "surface": "ssl.log · ssh.log · pqc.log · pqc-migration.log · pqc-tls.log",
+      "status": "ready",
+      "statusLabel": "Community Packages Ready",
+      "details": [
+        "`zeek-pqc` extends `ssl.log` and `ssh.log` with `is_pqc` and writes `pqc.log` capturing offered/negotiated TLS (`ML-KEM`, hybrid groups, legacy Kyber drafts) and SSH (`ML-KEM768x25519`, `sntrup761x25519`, `ML-KEM-768-nistp256`, `ML-KEM-1024-nistp384`) algorithms.",
+        "`zeek-pqc-migration-observatory` (pushed Nov 2, 2026) emits `pqc.log`, `pqc-migration.log`, and `pqc-tls.log` to track hybrid-capable client fallback to classical TLS 1.3 groups against `NISTIR 8547`."
+      ]
+    },
+    {
+      "name": "Zeek Broker & Cluster Control-Plane Transport",
+      "type": "Distributed Sensor Messaging Plane",
+      "surface": "Broker TLS Links · Cluster Node Communications",
+      "status": "impacted",
+      "statusLabel": "Classical / Not Documented",
+      "details": [
+        "No checked Zeek LTS documentation specifies hybrid `ML-KEM` TLS or `ML-DSA` certificates for Zeek Broker or cluster control-plane communications (transport depends on the underlying OpenSSL build)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Book of Zeek (9.0.2 LTS): base/protocols/ssl/consts.zeek — TLS PQC Group Constants",
+      "url": "https://docs.zeek.org/en/lts/scripts/base/protocols/ssl/consts.zeek.html"
+    },
+    {
+      "label": "Zeek Package Manager: zeek-pqc (Zeek PQC Discovery & Logging)",
+      "url": "https://packages.zeek.org/packages/view/e35cc3e2-eacd-11f0-8401-0a03cb865217"
+    },
+    {
+      "label": "Zeek Package Manager: zeek-pqc-migration-observatory (Nov 2, 2026)",
+      "url": "https://packages.zeek.org/packages/view/ad8df2c8-b266-11f1-948a-0a03cb865217"
+    }
+  ]
+}

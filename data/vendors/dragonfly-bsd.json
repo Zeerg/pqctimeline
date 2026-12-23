@@ -1,0 +1,52 @@
+{
+  "id": "dragonfly-bsd",
+  "name": "DragonFly BSD",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSH 10.6p2 (master, mlkem768x25519-sha256) · OpenSSH 9.1p1 & LibreSSL 3.6.1 (Release 6.4)",
+  "posture": "master upgraded OpenSSH to 10.6p2 (Nov 2026) with default mlkem768x25519-sha256 and WarnWeakCrypto; Release 6.4 remains on OpenSSH 9.1p1 and LibreSSL 3.6.1",
+  "roadmapUrl": "https://github.com/DragonFlyBSD/DragonFlyBSD/commit/659f261227adf1459607829921a48a146708d79e",
+  "updated": "2026-12-23",
+  "summary": "DragonFly BSD is an independent BSD operating system forked from FreeBSD 4.8. Its development `master` branch upgraded base `vendor/OPENSSH` to **`OpenSSH 10.6p2`** on **November 6, 2026**, putting **`mlkem768x25519-sha256`** at the head of the default `KexAlgorithms` list and exposing `WarnWeakCrypto` (`no-pq-kex`) in `ssh_config(5)`. Its latest formal release series (**DragonFly BSD `6.4`**) still ships classical-era `OpenSSH 9.1p1` and `LibreSSL 3.6.1`.",
+  "products": [
+    {
+      "name": "DragonFly BSD master — Base OpenSSH 10.6p2",
+      "type": "Operating System Base SSH Client & Server (Development Branch)",
+      "surface": "mlkem768x25519-sha256 Default · WarnWeakCrypto (no-pq-kex)",
+      "status": "in-progress",
+      "statusLabel": "In master (Post-6.4)",
+      "details": [
+        "Base `crypto/openssh` on `master` was upgraded from `10.6p1` to `10.6p2` on November 6, 2026 (commit `659f2612`).",
+        "DragonFly's online `ssh_config(5)` manual lists `mlkem768x25519-sha256` first in the default `KexAlgorithms` set (ahead of `sntrup761x25519-sha512`) and documents `WarnWeakCrypto` with the `no-pq-kex` flag to warn when connections do not use post-quantum key exchange.",
+        "Marked `in-progress` because these upgrades reside in the development `master` branch rather than a formal point/major release note."
+      ]
+    },
+    {
+      "name": "DragonFly BSD 6.4 Release (OpenSSH 9.1p1 / LibreSSL 3.6.1)",
+      "type": "Formal OS Release Cryptographic Base",
+      "surface": "Classical OpenSSH 9.1p1 · LibreSSL 3.6.1",
+      "status": "impacted",
+      "statusLabel": "Classical Crypto (Release 6.4)",
+      "details": [
+        "The published `DragonFly BSD 6.4` release notes list `vendor/OPENSSH` upgraded to `9.1p1` (with `sntrup761` optional/legacy, predating OpenSSH 10.0 `mlkem768x25519-sha256` defaults) and `vendor/LIBRESSL` updated to `3.6.1` (predating `X25519MLKEM768`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "DragonFly BSD GitHub: vendor/OPENSSH Upgrade to 10.6p2 (Nov 6, 2026)",
+      "url": "https://github.com/DragonFlyBSD/DragonFlyBSD/commit/659f261227adf1459607829921a48a146708d79e"
+    },
+    {
+      "label": "DragonFly BSD GitHub: crypto/openssh/version.h (master)",
+      "url": "https://github.com/DragonFlyBSD/DragonFlyBSD/blob/master/crypto/openssh/version.h"
+    },
+    {
+      "label": "DragonFly BSD Manual: ssh_config(5) (mlkem768x25519-sha256 & WarnWeakCrypto)",
+      "url": "https://man.dragonflybsd.org/?command=ssh_config&section=5"
+    },
+    {
+      "label": "DragonFly BSD 6.4 Release Notes (OpenSSH 9.1p1 & LibreSSL 3.6.1)",
+      "url": "https://www.dragonflybsd.org/release64/"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "flatcar",
+  "name": "Flatcar Container Linux",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSH 10.2_p1 (mlkem768x25519-sha256 default) · OpenSSL 3.5.4",
+  "posture": "Stable 4593.2.0 (Apr 2026) dropped hardcoded sshd overrides and upgraded to OpenSSH 10.2_p1 and OpenSSL 3.5.4, enabling default PQ SSH key exchange",
+  "roadmapUrl": "https://github.com/flatcar/Flatcar/issues/1921",
+  "updated": "2026-12-23",
+  "summary": "Flatcar Container Linux is an immutable, container-optimized Linux distribution derived from CoreOS. In Stable **`4593.2.0`** (April 27, 2026), Flatcar upgraded base **`OpenSSH`** to **`10.2_p1`** and **`OpenSSL`** to **`3.5.4`**, and removed hardcoded `Ciphers`, `MACs`, and `KexAlgorithms` overrides from the shipped `sshd` configuration so upstream OpenSSH post-quantum key exchange (`mlkem768x25519-sha256`, `sntrup761x25519-sha512`) is negotiated by default—confirmed on Stable `4757.2.4` (November 2026) and current `4757.2.6` (December 18, 2026).",
+  "products": [
+    {
+      "name": "Flatcar Container Linux Default sshd (Stable 4593.2.0+)",
+      "type": "Immutable Container OS SSH Daemon & Client",
+      "surface": "OpenSSH 10.2_p1 · mlkem768x25519-sha256 Default",
+      "status": "ready",
+      "statusLabel": "Default PQ KEX (4593.2.0+)",
+      "details": [
+        "Stable `4593.2.0` (April 27, 2026) dropped explicit `Ciphers`, `MACs`, and `KexAlgorithms` overrides from the default `sshd` config to use upstream `OpenSSH 10.2_p1` defaults.",
+        "Maintainers verified on Stable `4757.2.4` (November 30, 2026) that `sshd -T` lists `mlkem768x25519-sha256,sntrup761x25519-sha512,...` first, closing tracking issue `#1921` across Alpha, Beta, and Stable channels (current Stable is `4757.2.6`, released December 18, 2026).",
+        "Administrators requiring custom algorithms override defaults via drop-ins in `/etc/ssh/sshd_config.d/`."
+      ]
+    },
+    {
+      "name": "Flatcar Base OpenSSL 3.5.4 Runtime",
+      "type": "System TLS Cryptographic Library",
+      "surface": "OpenSSL 3.5.4 (Opt-In per Service / Container)",
+      "status": "in-progress",
+      "statusLabel": "Base Library Shipped (Service-Dependent)",
+      "details": [
+        "Stable `4593.2.0` upgraded `base` and `dev` `OpenSSL` to `3.5.4`, making `ML-KEM`, `ML-DSA`, and `X25519MLKEM768` primitives available on the host OS.",
+        "Container workloads and control-plane services depend on their own bundled TLS libraries or explicit OpenSSL group configuration rather than inheriting host TLS defaults automatically."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Flatcar Container Linux: Stable Releases Feed (4593.2.0 – 4757.2.6)",
+      "url": "https://www.flatcar.org/releases-json/releases-stable.json"
+    },
+    {
+      "label": "Flatcar GitHub Issue #1921: Outdated sshd Configuration & PQ KEX Fix (Closed Nov 30, 2026)",
+      "url": "https://github.com/flatcar/Flatcar/issues/1921"
+    },
+    {
+      "label": "Flatcar Docs: Customizing sshd Configuration",
+      "url": "https://www.flatcar.org/docs/latest/security/cert-auth/customizing-sshd/"
+    }
+  ]
+}
