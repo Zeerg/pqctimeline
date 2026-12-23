@@ -1,0 +1,48 @@
+{
+  "id": "algolia",
+  "name": "Algolia",
+  "group": "cloud-tech",
+  "cryptoStack": "Search & AI APIs (HTTPS / ECDHE) · RSA/ECDSA Signatures · Algolia Vault (AES-256)",
+  "posture": "Search and AI APIs enforce classical HTTPS with ECDHE (RSA/ECDSA) and PFS; Algolia Vault provides AES-256 disk encryption at rest; no public PQC TLS roadmap documented",
+  "roadmapUrl": "https://www.algolia.com/policies/security-measures",
+  "updated": "2026-12-23",
+  "summary": "Algolia secures its Search, Discovery, and AI APIs (`*.algolia.net`, `*.algolianet.com`) with mandatory HTTPS using classical ephemeral ECDHE key exchange signed with RSA and ECDSA, offers AES-256 disk encryption at rest via Algolia Vault, and publishes no post-quantum TLS (`X25519MLKEM768`) or PQC migration roadmap.",
+  "products": [
+    {
+      "name": "Algolia Search & AI APIs (TLS Transport)",
+      "type": "Search & AI SaaS",
+      "surface": "HTTPS REST API · DSN Edge · SSH Admin Access",
+      "status": "impacted",
+      "statusLabel": "Classical ECDHE (RSA/ECDSA) · No Public PQC Roadmap",
+      "details": [
+        "All Search API requests to `https://{APPLICATION_ID}.algolia.net`, Distributed Search Network (`-dsn.algolia.net`), and fallback hosts (`*.algolianet.com`) must use HTTPS.",
+        "Algolia's Security Measures document HTTPS with ephemeral ECDHE key exchange signed with RSA and ECDSA, PFS where supported, and SSO/LDAP/SSH certificates for internal admin access, with no published `X25519MLKEM768` or `ML-DSA` support."
+      ]
+    },
+    {
+      "name": "Algolia Vault (At-Rest Encryption & IP Firewall)",
+      "type": "Enterprise Data Protection",
+      "surface": "AES-256 Disk Encryption · Configurable Firewall",
+      "status": "ready",
+      "statusLabel": "AES-256 Quantum-Safe at Rest",
+      "details": [
+        "Algolia Vault provides AES-256 disk encryption at rest paired with a configurable firewall for compliance-sensitive deployments; symmetric AES-256 remains resistant to Grover's algorithm.",
+        "Control-plane transport and authentication certificates remain classical, so verify hybrid PQ TLS negotiation independently on API client paths."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Algolia Policies: Security Measures",
+      "url": "https://www.algolia.com/policies/security-measures"
+    },
+    {
+      "label": "Algolia Docs: Algolia Vault (AES-256 Disk Encryption & Firewall)",
+      "url": "https://www.algolia.com/doc/guides/security/algolia-vault"
+    },
+    {
+      "label": "Algolia Docs: Search REST API Base URLs & HTTPS Requirement",
+      "url": "https://www.algolia.com/doc/rest-api/search"
+    }
+  ]
+}

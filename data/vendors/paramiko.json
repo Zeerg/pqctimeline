@@ -1,0 +1,43 @@
+{
+  "id": "paramiko",
+  "name": "Paramiko",
+  "group": "os-linux",
+  "cryptoStack": "Python SSHv2 · mlkem768x25519-sha256 · cryptography (OpenSSL 3.5+ / AWS-LC / BoringSSL)",
+  "posture": "Paramiko 5.1.0 (Oct 17, 2026) ships mlkem768x25519-sha256 hybrid PQ key exchange, auto-preferred when cryptography exposes ML-KEM",
+  "roadmapUrl": "https://www.paramiko.org/changelog.html",
+  "updated": "2026-12-23",
+  "summary": "**Paramiko** is a widely deployed pure-Python `SSHv2` client and server library. Release **`5.1.0`** (October 17, 2026) implemented **`mlkem768x25519-sha256`** hybrid post-quantum key exchange (`paramiko.kex_mlkem.KexMLKEM768X25519`, per `draft-ietf-sshm-mlkem-hybrid-kex`), interoperable with `OpenSSH 10.0+`. It is enabled automatically and preferred over classical KEX methods whenever the installed `cryptography` package (`48+`) exposes `ML-KEM` via `OpenSSL 3.5+`, `AWS-LC`, or `BoringSSL`.",
+  "products": [
+    {
+      "name": "Paramiko 5.1.0+ SSHv2 Hybrid PQ KEX",
+      "type": "Python SSH Library",
+      "surface": "mlkem768x25519-sha256 (KexMLKEM768X25519)",
+      "status": "ready",
+      "statusLabel": "Shipped in 5.1.0 (Oct 2026)",
+      "details": [
+        "Added `paramiko.kex_mlkem.KexMLKEM768X25519` implementing `mlkem768x25519-sha256` (`SHA-256(K_PQ || K_CL)`, combining `ML-KEM-768` and `X25519` per `draft-ietf-sshm-mlkem-hybrid-kex`), interoperable with `OpenSSH 10.0+`.",
+        "Automatically enabled and preferred ahead of classical KEX methods when the installed `cryptography` backend exposes `cryptography.hazmat.primitives.asymmetric.mlkem` (requiring `OpenSSL 3.5+`, `AWS-LC`, or `BoringSSL`)."
+      ]
+    },
+    {
+      "name": "Paramiko < 5.1.0 / Classical-Only Backends",
+      "type": "Legacy SSH Library / Crypto Backend",
+      "surface": "Classical ECDH / DH Key Exchange Only",
+      "status": "impacted",
+      "statusLabel": "Classical Only",
+      "details": [
+        "Deployments pinned to Paramiko `< 5.1.0`, `cryptography < 48`, or classical-only OpenSSL `< 3.5` cannot negotiate `mlkem768x25519-sha256` and fall back to classical key exchange."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Paramiko Changelog (5.1.0 mlkem768x25519-sha256 Release Notes)",
+      "url": "https://www.paramiko.org/changelog.html"
+    },
+    {
+      "label": "Paramiko Source: paramiko/kex_mlkem.py (KexMLKEM768X25519)",
+      "url": "https://github.com/paramiko/paramiko/blob/main/paramiko/kex_mlkem.py"
+    }
+  ]
+}

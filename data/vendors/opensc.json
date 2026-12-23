@@ -1,0 +1,65 @@
+{
+  "id": "opensc",
+  "name": "OpenSC",
+  "group": "os-linux",
+  "cryptoStack": "PKCS#11 v3.2 · pkcs11-tool · pkcs11-spy · p11test (ML-KEM · ML-DSA · SLH-DSA)",
+  "posture": "Shipped PKCS#11 v3.2 ML-DSA, ML-KEM, and SLH-DSA key support in OpenSC 0.27.1; CLI signing/KEM PRs merged on master while PIV driver PQC stays draft",
+  "roadmapUrl": "https://github.com/OpenSC/OpenSC/releases/tag/0.27.1",
+  "updated": "2026-12-23",
+  "summary": "**OpenSC** provides open-source smartcard drivers, middleware, and PKCS#11 utilities across Linux, BSD, macOS, and Windows. **OpenSC 0.27.1** (March 31, 2026) shipped **PKCS#11 v3.2** header/type support across `pkcs11-tool`, `pkcs11-spy`, and `p11test` (`#3510`), including **`ML-DSA`**, **`ML-KEM`**, and **`SLH-DSA`** keys. Subsequent PRs merged on `master` add `--sign-context`/`--sign-hedge`, `HASH-ML-DSA`/`HASH-SLH-DSA` `--hash-algorithm`, and `--encapsulate`/`--decapsulate`, while PIV card-driver PQC (`#3754`) and core internals (`#3986`) remain open.",
+  "products": [
+    {
+      "name": "OpenSC 0.27.1 PKCS#11 v3.2 Tooling",
+      "type": "Smartcard & PKCS#11 CLI Middleware",
+      "surface": "pkcs11-tool · pkcs11-spy · p11test · ML-KEM / ML-DSA / SLH-DSA Keys",
+      "status": "ready",
+      "statusLabel": "Shipped (0.27.1 · Expanded on master)",
+      "details": [
+        "Release `0.27.1` (March 31, 2026) imports PKCS#11 v3.2 headers and adds `ML-DSA`, `ML-KEM`, and `SLH-DSA` key support in `pkcs11-tool`, `pkcs11-spy`, and `p11test` (`#3510`).",
+        "Unreleased PRs merged on `master` add `--sign-context` and `--sign-hedge` (`#3836`, Oct 21, 2026), `--hash-algorithm` with `CKM_HASH_ML_DSA`/`CKM_HASH_SLH_DSA` (`#3882`, Oct 21, 2026), and `--encapsulate`/`--decapsulate` via `C_EncapsulateKey` (`#3894`, Oct 28, 2026).",
+        "CI runs PKCS#11 tests against FreeHSM v2.8.0 (`#3974`, merged November 30, 2026)."
+      ]
+    },
+    {
+      "name": "OpenSC PIV Driver & Core Internals PQC",
+      "type": "Smartcard Driver & Library Internals",
+      "surface": "PIV Driver (#3754) · Core Internals (#3986)",
+      "status": "in-progress",
+      "statusLabel": "Open Draft / PRs",
+      "details": [
+        "Draft PR `#3754` (opened July 30, 2026) prototypes PQC key handling in the PIV driver (initially tested with YubiKey and `ML-DSA`), noting finalization is blocked on PIV specification updates and remaining `ML-KEM` wiring.",
+        "Open PR `#3986` (opened December 3, 2026) splits out PQC support for OpenSC internals independently of the PIV specification."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub — OpenSC 0.27.1 Release Notes (PKCS#11 3.2 ML-DSA/ML-KEM/SLH-DSA, Mar 31, 2026)",
+      "url": "https://github.com/OpenSC/OpenSC/releases/tag/0.27.1"
+    },
+    {
+      "label": "GitHub — OpenSC PR #3510: Import PKCS#11 3.2 Header & Types (Merged Nov 25, 2025)",
+      "url": "https://github.com/OpenSC/OpenSC/pull/3510"
+    },
+    {
+      "label": "GitHub — OpenSC PR #3882: --hash-algorithm for HASH-ML-DSA & HASH-SLH-DSA (Merged Oct 21, 2026)",
+      "url": "https://github.com/OpenSC/OpenSC/pull/3882"
+    },
+    {
+      "label": "GitHub — OpenSC PR #3894: pkcs11-tool --encapsulate & --decapsulate (Merged Oct 28, 2026)",
+      "url": "https://github.com/OpenSC/OpenSC/pull/3894"
+    },
+    {
+      "label": "GitHub — OpenSC PR #3836: --sign-context & --sign-hedge Options (Merged Oct 21, 2026)",
+      "url": "https://github.com/OpenSC/OpenSC/pull/3836"
+    },
+    {
+      "label": "GitHub — OpenSC PR #3754: Draft PQC Support in PIV Driver",
+      "url": "https://github.com/OpenSC/OpenSC/pull/3754"
+    },
+    {
+      "label": "GitHub — OpenSC PR #3986: Add PQC Support into OpenSC Internals",
+      "url": "https://github.com/OpenSC/OpenSC/pull/3986"
+    }
+  ]
+}

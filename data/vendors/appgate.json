@@ -1,0 +1,55 @@
+{
+  "id": "appgate",
+  "name": "Appgate",
+  "group": "net-sec",
+  "cryptoStack": "Appgate ZTNA v7.0 · SECP256R1MLKEM768 (P-256 + ML-KEM-768) · TLS 1.3 & QUIC",
+  "posture": "Appgate ZTNA v7.0 ships opt-in SECP256R1MLKEM768 hybrid key exchange for TLS 1.3 and QUIC on appliances and desktop clients; mobile clients, RSA certs/sigs, FIPS/NIAP modes, and CNSA 2.0 (ML-KEM-1024/P-384) remain classical or unsupported",
+  "roadmapUrl": "https://support.appgate.com/support/post-quantum-hybrid-mode-v7-0",
+  "updated": "2026-12-23",
+  "summary": "Appgate delivers Appgate ZTNA (Zero Trust Network Access) for IT, OT, and remote access. Starting in `Appgate ZTNA v7.0` (docs published Dec 2026), appliances and v7.0 desktop clients support an opt-in post-quantum hybrid mode using `SECP256R1MLKEM768` (`P-256` + `ML-KEM-768`, NIST FIPS 203) for `TLS 1.3` and `QUIC` key exchange, enabled per appliance with `sudo cz-config set tls/pq true -j`. Mobile clients, certificates/digital signatures (`RSA`), `FIPS`/`NIAP` modes, and `X25519MLKEM768` browser negotiation remain outside v7.0 hybrid coverage.",
+  "products": [
+    {
+      "name": "Appgate ZTNA v7.0 Post-Quantum Hybrid Mode (Gateways, Controllers & Desktop Clients)",
+      "type": "ZTNA / Zero Trust Network Access Appliance & Client",
+      "surface": "TLS 1.3 & QUIC Tunnels · Admin UI/API · Internal TLS (SECP256R1MLKEM768)",
+      "status": "ready",
+      "statusLabel": "Opt-in GA (v7.0)",
+      "details": [
+        "Ships opt-in post-quantum hybrid key exchange combining `SECP256R1` (P-256 ECDH) with `ML-KEM-768` (FIPS 203), logged as `SECP256R1MLKEM768` in the `Gateway Stats` UI tab and `tunnel_connected` audit events (`negotiated_group`).",
+        "Disabled by default and enabled per appliance via `sudo cz-config set tls/pq true -j` (restarts the Gateway tunnel service); covers client-to-Gateway `TLS 1.3`/`QUIC` tunnels, HTTPS admin UI/API, and internal logging/config TLS links.",
+        "Desktop v7.0 clients (Windows, macOS, Linux, headless, and Connector) offer the hybrid group automatically; appliances must be upgraded to `6.5.10+`, `6.6.4+`, `6.7.2+`, or `7.0` before v7.0 clients due to the larger TLS `ClientHello`.",
+        "Always retains classical fallback when peers do not support hybrid mode; `Appgate ZTNA v7.0` provides no setting to reject classical-only connections, and does not offer `X25519MLKEM768` (so many browsers hitting the admin UI may negotiate classical curves)."
+      ]
+    },
+    {
+      "name": "Appgate ZTNA v7.0 Mobile Clients, Signatures, FIPS/NIAP & CNSA 2.0",
+      "type": "ZTNA Mobile Clients, PKI & Regulated Profiles",
+      "surface": "iOS / iPadOS / Android / ChromeOS · RSA Certs · FIPS / NIAP Mode",
+      "status": "impacted",
+      "statusLabel": "Classical Only / Gap",
+      "details": [
+        "Mobile clients (`iOS`, `iPadOS`, `Android`, and `ChromeOS`) do not support hybrid post-quantum key exchange in `v7.0` and fall back to classical groups.",
+        "Hybrid mode protects key exchange only; certificates and digital signatures in `Appgate ZTNA v7.0` remain classical (`RSA`).",
+        "Post-quantum hybrid mode is incompatible with `FIPS` mode and `NIAP` Protection Profile mode because the `ML-KEM` implementation in `v7.0` is not FIPS-validated, and `ML-KEM-768` with `P-256` does not meet `CNSA 2.0` (`ML-KEM-1024` with `P-384`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Appgate Support: Post-quantum hybrid mode in AppGate ZTNA v7.0 (Dec 9, 2026)",
+      "url": "https://support.appgate.com/support/post-quantum-hybrid-mode-v7-0"
+    },
+    {
+      "label": "Appgate Support: Post-Quantum Readiness (NSA PP-26-4956 Checklist, Dec 4, 2026)",
+      "url": "https://support.appgate.com/support/post-quantum-readiness"
+    },
+    {
+      "label": "Appgate Support: AppGate ZTNA Version 7.0.x Release Notes (Dec 16, 2026)",
+      "url": "https://support.appgate.com/support/releasenotes-v7-0-x"
+    },
+    {
+      "label": "Appgate Blog: Post-Quantum Cryptography — Separating Urgency from Alarm",
+      "url": "https://www.appgate.com/blog/post-quantum-cryptography-separating-urgency-from-alarm"
+    }
+  ]
+}

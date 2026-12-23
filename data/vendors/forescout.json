@@ -1,0 +1,66 @@
+{
+  "id": "forescout",
+  "name": "Forescout",
+  "group": "net-sec",
+  "cryptoStack": "eyeFocus PQC Exposure Assessment · DPI Plugin (TLS / SSH) · eyeSentry",
+  "posture": "Shipped PQC Exposure Assessment dashboard in eyeFocus, rule FS-CR-0046, and TLS/SSH PQC inspection in DPI Plugin v1.0.8/v2.1.0 and eyeSentry v26.2.3; platform transport PQC is not documented",
+  "roadmapUrl": "https://docs.forescout.com/fs-cloud/eyefocus/eyefocus/pqc-exposure-assessment-dashboard.htm",
+  "updated": "2026-12-23",
+  "summary": "Forescout provides shipped cryptographic discovery and PQC exposure assessment across IT, OT, IoT, and IoMT assets. Forescout eyeFocus ships the PQC Exposure Assessment dashboard (updated December 17, 2026) and configuration finding FS-CR-0046 flagging non-quantum-safe TLS 1.3 ciphers, backed by DPI Plugin v1.0.8 (TLS cipher detection), DPI Plugin v2.1.0 (SSH PQC cipher forwarding), and eyeSentry v26.2.3 handshake parsing. No primary Forescout doc specifies hybrid ML-KEM TLS on Forescout's own control-plane transport.",
+  "references": [
+    {
+      "label": "Forescout Docs: eyeFocus PQC Exposure Assessment Dashboard (Updated Dec 17, 2026)",
+      "url": "https://docs.forescout.com/fs-cloud/eyefocus/eyefocus/pqc-exposure-assessment-dashboard.htm"
+    },
+    {
+      "label": "Forescout Docs: What's New in DPI Plugin v2.1.0 (Updated Nov 18, 2026)",
+      "url": "https://docs.forescout.com/modules-plugins/plugin-misc/dpi-plugin/dpi-plugin/whats-new-dpi-v210.htm"
+    },
+    {
+      "label": "Forescout Docs: What's New in DPI Plugin v1.0.8 (Updated Jul 31, 2026)",
+      "url": "https://docs.forescout.com/modules-plugins/plugin-misc/dpi-plugin/dpi-plugin/whats-new-dpi-v108.htm"
+    },
+    {
+      "label": "Forescout Docs: What's New in eyeSentry v26.2.3 (Jun 25, 2026; Updated Nov 12, 2026)",
+      "url": "https://docs.forescout.com/fs-cloud/eyesentry-gov/eyesentry-gov/whats-new-eyesentry-v26-2-3.htm"
+    },
+    {
+      "label": "Forescout Docs: What's New in eyeFocus v25.2.2 (FS-CR-0046)",
+      "url": "https://docs.forescout.com/fs-cloud/eyefocus-gov/forescout-eyefocus-gov/what_s_new_eyefocus_v25_2_2.htm"
+    }
+  ],
+  "products": [
+    {
+      "name": "Forescout eyeFocus PQC Exposure Assessment",
+      "type": "Exposure Management / PQC Discovery",
+      "surface": "PQC Dashboard · Rule FS-CR-0046 (TLS 1.3)",
+      "status": "ready",
+      "statusLabel": "Discovery Ready",
+      "details": [
+        "Ships a centralized PQC Exposure Assessment dashboard (updated December 17, 2026) tracking quantum capability coverage, non-quantum-capable asset counts, assets with protocol risks, and the top 5 protocol weaknesses with drill-down views.",
+        "eyeFocus v25.2.2 introduced finding rule FS-CR-0046 to identify assets using TLS 1.3 ciphers that rely on classical algorithms such as RSA or ECC (requires DPI Plugin v1.0.7 or greater)."
+      ]
+    },
+    {
+      "name": "Forescout DPI Plugin & eyeSentry Inspection",
+      "type": "Deep Packet Inspection / Passive Telemetry",
+      "surface": "DPI Plugin v1.0.8 & v2.1.0 · eyeSentry v26.2.3 (TLS & SSH)",
+      "status": "ready",
+      "statusLabel": "Discovery Ready",
+      "details": [
+        "DPI Plugin v1.0.8 (updated July 31, 2026) added client and server cipher detection for insecure PQC usage in TLS; DPI Plugin v2.1.0 (updated November 18, 2026) forwards observed encrypted SSH cipher telemetry to eyeFocus for PQC analysis.",
+        "eyeSentry v26.2.3 (available June 25, 2026; updated November 12, 2026) added DPI parsing of cryptographic parameters from TLS and SSH handshakes including key share."
+      ]
+    },
+    {
+      "name": "Forescout Platform & Appliance Transport",
+      "type": "NAC / OT / Cloud Control Plane",
+      "surface": "Appliance Uplinks · Cloud Portal · APIs",
+      "status": "impacted",
+      "statusLabel": "Classical / Not Documented",
+      "details": [
+        "No primary Forescout documentation specifies hybrid X25519MLKEM768 TLS or ML-DSA support for Forescout's own appliance-to-cloud or management transport."
+      ]
+    }
+  ]
+}

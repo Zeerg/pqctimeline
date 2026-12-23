@@ -2,11 +2,11 @@
   "id": "veeam",
   "name": "Veeam",
   "group": "net-sec",
-  "cryptoStack": "Veeam Data Platform 13.1+ · Hybrid ECC + ML-KEM Data Movers · AES-256",
-  "posture": "Hybrid NIST FIPS 203 (ML-KEM) key exchange for Veeam Data Mover network traffic; AES-256 data-at-rest; PQC auto-disabled in strict FIPS mode",
+  "cryptoStack": "Veeam Data Platform 13.1+ · Veeam Data Cloud · Hybrid ECC + ML-KEM · AES-256",
+  "posture": "Hybrid ML-KEM key exchange shipped in Veeam Data Platform 13.1+ Data Movers and Veeam Data Cloud (Dec 2026); AES-256 at rest; strict FIPS mode PQC validation in progress",
   "roadmapUrl": "https://helpcenter.veeam.com/wn/vdp/13.1/security.html",
-  "updated": "2026-12-06",
-  "summary": "Veeam Data Platform 13.1+ and Veeam Backup & Replication implement hybrid classical + NIST FIPS 203 (ML-KEM) key exchange for Veeam Data Mover network handshakes against Harvest-Now-Decrypt-Later attacks, while backup archives use Grover-resistant AES-256 encryption. Enabling strict FIPS mode automatically disables PQC pending formal FIPS validation.",
+  "updated": "2026-12-23",
+  "summary": "Veeam Data Platform 13.1+ implements hybrid classical + NIST FIPS 203 (`ML-KEM`) key exchange for Veeam Data Mover network handshakes, and on December 21, 2026 Veeam documented that every Veeam Data Cloud web domain and internal technical control uses hybrid post-quantum key exchange alongside AES-256 encryption at rest. Strict FIPS mode in self-hosted VBR disables PQC pending formal FIPS validation.",
   "references": [
     {
       "label": "Veeam Data Platform 13.1 What's New: Security & PQC",
@@ -15,6 +15,10 @@
     {
       "label": "Veeam Backup & Replication: Supported Cipher Suites and Protocols",
       "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cipher_suites_protocols.html"
+    },
+    {
+      "label": "Veeam Blog: Veeam Data Cloud Post-Quantum Protection (Dec 21, 2026)",
+      "url": "https://www.veeam.com/blog/veeam-data-cloud-post-quantum.html"
     }
   ],
   "products": [
@@ -27,6 +31,17 @@
       "details": [
         "Protects network handshakes between Veeam Data Movers using hybrid classical + NIST ML-KEM (FIPS 203).",
         "Automatically disabled when strict FIPS-compliant mode is enabled pending formal FIPS module validation."
+      ]
+    },
+    {
+      "name": "Veeam Data Cloud (Web Domains & Internal Controls)",
+      "type": "Cloud Backup SaaS",
+      "surface": "Hybrid Post-Quantum Key Exchange · AES-256",
+      "status": "ready",
+      "statusLabel": "Hybrid PQC Live (Dec 2026)",
+      "details": [
+        "Every Veeam Data Cloud web domain and internal technical control utilizes hybrid post-quantum key exchange (documented December 21, 2026).",
+        "Cloud backup data is encrypted at rest with Grover-resistant `AES-256`."
       ]
     },
     {

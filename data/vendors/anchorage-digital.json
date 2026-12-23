@@ -1,0 +1,55 @@
+{
+  "id": "anchorage-digital",
+  "name": "Anchorage Digital",
+  "group": "cloud-tech",
+  "cryptoStack": "sqisign-rs (Research, NIST Round 3 SQIsign) · Classical Custody Cryptography",
+  "posture": "Published July 2026 cryptanalytic research on SQIsign strong unforgeability and open-sourced unaudited pure-Rust sqisign-rs; no primary vendor doc confirms production PQC custody rollout yet",
+  "roadmapUrl": "https://github.com/anchorageoss/sqisign-rs",
+  "updated": "2026-12-23",
+  "summary": "Institutional digital-asset custodian **Anchorage Digital** actively publishes post-quantum signature research. In July 2026, it released a whitepaper proving that basis-change matrix canonicalization does not suffice for strong unforgeability (`SUF-CMA`) in SQIsign's two-dimensional Kani encoding—a property critical for blockchain replay protection and transaction deduplication. It also maintains the open-source `sqisign-rs` pure-Rust implementation of Round 3 NIST `SQIsign` (explicitly marked unaudited).",
+  "products": [
+    {
+      "name": "sqisign-rs (Open-Source Rust Library)",
+      "type": "Post-Quantum Signature Research Library",
+      "surface": "NIST Round 3 SQIsign (Levels I / III / V)",
+      "status": "in-progress",
+      "statusLabel": "Unaudited Research Crate · Not for Production",
+      "details": [
+        "Pure-Rust implementation of `SQIsign` as submitted to Round 3 of NIST's additional post-quantum signature process, reproducing all 300 reference known-answer vectors byte-for-byte with a `no_std`, heap-free verifier for the standard format (83/129/169-byte public keys and 200/306/406-byte signatures).",
+        "Also implements smaller `compressed` (176-byte Level I), experimental `compact` (dimension 4, 139-byte), and `aggressive` (128-byte) formats; README explicitly states the crate is **not audited**, experimental compact mode is not constant-time, and SQIsign signatures are not strongly unforgeable."
+      ]
+    },
+    {
+      "name": "SQIsign Strong-Unforgeability Analysis",
+      "type": "Cryptographic Security Research",
+      "surface": "Isogeny Signatures · Blockchain Deduplication",
+      "status": "in-progress",
+      "statusLabel": "Whitepaper Published (Jul 2026)",
+      "details": [
+        "Dustin Ray's July 2026 Anchorage Digital whitepaper analyzes auxiliary isogeny freedom in SQIsign's two-dimensional Kani encoding, showing an adversary can reroute a terminal isogeny step whenever a small prime divides the auxiliary degree `2^f - q`.",
+        "Demonstrates that unlike ECDSA low-`s` canonicalization (`BIP-340`), canonicalization does not restore `SUF-CMA` for SQIsign without a protocol redesign, and compares structural trade-offs against `salt-PRISM` and prime-degree `PRISM`."
+      ]
+    },
+    {
+      "name": "Institutional Digital Asset Custody Platform",
+      "type": "Regulated Crypto Custody",
+      "surface": "On-Chain Signing & Wallet Cryptography",
+      "status": "impacted",
+      "statusLabel": "Classical Signatures · No Primary GA PQC Doc",
+      "details": [
+        "Production blockchain settlement relies on classical elliptic-curve signatures governed by underlying networks.",
+        "No primary `anchorage.com` product documentation currently confirms generally available post-quantum signature custody in production."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Anchorage Digital Whitepaper: Auxiliary Isogeny Freedom in SQIsign's Two-Dimensional Representation (Jul 2026)",
+      "url": "https://learn.anchorage.com/Anchorage-Digital-on-the-auxiliary-isogeny-freedom-in-sqisigns-two%E2%80%91dimensional-representation.pdf"
+    },
+    {
+      "label": "GitHub: anchorageoss/sqisign-rs (Pure Rust NIST Round 3 SQIsign)",
+      "url": "https://github.com/anchorageoss/sqisign-rs"
+    }
+  ]
+}

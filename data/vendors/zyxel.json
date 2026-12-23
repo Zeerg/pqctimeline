@@ -1,0 +1,47 @@
+{
+  "id": "zyxel",
+  "name": "Zyxel Networks",
+  "group": "net-sec",
+  "cryptoStack": "uOS 1.40 (USG FLEX H) · Nebula Switch Firmware · Classical IKEv2 / SSL VPN",
+  "posture": "Official Zyxel FAQ confirms no near-term PQC roadmap for switches (Nov 2026); USG FLEX H firewalls (uOS 1.40) remain on classical DH groups with open community PQC requests",
+  "roadmapUrl": "https://community.zyxel.com/en/discussion/34666/zyxel-switch-support-plan-for-post-quantum-cryptography-pqc",
+  "updated": "2026-12-23",
+  "summary": "Zyxel Networks builds enterprise switches, access points, Nebula cloud management, and USG FLEX H firewalls. In an official Zyxel employee FAQ posted November 12, 2026 on Zyxel Community, Zyxel stated there is currently no official roadmap or release schedule for integrating PQC into switch firmware in the near term. December 2026 community discussions on USG FLEX H firewalls running uOS 1.40 report classical DH group limits (MODP up to 4096, ECP, Brainpool, Curve25519/448) with no documented ML-KEM, RFC 9370, or X25519MLKEM768 support.",
+  "references": [
+    {
+      "label": "Zyxel Community Official FAQ: Switch Support Plan for PQC (Nov 12, 2026)",
+      "url": "https://community.zyxel.com/en/discussion/34666/zyxel-switch-support-plan-for-post-quantum-cryptography-pqc"
+    },
+    {
+      "label": "Zyxel Community Thread: Post-Quantum VPN (ML-KEM / RFC 9370) on USG FLEX H (Dec 5, 2026)",
+      "url": "https://community.zyxel.com/en/discussion/35034/post-quantum-vpn-ml-kem-rfc-9370-on-usg-flex-h-any-roadmap"
+    },
+    {
+      "label": "Zyxel Community Feature Request: ML-KEM Hybrid Key Exchange for USG FLEX H SSL VPN (Dec 17, 2026)",
+      "url": "https://community.zyxel.com/en/discussion/35118/feature-request-post-quantum-cryptography-ml-kem-hybrid-key-exchange-support-for-ssl-vpn-and-i"
+    }
+  ],
+  "products": [
+    {
+      "name": "Zyxel Switches (Nebula & Managed Switch Firmware)",
+      "type": "Enterprise Switching",
+      "surface": "Switch Firmware · Management Plane",
+      "status": "impacted",
+      "statusLabel": "No Near-Term Roadmap",
+      "details": [
+        "Official Zyxel employee FAQ (November 12, 2026) states there is currently no official roadmap or release schedule for integrating PQC into Zyxel switch firmware in the near term.",
+        "Zyxel notes it is monitoring industry standards and demand before evaluating future firmware integration phases."
+      ]
+    },
+    {
+      "name": "Zyxel USG FLEX H Firewalls (uOS 1.40)",
+      "type": "NGFW / VPN Appliance",
+      "surface": "IKEv2 IPsec · OpenVPN SSL VPN · Web GUI",
+      "status": "impacted",
+      "statusLabel": "Classical Only",
+      "details": [
+        "December 2026 community reports for uOS 1.40 state that IKEv2 DH groups top out at classical MODP (up to 4096), ECP (256/384/521), Brainpool, and Curve25519/448, with open feature requests seeking RFC 9370 ML-KEM, RFC 8784 PPK, and X25519MLKEM768 SSL VPN support."
+      ]
+    }
+  ]
+}

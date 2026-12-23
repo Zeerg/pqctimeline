@@ -1,14 +1,14 @@
 {
   "summary": {
     "title": "Post-Quantum Cryptography Transition Overview",
-    "updated": "2026-12-18",
+    "updated": "2026-12-23",
     "lead": "On December 2, 2026, the NSA issued Press Release 4662430 urging immediate transition to Post-Quantum Cryptography (CNSA 2.0), followed on December 3 by NIST's statement reaffirming FIPS 203/204/205 while announcing a more aggressive classical deprecation timeline, Google Chrome's March 15, 2027 ECDSA P-256 CA distrust deadline, and Let's Encrypt's early-February 2027 ML-DSA Merkle Tree Certificate target.",
     "keyTakeaways": [
       "NSA Press Release `4662430` (Dec 2, 2026) and **NIST's Dec 3, 2026 Statement** followed separate discoveries by **Anthropic and OpenAI** while testing unreleased models (jointly disclosed Dec 5, 2026) uncovering pre-existing math weaknesses in some classical internet cryptography; both labs pulled their own migrations forward to **H1 2027** (critical systems earlier).",
       "**NIST (Dec 3), Germany BSI (Dec 3), and Singapore CSA (`AD-2026-020`, Dec 4) reaffirmed confidence in `FIPS 203` (ML-KEM), `FIPS 204` (ML-DSA), and `FIPS 205` (SLH-DSA)** after assessing Anthropic's research, while NIST announced a **revised, more aggressive deprecation timeline** accelerating finalized `NIST IR 8547`.",
       "On Dec 3, 2026, **Google Chrome** (followed by **Microsoft Edge** Dec 4) announced it will stop trusting CA keys using `ECDSA P-256` on **March 15, 2027** (full-page interstitial), while **Let's Encrypt** accelerated `ML-DSA` Merkle Tree Certificates (MTCs) toward **early February 2027** GA.",
       "Two immediate government gates arrive within weeks: the **December 31, 2026** EU Coordinated Roadmap / Germany BSI cryptographic inventory deadline, and the **January 1, 2027** NSA CNSA 2.0 NSS acquisition gate (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`).",
-      "Global financial and national mandates converged across 2025\u20132026 (`G7 CEG` Financial Sector Roadmap, Hong Kong `HKMA` PQC Toolkit, Denmark `SAMSIK`/`FE`, Sweden/Finland/Switzerland NCSCs, Taiwan `MODA`/`FSC`, Saudi `NCA NCS-2:2025`), while **OpenSSL FIPS Provider `3.5.9`** received **NIST FIPS 140-3 Certificate `#5586`** (Nov 13, 2026) validating `ML-KEM`, `ML-DSA`, and `SLH-DSA` inside the FIPS boundary."
+      "Global financial and national mandates converged across 2025–2026 (`G7 CEG` Financial Sector Roadmap, Hong Kong `HKMA` PQC Toolkit, Denmark `SAMSIK`/`FE`, Sweden/Finland/Switzerland NCSCs, Taiwan `MODA`/`FSC`, Saudi `NCA NCS-2:2025`), while **OpenSSL FIPS Provider `3.5.9`** received **NIST FIPS 140-3 Certificate `#5586`** (Nov 13, 2026) validating `ML-KEM`, `ML-DSA`, and `SLH-DSA` inside the FIPS boundary."
     ],
     "immediateActions": [
       "Audit public TLS certificate chains for `ECDSA P-256` CA keys before Chrome's **March 15, 2027** distrust cutoff, switch ACME clients to request `ECDSA P-384` or `RSA-3072`, and prepare ACME clients for `ML-DSA` Merkle Tree Certificates (early Feb 2027).",
@@ -37,6 +37,66 @@
   ],
   "advisories": [
     {
+      "id": "us-house-financial-intel-pqc-letter-2026",
+      "date": "2026-12-22",
+      "issuer": "U.S. House Intelligence & Financial Services Committees",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Congressional letter",
+      "title": "House Intelligence and Financial Services Leaders Urge Urgent PQC Transition in Finance",
+      "milestone": "Bipartisan call for immediate \"cryptographic sprint\" across financial sector",
+      "summary": "The Chairs and Ranking Members of the House Permanent Select Committee on Intelligence and the House Financial Services Committee (Reps. Rick Crawford, Jim Himes, French Hill, and Maxine Waters) wrote to financial services leaders urging immediate transition to post-quantum cryptography, calling it a \"no-fail mission for both our economy and national security\" and warning of nation-state actors and criminal organizations leveraging capable open-weight AI models.",
+      "url": "https://financialservices.house.gov/news/documentsingle.aspx?DocumentID=411285"
+    },
+    {
+      "id": "eu-commission-pqc-policy-update-2026",
+      "date": "2026-12-22",
+      "issuer": "European Commission (DG CONNECT)",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Policy update",
+      "title": "European Commission Updates Post-Quantum Cryptography Policy Page Following Quantum Act",
+      "milestone": "Member State transition start end of 2026 · High-risk systems end of 2030",
+      "summary": "Updated December 22, 2026, the European Commission's DG CONNECT PQC policy overview links the Quantum Act proposal adopted in November 2026 (under the Quantum Europe Strategy) to the EU transition timetable: all Member States should start transitioning to PQC by the end of 2026 and complete high-risk use cases no later than the end of 2030.",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/post-quantum-cryptography"
+    },
+    {
+      "id": "hkma-quantum-finance-expert-group-2026",
+      "date": "2026-12-21",
+      "issuer": "Hong Kong Monetary Authority (HKMA)",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Expert group & open licence",
+      "title": "HKMA Establishes Quantum Finance Expert Group and Open-Licenses PQC Toolkit",
+      "milestone": "Cross-sector PQC, QKD & QC workstreams · Open-licence PQC Toolkit",
+      "summary": "The Hong Kong Monetary Authority established the Quantum Finance Expert Group uniting financial institutions, academia, technology firms, and public bodies across three initial tracks: phasing in PQC and cryptographic agility, piloting QKD where cost-justified, and testing financial quantum computing use cases. HKMA also released its HKUST co-developed PQC Toolkit under an open licence free for insurers, securities brokers, non-bank financial institutions, and service providers.",
+      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261221-4/"
+    },
+    {
+      "id": "microsoft-accelerate-pqc-2027-dec2026",
+      "date": "2026-12-18",
+      "issuer": "Microsoft",
+      "category": "industry",
+      "status": "active",
+      "statusLabel": "Deadline pulled forward",
+      "title": "Microsoft Accelerates Critical-Service Hybrid PQC Target from 2029 to End of 2027",
+      "milestone": "End of 2027 critical-service hybrid PQC · Roadmap update late Jan 2027",
+      "summary": "Azure CTO and Deputy CISO Mark Russinovich announced that Microsoft is accelerating its target to transition critical products and services to hybrid post-quantum cryptography from 2029 to the end of 2027 in response to AI-accelerated cryptographic risk. Microsoft also joined the Post-Quantum Cryptography Alliance (PQCA), reaffirmed SymCrypt and FrodoKEM investments, and committed to a detailed roadmap update in late January 2027.",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/"
+    },
+    {
+      "id": "circle-pq-registry-2026",
+      "date": "2026-12-18",
+      "issuer": "Circle",
+      "category": "industry",
+      "status": "ongoing",
+      "statusLabel": "Onchain registry",
+      "title": "Circle Launches PQ Registry for Pre-Break Post-Quantum Wallet Key Records",
+      "milestone": "Open onchain registry live Dec 18, 2026 (evidence record only)",
+      "summary": "Circle launched the open onchain PQ Registry allowing existing wallet addresses to record a timestamped link to a post-quantum public key before any cryptographic break, without moving assets. Circle explicitly notes that registration does not protect funds, make USDC quantum-safe, or guarantee recovery, but establishes verifiable prior-ownership records that applications, issuers, or custodians may reference.",
+      "url": "https://www.circle.com/blog/introducing-pq-registry-a-post-quantum-key-record-for-existing-wallets"
+    },
+    {
       "id": "ireland-ncsc-pqc-national-roadmap-2026",
       "date": "2026-12-17",
       "issuer": "Ireland NCSC",
@@ -44,7 +104,7 @@
       "status": "active",
       "statusLabel": "National roadmap",
       "title": "Ireland NCSC Publishes National Roadmap for the Transition to Post-Quantum Cryptography (v1)",
-      "milestone": "End of 2026 readiness \u00b7 High-risk systems 2030 \u00b7 Full transition 2035",
+      "milestone": "End of 2026 readiness · High-risk systems 2030 · Full transition 2035",
       "summary": "Ireland's National Cyber Security Centre (NCSC) published Version 1 of its National Roadmap for the Transition to Post-Quantum Cryptography, setting a framework for public bodies, industry, research, and NIS2 essential and important entities aligned with CRA, GDPR, and DORA. It targets minimum readiness by end of 2026, migration of high-risk use cases by end of 2030, and remaining transition completion by end of 2035 where feasible.",
       "url": "https://www.ncsc.gov.ie/pdfs/Gov-NCSC-National-Roadmap-PQC-DIGITAL.pdf"
     },
@@ -61,6 +121,30 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/"
     },
     {
+      "id": "europol-qsff-coordinated-quantum-security-2026",
+      "date": "2026-12-17",
+      "issuer": "Europol (QSFF)",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Sector report",
+      "title": "Europol QSFF Report: Towards Coordinated Quantum Security in the Financial Sector",
+      "milestone": "Risks, priorities & voluntary coordination framework (Dec 2026)",
+      "summary": "Europol's Quantum Safe Financial Forum (QSFF) published its December 2026 follow-up report examining how quantum computing and frontier AI threaten financial transactions, communications, and sensitive data. It proposes a practical framework to help institutions avoid delayed or fragmented migration and outlines how public authorities can support a coordinated financial-sector transition.",
+      "url": "https://www.europol.europa.eu/publications-events/publications/towards-coordinated-quantum-security-in-financial-sector"
+    },
+    {
+      "id": "canada-boc-psp-pqc-letter-2026",
+      "date": "2026-12-17",
+      "issuer": "Bank of Canada",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Industry letter",
+      "title": "Bank of Canada Directs Payment Service Providers to Prepare for PQC Migration",
+      "milestone": "High-priority systems 2031 · Remaining systems 2035",
+      "summary": "Writing to payment service providers (PSPs) supervised under the Retail Payment Activities Act, the Bank of Canada referenced the Canadian Centre for Cyber Security's Dec 5, 2026 guidance on frontier AI cryptographic research and urged timely PQC migration—targeting 2031 for high-priority systems and 2035 for remaining systems. PSPs are expected to maintain complete cryptographic asset inventories, map third-party dependencies, mitigate harvest-now-decrypt-later risk, and build cryptographic agility.",
+      "url": "https://www.bankofcanada.ca/2026/12/letter-to-industry-preparing-for-threats-to-widely-used-cryptographic-methods/"
+    },
+    {
       "id": "ncsc-uk-migration-support-2026",
       "date": "2026-12-16",
       "issuer": "UK NCSC",
@@ -75,26 +159,38 @@
     {
       "id": "bde-bportugal-qreadyfinance-2026",
       "date": "2026-12-16",
-      "issuer": "Banco de Espa\u00f1a & Banco de Portugal",
+      "issuer": "Banco de España & Banco de Portugal",
       "category": "government",
       "status": "active",
       "statusLabel": "Joint central bank initiative",
-      "title": "Banco de Espa\u00f1a and Banco de Portugal Launch QReadyFinance Under IBERQ",
+      "title": "Banco de España and Banco de Portugal Launch QReadyFinance Under IBERQ",
       "milestone": "Coordinated Iberian financial-sector PQC transition portal (IBERQ Programme)",
-      "summary": "Following their October 2026 Memorandum of Understanding establishing the Iberian Quantum Resilience Programme (`IBERQ`), Banco de Espa\u00f1a and Banco de Portugal launched `QReadyFinance` to share awareness, technical guidance, and transition resources across the Spanish and Portuguese financial sectors.",
+      "summary": "Following their October 2026 Memorandum of Understanding establishing the Iberian Quantum Resilience Programme (`IBERQ`), Banco de España and Banco de Portugal launched `QReadyFinance` to share awareness, technical guidance, and transition resources across the Spanish and Portuguese financial sectors.",
       "url": "https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/NotasInformativas/26/presbe2026-119en.pdf"
     },
     {
       "id": "letsencrypt-api-hybrid-tls-2026",
       "date": "2026-12-14",
-      "issuer": "Let\u2019s Encrypt",
+      "issuer": "Let’s Encrypt",
       "category": "industry",
       "status": "ongoing",
       "statusLabel": "Staging rollout",
-      "title": "Hybrid TLS key exchange on the Let\u2019s Encrypt staging API",
+      "title": "Hybrid TLS key exchange on the Let’s Encrypt staging API",
       "milestone": "Production rollout planned for early January 2027",
       "summary": "The staging API enabled ML-KEM with X25519 for compatible clients. ACME operators can test connections there before production rollout. This change concerns the connection to the API and is separate from the signature algorithm on issued certificates.",
       "url": "https://community.letsencrypt.org/t/post-quantum-hybrid-tls-for-let-s-encrypt-api/254706"
+    },
+    {
+      "id": "saudi-nca-ncs-2-2026",
+      "date": "2026-12-13",
+      "issuer": "Saudi NCA",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "National standard · NCS-2:2026",
+      "title": "Saudi NCA Issues National Cryptographic Standards NCS-2:2026 Superseding NCS-1:2020",
+      "milestone": "Mandates hybrid PQC & secure key combiners (CatKDF / CasKDF)",
+      "summary": "Published December 13, 2026, Saudi Arabia's National Cybersecurity Authority updated its National Cryptographic Standards (`NCS-2:2026`), formally superseding `NCS-1:2020` for civilian and commercial systems. Section 2-5 mandates quantum-safe cryptography (PQC, PSK, or QKD), requires combining PQC with approved classical asymmetric algorithms in hybrid schemes, and specifies secure key combiners such as `CatKDF` and `CasKDF` per `ETSI TS 103 744`.",
+      "url": "https://cdn.nca.gov.sa/api/public/cms/files/a97b87a7-6e9b-420b-b353-a2da2c0dedd0_NCS-2-en_13-12-2026-.pdf"
     },
     {
       "id": "india-dot-pqc-memorandum-2026",
@@ -103,8 +199,8 @@
       "category": "government",
       "status": "ongoing",
       "statusLabel": "Office memorandum",
-      "title": "India\u2019s telecom department requests cryptographic transition plans",
-      "milestone": "Inventory and roadmap in 3\u20136 months, followed by 6\u201312 month measures",
+      "title": "India’s telecom department requests cryptographic transition plans",
+      "milestone": "Inventory and roadmap in 3–6 months, followed by 6–12 month measures",
       "summary": "The department circulated CERT-In guidance and requested action plans from recipients. The annex covers certificate automation and supplier commitments, followed by hybrid key establishment on internal and partner links, signature migration and interoperability testing.",
       "url": "https://www.dot.gov.in/static/uploads/2026/12/fe5e1a6071181cb1268a6c07cbe84924.pdf"
     },
@@ -128,7 +224,7 @@
       "status": "active",
       "statusLabel": "Supervisory guidance",
       "title": "Canadian financial institutions urged to accelerate PQC migration",
-      "milestone": "Supervisors will assess progress against each institution\u2019s risk exposure",
+      "milestone": "Supervisors will assess progress against each institution’s risk exposure",
       "summary": "OSFI expects federally regulated financial institutions to accelerate migration immediately. Plans should identify accountable owners, milestones, critical systems, sensitive information and third-party dependencies. OSFI also asks institutions to align with Canadian Cyber Centre milestones and retain the ability to change algorithms.",
       "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-expects-institutions-accelerate-post-quantum-cryptography-pqc-migration"
     },
@@ -139,7 +235,7 @@
       "category": "government",
       "status": "ongoing",
       "statusLabel": "Central bank remarks",
-      "title": "Mapping financial institutions\u2019 cryptographic dependencies",
+      "title": "Mapping financial institutions’ cryptographic dependencies",
       "milestone": "Identify cryptographic assets and suppliers in the coming year",
       "summary": "Denis Beau recommends recording each use of cryptography, its purpose and the supplier involved. He suggests migrating the most critical systems first and retaining the ability to change algorithms again.",
       "url": "https://www.bis.org/speeches/20261211-closing-remarks-quantum-transition.pdf"
@@ -188,8 +284,8 @@
       "status": "active",
       "statusLabel": "Q-SAFE / SETU Report",
       "title": "RBI Q-SAFE Committee Report: Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
-      "milestone": "BFSI PQC foundations 2027 \u00b7 high-priority 2028 \u00b7 full adoption 2029",
-      "summary": "Submitted December 7 and released December 9, 2026 by the RBI Expert Committee on Quantum Secure and Adaptive Financial Ecosystem (`Q-SAFE`), introducing the `SETU` transition framework for India's financial sector. Aligned with India's National Quantum Mission / DST timelines, critical BFSI entities are targeted for foundations in 2027, high-priority migration in 2028, and full PQC adoption in 2029 (with vendor CBOM submissions from FY 2027\u201328).",
+      "milestone": "BFSI PQC foundations 2027 · high-priority 2028 · full adoption 2029",
+      "summary": "Submitted December 7 and released December 9, 2026 by the RBI Expert Committee on Quantum Secure and Adaptive Financial Ecosystem (`Q-SAFE`), introducing the `SETU` transition framework for India's financial sector. Aligned with India's National Quantum Mission / DST timelines, critical BFSI entities are targeted for foundations in 2027, high-priority migration in 2028, and full PQC adoption in 2029 (with vendor CBOM submissions from FY 2027–28).",
       "url": "https://www.rbi.org.in/Scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330"
     },
     {
@@ -201,7 +297,7 @@
       "statusLabel": "Supervisory remarks",
       "title": "How European banking supervisors are assessing cryptographic resilience",
       "milestone": "ECB supervisors have started discussing readiness with banks",
-      "summary": "Frank Elderson reports that supervisors have begun assessing banks\u2019 preparations to inform follow-up. He calls for the ability to change cryptography safely without redesigning entire systems and for coordination with technology providers.",
+      "summary": "Frank Elderson reports that supervisors have begun assessing banks’ preparations to inform follow-up. He calls for the ability to change cryptography safely without redesigning entire systems and for coordination with technology providers.",
       "url": "https://www.bis.org/speeches/20261215-bank-resilience-age-ai-and-emerging-risks-cryptography.pdf"
     },
     {
@@ -217,6 +313,18 @@
       "url": "https://www.rba.gov.au/media-releases/2026/mr-26-34.html"
     },
     {
+      "id": "sweden-riksbank-pqc-2026",
+      "date": "2026-12-08",
+      "issuer": "Sveriges Riksbank",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Central Bank Advisory",
+      "title": "Riksbank Backs NCSC Call to Accelerate Post-Quantum Cryptography in Finance",
+      "milestone": "Senior management escalation · Survey warns of late completion risk",
+      "summary": "Sweden's central bank endorsed NCSC Sweden's call to accelerate the transition to post-quantum cryptography, citing frontier AI and quantum advances. A spring 2026 Riksbank survey found Swedish financial institutions lacked sufficient senior management support to finish PQC migration on time, reinforcing its Financial Stability Report 2026:2 call to prioritize centralized transition efforts.",
+      "url": "https://www.riksbank.se/en-gb/press-and-published/notices-and-press-releases/notices/2026/the-riksbank-supports-the-ncscs-recommendation-to-accelerate-the-transition-to-post-quantum-cryptography/"
+    },
+    {
       "id": "latvia-bank-pqc-guidance-2026",
       "date": "2026-12-08",
       "issuer": "Latvijas Banka (Bank of Latvia)",
@@ -229,18 +337,6 @@
       "url": "https://www.bank.lv/darbibas-jomas/uzraudziba/ikt-drosiba-un-kiberriski/finansu-sektora-sagatavosanas-parejai-uz-peckvantu-kriptografiju"
     },
     {
-      "id": "sweden-riksbank-pqc-2026",
-      "date": "2026-12-08",
-      "issuer": "Sveriges Riksbank",
-      "category": "government",
-      "status": "active",
-      "statusLabel": "Central Bank Advisory",
-      "title": "Riksbank Backs NCSC Call to Accelerate Post-Quantum Cryptography in Finance",
-      "milestone": "Senior management escalation \u00b7 Survey warns of late completion risk",
-      "summary": "Sweden's central bank endorsed NCSC Sweden's call to accelerate the transition to post-quantum cryptography, citing frontier AI and quantum advances. A spring 2026 Riksbank survey found Swedish financial institutions lacked sufficient senior management support to finish PQC migration on time, reinforcing its Financial Stability Report 2026:2 call to prioritize centralized transition efforts.",
-      "url": "https://www.riksbank.se/en-gb/press-and-published/notices-and-press-releases/notices/2026/the-riksbank-supports-the-ncscs-recommendation-to-accelerate-the-transition-to-post-quantum-cryptography/"
-    },
-    {
       "id": "germany-bafin-11-2026-pqc",
       "date": "2026-12-07",
       "issuer": "Germany BaFin",
@@ -248,9 +344,21 @@
       "status": "active",
       "statusLabel": "Notice 11/2026 (BA)",
       "title": "BaFin Supervisory Notice 11/2026 (BA): ICT Risks in Financial Entities During the PQC Transition",
-      "milestone": "Board-approved roadmap by Jun 30, 2027 \u00b7 governance & resources end-2027",
+      "milestone": "Board-approved roadmap by Jun 30, 2027 · governance & resources end-2027",
       "summary": "Published December 7, 2026 (valid through December 31, 2028) under the EU Digital Operational Resilience Act (`DORA`), clarifying supervisory expectations for German financial institutions to address Harvest-Now-Decrypt-Later risks. BaFin expects an initial board-approved PQC roadmap with priorities, owners, and verifiable milestones by June 30, 2027, followed by regular board oversight, clear responsibilities, and resourcing by end of 2027.",
       "url": "https://www.bafin.de/SharedDocs/Veroeffentlichungen/DE/Aufsichtsmitteilung/2026/aufsichtsmitteilung_11_2026_ikt-risiken_aus_quantencomputing_in_finanzunternehmen_ba.html"
+    },
+    {
+      "id": "enisa-ai-impact-pqc-2026",
+      "date": "2026-12-07",
+      "issuer": "ENISA",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Agency statement",
+      "title": "ENISA Statement on the Impact of Frontier AI on Post-Quantum Cryptography",
+      "milestone": "Crypto agility, hybridization & CBOMs aligned with CRA and EUCC ACM",
+      "summary": "ENISA announced it is monitoring frontier AI developments and their potential impact on the robustness of certain categories of PQC algorithms, while aligning the European Cybersecurity Certification Group's Agreed Cryptographic Mechanisms (ACM) with Cyber Resilience Act provisions. It recommends a risk-based approach prioritizing crypto agility, crypto hybridization, and Cryptographic Bills of Materials (CBOMs).",
+      "url": "https://www.enisa.europa.eu/news/impact-of-ai-on-post-quantum-cryptography"
     },
     {
       "id": "openai-anthropic-joint-statement-dec2026",
@@ -260,7 +368,7 @@
       "status": "active",
       "statusLabel": "Joint Disclosure",
       "title": "Joint Statement from OpenAI and Anthropic on Recent Advances in Cryptography (OpenAI Publication)",
-      "milestone": "H1 2027 internal PQC migration \u00b7 Safeguards tightened",
+      "milestone": "H1 2027 internal PQC migration · Safeguards tightened",
       "summary": "OpenAI's co-published Dec 5, 2026 statement confirming separate model evaluations uncovered classical cryptographic weaknesses reported to the U.S. government ahead of the Dec 2 advisory, reaffirming NIST's post-quantum standards do not share the same mathematical weaknesses, and committing to migrate internal systems by **H1 2027** (with critical systems earlier).",
       "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/"
     },
@@ -272,8 +380,8 @@
       "status": "active",
       "statusLabel": "Joint Disclosure",
       "title": "Joint Statement from Anthropic and OpenAI on Recent Advances in Cryptography",
-      "milestone": "H1 2027 internal PQC migration \u00b7 NIST PQC standards unaffected",
-      "summary": "Anthropic and OpenAI jointly disclosed that separate testing of unreleased frontier models uncovered pre-existing mathematical weaknesses in some classical internet cryptography\u2014the discoveries referenced in the Dec 2 U.S. government announcement. Both labs confirmed NIST PQC standards (`FIPS 203`/`204`/`205`) are unaffected (and unrelated to Anthropic's lattice papers), restricted access to methods, tightened model safeguards, and pulled their own system migrations forward to **H1 2027** (critical systems earlier).",
+      "milestone": "H1 2027 internal PQC migration · NIST PQC standards unaffected",
+      "summary": "Anthropic and OpenAI jointly disclosed that separate testing of unreleased frontier models uncovered pre-existing mathematical weaknesses in some classical internet cryptography—the discoveries referenced in the Dec 2 U.S. government announcement. Both labs confirmed NIST PQC standards (`FIPS 203`/`204`/`205`) are unaffected (and unrelated to Anthropic's lattice papers), restricted access to methods, tightened model safeguards, and pulled their own system migrations forward to **H1 2027** (critical systems earlier).",
       "url": "https://www.anthropic.com/news/joint-statement-cryptography"
     },
     {
@@ -284,7 +392,7 @@
       "status": "active",
       "statusLabel": "Advisory AD-2026-020",
       "title": "CSA Advisory AD-2026-020: Recent PQC Research Emphasises Need to Accelerate Quantum-Safe Migration",
-      "milestone": "ML-KEM & ML-DSA unaffected \u00b7 CII end-2031 \u00b7 Other orgs 2035",
+      "milestone": "ML-KEM & ML-DSA unaffected · CII end-2031 · Other orgs 2035",
       "summary": "Following late-2026 AI-assisted cryptanalysis papers, the Cyber Security Agency of Singapore (CSA) confirms theoretical lattice findings pose no practical threat to standardized `ML-KEM` or `ML-DSA`, reaffirms Singapore's migration timelines (**end of 2031** for CII owners, **2035** for other organizations), and urges accelerated crypto-agility.",
       "url": "https://www.csa.gov.sg/alerts-and-advisories/advisories/ad-2026-020/"
     },
@@ -297,7 +405,7 @@
       "statusLabel": "Phased rollout",
       "title": "Proton Mail expands opt-in post-quantum protection to free accounts",
       "milestone": "Available across plans as the rollout reaches each account",
-      "summary": "Proton\u2019s December 4 update extends eligibility to free users. Enabling the feature creates new keys for future encrypted messages. Existing mail is outside the initial rollout.",
+      "summary": "Proton’s December 4 update extends eligibility to free users. Enabling the feature creates new keys for future encrypted messages. Existing mail is outside the initial rollout.",
       "url": "https://proton.me/blog/introducing-post-quantum-encryption"
     },
     {
@@ -308,7 +416,7 @@
       "status": "active",
       "statusLabel": "National Guidance",
       "title": "NCSC-NZ Guidance: Preparing for Post-Quantum Cryptography",
-      "milestone": "Appoint PQC lead \u00b7 Crypto dependency inventory \u00b7 Organisational risk management",
+      "milestone": "Appoint PQC lead · Crypto dependency inventory · Organisational risk management",
       "summary": "Published December 4, 2026 alongside Five Eyes partner advisories, New Zealand's National Cyber Security Centre (NCSC-NZ) directs government agencies and large organisations to treat PQC transition as an organisational risk management programme, appoint a dedicated PQC programme lead, maintain visibility of cryptographic dependencies and supply chains, and build long-term quantum agility.",
       "url": "https://www.ncsc.govt.nz/protect-your-organisation/preparing-for-post-quantum-cryptography/"
     },
@@ -320,7 +428,7 @@
       "status": "active",
       "statusLabel": "Urgent Deadline",
       "title": "Post-Quantum Certificate Changes Coming to Microsoft Edge (ECDSA P-256 CA Distrust & MTCs)",
-      "milestone": "Mar 15, 2027 P-256 CA distrust \u00b7 Merkle Tree Certificates",
+      "milestone": "Mar 15, 2027 P-256 CA distrust · Merkle Tree Certificates",
       "summary": "Microsoft Edge aligns with Chrome in phasing out trust for `ECDSA P-256` issuing CA certificates on **March 15, 2027** and outlines plans to adopt post-quantum Merkle Tree Certificates (`MTC`) alongside hybrid `X25519MLKEM768` TLS 1.3.",
       "url": "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/"
     },
@@ -354,9 +462,9 @@
       "issuer": "ctlogs.dev (CT Telemetry)",
       "category": "industry",
       "status": "active",
-      "statusLabel": "CT Audit \u00b7 27.5% P-256 CAs",
+      "statusLabel": "CT Audit · 27.5% P-256 CAs",
       "title": "ctlogs.dev WebPKI Audit: 64 P-256 CAs Signed 27.5% of Nov 2026 Certs (0% Post-Quantum)",
-      "milestone": "629.3M certs \u00b7 90.1% P-256/RSA-2048 \u00b7 Dec 15, 2026 90-day cliff",
+      "milestone": "629.3M certs · 90.1% P-256/RSA-2048 · Dec 15, 2026 90-day cliff",
       "summary": "Analysis of all 629,300,970 TLS certificates logged to Certificate Transparency in Nov 2026 shows 90.1% use weaker keys (`50.8%` `ECDSA P-256`, `39.4%` `RSA-2048`), `0` use post-quantum keys, and 64 `P-256` issuing CAs (led by `Google Trust Services WE1`, `ZeroSSL ECC DV SSL CA 2`, `Cloudflare TLS Issuing ECC CA 3/4` via `SSL.com`, `Sectigo DV E36`, and `Amazon ECDSA 256` intermediates) signed 27.5% (173.2M) of certs, meaning any 90-day cert issued by a `P-256` CA after Dec 15, 2026 will hit Chrome's March 15, 2027 distrust interstitial.",
       "url": "https://ctlogs.dev/blog/post-quantum-tls-certificates"
     },
@@ -368,7 +476,7 @@
       "status": "active",
       "statusLabel": "Joint Statement",
       "title": "CSA Joint Statement from the Cybersecurity Community on the NSA Advisory for Immediate Transition to Post-Quantum Cryptography",
-      "milestone": "30-day critical-service inventory & pilot \u00b7 Shared-component supply-chain risk",
+      "milestone": "30-day critical-service inventory & pilot · Shared-component supply-chain risk",
       "summary": "Responding to the Dec 2 NSA/ONCD/CISA advisories and international roadmaps (ASD, G7, EU), the Cloud Security Alliance and cybersecurity community highlight cross-vendor shared cryptographic library/KMS/hardware risk and urge organizations to pick one critical service within **30 days**, map its cryptographic dependencies, and test a standards-based migration with rollback, while calling on vendors to publish clear PQC product migration plans.",
       "url": "https://cloudsecurityalliance.org/accelerating-pqc"
     },
@@ -380,9 +488,21 @@
       "status": "active",
       "statusLabel": "National PQC Plan",
       "title": "Poland National Plan for Migration to Post-Quantum Cryptography (Art. 67a KSC Act)",
-      "milestone": "Mar 2027 list \u00b7 Dec 2027 inventory \u00b7 Mar 2028 procurement \u00b7 Jun 2030 deployment",
+      "milestone": "Mar 2027 list · Dec 2027 inventory · Mar 2028 procurement · Jun 2030 deployment",
       "summary": "Issued December 3, 2026 by Poland's Government Plenipotentiary for Cybersecurity under Article 67a of the National Cybersecurity System (`KSC`) Act, aligning essential and important entities with EU PQC guidelines and crypto-agility. Sets milestones for a national approved-mechanism list (Mar 1, 2027), asset inventory and supply-chain mapping (Dec 31, 2027), new ICT procurement requirements (Mar 31, 2028), supervisory inspections (Apr 1, 2028), sector regulator guidelines (Jan 1, 2029), and phased hybrid/PQC deployment (Jun 30, 2030).",
       "url": "https://www.gov.pl/web/cyfryzacja/krajowy-plan-migracji-do-kryptografii-postkwantowej"
+    },
+    {
+      "id": "nydfs-pqc-industry-letter-2026",
+      "date": "2026-12-03",
+      "issuer": "New York State DFS (NYDFS)",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Industry letter",
+      "title": "NYDFS Issues Cybersecurity Advisory on Transitioning to Post-Quantum Cryptography",
+      "milestone": "23 NYCRR § 500.13 inventory & § 500.9 risk assessment",
+      "summary": "The New York State Department of Financial Services warned regulated financial institutions that rapid advances in quantum computing and AI may compromise widely used encryption and digital signature algorithms protecting Nonpublic Information. Citing the NSA's Dec 2, 2026 advisory, NYDFS directed entities to leverage existing 23 NYCRR § 500.13 asset inventories to locate cryptography, incorporate quantum/AI threats into § 500.9 risk assessments, and evaluate third-party service provider mitigation steps.",
+      "url": "https://www.dfs.ny.gov/industry-guidance/industry-letters/il20261203-transitioning-to-post-quantum-cryptography"
     },
     {
       "id": "norway-nsm-rapid-pqc-transition-2026",
@@ -392,8 +512,8 @@
       "status": "active",
       "statusLabel": "Urgent Advisory",
       "title": "NSM Recommends Rapid Transition to Quantum-Safe Cryptography",
-      "milestone": "Immediate transition start \u00b7 Cyber risk raised to HIGH \u00b7 Software signing priority",
-      "summary": "Following December 2026 AI-driven cryptanalysis developments and aligned with NSA and UK NCSC advisories, Norway's National Security Authority (NSM) urges all Norwegian public authorities and enterprises to begin transitioning to quantum-safe cryptography immediately\u2014noting a compressed transition window, raising the national cyber risk level to HIGH, and highlighting software signing and update authentication as critical priorities.",
+      "milestone": "Immediate transition start · Cyber risk raised to HIGH · Software signing priority",
+      "summary": "Following December 2026 AI-driven cryptanalysis developments and aligned with NSA and UK NCSC advisories, Norway's National Security Authority (NSM) urges all Norwegian public authorities and enterprises to begin transitioning to quantum-safe cryptography immediately—noting a compressed transition window, raising the national cyber risk level to HIGH, and highlighting software signing and update authentication as critical priorities.",
       "url": "https://nsm.no/aktuelt/nsm-anbefaler-en-rask-overgang-til-kvantesikker-kryptografi"
     },
     {
@@ -404,7 +524,7 @@
       "status": "active",
       "statusLabel": "Urgent Statement",
       "title": "NIST Statement on Implications of Recent Research on Cryptographic Security",
-      "milestone": "PQC standards intact \u00b7 More aggressive deprecation timeline incoming",
+      "milestone": "PQC standards intact · More aggressive deprecation timeline incoming",
       "summary": "Following assessment of recent research reported by Anthropic and the NSA, NIST reaffirmed confidence in its finalized PQC standards (`FIPS 203`/`204`/`205`), urged organizations to aggressively accelerate PQC migration on high-risk systems, and announced a revised, more aggressive deprecation timeline for quantum-vulnerable classical algorithms.",
       "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
     },
@@ -428,7 +548,7 @@
       "status": "active",
       "statusLabel": "Accelerated Rollout",
       "title": "Accelerating Mozilla's Post-Quantum Cryptography Transition in Firefox",
-      "milestone": "52% Firefox TLS handshakes PQ \u00b7 P-384 fallback over P-256",
+      "milestone": "52% Firefox TLS handshakes PQ · P-384 fallback over P-256",
       "summary": "Following the Dec 2 NSA advisory, Mozilla accelerated Firefox's post-quantum roadmap, reporting 52% of Firefox-initiated TLS handshakes already use hybrid PQC and evaluating stronger classical baselines (`P-384` / `RSA-4096`) where hybrid `X25519MLKEM768` is unavailable on servers.",
       "url": "https://blog.mozilla.org/en/mozilla/post-quantum-transition/"
     },
@@ -440,7 +560,7 @@
       "status": "active",
       "statusLabel": "Accelerated Rollout",
       "title": "Let's Encrypt Cryptographic Algorithm Plans & Recommendations (ML-DSA MTCs, P-384, RSA-3072)",
-      "milestone": "Early Feb 2027 ML-DSA MTCs \u00b7 Default P-384 / RSA-3072",
+      "milestone": "Early Feb 2027 ML-DSA MTCs · Default P-384 / RSA-3072",
       "summary": "Citing the Dec 2 NSA advisory, Let's Encrypt is accelerating `ML-DSA` Merkle Tree Certificates (MTCs) toward early February 2027 GA (urging ACME clients to add profiles, `ML-DSA`, and landmark relative certs), confirms its ECDSA roots/intermediates already use `P-384`, and recommends defaulting end-entity certs to `ECDSA P-384` or `RSA-3072`.",
       "url": "https://letsencrypt.org/2026/12/03/crypto-algorithms"
     },
@@ -452,7 +572,7 @@
       "status": "standard",
       "statusLabel": "Hardware GA",
       "title": "IBM z17, LinuxONE 5 & Power11 Ship Built-In Hardware ML-KEM / ML-DSA & Affirm Lattice Confidence",
-      "milestone": "Hardware PQC GA on z17 / Power11 / 4770 HSM \u00b7 CBOM automation",
+      "milestone": "Hardware PQC GA on z17 / Power11 / 4770 HSM · CBOM automation",
       "summary": "IBM confirmed built-in hardware-accelerated NIST `ML-KEM` and `ML-DSA` across `IBM z17`, `LinuxONE 5`, `Power11`, and Crypto Express 8S/4770 HSMs while reinforcing cryptographer consensus that Dec 2026 lattice math papers pose no practical threat to standardized FIPS 203/204 parameters.",
       "url": "https://www.ibm.com/quantum/quantum-safe"
     },
@@ -464,7 +584,7 @@
       "status": "active",
       "statusLabel": "Urgent Advisory",
       "title": "BSI Advises Rapid and Consistent Transition to Quantum-Safe Cryptography",
-      "milestone": "Immediate inventory & risk assessment \u00b7 Prioritized high-risk migration",
+      "milestone": "Immediate inventory & risk assessment · Prioritized high-risk migration",
       "summary": "Following December 2026 cryptanalysis developments, Germany's Federal Office for Information Security (BSI) urges public authorities and enterprises to accelerate cryptographic inventories, risk assessments, and hybrid post-quantum migration in line with `TR-02102` and the national EU roadmap guideline.",
       "url": "https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2026/261203_Umstieg_quantensichere_Kryptografie.html"
     },
@@ -488,7 +608,7 @@
       "status": "active",
       "statusLabel": "EUCC ACM v3.0",
       "title": "ENISA EUCC Guidelines on Cryptography: Agreed Cryptographic Mechanisms (ACM v3.0) & PQC Hybridization",
-      "milestone": "ACM v3.0 \u00b7 ML-KEM-768/1024 & ML-DSA-65/87 \u00b7 Admissible A[2033] horizons",
+      "milestone": "ACM v3.0 · ML-KEM-768/1024 & ML-DSA-65/87 · Admissible A[2033] horizons",
       "summary": "Published December 3, 2026 by ENISA and the European Cybersecurity Certification Group (ECCG) under the EUCC Common Criteria scheme, Agreed Cryptographic Mechanisms Version 3.0 incorporates post-quantum `ML-KEM` (`ML-KEM-768`/`1024`) and `ML-DSA` (`ML-DSA-65`/`87`), introduces time-bounded `Admissible` horizons, and accompanies ENISA's guidance on hybridizing classical mechanisms with PQC.",
       "url": "https://certification.enisa.europa.eu/publications/eucc-guidelines-cryptography"
     },
@@ -500,8 +620,8 @@
       "status": "ongoing",
       "statusLabel": "Innovation Factsheet",
       "title": "EBA Innovation Trends Factsheet 2026: EU Banks Urged to Begin PQC Preparations Now",
-      "milestone": "5% testing quantum \u00b7 EU 2030 high-risk / 2035 medium-risk targets",
-      "summary": "Released December 3, 2026 using EBA's Autumn 2026 Risk Assessment Questionnaire, finding that 5% of EU/EEA banks are exploring quantum computing use cases while stressing that banks should begin preparing now for PQC migration\u2014covering strategic governance, cryptographic inventory, prioritization, crypto-agility, and third-party dependencies ahead of EU end-2030 (high-risk) and end-2035 (medium-risk) targets.",
+      "milestone": "5% testing quantum · EU 2030 high-risk / 2035 medium-risk targets",
+      "summary": "Released December 3, 2026 using EBA's Autumn 2026 Risk Assessment Questionnaire, finding that 5% of EU/EEA banks are exploring quantum computing use cases while stressing that banks should begin preparing now for PQC migration—covering strategic governance, cryptographic inventory, prioritization, crypto-agility, and third-party dependencies ahead of EU end-2030 (high-risk) and end-2035 (medium-risk) targets.",
       "url": "https://www.eba.europa.eu/publications-and-media/press-releases/nearly-all-eu-banks-use-ai-tokenisation-gaining-momentum-and-preparations-quantum-related-security"
     },
     {
@@ -512,8 +632,8 @@
       "status": "active",
       "statusLabel": "Accelerated 2027",
       "title": "Project Quantum Leap: Cloudflare Pulls Full Post-Quantum Timeline Forward from 2029 to 2027",
-      "milestone": "Q1 2027 free MTCs \u00b7 Q2 2027 PQ JWT/TLS/SSH \u00b7 2027 full",
-      "summary": "Cloudflare pulled its full-network post-quantum migration target forward by two years (2029 \u2192 2027), noting ~73% of human browser connections are already PQ-encrypted, with free post-quantum Merkle Tree Certificates (MTCs) starting Q1 2027 and PQ JWTs, TLS, and SSH rolling out in Q2 2027.",
+      "milestone": "Q1 2027 free MTCs · Q2 2027 PQ JWT/TLS/SSH · 2027 full",
+      "summary": "Cloudflare pulled its full-network post-quantum migration target forward by two years (2029 → 2027), noting ~73% of human browser connections are already PQ-encrypted, with free post-quantum Merkle Tree Certificates (MTCs) starting Q1 2027 and PQ JWTs, TLS, and SSH rolling out in Q2 2027.",
       "url": "https://blog.cloudflare.com/project-quantum-leap/"
     },
     {
@@ -536,7 +656,7 @@
       "status": "active",
       "statusLabel": "Urgent Deadline",
       "title": "Keeping HTTPS Connections Safe in Chrome (ECDSA P-256 CA Distrust & Early 2027 MTCs)",
-      "milestone": "Mar 15, 2027 P-256 CA distrust \u00b7 Early 2027 MTCs",
+      "milestone": "Mar 15, 2027 P-256 CA distrust · Early 2027 MTCs",
       "summary": "Chrome will stop trusting CA keys using `ECDSA P-256` (`secp256r1`) on March 15, 2027 (showing a full-page interstitial on impacted sites), urges migrating server keys off P-256 and enabling `X25519MLKEM768`, and confirms CA interop testing for Merkle Tree Certificates (MTCs) targeting very early 2027.",
       "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
     },
@@ -548,7 +668,7 @@
       "status": "standard",
       "statusLabel": "Shipped v1.106+",
       "title": "Tailscale v1.106 Ships Automatic Hybrid ML-KEM-768 WireGuard Handshakes (Noise IKhfs)",
-      "milestone": "Default-on peer PQ tunnels \u00b7 Verifiable via hybrid-pq / wg-v1-ts-pqh-v1",
+      "milestone": "Default-on peer PQ tunnels · Verifiable via hybrid-pq / wg-v1-ts-pqh-v1",
       "summary": "Tailscale 1.106.3 added hybrid ML-KEM-768 and X25519 for connections between upgraded peers. Version 1.106.4 reports active hybrid sessions. Version 1.106.5 adds `LastProtocol` to JSON status so operators can check the last connection after it ends.",
       "url": "https://tailscale.com/changelog#2026-12-02"
     },
@@ -572,7 +692,7 @@
       "status": "active",
       "statusLabel": "Urgent Advisory",
       "title": "NSA Advises Immediate Transition to Post-Quantum Cryptography (PR 4662430)",
-      "milestone": "Jan 1, 2027 NSS acquisition gate \u00b7 2030 phase-out",
+      "milestone": "Jan 1, 2027 NSS acquisition gate · 2030 phase-out",
       "summary": "Urges NSS owners, critical infrastructure operators, and vendors to accelerate CNSA 2.0 adoption immediately, highlighting frontier AI disclosures, HNDL interception, TLS 1.3 modernization, and firmware roots of trust.",
       "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
     },
@@ -584,7 +704,7 @@
       "status": "active",
       "statusLabel": "Urgent Advisory",
       "title": "NCSC Advises Urgent Action on Migration to Post-Quantum Cryptography",
-      "milestone": "2028 discovery \u00b7 2031 high-priority \u00b7 2035 full",
+      "milestone": "2028 discovery · 2031 high-priority · 2035 full",
       "summary": "UK National Cyber Security Centre statement reinforcing international alignment and immediate discovery/planning for critical national infrastructure and large enterprises.",
       "url": "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography"
     },
@@ -620,20 +740,20 @@
       "status": "ongoing",
       "statusLabel": "Accelerated Rollout",
       "title": "Accelerating the Adoption of Post-Quantum Cryptography (AWS Security Blog)",
-      "milestone": "Majority of AWS APIs & edge PQC-enabled \u00b7 Accelerated timeline",
+      "milestone": "Majority of AWS APIs & edge PQC-enabled · Accelerated timeline",
       "summary": "AWS details its decade-long PQC rollout powered by formally verified `AWS-LC` (`ML-KEM` and `ML-DSA` across CloudFront, ALB/NLB, KMS, Private CA, S3, and VPN) and announces accelerated migration timelines following the Dec 2 U.S. government guidance.",
       "url": "https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/"
     },
     {
       "id": "slovakia-nbu-pqc-plan-2026-2035",
       "date": "2026-12-01",
-      "issuer": "Slovakia NB\u00da",
+      "issuer": "Slovakia NBÚ",
       "category": "government",
       "status": "active",
-      "statusLabel": "National Plan 2026\u20132035",
-      "title": "Slovakia NB\u00da National Plan for the Transition to Post-Quantum Cryptography (2026\u20132035) & Algorithm Recommendations v1.1",
-      "milestone": "2026 scoping & governance \u00b7 2030 high-risk \u00b7 2035 full transition",
-      "summary": "Published Dec 1, 2026 by Slovakia's National Security Authority (NB\u00da), establishing a national PQC package for public authorities, essential service operators, and critical entities aligned with EU Recommendation `2024/1101`\u2014comprising the National Plan (2026\u20132035), Transition Methodology, and Cryptographic Algorithm Recommendations v1.1.",
+      "statusLabel": "National Plan 2026–2035",
+      "title": "Slovakia NBÚ National Plan for the Transition to Post-Quantum Cryptography (2026–2035) & Algorithm Recommendations v1.1",
+      "milestone": "2026 scoping & governance · 2030 high-risk · 2035 full transition",
+      "summary": "Published Dec 1, 2026 by Slovakia's National Security Authority (NBÚ), establishing a national PQC package for public authorities, essential service operators, and critical entities aligned with EU Recommendation `2024/1101`—comprising the National Plan (2026–2035), Transition Methodology, and Cryptographic Algorithm Recommendations v1.1.",
       "url": "https://www.nbu.gov.sk/post-kvantova-kryptografia/"
     },
     {
@@ -656,7 +776,7 @@
       "status": "active",
       "statusLabel": "CSA PP-26-4956",
       "title": "NSA Cybersecurity Advisory PP-26-4956: Immediate Actions to Push Toward Post-Quantum",
-      "milestone": "6 immediate actions: inventory \u00b7 TLS 1.3 \u00b7 PQC CAs \u00b7 PKI/code signing \u00b7 firmware \u00b7 triage",
+      "milestone": "6 immediate actions: inventory · TLS 1.3 · PQC CAs · PKI/code signing · firmware · triage",
       "summary": "NSA advisory directing NSS owners and vendors to (1) inventory cryptography, (2) move TLS services to TLS 1.3 with approved profiles, (3) stand up PQC certificate authorities and roots of trust, (4) replace or reconfigure certificates, PKI, and code signing, (5) update software and firmware to enable PQC, and (6) triage non-upgradable systems with live detection of residual weak cryptography.",
       "url": "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF"
     },
@@ -668,9 +788,21 @@
       "status": "active",
       "statusLabel": "Official Statement",
       "title": "NCSC Statement on Recent Post-Quantum Cryptography Research",
-      "milestone": "Standardized ML-KEM & ML-DSA remain secure \u00b7 Do not delay migration",
+      "milestone": "Standardized ML-KEM & ML-DSA remain secure · Do not delay migration",
       "summary": "The UK National Cyber Security Centre evaluates recent cryptanalytic research and confirms standardized NIST lattice-based algorithms (`ML-KEM`, `ML-DSA`) remain robust for production deployment, advising organizations to stay on track with PQC discovery and migration.",
       "url": "https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research"
+    },
+    {
+      "id": "etsi-ts-119-312-v221-pqc-2026",
+      "date": "2026-12-01",
+      "issuer": "ETSI TC ESI",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Published TS · V2.2.1",
+      "title": "ETSI TS 119 312 V2.2.1 — Electronic Signatures Cryptographic Suites (ML-DSA, SLH-DSA & Hybrid)",
+      "milestone": "Normative EU trust-service suites incl. EUDI Wallet mobile SE",
+      "summary": "Published in December 2026 (updating V2.1.1 from June 2026), ETSI TS 119 312 V2.2.1 specifies cryptographic suites for electronic signatures and European trust services, incorporating ML-DSA (44/65/87, noting ECCG ACM recommends ML-DSA-87 or -65), SLH-DSA, LMS/XMSS, hybrid digital signature modes, ML-KEM parameter sets and hybrid KEMs, privacy-preserving primitives, and mobile Secure Element hybrid requirements for EUDI Wallet deployments.",
+      "url": "https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf"
     },
     {
       "id": "eu-quantum-act-proposal-2026",
@@ -728,7 +860,7 @@
       "status": "ongoing",
       "statusLabel": "Space PQC Program",
       "title": "ESA ARTES 4S PQC ASTrAL Advances Satellite ML-KEM Crypto Subsystem Toward TRL-6",
-      "milestone": "Ongoing \u00b7 TRL 4/5 to TRL-6 Engineering Model",
+      "milestone": "Ongoing · TRL 4/5 to TRL-6 Engineering Model",
       "summary": "Under ARTES 4.0 Secure Satcom for Safety & Security (4S), ESA's PQC ASTrAL project matures a standalone, fault-tolerant FPGA-accelerated cryptographic subsystem protecting satellite telemetry, telecommand (TM/TC), and payload links with `ML-KEM`, hybrid schemes aligned with CCSDS SDLS standards, secure boot, and crypto-agile firmware updates.",
       "url": "https://resilience.esa.int/archives/projects/pqc-astral"
     },
@@ -740,7 +872,7 @@
       "status": "active",
       "statusLabel": "National Initiative",
       "title": "Projekt Kvantesikker: Denmark SAMSIK & FE National Post-Quantum Cryptography Initiative",
-      "milestone": "2030\u20132035 threat window \u00b7 National roadmap & crypto-mapping guides",
+      "milestone": "2030–2035 threat window · National roadmap & crypto-mapping guides",
       "summary": "Launched November 17, 2026 by Denmark's Ministry of Societal Security and Preparedness agency (SAMSIK) and the Danish Defence Intelligence Service (FE) with the Alexandra Institute, warning that cryptographically relevant quantum computers could threaten RSA and ECC between **2030 and 2035** and providing national migration roadmaps and cryptographic inventory guidance.",
       "url": "https://samsik.dk/artikler/2026/11/kvantecomputere-kan-true-danmarks-cybersikkerhed-nu-lanceres-nyt-projekt-til-hjaelp-for-virksomheder-og-myndigheder/"
     },
@@ -750,9 +882,9 @@
       "issuer": "South Korea NIS / KISA / KpqC",
       "category": "government",
       "status": "active",
-      "statusLabel": "2031 Critical \u00b7 KpqC",
+      "statusLabel": "2031 Critical · KpqC",
       "title": "South Korea NIS / KISA PQC Migration Guidebook & KpqC Domestic Algorithm Suite",
-      "milestone": "Critical systems 2031 \u00b7 KEM mandatory 2029 / DSA 2030 \u00b7 HAETAE / AIMer / SMAUG-T / NTRU+",
+      "milestone": "Critical systems 2031 · KEM mandatory 2029 / DSA 2030 · HAETAE / AIMer / SMAUG-T / NTRU+",
       "summary": "Pulls South Korea's national and public critical-system PQC migration deadline forward from 2035 to 2031 (mandatory KEM deployment Jan 2029, DSA Jan 2030, sole classical RSA/ECDSA prohibited Jan 2036), paired with four finalized domestic KpqC algorithms (`HAETAE`, `AIMer`, `SMAUG-T`, `NTRU+`) alongside NIST standards.",
       "url": "https://www.kpqc.or.kr/contents/03_exhibit/sub_03.html"
     },
@@ -764,7 +896,7 @@
       "status": "active",
       "statusLabel": "Consultation P019-2026",
       "title": "MAS Consultation Paper P019-2026: Quantum-Safe Migration Guidance & Timelines for the Financial Sector",
-      "milestone": "Board-approved plans by late 2027 \u00b7 critical systems 2030 \u00b7 all systems 2034",
+      "milestone": "Board-approved plans by late 2027 · critical systems 2030 · all systems 2034",
       "summary": "Proposes supervisory expectations for financial institutions covering governance and accountability, cryptographic asset inventories, board-approved migration plans, testing, and progress tracking, with proposed milestones of late 2027 for plans, 2030 for critical systems, and 2034 for remaining systems (accelerated for critical information infrastructure owners and D-SIBs).",
       "url": "https://www.mas.gov.sg/publications/consultations/2026/consultation-paper-on-quantum-safe-migration-guidance-and-timelines-for-the-financial-sector"
     },
@@ -787,9 +919,9 @@
       "category": "government",
       "status": "ongoing",
       "statusLabel": "System Risk Outlook",
-      "title": "Australia\u2019s financial regulator highlights ASD migration milestones",
-      "milestone": "Plan by end of 2026 \u00b7 Start critical implementation by end of 2028 \u00b7 Complete by end of 2030",
-      "summary": "APRA cites the Australian Signals Directorate\u2019s recommended transition schedule and encourages banks, insurers and superannuation funds to locate vulnerable cryptography across systems, data and material service providers.",
+      "title": "Australia’s financial regulator highlights ASD migration milestones",
+      "milestone": "Plan by end of 2026 · Start critical implementation by end of 2028 · Complete by end of 2030",
+      "summary": "APRA cites the Australian Signals Directorate’s recommended transition schedule and encourages banks, insurers and superannuation funds to locate vulnerable cryptography across systems, data and material service providers.",
       "url": "https://www.apra.gov.au/news-and-publications/apras-system-risk-outlook-november-2026"
     },
     {
@@ -824,8 +956,8 @@
       "status": "active",
       "statusLabel": "Circular & PQC Toolkit",
       "title": "HKMA & HKUST Post-Quantum Cryptography (PQC) Toolkit and Banking Readiness Circular",
-      "milestone": "QPI 2.3/10 baseline \u00b7 5\u20136 target by Q2 2028 \u00b7 2030 readiness",
-      "summary": "Following its July 2026 Quantum Preparedness Index (QPI) baseline survey (`2.3/10`), the HKMA issued a circular to all Authorized Institutions launching the joint HKMA\u2013HKUST PQC Toolkit (23 workstreams across 4 pillars plus inventory and vendor-engagement templates), setting expectations toward a **Q2 2028** intermediate QPI target (`5\u20136/10`) and full quantum readiness by **2030**.",
+      "milestone": "QPI 2.3/10 baseline · 5–6 target by Q2 2028 · 2030 readiness",
+      "summary": "Following its July 2026 Quantum Preparedness Index (QPI) baseline survey (`2.3/10`), the HKMA issued a circular to all Authorized Institutions launching the joint HKMA–HKUST PQC Toolkit (23 workstreams across 4 pillars plus inventory and vendor-engagement templates), setting expectations toward a **Q2 2028** intermediate QPI target (`5–6/10`) and full quantum readiness by **2030**.",
       "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/11/20261102-6/"
     },
     {
@@ -837,7 +969,7 @@
       "statusLabel": "End of public support",
       "title": "OpenSSL ends public security fixes for 3.4 and 3.6",
       "milestone": "3.4 support ended 22 October and 3.6 support ended 1 November 2026",
-      "summary": "OpenSSL advises users of both branches to upgrade. When inventorying TLS endpoints for migration, check the linked library\u2019s support status as well as the groups it can negotiate.",
+      "summary": "OpenSSL advises users of both branches to upgrade. When inventorying TLS endpoints for migration, check the linked library’s support status as well as the groups it can negotiate.",
       "url": "https://openssl-library.org/post/2026-11-01-eol34-36/"
     },
     {
@@ -848,9 +980,33 @@
       "status": "standard",
       "statusLabel": "Final (IR 8547)",
       "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards",
-      "milestone": "2030 RSA/ECC deprecated \u00b7 2035 disallowed (further acceleration announced Dec 2026)",
+      "milestone": "2030 RSA/ECC deprecated · 2035 disallowed (further acceleration announced Dec 2026)",
       "summary": "Final NIST deprecation schedule (Oct 27, 2026, aligned with EO 14412) for quantum-vulnerable public-key algorithms (`RSA`, `ECDSA`, `ECDH`, `EdDSA`) across federal and commercial ecosystems; NIST announced a revised, more aggressive timeline on Dec 3, 2026.",
       "url": "https://csrc.nist.gov/pubs/ir/8547/final"
+    },
+    {
+      "id": "netherlands-rijksbrede-quantumstrategie-2026",
+      "date": "2026-10-26",
+      "issuer": "Netherlands Government (EZK)",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "National strategy",
+      "title": "Netherlands Publishes Government-Wide Quantum Strategy with 2026–2035 PQC Milestones",
+      "milestone": "End 2026 crypto policy · 2027 plan · 2028 procurement · 2030 high-risk · 2035 medium-risk",
+      "summary": "Submitted to the House of Representatives as Kamerstuk 33 009 nr. 195 (formatted edition of the October 5, 2026 nr. 192 release), the Dutch Rijksbrede Quantumstrategie establishes central-government PQC migration milestones: quantum risk management and crypto policy by end of 2026, HNDL mitigations and draft migration plans by end of 2027, PQC procurement criteria and guidance for essential firms by end of 2028, high-risk migration and PQC-by-default software/firmware by end of 2030, and medium-risk completion by end of 2035.",
+      "url": "https://zoek.officielebekendmakingen.nl/blg-1279064.pdf"
+    },
+    {
+      "id": "japan-boj-fsr-pqc-2026",
+      "date": "2026-10-23",
+      "issuer": "Bank of Japan (BOJ)",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Stability report",
+      "title": "Bank of Japan Financial System Report Urges Senior-Led PQC Inventories & Plans",
+      "milestone": "Japan public-sector target: 2035 in principle",
+      "summary": "In Section V.C of its October 2026 Financial System Report, the Bank of Japan highlighted Japan's public-sector target to transition to post-quantum cryptography by 2035 in principle and stated that financial institutions are expected to promptly begin PQC preparations with active senior-management involvement—conducting cryptographic system inventories, formulating migration plans against HNDL attacks, and ensuring cryptographic agility aligned with the G7 CEG roadmap.",
+      "url": "https://www.boj.or.jp/en/research/brp/fsr/data/fsr261023a.pdf"
     },
     {
       "id": "1password-mldsa-passkeys-2026",
@@ -865,18 +1021,6 @@
       "url": "https://1password.com/blog/post-quantum-passkeys"
     },
     {
-      "id": "fedramp-rfc-0035-cmu-pqc",
-      "date": "2026-10-14",
-      "issuer": "FedRAMP",
-      "category": "government",
-      "status": "ongoing",
-      "statusLabel": "RFC-0035",
-      "title": "FedRAMP RFC-0035: Cryptographic Module Use Rules Updates (CR26 & PQC Readiness)",
-      "milestone": "Agency-requested PQC integration \u00b7 CMU-CSO-PQS readiness tracking",
-      "summary": "Updates Consolidated Rules for 2026 (CR26) Cryptographic Module Use rules across FedRAMP 20x and Rev. 5 to enable agency-requested post-quantum algorithm integration alongside cryptographic inventories and PQC readiness status tracking (`CMU-CSO-PQS`).",
-      "url": "https://www.fedramp.gov/rfcs/0035/"
-    },
-    {
       "id": "singapore-csa-quantum-safe-migration-2026",
       "date": "2026-10-14",
       "issuer": "Singapore CSA",
@@ -884,9 +1028,21 @@
       "status": "active",
       "statusLabel": "Migration Advisory",
       "title": "CSA Singapore: Advisory on Quantum-Safe Migration for Organisations",
-      "milestone": "CII systems 2031 \u00b7 Other exposed systems 2035",
+      "milestone": "CII systems 2031 · Other exposed systems 2035",
       "summary": "The Cyber Security Agency of Singapore issued practical migration milestones and risk-assessment guidance urging organizations to counter HNDL threats against RSA, ECDSA, and DSA. Singapore aligns with international targets requiring Critical Information Infrastructure (CII) owners to complete migration by 2031 and other affected organizations by 2035.",
       "url": "https://www.csa.gov.sg/alerts-and-advisories/advisories/advisory-on-quantum-safe-migration-for-organisations/"
+    },
+    {
+      "id": "fedramp-rfc-0035-cmu-pqc",
+      "date": "2026-10-14",
+      "issuer": "FedRAMP",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "RFC-0035",
+      "title": "FedRAMP RFC-0035: Cryptographic Module Use Rules Updates (CR26 & PQC Readiness)",
+      "milestone": "Agency-requested PQC integration · CMU-CSO-PQS readiness tracking",
+      "summary": "Updates Consolidated Rules for 2026 (CR26) Cryptographic Module Use rules across FedRAMP 20x and Rev. 5 to enable agency-requested post-quantum algorithm integration alongside cryptographic inventories and PQC readiness status tracking (`CMU-CSO-PQS`).",
+      "url": "https://www.fedramp.gov/rfcs/0035/"
     },
     {
       "id": "germany-bmds-bmi-bsi-guideline-2026",
@@ -896,9 +1052,33 @@
       "status": "active",
       "statusLabel": "National Guideline",
       "title": "Joint National Guideline on Implementing the EU PQC Roadmap (BMDS, BMI & BSI)",
-      "milestone": "End 2026 inventory \u00b7 End 2030 high-risk & KRITIS \u00b7 2035 full transition",
+      "milestone": "End 2026 inventory · End 2030 high-risk & KRITIS · 2035 full transition",
       "summary": "Joint guideline from Germany's federal ministries (BMDS, BMI) and BSI translating the EU PQC Roadmap into national milestones across federal, state, and municipal administrations and critical infrastructure (KRITIS), requiring cryptographic inventories by end of 2026, high-risk migration by end of 2030, and full transition by 2035.",
       "url": "https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2026/261012_Leitlinie-PQC.html"
+    },
+    {
+      "id": "nist-sp-800-185-r1-ipd",
+      "date": "2026-10-08",
+      "issuer": "NIST",
+      "category": "standards",
+      "status": "ongoing",
+      "statusLabel": "Draft revision · IPD",
+      "title": "NIST SP 800-185 Rev. 1 (IPD) — SHA-3 Derived Functions (cSHAKE, KMAC, TupleHash, ParallelHash)",
+      "milestone": "128- & 256-bit strengths · Public comments closed Dec 2026",
+      "summary": "NIST published the Initial Public Draft of `SP 800-185 Rev. 1` specifying four customizable `SHA-3`-derived functions (`cSHAKE`, `KMAC`, `TupleHash`, and `ParallelHash`) at 128-bit and 256-bit security strengths. The underlying `SHAKE`/`KMAC` constructions underpin key-derivation, domain separation, and message-authentication primitives widely paired with post-quantum schemes.",
+      "url": "https://csrc.nist.gov/pubs/sp/800/185/r1/ipd"
+    },
+    {
+      "id": "5gaa-gsma-pq08-automotive-2026",
+      "date": "2026-10-06",
+      "issuer": "5GAA & GSMA",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Technical report",
+      "title": "5GAA and GSMA Release PQ.08: Post-Quantum Cryptography for Automotive Impact Assessment",
+      "milestone": "V2X & cellular interface impact analysis · Legacy fleet & crypto-agility guidance",
+      "summary": "5GAA and GSMA jointly published Technical Report PQ.08 evaluating quantum computing threats to connected vehicles across direct V2X and cellular network interfaces. It analyzes PQC impacts on computational performance, latency, message size, network efficiency, and long-term vehicle support, addressing legacy fleets, supply-chain coordination, standardization, and crypto-agility.",
+      "url": "https://5gaa.org/post-quantum-cryptography-for-automotive-impact-assessment/"
     },
     {
       "id": "nato-quantum-technology-roadmap-2026",
@@ -908,9 +1088,21 @@
       "status": "active",
       "statusLabel": "Official Roadmap",
       "title": "NATO Quantum Technology Roadmap: PQC Readiness, Action Plan & QZBP Pilot",
-      "milestone": "Q2 2027 NIAG study \u00b7 Q3 2027 PQC action plan \u00b7 Q4 2027 QZBP pilot \u00b7 Q3 2029 standards",
+      "milestone": "Q2 2027 NIAG study · Q3 2027 PQC action plan · Q4 2027 QZBP pilot · Q3 2029 standards",
       "summary": "Public summary released September 29, 2026 (approved by Allies July 30, 2026) operationalizing NATO's Quantum Technologies Strategy. Schedules the NIAG industry readiness study for quantum-resistant cryptography (Q2 2027), the next update to NATO's Action Plan for the Quantum Threat to Cryptography and an STO Quantum Standardisation Specialist Team (Q3 2027), the Quantum Zero Beacon Project (QZBP) pilot between NATO HQ and SHAPE (Q4 2027), and the Alliance Quantum Standards Roadmap (Q3 2029).",
       "url": "https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2026/09/29/quantum-technology-roadmap"
+    },
+    {
+      "id": "germany-bsi-classic-mceliece-2026",
+      "date": "2026-09-29",
+      "issuer": "Germany BSI",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Cryptanalysis Assessment",
+      "title": "BSI Advises Against Classic McEliece in New Cryptographic Developments",
+      "milestone": "No new Classic McEliece · TR-02102-1 revision early 2027",
+      "summary": "Following significant 2026 improvements in structural cryptanalysis against binary Goppa codes (including papers with claimed complexities below target levels pending peer review), Germany's BSI advised against using Classic McEliece for new developments, recommending `FrodoKEM`, `ML-KEM`, or `HQC` (once standardized) in hybrid mode instead while reaffirming the 2031 key-agreement migration deadline.",
+      "url": "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2"
     },
     {
       "id": "eba-work-programme-2027-quantum",
@@ -937,18 +1129,6 @@
       "url": "https://blog.cloudflare.com/ai-driven-cryptography-discovery/"
     },
     {
-      "id": "germany-bsi-classic-mceliece-2026",
-      "date": "2026-09-29",
-      "issuer": "Germany BSI",
-      "category": "government",
-      "status": "active",
-      "statusLabel": "Cryptanalysis Assessment",
-      "title": "BSI Advises Against Classic McEliece in New Cryptographic Developments",
-      "milestone": "No new Classic McEliece \u00b7 TR-02102-1 revision early 2027",
-      "summary": "Following significant 2026 improvements in structural cryptanalysis against binary Goppa codes (including papers with claimed complexities below target levels pending peer review), Germany's BSI advised against using Classic McEliece for new developments, recommending `FrodoKEM`, `ML-KEM`, or `HQC` (once standardized) in hybrid mode instead while reaffirming the 2031 key-agreement migration deadline.",
-      "url": "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2"
-    },
-    {
       "id": "icao-trip-2026-emrtd-pqc-roadmap",
       "date": "2026-09-23",
       "issuer": "ICAO / ISO/IEC JTC 1/SC 17 WG3",
@@ -956,7 +1136,7 @@
       "status": "ongoing",
       "statusLabel": "ICAO TRIP 2026",
       "title": "ICAO TRIP 2026: Preparing for Quantum-Safe Travel Document Ecosystems (eMRTD PKI Roadmap)",
-      "milestone": "TAG/TRIP 2027 PKI specs \u00b7 2028 dual classical + PQC ePassport transition",
+      "milestone": "TAG/TRIP 2027 PKI specs · 2028 dual classical + PQC ePassport transition",
       "summary": "Presented at ICAO TRIP 2026 by the ISO/IEC JTC 1/SC 17 WG3 Convener, outlining the quantum threat to RSA/ECDSA electronic Machine Readable Travel Documents (eMRTDs), evaluating dual-chain vs. hybrid X.509 PKI architectures, and detailing the Crypto Agility Subgroup roadmap targeting **TAG/TRIP 2027** specifications so issuers can begin transitioning to dual classical and PQC algorithms from **2028**.",
       "url": "https://www.icao.int/sites/default/files/Meetings/TRIP2026/Presentations/R-Rajeshkumar_Preparing-for-Quantum-safe-Travel-Document-Ecosystems.pdf"
     },
@@ -968,7 +1148,7 @@
       "status": "standard",
       "statusLabel": "Shipped GA",
       "title": "Security Improvements for SSH: Hybrid mlkem768x25519-sha256 on GitHub.com",
-      "milestone": "Live Oct 14, 2026 on GitHub.com \u00b7 GHES 3.24 planned",
+      "milestone": "Live Oct 14, 2026 on GitHub.com · GHES 3.24 planned",
       "summary": "GitHub announces hybrid post-quantum SSH key exchange (`mlkem768x25519-sha256`) enabled starting October 14, 2026 on `github.com` and GHEC Data Residency (excluding US FIPS region), with GitHub Enterprise Server `3.24` planned.",
       "url": "https://blog.github.com/changelog/2026-09-22-security-improvements-for-ssh/"
     },
@@ -979,7 +1159,7 @@
       "category": "standards",
       "status": "ongoing",
       "statusLabel": "Informational RFC",
-      "title": "RFC 10033 \u00b7 Managing state and backups for hash-based signatures",
+      "title": "RFC 10033 · Managing state and backups for hash-based signatures",
       "milestone": "Operational guidance for LMS, HSS and XMSS signers",
       "summary": "Restoring an old backup can cause a signer to reuse a one-time key and enable forgery. The guidance examines how redundant systems and backup procedures can preserve the record of keys already used.",
       "url": "https://www.rfc-editor.org/rfc/rfc10033.html"
@@ -1004,7 +1184,7 @@
       "status": "ongoing",
       "statusLabel": "Supervisory Report",
       "title": "Luxembourg CSSF Annual Report 2025 Flags Quantum Threats to Financial Cryptography",
-      "milestone": "Annual Report 2025 \u00b7 Planning-horizon mismatch highlighted",
+      "milestone": "Annual Report 2025 · Planning-horizon mismatch highlighted",
       "summary": "In its Annual Report 2025, Luxembourg's financial regulator (CSSF) warned that quantum computing could undermine existing cryptographic protocols used across financial markets, emphasizing the mismatch between conventional 2-to-5-year institutional planning horizons and exponential shifts in AI and quantum capabilities.",
       "url": "https://www.cssf.lu/wp-content/uploads/CSSF_RA_2025_EN.pdf"
     },
@@ -1019,6 +1199,18 @@
       "milestone": "Side-channel, fault attack & verification guidance for FIPS 204",
       "summary": "Published by ETSI TC CYBER QSC, Part 3 of the TR 104 239 series provides secure implementation guidance for `ML-DSA` signature generation and verification, covering timing analysis, power/EM side-channel mitigations, fault attack protections, testing, and formal verification considerations.",
       "url": "https://www.etsi.org/deliver/etsi_tr/104200_104299/10423903/01.01.01_60/tr_10423903v010101p.pdf"
+    },
+    {
+      "id": "us-fed-cybersecurity-resilience-2026",
+      "date": "2026-09-01",
+      "issuer": "Federal Reserve Board",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Report to Congress",
+      "title": "Federal Reserve 2026 Cybersecurity and Financial System Resilience Report Flags Quantum Risks",
+      "milestone": "Reserve Bank encryption modernization & G-7 CEG Jan 2026 roadmap alignment",
+      "summary": "The Board of Governors' September 2026 Report to Congress highlights Emerging Quantum-Related Risks to financial-sector public-key cryptography, notes Reserve Bank efforts to modernize encryption capabilities, and documents ongoing Federal Reserve participation in the G-7 Cyber Expert Group's September 2024 quantum statement and January 2026 coordinated financial-sector PQC roadmap.",
+      "url": "https://www.federalreserve.gov/publications/files/cybersecurity-report-202609.pdf"
     },
     {
       "id": "nist-ir-8615-secure-hardware-2026",
@@ -1040,7 +1232,7 @@
       "status": "ongoing",
       "statusLabel": "PQC White Paper Series",
       "title": "Belgium White Paper Series on the Transition to Post-Quantum Cryptography",
-      "milestone": "Governance, financial planning & technical migration \u00b7 HNDL & crypto-agility",
+      "milestone": "Governance, financial planning & technical migration · HNDL & crypto-agility",
       "summary": "Joint publication series developed with the Centre for Cybersecurity Belgium (CCB), Belgium's Cyber Security Coalition, and the Quantum Circle guiding Belgian public and private sector leaders through HNDL threat mitigation, executive governance, budgeting, crypto-agility, and technical PQC migration aligned with EU milestones.",
       "url": "https://cybersecuritycoalition.be/resource/white-paper-preparing-for-the-quantum-era/"
     },
@@ -1051,7 +1243,7 @@
       "category": "standards",
       "status": "ongoing",
       "statusLabel": "Informational RFC",
-      "title": "RFC 10042 \u00b7 Hybrid ML-KEM key exchange for SSH",
+      "title": "RFC 10042 · Hybrid ML-KEM key exchange for SSH",
       "milestone": "Documents three SSH transport methods",
       "summary": "SSH peers can combine ML-KEM-768 with X25519 or NIST P-256, or ML-KEM-1024 with NIST P-384. These methods establish transport keys. Host key authentication is a separate choice.",
       "url": "https://www.rfc-editor.org/rfc/rfc10042.html"
@@ -1069,6 +1261,18 @@
       "url": "https://home.treasury.gov/news/press-releases/sb0615"
     },
     {
+      "id": "emvco-quantum-chip-update-2026",
+      "date": "2026-08-24",
+      "issuer": "EMVCo",
+      "category": "industry",
+      "status": "ongoing",
+      "statusLabel": "Position update",
+      "title": "EMVCo Updates EMV Chip Quantum Threat Briefing with Second Position Statement",
+      "milestone": "E-commerce & card-present EMV chip threat assessment",
+      "summary": "First published June 3, 2025 and updated to reference EMVCo's second security position statement on quantum computing released August 24, 2026, EMVCo's Security Working Group Chair outlines how quantum threats affect EMV Chip authentication and payment card cryptography and details EMVCo's layered evaluation of quantum-resistant algorithms starting with EMV e-commerce transactions.",
+      "url": "https://www.emvco.com/news-publications/quantum-computing-and-emv-chip-whats-the-threat/"
+    },
+    {
       "id": "nato-dpc-qkd-position-2026",
       "date": "2026-08-11",
       "issuer": "NATO Digital Policy Committee",
@@ -1076,7 +1280,7 @@
       "status": "active",
       "statusLabel": "Defense Policy Position",
       "title": "NATO DPC Position Paper AC/322-D(2026)0037: Prioritize PQC Over QKD",
-      "milestone": "Publicly disclosed Aug 11, 2026 \u00b7 Focus on PQC",
+      "milestone": "Publicly disclosed Aug 11, 2026 · Focus on PQC",
       "summary": "NATO's Digital Policy Committee formally stated that Quantum Key Distribution (QKD) is not recommended for secure transmission of information in any government or military applications due to current and inherent limitations, directing NATO's quantum-safe migration focus squarely toward Post-Quantum Cryptography (PQC).",
       "url": "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/NATO_Position-QKD.pdf?__blob=publicationFile&v=3"
     },
@@ -1100,9 +1304,33 @@
       "status": "standard",
       "statusLabel": "RFC 10024",
       "title": "RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3",
-      "milestone": "Standardizes X25519MLKEM768 (0x11EC) \u00b7 SecP384r1MLKEM1024",
+      "milestone": "Standardizes X25519MLKEM768 (0x11EC) · SecP384r1MLKEM1024",
       "summary": "Proposed Standard formally specifying hybrid TLS 1.3 key agreement (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) and obsoleting pre-standard Kyber drafts.",
       "url": "https://datatracker.ietf.org/doc/html/rfc10024"
+    },
+    {
+      "id": "etsi-ts-104-146-aqshke-2026",
+      "date": "2026-08-01",
+      "issuer": "ETSI TC CYBER (QSC)",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Published TS · V1.1.1",
+      "title": "ETSI TS 104 146 V1.1.1 — Authenticated Quantum Safe Hybrid Key Establishment",
+      "milestone": "Hybrid PQC KEM + QKD authenticated key establishment",
+      "summary": "Published August 2026, ETSI TS 104 146 specifies the Authenticated Quantum-Safe Hybrid Key Establishment (AQSHKE) protocol for securely combining quantum-safe key material (referencing ETSI TS 103 744 hybrid KEMs and ETSI GS QKD 004/014) with quantum-safe authentication between two communicating entities.",
+      "url": "https://www.etsi.org/deliver/etsi_ts/104100_104199/104146/01.01.01_60/ts_104146v010101p.pdf"
+    },
+    {
+      "id": "etsi-ts-104-145-qsets-2026",
+      "date": "2026-08-01",
+      "issuer": "ETSI TC CYBER (QSC)",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Published TS · V1.2.1",
+      "title": "ETSI TS 104 145 V1.2.1 — Quantum-Safe Enterprise Transport Security (QSETS)",
+      "milestone": "ML-KEM & X25519+ML-KEM-768 enterprise TLS 1.3 visibility",
+      "summary": "Published August 2026 (updating V1.1.1 from June 2026), ETSI TS 104 145 defines the Quantum-Safe Enterprise Transport Security (QSETS) profile enabling authorized enterprise and data-center TLS 1.3 visibility and Middlebox Security Profile (MSP) compliance while replacing quantum-vulnerable Diffie-Hellman key recovery with ML-KEM, X25519+ML-KEM-768, and ECDH+ML-KEM constructions.",
+      "url": "https://www.etsi.org/deliver/etsi_ts/104100_104199/104145/01.02.01_60/ts_104145v010201p.pdf"
     },
     {
       "id": "japan-fsa-it-resilience-report-2026",
@@ -1141,6 +1369,18 @@
       "url": "https://www.fortinet.com/blog/industry-trends/from-awareness-to-action-helping-organizations-prepare-for-post-quantum-cryptography"
     },
     {
+      "id": "singapore-imda-quantum-safe-nqsn-2026",
+      "date": "2026-07-23",
+      "issuer": "Singapore IMDA",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "National programme · NQSN+",
+      "title": "Singapore IMDA Updates Quantum-Safe Technologies & National Quantum-Safe Network Plus (NQSN+)",
+      "milestone": "Islandwide quantum-safe communications · PQC & QKD",
+      "summary": "Singapore's Infocomm Media Development Authority updated its Quantum-Safe Technologies programme overview (July 23, 2026), detailing the National Quantum-Safe Network Plus (`NQSN+`) initiative aimed at deploying islandwide quantum-safe communications infrastructure for enterprises and critical sectors combining post-quantum cryptography and QKD.",
+      "url": "https://www.imda.gov.sg/about-imda/emerging-technologies-and-research/quantum-safe-technologies"
+    },
+    {
       "id": "thailand-bot-bahtnet-pqc-2026",
       "date": "2026-07-21",
       "issuer": "Bank of Thailand (BOT)",
@@ -1148,7 +1388,7 @@
       "status": "ongoing",
       "statusLabel": "Consultation Paper",
       "title": "Bank of Thailand BAHTNET Modernization: Day-One PQC Targeting 2030",
-      "milestone": "RTGS modernization \u00b7 2030 PQC completion roadmap",
+      "milestone": "RTGS modernization · 2030 PQC completion roadmap",
       "summary": "In its BAHTNET Modernization stakeholder consultation paper, the Bank of Thailand committed to building post-quantum cryptography into Thailand's RTGS payment infrastructure from day one, aligned with the BIS quantum-readiness roadmap with a published migration roadmap targeting 2030 completion and sovereign key management.",
       "url": "https://www.bot.or.th/content/dam/bot/documents/th/our-roles/payment-systems/regulations-announcements/bahtnet-modernization-consultation-paper/BAHTNET%20Modernization%20Stakeholder%20Consultation%20Paper_072126.pdf"
     },
@@ -1160,7 +1400,7 @@
       "status": "ongoing",
       "statusLabel": "Handbook v1 & QRI",
       "title": "CSA Quantum-Safe Migration Handbook (v1) & Quantum Readiness Index (QRI)",
-      "milestone": "4-domain migration guide \u00b7 QRI self-assessment \u00b7 CII end-2031",
+      "milestone": "4-domain migration guide · QRI self-assessment · CII end-2031",
       "summary": "Practical national migration handbook from Singapore's CSA covering risk assessment, governance, quantum-safe technologies (PQC, QKD, symmetric crypto), and capacity building, paired with the Quantum Readiness Index (QRI) self-assessment tool.",
       "url": "https://www.csa.gov.sg/resources/publications/quantum-safe-handbook-and-quantum-readiness-index/"
     },
@@ -1171,7 +1411,7 @@
       "category": "standards",
       "status": "ongoing",
       "statusLabel": "Informational RFC",
-      "title": "RFC 9955 \u00b7 Hybrid Signature Spectrums",
+      "title": "RFC 9955 · Hybrid Signature Spectrums",
       "milestone": "Taxonomy for composite & multi-signature PQC schemes",
       "summary": "Classifies design goals and security properties for hybrid post-quantum/traditional digital signature schemes, including proof composability, non-separability, backwards and forwards compatibility, hybrid generality, and simultaneous verification.",
       "url": "https://www.rfc-editor.org/rfc/rfc9955.html"
@@ -1183,7 +1423,7 @@
       "category": "standards",
       "status": "ongoing",
       "statusLabel": "Informational RFC",
-      "title": "RFC 9954 \u00b7 Hybrid Key Exchange in TLS 1.3",
+      "title": "RFC 9954 · Hybrid Key Exchange in TLS 1.3",
       "milestone": "Design framework complementing RFC 10024 hybrid groups",
       "summary": "Documents the protocol motivation, design trade-offs, and security considerations for combining multiple key exchange algorithms in TLS 1.3 during the transition to post-quantum cryptography, complementing the concrete hybrid groups standardized in `RFC 10024`.",
       "url": "https://www.rfc-editor.org/rfc/rfc9954.html"
@@ -1206,9 +1446,9 @@
       "issuer": "Malaysia NACSA",
       "category": "government",
       "status": "active",
-      "statusLabel": "Action Plan 2026\u20132030",
-      "title": "Malaysia NACSA MyKriptografi Action Plan 2026\u20132030",
-      "milestone": "4 pillars \u00b7 12 strategies \u00b7 32 programmes \u00b7 NCII quantum-era readiness",
+      "statusLabel": "Action Plan 2026–2030",
+      "title": "Malaysia NACSA MyKriptografi Action Plan 2026–2030",
+      "milestone": "4 pillars · 12 strategies · 32 programmes · NCII quantum-era readiness",
       "summary": "Launched July 9, 2026 by Malaysia's National Cyber Security Agency (NACSA) to operationalize the National Cryptography Policy across Government and National Critical Information Infrastructure (NCII) entities, spanning 4 core pillars, 12 strategies, 32 programmes, and 80 activities to strengthen cryptographic governance, expand National Trusted Cryptographic Products (`PKTN`), and prepare Malaysia for the quantum computing era.",
       "url": "https://www.nacsa.gov.my/pelan-tindakan-mykriptografi.php"
     },
@@ -1219,10 +1459,22 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9980 \u00b7 Post-quantum encryption and signatures in OpenPGP",
+      "title": "RFC 9980 · Post-quantum encryption and signatures in OpenPGP",
       "milestone": "Extends the OpenPGP formats in RFC 9580",
       "summary": "OpenPGP combines ML-KEM with elliptic-curve cryptography for encryption and ML-DSA with elliptic-curve signatures for signing. It also defines a standalone SLH-DSA signature option.",
       "url": "https://www.rfc-editor.org/rfc/rfc9980.html"
+    },
+    {
+      "id": "japan-fsa-bgin-dtc-pqc-2026",
+      "date": "2026-06-30",
+      "issuer": "Japan FSA / BGIN",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Research paper",
+      "title": "Japan FSA / Deloitte Tohmatsu Paper: Crypto-Asset Cybersecurity and Post-Quantum Preparedness",
+      "milestone": "Cryptographic agility & key-management migration guidance",
+      "summary": "Published June 30, 2026 via Japan's Financial Services Agency BGIN portal with input from Bank of Japan, Digital Agency, and FSA observers, this research paper examines cybersecurity countermeasures for crypto-asset service providers and recommends preparing for PQC migration with cryptographic agility across key-management and custody systems.",
+      "url": "https://www.fsa.go.jp/policy/bgin/ResearchPaper_dtc_20260630_en.pdf"
     },
     {
       "id": "nist-cswp-39-crypto-agility",
@@ -1243,9 +1495,9 @@
       "category": "government",
       "status": "active",
       "statusLabel": "Portaria ITI 38/2026",
-      "title": "Brazil ITI Portaria n\u00ba 38/2026: ICP-Brasil Post-Quantum Cryptography Working Group (GTT-PQC)",
-      "milestone": "Quantum risk diagnosis \u00b7 ICP-Brasil migration plan & regulatory update",
-      "summary": "Published in Brazil's Official Gazette on June 26, 2026 by the National Institute of Information Technology (ITI / MGI), Portaria ITI n\u00ba 38/2026 establishes the Technical Working Group on Post-Quantum Cryptography (`GTT-PQC-ICP-Brasil`) to produce a quantum risk diagnostic report, prioritized migration plan and schedule, regulatory update proposals, and technical transition roadmaps for Brazil's national PKI (`ICP-Brasil`).",
+      "title": "Brazil ITI Portaria nº 38/2026: ICP-Brasil Post-Quantum Cryptography Working Group (GTT-PQC)",
+      "milestone": "Quantum risk diagnosis · ICP-Brasil migration plan & regulatory update",
+      "summary": "Published in Brazil's Official Gazette on June 26, 2026 by the National Institute of Information Technology (ITI / MGI), Portaria ITI nº 38/2026 establishes the Technical Working Group on Post-Quantum Cryptography (`GTT-PQC-ICP-Brasil`) to produce a quantum risk diagnostic report, prioritized migration plan and schedule, regulatory update proposals, and technical transition roadmaps for Brazil's national PKI (`ICP-Brasil`).",
       "url": "https://www.gov.br/iti/pt-br/assuntos/noticias/indice-de-noticias/icp-brasil-se-prepara-para-a-era-pos-quantica-com-novo-grupo-de-trabalho-do-iti"
     },
     {
@@ -1256,7 +1508,7 @@
       "status": "active",
       "statusLabel": "OMB M-26-15",
       "title": "OMB Memorandum M-26-15: Execution of the Migration to Post-Quantum Cryptography",
-      "milestone": "120-day agency plans \u00b7 TLS 1.3 by Jan 2, 2030 \u00b7 Dec 31, 2030 target \u00b7 2035 full",
+      "milestone": "120-day agency plans · TLS 1.3 by Jan 2, 2030 · Dec 31, 2030 target · 2035 full",
       "summary": "Implements Executive Order 14412 and the Quantum Computing Cybersecurity Preparedness Act for Federal Civilian Executive Branch agencies (excluding NSS). Requires agency PQC Migration Plans submitted to OMB and ONCD within 120 days, mandates TLS 1.3 (or successor) support no later than January 2, 2030, sets an objective to mitigate as much quantum risk as feasible by December 31, 2030, and outlines Phase 5 full migration by 2035.",
       "url": "https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf"
     },
@@ -1268,7 +1520,7 @@
       "status": "active",
       "statusLabel": "EO 14412",
       "title": "Executive Order 14412: Securing the Nation Against Advanced Cryptographic Attacks",
-      "milestone": "Dec 31, 2030 key establishment \u00b7 Dec 31, 2031 digital signatures \u00b7 FAR alignment",
+      "milestone": "Dec 31, 2030 key establishment · Dec 31, 2031 digital signatures · FAR alignment",
       "summary": "Whole-of-government directive accelerating federal migration to NIST-approved PQC standards, setting Dec 31, 2030 for high-value assets and high-impact systems to adopt PQC key establishment and Dec 31, 2031 for digital signatures, requiring cryptographic inventories and crypto-agility, and tying contractor and vendor compliance to planned Federal Acquisition Regulation updates.",
       "url": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/"
     },
@@ -1280,8 +1532,8 @@
       "status": "active",
       "statusLabel": "Financial Guidance",
       "title": "Taiwan FSC Reference Guide for Post-Quantum Cryptography Migration in the Financial Sector",
-      "milestone": "2026\u20132027 CBOM & governance \u00b7 2027\u20132029 hybrid pilots \u00b7 2035 full",
-      "summary": "Issued June 18, 2026 by Taiwan's Financial Supervisory Commission (FSC), establishing a 7-pillar financial sector transition framework against HNDL threats\u2014covering board governance, CBOM inventories, crypto-agility, TLS 1.3 and hybrid mode pilots (**2027\u20132029**), procurement controls, and full migration by **2035**.",
+      "milestone": "2026–2027 CBOM & governance · 2027–2029 hybrid pilots · 2035 full",
+      "summary": "Issued June 18, 2026 by Taiwan's Financial Supervisory Commission (FSC), establishing a 7-pillar financial sector transition framework against HNDL threats—covering board governance, CBOM inventories, crypto-agility, TLS 1.3 and hybrid mode pilots (**2027–2029**), procurement controls, and full migration by **2035**.",
       "url": "https://www.fsc.gov.tw/ch/home.jsp?id=96&parentpath=0,2&mcustomize=news_view.jsp&dataserno=202606180001&dtable=News"
     },
     {
@@ -1291,10 +1543,22 @@
       "category": "standards",
       "status": "ongoing",
       "statusLabel": "Informational RFC",
-      "title": "RFC 9958 \u00b7 Post-quantum migration for protocol engineers",
+      "title": "RFC 9958 · Post-quantum migration for protocol engineers",
       "milestone": "Engineering guidance on message sizes and transport limits",
       "summary": "Larger keys, ciphertexts and signatures can spread a handshake across more packets. The guidance explains how fragmentation limits and packet loss affect protocol design, including the initial IKEv2 exchange.",
       "url": "https://www.rfc-editor.org/rfc/rfc9958.html"
+    },
+    {
+      "id": "w3c-vc-di-quantum-resistant-2026",
+      "date": "2026-06-16",
+      "issuer": "W3C Verifiable Credentials WG",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "First Public WD",
+      "title": "W3C Publishes Quantum-Resistant Cryptosuites v1.0 Working Draft for Data Integrity",
+      "milestone": "ML-DSA, SLH-DSA & FALCON verifiable credential proofs",
+      "summary": "The W3C Verifiable Credentials Working Group published Quantum-Resistant Cryptosuites v1.0 as a First Public Working Draft on the Recommendation track, defining experimental Data Integrity proof cryptosuites using ML-DSA-44/65/87, SLH-DSA-SHA2-128s/192s/256s, and FALCON-512/1024 digital signatures (marked experimental, not yet for production).",
+      "url": "https://www.w3.org/TR/vc-di-quantum-resistant-1.0/"
     },
     {
       "id": "nist-piv-pqc-working-drafts-2026",
@@ -1352,9 +1616,21 @@
       "status": "standard",
       "statusLabel": "OASIS Standard v3.2",
       "title": "OASIS PKCS #11 Specification Version 3.2 (Formal OASIS Standard with ML-KEM, ML-DSA, SLH-DSA, HSS & XMSS)",
-      "milestone": "ML-KEM / ML-DSA / SLH-DSA / HSS / XMSS \u00b7 C_EncapsulateKey & C_DecapsulateKey",
+      "milestone": "ML-KEM / ML-DSA / SLH-DSA / HSS / XMSS · C_EncapsulateKey & C_DecapsulateKey",
       "summary": "Formal OASIS Standard (June 3, 2026) updating the Cryptographic Token Interface (`PKCS #11`) for HSMs and hardware tokens with standardized `ML-KEM`, `ML-DSA`, `SLH-DSA`, `HSS`, and `XMSS` key objects and mechanisms, alongside new `C_EncapsulateKey` and `C_DecapsulateKey` API functions for post-quantum key encapsulation workflows.",
       "url": "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html"
+    },
+    {
+      "id": "uk-fca-quantum-research-note-2026",
+      "date": "2026-06-03",
+      "issuer": "UK FCA",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Research note (updated)",
+      "title": "UK FCA Research Note: Quantum Computing Applications in Financial Services",
+      "milestone": "Published Oct 2, 2025 · Updated Jun 3, 2026",
+      "summary": "Originally published October 2, 2025 and updated June 3, 2026, the UK Financial Conduct Authority's Research Note evaluates near- to medium-term quantum computing impacts in financial services across optimization, machine learning, and stochastic modeling, highlighting operational resilience and regulatory readiness.",
+      "url": "https://www.fca.org.uk/publications/research-notes/quantum-computing-applications-financial-services"
     },
     {
       "id": "itu-t-xstr-ac-pqc-2026",
@@ -1376,7 +1652,7 @@
       "status": "ongoing",
       "statusLabel": "Cloud Roadmap",
       "title": "Google Cloud Post-Quantum Cryptography Roadmap to 2029",
-      "milestone": "2027 SNDL mitigation \u00b7 2028 HSM/vTPM \u00b7 2029 full",
+      "milestone": "2027 SNDL mitigation · 2028 HSM/vTPM · 2029 full",
       "summary": "Published hyperscaler PQC schedule targeting late 2027 for full Store-Now-Decrypt-Later transport coverage (Load Balancing, Cloud VPN, GKE, BigQuery), late 2028 for Cloud HSM/vTPM signatures, and full readiness by 2029.",
       "url": "https://cloud.google.com/security/products/security-key-management"
     },
@@ -1412,8 +1688,8 @@
       "status": "active",
       "statusLabel": "National Roadmap",
       "title": "Sweden NCSC National Recommendations for Transitioning to Quantum-Safe Cryptography",
-      "milestone": "End 2030 critical systems \u00b7 End 2035 full transition \u00b7 NIS2 alignment",
-      "summary": "Published May 27, 2026 by Sweden's National Cybersecurity Center (NCSC, part of FRA), directing public and private organizations\u2014especially entities under EU NIS2 and the Swedish Cybersecurity Act\u2014to elevate PQC to executive level, complete cryptographic inventories, migrate critical systems by **end of 2030**, and finish full transition by **end of 2035**.",
+      "milestone": "End 2030 critical systems · End 2035 full transition · NIS2 alignment",
+      "summary": "Published May 27, 2026 by Sweden's National Cybersecurity Center (NCSC, part of FRA), directing public and private organizations—especially entities under EU NIS2 and the Swedish Cybersecurity Act—to elevate PQC to executive level, complete cryptographic inventories, migrate critical systems by **end of 2030**, and finish full transition by **end of 2035**.",
       "url": "https://www.ncsc.se/siteassets/publikationer/nationella-rekommendationer-for-overgangen-till-kvantsaker-kryptografi-2026_tga.pdf"
     },
     {
@@ -1447,7 +1723,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9964 \u00b7 ML-DSA signatures in JOSE and COSE",
+      "title": "RFC 9964 · ML-DSA signatures in JOSE and COSE",
       "milestone": "Registers ML-DSA-44, ML-DSA-65 and ML-DSA-87",
       "summary": "The specification defines how JSON and CBOR applications represent ML-DSA keys and signatures. Its examples show how a given parameter set maps to JOSE names and COSE numeric identifiers.",
       "url": "https://www.rfc-editor.org/rfc/rfc9964.html"
@@ -1460,7 +1736,7 @@
       "status": "standard",
       "statusLabel": "PTS HSM v5.0",
       "title": "PCI SSC Publishes PCI PTS HSM v5.0 Modular Security Requirements",
-      "milestone": "128-bit min device-security keys (no TDES) \u00b7 PQC considerations \u00b7 HSMaaS modules",
+      "milestone": "128-bit min device-security keys (no TDES) · PQC considerations · HSMaaS modules",
       "summary": "Major revision from v4.0 to v5.0 of the PCI PIN Transaction Security (PTS) Hardware Security Module (HSM) Modular Security Requirements, raising device-security keys (firmware authentication, tamper/storage) to at least **128-bit** effective key strength (disallowing TDES), adding post-quantum cryptography considerations and `EC-SDSA`, and introducing Key-Transfer, Remote Administration, and HSM Solution Security evaluation modules for multi-tenant and HSM-as-a-Service deployments.",
       "url": "https://blog.pcisecuritystandards.org/pci-ssc-publishes-pci-pts-hsm-v5.0"
     },
@@ -1471,9 +1747,9 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Published Technical Report",
-      "title": "ETSI TR 104 239-1 V1.2.1 \u00b7 General Secure Implementation Guidance for PQC",
-      "milestone": "Part 1 published (V1.2.1, May 2026) \u00b7 Complements Parts 2 & 3",
-      "summary": "ETSI TC CYBER (QSC) published `TR 104 239-1 V1.2.1`, establishing general secure implementation guidance for post-quantum key encapsulation mechanisms and digital signature schemes across software and hardware platforms\u2014forming the foundation for companion parts covering `ML-KEM` (`TR 104 239-2`) and `ML-DSA` (`TR 104 239-3`).",
+      "title": "ETSI TR 104 239-1 V1.2.1 · General Secure Implementation Guidance for PQC",
+      "milestone": "Part 1 published (V1.2.1, May 2026) · Complements Parts 2 & 3",
+      "summary": "ETSI TC CYBER (QSC) published `TR 104 239-1 V1.2.1`, establishing general secure implementation guidance for post-quantum key encapsulation mechanisms and digital signature schemes across software and hardware platforms—forming the foundation for companion parts covering `ML-KEM` (`TR 104 239-2`) and `ML-DSA` (`TR 104 239-3`).",
       "url": "https://www.etsi.org/deliver/etsi_tr/104200_104299/10423901/01.02.01_60/tr_10423901v010201p.pdf"
     },
     {
@@ -1496,7 +1772,7 @@
       "status": "ongoing",
       "statusLabel": "EU Risk Analysis",
       "title": "ESMA TRV Risk Analysis: Quantum Computing in Financial Markets & PQC Readiness",
-      "milestone": "ESMA50-481369926-33801 \u00b7 Maps DORA, NIS2 & EU PQC roadmap",
+      "milestone": "ESMA50-481369926-33801 · Maps DORA, NIS2 & EU PQC roadmap",
       "summary": "ESMA's Trends, Risks and Vulnerabilities Risk Analysis evaluates quantum computing applications, investments, and cryptographic risks across European financial markets and blockchains, referencing HNDL exposure, NIST 2024 PQC standards, the EU Coordinated Roadmap (2026 planning, 2030 high-risk, 2035 medium-risk), DORA, and NIS2 obligations.",
       "url": "https://www.esma.europa.eu/sites/default/files/2026-05/ESMA50-481369926-33801_TRV_Risk_Analysis_Quantum_Computing_in_Financial_Markets.pdf"
     },
@@ -1508,7 +1784,7 @@
       "status": "ongoing",
       "statusLabel": "Architecture Guide",
       "title": "Microsoft Security Adoption Framework: Post-Quantum Cryptography Readiness & AD CS ML-DSA Hierarchy",
-      "milestone": "Parallel AD CS hierarchy \u00b7 Server 2025 KB5087539 \u00b7 CNG KSP only",
+      "milestone": "Parallel AD CS hierarchy · Server 2025 KB5087539 · CNG KSP only",
       "summary": "Details Microsoft's enterprise PQC readiness guidance, including that existing AD CS CAs cannot be migrated in-place to `ML-DSA` and require standing up a parallel hierarchy on Windows Server 2025 (`KB5087539`, 2026-05) with a CNG KSP (e.g., `ML-DSA:87 Microsoft Software Key Storage Provider`, no legacy CSPs) where every certificate in the chain is `ML-DSA`.",
       "url": "https://learn.microsoft.com/en-us/security/saf/foundations/post-quantum-cryptography-readiness"
     },
@@ -1544,7 +1820,7 @@
       "status": "ongoing",
       "statusLabel": "Production Guide",
       "title": "ML-KEM on AWS: Post-Quantum Cryptography Has Left the Lab and Entered Production SDKs",
-      "milestone": "~1.6 KB / 80-150 us (~0.05%) \u00b7 Agent v2.0+ \u00b7 Lambda Ext v19+",
+      "milestone": "~1.6 KB / 80-150 us (~0.05%) · Agent v2.0+ · Lambda Ext v19+",
       "summary": "Documents AWS's April 2026 default hybrid `ML-KEM` (`FIPS 203`) rollout across KMS, Secrets Manager, ACM, Payment Cryptography, and S3, production agent versions (`Secrets Manager Agent v2.0.0+`, `Lambda Extensions v19+`, `Secrets Store CSI Driver v2.0.0+`), real-world handshake benchmarks (~1,600 bytes and 80-150 microseconds per new TLS connection; ~0.05% amortized overhead), and legacy DPI firewall / corporate proxy `ClientHello` interoperability risks.",
       "url": "https://builder.aws.com/content/3DejKUc7QSvuXlC13C1rbtoMZNY/ml-kem-on-aws-post-quantum-cryptography-has-left-the-lab-and-entered-production-sdks"
     },
@@ -1566,8 +1842,8 @@
       "issuer": "IETF",
       "category": "standards",
       "status": "standard",
-      "statusLabel": "RFC 9941 \u00b7 Informational",
-      "title": "RFC 9941 \u00b7 Hybrid sntrup761x25519-sha512 SSH Key Exchange",
+      "statusLabel": "RFC 9941 · Informational",
+      "title": "RFC 9941 · Hybrid sntrup761x25519-sha512 SSH Key Exchange",
       "milestone": "Published April 2026 (prior to ML-KEM SSH adoption)",
       "summary": "Documents the sntrup761x25519-sha512 hybrid post-quantum SSH key exchange method combining Streamlined NTRU Prime sntrup761 with X25519 and SHA-512, deployed widely in OpenSSH 9.0+ and network gear before mlkem768x25519-sha256.",
       "url": "https://www.rfc-editor.org/rfc/rfc9941.html"
@@ -1580,7 +1856,7 @@
       "status": "ongoing",
       "statusLabel": "CRYPTREC 2026 PQC",
       "title": "Japan CRYPTREC Ciphers List PQC Revision (ML-KEM-768/1024) & 2035 Transition Framework",
-      "milestone": "ML-KEM-768/1024 added to Table 2 PQC List \u00b7 2035 government transition target",
+      "milestone": "ML-KEM-768/1024 added to Table 2 PQC List · 2035 government transition target",
       "summary": "Adds Table 2 (Post-Quantum Cryptography List) to the CRYPTREC Ciphers List including `ML-KEM-768` and `ML-KEM-1024` alongside quantum-resistant symmetric/hash primitives (`AES-192/256`, `SHA-384/512`), while evaluating `ML-DSA` and `SLH-DSA` in the CRYPTREC PQC List Task Force toward Japan's 2035 government transition target.",
       "url": "https://www.cryptrec.go.jp/report/cryptrec-mt-1511-2026.pdf"
     },
@@ -1604,9 +1880,21 @@
       "status": "standard",
       "statusLabel": "TPM 2.0 v1.85",
       "title": "TCG TPM 2.0 Library Specification v1.85: Hardware ML-KEM & ML-DSA Support",
-      "milestone": "ML-KEM Endorsement Keys \u00b7 ML-DSA Attestation Keys \u00b7 Streaming sign commands",
-      "summary": "First Trusted Platform Module (TPM 2.0) library specification incorporating NIST post-quantum algorithms\u2014adding `ML-KEM` (including Endorsement Keys for long-term confidentiality), `ML-DSA` (including Attestation Keys with new `SignVerifySequenceStart`, `SignSequenceComplete`, and `VerifySequenceComplete` commands for arbitrary-size message signing), and `Curve25519`/`Curve448`, forming the foundation for TCG's PC Client Platform TPM Profile (`PTP 1.07`) PQC-ready baseline.",
+      "milestone": "ML-KEM Endorsement Keys · ML-DSA Attestation Keys · Streaming sign commands",
+      "summary": "First Trusted Platform Module (TPM 2.0) library specification incorporating NIST post-quantum algorithms—adding `ML-KEM` (including Endorsement Keys for long-term confidentiality), `ML-DSA` (including Attestation Keys with new `SignVerifySequenceStart`, `SignSequenceComplete`, and `VerifySequenceComplete` commands for arbitrary-size message signing), and `Curve25519`/`Curve448`, forming the foundation for TCG's PC Client Platform TPM Profile (`PTP 1.07`) PQC-ready baseline.",
       "url": "https://www.trustedcomputinggroup.org/news/new-computing-specification-implements-pqc-measures-to-protect-users-from-quantum-attacks"
+    },
+    {
+      "id": "itu-t-x-1718-qkdn-interworking-2026",
+      "date": "2026-03-16",
+      "issuer": "ITU-T",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Published Rec. · X.1718",
+      "title": "ITU-T Recommendation X.1718 — Security Requirements for QKD Network Interworking",
+      "milestone": "Cross-operator quantum-safe key network security",
+      "summary": "Published March 16, 2026, Recommendation `ITU-T X.1718` specifies security requirements and countermeasures for interworking between Quantum Key Distribution (QKD) networks, covering interworking assets, threat models, and secure key-management protocols used alongside post-quantum security deployments.",
+      "url": "https://www.itu.int/epublications/en/publication/itu-t-x-1718-2026-03-security-requirements-and-measures-for-quantum-key-distribution-network-interworking/en"
     },
     {
       "id": "ietf-rfc-9936",
@@ -1615,9 +1903,9 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9936 \u00b7 ML-KEM for encrypted CMS messages",
+      "title": "RFC 9936 · ML-KEM for encrypted CMS messages",
       "milestone": "Applies RFC 9629 to all three ML-KEM parameter sets",
-      "summary": "CMS senders can use ML-KEM-512, ML-KEM-768 or ML-KEM-1024 to protect a recipient\u2019s copy of the content key. The recipient processes the encapsulation ciphertext in `KEMRecipientInfo` using the matching private key.",
+      "summary": "CMS senders can use ML-KEM-512, ML-KEM-768 or ML-KEM-1024 to protect a recipient’s copy of the content key. The recipient processes the encapsulation ciphertext in `KEMRecipientInfo` using the matching private key.",
       "url": "https://www.rfc-editor.org/rfc/rfc9936.html"
     },
     {
@@ -1627,7 +1915,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9935 \u00b7 ML-KEM keys in X.509 certificates",
+      "title": "RFC 9935 · ML-KEM keys in X.509 certificates",
       "milestone": "Defines identifiers and key formats for encapsulation",
       "summary": "A certificate can carry an ML-KEM public key for encapsulation. If the certificate includes the key usage extension, only `keyEncipherment` is permitted. The certificate issuer signs the certificate separately.",
       "url": "https://www.rfc-editor.org/rfc/rfc9935.html"
@@ -1640,21 +1928,9 @@
       "status": "ongoing",
       "statusLabel": "Automotive Guidance",
       "title": "Auto-ISAC: PQC Transition Challenges for Automotive Embedded Systems in the Software-Defined Vehicle (SDV) Era",
-      "milestone": "Prioritize network-exposed RSA/ECC \u00b7 ECU constraints \u00b7 Side-channel & fault resistance",
+      "milestone": "Prioritize network-exposed RSA/ECC · ECU constraints · Side-channel & fault resistance",
       "summary": "Automotive ISAC technical session addressing post-quantum migration across long-lifecycle vehicles, complex tier supply chains, and heterogeneous embedded ECUs, prioritizing immediate PQC transition or readiness for network-exposed asymmetric schemes (`RSA`/`ECC`) while stressing physical attack resilience (side-channel analysis and fault injection) for Software-Defined Vehicle (SDV) architectures.",
       "url": "https://automotiveisac.com/community-calls/march-2026"
-    },
-    {
-      "id": "etsi-tr-104-171-qrng-2026",
-      "date": "2026-03-01",
-      "issuer": "ETSI TC CYBER",
-      "category": "standards",
-      "status": "standard",
-      "statusLabel": "Published TR",
-      "title": "ETSI TR 104 171 V1.1.1 \u2014 Implementation Guidelines for Quantum Random Number Generators",
-      "milestone": "Published March 2026 (DTR/CYBER-00163)",
-      "summary": "ETSI TC CYBER published Technical Report `TR 104 171 V1.1.1` (March 2026) providing practical implementation guidelines for Quantum Random Number Generators (`QRNGs`) supplying entropy to classical and post-quantum cryptographic modules.",
-      "url": "https://www.etsi.org/deliver/etsi_tr/104100_104199/104171/01.01.01_60/tr_104171v010101p.pdf"
     },
     {
       "id": "itu-t-qstr-ussd-2026",
@@ -1663,10 +1939,34 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Published Technical Report",
-      "title": "ITU-T QSTR-USSD (03/2026) \u00b7 Quantum-Resistant USSD Encryption for Finance",
-      "milestone": "Published Mar 2026 \u00b7 Low-resource SIM/UICC mobile banking",
+      "title": "ITU-T QSTR-USSD (03/2026) · Quantum-Resistant USSD Encryption for Finance",
+      "milestone": "Published Mar 2026 · Low-resource SIM/UICC mobile banking",
       "summary": "ITU-T Study Group 11 published Technical Report `QSTR-USSD (03/2026)` evaluating low-resource, quantum-resistant encryption approaches for Unstructured Supplementary Service Data (USSD) messages used in mobile digital financial services, mapping constrained UICC/USIM card environments to candidate PQC protections.",
       "url": "https://www.itu.int/epublications/en/publication/itu-t-qstr-ussd-2026-03-low-resource-requirement-quantum-resistant-encryption-of-unstructured-supplementary-service-data-ussd-messages-for-use-in-fina/en"
+    },
+    {
+      "id": "etsi-tr-104-171-qrng-2026",
+      "date": "2026-03-01",
+      "issuer": "ETSI TC CYBER",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Published TR",
+      "title": "ETSI TR 104 171 V1.1.1 — Implementation Guidelines for Quantum Random Number Generators",
+      "milestone": "Published March 2026 (DTR/CYBER-00163)",
+      "summary": "ETSI TC CYBER published Technical Report `TR 104 171 V1.1.1` (March 2026) providing practical implementation guidelines for Quantum Random Number Generators (`QRNGs`) supplying entropy to classical and post-quantum cryptographic modules.",
+      "url": "https://www.etsi.org/deliver/etsi_tr/104100_104199/104171/01.01.01_60/tr_104171v010101p.pdf"
+    },
+    {
+      "id": "sarb-nps-vision-2030-plus-2026",
+      "date": "2026-02-24",
+      "issuer": "South African Reserve Bank (SARB)",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "Consultation paper",
+      "title": "SARB National Payment System Vision 2030+ Consultation Flags Quantum Threats to Payments",
+      "milestone": "Post-quantum cybersecurity flagged for payment rails",
+      "summary": "In its February 24, 2026 National Payment System Vision 2030+ Consultation Paper (Sections 15.5–15.6), the South African Reserve Bank explicitly warns that quantum computing threatens legacy cryptography protecting payments infrastructure with potential for substantial economic losses, and notes that building post-quantum cybersecurity across the payments ecosystem will require coordinated effort and investment.",
+      "url": "https://www.resbank.co.za/content/dam/sarb/what-we-do/payments-and-settlements/consultation-documents/2026/vision-2030--/NPS%202030+%20Consultation%20Paper%20-%2024%20February%202026.pdf"
     },
     {
       "id": "estonia-ria-pqc-roadmap-2026",
@@ -1681,6 +1981,18 @@
       "url": "https://www.ria.ee/en/ministrys-perspective-developments-and-next-steps"
     },
     {
+      "id": "gsma-pq07-ntn-pqc-2026",
+      "date": "2026-02-04",
+      "issuer": "GSMA",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Official document v1.0",
+      "title": "GSMA Publishes PQ.07 v1.0: Post-Quantum Cryptography for Non-Terrestrial Networks",
+      "milestone": "Extends PQ.03 v2.0 guidance to satellite and NTN architectures",
+      "summary": "GSMA Official Document PQ.07 Version 1.0 (February 4, 2026) examines post-quantum cryptography implementation implications across non-terrestrial and satellite networks, detailing system context, technical constraints, standards implications, and migration considerations extending GSMA PQ.03 v2.0.",
+      "url": "https://www.gsma.com/solutions-and-impact/technologies/security/wp-content/uploads/2026/02/PQ.07-Post-Quantum-Cryptography-for-Non-Terrestrial-Networks.pdf"
+    },
+    {
       "id": "etsi-ts-103-744-hybrid-kex",
       "date": "2026-02-01",
       "issuer": "ETSI TC CYBER (QSC)",
@@ -1688,7 +2000,7 @@
       "status": "standard",
       "statusLabel": "TS 103 744 V1.2.2",
       "title": "ETSI TS 103 744 (V1.2.2): Quantum-Safe Hybrid Key Establishment (ML-KEM + ECDH)",
-      "milestone": "ML-KEM-512/768/1024 + ECDH \u00b7 CatKDF & CasKDF combiners",
+      "milestone": "ML-KEM-512/768/1024 + ECDH · CatKDF & CasKDF combiners",
       "summary": "ETSI technical specification (V1.2.2, Feb 2026) standardizing hybrid classical + post-quantum key establishment pairing NIST `ML-KEM` (`512`/`768`/`1024`) with `ECDH` (`P-256`, `P-384`, Brainpool, `X25519`, `X448`) via `CatKDF` and `CasKDF` combiners (`SHA-256`/`384`, `HMAC`, `KMAC128`/`256`) and interoperability test vectors.",
       "url": "https://www.etsi.org/deliver/etsi_ts/103700_103799/103744/01.02.02_60/ts_103744v010202p.pdf"
     },
@@ -1700,7 +2012,7 @@
       "status": "ongoing",
       "statusLabel": "TR-02102-1 (2026-01)",
       "title": "BSI Technical Guideline TR-02102-1 (2026-01): Hybrid PQC Rules & National Migration Deadlines",
-      "milestone": "End 2026 inventory \u00b7 2030 high protection \u00b7 Dec 31, 2031 classical KEX cutoff \u00b7 Dec 31, 2035 classical signatures",
+      "milestone": "End 2026 inventory · 2030 high protection · Dec 31, 2031 classical KEX cutoff · Dec 31, 2035 classical signatures",
       "summary": "Germany's BSI TR-02102-1 (v2026-01, Jan 23, 2026) recommends hybrid classical + post-quantum mechanisms (`ML-KEM`, `FrodoKEM`, `ML-DSA`, `SLH-DSA`, stateful `XMSS`/`LMS`), sets Dec 31, 2031 as the cutoff for sole classical key agreement and Dec 31, 2035 for classical signatures (stricter 2030 dates for high-protection domains), advises against Classic McEliece for new designs, and defines TLS 1.3 hybrid groups (`SecP256r1MLKEM768`, `SecP384r1MLKEM1024`) in TR-02102-2.",
       "url": "https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html"
     },
@@ -1712,7 +2024,7 @@
       "status": "ongoing",
       "statusLabel": "QSFF Framework",
       "title": "Europol Quantum Safe Financial Forum: Prioritising Post-Quantum Cryptography Migration Activities in Financial Services",
-      "milestone": "Quantum Risk vs. Migration Time scoring \u00b7 Immediate no-regret actions",
+      "milestone": "Quantum Risk vs. Migration Time scoring · Immediate no-regret actions",
       "summary": "Joint report from Europol's Quantum Safe Financial Forum (QSFF) and FS-ISAC providing financial institutions with a two-dimensional prioritization model scoring Quantum Risk against Migration Time, alongside immediate no-regret hybrid TLS and technical-debt actions.",
       "url": "https://www.europol.europa.eu/publications-events/publications/prioritising-post-quantum-cryptography-migration-activities-in-financial-services"
     },
@@ -1736,7 +2048,7 @@
       "status": "ongoing",
       "statusLabel": "FSA International Notice",
       "title": "Japan FSA Publishes G7 CEG Financial Sector PQC Roadmap Statement & Japanese Translation",
-      "milestone": "Domestic banking dissemination of G7 2030\u20132032 / 2035 roadmap",
+      "milestone": "Domestic banking dissemination of G7 2030–2032 / 2035 roadmap",
       "summary": "Japan's Financial Services Agency (FSA) formally disseminated the January 12, 2026 G7 Cyber Expert Group statement on advancing a coordinated PQC transition roadmap in the financial sector, providing a provisional Japanese translation for domestic financial institutions and market participants.",
       "url": "https://www.fsa.go.jp/inter/etc/20260115/pqc.html"
     },
@@ -1748,8 +2060,8 @@
       "status": "active",
       "statusLabel": "G7 Financial Roadmap",
       "title": "G7 CEG: Advancing a Coordinated Roadmap for the Transition to Post-Quantum Cryptography in the Financial Sector",
-      "milestone": "2030\u20132032 critical financial systems \u00b7 2035 full transition",
-      "summary": "Co-chaired by the U.S. Department of the Treasury and the Bank of England, the G7 Cyber Expert Group establishes a coordinated transition roadmap for financial entities, market infrastructures, and technology vendors\u2014emphasizing HNDL risk, cryptographic inventories, crypto-agility, and phased migration targeting **2030\u20132032** for critical systems and **2035** overall.",
+      "milestone": "2030–2032 critical financial systems · 2035 full transition",
+      "summary": "Co-chaired by the U.S. Department of the Treasury and the Bank of England, the G7 Cyber Expert Group establishes a coordinated transition roadmap for financial entities, market infrastructures, and technology vendors—emphasizing HNDL risk, cryptographic inventories, crypto-agility, and phased migration targeting **2030–2032** for critical systems and **2035** overall.",
       "url": "https://home.treasury.gov/system/files/136/G7-CEG-Quantum-Roadmap.pdf"
     },
     {
@@ -1772,7 +2084,7 @@
       "status": "ongoing",
       "statusLabel": "National Guidelines",
       "title": "Finland NCSC-FI (Traficom) Post-Quantum Cryptography Guidelines & National Evaluation Criteria",
-      "milestone": "Jan 1, 2026 PQC KEM evaluation requirement \u00b7 2030 critical \u00b7 2035 full",
+      "milestone": "Jan 1, 2026 PQC KEM evaluation requirement · 2030 critical · 2035 full",
       "summary": "National Cryptography Working Group and Traficom NCSC-FI guidelines taking effect January 1, 2026 requiring quantum-secure KEMs (`ML-KEM`) in national cryptographic product evaluations, recommending hybrid classical+PQC schemes and cryptographic inventories, and aligning with EU milestones (**2030** critical systems, **2035** full transition).",
       "url": "https://www.kyberturvallisuuskeskus.fi/fi/uutiset/suomen-kansallisen-kryptotyoryhman-linjaukset-kansallisiin-pqc-salaustuotearviointeihin-112026-alkaen"
     },
@@ -1783,7 +2095,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9909 \u00b7 Stateless hash-based signatures for X.509",
+      "title": "RFC 9909 · Stateless hash-based signatures for X.509",
       "milestone": "SLH-DSA certificate and revocation list formats",
       "summary": "PKI implementations can identify SLH-DSA parameter sets and encode signatures, public keys and private keys consistently. The signature scheme does not require a persistent one-time key counter.",
       "url": "https://www.rfc-editor.org/rfc/rfc9909.html"
@@ -1796,8 +2108,8 @@
       "status": "ongoing",
       "statusLabel": "Project Leap Phase 2",
       "title": "BIS Project Leap Phase 2: Quantum-Proofing Payment Systems (TARGET2 & ML-DSA)",
-      "milestone": "ML-DSA tested in TARGET2 liquidity transfers \u00b7 ~10x size overhead",
-      "summary": "Joint experiment by the BIS Innovation Hub Eurosystem Centre, Bank of Italy, Banque de France, Deutsche Bundesbank, Nexi-Colt, and Swift testing NIST `ML-DSA` post-quantum signatures across Eurosystem TARGET2 liquidity transfers and ESMIG connectors\u2014proving technical feasibility while documenting ~10x key/signature size expansion and verification latency trade-offs.",
+      "milestone": "ML-DSA tested in TARGET2 liquidity transfers · ~10x size overhead",
+      "summary": "Joint experiment by the BIS Innovation Hub Eurosystem Centre, Bank of Italy, Banque de France, Deutsche Bundesbank, Nexi-Colt, and Swift testing NIST `ML-DSA` post-quantum signatures across Eurosystem TARGET2 liquidity transfers and ESMIG connectors—proving technical feasibility while documenting ~10x key/signature size expansion and verification latency trade-offs.",
       "url": "https://www.bis.org/publications/project-leap-phase-2-quantum-proofing-payment-systems"
     },
     {
@@ -1808,7 +2120,7 @@
       "status": "ongoing",
       "statusLabel": "NCS-2:2025",
       "title": "Saudi Arabia NCA National Cryptographic Standards (NCS-2:2025) with Post-Quantum Provisions",
-      "milestone": "Supersedes NCS-1:2020 \u00b7 PQC provisions \u00b7 Moderate (128-bit) & Advanced (256-bit)",
+      "milestone": "Supersedes NCS-1:2020 · PQC provisions · Moderate (128-bit) & Advanced (256-bit)",
       "summary": "Updated National Cryptographic Standards (`NCS-2:2025`, opened for consultation December 10, 2025) by Saudi Arabia's National Cybersecurity Authority superseding `NCS-1:2020`, adding explicit Post-Quantum Cryptography provisions alongside `MODERATE` (128-bit, min `RSA-3072`) and `ADVANCED` (256-bit) security tiers.",
       "url": "https://cdn.nca.gov.sa/api/files/public/upload/22ec7618-3d9a-4f04-994e-9ff77f5d1146_NCS-2-ar---Copy.pdf"
     },
@@ -1820,7 +2132,7 @@
       "status": "ongoing",
       "statusLabel": "Technology Brief",
       "title": "Switzerland NCSC Technology Brief: Quantum Computers and Post-Quantum Cryptography (PQC)",
-      "milestone": "HNDL risk assessment \u00b7 Crypto-agility & migration action areas",
+      "milestone": "HNDL risk assessment · Crypto-agility & migration action areas",
       "summary": "Published December 8, 2025 by Switzerland's National Cyber Security Centre (NCSC/BACS), detailing quantum threats to RSA/ECC, standardization progress, and immediate action areas for public authorities and critical infrastructure operators to build crypto-agility.",
       "url": "https://www.bacs.admin.ch/en/technology-considerations"
     },
@@ -1837,13 +2149,37 @@
       "url": "https://www.cbk.gov.kw/ar/images/corf-170113_v10_tcm11-170113.pdf"
     },
     {
+      "id": "uk-dsit-pqc-transition-perspectives-2025",
+      "date": "2025-11-27",
+      "issuer": "UK DSIT",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "CNI research report",
+      "title": "UK DSIT Publishes Critical National Infrastructure Perspectives on PQC Transition",
+      "milestone": "156-page study across energy, finance, health, telecom & transport",
+      "summary": "Commissioned by the UK Department for Science, Innovation and Technology and conducted by Cambridge Consultants and Capgemini, this 156-page study examines how UK critical national infrastructure regulators and operators across energy, financial services, healthcare, telecommunications, and transport are engaging with the national PQC transition plan.",
+      "url": "https://www.gov.uk/government/publications/perspectives-on-the-plan-for-pqc-transition"
+    },
+    {
+      "id": "itu-t-y-suppl-98-quantum-networks-2025",
+      "date": "2025-11-06",
+      "issuer": "ITU-T",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Published Suppl. · Y Suppl. 98",
+      "title": "ITU-T Y-Series Supplement 98 — Technical Considerations Towards Quantum Networks",
+      "milestone": "Migration scenarios & standardization roadmap from QKDN",
+      "summary": "Published November 6, 2025, `ITU-T Y Suppl. 98` details technical considerations for evolving toward quantum networks, documenting quantum network node capabilities, migration scenarios from QKD networks, and a standardization roadmap complementary to classical-network post-quantum cryptography transitions.",
+      "url": "https://www.itu.int/epublications/en/publication/itu-t-y-suppl-98-2025-11-technical-considerations-towards-quantum-networks/en"
+    },
+    {
       "id": "ietf-rfc-9867",
       "date": "2025-11-05",
       "issuer": "IETF",
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9867 \u00b7 Preshared keys in intermediate IKEv2 exchanges and rekeying",
+      "title": "RFC 9867 · Preshared keys in intermediate IKEv2 exchanges and rekeying",
       "milestone": "Extends protection to the initial IKEv2 security association",
       "summary": "Peers can mix a post-quantum preshared key into `IKE_INTERMEDIATE` to protect the initial IKE association. They can also use fresh keys in `CREATE_CHILD_SA` when adding or rekeying associations.",
       "url": "https://www.rfc-editor.org/rfc/rfc9867.html"
@@ -1856,7 +2192,7 @@
       "status": "ongoing",
       "statusLabel": "Crypto Guidelines",
       "title": "Italy ACN Updated Cryptographic Functions Guidelines (TLS & Post-Quantum Transition)",
-      "milestone": "Aligned with EU 2026 / 2030 / 2035 milestones \u00b7 Hybrid TLS 1.3",
+      "milestone": "Aligned with EU 2026 / 2030 / 2035 milestones · Hybrid TLS 1.3",
       "summary": "Italy's National Cybersecurity Agency (ACN) updates its cryptographic function and TLS guidelines to incorporate post-quantum readiness recommendations and hybrid key exchange parameters aligned with the EU Coordinated PQC Roadmap.",
       "url": "https://www.acn.gov.it/portale/w/aggiornate-le-linee-guida-sulle-funzioni-crittografiche"
     },
@@ -1867,7 +2203,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9882 \u00b7 ML-DSA signatures for CMS",
+      "title": "RFC 9882 · ML-DSA signatures for CMS",
       "milestone": "ML-DSA-44, ML-DSA-65 and ML-DSA-87 in SignedData",
       "summary": "CMS uses pure ML-DSA. For large objects, the signer can include a content digest in the signed attributes and sign the encoded attributes. The verifier needs to check the content digest as well as the signature.",
       "url": "https://www.rfc-editor.org/rfc/rfc9882.html"
@@ -1879,7 +2215,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9881 \u00b7 ML-DSA signatures and keys for X.509",
+      "title": "RFC 9881 · ML-DSA signatures and keys for X.509",
       "milestone": "FIPS 204 signatures for certificates and revocation lists",
       "summary": "The specification defines how a CA encodes ML-DSA signatures and how a certificate carries an ML-DSA subject public key. It also covers private key formats for implementations exchanging signing keys.",
       "url": "https://www.rfc-editor.org/rfc/rfc9881.html"
@@ -1897,13 +2233,25 @@
       "url": "https://www.ncsc.gov.uk/collection/ncsc-annual-review-2025/chapter-03-keeping-pace-with-evolving-technology/migrating-to-post-quantum-cryptography"
     },
     {
+      "id": "netherlands-ncsc-quantumveilig-2025",
+      "date": "2025-10-14",
+      "issuer": "Netherlands NCSC",
+      "category": "government",
+      "status": "ongoing",
+      "statusLabel": "National guidance hub",
+      "title": "Netherlands NCSC Publishes Quantum-Safe Cryptography Guidance Hub",
+      "milestone": "Risk assessment & migration guidance for Dutch organizations",
+      "summary": "The Dutch National Cyber Security Centre (`NCSC-NL`) operates its dedicated Quantum-Safe Cryptography (`Quantumveilige cryptografie`) portal guiding public and private organizations through quantum threat risk assessments, inventorying vulnerable classical encryption, and planning timely migration toward quantum-safe cryptography.",
+      "url": "https://www.ncsc.nl/quantumveilige-cryptografie"
+    },
+    {
       "id": "irtf-rfc-9858",
       "date": "2025-10-12",
       "issuer": "IRTF",
       "category": "standards",
       "status": "ongoing",
       "statusLabel": "Informational RFC",
-      "title": "RFC 9858 \u00b7 Additional HSS/LMS parameter sets",
+      "title": "RFC 9858 · Additional HSS/LMS parameter sets",
       "milestone": "CFRG publishes SHA-256/192 and SHAKE256 options",
       "summary": "The additional sets use truncated SHA-256 or SHAKE256 with 192-bit or 256-bit output. The 192-bit options reduce signature size. This research publication describes the parameter choices and includes test vectors.",
       "url": "https://www.rfc-editor.org/rfc/rfc9858.html"
@@ -1916,7 +2264,7 @@
       "status": "ongoing",
       "statusLabel": "CCN-TEC-009",
       "title": "Spain CCN-TEC-009: Recommendations for a Secure Post-Quantum Transition",
-      "milestone": "Hybrid PQC transition \u00b7 Inventory & ENS alignment",
+      "milestone": "Hybrid PQC transition · Inventory & ENS alignment",
       "summary": "Technical bulletin from Spain's National Cryptologic Center (CCN/CNI) providing public administrations and critical infrastructure operators with migration steps, hybrid PQC deployment recommendations, and algorithm selection guidance.",
       "url": "https://www.ccn.cni.es/gl/docman/documentos-publicos/boletines-pytec/499-ccn-tec-009-recomendaciones-transicion-postcuantica-segura-english/file"
     },
@@ -1933,6 +2281,18 @@
       "url": "https://www.federalreserve.gov/econres/feds/files/2025093pap.pdf"
     },
     {
+      "id": "nist-sp-800-90c-rbg-2025",
+      "date": "2025-09-25",
+      "issuer": "NIST",
+      "category": "standards",
+      "status": "standard",
+      "statusLabel": "Final standard · SP 800-90C",
+      "title": "NIST SP 800-90C (Final) — Recommendation for Random Bit Generator (RBG) Constructions",
+      "milestone": "RBG1 / RBG2 / RBG3 / RBGC entropy constructions",
+      "summary": "Finalized September 25, 2025, `NIST SP 800-90C` completes the `SP 800-90` series by specifying `RBG1`, `RBG2`, `RBG3`, and `RBGC` constructions combining `SP 800-90A` DRBGs and `SP 800-90B` entropy sources. High-quality entropy generation underpins secure key generation for `FIPS 203` (`ML-KEM`), `FIPS 204` (`ML-DSA`), and `FIPS 205` (`SLH-DSA`).",
+      "url": "https://csrc.nist.gov/pubs/sp/800/90/c/final"
+    },
+    {
       "id": "nist-sp-800-227",
       "date": "2025-09-18",
       "issuer": "NIST",
@@ -1940,7 +2300,7 @@
       "status": "standard",
       "statusLabel": "SP 800-227",
       "title": "NIST SP 800-227: Recommendations for Key-Encapsulation Mechanisms",
-      "milestone": "Final KEM operational guidance \u00b7 Companion to FIPS 203 (ML-KEM)",
+      "milestone": "Final KEM operational guidance · Companion to FIPS 203 (ML-KEM)",
       "summary": "Final NIST operational guidance for Key-Encapsulation Mechanisms (KEMs) such as `ML-KEM` (`FIPS 203`), specifying key generation, encapsulation/decapsulation properties, IND-CCA security, symmetric-key derivation, and protocol integration rules.",
       "url": "https://csrc.nist.gov/pubs/sp/800/227/final"
     },
@@ -1964,7 +2324,7 @@
       "status": "ongoing",
       "statusLabel": "Financial Sector",
       "title": "FS-ISAC Position Paper: The Timeline for Post-Quantum Cryptographic Migration",
-      "milestone": "Quantum Risk vs. Migration Time prioritization \u00b7 QSFF alignment",
+      "milestone": "Quantum Risk vs. Migration Time prioritization · QSFF alignment",
       "summary": "Global financial sector position paper (with the Quantum Safe Financial Forum) warning against crypto-procrastination and defining a migration prioritization methodology weighing Quantum Risk (data shelf life, exposure, severity) against Migration Time.",
       "url": "https://www.fsisac.com/knowledge/pqc/the-timeline-for-post-quantum-cryptographic-migration"
     },
@@ -1986,7 +2346,7 @@
       "issuer": "CA/Browser Forum",
       "category": "standards",
       "status": "standard",
-      "statusLabel": "Adopted \u00b7 S/MIME BR v1.0.11",
+      "statusLabel": "Adopted · S/MIME BR v1.0.11",
       "title": "Ballot SMC013 enables PQC algorithms in S/MIME Baseline Requirements",
       "milestone": "Effective August 22, 2025 (no IPR exclusions filed)",
       "summary": "The CA/Browser Forum S/MIME Certificate Working Group adopted Ballot SMC013 with no IPR exclusion notices, publishing S/MIME Baseline Requirements v1.0.11 to formally enable post-quantum cryptographic algorithms for S/MIME email certificates.",
@@ -1999,7 +2359,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9814 \u00b7 SLH-DSA signatures for CMS",
+      "title": "RFC 9814 · SLH-DSA signatures for CMS",
       "milestone": "Stateless hash-based signatures in SignedData",
       "summary": "The specification defines identifiers and public key syntax for SLH-DSA. When signed attributes are present, the signer covers their DER encoding, including a digest of the content. Without those attributes, the signer covers the content directly.",
       "url": "https://www.rfc-editor.org/rfc/rfc9814.html"
@@ -2012,7 +2372,7 @@
       "status": "active",
       "statusLabel": "CICA-2025-3410",
       "title": "CERT-In & MeitY Quantum Cyber Readiness Whitepaper & Advisory (CICA-2025-3410)",
-      "milestone": "CBOM & automated discovery \u00b7 Hybrid PQC bridge \u00b7 Phased critical-sector rollout",
+      "milestone": "CBOM & automated discovery · Hybrid PQC bridge · Phased critical-sector rollout",
       "summary": "CERT-In and MeitY guidance (*Transitioning to Quantum Cyber Readiness*) urging Indian government, critical infrastructure, and Digital Public Infrastructure operators to build CBOMs, deploy hybrid PQC transitional bridges, and prioritize long-lived sensitive data in defense, finance, and healthcare.",
       "url": "https://www.cert-in.org.in/s2cMainServlet?pageid=PUBADV01&CACODE=CICA-2025-3410"
     },
@@ -2047,7 +2407,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9802 \u00b7 Stateful hash-based signatures for X.509",
+      "title": "RFC 9802 · Stateful hash-based signatures for X.509",
       "milestone": "HSS, XMSS and multi-tree XMSS certificates and revocation lists",
       "summary": "Certificate issuers and validators can use the defined ASN.1 encodings to exchange public keys and verify signatures on certificates and certificate revocation lists. Issuers still need to preserve signing state.",
       "url": "https://www.rfc-editor.org/rfc/rfc9802.html"
@@ -2060,7 +2420,7 @@
       "status": "active",
       "statusLabel": "EU Roadmap",
       "title": "EU Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography",
-      "milestone": "End 2026 inventories & national plans \u00b7 2030 high-risk \u00b7 2035 full (NIS2/DORA)",
+      "milestone": "End 2026 inventories & national plans · 2030 high-risk · 2035 full (NIS2/DORA)",
       "summary": "NIS Cooperation Group & European Commission roadmap (backed by ENISA, NIS2, and DORA) requiring member states to start transitioning and complete initial cryptographic inventories, governance, and national plans by end of 2026, migrate high-risk use cases and critical infrastructure by 2030, and complete the full transition by 2035.",
       "url": "https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography"
     },
@@ -2072,7 +2432,7 @@
       "status": "ongoing",
       "statusLabel": "ITSAP.00.017",
       "title": "ITSAP.00.017: Preparing Your Organization for the Quantum Threat to Cryptography",
-      "milestone": "Enterprise & critical infrastructure inventory \u00b7 Vendor engagement \u00b7 Crypto-agility",
+      "milestone": "Enterprise & critical infrastructure inventory · Vendor engagement · Crypto-agility",
       "summary": "Companion Canadian Centre for Cyber Security guidance helping public and private sector organizations inventory cryptographic assets, evaluate HNDL exposure, and engage technology vendors on NIST FIPS 203/204/205 roadmaps.",
       "url": "https://www.cyber.gc.ca/en/guidance/preparing-your-organization-quantum-threat-cryptography-itsap00017"
     },
@@ -2084,7 +2444,7 @@
       "status": "ongoing",
       "statusLabel": "National Roadmap",
       "title": "Canadian Centre for Cyber Security (ITSM.40.001): Government of Canada PQC Migration Roadmap",
-      "milestone": "Apr 2026 plans \u00b7 2031 high-priority \u00b7 2035 full",
+      "milestone": "Apr 2026 plans · 2031 high-priority · 2035 full",
       "summary": "Mandates departmental PQC migration plans and annual progress reporting starting April 2026 (reinforced by a Treasury Board Security Policy Implementation Notice), completion of high-priority system migrations by end of 2031, and full transition by end of 2035.",
       "url": "https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001"
     },
@@ -2095,7 +2455,7 @@
       "category": "standards",
       "status": "ongoing",
       "statusLabel": "Informational RFC",
-      "title": "RFC 9794 \u00b7 A shared vocabulary for hybrid cryptography",
+      "title": "RFC 9794 · A shared vocabulary for hybrid cryptography",
       "milestone": "Distinguishes composite algorithms from protocol-level hybrids",
       "summary": "A composite scheme presents its components through one cryptographic interface. A protocol can also combine separate algorithms itself. This distinction helps reviewers identify which layer must change during migration.",
       "url": "https://www.rfc-editor.org/rfc/rfc9794.html"
@@ -2118,10 +2478,10 @@
       "issuer": "IETF",
       "category": "standards",
       "status": "standard",
-      "statusLabel": "RFC 9763 \u00b7 Proposed Standard",
-      "title": "RFC 9763 \u00b7 Related Certificates for Multiple Authentications",
+      "statusLabel": "RFC 9763 · Proposed Standard",
+      "title": "RFC 9763 · Related Certificates for Multiple Authentications",
       "milestone": "Published June 2025 (hybrid PQC migration building block)",
-      "summary": "Specifies X.509 certificate extensions enabling a protocol peer to bind and authenticate with multiple related certificates\u2014such as pairing a classical certificate and a post-quantum certificate\u2014during hybrid transition migrations.",
+      "summary": "Specifies X.509 certificate extensions enabling a protocol peer to bind and authenticate with multiple related certificates—such as pairing a classical certificate and a post-quantum certificate—during hybrid transition migrations.",
       "url": "https://www.rfc-editor.org/rfc/rfc9763.html"
     },
     {
@@ -2132,7 +2492,7 @@
       "status": "ongoing",
       "statusLabel": "TLS Guidelines",
       "title": "Netherlands NCSC-NL IT Security Guidelines for TLS (Hybrid ML-KEM Support)",
-      "milestone": "Hybrid ECDHE-MLKEM TLS 1.3 \u00b7 Phased PQC rollout",
+      "milestone": "Hybrid ECDHE-MLKEM TLS 1.3 · Phased PQC rollout",
       "summary": "Updated Dutch NCSC TLS security guidelines incorporating hybrid post-quantum key exchange (`X25519MLKEM768` / `ECDHE-MLKEM`) for TLS 1.3 alongside phased organizational migration guidance.",
       "url": "https://www.ncsc.nl/api/media/sites/default/files/TLS-Security%20guidelines-2025-05.pdf"
     },
@@ -2145,7 +2505,7 @@
       "statusLabel": "Technical Report",
       "title": "India unveils TEC reports on migration and quantum-secure 5G",
       "milestone": "Two technical reports presented at the International Quantum Communication Conclave",
-      "summary": "India\u2019s Ministry of Communications confirmed in July that TEC unveiled separate reports on migration to PQC and on using PQC to secure 5G and beyond-5G core networks at the April conclave.",
+      "summary": "India’s Ministry of Communications confirmed in July that TEC unveiled separate reports on migration to PQC and on using PQC to secure 5G and beyond-5G core networks at the April conclave.",
       "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2147408&lang=2&reg=48"
     },
     {
@@ -2156,7 +2516,7 @@
       "status": "ongoing",
       "statusLabel": "Migration Guide v1",
       "title": "Taiwan MODA Administration for Digital Industries: Post-Quantum Cryptography Migration Guide",
-      "milestone": "NIST FIPS 203/204/205 alignment \u00b7 PKI, TLS, secure chip & zero-trust",
+      "milestone": "NIST FIPS 203/204/205 alignment · PKI, TLS, secure chip & zero-trust",
       "summary": "Released April 16, 2025 by Taiwan's Ministry of Digital Affairs (Administration for Digital Industries) and the Post-Quantum Cybersecurity Industry Alliance, aligning domestic government and industry migration with NIST `FIPS 203`/`204`/`205` across PKI, TLS, digital signatures, secure chips, and zero-trust identity.",
       "url": "https://moda.gov.tw/ADI/news/latest-news/16090"
     },
@@ -2168,8 +2528,8 @@
       "status": "standard",
       "statusLabel": "Ballot SC081v3",
       "title": "CA/B Forum Ballot SC081v3: Schedule Reducing Maximum TLS Certificate Validity to 47 Days",
-      "milestone": "200d (Mar 2026) \u00b7 100d (Mar 2027) \u00b7 47d (Mar 2029)",
-      "summary": "Phased public WebPKI validity reduction forcing automated ACME certificate lifecycle management across all public TLS fleets \u2014 an essential operational prerequisite for crypto-agility and PQC certificate rollover.",
+      "milestone": "200d (Mar 2026) · 100d (Mar 2027) · 47d (Mar 2029)",
+      "summary": "Phased public WebPKI validity reduction forcing automated ACME certificate lifecycle management across all public TLS fleets — an essential operational prerequisite for crypto-agility and PQC certificate rollover.",
       "url": "https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/"
     },
     {
@@ -2215,7 +2575,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "TS 104 015 v1.1.1",
-      "title": "ETSI TS 104 015 \u00b7 Hybrid Key Exchanges with Hidden Access Policies",
+      "title": "ETSI TS 104 015 · Hybrid Key Exchanges with Hidden Access Policies",
       "milestone": "Published February 2025 (DTS/CYBER-QSC-0023)",
       "summary": "ETSI Technical Specification defining efficient quantum-safe hybrid key exchanges with hidden access policies, covering anonymity, authentication, encryption, key exchange, and optional traceability for quantum-safe attribute-based access control.",
       "url": "https://www.etsi.org/deliver/etsi_ts/104000_104099/104015/01.01.01_60/ts_104015v010101p.pdf"
@@ -2223,13 +2583,13 @@
     {
       "id": "czechia-nukib-quantum-resistant-annex-2025",
       "date": "2025-02-01",
-      "issuer": "Czechia N\u00daKIB",
+      "issuer": "Czechia NÚKIB",
       "category": "government",
       "status": "ongoing",
       "statusLabel": "Cryptographic Annex v2.0",
-      "title": "N\u00daKIB Quantum Threat & Quantum-Resistant Cryptography (Annex to Minimum Requirements for Cryptographic Algorithms)",
-      "milestone": "End 2030 critical key establishment \u00b7 Hybrid or standalone ML-KEM/ML-DSA Level 5 \u00b7 LMS/XMSS",
-      "summary": "Effective February 1, 2025, Czechia's National Cyber and Information Security Agency (N\u00daKIB) sets end of 2030 as the target deadline for transitioning critical-confidentiality key establishment to quantum-resistant cryptography, accepts both hybrid schemes and standalone NIST Security Level 5 `ML-KEM` (`FIPS 203`) and `ML-DSA` (`FIPS 204`), and approves standalone stateful `LMS`/`XMSS` for long-term firmware update signing.",
+      "title": "NÚKIB Quantum Threat & Quantum-Resistant Cryptography (Annex to Minimum Requirements for Cryptographic Algorithms)",
+      "milestone": "End 2030 critical key establishment · Hybrid or standalone ML-KEM/ML-DSA Level 5 · LMS/XMSS",
+      "summary": "Effective February 1, 2025, Czechia's National Cyber and Information Security Agency (NÚKIB) sets end of 2030 as the target deadline for transitioning critical-confidentiality key establishment to quantum-resistant cryptography, accepts both hybrid schemes and standalone NIST Security Level 5 `ML-KEM` (`FIPS 203`) and `ML-DSA` (`FIPS 204`), and approves standalone stateful `LMS`/`XMSS` for long-term firmware update signing.",
       "url": "https://nukib.gov.cz/download/publications_en/Annex%20to%20the%20document_Minimum%20Requirements%20for%20Cryptographic%20Algorithms.pdf"
     },
     {
@@ -2240,7 +2600,7 @@
       "status": "ongoing",
       "statusLabel": "Ongoing Initiative",
       "title": "CISA Post-Quantum Cryptography Initiative",
-      "milestone": "Federal & critical infrastructure inventory \u00b7 Quantum-readiness roadmaps",
+      "milestone": "Federal & critical infrastructure inventory · Quantum-readiness roadmaps",
       "summary": "Central CISA hub for PQC readiness guidance, quantum-readiness roadmaps, and federal/critical infrastructure migration coordination.",
       "url": "https://www.cisa.gov/topics/risk-management/quantum"
     },
@@ -2251,7 +2611,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9708 \u00b7 HSS/LMS signatures in CMS",
+      "title": "RFC 9708 · HSS/LMS signatures in CMS",
       "milestone": "Replaces RFC 8708",
       "summary": "CMS implementations can identify and verify stateful HSS/LMS signatures using a common algorithm identifier and public key format. The signing system must track which one-time keys it has used.",
       "url": "https://www.rfc-editor.org/rfc/rfc9708.html"
@@ -2264,7 +2624,7 @@
       "status": "ongoing",
       "statusLabel": "Banking Directive 364",
       "title": "Bank of Israel Directive: Banking System Preparedness for Cyber Risks Arising from Quantum Computing",
-      "milestone": "Biennial board review \u00b7 Asymmetric crypto & HNDL mapping \u00b7 Supply-chain readiness",
+      "milestone": "Biennial board review · Asymmetric crypto & HNDL mapping · Supply-chain readiness",
       "summary": "Issued January 7, 2025 under Proper Conduct of Banking Business Directive 364 to all Israeli banking corporations and licensed payment service providers, requiring board-level quantum risk reviews at least every two years, comprehensive mapping of asymmetric encryption at rest, in transit, and in cloud/backups (accounting for HNDL shelf life), third-party vendor quantum readiness clauses, and PQC testing labs.",
       "url": "https://boi.org.il/media/sm4f1ssu/202501en.pdf"
     },
@@ -2275,8 +2635,8 @@
       "category": "government",
       "status": "ongoing",
       "statusLabel": "Migration Handbook",
-      "title": "The PQC Migration Handbook (2nd Edition) \u2014 AIVD, CWI & TNO",
-      "milestone": "117-page operational guide \u00b7 Discovery, risk triage & PQChoiceAssistant",
+      "title": "The PQC Migration Handbook (2nd Edition) — AIVD, CWI & TNO",
+      "milestone": "117-page operational guide · Discovery, risk triage & PQChoiceAssistant",
       "summary": "Comprehensive second-edition operational handbook by Dutch intelligence (AIVD), CWI, and TNO covering cryptographic discovery, HNDL risk assessment, crypto-agility architecture, and algorithm selection for government and enterprise migrations.",
       "url": "https://english.aivd.nl/documents/2024/12/3/the-pqc-migration-handbook"
     },
@@ -2300,7 +2660,7 @@
       "status": "standard",
       "statusLabel": "TR 104 016 V1.1.1",
       "title": "ETSI TR 104 016: A Repeatable Framework for Quantum-Safe Migrations",
-      "milestone": "Divide-and-conquer enterprise partitioning \u00b7 Iterative dependency & risk migration",
+      "milestone": "Divide-and-conquer enterprise partitioning · Iterative dependency & risk migration",
       "summary": "ETSI TC CYBER Quantum-Safe Cryptography technical report establishing an iterative methodology for large organizations to partition complex IT estates, analyze cross-system cryptographic dependencies and risks, and execute prioritized PQC migration plans.",
       "url": "https://www.etsi.org/deliver/etsi_tr/104000_104099/104016/01.01.01_60/tr_104016v010101p.pdf"
     },
@@ -2347,9 +2707,9 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 9629 \u00b7 Key encapsulation in CMS envelopes",
+      "title": "RFC 9629 · Key encapsulation in CMS envelopes",
       "milestone": "Defines KEMRecipientInfo and updates RFC 5652",
-      "summary": "A sender uses a recipient\u2019s public key to establish a shared secret. Both sides derive a key that wraps the content key. The CMS recipient structure carries the encapsulation ciphertext and identifies the algorithms needed to recover that key.",
+      "summary": "A sender uses a recipient’s public key to establish a shared secret. Both sides derive a key that wraps the content key. The CMS recipient structure carries the encapsulation ciphertext and identifies the algorithms needed to recover that key.",
       "url": "https://www.rfc-editor.org/rfc/rfc9629.html"
     },
     {
@@ -2372,7 +2732,7 @@
       "status": "ongoing",
       "statusLabel": "Transition Doctrine",
       "title": "ANSSI Post-Quantum Cryptography Transition Doctrine & Technical FAQ",
-      "milestone": "Phase 1 hybrid optional \u00b7 Phase 2 hybrid required \u00b7 Phase 3 pure PQC",
+      "milestone": "Phase 1 hybrid optional · Phase 2 hybrid required · Phase 3 pure PQC",
       "summary": "French national cybersecurity agency (ANSSI) roadmap mandating classical+PQ hybridization for security visas and regulated products to ensure zero regression in classical security during the transition, supplemented by 2026 protocol transition guides (`TLS 1.3`, `SSHv2`, `IPsec`).",
       "url": "https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/"
     },
@@ -2384,7 +2744,7 @@
       "status": "ongoing",
       "statusLabel": "SP 1800-38 (Prelim. Draft)",
       "title": "NIST SP 1800-38: Migration to Post-Quantum Cryptography Practice Guide (Discovery & Interop)",
-      "milestone": "CBOM discovery tools \u00b7 TLS/PKI interoperability (Prelim. Drafts A\u2013C)",
+      "milestone": "CBOM discovery tools · TLS/PKI interoperability (Prelim. Drafts A–C)",
       "summary": "NIST NCCoE preliminary draft practice guide covering automated cryptographic discovery (`SP 1800-38B`), CBOM generation, and interoperability testing (`SP 1800-38C`); per NCCoE, no final edition is planned as guidance transitioned to NIST IR 8547 and white papers.",
       "url": "https://csrc.nist.gov/pubs/sp/1800/38/iprd"
     },
@@ -2408,7 +2768,7 @@
       "status": "ongoing",
       "statusLabel": "OMB M-23-02",
       "title": "OMB Memorandum M-23-02: Migrating to Post-Quantum Cryptography",
-      "milestone": "Annual federal cryptographic inventories \u00b7 HVA prioritization",
+      "milestone": "Annual federal cryptographic inventories · HVA prioritization",
       "summary": "Foundational OMB directive operationalizing NSM-10 across civilian federal agencies, mandating prioritized inventories of quantum-vulnerable cryptographic systems (focusing on High-Value Assets exposed to HNDL) and CISA/ONCD/NIST/NSA reporting.",
       "url": "https://www.whitehouse.gov/wp-content/uploads/2022/11/M-23-02-M-Memo-on-Migrating-to-Post-Quantum-Cryptography.pdf"
     },
@@ -2420,8 +2780,8 @@
       "status": "ongoing",
       "statusLabel": "Integration Study",
       "title": "ENISA Post-Quantum Cryptography: Integration Study",
-      "milestone": "Protocol & library integration \u00b7 Hybrid TLS transition guidance",
-      "summary": "European Union Agency for Cybersecurity (ENISA) technical study analyzing how to integrate post-quantum algorithms into real-world protocols (such as TLS), software libraries, and hardware systems\u2014addressing key/ciphertext bloat, interoperability, and hybrid deployment strategies.",
+      "milestone": "Protocol & library integration · Hybrid TLS transition guidance",
+      "summary": "European Union Agency for Cybersecurity (ENISA) technical study analyzing how to integrate post-quantum algorithms into real-world protocols (such as TLS), software libraries, and hardware systems—addressing key/ciphertext bloat, interoperability, and hybrid deployment strategies.",
       "url": "https://www.enisa.europa.eu/publications/post-quantum-cryptography-integration-study"
     },
     {
@@ -2432,7 +2792,7 @@
       "status": "ongoing",
       "statusLabel": "CNSA 2.0 FAQ v2.2",
       "title": "NSA Commercial National Security Algorithm Suite 2.0 (CNSA 2.0) & Quantum Computing FAQ",
-      "milestone": "2025 firmware \u00b7 2027 acquisition \u00b7 2030/2033 exclusive",
+      "milestone": "2025 firmware · 2027 acquisition · 2030/2033 exclusive",
       "summary": "Authoritative NSA technical FAQ (updated to v2.2, `PP-26-3194`) detailing NSS algorithm parameters (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`, `AES-256`, `SHA-384/512`), product category deadlines, and pure vs. hybrid interoperability rules.",
       "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF"
     },
@@ -2456,7 +2816,7 @@
       "status": "ongoing",
       "statusLabel": "Directive",
       "title": "National Security Memorandum 10 (NSM-10): Mitigating Risks to Vulnerable Cryptographic Systems",
-      "milestone": "Annual OMB federal crypto inventories \u00b7 2035 full transition",
+      "milestone": "Annual OMB federal crypto inventories · 2035 full transition",
       "summary": "U.S. executive directive establishing the whole-of-government PQC migration mandate, annual federal cryptographic inventory reporting under OMB M-23-02, and the 2035 target to mitigate quantum risks across federal systems.",
       "url": "https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2022/05/04/national-security-memorandum-on-promoting-united-states-leadership-in-quantum-computing-while-mitigating-risks-to-vulnerable-cryptographic-systems/"
     },
@@ -2469,7 +2829,7 @@
       "statusLabel": "SP 800-208",
       "title": "NIST SP 800-208: Recommendation for Stateful Hash-Based Signature Schemes (LMS & XMSS)",
       "milestone": "CNSA 2.0 approved for firmware & software code signing",
-      "summary": "Specifies `LMS`/`HSS` and `XMSS`/`XMSS^MT` stateful hash-based digital signatures with mandatory HSM state management \u2014 approved by NSA CNSA 2.0 for immediate long-lived firmware and boot-ROM signing.",
+      "summary": "Specifies `LMS`/`HSS` and `XMSS`/`XMSS^MT` stateful hash-based digital signatures with mandatory HSM state management — approved by NSA CNSA 2.0 for immediate long-lived firmware and boot-ROM signing.",
       "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
     },
     {
@@ -2480,8 +2840,8 @@
       "status": "standard",
       "statusLabel": "TR 103 619 V1.1.1",
       "title": "ETSI TR 103 619: Migration Strategies and Recommendations to Quantum-Safe Schemes",
-      "milestone": "3-stage framework: inventory \u00b7 migration plan \u00b7 execution",
-      "summary": "Foundational ETSI TC CYBER Quantum-Safe Cryptography technical report establishing a structured three-stage enterprise migration methodology\u2014cryptographic inventory compilation, risk-prioritized migration planning based on data shelf-life, and phased hybrid/post-quantum execution.",
+      "milestone": "3-stage framework: inventory · migration plan · execution",
+      "summary": "Foundational ETSI TC CYBER Quantum-Safe Cryptography technical report establishing a structured three-stage enterprise migration methodology—cryptographic inventory compilation, risk-prioritized migration planning based on data shelf-life, and phased hybrid/post-quantum execution.",
       "url": "https://www.etsi.org/deliver/etsi_tr/103600_103699/103619/01.01.01_60/tr_103619v010101p.pdf"
     },
     {
@@ -2491,7 +2851,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 8784 \u00b7 Post-quantum preshared keys in IKEv2",
+      "title": "RFC 8784 · Post-quantum preshared keys in IKEv2",
       "milestone": "Additional shared secret for IPsec key derivation",
       "summary": "VPN peers can mix an independently provisioned secret into key derivation. Operators choose whether that secret is mandatory for a peer. Allowing connections without it leaves a fallback path to check during migration.",
       "url": "https://www.rfc-editor.org/rfc/rfc8784.html"
@@ -2503,7 +2863,7 @@
       "category": "standards",
       "status": "standard",
       "statusLabel": "Standards Track",
-      "title": "RFC 8778 \u00b7 HSS/LMS signatures in COSE",
+      "title": "RFC 8778 · HSS/LMS signatures in COSE",
       "milestone": "CBOR encoding for stateful hash-based signatures",
       "summary": "The specification assigns COSE identifiers and defines how to carry HSS/LMS public keys and signatures. It gives verifiers a common format for checking objects signed with the schemes from RFC 8554.",
       "url": "https://www.rfc-editor.org/rfc/rfc8778.html"
@@ -2515,7 +2875,7 @@
       "category": "standards",
       "status": "ongoing",
       "statusLabel": "Informational RFC",
-      "title": "RFC 8554 \u00b7 Leighton-Micali signatures and hierarchical signing",
+      "title": "RFC 8554 · Leighton-Micali signatures and hierarchical signing",
       "milestone": "LMS and HSS key formats",
       "summary": "LMS signs a finite number of messages with one tree. HSS lets a parent tree certify new signing trees. Implementations must keep track of the one-time keys used by each signer.",
       "url": "https://www.rfc-editor.org/rfc/rfc8554.html"
@@ -2527,11 +2887,11 @@
       "category": "standards",
       "status": "ongoing",
       "statusLabel": "Informational RFC",
-      "title": "RFC 8391 \u00b7 XMSS and multi-tree XMSS",
+      "title": "RFC 8391 · XMSS and multi-tree XMSS",
       "milestone": "State management for hash-based signing",
       "summary": "XMSS uses WOTS+ one-time signatures in a Merkle tree. The multi-tree variant connects several layers of trees. A signer must save its updated private key state after each operation to prevent reuse.",
       "url": "https://www.rfc-editor.org/rfc/rfc8391.html"
     }
   ],
-  "updated": "2026-12-18"
+  "updated": "2026-12-23"
 }

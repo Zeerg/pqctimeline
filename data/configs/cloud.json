@@ -2292,5 +2292,416 @@
         "url": "https://vercel.com/changelog/ecdsa-p-384-is-now-the-default-for-tls-certificates-on-vercel"
       }
     ]
+  },
+  {
+    "id": "aws-secrets-manager-pqc",
+    "name": "AWS Secrets Manager (Post-Quantum TLS)",
+    "category": "cloud",
+    "lang": "java",
+    "filename": "SecretsManagerPqTls.java",
+    "minVersion": "AWS SDK for Java 2.x · aws-crt-client 2.20.0+",
+    "support": "Hybrid PQ-TLS via AWS CRT / s2n-tls (non-China Regions)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "AWS Secrets Manager enables hybrid ML-KEM key exchange via AwsCrtAsyncHttpClient.builder().postQuantumTlsEnabled(true) (backed by s2n-tls) without exposing a customer knob to restrict calls exclusively to ML-KEM-1024.",
+      "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/pqtls.html"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "aws",
+      "secrets manager",
+      "aws-crt-client",
+      "s2n-tls",
+      "ml-kem",
+      "cloudtrail",
+      "tlsDetails"
+    ],
+    "summary": "Enables hybrid post-quantum TLS for AWS Secrets Manager API calls using the AWS SDK for Java 2.x AWS Common Runtime (`aws-crt-client`) and audits `tlsDetails.keyExchange` in AWS CloudTrail.",
+    "note": "Secrets Manager supports hybrid post-quantum TLS in all AWS Regions except China Regions. The AWS Workload Credentials Provider prefers ML-KEM hybrid key exchange by default. In CloudTrail records for Secrets Manager API calls, verify `tlsDetails.keyExchange` (example values in CloudTrail docs include `X25519MLKEM768` for PQ TLS 1.3, `x25519` for classical TLS 1.3, and `secp256r1` for TLS 1.2).",
+    "verify": {
+      "hybrid": "aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventSource,AttributeValue=secretsmanager.amazonaws.com --max-results 5 --query 'Events[].CloudTrailEvent' --output text",
+      "cnsa2": "aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventSource,AttributeValue=secretsmanager.amazonaws.com --max-results 5 --query 'Events[].CloudTrailEvent' --output text",
+      "compat": "aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventSource,AttributeValue=secretsmanager.amazonaws.com --max-results 5 --query 'Events[].CloudTrailEvent' --output text"
+    },
+    "templates": {
+      "hybrid": [
+        "// SecretsManagerPqTls.java — AWS SDK for Java 2.x + aws-crt-client (Hybrid PQ-TLS)",
+        "// Maven dependency: software.amazon.awssdk:aws-crt-client:2.20.0 (or latest)",
+        "import software.amazon.awssdk.http.async.SdkAsyncHttpClient;",
+        "import software.amazon.awssdk.http.crt.AwsCrtAsyncHttpClient;",
+        "import software.amazon.awssdk.services.secretsmanager.SecretsManagerAsyncClient;",
+        "",
+        "SdkAsyncHttpClient awsCrtHttpClient = AwsCrtAsyncHttpClient.builder()",
+        "    .postQuantumTlsEnabled(true)",
+        "    .build();",
+        "",
+        "SecretsManagerAsyncClient secretsManagerAsync = SecretsManagerAsyncClient.builder()",
+        "    .httpClient(awsCrtHttpClient)",
+        "    .build();"
+      ],
+      "cnsa2": [
+        "// SecretsManagerPqTls.java — Audit Negotiated Key Exchange via AWS CloudTrail",
+        "// GAP: postQuantumTlsEnabled(true) delegates group negotiation to s2n-tls",
+        "// and AWS Secrets Manager with no ML-KEM-1024-only client selector.",
+        "import software.amazon.awssdk.http.async.SdkAsyncHttpClient;",
+        "import software.amazon.awssdk.http.crt.AwsCrtAsyncHttpClient;",
+        "import software.amazon.awssdk.services.secretsmanager.SecretsManagerAsyncClient;",
+        "",
+        "SdkAsyncHttpClient awsCrtHttpClient = AwsCrtAsyncHttpClient.builder()",
+        "    .postQuantumTlsEnabled(true)",
+        "    .build();",
+        "",
+        "SecretsManagerAsyncClient secretsManagerAsync = SecretsManagerAsyncClient.builder()",
+        "    .httpClient(awsCrtHttpClient)",
+        "    .build();",
+        "// Inspect CloudTrail event record field: tlsDetails.keyExchange"
+      ],
+      "compat": [
+        "// SecretsManagerPqTls.java — Transitional (Hybrid PQ-TLS with Automatic Classical Fallback)",
+        "// Note: postQuantumTlsEnabled(true) combines classical and post-quantum elements",
+        "// and is available in all AWS Regions except China Regions.",
+        "import software.amazon.awssdk.http.async.SdkAsyncHttpClient;",
+        "import software.amazon.awssdk.http.crt.AwsCrtAsyncHttpClient;",
+        "import software.amazon.awssdk.services.secretsmanager.SecretsManagerAsyncClient;",
+        "",
+        "SdkAsyncHttpClient awsCrtHttpClient = AwsCrtAsyncHttpClient.builder()",
+        "    .postQuantumTlsEnabled(true)",
+        "    .build();",
+        "",
+        "SecretsManagerAsyncClient secretsManagerAsync = SecretsManagerAsyncClient.builder()",
+        "    .httpClient(awsCrtHttpClient)",
+        "    .build();"
+      ]
+    },
+    "references": [
+      {
+        "label": "AWS Secrets Manager User Guide: Post-Quantum TLS",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/pqtls.html"
+      },
+      {
+        "label": "AWS CloudTrail Reference: tlsDetails.keyExchange Record Field",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html"
+      },
+      {
+        "label": "AWS Secrets Manager User Guide: Secret Encryption and Decryption",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html"
+      }
+    ]
+  },
+  {
+    "id": "clever-cloud-kms-pqc",
+    "name": "Clever Cloud Secrets & Keys (ML-KEM Transit KMS)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "clever-cloud-kms-pqc.sh",
+    "minVersion": "Secrets & Keys (Private Access)",
+    "support": "Pure ML-KEM-512/768/1024 + Hybrid X-Wing & P-384",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "clever cloud",
+      "kms",
+      "vault transit",
+      "ml-kem",
+      "ML-KEM-1024",
+      "x-wing",
+      "p-384",
+      "sovereign cloud"
+    ],
+    "summary": "Creates pure FIPS 203 `ML-KEM` (512/768/1024) and hybrid (`ML-KEM-768+X25519` X-Wing, `ML-KEM-1024+P-384`) encryption keys via Clever Cloud's Vault-compatible Transit KMS API.",
+    "note": "Secrets & Keys (KMS) is in private access. Choosing `ml-kem` or `hybrid` Transit keys is one-way: HashiCorp Vault and OpenBao Transit engines do not support these key types and cannot decrypt ciphertexts created with them. Sign, verify, and HMAC return HTTP 400; each ciphertext carries 0.8–1.7 KB of overhead (vs 61 bytes for AES). Third parties without KMS credentials can encrypt offline using the exported `public_key` (PEM for pure ML-KEM) or `hybrid_public_key` (base64 for hybrid keys).",
+    "verify": {
+      "hybrid": "curl -sS -H \"X-Vault-Token: $VAULT_TOKEN\" \"$VAULT_ADDR/v1/transit/keys/partner-inbox\" | jq -r '.data.keys[(.data.latest_version|tostring)].public_key'",
+      "cnsa2": "curl -sS -H \"X-Vault-Token: $VAULT_TOKEN\" \"$VAULT_ADDR/v1/transit/keys/archive-ml-kem-1024\" | jq -r '.data.keys[(.data.latest_version|tostring)].public_key'",
+      "compat": "curl -sS -H \"X-Vault-Token: $VAULT_TOKEN\" \"$VAULT_ADDR/v1/transit/keys/archive\" | jq -r '.data.keys[(.data.latest_version|tostring)].hybrid_public_key'"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# clever-cloud-kms-pqc.sh — Hybrid ML-KEM-768 + X25519 (X-Wing) & Pure ML-KEM-768",
+        "set -euo pipefail",
+        "",
+        "# Pure ML-KEM-768 (parameter_set: 512, 768, or 1024)",
+        "curl -sS -H \"X-Vault-Token: $VAULT_TOKEN\" -H \"Content-Type: application/json\" \\",
+        "  -X POST \"$VAULT_ADDR/v1/transit/keys/partner-inbox\" \\",
+        "  -d '{\"type\":\"ml-kem\",\"parameter_set\":\"768\"}'",
+        "",
+        "# Hybrid ML-KEM-768 + X25519 (X-Wing)",
+        "curl -sS -H \"X-Vault-Token: $VAULT_TOKEN\" -H \"Content-Type: application/json\" \\",
+        "  -X POST \"$VAULT_ADDR/v1/transit/keys/archive\" \\",
+        "  -d '{\"type\":\"hybrid\",\"hybrid_key_type_pqc\":\"ml-kem\",\"parameter_set\":\"768\",\"hybrid_key_type_ec\":\"x25519\"}'"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# clever-cloud-kms-pqc.sh — Pure ML-KEM-1024 & Hybrid ML-KEM-1024 + P-384",
+        "set -euo pipefail",
+        "",
+        "# Pure ML-KEM-1024",
+        "curl -sS -H \"X-Vault-Token: $VAULT_TOKEN\" -H \"Content-Type: application/json\" \\",
+        "  -X POST \"$VAULT_ADDR/v1/transit/keys/archive-ml-kem-1024\" \\",
+        "  -d '{\"type\":\"ml-kem\",\"parameter_set\":\"1024\"}'",
+        "",
+        "# Hybrid ML-KEM-1024 + P-384",
+        "curl -sS -H \"X-Vault-Token: $VAULT_TOKEN\" -H \"Content-Type: application/json\" \\",
+        "  -X POST \"$VAULT_ADDR/v1/transit/keys/archive-ml-kem-1024-p384\" \\",
+        "  -d '{\"type\":\"hybrid\",\"hybrid_key_type_pqc\":\"ml-kem\",\"parameter_set\":\"1024\",\"hybrid_key_type_ec\":\"p384\"}'"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# clever-cloud-kms-pqc.sh — Hybrid X-Wing Key + Classical AES-256-GCM96 Transit Key",
+        "set -euo pipefail",
+        "",
+        "curl -sS -H \"X-Vault-Token: $VAULT_TOKEN\" -H \"Content-Type: application/json\" \\",
+        "  -X POST \"$VAULT_ADDR/v1/transit/keys/archive\" \\",
+        "  -d '{\"type\":\"hybrid\",\"hybrid_key_type_pqc\":\"ml-kem\",\"parameter_set\":\"768\",\"hybrid_key_type_ec\":\"x25519\"}'",
+        "",
+        "curl -sS -H \"X-Vault-Token: $VAULT_TOKEN\" -H \"Content-Type: application/json\" \\",
+        "  -X POST \"$VAULT_ADDR/v1/transit/keys/customer-data\" \\",
+        "  -d '{\"type\":\"aes256-gcm96\"}'"
+      ]
+    },
+    "references": [
+      {
+        "label": "Clever Cloud Documentation: Post-Quantum Keys with ML-KEM",
+        "url": "https://www.clever.cloud/developers/doc/security/kms/post-quantum/"
+      },
+      {
+        "label": "Clever Cloud Documentation: Key Management with Transit",
+        "url": "https://www.clever.cloud/developers/doc/security/kms/keys/"
+      }
+    ]
+  },
+  {
+    "id": "s3ns-lb-pqc",
+    "name": "S3NS Trusted Cloud Load Balancing (sslPolicies)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "s3ns-ssl-policy-pqc.sh",
+    "minVersion": "Compute REST API 2026-11-01",
+    "support": "postQuantumKeyExchange (X25519MLKEM768)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "S3NS Compute Engine sslPolicies.patch exposes postQuantumKeyExchange with values DEFAULT, ENABLED, or DEFERRED controlling X25519MLKEM768 negotiation only; there is no ML-KEM-1024-only selector.",
+      "url": "https://documentation.s3ns.fr/compute/docs/reference/rest/2026-11-01/sslPolicies/patch"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "s3ns",
+      "secnumcloud",
+      "sovereign cloud",
+      "load balancer",
+      "sslPolicies",
+      "postQuantumKeyExchange",
+      "X25519MLKEM768"
+    ],
+    "summary": "Patches S3NS PREMI3NS Compute Engine global SSL policies (`$apiVersion=2026-11-01`) to explicitly enable, default, or defer `X25519MLKEM768` post-quantum key exchange on load balancers.",
+    "note": "In the `2026-11-01` API reference, `postQuantumKeyExchange` accepts `DEFAULT` (allows `X25519MLKEM768` after October 2026, matching the behavior when no SSL policy is attached), `ENABLED` (allows `X25519MLKEM768` immediately), or `DEFERRED` (disallows it until October 2027). When setting `minTlsVersion` to `TLS_1_3`, `profile` must be `RESTRICTED`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_2 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# s3ns-ssl-policy-pqc.sh — Explicitly Enable X25519MLKEM768 on S3NS Load Balancer",
+        "set -euo pipefail",
+        "PROJECT_ID=\"my-s3ns-project\"",
+        "POLICY_NAME=\"{{domain_slug}}-pqc-tls13\"",
+        "",
+        "curl -sS -X PATCH \\",
+        "  -H \"Authorization: Bearer $ACCESS_TOKEN\" \\",
+        "  -H \"Content-Type: application/json\" \\",
+        "  \"https://compute.s3nsapis.fr/compute/v1/projects/${PROJECT_ID}/global/sslPolicies/${POLICY_NAME}?\\$apiVersion=2026-11-01\" \\",
+        "  -d '{",
+        "    \"profile\": \"RESTRICTED\",",
+        "    \"minTlsVersion\": \"TLS_1_3\",",
+        "    \"postQuantumKeyExchange\": \"ENABLED\"",
+        "  }'"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# s3ns-ssl-policy-pqc.sh — Strict TLS 1.3 RESTRICTED Profile (No ML-KEM-1024 Enum)",
+        "# GAP: postQuantumKeyExchange supports DEFAULT, ENABLED, or DEFERRED for X25519MLKEM768 only.",
+        "set -euo pipefail",
+        "PROJECT_ID=\"my-s3ns-project\"",
+        "POLICY_NAME=\"{{domain_slug}}-tls13-restricted\"",
+        "",
+        "curl -sS -X PATCH \\",
+        "  -H \"Authorization: Bearer $ACCESS_TOKEN\" \\",
+        "  -H \"Content-Type: application/json\" \\",
+        "  \"https://compute.s3nsapis.fr/compute/v1/projects/${PROJECT_ID}/global/sslPolicies/${POLICY_NAME}?\\$apiVersion=2026-11-01\" \\",
+        "  -d '{",
+        "    \"profile\": \"RESTRICTED\",",
+        "    \"minTlsVersion\": \"TLS_1_3\",",
+        "    \"postQuantumKeyExchange\": \"ENABLED\"",
+        "  }'"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# s3ns-ssl-policy-pqc.sh — Transitional (TLS 1.2 Floor + Default PQ Rollout or Defer)",
+        "# Use \"DEFERRED\" only as a temporary waiver for broken middleboxes (re-enables Oct 2027).",
+        "set -euo pipefail",
+        "PROJECT_ID=\"my-s3ns-project\"",
+        "POLICY_NAME=\"{{domain_slug}}-compat\"",
+        "",
+        "curl -sS -X PATCH \\",
+        "  -H \"Authorization: Bearer $ACCESS_TOKEN\" \\",
+        "  -H \"Content-Type: application/json\" \\",
+        "  \"https://compute.s3nsapis.fr/compute/v1/projects/${PROJECT_ID}/global/sslPolicies/${POLICY_NAME}?\\$apiVersion=2026-11-01\" \\",
+        "  -d '{",
+        "    \"profile\": \"MODERN\",",
+        "    \"minTlsVersion\": \"TLS_1_2\",",
+        "    \"postQuantumKeyExchange\": \"DEFAULT\"",
+        "  }'"
+      ]
+    },
+    "references": [
+      {
+        "label": "S3NS Compute Engine REST API 2026-11-01: sslPolicies.patch",
+        "url": "https://documentation.s3ns.fr/compute/docs/reference/rest/2026-11-01/sslPolicies/patch"
+      },
+      {
+        "label": "S3NS: PREMI3NS Trusted Cloud Overview",
+        "url": "https://www.s3ns.io/en/offers/premi3ns-trusted-cloud"
+      }
+    ]
+  },
+  {
+    "id": "akamai-edge-origin-pqc",
+    "name": "Akamai CDN (Property Manager pqcClientToEdge & pqcOrigin)",
+    "category": "cloud",
+    "lang": "json",
+    "filename": "akamai-papi-pqc.json",
+    "minVersion": "PAPI rule format latest (v1.0 / v1.2 beta)",
+    "support": "X25519MLKEM768 (Client & Origin)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Akamai Property Manager pqcClientToEdge (v1.0, default enabled) and pqcOrigin (v1.2, custom origins only) expose only a boolean enabled option for TLS 1.3 X25519MLKEM768 and do not provide a selector for SecP384r1MLKEM1024.",
+      "url": "https://techdocs.akamai.com/property-mgr/reference/latest-pqc-origin"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "akamai",
+      "cdn",
+      "edge",
+      "origin",
+      "papi",
+      "pqcClientToEdge",
+      "pqcOrigin",
+      "X25519MLKEM768"
+    ],
+    "summary": "Configures Akamai Property Manager `pqcClientToEdge` (v1.0) and `pqcOrigin` (v1.2) PAPI rule behaviors to negotiate TLS 1.3 `X25519MLKEM768` hybrid key exchange between clients, Akamai edge servers, and custom origins.",
+    "note": "Both behaviors are listed as Beta (`possible breaking changes`) in the `latest` Property Manager rule format (updated Dec 2026). `pqcClientToEdge` is enabled by default for Enhanced TLS and Standard TLS hostnames whose certificates have TLS 1.3 enabled; `pqcOrigin` requires a custom origin supporting TLS 1.3 and `X25519MLKEM768`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -brief </dev/null",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "{",
+        "  \"rules\": {",
+        "    \"name\": \"default\",",
+        "    \"behaviors\": [",
+        "      {",
+        "        \"name\": \"origin\",",
+        "        \"options\": {",
+        "          \"originType\": \"CUSTOMER\",",
+        "          \"hostname\": \"origin.{{domain}}\"",
+        "        }",
+        "      },",
+        "      {",
+        "        \"name\": \"pqcClientToEdge\",",
+        "        \"options\": {",
+        "          \"enabled\": true",
+        "        }",
+        "      },",
+        "      {",
+        "        \"name\": \"pqcOrigin\",",
+        "        \"options\": {",
+        "          \"enabled\": true",
+        "        }",
+        "      }",
+        "    ]",
+        "  }",
+        "}"
+      ],
+      "cnsa2": [
+        "{",
+        "  \"rules\": {",
+        "    \"name\": \"default\",",
+        "    \"behaviors\": [",
+        "      {",
+        "        \"name\": \"origin\",",
+        "        \"options\": {",
+        "          \"originType\": \"CUSTOMER\",",
+        "          \"hostname\": \"origin.{{domain}}\"",
+        "        }",
+        "      },",
+        "      {",
+        "        \"name\": \"pqcClientToEdge\",",
+        "        \"options\": {",
+        "          \"enabled\": true",
+        "        }",
+        "      },",
+        "      {",
+        "        \"name\": \"pqcOrigin\",",
+        "        \"options\": {",
+        "          \"enabled\": true",
+        "        }",
+        "      }",
+        "    ],",
+        "    \"comments\": \"GAP: PAPI pqcClientToEdge/pqcOrigin expose boolean enabled for X25519MLKEM768 only; no CNSA 2.0 Level 5 group selector exists.\"",
+        "  }",
+        "}"
+      ],
+      "compat": [
+        "{",
+        "  \"rules\": {",
+        "    \"name\": \"default\",",
+        "    \"behaviors\": [",
+        "      {",
+        "        \"name\": \"origin\",",
+        "        \"options\": {",
+        "          \"originType\": \"CUSTOMER\",",
+        "          \"hostname\": \"origin.{{domain}}\"",
+        "        }",
+        "      },",
+        "      {",
+        "        \"name\": \"pqcClientToEdge\",",
+        "        \"options\": {",
+        "          \"enabled\": true",
+        "        }",
+        "      },",
+        "      {",
+        "        \"name\": \"pqcOrigin\",",
+        "        \"options\": {",
+        "          \"enabled\": false",
+        "        }",
+        "      }",
+        "    ]",
+        "  }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Akamai Property Manager API: pqcClientToEdge (latest)",
+        "url": "https://techdocs.akamai.com/property-mgr/reference/latest-pqc-client-to-edge"
+      },
+      {
+        "label": "Akamai Property Manager API: pqcOrigin (latest)",
+        "url": "https://techdocs.akamai.com/property-mgr/reference/latest-pqc-origin"
+      },
+      {
+        "label": "Akamai Property Manager Docs: PQC Client to Edge",
+        "url": "https://techdocs.akamai.com/property-mgr/docs/pqc-client-to-edge"
+      },
+      {
+        "label": "Akamai Property Manager Docs: PQC to Origin",
+        "url": "https://techdocs.akamai.com/property-mgr/docs/pqc-origin"
+      }
+    ]
   }
 ]

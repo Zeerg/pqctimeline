@@ -1,0 +1,53 @@
+{
+  "id": "clavister",
+  "name": "Clavister",
+  "group": "net-sec",
+  "cryptoStack": "cOS Core 15.00.10 · TLS 1.3 X25519MLKEM768 · SSH Hybrid ML-KEM & ML-DSA · IPsec/IKEv2 (RSA-PSS)",
+  "posture": "Shipped hybrid X25519MLKEM768 TLS 1.3 (enabled by default) in cOS Core 15.00.05 and SSH Server hybrid ML-KEM/ML-DSA support in 15.00.08; IPsec/IKEv2 PQC is not documented",
+  "roadmapUrl": "https://docs.clavister.com/repo/cos-core-release-notes/15.00/doc/index.html",
+  "updated": "2026-12-23",
+  "summary": "Clavister added post-quantum cryptography (PQC) support in `cOS Core` 15.00. `cOS Core 15.00.05` introduced PQC algorithms for TLS across `RemoteMgmtHTTPS`, `OneConnect`, `TLS ALG`, `UserAuth`, and `LW-HTTPS` ALG block pages, with `TLS_X25519MLKEM768` enabled by default (`Default: Yes`) in `SSLSettings` (`cOS Core 15.00.10` CLI Reference). `cOS Core 15.00.08` added PQC support in the SSH Server, including hybrid `ML-KEM` and `ML-DSA` keys. No `RFC 9370` or `ML-KEM` support is documented for IPsec/IKEv2 tunnels in the `cOS Core 15.00.10` release notes.",
+  "products": [
+    {
+      "name": "cOS Core TLS Stack (NGFW / OneConnect / TLS ALG / Admin UI)",
+      "type": "Next-Generation Firewall & SSL VPN TLS",
+      "surface": "RemoteMgmtHTTPS · OneConnect · TLS ALG · UserAuth · LW-HTTPS",
+      "status": "ready",
+      "statusLabel": "Hybrid Ready (15.00.05+)",
+      "details": [
+        "`cOS Core 15.00.05` added PQC algorithm support for TLS covering `OneConnect`, `TLS ALG`, the Admin Web User Interface, and Web Authentication.",
+        "In `cOS Core 15.00.10`, `SSLSettings` exposes `TLS_X25519MLKEM768` with `Default: Yes`, alongside classical `TLS_X25519` and `TLS_secp384r1` (`Default: Yes`) across `RemoteMgmtHTTPS`, `OneConnect`, `TLS ALG`, `UserAuth`, and `LW-HTTPS` ALG block pages."
+      ]
+    },
+    {
+      "name": "cOS Core SSH Server",
+      "type": "Firewall Administrative SSH",
+      "surface": "SSH Key Exchange & Host/Auth Keys",
+      "status": "ready",
+      "statusLabel": "Hybrid Ready (15.00.08+)",
+      "details": [
+        "`cOS Core 15.00.08` added PQC support to the SSH Server, including hybrid `ML-KEM` key exchange and `ML-DSA` keys."
+      ]
+    },
+    {
+      "name": "cOS Core IPsec / IKEv2 VPN",
+      "type": "Site-to-Site & Remote IPsec VPN",
+      "surface": "IKEv2 · IPsec Tunnels",
+      "status": "impacted",
+      "statusLabel": "Classical Only (Not Documented)",
+      "details": [
+        "`cOS Core 15.00.05` added `RSA-PSS` certificates and digital signatures for IKE/IPsec, but no `RFC 9370`, `ML-KEM`, or `PPK` post-quantum support is documented for IPsec/IKEv2 in the `cOS Core 15.00.10` release notes."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Clavister cOS Core 15.00.10 Release Notes (15.00.05 TLS PQC & 15.00.08 SSH PQC)",
+      "url": "https://docs.clavister.com/repo/cos-core-release-notes/15.00/doc/index.html"
+    },
+    {
+      "label": "Clavister cOS Core 15.00.10 CLI Reference Guide — 3.142. SSLSettings (TLS_X25519MLKEM768)",
+      "url": "https://docs.clavister.com/repo/cos-core-cli-reference-guide/15.00/doc/ch03s142.html"
+    }
+  ]
+}

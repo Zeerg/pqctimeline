@@ -3421,5 +3421,415 @@
         "url": "https://www.thalesdocs.com/gphsm/luna/7/docs/network/Content/sdk/extensions/pqc/ML-KEM_programming_guide.htm"
       }
     ]
+  },
+  {
+    "id": "wolftpm-pqc",
+    "name": "wolfTPM (TPM 2.0 v1.85 ML-KEM & ML-DSA)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "wolftpm-pqc-build.sh",
+    "minVersion": "wolfTPM (TCG v1.85) · wolfSSL 5.9.4+ (for PQ TLS 1.3)",
+    "support": "ML-KEM-512/768/1024 + ML-DSA-44/65/87 (fwTPM & QVault)",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "wolftpm",
+      "tpm 2.0",
+      "tcg v1.85",
+      "sealsq",
+      "qvault",
+      "fwtpm",
+      "ML-KEM-1024",
+      "ML-DSA-87"
+    ],
+    "summary": "Builds wolfSSL and wolfTPM with TCG TPM 2.0 Library Specification v1.85 post-quantum commands (`ML-KEM` and `ML-DSA`) for software fwTPM testing or SEALSQ QVault silicon.",
+    "note": "wolfTPM supports both the in-tree software `fwTPM` server (via `--enable-fwtpm --enable-swtpm --enable-pqc`) and SEALSQ QVault TPM-185 hardware (`--enable-sealsq --enable-pqc`). Check with SEALSQ for current production and certification status beyond engineering samples. Full PQ TLS 1.3 signing with a TPM-resident ML-DSA key requires wolfSSL 5.9.4-stable or later so `wc_MlDsaKey_SignCtx` routes through the crypto callback.",
+    "verify": {
+      "hybrid": "./examples/pqc/mlkem_encap && ./examples/pqc/mldsa_sign",
+      "cnsa2": "./examples/pqc/mlkem_encap -mlkem=1024 && ./examples/pqc/mldsa_sign -mldsa=87",
+      "compat": "./examples/pqc/mlkem_encap -mlkem=512 && ./examples/pqc/mldsa_sign -mldsa=44"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# wolftpm-pqc-build.sh — Build wolfSSL + wolfTPM fwTPM (ML-KEM-768 + ML-DSA-65 defaults)",
+        "set -euo pipefail",
+        "",
+        "# 1. Build wolfSSL with ML-DSA and ML-KEM enabled for wolfTPM",
+        "./configure --enable-wolftpm --enable-pkcallbacks --enable-keygen \\",
+        "  --enable-mldsa --enable-mlkem \\",
+        "  --enable-harden CFLAGS=\"-DWC_RSA_NO_PADDING\"",
+        "make && sudo make install",
+        "",
+        "# 2. Build wolfTPM with software fwTPM and v1.85 PQC subset",
+        "./configure --enable-fwtpm --enable-swtpm --enable-pqc",
+        "make",
+        "",
+        "# 3. Run default ML-KEM-768 encapsulation and ML-DSA-65 signing examples",
+        "./examples/pqc/mlkem_encap",
+        "./examples/pqc/mldsa_sign"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# wolftpm-pqc-build.sh — CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87 on QVault or fwTPM)",
+        "set -euo pipefail",
+        "",
+        "# Hardware TPM (SEALSQ QVault): replace --enable-fwtpm --enable-swtpm with --enable-sealsq",
+        "./configure --enable-sealsq --enable-pqc",
+        "make",
+        "",
+        "# Run ML-KEM-1024 encapsulation and ML-DSA-87 signing round-trips",
+        "./examples/pqc/mlkem_encap -mlkem=1024 | tee wolftpm-mlkem1024.log",
+        "./examples/pqc/mldsa_sign -mldsa=87 | tee wolftpm-mldsa87.log"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# wolftpm-pqc-build.sh — Footprint-Trimmed CMake / Verify-Only Build",
+        "set -euo pipefail",
+        "",
+        "# Optional Autotools footprint trim (ML-DSA verify-only + ML-KEM encapsulate-only):",
+        "./configure --enable-pqc --enable-mldsa=verify-only --enable-mlkem=enc",
+        "make",
+        "",
+        "# Full v1.85 feature set via CMake against an installed wolfSSL prefix:",
+        "# cmake .. -DWITH_WOLFSSL=/prefix/to/wolfssl -DWOLFTPM_FWTPM=yes -DWOLFTPM_INTERFACE=SWTPM -DWOLFTPM_V185=yes"
+      ]
+    },
+    "references": [
+      {
+        "label": "wolfTPM Manual: Post-Quantum Cryptography (TCG TPM 2.0 v1.85)",
+        "url": "https://www.wolfssl.com/documentation/manuals/wolftpm/post-quantum.html"
+      },
+      {
+        "label": "wolfTPM Manual: Firmware TPM (fwTPM) Post-Quantum Guide",
+        "url": "https://www.wolfssl.com/documentation/manuals/wolftpm/fwtpm/post-quantum.html"
+      },
+      {
+        "label": "wolfSSL/wolfTPM Repository (GitHub)",
+        "url": "https://github.com/wolfSSL/wolfTPM"
+      }
+    ]
+  },
+  {
+    "id": "ibm-db2-gskit-pqc",
+    "name": "IBM Db2 12.1.5+ (GSKit 9 TLS 1.3 PQC)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "db2-gskit9-pqc.sh",
+    "minVersion": "IBM Db2 12.1.5+ (GSKit 9)",
+    "support": "Hybrid & Pure ML-KEM-768/1024",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "ibm db2",
+      "gskit 9",
+      "database",
+      "tls 1.3",
+      "SSL_CIPHERSPECS",
+      "SECP384R1MLKEM1024",
+      "MLKEM1024",
+      "cnsa 2.0"
+    ],
+    "summary": "Configures IBM Db2 `12.1.5+` (GSKit 9) server TLS 1.3 via `SSL_VERSIONS` and comma-separated `SSL_CIPHERSPECS` with hybrid `X25519MLKEM768`, `SECP256R1MLKEM768`, `SECP384R1MLKEM1024`, or pure `MLKEM768` / `MLKEM1024` groups.",
+    "note": "In IBM Db2 `12.1.5+`, `SSL_CIPHERSPECS` values must be separated by commas with no spaces. Hybrid groups (`X25519MLKEM768`, `SECP256R1MLKEM768`, `SECP384R1MLKEM1024`) are enabled by default in non-strict FIPS compatibility and `NOFIPS` modes; pure `MLKEM768` and `MLKEM1024` are not enabled by default and must be listed explicitly. All five ML-KEM groups are disabled in strict FIPS mode.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:50001 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:50001 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:50001 -servername {{domain}} -tls1_2 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# db2-gskit9-pqc.sh — IBM Db2 12.1.5+ Hybrid Modern (TLS 1.3 + ML-KEM-768 Hybrids)",
+        "# Requires NOFIPS or FIPS compatibility mode (ML-KEM groups are disabled in strict FIPS mode).",
+        "set -euo pipefail",
+        "db2 update dbm cfg using SSL_VERSIONS TLSV13",
+        "db2 update dbm cfg using SSL_CIPHERSPECS TLS_AES_256_GCM_SHA384,X25519MLKEM768,SECP256R1MLKEM768",
+        "db2stop force && db2start"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# db2-gskit9-pqc.sh — IBM Db2 12.1.5+ CNSA 2.0 Level 5 (SECP384R1MLKEM1024 / MLKEM1024)",
+        "# Note: pure MLKEM1024 is disabled by default and must be explicitly listed; disabled in strict FIPS mode.",
+        "set -euo pipefail",
+        "db2 update dbm cfg using SSL_VERSIONS TLSV13",
+        "db2 update dbm cfg using SSL_CIPHERSPECS TLS_AES_256_GCM_SHA384,SECP384R1MLKEM1024,MLKEM1024",
+        "db2stop force && db2start"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# db2-gskit9-pqc.sh — IBM Db2 12.1.5+ Transitional (TLS 1.3 + TLS 1.2 Fallback)",
+        "set -euo pipefail",
+        "db2 update dbm cfg using SSL_VERSIONS TLSV13,TLSV12",
+        "db2 update dbm cfg using SSL_CIPHERSPECS TLS_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,X25519MLKEM768,SECP256R1MLKEM768,SECP384R1",
+        "db2stop force && db2start"
+      ]
+    },
+    "references": [
+      {
+        "label": "IBM Db2 12.1.x Docs: ssl_cipherspecs (TLS 1.3 PQC Key Exchange Groups)",
+        "url": "https://www.ibm.com/docs/en/db2/12.1.x?topic=parameters-ssl-cipherspecs-supported-cipher-specifications-server"
+      }
+    ]
+  },
+  {
+    "id": "kryoptic-pkcs11-pqc",
+    "name": "Kryoptic (Rust PKCS #11 v3.2 Soft Token)",
+    "category": "pki-disk",
+    "lang": "toml",
+    "filename": "kryoptic-pqc.conf",
+    "minVersion": "Kryoptic v1.5.5 · OpenSSL 3.5.0+",
+    "support": "ML-KEM, ML-DSA & SLH-DSA (--features pqc)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Kryoptic's kryoptic.conf mechanisms allowlist filters PKCS #11 mechanisms (such as CKM_ML_KEM and CKM_ML_KEM_KEY_PAIR_GEN) rather than restricting a token slot exclusively to ML-KEM-1024; parameter sets (CKP_ML_KEM_512/768/1024) are selected per key via CKA_PARAMETER_SET.",
+      "url": "https://github.com/latchset/kryoptic/blob/main/doc/kryoptic.conf.man.md"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "kryoptic",
+      "pkcs11",
+      "pkcs11 v3.2",
+      "rust",
+      "openssl 3.5",
+      "CKM_ML_KEM",
+      "CKM_ML_DSA",
+      "CKM_SLH_DSA"
+    ],
+    "summary": "Configures a Kryoptic (`latchset/kryoptic`) PKCS #11 v3.2 Rust software token slot (`KRYOPTIC_CONF`) built with `--features pqc` (`mlkem`, `mldsa`, `slhdsa`, requiring OpenSSL `3.5.0+`).",
+    "note": "In Kryoptic's `Cargo.toml`, the `pqc` meta-feature bundles `mlkem`, `mldsa`, and `slhdsa` (each pulls `ossl/ossl350`). The `fips` feature also enables `pqc`. Set `KRYOPTIC_CONF=/etc/kryoptic/token.conf` or pass `kryoptic_conf=/etc/kryoptic/token.conf` via `C_Initialize()` reserved arguments.",
+    "verify": {
+      "hybrid": "pkcs11-tool --module /usr/lib64/pkcs11/libkryoptic_pkcs11.so -M | grep -E 'ML_KEM|ML_DSA'",
+      "cnsa2": "pkcs11-tool --module /usr/lib64/pkcs11/libkryoptic_pkcs11.so -M | grep -E 'ML_KEM|ML_DSA|SLH_DSA'",
+      "compat": "pkcs11-tool --module /usr/lib64/pkcs11/libkryoptic_pkcs11.so -L"
+    },
+    "templates": {
+      "hybrid": [
+        "# kryoptic-pqc.conf — Build with: cargo build --release --features pqc",
+        "# Export KRYOPTIC_CONF=/etc/kryoptic/token.conf before loading libkryoptic_pkcs11.so.",
+        "[[slots]]",
+        "slot = 1",
+        "description = \"{{domain_slug}} PQC Token\"",
+        "dbtype = \"sqlite\"",
+        "dbargs = \"/var/lib/kryoptic/token.sql\"",
+        "mechanisms = [",
+        "  \"CKM_ML_KEM_KEY_PAIR_GEN\",",
+        "  \"CKM_ML_KEM\",",
+        "  \"CKM_ML_DSA_KEY_PAIR_GEN\",",
+        "  \"CKM_ML_DSA\",",
+        "  \"CKM_EC_KEY_PAIR_GEN\",",
+        "  \"CKM_ECDSA\",",
+        "  \"CKM_AES_GCM\",",
+        "  \"CKM_SHA256\",",
+        "  \"CKM_SHA384\"",
+        "]"
+      ],
+      "cnsa2": [
+        "# kryoptic-pqc.conf — PQC Mechanism Allowlist (Build with: cargo build --release --features pqc)",
+        "# GAP: Parameter set (CKP_ML_KEM_1024 vs 768/512) is chosen per key at generation time, not in kryoptic.conf.",
+        "[[slots]]",
+        "slot = 1",
+        "description = \"{{domain_slug}} PQC Allowlist Token\"",
+        "dbtype = \"sqlite\"",
+        "dbargs = \"/var/lib/kryoptic/token.sql\"",
+        "mechanisms = [",
+        "  \"CKM_ML_KEM_KEY_PAIR_GEN\",",
+        "  \"CKM_ML_KEM\",",
+        "  \"CKM_ML_DSA_KEY_PAIR_GEN\",",
+        "  \"CKM_ML_DSA\",",
+        "  \"CKM_SLH_DSA_KEY_PAIR_GEN\",",
+        "  \"CKM_SLH_DSA\",",
+        "  \"CKM_AES_GCM\",",
+        "  \"CKM_SHA384\"",
+        "]"
+      ],
+      "compat": [
+        "# kryoptic-pqc.conf — Transitional Deny-List (Retains Classical & PQC, Removes MD5)",
+        "[[slots]]",
+        "slot = 1",
+        "description = \"{{domain_slug}} Transitional Token\"",
+        "dbtype = \"sqlite\"",
+        "dbargs = \"/var/lib/kryoptic/token.sql\"",
+        "mechanisms = [\"DENY\", \"CKM_MD5\"]"
+      ]
+    },
+    "references": [
+      {
+        "label": "Kryoptic Cargo.toml (pqc, mlkem, mldsa, slhdsa features)",
+        "url": "https://github.com/latchset/kryoptic/blob/main/Cargo.toml"
+      },
+      {
+        "label": "Kryoptic Configuration Manual (kryoptic.conf.man.md)",
+        "url": "https://github.com/latchset/kryoptic/blob/main/doc/kryoptic.conf.man.md"
+      },
+      {
+        "label": "Kryoptic v1.5.5 Release",
+        "url": "https://github.com/latchset/kryoptic/releases/tag/v1.5.5"
+      }
+    ]
+  },
+  {
+    "id": "softhsmv2-pkcs11-pqc",
+    "name": "SoftHSMv2 (CMake PQC Build: ML-KEM, ML-DSA, SLH-DSA)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "build-softhsmv2-pqc.sh",
+    "minVersion": "SoftHSMv2 main (post-2.7.0 CMake PQC options)",
+    "support": "ENABLE_MLKEM / ENABLE_MLDSA / ENABLE_SLHDSA",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "SoftHSMv2's CMake options ENABLE_MLKEM, ENABLE_MLDSA, and ENABLE_SLHDSA (unreleased on main after 2.7.0) compile in mechanism families rather than restricting tokens to ML-KEM-1024 exclusively.",
+      "url": "https://github.com/softhsm/SoftHSMv2/blob/main/CMakeLists.txt"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "softhsmv2",
+      "pkcs11",
+      "hsm",
+      "cmake",
+      "ml-kem",
+      "ml-dsa",
+      "slh-dsa"
+    ],
+    "summary": "Builds SoftHSMv2 from `main` (post-`2.7.0`) using CMake options `-DENABLE_MLKEM=ON`, `-DENABLE_MLDSA=ON`, and `-DENABLE_SLHDSA=ON` to test PKCS #11 `v3.2` post-quantum mechanisms with OpenSSL `3.5+`.",
+    "note": "Tagged release `2.7.0` (Jan 20, 2026) precedes the CMake PQC build options now present on `main` (all default `OFF`). `ENABLE_SLHDSA` is unsupported with the Botan backend (`CMakeLists.txt` fails with `Botan does not support SLH-DSA`).",
+    "verify": {
+      "hybrid": "pkcs11-tool --module /usr/local/lib/softhsm/libsofthsm2.so -M | grep -iE 'ML_KEM|ML_DSA|SLH_DSA'",
+      "cnsa2": "pkcs11-tool --module /usr/local/lib/softhsm/libsofthsm2.so -M | grep -iE 'ML_DSA|SLH_DSA'",
+      "compat": "softhsm2-util --show-slots"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# build-softhsmv2-pqc.sh — SoftHSMv2 main with OpenSSL 3.5+ PQC Mechanisms",
+        "set -euo pipefail",
+        "cmake -B build -DCMAKE_BUILD_TYPE=Release \\",
+        "  -DWITH_CRYPTO_BACKEND=openssl \\",
+        "  -DENABLE_MLKEM=ON \\",
+        "  -DENABLE_MLDSA=ON \\",
+        "  -DENABLE_SLHDSA=ON",
+        "cmake --build build -j",
+        "sudo cmake --install build"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# build-softhsmv2-pqc.sh — SoftHSMv2 OpenSSL Backend (GAP: Family Flags Only)",
+        "# GAP: CMake flags enable ML-KEM/ML-DSA/SLH-DSA mechanism families; enforce parameter sets via HSM/app policy.",
+        "set -euo pipefail",
+        "cmake -B build -DCMAKE_BUILD_TYPE=Release \\",
+        "  -DWITH_CRYPTO_BACKEND=openssl \\",
+        "  -DENABLE_MLKEM=ON \\",
+        "  -DENABLE_MLDSA=ON \\",
+        "  -DENABLE_SLHDSA=ON",
+        "cmake --build build -j",
+        "sudo cmake --install build"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# build-softhsmv2-pqc.sh — SoftHSMv2 Botan Backend (No SLH-DSA Support)",
+        "set -euo pipefail",
+        "cmake -B build -DCMAKE_BUILD_TYPE=Release \\",
+        "  -DWITH_CRYPTO_BACKEND=botan \\",
+        "  -DENABLE_MLKEM=ON \\",
+        "  -DENABLE_MLDSA=ON \\",
+        "  -DENABLE_SLHDSA=OFF",
+        "cmake --build build -j",
+        "sudo cmake --install build"
+      ]
+    },
+    "references": [
+      {
+        "label": "SoftHSMv2 CMakeLists.txt (ENABLE_MLDSA / ENABLE_SLHDSA / ENABLE_MLKEM)",
+        "url": "https://github.com/softhsm/SoftHSMv2/blob/main/CMakeLists.txt"
+      },
+      {
+        "label": "SoftHSMv2 Issue #800: ML-DSA Support Tracking",
+        "url": "https://github.com/softhsm/SoftHSMv2/issues/800"
+      },
+      {
+        "label": "SoftHSMv2 2.7.0 Release Notes",
+        "url": "https://github.com/softhsm/SoftHSMv2/releases/tag/2.7.0"
+      }
+    ]
+  },
+  {
+    "id": "dogtag-pki-pqc",
+    "name": "Dogtag Certificate System (KRA ML-KEM Archival Config)",
+    "category": "pki-disk",
+    "lang": "ini",
+    "filename": "dogtag-kra-mlkem.cfg",
+    "minVersion": "Dogtag PKI master (ML-KEM KRA archival)",
+    "support": "KRA wrapping.2 & AES/None/PKCS5Padding/Kwp/256",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Dogtag default.cfg defines optional KRA wrapping overrides that switch to wrapping.2 and AES/None/PKCS5Padding/Kwp/256 when an MLKEM storage certificate is detected; default.cfg itself does not mandate ML-KEM-1024.",
+      "url": "https://github.com/dogtagpki/pki/blob/master/base/server/etc/default.cfg"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "dogtag",
+      "pki",
+      "kra",
+      "pkispawn",
+      "ml-kem",
+      "archival",
+      "pkcs12"
+    ],
+    "summary": "Configures Dogtag Certificate System `pkispawn` `[KRA]` overrides (`pki_kra_wrapping_choice`, `pki_kra_legacy_pkcs12`, `pki_kra_non_legacy_algorithm`) for ML-KEM storage certificates and AES-256-KWP archival wrapping.",
+    "note": "When Dogtag detects an `MLKEM` KRA storage certificate during deployment (`deployment/__init__.py`), it automatically selects `kra.storageUnit.wrapping.choice=2`, sets `kra.legacyPKCS12=false`, and sets `kra.nonLegacyAlg=AES/None/PKCS5Padding/Kwp/256`.",
+    "verify": {
+      "hybrid": "grep -E '^kra\\.(storageUnit\\.wrapping\\.choice|legacyPKCS12|nonLegacyAlg)=' /etc/pki/pki-tomcat/kra/CS.cfg",
+      "cnsa2": "grep -E '^kra\\.(storageUnit\\.wrapping\\.(choice|2\\.)|legacyPKCS12|nonLegacyAlg)' /etc/pki/pki-tomcat/kra/CS.cfg",
+      "compat": "grep -E '^kra\\.storageUnit\\.wrapping\\.choice=' /etc/pki/pki-tomcat/kra/CS.cfg"
+    },
+    "templates": {
+      "hybrid": [
+        "# dogtag-kra-mlkem.cfg — Dogtag pkispawn [KRA] ML-KEM Archival Defaults",
+        "[KRA]",
+        "pki_import_admin_cert=True",
+        "pki_standalone=False",
+        "pki_kra_ephemeral_requests=False",
+        "pki_kra_wrapping_choice=2",
+        "pki_kra_legacy_pkcs12=false",
+        "pki_kra_non_legacy_algorithm=AES/None/PKCS5Padding/Kwp/256"
+      ],
+      "cnsa2": [
+        "# dogtag-kra-mlkem.cfg — Dogtag KRA Wrapping Profile (GAP: Parameter Set Controlled by Cert Profile)",
+        "[KRA]",
+        "pki_import_admin_cert=True",
+        "pki_standalone=False",
+        "pki_kra_ephemeral_requests=False",
+        "pki_kra_wrapping_choice=2",
+        "pki_kra_legacy_pkcs12=false",
+        "pki_kra_non_legacy_algorithm=AES/None/PKCS5Padding/Kwp/256",
+        "; Optional overrides mapped to kra.storageUnit.wrapping.2.* in CS.cfg:",
+        "; pki_kra_wrapping_session_key_length=",
+        "; pki_kra_wrapping_session_key_type=",
+        "; pki_kra_wrapping_payload_wrap_algorithm="
+      ],
+      "compat": [
+        "# dogtag-kra-mlkem.cfg — Auto-Detect Wrapping Profile (Traditional wrapping.1 / ML-KEM wrapping.2)",
+        "[KRA]",
+        "pki_import_admin_cert=True",
+        "pki_standalone=False",
+        "pki_kra_ephemeral_requests=False",
+        "pki_kra_wrapping_choice=",
+        "pki_kra_wrapping_session_key_length=",
+        "pki_kra_wrapping_session_key_type=",
+        "pki_kra_wrapping_payload_wrap_algorithm=",
+        "pki_kra_legacy_pkcs12=",
+        "pki_kra_non_legacy_algorithm="
+      ]
+    },
+    "references": [
+      {
+        "label": "Dogtag PKI default.cfg ([KRA] ML-KEM Archival Settings)",
+        "url": "https://github.com/dogtagpki/pki/blob/master/base/server/etc/default.cfg"
+      },
+      {
+        "label": "Dogtag PKI deployment/__init__.py (MLKEM Wrapping Logic)",
+        "url": "https://github.com/dogtagpki/pki/blob/master/base/server/python/pki/server/deployment/__init__.py"
+      }
+    ]
   }
 ]

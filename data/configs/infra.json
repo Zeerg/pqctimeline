@@ -4630,5 +4630,277 @@
         "url": "https://www.redhat.com/en/blog/post-quantum-cryptography-red-hat-enterprise-linux-10"
       }
     ]
+  },
+  {
+    "id": "sftpgo-pqc",
+    "name": "SFTPGo 2.7+ / 2.8+ (SSH Hybrid KEX & ML-DSA Keys)",
+    "category": "infra",
+    "lang": "json",
+    "filename": "sftpgo-pqc.json",
+    "minVersion": "SFTPGo v2.7.0+ (KEX) · v2.8.0+ (ML-DSA)",
+    "support": "mlkem768x25519-sha256 & ssh-mldsa-*",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "SFTPGo builds on golang.org/x/crypto/ssh, which supports mlkem768x25519-sha256 for SSH key exchange and ssh-mldsa-44/65/87 host and user keys (v2.8.0+), but does not expose mlkem1024nistp384-sha384.",
+      "url": "https://github.com/drakkan/sftpgo/blob/main/internal/sftpd/server.go"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "sftpgo",
+      "sftp",
+      "ssh",
+      "mlkem768x25519-sha256",
+      "ml-dsa",
+      "ssh-mldsa-87",
+      "kex_algorithms"
+    ],
+    "summary": "Configures SFTPGo's `sftpd` daemon to prioritize `mlkem768x25519-sha256` hybrid SSH key exchange (added in `v2.7.0`) and `ssh-mldsa-44` / `ssh-mldsa-65` / `ssh-mldsa-87` host and user keys (added in `v2.8.0`).",
+    "note": "In `sftpgo.json`, `sftpd.kex_algorithms` overrides the default key exchange preference list and `sftpd.host_key_algorithms` restricts accepted host key signature algorithms. Because SFTPGo delegates SSH cryptography to `golang.org/x/crypto/ssh` (`v0.62.0`), `mlkem1024nistp384-sha384` is not currently available for SSH key exchange.",
+    "verify": {
+      "hybrid": "ssh -o KexAlgorithms=mlkem768x25519-sha256 -p 2022 user@{{domain}} exit",
+      "cnsa2": "ssh -vv -p 2022 user@{{domain}} 2>&1 | grep -i 'kex: algorithm'",
+      "compat": "ssh -o KexAlgorithms=mlkem768x25519-sha256,curve25519-sha256 -p 2022 user@{{domain}} exit"
+    },
+    "templates": {
+      "hybrid": [
+        "{",
+        "  \"sftpd\": {",
+        "    \"bindings\": [{ \"port\": 2022, \"address\": \"\", \"apply_proxy_config\": true }],",
+        "    \"kex_algorithms\": [",
+        "      \"mlkem768x25519-sha256\",",
+        "      \"curve25519-sha256\",",
+        "      \"ecdh-sha2-nistp256\"",
+        "    ],",
+        "    \"host_key_algorithms\": [",
+        "      \"ssh-mldsa-65\",",
+        "      \"ssh-mldsa-87\",",
+        "      \"ssh-ed25519\"",
+        "    ]",
+        "  }",
+        "}"
+      ],
+      "cnsa2": [
+        "{",
+        "  \"sftpd\": {",
+        "    \"bindings\": [{ \"port\": 2022, \"address\": \"\", \"apply_proxy_config\": true }],",
+        "    \"kex_algorithms\": [",
+        "      \"mlkem768x25519-sha256\",",
+        "      \"ecdh-sha2-nistp384\"",
+        "    ],",
+        "    \"host_key_algorithms\": [",
+        "      \"ssh-mldsa-87\"",
+        "    ]",
+        "  }",
+        "}"
+      ],
+      "compat": [
+        "{",
+        "  \"sftpd\": {",
+        "    \"bindings\": [{ \"port\": 2022, \"address\": \"\", \"apply_proxy_config\": true }],",
+        "    \"kex_algorithms\": [",
+        "      \"mlkem768x25519-sha256\",",
+        "      \"curve25519-sha256\",",
+        "      \"ecdh-sha2-nistp256\",",
+        "      \"ecdh-sha2-nistp384\",",
+        "      \"diffie-hellman-group14-sha256\"",
+        "    ],",
+        "    \"host_key_algorithms\": [",
+        "      \"ssh-mldsa-44\",",
+        "      \"ssh-ed25519\",",
+        "      \"ecdsa-sha2-nistp256\",",
+        "      \"rsa-sha2-256\"",
+        "    ]",
+        "  }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "SFTPGo v2.7.0 Release Notes: mlkem768x25519-sha256 Support",
+        "url": "https://github.com/drakkan/sftpgo/releases/tag/v2.7.0"
+      },
+      {
+        "label": "SFTPGo v2.8.0 Release Notes: ML-DSA Host and User Keys",
+        "url": "https://github.com/drakkan/sftpgo/releases/tag/v2.8.0"
+      },
+      {
+        "label": "SFTPGo Source: internal/sftpd/server.go",
+        "url": "https://github.com/drakkan/sftpgo/blob/main/internal/sftpd/server.go"
+      }
+    ]
+  },
+  {
+    "id": "knot-dns-pqc",
+    "name": "Knot DNS 3.6+ (ML-DSA-44 DNSSEC & DoT/DoQ)",
+    "category": "infra",
+    "lang": "yaml",
+    "filename": "knot-pqc.conf",
+    "minVersion": "Knot DNS 3.6.3+ · GnuTLS + leancrypto",
+    "support": "ML-DSA-44 DNSSEC (mldsa44)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Knot DNS 3.6 exposes policy.algorithm mldsa44 (default ksk-size 10496 bits) for DNSSEC signing when GnuTLS is linked against leancrypto, but knot.conf does not expose a per-listener TLS key exchange group setting for SecP384r1MLKEM1024 on DoT/DoQ listeners.",
+      "url": "https://www.knot-dns.cz/docs/3.6/html/reference.html"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "knot dns",
+      "dnssec",
+      "mldsa44",
+      "ml-dsa-44",
+      "dot",
+      "doq",
+      "gnutls",
+      "leancrypto"
+    ],
+    "summary": "Configures Knot DNS 3.6 authoritative server TLS/QUIC listeners (`listen-tls`, `listen-quic`) and DNSSEC zone signing with `mldsa44` (`ksk-size: 10496`) when GnuTLS is built with `leancrypto`.",
+    "note": "Per the Knot DNS 3.6 Reference Manual, `policy.algorithm: mldsa44` is only available if GnuTLS is linked against the `leancrypto` library; default `ksk-size` for `mldsa44` is `10496` bits. Changes to `listen-tls` and `listen-quic` require restarting `knotd` rather than reloading.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "dig +dnssec @{{domain}} {{domain}} DNSKEY",
+      "compat": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# knot-pqc.conf — Knot DNS 3.6+ DoT/DoQ + ML-DSA-44 DNSSEC (requires GnuTLS + leancrypto)",
+        "server:",
+        "  listen: 0.0.0.0@53",
+        "  listen-tls: 0.0.0.0@853",
+        "  listen-quic: 0.0.0.0@853",
+        "  cert-file: /etc/knot/certs/{{domain}}-fullchain.pem",
+        "  key-file: /etc/knot/certs/{{domain}}-privkey.pem",
+        "",
+        "policy:",
+        "  - id: pqc-mldsa44",
+        "    algorithm: mldsa44",
+        "    ksk-size: 10496",
+        "",
+        "zone:",
+        "  - domain: {{domain}}",
+        "    dnssec-signing: on",
+        "    dnssec-policy: pqc-mldsa44"
+      ],
+      "cnsa2": [
+        "# knot-pqc.conf — Knot DNS 3.6+ DNSSEC mldsa44 & DoT/DoQ Listeners",
+        "# GAP: knot.conf has no explicit ML-KEM-1024 TLS group directive; verify GnuTLS priority policy externally.",
+        "server:",
+        "  listen: 0.0.0.0@53",
+        "  listen-tls: 0.0.0.0@853",
+        "  listen-quic: 0.0.0.0@853",
+        "  cert-file: /etc/knot/certs/{{domain}}-fullchain.pem",
+        "  key-file: /etc/knot/certs/{{domain}}-privkey.pem",
+        "",
+        "policy:",
+        "  - id: pqc-mldsa44",
+        "    algorithm: mldsa44",
+        "    ksk-size: 10496",
+        "",
+        "zone:",
+        "  - domain: {{domain}}",
+        "    dnssec-signing: on",
+        "    dnssec-policy: pqc-mldsa44"
+      ],
+      "compat": [
+        "# knot-pqc.conf — Knot DNS 3.6+ Transitional (Classical ECDSA P-256 DNSSEC + DoT/DoQ)",
+        "server:",
+        "  listen: 0.0.0.0@53",
+        "  listen-tls: 0.0.0.0@853",
+        "  listen-quic: 0.0.0.0@853",
+        "  cert-file: /etc/knot/certs/{{domain}}-fullchain.pem",
+        "  key-file: /etc/knot/certs/{{domain}}-privkey.pem",
+        "",
+        "policy:",
+        "  - id: classical-ecdsa",
+        "    algorithm: ecdsap256sha256",
+        "",
+        "zone:",
+        "  - domain: {{domain}}",
+        "    dnssec-signing: on",
+        "    dnssec-policy: classical-ecdsa"
+      ]
+    },
+    "references": [
+      {
+        "label": "Knot DNS 3.6 Reference Manual (policy.algorithm mldsa44, listen-tls, listen-quic)",
+        "url": "https://www.knot-dns.cz/docs/3.6/html/reference.html"
+      },
+      {
+        "label": "Knot DNS 3.6 Operation Manual",
+        "url": "https://www.knot-dns.cz/docs/3.6/html/operation.html"
+      }
+    ]
+  },
+  {
+    "id": "putty-ssh-pqc",
+    "name": "PuTTY & Plink (0.83+ ML-KEM Hybrid SSH KEX)",
+    "category": "infra",
+    "lang": "ini",
+    "filename": "putty-pqc-session.reg",
+    "minVersion": "PuTTY 0.83+ (0.85 documented)",
+    "support": "mlkem-curve25519 & mlkem-nist",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "PuTTY's saved-session KEX string groups NIST-curve ML-KEM hybrids (P-384 and P-256) under the single mlkem-nist preference token, so client session policy alone cannot restrict negotiation exclusively to ML-KEM-1024.",
+      "url": "https://the.earth.li/~sgtatham/putty/0.85/htmldoc/Chapter4.html"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "putty",
+      "plink",
+      "ssh",
+      "windows",
+      "mlkem",
+      "mlkem-curve25519",
+      "mlkem-nist"
+    ],
+    "summary": "Configures saved PuTTY/Plink (`0.83+`) Windows Registry `KEX` preferences to prioritize hybrid `ML-KEM / Curve25519` (`mlkem-curve25519`) and `ML-KEM NIST ECDH` (`mlkem-nist`) key exchange above the `WARN` threshold.",
+    "note": "PuTTY `0.83` (released Feb 8, 2025) added hybrid `ML-KEM` alongside `sntrup761` (`ntru-curve25519`, added in `0.78`). In PuTTY's `settings.c` `kexnames[]` table, `WARN` separates allowed algorithms from warned legacy algorithms; place classical or legacy options below `WARN` when enforcing PQ-first policies.",
+    "verify": {
+      "hybrid": "plink -v -ssh {{domain}} true 2>&1 | grep -iE 'kex|mlkem|key exchange'",
+      "cnsa2": "reg query \"HKCU\\Software\\SimonTatham\\PuTTY\\Sessions\\{{domain_slug}}\" /v KEX",
+      "compat": "plink -V"
+    },
+    "templates": {
+      "hybrid": [
+        "Windows Registry Editor Version 5.00",
+        "",
+        "; putty-pqc-session.reg — PuTTY 0.83+ Hybrid ML-KEM First",
+        "; Prioritizes mlkem-curve25519 and mlkem-nist ahead of classical ECDH and WARN.",
+        "[HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions\\{{domain_slug}}]",
+        "\"HostName\"=\"{{domain}}\"",
+        "\"KEX\"=\"mlkem-curve25519,mlkem-nist,ntru-curve25519,ecdh,dh-group16-sha512,dh-group15-sha512,dh-group14-sha1,dh-gex-sha1,WARN,dh-group18-sha512,dh-group17-sha512,dh-group1-sha1,rsa\""
+      ],
+      "cnsa2": [
+        "Windows Registry Editor Version 5.00",
+        "",
+        "; putty-pqc-session.reg — NIST-Curve ML-KEM Policy (No ML-KEM-1024-Only Token)",
+        "; GAP: mlkem-nist covers both P-384 and P-256 ML-KEM hybrids; pair with server-side pinning.",
+        "[HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions\\{{domain_slug}}]",
+        "\"HostName\"=\"{{domain}}\"",
+        "\"KEX\"=\"mlkem-nist,WARN,mlkem-curve25519,ntru-curve25519,ecdh,dh-group16-sha512,dh-group15-sha512,dh-group14-sha1,dh-gex-sha1,dh-group18-sha512,dh-group17-sha512,dh-group1-sha1,rsa\""
+      ],
+      "compat": [
+        "Windows Registry Editor Version 5.00",
+        "",
+        "; putty-pqc-session.reg — Transitional PuTTY Policy (ML-KEM + Classical ECDH/DH)",
+        "[HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions\\{{domain_slug}}]",
+        "\"HostName\"=\"{{domain}}\"",
+        "\"KEX\"=\"mlkem-curve25519,mlkem-nist,ntru-curve25519,ecdh,dh-gex-sha1,dh-group14-sha1,dh-group15-sha512,dh-group16-sha512,WARN,dh-group18-sha512,dh-group17-sha512,dh-group1-sha1,rsa\""
+      ]
+    },
+    "references": [
+      {
+        "label": "PuTTY Release History (0.83 ML-KEM Support)",
+        "url": "https://www.chiark.greenend.org.uk/~sgtatham/putty/changes.html"
+      },
+      {
+        "label": "PuTTY 0.85 Manual Chapter 4: SSH Key Exchange Options",
+        "url": "https://the.earth.li/~sgtatham/putty/0.85/htmldoc/Chapter4.html"
+      },
+      {
+        "label": "PuTTY settings.c kexnames[] Table (WinSCP upstream mirror)",
+        "url": "https://github.com/winscp/winscp/blob/master/source/putty/settings.c"
+      }
+    ]
   }
 ]

@@ -1,0 +1,64 @@
+{
+  "id": "void-linux",
+  "name": "Void Linux",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSH 10.6p2 (mlkem768x25519-sha256) · OpenSSL 3.5.10 (LTS) · age 1.4.0",
+  "posture": "Void Linux ships OpenSSH 10.6p2, OpenSSL 3.5.10 (deliberately reverted to the 3.5 LTS branch), and age 1.4.0 with native hybrid PQC support",
+  "roadmapUrl": "https://github.com/void-linux/void-packages/blob/master/srcpkgs/openssl/template",
+  "updated": "2026-12-23",
+  "summary": "**Void Linux** is an independent rolling-release Linux distribution supporting both `glibc` and `musl` libc builds with `xbps`. Its `void-packages` repository ships **`openssh 10.6p2`** (defaulting to `mlkem768x25519-sha256` with `WarnWeakCrypto`), **`openssl 3.5.10`** (explicitly reverted from `3.6.2`–`3.6.5` back to the **`3.5` LTS** branch, retaining native `ML-KEM`, `ML-DSA`, `SLH-DSA`, and `X25519MLKEM768`), and **`age 1.4.0`** (supporting `age1pq1...` `ML-KEM-768` hybrid recipients).",
+  "products": [
+    {
+      "name": "OpenSSH (10.6p2)",
+      "type": "SSH Client & Server Package",
+      "surface": "mlkem768x25519-sha256 · WarnWeakCrypto",
+      "status": "ready",
+      "statusLabel": "Shipped (10.6p2)",
+      "details": [
+        "`srcpkgs/openssh/template` ships **`openssh 10.6p2`**, with Void's `sshd_config(5)` manpage documenting `mlkem768x25519-sha256` as the default hybrid post-quantum key exchange and `WarnWeakCrypto`."
+      ]
+    },
+    {
+      "name": "OpenSSL (3.5.10 LTS)",
+      "type": "System TLS & Crypto Library",
+      "surface": "TLS 1.3 (X25519MLKEM768) · ML-KEM / ML-DSA / SLH-DSA",
+      "status": "ready",
+      "statusLabel": "Shipped (3.5.10 LTS)",
+      "details": [
+        "`srcpkgs/openssl/template` ships **`openssl 3.5.10`** with `reverts=\"3.6.2_1 3.6.3_1 3.6.4_1 3.6.5_1\"`, intentionally keeping Void on the OpenSSL `3.5` LTS branch while preserving built-in `FIPS 203`/`204`/`205` and default `X25519MLKEM768` TLS 1.3 support."
+      ]
+    },
+    {
+      "name": "age (1.4.0)",
+      "type": "File Encryption Tool",
+      "surface": "age1pq1... (X25519 + ML-KEM-768 Hybrid)",
+      "status": "ready",
+      "statusLabel": "Shipped (1.4.0)",
+      "details": [
+        "`srcpkgs/age/template` ships **`age 1.4.0`**, with `age(1)` documenting native `ML-KEM-768` post-quantum hybrid recipients encoded with the `age1pq1` prefix."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Void Linux void-packages: openssl 3.5.10 (LTS) Template",
+      "url": "https://github.com/void-linux/void-packages/blob/master/srcpkgs/openssl/template"
+    },
+    {
+      "label": "Void Linux void-packages: openssh 10.6p2 Template",
+      "url": "https://github.com/void-linux/void-packages/blob/master/srcpkgs/openssh/template"
+    },
+    {
+      "label": "Void Linux void-packages: age 1.4.0 Template",
+      "url": "https://github.com/void-linux/void-packages/blob/master/srcpkgs/age/template"
+    },
+    {
+      "label": "Void Linux Manual: sshd_config(5) (mlkem768x25519-sha256 & WarnWeakCrypto)",
+      "url": "https://man.voidlinux.org/sshd_config.5"
+    },
+    {
+      "label": "Void Linux Manual: age(1) (age1pq1 ML-KEM-768 Hybrid Recipients)",
+      "url": "https://man.voidlinux.org/age.1"
+    }
+  ]
+}

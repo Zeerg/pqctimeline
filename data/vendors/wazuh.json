@@ -1,0 +1,47 @@
+{
+  "id": "wazuh",
+  "name": "Wazuh",
+  "group": "net-sec",
+  "cryptoStack": "Wazuh 5.0 remoted (OpenSSL 3.6) · TLS 1.3 https.groups (ML-KEM) · RSA-2048 Installer CA",
+  "posture": "Shipped hybrid and pure ML-KEM TLS 1.3 key exchange group support in Wazuh 5.0 remoted (OpenSSL 3.6, Dec 2026); installer and CA generation still hardcode RSA-2048",
+  "roadmapUrl": "https://documentation.wazuh.com/current/user-manual/reference/wazuh-manager-conf/remote.html",
+  "updated": "2026-12-23",
+  "summary": "Wazuh is an open-source XDR and SIEM platform. Starting with Wazuh v5.0.0 (December 15, 2026), the manager remoted HTTPS listener links against OpenSSL 3.6 and exposes https.groups accepting X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM512, MLKEM768, and MLKEM1024 (inheriting OpenSSL 3.6 defaults or OPENSSL_CONF Groups when unset). However, open issue #42907 (December 21, 2026) documents that fresh Wazuh 5.0 installations still hardcode RSA-2048 in wazuh-certs-tool.sh and wazuh-manager-resolve-credentials.",
+  "references": [
+    {
+      "label": "Wazuh Documentation: Manager remoted Configuration Reference (https.groups)",
+      "url": "https://documentation.wazuh.com/current/user-manual/reference/wazuh-manager-conf/remote.html"
+    },
+    {
+      "label": "GitHub wazuh/wazuh v5.0.0: remoted/configuration.md (OpenSSL 3.6 & ML-KEM Groups)",
+      "url": "https://github.com/wazuh/wazuh/blob/v5.0.0/docs/ref/modules/remoted/configuration.md"
+    },
+    {
+      "label": "GitHub wazuh/wazuh Issue #42907: Configurable CA/Certificates Algorithm (Dec 21, 2026)",
+      "url": "https://github.com/wazuh/wazuh/issues/42907"
+    }
+  ],
+  "products": [
+    {
+      "name": "Wazuh Manager remoted HTTPS Listener (v5.0.0)",
+      "type": "Open-Source XDR / SIEM Transport",
+      "surface": "TLS 1.3 · OpenSSL 3.6 · https.groups",
+      "status": "ready",
+      "statusLabel": "Prod Ready (v5.0.0)",
+      "details": [
+        "Wazuh v5.0.0 (December 15, 2026) uses OpenSSL 3.6 for the remoted HTTPS listener and allows explicit configuration of https.groups using SSL_CTX_set1_groups_list() names.",
+        "Allowed values explicitly include X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM512, MLKEM768, and MLKEM1024; when unset, it uses OpenSSL 3.6 defaults or the Groups setting in OPENSSL_CONF."
+      ]
+    },
+    {
+      "name": "Wazuh 5.0 Installer & CA Certificate Tooling",
+      "type": "SIEM / Indexer PKI Bootstrap",
+      "surface": "wazuh-certs-tool.sh · wazuh-manager-resolve-credentials",
+      "status": "impacted",
+      "statusLabel": "RSA-2048 Hardcoded",
+      "details": [
+        "Open issue #42907 (December 21, 2026) reports that Wazuh 5.0 fresh installations force RSA-2048 in both wazuh-certs-tool.sh (indexer) and wazuh-manager-resolve-credentials (manager), with no configurable ECDSA or ML-DSA option."
+      ]
+    }
+  ]
+}

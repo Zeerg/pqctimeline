@@ -1,0 +1,58 @@
+{
+  "id": "polygon",
+  "name": "Polygon",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 · Plonky3 Hash-Based ZK · Bor ML-DSA-65 & SLH-DSA-SHA2-128s Precompiles",
+  "posture": "Hybrid X25519MLKEM768 TLS 1.3 live on web and payments APIs; Plonky3 hash-based ZK prover in production; native ML-DSA-65 and SLH-DSA-SHA2-128s verification precompiles live on devnet (Bor draft PR #2516) while mainnet accounts/validators remain classical ECC",
+  "roadmapUrl": "https://polygon.technology/blog/polygon-post-quantum-readiness",
+  "updated": "2026-12-23",
+  "summary": "On December 3, 2026, Polygon announced that connections to `polygon.technology` and its payments APIs already use hybrid `X25519MLKEM768` over TLS 1.3, and that native `ML-DSA-65` and `SLH-DSA-SHA2-128s` signature verification precompiles are live on Polygon devnet (`0xPolygon/bor` draft PR #2516) ahead of Amoy testnet and Polygon Chain mainnet activation.",
+  "products": [
+    {
+      "name": "Polygon Web & Payments APIs",
+      "type": "Payments & Blockchain API Edge",
+      "surface": "HTTPS TLS 1.3 Key Exchange",
+      "status": "ready",
+      "statusLabel": "Live (X25519MLKEM768)",
+      "details": [
+        "Connections to `polygon.technology` and Polygon payments APIs negotiate hybrid post-quantum key exchange (`X25519MLKEM768`) over TLS 1.3 to protect against harvest-now, decrypt-later threats."
+      ]
+    },
+    {
+      "name": "Plonky3 ZK Proving Toolkit",
+      "type": "Zero-Knowledge Infrastructure",
+      "surface": "Hash-Based Proving (Agglayer / SP1)",
+      "status": "ready",
+      "statusLabel": "Production (Jul 2024)",
+      "details": [
+        "Open-source, modular hash-based proving toolkit declared production-ready in July 2024; powers SP1 proofs generated for Agglayer settlement to Ethereum.",
+        "Relies on hash-based cryptography internally rather than elliptic-curve pairings."
+      ]
+    },
+    {
+      "name": "Polygon Chain Native PQ Precompiles (ML-DSA-65 & SLH-DSA)",
+      "type": "EVM Settlement Layer",
+      "surface": "Onchain Verify Precompiles · Validators & Checkpoints",
+      "status": "in-progress",
+      "statusLabel": "Devnet / Draft PR #2516",
+      "details": [
+        "Draft PR `0xPolygon/bor#2516` adds `ML-DSA-65` and `SLH-DSA-SHA2-128s` verify precompiles on Polygon devnet, tested against 444 Wycheproof and NIST ACVP test vectors and ~357 million fuzzing runs with zero failures.",
+        "Gas pricing, security review, and library validation remain in progress prior to Amoy testnet and mainnet rollout; Polygon Chain accounts, Heimdall validator signatures, and checkpoints to Ethereum still use classical ECC today."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Polygon Blog: How Polygon is preparing for post-quantum cryptography (Dec 3, 2026)",
+      "url": "https://polygon.technology/blog/polygon-post-quantum-readiness"
+    },
+    {
+      "label": "GitHub 0xPolygon/bor PR #2516: add ML-DSA-65 and SLH-DSA-SHA2-128s verify precompiles (Draft)",
+      "url": "https://github.com/0xPolygon/bor/pull/2516"
+    },
+    {
+      "label": "Polygon Blog: Plonky3 — Production Ready ZK Proving Toolkit (Jul 2024)",
+      "url": "https://polygon.technology/blog/polygon-plonky3-the-next-generation-of-zk-proving-systems-is-production-ready"
+    }
+  ]
+}

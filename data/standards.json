@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-23",
   "stages": [
     {
       "id": "blocked",
@@ -18,7 +18,7 @@
     {
       "id": "spec-final",
       "step": 3,
-      "label": "Spec Final \u00b7 Rollout Pending",
+      "label": "Spec Final · Rollout Pending",
       "shortLabel": "Spec Final",
       "description": "RFC or technical specification is published; waiting on silicon, OS clients, or IdP/CA ecosystem rollout."
     },
@@ -37,10 +37,10 @@
       "shortName": "Wi-Fi WPA3 / 802.11",
       "domain": "Wireless & Layer 2",
       "body": "IEEE 802.11 / Wi-Fi Alliance",
-      "specRef": "IEEE P802.11bt (TGbt \u00b7 PAR Approved Sep 2025)",
+      "specRef": "IEEE P802.11bt (TGbt · PAR Approved Sep 2025)",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 IEEE TGbt Active",
+      "statusLabel": "In Draft · IEEE TGbt Active",
       "targetWindow": "2028+ (AP & OS Refresh)",
       "wireImpact": "1.2-2.5 KB keys across 802.1X EAP / RF frames",
       "replaces": "WPA3 Dragonfly ECDH (P-256) & Classical EAP-TLS",
@@ -70,10 +70,10 @@
       "shortName": "DNSSEC PQC",
       "domain": "Internet Infrastructure",
       "body": "IETF DNSOP",
-      "specRef": "draft-westerbaan-dnssec-mldsa \u00b7 draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07 \u00b7 draft-ietf-dnsop-multi-alg-rules",
+      "specRef": "draft-westerbaan-dnssec-mldsa · draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07 · draft-ietf-dnsop-multi-alg-rules",
       "status": "blocked",
       "stage": 1,
-      "statusLabel": "Blocked \u00b7 1,232 B UDP MTU",
+      "statusLabel": "Blocked · 1,232 B UDP MTU",
       "targetWindow": "2027-2029 (Awaits FIPS 206)",
       "wireImpact": "< 1,232 B DNS UDP MTU constraint (~897 B FN-DSA pubkey)",
       "replaces": "ECDSA P-256 (Alg 13) / RSA-2048 DNSSEC",
@@ -106,7 +106,7 @@
       "specRef": "UEFI Forum Pending (ML-DSA / LMS)",
       "status": "blocked",
       "stage": 1,
-      "statusLabel": "Blocked \u00b7 OEM Firmware Cycle",
+      "statusLabel": "Blocked · OEM Firmware Cycle",
       "targetWindow": "2028+ (Hardware Refresh)",
       "wireImpact": "56 B (LMS) / 2.5 KB (ML-DSA) KEK, DB & Shim certs",
       "replaces": "RSA-2048 / RSA-4096 UEFI KEK, DB & Shim Signatures",
@@ -139,14 +139,14 @@
       "specRef": "PCI SSC / EMVCo / ANSI X9 Pending",
       "status": "blocked",
       "stage": 1,
-      "statusLabel": "Blocked \u00b7 Card & HSM Specs",
+      "statusLabel": "Blocked · Card & HSM Specs",
       "targetWindow": "2028-2030+",
       "wireImpact": "Constrained ISO 7816 / NFC smartcard RAM & APDU buffers",
       "replaces": "RSA / 3DES EMV Chip Auth & TR-34 HSM Key Exchange",
       "blocker": "Card-present EMV chips and POS terminals have tight smartcard memory and contactless latency budgets; TR-34 key block exchange and card network PQC profiles are not yet finalized.",
       "impactedEcosystem": "AWS Payment Cryptography, Stripe, Card Acquirers, Payment HSMs (Thales payShield), EMV Smartcards, POS Terminals",
       "mitigationNow": "Enable hybrid `ML-KEM` PQ-TLS on all payment API endpoints (AWS Payment Cryptography, Stripe, issuer APIs) today and enforce `AES-256` / `TR-31` symmetric key blocks where supported.",
-      "summary": "While cloud payment APIs already negotiate hybrid `ML-KEM` TLS at the edge, card-present EMV offline data authentication and inter-bank TR-34 key exchange remain classical until PCI SSC, EMVCo, and ANSI X9 publish PQC profiles.",
+      "summary": "While cloud payment APIs already negotiate hybrid `ML-KEM` TLS at the edge, card-present EMV offline data authentication and inter-bank TR-34 key exchange remain classical until PCI SSC, EMVCo (which issued its second quantum position statement on Aug 24, 2026), and ANSI X9 publish PQC profiles.",
       "url": "https://x9.org/new-x9-report-migrating-to-post-quantum-cryptography/",
       "references": [
         {
@@ -160,6 +160,10 @@
         {
           "label": "PCI SSC Blog: Preparing for Post-Quantum Cryptography",
           "url": "https://blog.pcisecuritystandards.org/the-quantum-leap-preparing-for-post-quantum-cryptography-featuring-futurex"
+        },
+        {
+          "label": "EMVCo Insight: Quantum Computing and EMV Chip (updated with Aug 24, 2026 Position Statement)",
+          "url": "https://www.emvco.com/news-publications/quantum-computing-and-emv-chip-whats-the-threat/"
         }
       ]
     },
@@ -169,10 +173,10 @@
       "shortName": "FIDO2 / WebAuthn / Passkeys",
       "domain": "Identity & Authentication",
       "body": "W3C / FIDO Alliance / IETF COSE",
-      "specRef": "RFC 9964 (COSE) \u00b7 W3C WebAuthn & CTAP2 Pending",
+      "specRef": "RFC 9964 (COSE) · W3C WebAuthn & CTAP2 Pending",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 Needs W3C / CTAP2",
+      "statusLabel": "In Draft · Needs W3C / CTAP2",
       "targetWindow": "2027-2028",
       "wireImpact": "1,952 B pubkey / 3,309 B sig (ML-DSA-65 over USB/NFC/BLE)",
       "replaces": "ES256 / EdDSA Passkeys & Hardware Security Keys",
@@ -205,8 +209,8 @@
       "specRef": "draft-ietf-plants-merkle-tree-certs (ML-DSA)",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "Accelerating \u00b7 Early 2027 GA",
-      "targetWindow": "Q1 2027 (Let's Encrypt Early Feb \u00b7 Cloudflare Q1 \u00b7 Chrome)",
+      "statusLabel": "Accelerating · Early 2027 GA",
+      "targetWindow": "Q1 2027 (Let's Encrypt Early Feb · Cloudflare Q1 · Chrome)",
       "wireImpact": "Compact Merkle inclusion proofs (avoids 10-15 KB X.509 chains)",
       "replaces": "Classical RSA / ECDSA Public TLS Certificates",
       "blocker": "Chrome and CAs have active MTC interop testing underway, and Let's Encrypt is targeting early February 2027 GA for `ML-DSA` MTCs; remaining work centers on ACME client support (profiles, `ML-DSA`, landmark relative certificates) and multi-browser/root-program coordination. Certificate Transparency data shows the baseline: of 629.3M certificates logged in Nov 2026, `0` have a post-quantum key (Chrome's CT log policy accepts only RSA and ECDSA, and from Dec 15, 2026 those logs must reject anything else), and 64 `P-256` issuing CAs signed 27.5% (173.2M). Apple's Sept 21, 2026 Merkle Tree Certificate policy for server authentication requires `ML-DSA` and `ECDSA` cosignatures and at most 7 days of validity, with applications from late summer 2027.",
@@ -251,12 +255,12 @@
       "shortName": "TLS 1.3 Pure ML-KEM / ML-DSA",
       "domain": "Transport & Remote Access",
       "body": "IETF TLS WG",
-      "specRef": "draft-ietf-tls-mlkem-11 \u00b7 draft-ietf-tls-mldsa-06",
+      "specRef": "draft-ietf-tls-mlkem-11 · draft-ietf-tls-mldsa-06",
       "status": "in-draft",
       "stage": 2,
       "statusLabel": "RFC Editor queue",
       "targetWindow": "Publication dates pending",
-      "wireImpact": "1.1-1.6 KB pure ML-KEM \u00b7 2.4-4.6 KB ML-DSA handshake sigs",
+      "wireImpact": "1.1-1.6 KB pure ML-KEM · 2.4-4.6 KB ML-DSA handshake sigs",
       "replaces": "Hybrid PQ/T KEX (when pure CNSA 2.0 required) & RSA/ECDSA TLS Auth",
       "blocker": "The RFC Editor is processing separate drafts for standalone ML-KEM key agreement and ML-DSA authentication. Track the two publications independently.",
       "impactedEcosystem": "OpenSSL 3.5+, BoringSSL, AWS-LC, NSS, NSS/CNSA 2.0 Federal Systems, Private mTLS Service Meshes",
@@ -280,10 +284,10 @@
       "shortName": "OpenSSH PQ Auth Keys",
       "domain": "Transport & Remote Access",
       "body": "IETF SSHM / OpenSSH",
-      "specRef": "draft-ietf-sshm-composite-sigs \u00b7 draft-sfluhrer-ssh-mldsa",
+      "specRef": "draft-ietf-sshm-composite-sigs · draft-sfluhrer-ssh-mldsa",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 SSHM Drafts Active",
+      "statusLabel": "In Draft · SSHM Drafts Active",
       "targetWindow": "2027",
       "wireImpact": "1,952-2,592 B pubkey / 3.3-4.6 KB auth signature",
       "replaces": "ssh-ed25519, ecdsa-sha2-*, ssh-rsa Host & User Keys",
@@ -313,10 +317,10 @@
       "shortName": "Kerberos PKINIT PQC",
       "domain": "Identity & Authentication",
       "body": "IETF KITTEN WG",
-      "specRef": "draft-ietf-kitten-pkinit-pqc \u00b7 RFC 8009 \u00b7 RFC 6113",
+      "specRef": "draft-ietf-kitten-pkinit-pqc · RFC 8009 · RFC 6113",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 IETF KITTEN WG",
+      "statusLabel": "In Draft · IETF KITTEN WG",
       "targetWindow": "2027-2029 (KDC & PIV Silicon)",
       "wireImpact": "1.2-4.6 KB ML-KEM/ML-DSA PKINIT payloads (requires TCP)",
       "replaces": "Classical DH / ECDH / RSA Key Transport & RSA/ECDSA PKINIT",
@@ -353,7 +357,7 @@
       "specRef": "NIST Draft FIPS 206",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 Finalizing FIPS 206",
+      "statusLabel": "In Draft · Finalizing FIPS 206",
       "targetWindow": "2026-2027",
       "wireImpact": "897-1,793 B pubkey / 666-1,280 B signature (compact)",
       "replaces": "Size-Constrained ECDSA / Ed25519 Signatures",
@@ -382,7 +386,7 @@
       "specRef": "NIST IR 8545 -> Draft FIPS 207",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 Backup KEM",
+      "statusLabel": "In Draft · Backup KEM",
       "targetWindow": "2027",
       "wireImpact": "2.2-7.2 KB pubkey / 4.4-14.4 KB ciphertext",
       "replaces": "Non-Lattice Cryptographic Backup to ML-KEM",
@@ -408,10 +412,10 @@
       "shortName": "TCG TPM 2.0 v185",
       "domain": "Hardware & Firmware",
       "body": "Trusted Computing Group (TCG)",
-      "specRef": "TCG TPM 2.0 Library Spec Rev 1.85 \u00b7 PTP 1.07",
+      "specRef": "TCG TPM 2.0 Library Spec Rev 1.85 · PTP 1.07",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 Silicon Pending",
+      "statusLabel": "Spec Final · Silicon Pending",
       "targetWindow": "2027-2028 (Discrete & fTPM)",
       "wireImpact": "Sequenced TPM commands for ML-DSA AK & ML-KEM EK",
       "replaces": "Classical RSA-2048 / ECC P-256 TPM 2.0 Roots",
@@ -440,7 +444,7 @@
       "specRef": "OASIS Standard PKCS #11 v3.2 (Nov 2025)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 HSM Rollout",
+      "statusLabel": "Spec Final · HSM Rollout",
       "targetWindow": "2026-2027 (HSM Firmware & Middleware)",
       "wireImpact": "New KEM APIs (C_EncapsulateKey / C_DecapsulateKey) & CKM_ML_KEM/ML_DSA/SLH_DSA",
       "replaces": "Vendor-Proprietary HSM PQC Extensions & Classical PKCS #11 v2.40/v3.0",
@@ -466,10 +470,10 @@
       "shortName": "JOSE / OIDC / SAML PQC",
       "domain": "Identity & Authentication",
       "body": "IETF COSE & JOSE / OASIS",
-      "specRef": "RFC 9964 (COSE/JOSE) \u00b7 Hybrid Drafts \u00b7 OASIS SAML",
+      "specRef": "RFC 9964 (COSE/JOSE) · Hybrid Drafts · OASIS SAML",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 IdP Rollout Pending",
+      "statusLabel": "Spec Final · IdP Rollout Pending",
       "targetWindow": "2027-2028",
       "wireImpact": "3.3-4.6 KB JWT / XML-DSig token signatures (HTTP header budget)",
       "replaces": "RS256 / ES256 JWTs & RSA SAML Assertions",
@@ -488,7 +492,7 @@
           "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-pqc-kem/"
         },
         {
-          "label": "IETF Draft: SLH-DSA for JOSE & COSE (rev -12, IESG Approved \u2014 announcement pending, Dec 17, 2026)",
+          "label": "IETF Draft: SLH-DSA for JOSE & COSE (rev -12, IESG Approved — announcement pending, Dec 17, 2026)",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/"
         }
       ]
@@ -499,10 +503,10 @@
       "shortName": "S/MIME & OpenPGP Email",
       "domain": "Email & Messaging",
       "body": "IETF LAMPS / OpenPGP WG",
-      "specRef": "RFC 9980 (OpenPGP) \u00b7 RFC 10073 / 10082 (CMS)",
+      "specRef": "RFC 9980 (OpenPGP) · RFC 10073 / 10082 (CMS)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 Clients Pending",
+      "statusLabel": "Spec Final · Clients Pending",
       "targetWindow": "2027",
       "wireImpact": "Larger MIME / PGP encrypted envelopes & ML-DSA signatures",
       "replaces": "Classical RSA / ECDH S/MIME & OpenPGP",
@@ -544,14 +548,14 @@
       "shortName": "NIST FIPS 203 / 204 / 205",
       "domain": "Core Cryptography",
       "body": "NIST",
-      "specRef": "FIPS 203 \u00b7 FIPS 204 \u00b7 FIPS 205 (Aug 2024)",
+      "specRef": "FIPS 203 · FIPS 204 · FIPS 205 (Aug 2024)",
       "status": "shipped",
       "stage": 4,
-      "statusLabel": "Shipped \u00b7 Production GA",
+      "statusLabel": "Shipped · Production GA",
       "targetWindow": "Shipped (Aug 2024)",
-      "wireImpact": "1.1-1.6 KB KEM ct \u00b7 2.4-4.6 KB ML-DSA sig \u00b7 7.8-49.8 KB SLH-DSA",
+      "wireImpact": "1.1-1.6 KB KEM ct · 2.4-4.6 KB ML-DSA sig · 7.8-49.8 KB SLH-DSA",
       "replaces": "RSA-KEM, ECDH, RSA-PSS, ECDSA, Ed25519",
-      "blocker": "None \u2014 finalized standards shipped in OpenSSL 3.5+, BoringSSL, AWS-LC (FIPS 140-3), Go, Rust, Node.js, JDK 24+, .NET 10, and cloud KMS/HSMs.",
+      "blocker": "None — finalized standards shipped in OpenSSL 3.5+, BoringSSL, AWS-LC (FIPS 140-3), Go, Rust, Node.js, JDK 24+, .NET 10, and cloud KMS/HSMs.",
       "impactedEcosystem": "All Web Servers, Clouds (AWS, GCP, Azure, Cloudflare), OSes (Windows, macOS, Linux), HSMs & Private PKI",
       "mitigationNow": "Adopt `FIPS 203` (`ML-KEM-768`/`1024`), `FIPS 204` (`ML-DSA-65`/`87`), and `FIPS 205` (`SLH-DSA`) immediately using the copy-pasteable configs in the Configs tab.",
       "summary": "The three bedrock NIST post-quantum standards finalized in August 2024, replacing pre-standard Kyber/Dilithium/SPHINCS+ drafts across production crypto libraries and cloud services worldwide. On Dec 3, 2026, NIST reaffirmed full confidence in FIPS 203/204/205 after assessing recent Anthropic research while signaling an accelerated classical deprecation timeline.",
@@ -581,16 +585,16 @@
       "shortName": "TLS 1.3 Hybrid KEX (RFC 10024)",
       "domain": "Transport & Remote Access",
       "body": "IETF TLS WG",
-      "specRef": "RFC 10024 (X25519MLKEM768 \u00b7 SecP384r1MLKEM1024)",
+      "specRef": "RFC 10024 (X25519MLKEM768 · SecP384r1MLKEM1024)",
       "status": "shipped",
       "stage": 4,
-      "statusLabel": "Shipped \u00b7 Internet Default",
+      "statusLabel": "Shipped · Internet Default",
       "targetWindow": "Shipped (2025-2026)",
       "wireImpact": "~1.6 KB / 80-150 us per new handshake (~0.05% amortized)",
       "replaces": "Classical X25519 / ECDHE P-256 / P-384 TLS 1.3 KEX",
-      "blocker": "None at standards layer \u2014 audit legacy Deep Packet Inspection (DPI) firewalls and corporate proxies that drop larger ~1.6 KB `ClientHello` packets.",
+      "blocker": "None at standards layer — audit legacy Deep Packet Inspection (DPI) firewalls and corporate proxies that drop larger ~1.6 KB `ClientHello` packets.",
       "impactedEcosystem": "Chrome, Firefox, Safari, Edge, NGINX, Apache, HAProxy, Envoy, Caddy, Cloudflare, AWS, GCP, Azure",
-      "mitigationNow": "Enable `X25519MLKEM768` (or `SecP384r1MLKEM1024` for CNSA 2.0) on every public and internal TLS 1.3 listener now \u2014 >70% of browser HTTPS traffic already negotiates it.",
+      "mitigationNow": "Enable `X25519MLKEM768` (or `SecP384r1MLKEM1024` for CNSA 2.0) on every public and internal TLS 1.3 listener now — >70% of browser HTTPS traffic already negotiates it.",
       "summary": "Formalized IETF Proposed Standard for hybrid post-quantum/traditional TLS 1.3 key agreement, obsoleting pre-standard Kyber drafts and stopping Harvest-Now-Decrypt-Later interception on web and API traffic today. Key exchange has largely moved (about 52% of Firefox handshakes and about 70% of browser traffic to Cloudflare), while public TLS certificates have not: 0% of Nov 2026 certificates carry a post-quantum key and 90.1% use `P-256` or `RSA-2048`.",
       "url": "https://datatracker.ietf.org/doc/html/rfc10024",
       "references": [
@@ -618,14 +622,14 @@
       "shortName": "IPsec IKEv2 PQC (RFC 9370)",
       "domain": "Transport & Remote Access",
       "body": "IETF IPSECME WG",
-      "specRef": "RFC 9370 \u00b7 draft-ietf-ipsecme-ikev2-mlkem & ikev2-pqc-auth (RFC Editor Queue)",
+      "specRef": "RFC 9370 · draft-ietf-ipsecme-ikev2-mlkem & ikev2-pqc-auth (RFC Editor Queue)",
       "status": "shipped",
       "stage": 4,
-      "statusLabel": "Shipped \u00b7 VPN Production",
+      "statusLabel": "Shipped · VPN Production",
       "targetWindow": "Shipped (2023-2026)",
       "wireImpact": "IKE_INTERMEDIATE additional key exchanges (Method 35/36/37)",
       "replaces": "Classical DH Group 14 / 19 / 20 / 21 IKEv2 VPNs",
-      "blocker": "None at standards layer \u2014 existing site-to-site VPN tunnels require explicit reconfiguration on both peers.",
+      "blocker": "None at standards layer — existing site-to-site VPN tunnels require explicit reconfiguration on both peers.",
       "impactedEcosystem": "AWS Site-to-Site VPN, strongSwan, Palo Alto PAN-OS, Fortinet FortiGate, Cisco IOS XE / FTD, Juniper SRX",
       "mitigationNow": "Configure `IKEv2` `ADDKE` (`ke1_mlkem768` / `ke1_mlkem1024` or AWS Methods `36`/`37`) on site-to-site IPsec tunnels and test UDP fragmentation with `IKEv2` fragmentation enabled.",
       "summary": "Production IETF standard (`RFC 9370`) plus RFC Editor Queue drafts `draft-ietf-ipsecme-ikev2-mlkem` (key exchange) and `draft-ietf-ipsecme-ikev2-pqc-auth` (PQC signature auth) enabling hybrid classical ECDH + `ML-KEM` IPsec IKEv2 tunnels across enterprise firewalls, `strongSwan`, and AWS Site-to-Site VPN.",
@@ -647,18 +651,18 @@
     },
     {
       "id": "openssh-pq-kex",
-      "name": "OpenSSH Hybrid PQ Key Exchange (RFC 10042 \u00b7 mlkem768x25519-sha256)",
+      "name": "OpenSSH Hybrid PQ Key Exchange (RFC 10042 · mlkem768x25519-sha256)",
       "shortName": "OpenSSH PQ KEX (RFC 10042)",
       "domain": "Transport & Remote Access",
       "body": "IETF SSHM / OpenSSH",
-      "specRef": "RFC 10042 \u00b7 mlkem768x25519-sha256 (OpenSSH 10.0+ Default)",
+      "specRef": "RFC 10042 · mlkem768x25519-sha256 (OpenSSH 10.0+ Default)",
       "status": "shipped",
       "stage": 4,
-      "statusLabel": "Shipped \u00b7 RFC 10042",
-      "targetWindow": "Shipped (Apr 2025 \u00b7 RFC 10042)",
+      "statusLabel": "Shipped · RFC 10042",
+      "targetWindow": "Shipped (Apr 2025 · RFC 10042)",
       "wireImpact": "~1.2 KB hybrid key exchange per SSH session",
       "replaces": "curve25519-sha256 & sntrup761x25519-sha512",
-      "blocker": "None for transport confidentiality \u2014 upgrade legacy servers running OpenSSH < 9.9 (`Ubuntu 22.04`, `RHEL 9`) to stop HNDL on SSH traffic.",
+      "blocker": "None for transport confidentiality — upgrade legacy servers running OpenSSH < 9.9 (`Ubuntu 22.04`, `RHEL 9`) to stop HNDL on SSH traffic.",
       "impactedEcosystem": "OpenSSH 10+, Ubuntu 26.04, RHEL 10, Debian 13, macOS 26, GitHub, GitLab (gitlab-sshd), AWS Transfer Family",
       "mitigationNow": "Pin `KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512` on bastions and SFTP servers (`TransferSecurityPolicy-2025-03` on AWS Transfer Family).",
       "summary": "Standardized in IETF `RFC 10042` and enabled by default in OpenSSH `10.0+`, hybrid `mlkem768x25519-sha256` combines `X25519` with `FIPS 203 ML-KEM-768` to neutralize Harvest-Now-Decrypt-Later across SSH and SFTP connections today.",
@@ -684,17 +688,17 @@
       "shortName": "X.509 & CMS PQC (RFC 9881 / 10073)",
       "domain": "Private PKI & Enterprise Auth",
       "body": "IETF LAMPS WG",
-      "specRef": "RFC 9881/9882 \u00b7 RFC 9909/9814 \u00b7 RFC 9935/9936 \u00b7 RFC 10073/10082",
+      "specRef": "RFC 9881/9882 · RFC 9909/9814 · RFC 9935/9936 · RFC 10073/10082",
       "status": "shipped",
       "stage": 4,
-      "statusLabel": "Shipped \u00b7 IETF RFCs",
+      "statusLabel": "Shipped · IETF RFCs",
       "targetWindow": "Shipped (2025-Nov 2026)",
       "wireImpact": "Standardized pure ML-DSA/SLH-DSA/ML-KEM & 18 composite ML-DSA OIDs",
       "replaces": "Classical RSA / ECDSA X.509 & CMS Algorithm Identifiers",
-      "blocker": "None at standards layer for private PKI \u2014 shipped in OpenSSL 3.5+, AWS Private CA, AD CS (KB5087539), and Bouncy Castle 1.87+; public WebPKI uses MTCs for browser chain size.",
+      "blocker": "None at standards layer for private PKI — shipped in OpenSSL 3.5+, AWS Private CA, AD CS (KB5087539), and Bouncy Castle 1.87+; public WebPKI uses MTCs for browser chain size.",
       "impactedEcosystem": "AWS Private CA, Microsoft AD CS, Keyfactor EJBCA, DigiCert ONE, OpenSSL 3.5+, Bouncy Castle 1.87+, Enterprise mTLS & Code Signing",
-      "mitigationNow": "Adopt finalized OIDs from `RFC 9881`/`9882` (`ML-DSA`), `RFC 9909`/`9814` (`SLH-DSA`), `RFC 9935`/`9936` (`ML-KEM`), and `RFC 10073`/`10082` (Composite `ML-DSA`) in private CAs and internal mTLS/code-signing pipelines \u2014 retire pre-standard draft OIDs.",
-      "summary": "Core IETF LAMPS RFC suite defining pure `ML-DSA` (`RFC 9881` X.509 / `RFC 9882` CMS), `SLH-DSA` (`RFC 9909` X.509 / `RFC 9814` CMS), `ML-KEM` (`RFC 9935`/`9936`), and Nov 2026 composite `ML-DSA` (`RFC 10073` X.509 / `RFC 10082` CMS \u2014 18 hybrid combinations).",
+      "mitigationNow": "Adopt finalized OIDs from `RFC 9881`/`9882` (`ML-DSA`), `RFC 9909`/`9814` (`SLH-DSA`), `RFC 9935`/`9936` (`ML-KEM`), and `RFC 10073`/`10082` (Composite `ML-DSA`) in private CAs and internal mTLS/code-signing pipelines — retire pre-standard draft OIDs.",
+      "summary": "Core IETF LAMPS RFC suite defining pure `ML-DSA` (`RFC 9881` X.509 / `RFC 9882` CMS), `SLH-DSA` (`RFC 9909` X.509 / `RFC 9814` CMS), `ML-KEM` (`RFC 9935`/`9936`), and Nov 2026 composite `ML-DSA` (`RFC 10073` X.509 / `RFC 10082` CMS — 18 hybrid combinations).",
       "url": "https://datatracker.ietf.org/doc/html/rfc10073",
       "references": [
         {
@@ -734,7 +738,7 @@
           "url": "https://www.rfc-editor.org/rfc/rfc9763.html"
         },
         {
-          "label": "IETF Draft: Composite ML-KEM for X.509 PKI (IESG Approved \u00b7 RFC Editor Queue)",
+          "label": "IETF Draft: Composite ML-KEM for X.509 PKI (IESG Approved · RFC Editor Queue)",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/"
         }
       ]
@@ -748,14 +752,14 @@
       "specRef": "NIST SP 800-208 (LMS/HSS & XMSS)",
       "status": "shipped",
       "stage": 4,
-      "statusLabel": "Shipped \u00b7 CNSA 2.0 Firmware",
-      "targetWindow": "Shipped (Oct 2020 \u00b7 CNSA 2025)",
+      "statusLabel": "Shipped · CNSA 2.0 Firmware",
+      "targetWindow": "Shipped (Oct 2020 · CNSA 2025)",
       "wireImpact": "56-64 B public key / 2.5-9 KB signature",
       "replaces": "RSA / ECDSA Boot-ROM & Firmware Code Signing",
-      "blocker": "None at standards layer \u2014 requires strict FIPS 140-3 HSM one-time signature state management to prevent catastrophic key-state reuse.",
+      "blocker": "None at standards layer — requires strict FIPS 140-3 HSM one-time signature state management to prevent catastrophic key-state reuse.",
       "impactedEcosystem": "Intel, AMD, Infineon, NXP, Thales Luna HSM, Keyfactor, Entrust nShield, Defense & Critical Infrastructure Firmware",
       "mitigationNow": "Adopt HSM-backed `LMS`/`HSS` or `XMSS` for long-lived boot-ROM, FPGA, and embedded firmware signing pipelines ahead of the Jan 1, 2027 CNSA 2.0 acquisition gate.",
-      "summary": "Conservative hash-based signature standard with tiny 56-byte public keys and zero lattice assumptions \u2014 explicitly approved by NSA CNSA 2.0 for immediate firmware and software code-signing roots of trust.",
+      "summary": "Conservative hash-based signature standard with tiny 56-byte public keys and zero lattice assumptions — explicitly approved by NSA CNSA 2.0 for immediate firmware and software code-signing roots of trust.",
       "url": "https://csrc.nist.gov/pubs/sp/800/208/final",
       "references": [
         {
@@ -774,17 +778,17 @@
       "shortName": "HPKE PQ & X-Wing KEM",
       "domain": "Core Cryptography",
       "body": "IETF HPKE / CFRG / JOSE / COSE",
-      "specRef": "draft-ietf-hpke-pq \u00b7 draft-connolly-cfrg-xwing-kem \u00b7 RFC 9180",
+      "specRef": "draft-ietf-hpke-pq · draft-connolly-cfrg-xwing-kem · RFC 9180",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 IETF WG Active",
+      "statusLabel": "In Draft · IETF WG Active",
       "targetWindow": "2026-2027",
       "wireImpact": "1,216 B X-Wing pubkey / 1,120 B ciphertext (ML-KEM-768 + X25519)",
       "replaces": "Classical DHKEM(X25519/P-256) in HPKE, OHTTP, ECH & Envelope Encryption",
       "blocker": "IETF HPKE WG (`draft-ietf-hpke-pq`) and CFRG (`draft-connolly-cfrg-xwing-kem`) are finalizing codepoints and key-derivation combiners alongside `draft-ietf-jose-hpke-pq-pqt` and `draft-ietf-cose-hpke-pq-pqt`; early implementations exist in Apple CryptoKit, Bouncy Castle, and Cloudflare OHTTP.",
       "impactedEcosystem": "Apple CryptoKit, TLS Encrypted Client Hello (ECH), Oblivious HTTP (OHTTP), MLS, JOSE/COSE Envelope Encryption, Bouncy Castle",
       "mitigationNow": "Adopt `X-Wing` (`ML-KEM-768` + `X25519`) where supported in modern libraries (`Apple CryptoKit`, `Bouncy Castle`, `Go`/`Rust` HPKE crates) for non-interactive envelope encryption and OHTTP relays, while tracking final IANA HPKE KEM IDs.",
-      "summary": "Extends `RFC 9180` Hybrid Public Key Encryption (`HPKE`) with pure `ML-KEM` and the `X-Wing` (`ML-KEM-768 + X25519`) general-purpose hybrid combiner \u2014 essential for TLS Encrypted Client Hello (`ECH`), Oblivious HTTP (`OHTTP`), and modern cloud/mobile envelope encryption.",
+      "summary": "Extends `RFC 9180` Hybrid Public Key Encryption (`HPKE`) with pure `ML-KEM` and the `X-Wing` (`ML-KEM-768 + X25519`) general-purpose hybrid combiner — essential for TLS Encrypted Client Hello (`ECH`), Oblivious HTTP (`OHTTP`), and modern cloud/mobile envelope encryption.",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/",
       "references": [
         {
@@ -811,7 +815,7 @@
       "shortName": "MLS PQ Ciphersuites",
       "domain": "Email & Messaging",
       "body": "IETF MLS WG",
-      "specRef": "draft-ietf-mls-pq-ciphersuites \u00b7 RFC 9420",
+      "specRef": "draft-ietf-mls-pq-ciphersuites · RFC 9420",
       "status": "in-draft",
       "stage": 2,
       "statusLabel": "IESG evaluation deferred",
@@ -840,7 +844,7 @@
       "shortName": "3GPP 5G security",
       "domain": "Network & Transport",
       "body": "3GPP SA3 Security WG",
-      "specRef": "3GPP TR 33.938 v19.3.0 \u00b7 TS 33.501 v19.6.0",
+      "specRef": "3GPP TR 33.938 v19.3.0 · TS 33.501 v19.6.0",
       "status": "spec-final",
       "stage": 3,
       "statusLabel": "Release 19 inventory published",
@@ -854,11 +858,11 @@
       "url": "https://www.etsi.org/deliver/etsi_tr/133900_133999/133938/19.03.00_60/tr_133938v190300p.pdf",
       "references": [
         {
-          "label": "ETSI \u00b7 3GPP cryptographic inventory, Release 19",
+          "label": "ETSI · 3GPP cryptographic inventory, Release 19",
           "url": "https://www.etsi.org/deliver/etsi_tr/133900_133999/133938/19.03.00_60/tr_133938v190300p.pdf"
         },
         {
-          "label": "ETSI \u00b7 5G security architecture and procedures, Release 19",
+          "label": "ETSI · 5G security architecture and procedures, Release 19",
           "url": "https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/19.06.00_60/ts_133501v190600p.pdf"
         }
       ]
@@ -869,10 +873,10 @@
       "shortName": "RPKI / BGP PQC",
       "domain": "Internet Infrastructure",
       "body": "IETF SIDROPS WG",
-      "specRef": "draft-li-sidrops-pqrpki \u00b7 IETF SIDROPS PQC Proposals",
+      "specRef": "draft-li-sidrops-pqrpki · IETF SIDROPS PQC Proposals",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 SIDROPS Proposals",
+      "statusLabel": "In Draft · SIDROPS Proposals",
       "targetWindow": "2028-2030 (RIRs & Relying Parties)",
       "wireImpact": "Larger RPKI ROAs, Manifests & CA certificates across global RRDP/rsync repos",
       "replaces": "RSA-2048 RPKI Certificates, ROAs & Manifests",
@@ -898,14 +902,14 @@
       "shortName": "Signal PQXDH / SPQR",
       "domain": "Email & Messaging",
       "body": "Signal Technology Foundation",
-      "specRef": "PQXDH (ML-KEM-1024 + X25519) \u00b7 SPQR Triple Ratchet",
+      "specRef": "PQXDH (ML-KEM-1024 + X25519) · SPQR Triple Ratchet",
       "status": "shipped",
       "stage": 4,
-      "statusLabel": "Shipped \u00b7 Production E2EE",
-      "targetWindow": "Shipped (2023 PQXDH \u00b7 2025 SPQR)",
+      "statusLabel": "Shipped · Production E2EE",
+      "targetWindow": "Shipped (2023 PQXDH · 2025 SPQR)",
       "wireImpact": "Hybrid ML-KEM-1024 initial handshake + sparse PQ ratchet chunks",
       "replaces": "Classical X3DH & Classical-Only Double Ratchet",
-      "blocker": "None \u2014 deployed in production across Signal clients worldwide; serves as a reference architecture for continuous post-quantum E2EE ratcheting.",
+      "blocker": "None — deployed in production across Signal clients worldwide; serves as a reference architecture for continuous post-quantum E2EE ratcheting.",
       "impactedEcosystem": "Signal Messenger, libsignal, E2EE Messaging Protocols",
       "mitigationNow": "Keep Signal clients updated to negotiate both `PQXDH` initial handshakes and `SPQR` continuous post-quantum ratcheting automatically.",
       "summary": "Production post-quantum E2EE messaging specifications combining `PQXDH` (`X25519` + `ML-KEM-1024` initial agreement) with `SPQR` (Sparse Post-Quantum Ratchet) for continuous post-compromise and HNDL security.",
@@ -923,15 +927,15 @@
     },
     {
       "id": "nist-ir-8547-transition",
-      "name": "NIST IR 8547 \u2014 Transition to Post-Quantum Cryptography Standards",
+      "name": "NIST IR 8547 — Transition to Post-Quantum Cryptography Standards",
       "shortName": "NIST IR 8547 Transition",
       "domain": "Governance & Transition",
       "body": "NIST",
       "specRef": "NIST IR 8547 (Final Oct 27, 2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 2030/2035 Gates",
-      "targetWindow": "2030 Deprecation \u00b7 2035 Disallowance",
+      "statusLabel": "Spec Final · 2030/2035 Gates",
+      "targetWindow": "2030 Deprecation · 2035 Disallowance",
       "wireImpact": "Lifecycle deprecation of RSA/ECDH/ECDSA across all FIPS 140-3 modules",
       "replaces": "112-bit / 128-bit Quantum-Vulnerable Classical Public-Key Crypto",
       "blocker": "Finalized Oct 27, 2026; federal agencies and regulated enterprises must now execute multi-year migrations off RSA/ECDSA/ECDH (deprecated after 2030, disallowed after 2035) and accelerate per Dec 2026 NIST/NSA guidance.",
@@ -952,14 +956,14 @@
     },
     {
       "id": "etsi-ts-103-744-hybrid-kex",
-      "name": "ETSI TS 103 744 \u2014 Quantum-Safe Hybrid Key Establishment",
+      "name": "ETSI TS 103 744 — Quantum-Safe Hybrid Key Establishment",
       "shortName": "ETSI TS 103 744 Hybrid KEX",
       "domain": "Core Cryptography",
       "body": "ETSI CYBER QSC",
-      "specRef": "ETSI TS 103 744 v1.2.2 (Feb 2026) \u00b7 TR 103 619",
+      "specRef": "ETSI TS 103 744 v1.2.2 (Feb 2026) · TR 103 619",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 EU Hybrid Standard",
+      "statusLabel": "Spec Final · EU Hybrid Standard",
       "targetWindow": "Shipped Spec (Feb 2026)",
       "wireImpact": "Standardized CatKDF / CascadeKDF / KMAC combiners for ECDH + ML-KEM",
       "replaces": "Ad-Hoc Proprietary Hybrid Key Combiners",
@@ -985,15 +989,15 @@
     },
     {
       "id": "nist-sp-800-227-kem",
-      "name": "NIST SP 800-227 \u2014 Recommendations for Key-Encapsulation Mechanisms",
+      "name": "NIST SP 800-227 — Recommendations for Key-Encapsulation Mechanisms",
       "shortName": "NIST SP 800-227 (KEMs)",
       "domain": "Core Cryptography",
       "body": "NIST",
-      "specRef": "NIST SP 800-227 (Final Sep 2025) \u00b7 FIPS 203 \u00b7 SP 800-56C",
+      "specRef": "NIST SP 800-227 (Final Sep 2025) · FIPS 203 · SP 800-56C",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 KEM Guidance",
-      "targetWindow": "Shipped Spec (Sep 2025) \u00b7 CMVP Rollout",
+      "statusLabel": "Spec Final · KEM Guidance",
+      "targetWindow": "Shipped Spec (Sep 2025) · CMVP Rollout",
       "wireImpact": "Defines KEM validation, key confirmation & hybrid PQ/T combiners",
       "replaces": "Ad-Hoc KEM Usage & Unstandardized Hybrid Combiner Patterns",
       "blocker": "Finalized in September 2025 as the operational companion to `FIPS 203` (`ML-KEM`); cryptographic libraries, protocol designers, and FIPS 140-3 CMVP validation modules are aligning hybrid key-combiner and key-confirmation implementations to SP 800-227 rules.",
@@ -1018,14 +1022,14 @@
     },
     {
       "id": "dmtf-spdm-14-pqc",
-      "name": "DMTF SPDM 1.4 \u2014 PCIe / CXL / BMC Hardware Attestation PQC",
+      "name": "DMTF SPDM 1.4 — PCIe / CXL / BMC Hardware Attestation PQC",
       "shortName": "DMTF SPDM 1.4 (DSP0274)",
       "domain": "Hardware & Firmware",
       "body": "DMTF (Distributed Management Task Force)",
-      "specRef": "DMTF DSP0274 v1.4.1 \u00b7 libspdm v4.0.0 (Dec 2026)",
+      "specRef": "DMTF DSP0274 v1.4.1 · libspdm v4.0.0 (Dec 2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 Silicon Rollout",
+      "statusLabel": "Spec Final · Silicon Rollout",
       "targetWindow": "2027-2028 (PCIe / CXL / GPU / BMC Silicon)",
       "wireImpact": "ML-KEM session establishment, ML-DSA/SLH-DSA device attestation & multi-bank cert slots",
       "replaces": "Classical RSA / ECDSA / ECDHE SPDM 1.1-1.3 Device Authentication",
@@ -1051,14 +1055,14 @@
     },
     {
       "id": "w3c-webcrypto-pqc",
-      "name": "W3C / WICG Web Cryptography API \u2014 Modern & PQC Algorithms",
+      "name": "W3C / WICG Web Cryptography API — Modern & PQC Algorithms",
       "shortName": "WebCrypto API PQC",
       "domain": "Core Cryptography",
       "body": "W3C / WICG",
       "specRef": "WICG Modern Algorithms in the Web Cryptography API (ML-KEM / ML-DSA / SLH-DSA)",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 WICG Incubator",
+      "statusLabel": "In Draft · WICG Incubator",
       "targetWindow": "2027 (Browser & JS Runtimes)",
       "wireImpact": "New SubtleCrypto.encapsulateKey / decapsulateKey & ML-KEM / ML-DSA / SLH-DSA APIs",
       "replaces": "Classical ECDH / ECDSA / RSA-OAEP / RSA-PSS in Browser & Edge WebCrypto",
@@ -1088,10 +1092,10 @@
       "shortName": "OPC UA / IEC 62351 OT PQC",
       "domain": "Industrial OT & IoT",
       "body": "OPC Foundation / IEC TC 57 / IETF IOTOPS",
-      "specRef": "draft-liu-iotops-pqc-uasc-02 (Nov 2026) \u00b7 OPC UA Part 7 \u00b7 IEC 62351",
+      "specRef": "draft-liu-iotops-pqc-uasc-02 (Nov 2026) · OPC UA Part 7 · IEC 62351",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 Experimental OT Profile",
+      "statusLabel": "In Draft · Experimental OT Profile",
       "targetWindow": "2028-2032+ (15-30 Yr OT Lifecycles)",
       "wireImpact": "ML-KEM-768 SecureChannel KEX & ML-DSA signatures over opc.tcp / SCADA links",
       "replaces": "RSA-2048 / ECC P-256 OPC UA SecurityPolicies & Classical IEC 62351 TLS/KDC",
@@ -1124,7 +1128,7 @@
       "specRef": "draft-ietf-tls-mldsa-06",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "RFC Editor \u00b7 In Progress",
+      "statusLabel": "RFC Editor · In Progress",
       "targetWindow": "Publication date pending",
       "wireImpact": "1,312-2,592 B pubkey / 2,420-4,627 B handshake signature",
       "replaces": "RSA-PSS / ECDSA / Ed25519 TLS 1.3 CertificateVerify Signatures",
@@ -1143,7 +1147,7 @@
           "url": "https://csrc.nist.gov/pubs/fips/204/final"
         },
         {
-          "label": "Datatracker \u00b7 Publication queue history",
+          "label": "Datatracker · Publication queue history",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/history/"
         }
       ]
@@ -1168,11 +1172,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-lake-pqsuites/",
       "references": [
         {
-          "label": "IETF \u00b7 Quantum-Resistant Cipher Suites for LAKE",
+          "label": "IETF · Quantum-Resistant Cipher Suites for LAKE",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-lake-pqsuites/"
         },
         {
-          "label": "RFC 9528 \u00b7 Ephemeral Diffie-Hellman Over COSE (EDHOC)",
+          "label": "RFC 9528 · Ephemeral Diffie-Hellman Over COSE (EDHOC)",
           "url": "https://www.rfc-editor.org/rfc/rfc9528.html"
         }
       ]
@@ -1197,15 +1201,15 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/",
       "references": [
         {
-          "label": "IETF \u00b7 PQ/T Hybrid Composite Signatures for JOSE and COSE",
+          "label": "IETF · PQ/T Hybrid Composite Signatures for JOSE and COSE",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/"
         },
         {
-          "label": "RFC 10073 \u00b7 Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
+          "label": "RFC 10073 · Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
           "url": "https://www.rfc-editor.org/rfc/rfc10073.html"
         },
         {
-          "label": "RFC 9964 \u00b7 ML-DSA for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)",
+          "label": "RFC 9964 · ML-DSA for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)",
           "url": "https://www.rfc-editor.org/rfc/rfc9964.html"
         }
       ]
@@ -1216,7 +1220,7 @@
       "shortName": "Composite ML-KEM",
       "domain": "PKI & Messaging",
       "body": "IETF LAMPS WG",
-      "specRef": "draft-ietf-lamps-pq-composite-kem-24 \u00b7 draft-ietf-lamps-cms-composite-kem-04",
+      "specRef": "draft-ietf-lamps-pq-composite-kem-24 · draft-ietf-lamps-cms-composite-kem-04",
       "status": "in-draft",
       "stage": 2,
       "statusLabel": "RFC Editor Queue",
@@ -1230,15 +1234,15 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/",
       "references": [
         {
-          "label": "IETF \u00b7 Composite ML-KEM for use in X.509 Public Key Infrastructure",
+          "label": "IETF · Composite ML-KEM for use in X.509 Public Key Infrastructure",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/"
         },
         {
-          "label": "IETF \u00b7 Composite ML-KEM for use in Cryptographic Message Syntax (CMS)",
+          "label": "IETF · Composite ML-KEM for use in Cryptographic Message Syntax (CMS)",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-cms-composite-kem/"
         },
         {
-          "label": "RFC 9629 \u00b7 Using Key Encapsulation Mechanism (KEM) Algorithms in the Cryptographic Message Syntax (CMS)",
+          "label": "RFC 9629 · Using Key Encapsulation Mechanism (KEM) Algorithms in the Cryptographic Message Syntax (CMS)",
           "url": "https://www.rfc-editor.org/rfc/rfc9629.html"
         }
       ]
@@ -1249,7 +1253,7 @@
       "shortName": "FrodoKEM in PKI",
       "domain": "PKI & Messaging",
       "body": "IETF LAMPS WG",
-      "specRef": "draft-ietf-lamps-frodokem-certificates-01 \u00b7 draft-ietf-lamps-cms-frodokem-01",
+      "specRef": "draft-ietf-lamps-frodokem-certificates-01 · draft-ietf-lamps-cms-frodokem-01",
       "status": "in-draft",
       "stage": 2,
       "statusLabel": "Working Group Draft",
@@ -1263,15 +1267,15 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-frodokem-certificates/",
       "references": [
         {
-          "label": "IETF \u00b7 Internet X.509 Public Key Infrastructure - Algorithm Identifiers for FrodoKEM",
+          "label": "IETF · Internet X.509 Public Key Infrastructure - Algorithm Identifiers for FrodoKEM",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-frodokem-certificates/"
         },
         {
-          "label": "IETF \u00b7 Use of FrodoKEM in the Cryptographic Message Syntax",
+          "label": "IETF · Use of FrodoKEM in the Cryptographic Message Syntax",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-cms-frodokem/"
         },
         {
-          "label": "RFC 9629 \u00b7 Using Key Encapsulation Mechanism (KEM) Algorithms in the Cryptographic Message Syntax (CMS)",
+          "label": "RFC 9629 · Using Key Encapsulation Mechanism (KEM) Algorithms in the Cryptographic Message Syntax (CMS)",
           "url": "https://www.rfc-editor.org/rfc/rfc9629.html"
         }
       ]
@@ -1296,11 +1300,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-pquip-pqc-hsm-constrained/",
       "references": [
         {
-          "label": "IETF \u00b7 Adapting Constrained Devices for Post-Quantum Cryptography",
+          "label": "IETF · Adapting Constrained Devices for Post-Quantum Cryptography",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-pquip-pqc-hsm-constrained/"
         },
         {
-          "label": "RFC 9958 \u00b7 Post-Quantum Cryptography for Engineers",
+          "label": "RFC 9958 · Post-Quantum Cryptography for Engineers",
           "url": "https://www.rfc-editor.org/rfc/rfc9958.html"
         }
       ]
@@ -1325,11 +1329,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-composite-mldsa/",
       "references": [
         {
-          "label": "IETF \u00b7 Use of Composite ML-DSA in TLS 1.3",
+          "label": "IETF · Use of Composite ML-DSA in TLS 1.3",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-composite-mldsa/"
         },
         {
-          "label": "RFC 10073 \u00b7 Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
+          "label": "RFC 10073 · Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
           "url": "https://www.rfc-editor.org/rfc/rfc10073.html"
         },
         {
@@ -1358,11 +1362,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/",
       "references": [
         {
-          "label": "IETF \u00b7 Use of Composite Signatures in IKEv2",
+          "label": "IETF · Use of Composite Signatures in IKEv2",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/"
         },
         {
-          "label": "RFC 10073 \u00b7 Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
+          "label": "RFC 10073 · Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
           "url": "https://www.rfc-editor.org/rfc/rfc10073.html"
         }
       ]
@@ -1387,11 +1391,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-hybrid-kem-ikev2-frodo/",
       "references": [
         {
-          "label": "IETF \u00b7 Post-quantum Key Exchange in IKEv2 with FrodoKEM",
+          "label": "IETF · Post-quantum Key Exchange in IKEv2 with FrodoKEM",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-hybrid-kem-ikev2-frodo/"
         },
         {
-          "label": "RFC 9370 \u00b7 Multiple Key Exchanges in the Internet Key Exchange Protocol Version 2 (IKEv2)",
+          "label": "RFC 9370 · Multiple Key Exchanges in the Internet Key Exchange Protocol Version 2 (IKEv2)",
           "url": "https://www.rfc-editor.org/rfc/rfc9370.html"
         }
       ]
@@ -1416,11 +1420,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-lake-authkem-edhoc/",
       "references": [
         {
-          "label": "IETF \u00b7 KEM-based Authentication for EDHOC",
+          "label": "IETF · KEM-based Authentication for EDHOC",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-lake-authkem-edhoc/"
         },
         {
-          "label": "RFC 9528 \u00b7 Ephemeral Diffie-Hellman Over COSE (EDHOC)",
+          "label": "RFC 9528 · Ephemeral Diffie-Hellman Over COSE (EDHOC)",
           "url": "https://www.rfc-editor.org/rfc/rfc9528.html"
         }
       ]
@@ -1445,11 +1449,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-uta-pqc-app/",
       "references": [
         {
-          "label": "IETF \u00b7 Post-Quantum Cryptography Recommendations for TLS-based Applications",
+          "label": "IETF · Post-Quantum Cryptography Recommendations for TLS-based Applications",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-uta-pqc-app/"
         },
         {
-          "label": "RFC 10024 \u00b7 Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3",
+          "label": "RFC 10024 · Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3",
           "url": "https://www.rfc-editor.org/rfc/rfc10024.html"
         }
       ]
@@ -1470,23 +1474,23 @@
       "blocker": "Managed devices need the new trust anchor before servers switch certificate chains.",
       "impactedEcosystem": "Enterprise Wi-Fi operators, device management teams and EAP server vendors",
       "mitigationNow": "Measure full authentication exchanges through the deployed network. Check how devices receive trust anchors and updated intermediate certificates.",
-      "summary": "The proposal covers EAP-TLS, EAP-TTLS, PEAP and TEAP. It describes how clients can obtain the server\u2019s intermediate certificates in advance through Enrollment over Secure Transport (EST).",
+      "summary": "The proposal covers EAP-TLS, EAP-TTLS, PEAP and TEAP. It describes how clients can obtain the server’s intermediate certificates in advance through Enrollment over Secure Transport (EST).",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eap-tls/",
       "references": [
         {
-          "label": "IETF EMU WG \u00b7 Datatracker record",
+          "label": "IETF EMU WG · Datatracker record",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eap-tls/"
         },
         {
-          "label": "draft-ietf-emu-pqc-eap-tls-04 \u00b7 Draft text",
+          "label": "draft-ietf-emu-pqc-eap-tls-04 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-ietf-emu-pqc-eap-tls-04.txt"
         }
       ]
     },
     {
       "id": "ietf-emu-pqc-eapaka",
-      "name": "ML-KEM for forward secrecy in EAP-AKA\u2032",
-      "shortName": "EAP-AKA\u2032 with ML-KEM",
+      "name": "ML-KEM for forward secrecy in EAP-AKA′",
+      "shortName": "EAP-AKA′ with ML-KEM",
       "domain": "Wireless & Layer 2",
       "body": "IETF EMU WG",
       "specRef": "draft-ietf-emu-pqc-eapaka-06",
@@ -1503,19 +1507,19 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eapaka/",
       "references": [
         {
-          "label": "IETF EMU WG \u00b7 Datatracker record",
+          "label": "IETF EMU WG · Datatracker record",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-pqc-eapaka/"
         },
         {
-          "label": "draft-ietf-emu-pqc-eapaka-06 \u00b7 Draft text",
+          "label": "draft-ietf-emu-pqc-eapaka-06 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-ietf-emu-pqc-eapaka-06.txt"
         }
       ]
     },
     {
       "id": "ietf-emu-hybrid-eapaka",
-      "name": "Hybrid key establishment for EAP-AKA\u2032 forward secrecy",
-      "shortName": "Hybrid EAP-AKA\u2032",
+      "name": "Hybrid key establishment for EAP-AKA′ forward secrecy",
+      "shortName": "Hybrid EAP-AKA′",
       "domain": "Wireless & Layer 2",
       "body": "IETF EMU WG",
       "specRef": "draft-ietf-emu-hybrid-pqc-eapaka-03",
@@ -1525,18 +1529,18 @@
       "targetWindow": "Publication date pending",
       "wireImpact": "AT_PUB_HYBRID carries a hybrid encapsulation key or ciphertext. The proposal uses AT_FRAGMENT for oversized attributes.",
       "replaces": "ECDHE alone in the RFC 9678 forward secrecy extension",
-      "blocker": "The server needs to learn the peer\u2019s capabilities before sending the larger hybrid key.",
+      "blocker": "The server needs to learn the peer’s capabilities before sending the larger hybrid key.",
       "impactedEcosystem": "Mobile network operators, EAP peers and authentication servers",
       "mitigationNow": "Exercise capability negotiation with both upgraded and legacy peers. Record the selected algorithm and the number of fragments exchanged.",
-      "summary": "The hybrid proposal combines traditional and post-quantum cryptography within one KEM. It defines a separate negotiation path from the ML-KEM-only EAP-AKA\u2032 proposal.",
+      "summary": "The hybrid proposal combines traditional and post-quantum cryptography within one KEM. It defines a separate negotiation path from the ML-KEM-only EAP-AKA′ proposal.",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-hybrid-pqc-eapaka/",
       "references": [
         {
-          "label": "IETF EMU WG \u00b7 Datatracker record",
+          "label": "IETF EMU WG · Datatracker record",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-emu-hybrid-pqc-eapaka/"
         },
         {
-          "label": "draft-ietf-emu-hybrid-pqc-eapaka-03 \u00b7 Draft text",
+          "label": "draft-ietf-emu-hybrid-pqc-eapaka-03 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-ietf-emu-hybrid-pqc-eapaka-03.txt"
         }
       ]
@@ -1561,11 +1565,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-deploy-use-cases/",
       "references": [
         {
-          "label": "IETF PLANTS WG \u00b7 Datatracker record",
+          "label": "IETF PLANTS WG · Datatracker record",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-deploy-use-cases/"
         },
         {
-          "label": "draft-ietf-plants-mtc-deploy-use-cases-01 \u00b7 Draft text",
+          "label": "draft-ietf-plants-mtc-deploy-use-cases-01 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-deploy-use-cases-01.txt"
         }
       ]
@@ -1590,11 +1594,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-ldp/",
       "references": [
         {
-          "label": "IETF PLANTS WG \u00b7 Datatracker record",
+          "label": "IETF PLANTS WG · Datatracker record",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-ldp/"
         },
         {
-          "label": "draft-ietf-plants-mtc-ldp-00 \u00b7 Draft text",
+          "label": "draft-ietf-plants-mtc-ldp-00 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-ldp-00.txt"
         }
       ]
@@ -1619,11 +1623,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-irtf-cfrg-ml-kem-security-considerations/",
       "references": [
         {
-          "label": "IRTF CFRG \u00b7 Datatracker record",
+          "label": "IRTF CFRG · Datatracker record",
           "url": "https://datatracker.ietf.org/doc/draft-irtf-cfrg-ml-kem-security-considerations/"
         },
         {
-          "label": "draft-irtf-cfrg-ml-kem-security-considerations-01 \u00b7 Draft text",
+          "label": "draft-irtf-cfrg-ml-kem-security-considerations-01 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-irtf-cfrg-ml-kem-security-considerations-01.txt"
         }
       ]
@@ -1648,11 +1652,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-irtf-cfrg-frodokem-security-considerations/",
       "references": [
         {
-          "label": "IRTF CFRG \u00b7 Datatracker record",
+          "label": "IRTF CFRG · Datatracker record",
           "url": "https://datatracker.ietf.org/doc/draft-irtf-cfrg-frodokem-security-considerations/"
         },
         {
-          "label": "draft-irtf-cfrg-frodokem-security-considerations-00 \u00b7 Draft text",
+          "label": "draft-irtf-cfrg-frodokem-security-considerations-00 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-irtf-cfrg-frodokem-security-considerations-00.txt"
         }
       ]
@@ -1677,11 +1681,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-vitap-ml-dsa-webauthn/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-vitap-ml-dsa-webauthn/"
         },
         {
-          "label": "draft-vitap-ml-dsa-webauthn-05 \u00b7 Draft text",
+          "label": "draft-vitap-ml-dsa-webauthn-05 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-vitap-ml-dsa-webauthn-05.txt"
         }
       ]
@@ -1706,11 +1710,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/"
         },
         {
-          "label": "draft-harrison-sshm-mlkem-03 \u00b7 Draft text",
+          "label": "draft-harrison-sshm-mlkem-03 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-harrison-sshm-mlkem-03.txt"
         }
       ]
@@ -1735,11 +1739,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-rpe-ssh-x509-mldsa/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-rpe-ssh-x509-mldsa/"
         },
         {
-          "label": "draft-rpe-ssh-x509-mldsa-01 \u00b7 Draft text",
+          "label": "draft-rpe-ssh-x509-mldsa-01 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-rpe-ssh-x509-mldsa-01.txt"
         }
       ]
@@ -1764,11 +1768,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-vicente-acme-pqc-agility-profile/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-vicente-acme-pqc-agility-profile/"
         },
         {
-          "label": "draft-vicente-acme-pqc-agility-profile-05 \u00b7 Draft text",
+          "label": "draft-vicente-acme-pqc-agility-profile-05 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-vicente-acme-pqc-agility-profile-05.txt"
         }
       ]
@@ -1793,11 +1797,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-rosomakho-tls-ecdhe-mlkem512/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-rosomakho-tls-ecdhe-mlkem512/"
         },
         {
-          "label": "draft-rosomakho-tls-ecdhe-mlkem512-01 \u00b7 Draft text",
+          "label": "draft-rosomakho-tls-ecdhe-mlkem512-01 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-rosomakho-tls-ecdhe-mlkem512-01.txt"
         }
       ]
@@ -1822,11 +1826,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-preussmattsson-tls-mlkem1024-x448/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-preussmattsson-tls-mlkem1024-x448/"
         },
         {
-          "label": "draft-preussmattsson-tls-mlkem1024-x448-04 \u00b7 Draft text",
+          "label": "draft-preussmattsson-tls-mlkem1024-x448-04 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-preussmattsson-tls-mlkem1024-x448-04.txt"
         }
       ]
@@ -1851,11 +1855,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-preussmattsson-tls-hqckem/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-preussmattsson-tls-hqckem/"
         },
         {
-          "label": "draft-preussmattsson-tls-hqckem-03 \u00b7 Draft text",
+          "label": "draft-preussmattsson-tls-hqckem-03 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-preussmattsson-tls-hqckem-03.txt"
         }
       ]
@@ -1880,11 +1884,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-reddy-hpke-hqc/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-reddy-hpke-hqc/"
         },
         {
-          "label": "draft-reddy-hpke-hqc-01 \u00b7 Draft text",
+          "label": "draft-reddy-hpke-hqc-01 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-reddy-hpke-hqc-01.txt"
         }
       ]
@@ -1909,11 +1913,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-rosomakho-lamps-mldsa-mlkem-seed-only/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-rosomakho-lamps-mldsa-mlkem-seed-only/"
         },
         {
-          "label": "draft-rosomakho-lamps-mldsa-mlkem-seed-only-00 \u00b7 Draft text",
+          "label": "draft-rosomakho-lamps-mldsa-mlkem-seed-only-00 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-rosomakho-lamps-mldsa-mlkem-seed-only-00.txt"
         }
       ]
@@ -1938,11 +1942,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-reddy-ipsecme-ikev2-hqc/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-reddy-ipsecme-ikev2-hqc/"
         },
         {
-          "label": "draft-reddy-ipsecme-ikev2-hqc-00 \u00b7 Draft text",
+          "label": "draft-reddy-ipsecme-ikev2-hqc-00 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-reddy-ipsecme-ikev2-hqc-00.txt"
         }
       ]
@@ -1967,11 +1971,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-sheffer-tls-pq-hsts/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-sheffer-tls-pq-hsts/"
         },
         {
-          "label": "draft-sheffer-tls-pq-hsts-00 \u00b7 Draft text",
+          "label": "draft-sheffer-tls-pq-hsts-00 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-sheffer-tls-pq-hsts-00.txt"
         }
       ]
@@ -1996,11 +2000,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-buck-dkim-pq-dkim1/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-buck-dkim-pq-dkim1/"
         },
         {
-          "label": "draft-buck-dkim-pq-dkim1-00 \u00b7 Draft text",
+          "label": "draft-buck-dkim-pq-dkim1-00 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-buck-dkim-pq-dkim1-00.txt"
         }
       ]
@@ -2025,11 +2029,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-liu-iotops-pqc-dnp-sav5/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-liu-iotops-pqc-dnp-sav5/"
         },
         {
-          "label": "draft-liu-iotops-pqc-dnp-sav5-02 \u00b7 Draft text",
+          "label": "draft-liu-iotops-pqc-dnp-sav5-02 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-liu-iotops-pqc-dnp-sav5-02.txt"
         }
       ]
@@ -2054,11 +2058,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-liu-iotops-pqc-wireguard/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-liu-iotops-pqc-wireguard/"
         },
         {
-          "label": "draft-liu-iotops-pqc-wireguard-03 \u00b7 Draft text",
+          "label": "draft-liu-iotops-pqc-wireguard-03 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-liu-iotops-pqc-wireguard-03.txt"
         }
       ]
@@ -2083,11 +2087,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-jones-scitt-pqc-migration/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-jones-scitt-pqc-migration/"
         },
         {
-          "label": "draft-jones-scitt-pqc-migration-01 \u00b7 Draft text",
+          "label": "draft-jones-scitt-pqc-migration-01 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-jones-scitt-pqc-migration-01.txt"
         }
       ]
@@ -2112,11 +2116,11 @@
       "url": "https://datatracker.ietf.org/doc/draft-peterson-stir-pq-agility/",
       "references": [
         {
-          "label": "IETF Datatracker \u00b7 Individual submission",
+          "label": "IETF Datatracker · Individual submission",
           "url": "https://datatracker.ietf.org/doc/draft-peterson-stir-pq-agility/"
         },
         {
-          "label": "draft-peterson-stir-pq-agility-00 \u00b7 Draft text",
+          "label": "draft-peterson-stir-pq-agility-00 · Draft text",
           "url": "https://www.ietf.org/archive/id/draft-peterson-stir-pq-agility-00.txt"
         }
       ]
@@ -2127,17 +2131,17 @@
       "shortName": "SSH sntrup761x25519 (RFC 9941)",
       "domain": "Transport & Remote Access",
       "body": "IETF / OpenSSH",
-      "specRef": "RFC 9941 (Apr 2026) \u00b7 sntrup761x25519-sha512",
+      "specRef": "RFC 9941 (Apr 2026) · sntrup761x25519-sha512",
       "status": "shipped",
       "stage": 4,
-      "statusLabel": "Shipped \u00b7 RFC 9941",
-      "targetWindow": "Shipped (OpenSSH 9.0 \u00b7 RFC 9941 Apr 2026)",
+      "statusLabel": "Shipped · RFC 9941",
+      "targetWindow": "Shipped (OpenSSH 9.0 · RFC 9941 Apr 2026)",
       "wireImpact": "1,190 B pubkey / 1,071 B ct hybrid SSH KEX",
       "replaces": "Classical curve25519-sha256 SSH Key Exchange",
-      "blocker": "None for transport confidentiality; superseded as default by `mlkem768x25519-sha256` (`RFC 10042`) in OpenSSH `10.0+` while remaining deployed across OpenSSH `9.0\u20139.9` and Junos OS Evolved `25.4R1`.",
+      "blocker": "None for transport confidentiality; superseded as default by `mlkem768x25519-sha256` (`RFC 10042`) in OpenSSH `10.0+` while remaining deployed across OpenSSH `9.0–9.9` and Junos OS Evolved `25.4R1`.",
       "impactedEcosystem": "OpenSSH 9.x/10.x, RHEL 9/10, Ubuntu 24.04/26.04, Debian 12/13, Junos OS Evolved, Dropbear & Paramiko Peers",
       "mitigationNow": "Prefer `mlkem768x25519-sha256` (`OpenSSH 10.0+`) first, keeping `sntrup761x25519-sha512` as the post-quantum fallback for OpenSSH `9.x` peers.",
-      "summary": "Informational IETF RFC published April 2026 documenting the widely deployed `sntrup761x25519-sha512` hybrid SSH key exchange that protected OpenSSH `9.0\u20139.9` deployments prior to `RFC 10042` (`mlkem768x25519-sha256`).",
+      "summary": "Informational IETF RFC published April 2026 documenting the widely deployed `sntrup761x25519-sha512` hybrid SSH key exchange that protected OpenSSH `9.0–9.9` deployments prior to `RFC 10042` (`mlkem768x25519-sha256`).",
       "url": "https://www.rfc-editor.org/rfc/rfc9941.html",
       "references": [
         {
@@ -2156,10 +2160,10 @@
       "shortName": "Hybrid Frameworks (RFC 9954/9955)",
       "domain": "Core Cryptography",
       "body": "IETF TLS / PQUIP",
-      "specRef": "RFC 9954 (Jul 2026) \u00b7 RFC 9955 (Jul 2026)",
+      "specRef": "RFC 9954 (Jul 2026) · RFC 9955 (Jul 2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Published RFC \u00b7 Design Guidance",
+      "statusLabel": "Published RFC · Design Guidance",
       "targetWindow": "Published (Jul 2026)",
       "wireImpact": "Defines security goals & combiner trade-offs (no new wire format)",
       "replaces": "Ad-hoc hybrid protocol and signature security terminology",
@@ -2188,8 +2192,8 @@
       "specRef": "RFC 9763 (Jun 2025)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 Dual-Chain PKI",
-      "targetWindow": "Published (Jun 2025) \u00b7 Client Rollout",
+      "statusLabel": "Spec Final · Dual-Chain PKI",
+      "targetWindow": "Published (Jun 2025) · Client Rollout",
       "wireImpact": "Binds separate classical and PQC X.509 certificates via RelatedCertificate extension",
       "replaces": "Unbound parallel classical + PQC certificate chains",
       "blocker": "Published Proposed Standard awaiting broad CA, CSR tooling, and TLS/protocol client adoption for dual-certificate hybrid authentication.",
@@ -2210,15 +2214,15 @@
     },
     {
       "id": "etsi-ts-104-015-kemac",
-      "name": "ETSI TS 104 015 \u2014 Quantum-Safe Hybrid Key Exchanges with Hidden Access Policies",
+      "name": "ETSI TS 104 015 — Quantum-Safe Hybrid Key Exchanges with Hidden Access Policies",
       "shortName": "ETSI TS 104 015 (KEMAC)",
       "domain": "Core Cryptography",
       "body": "ETSI CYBER QSC",
       "specRef": "ETSI TS 104 015 V1.1.1 (Feb 2025)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 ETSI TS 104 015",
-      "targetWindow": "Shipped Spec (Feb 2025) \u00b7 Ecosystem Rollout",
+      "statusLabel": "Spec Final · ETSI TS 104 015",
+      "targetWindow": "Shipped Spec (Feb 2025) · Ecosystem Rollout",
       "wireImpact": "Hybrid pre-quantum and post-quantum KEM ciphertexts carrying hidden access policies and optional traceability",
       "replaces": "Classical attribute-based encryption and single-algorithm access-controlled key encapsulation",
       "blocker": "Finalized in February 2025; broad library, HSM, and enterprise key-management adoption for attribute-based hybrid KEMAC remains early.",
@@ -2239,14 +2243,14 @@
     },
     {
       "id": "gsma-pq03-telecom-pqc",
-      "name": "GSMA PQ.03 \u2014 Post-Quantum Cryptography Guidelines for Telecom Use Cases",
+      "name": "GSMA PQ.03 — Post-Quantum Cryptography Guidelines for Telecom Use Cases",
       "shortName": "GSMA PQ.03 v2.0",
       "domain": "Network & Transport",
       "body": "GSMA Post-Quantum Telco Network Task Force",
       "specRef": "GSMA PQ.03 v2.0 (Oct 2024)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Guidelines Published \u00b7 v2.0",
+      "statusLabel": "Guidelines Published · v2.0",
       "targetWindow": "Ongoing Operator Migrations (2025-2030+)",
       "wireImpact": "Phased migration guidance spanning telecom IPsec, TLS, PKI, roaming, and SIM/eSIM interfaces",
       "replaces": "Ad-hoc operator-specific PQC migration assessments lacking telecom use-case prioritization",
@@ -2272,15 +2276,15 @@
     },
     {
       "id": "cabf-smime-pqc-smc013",
-      "name": "CA/Browser Forum Ballot SMC013 \u2014 PQC Algorithms for S/MIME Certificates",
+      "name": "CA/Browser Forum Ballot SMC013 — PQC Algorithms for S/MIME Certificates",
       "shortName": "CA/B Forum SMC013 (S/MIME)",
       "domain": "Email & Messaging",
       "body": "CA/Browser Forum (S/MIME Cert WG)",
-      "specRef": "Ballot SMC013 \u00b7 S/MIME BR v1.0.11 (Aug 2025)",
+      "specRef": "Ballot SMC013 · S/MIME BR v1.0.11 (Aug 2025)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 Adopted Aug 2025",
-      "targetWindow": "Effective Aug 22, 2025 \u00b7 Clients Pending",
+      "statusLabel": "Spec Final · Adopted Aug 2025",
+      "targetWindow": "Effective Aug 22, 2025 · Clients Pending",
       "wireImpact": "Larger S/MIME certificate chains and PQC signatures/keys under S/MIME BR v1.0.11 profiles",
       "replaces": "Classical-only RSA/ECDSA S/MIME certificate profiles",
       "blocker": "S/MIME Baseline Requirements v1.0.11 took effect August 22, 2025, but mainstream mail clients (Outlook, Apple Mail, Gmail, Thunderbird) and public CAs still lack interoperable production PQC S/MIME ecosystems.",
@@ -2309,10 +2313,10 @@
       "shortName": "NIST PIV PQC Drafts",
       "domain": "Identity & Authentication",
       "body": "NIST",
-      "specRef": "SP 800-73 Parts 1-2 \u00b7 SP 800-78 Working Drafts (Jun 2026)",
+      "specRef": "SP 800-73 Parts 1-2 · SP 800-78 Working Drafts (Jun 2026)",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 Working Drafts Jun 2026",
+      "statusLabel": "In Draft · Working Drafts Jun 2026",
       "targetWindow": "2027+ Finalization & Smart Card Refresh",
       "wireImpact": "New key references, certificate containers, and dual-stack data objects accommodating ML-DSA and ML-KEM alongside classical PIV keys",
       "replaces": "Classical-only RSA/ECDSA PIV smart card credentials and command interfaces",
@@ -2338,14 +2342,14 @@
     },
     {
       "id": "nist-sp-800-52-tls-pqc",
-      "name": "NIST SP 800-52 Rev. 2 Planned Revision \u2014 TLS 1.3 & PQC Guidelines",
+      "name": "NIST SP 800-52 Rev. 2 Planned Revision — TLS 1.3 & PQC Guidelines",
       "shortName": "NIST SP 800-52 TLS PQC",
       "domain": "Network & Transport",
       "body": "NIST",
       "specRef": "SP 800-52 Rev. 2 Revision Plan (Nov 19, 2026)",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Draft \u00b7 Revision Announced",
+      "statusLabel": "In Draft · Revision Announced",
       "targetWindow": "2027 Draft / Finalization",
       "wireImpact": "TLS 1.3 baseline with post-quantum algorithms, 128-bit minimum strength, and deprecation of SHA-1, DSA, and static RSA KEX",
       "replaces": "Classical-only TLS 1.2/1.3 recommendations in SP 800-52 Rev. 2",
@@ -2374,7 +2378,7 @@
       "specRef": "draft-ietf-cose-sphincs-plus-12",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "IESG Approved \u00b7 Revised I-D Needed",
+      "statusLabel": "IESG Approved · Revised I-D Needed",
       "targetWindow": "2027 RFC Publication",
       "wireImpact": "Defines JOSE/COSE algorithm identifiers and key encodings for FIPS 205 SLH-DSA signatures (7.8 KB to 49.9 KB depending on parameter set)",
       "replaces": "Classical EdDSA, ES256/ES384/ES512, and RS256/PS256 signatures in JOSE/COSE envelopes",
@@ -2433,14 +2437,14 @@
     },
     {
       "id": "ieee-802-1areg-mldsa",
-      "name": "IEEE 802.1AReg \u2014 Secure Device Identity (DevID) ML-DSA Amendment",
+      "name": "IEEE 802.1AReg — Secure Device Identity (DevID) ML-DSA Amendment",
       "shortName": "IEEE 802.1AReg DevID",
       "domain": "Hardware & Firmware",
       "body": "IEEE 802.1",
       "specRef": "IEEE Std 802.1AReg (ML-DSA-44 / 65 / 87)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Standard \u00b7 Silicon Rollout Pending",
+      "statusLabel": "Standard · Silicon Rollout Pending",
       "targetWindow": "2027+ Procurement & Hardware Refresh",
       "wireImpact": "Adds FIPS 204 ML-DSA-44, ML-DSA-65, and ML-DSA-87 DevID certificate bindings using RFC 9881 ASN.1 OIDs",
       "replaces": "Classical RSA/ECDSA-only IEEE 802.1AR unique per-device identifiers (IDevID / LDevID)",
@@ -2466,7 +2470,7 @@
     },
     {
       "id": "itu-t-xstr-ac-pqc",
-      "name": "ITU-T XSTR.ac-pqc \u2014 Guidance on PQC-Based Advanced Cryptography",
+      "name": "ITU-T XSTR.ac-pqc — Guidance on PQC-Based Advanced Cryptography",
       "shortName": "ITU-T XSTR.ac-pqc",
       "domain": "Telecom & IoT",
       "body": "ITU-T",
@@ -2474,7 +2478,7 @@
       "status": "spec-final",
       "stage": 3,
       "statusLabel": "Technical Report Published",
-      "targetWindow": "Published Jun 2026 \u00b7 IMT-2020/2030 Adoption",
+      "targetWindow": "Published Jun 2026 · IMT-2020/2030 Adoption",
       "wireImpact": "Guides integration of advanced cryptographic mechanisms built from lattice-based PQC primitives (aligned with NIST/ISO) rather than RSA/DLP/pairing schemes",
       "replaces": "Classical RSA, discrete-log (DLP), and pairing-based advanced cryptographic constructions",
       "blocker": "Informational technical report; normative protocol profiles across IMT-2020/2030, CPS, and large-scale IoT deployments require downstream standards and vendor implementation.",
@@ -2499,15 +2503,15 @@
     },
     {
       "id": "nist-fips-140-3-cmvp-pqc",
-      "name": "NIST FIPS 140-3 Implementation Guidance \u2014 PQC Self-Tests & Module Validation",
+      "name": "NIST FIPS 140-3 Implementation Guidance — PQC Self-Tests & Module Validation",
       "shortName": "FIPS 140-3 IG (PQC)",
       "domain": "Compliance & Validation",
       "body": "NIST CMVP",
-      "specRef": "FIPS 140-3 IG (Dec 3, 2026) \u00b7 IG 10.3.A",
+      "specRef": "FIPS 140-3 IG (Dec 3, 2026) · IG 10.3.A",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Active Guidance \u00b7 Dec 2026 Update",
-      "targetWindow": "Active \u00b7 Ongoing Module Validations",
+      "statusLabel": "Active Guidance · Dec 2026 Update",
+      "targetWindow": "Active · Ongoing Module Validations",
       "wireImpact": "Defines approved CAST / power-up self-test rules for FIPS 203/204/205 (`ML-KEM`, `ML-DSA`, `SLH-DSA`) inside FIPS 140-3 validated modules",
       "replaces": "Classical-only FIPS 140-2 validations and legacy pre-PQC IG self-test rules",
       "blocker": "Vendors must complete CAVP/ACVP algorithm testing and CMVP lab evaluations before shipping FIPS 140-3 validated PQC modules; new SP 800-90C RBG evidence applies May 20, 2028.",
@@ -2528,15 +2532,15 @@
     },
     {
       "id": "iso-iec-18033-2-amd2-kem",
-      "name": "ISO/IEC 18033-2:2006/Amd 2:2026 \u2014 Post-Quantum Key Encapsulation Mechanisms",
+      "name": "ISO/IEC 18033-2:2006/Amd 2:2026 — Post-Quantum Key Encapsulation Mechanisms",
       "shortName": "ISO/IEC 18033-2 Amd 2",
       "domain": "Core Cryptography",
       "body": "ISO/IEC JTC 1/SC 27",
       "specRef": "ISO/IEC 18033-2:2006/Amd 2:2026 (Jun 5, 2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final \u00b7 Published Jun 2026",
-      "targetWindow": "Published Jun 2026 \u00b7 Global Procurement",
+      "statusLabel": "Spec Final · Published Jun 2026",
+      "targetWindow": "Published Jun 2026 · Global Procurement",
       "wireImpact": "Standardizes `ML-KEM`, `Classic McEliece`, and `FrodoKEM` asymmetric KEM interfaces for ISO-aligned systems",
       "replaces": "Classical RSA-KEM and elliptic-curve key encapsulation mechanisms",
       "blocker": "Published June 5, 2026 (stage 60.60, 58 pages); national accreditation bodies, compliance schemes, and enterprise procurement policies must still update downstream references and library profiles.",
@@ -2561,14 +2565,14 @@
     },
     {
       "id": "ietf-rfc-9794-hybrid-terminology",
-      "name": "IETF RFC 9794 \u2014 Terminology for Post-Quantum Traditional Hybrid Schemes",
+      "name": "IETF RFC 9794 — Terminology for Post-Quantum Traditional Hybrid Schemes",
       "shortName": "RFC 9794 (Hybrid Terms)",
       "domain": "Core Cryptography",
       "body": "IETF PQUIP",
-      "specRef": "RFC 9794 (Jun 2025) \u00b7 Informational",
+      "specRef": "RFC 9794 (Jun 2025) · Informational",
       "status": "shipped",
       "stage": 4,
-      "statusLabel": "Published RFC \u00b7 Widely Cited",
+      "statusLabel": "Published RFC · Widely Cited",
       "targetWindow": "Shipped (Jun 2025)",
       "wireImpact": "Defines consistent PQ/T hybrid naming (`PQ/T hybrid`, `composite`, `dual`) without altering wire formats",
       "replaces": "Inconsistent ad-hoc 'hybrid' and 'dual' terminology across RFCs, advisories, and vendor RFPs",
@@ -2590,15 +2594,15 @@
     },
     {
       "id": "ietf-rfc-9958-pqc-engineers",
-      "name": "IETF RFC 9958 \u2014 Post-Quantum Cryptography for Engineers",
+      "name": "IETF RFC 9958 — Post-Quantum Cryptography for Engineers",
       "shortName": "RFC 9958 (PQC Guide)",
       "domain": "Core Cryptography",
       "body": "IETF PQUIP",
-      "specRef": "RFC 9958 (Jun 2026) \u00b7 Informational",
+      "specRef": "RFC 9958 (Jun 2026) · Informational",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Published RFC \u00b7 Engineering Guide",
-      "targetWindow": "Published Jun 2026 \u00b7 Operational Reference",
+      "statusLabel": "Published RFC · Engineering Guide",
+      "targetWindow": "Published Jun 2026 · Operational Reference",
       "wireImpact": "Catalogs key/signature size expansion, MTU fragmentation, KEM semantics, and hybrid deployment trade-offs",
       "replaces": "Fragmented engineering assumptions carried over from compact classical RSA/ECDH/ECDSA primitives",
       "blocker": "Informational field guide published June 2026; individual protocol migrations still depend on WG-specific RFCs (`TLS`, `IKEv2`, `SSH`, `PKIX`, `CMS`, `OpenPGP`).",
@@ -2619,7 +2623,7 @@
     },
     {
       "id": "nist-sp-800-230-slh-dsa-params",
-      "name": "NIST SP 800-230 (IPD) \u2014 Additional SLH-DSA Parameter Sets for Limited Signature Use Cases",
+      "name": "NIST SP 800-230 (IPD) — Additional SLH-DSA Parameter Sets for Limited Signature Use Cases",
       "shortName": "NIST SP 800-230 (SLH-DSA)",
       "domain": "Core Cryptography",
       "body": "NIST",
@@ -2648,14 +2652,14 @@
     },
     {
       "id": "nist-ir-8610-additional-sigs",
-      "name": "NIST IR 8610 \u2014 Status Report on Round 2 Additional Digital Signature Schemes",
+      "name": "NIST IR 8610 — Status Report on Round 2 Additional Digital Signature Schemes",
       "shortName": "NIST IR 8610 (Add'l Sigs)",
       "domain": "Core Cryptography",
       "body": "NIST",
-      "specRef": "NIST IR 8610 (May 2026) \u00b7 Round 3 Selection",
+      "specRef": "NIST IR 8610 (May 2026) · Round 3 Selection",
       "status": "in-draft",
       "stage": 2,
-      "statusLabel": "In Evaluation \u00b7 Round 3 Active",
+      "statusLabel": "In Evaluation · Round 3 Active",
       "targetWindow": "2028+ Standardization",
       "wireImpact": "Evaluates non-lattice signature alternatives (shorter signatures or faster verification than ML-DSA/SLH-DSA)",
       "replaces": "Single-family reliance on lattice-based `ML-DSA` / `FN-DSA` signatures",
@@ -2677,15 +2681,15 @@
     },
     {
       "id": "nist-cswp-39-crypto-agility",
-      "name": "NIST CSWP 39 (upd1) \u2014 Considerations for Achieving Crypto Agility",
+      "name": "NIST CSWP 39 (upd1) — Considerations for Achieving Crypto Agility",
       "shortName": "NIST CSWP 39 (Agility)",
       "domain": "Compliance & Validation",
       "body": "NIST",
       "specRef": "NIST CSWP 39 upd1 (Jun 29, 2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Final White Paper \u00b7 Jun 2026",
-      "targetWindow": "Active \u00b7 Ongoing Adoption",
+      "statusLabel": "Final White Paper · Jun 2026",
+      "targetWindow": "Active · Ongoing Adoption",
       "wireImpact": "Architectural guidance for swapping cryptographic primitives, key sizes, and protocols without downtime",
       "replaces": "Hard-coded algorithm choices and monolithic TLS/PKI/HSM integrations",
       "blocker": "Finalized guidance white paper (updated June 29, 2026); enterprise realization requires CBOM automation, protocol abstraction layers, and vendor contract requirements.",
@@ -2706,15 +2710,15 @@
     },
     {
       "id": "etsi-tr-104-171-qrng",
-      "name": "ETSI TR 104 171 \u2014 Implementation Guidelines for Quantum Random Number Generators",
+      "name": "ETSI TR 104 171 — Implementation Guidelines for Quantum Random Number Generators",
       "shortName": "ETSI TR 104 171 (QRNG)",
       "domain": "Hardware & Firmware",
       "body": "ETSI TC CYBER",
       "specRef": "ETSI TR 104 171 V1.1.1 (Mar 2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Published TR \u00b7 Mar 2026",
-      "targetWindow": "Published Mar 2026 \u00b7 Hardware Adoption",
+      "statusLabel": "Published TR · Mar 2026",
+      "targetWindow": "Published Mar 2026 · Hardware Adoption",
       "wireImpact": "No wire format change; guides quantum entropy source conditioning and health testing for PQC key generation",
       "replaces": "Ad-hoc vendor QRNG integration and unstandardized entropy-source evaluation practices",
       "blocker": "Informational ETSI Technical Report (`V1.1.1`, March 2026); normative certification still depends on `NIST SP 800-90B`/`C` and `FIPS 140-3` / Common Criteria evaluations.",
@@ -2735,18 +2739,18 @@
     },
     {
       "id": "etsi-tr-104-239-pqc-impl",
-      "name": "ETSI TR 104 239-1/-2/-3 \u2014 Secure Implementation Guidance for ML-KEM & ML-DSA",
+      "name": "ETSI TR 104 239-1/-2/-3 — Secure Implementation Guidance for ML-KEM & ML-DSA",
       "shortName": "ETSI TR 104 239 (Impl)",
       "domain": "Core Cryptography",
       "body": "ETSI TC CYBER (QSC)",
-      "specRef": "TR 104 239-1 V1.2.1 (May 2026) \u00b7 -2 ML-KEM (Jun 2026) \u00b7 -3 ML-DSA (Sep 2026)",
+      "specRef": "TR 104 239-1 V1.2.1 (May 2026) · -2 ML-KEM (Jun 2026) · -3 ML-DSA (Sep 2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Published TR Series \u00b7 2026",
-      "targetWindow": "Published May\u2013Sep 2026 \u00b7 Library Adoption",
+      "statusLabel": "Published TR Series · 2026",
+      "targetWindow": "Published May–Sep 2026 · Library Adoption",
       "wireImpact": "No wire format change; side-channel, fault-attack, testing, and formal verification controls for FIPS 203/204 implementations",
       "replaces": "Ad-hoc side-channel masking and fault-injection countermeasures in PQC libraries",
-      "blocker": "Parts 1\u20133 are published informational ETSI Technical Reports (general, `ML-KEM`, `ML-DSA`); Part 4 (`SLH-DSA`) remains in development and normative evaluation labs must map controls into Common Criteria / EUCC / FIPS 140-3 profiles.",
+      "blocker": "Parts 1–3 are published informational ETSI Technical Reports (general, `ML-KEM`, `ML-DSA`); Part 4 (`SLH-DSA`) remains in development and normative evaluation labs must map controls into Common Criteria / EUCC / FIPS 140-3 profiles.",
       "impactedEcosystem": "Cryptographic libraries, HSMs, smartcards, secure elements, TLS/SSH/IKEv2 stacks, Common Criteria & FIPS 140-3 labs",
       "mitigationNow": "Audit `ML-KEM` and `ML-DSA` software/hardware implementations against TR 104 239-2/-3 timing, power/EM, and fault-injection checks, and prefer validated cryptographic modules (e.g., OpenSSL FIPS 3.5.9 / NIST CMVP).",
       "summary": "Three-part ETSI TC CYBER QSC implementation-guidance series detailing constant-time execution, masking/randomization, fault countermeasures, testing, and formal verification for `ML-KEM` (FIPS 203) and `ML-DSA` (FIPS 204) deployments.",
@@ -2768,15 +2772,15 @@
     },
     {
       "id": "etsi-tr-104-005-set-pqc",
-      "name": "ETSI TR 104 005 \u2014 PQC Impacts on Secure Element (SIM / UICC) Specifications",
+      "name": "ETSI TR 104 005 — PQC Impacts on Secure Element (SIM / UICC) Specifications",
       "shortName": "ETSI TR 104 005 (SIM/UICC)",
       "domain": "Telecom & Mobile",
       "body": "ETSI TC SET",
       "specRef": "ETSI TR 104 005 V1.2.1 (Jan 2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Published TR \u00b7 Jan 2026",
-      "targetWindow": "Published Jan 2026 \u00b7 UICC/eUICC Refresh",
+      "statusLabel": "Published TR · Jan 2026",
+      "targetWindow": "Published Jan 2026 · UICC/eUICC Refresh",
       "wireImpact": "Assesses constrained RAM/NVM/APDU budgets on SIM/UICC/eUICC smartcards for larger PQC keys and signatures",
       "replaces": "Classical RSA/ECC assumptions in ETSI TC SET smartcard specifications (e.g., TS 102 224)",
       "blocker": "Informational gap analysis only; fielded SIM/eUICC silicon has tight memory and OTA APDU payload limits, requiring updated normative TC SET / GSMA SGP specifications and next-generation secure element hardware.",
@@ -2797,15 +2801,15 @@
     },
     {
       "id": "gsma-pq06-hybrid-kex",
-      "name": "GSMA PQ.06 \u2014 Hybrid PQC Key Exchange Prototype (Base Station / SecGW)",
+      "name": "GSMA PQ.06 — Hybrid PQC Key Exchange Prototype (Base Station / SecGW)",
       "shortName": "GSMA PQ.06 (RAN/SecGW)",
       "domain": "Telecom & Mobile",
       "body": "GSMA Post-Quantum Telco Network Task Force",
-      "specRef": "GSMA PQ.06 V1.0 (May 2026) \u00b7 RFC 9370",
+      "specRef": "GSMA PQ.06 V1.0 (May 2026) · RFC 9370",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Official Doc v1.0 \u00b7 May 2026",
-      "targetWindow": "Published May 2026 \u00b7 RAN/SecGW Rollout",
+      "statusLabel": "Official Doc v1.0 · May 2026",
+      "targetWindow": "Published May 2026 · RAN/SecGW Rollout",
       "wireImpact": "Multi-round IKE_INTERMEDIATE ADDKE payloads requiring state-machine refactoring between base stations and SecGWs",
       "replaces": "Classical single-exchange IKEv2 DH/ECDH on cellular backhaul IPsec tunnels",
       "blocker": "Prototype verification document (`v1.0`, May 2026) showing legacy IKEv2 state machines must be refactored to support `IKE_INTERMEDIATE` `ADDKE` switching; carrier-grade RAN and SecGW firmware rollout remains ongoing.",
@@ -2830,15 +2834,15 @@
     },
     {
       "id": "itu-t-xstr-hyb-qsafe",
-      "name": "ITU-T XSTR.hyb-qsafe \u2014 Hybrid Quantum-Safe Key Management (QKD + PQC)",
+      "name": "ITU-T XSTR.hyb-qsafe — Hybrid Quantum-Safe Key Management (QKD + PQC)",
       "shortName": "ITU-T XSTR.hyb-qsafe",
       "domain": "Telecom & Mobile",
       "body": "ITU-T SG17",
       "specRef": "ITU-T XSTR.hyb-qsafe (06/2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Published TR \u00b7 Jun 2026",
-      "targetWindow": "Published Jun 2026 \u00b7 Carrier Pilot Adoption",
+      "statusLabel": "Published TR · Jun 2026",
+      "targetWindow": "Published Jun 2026 · Carrier Pilot Adoption",
       "wireImpact": "User-network Key Manager (KM) link combining QKD and PQC keys via approved derivation/combining functions",
       "replaces": "Single-mechanism QKD or classical KM authentication without hybrid PQC key derivation",
       "blocker": "Informational ITU-T Technical Report (agreed June 2026); production interoperability between QKDN key managers and PQC key-establishment endpoints awaits formal Recommendations and vendor KM support.",
@@ -2863,15 +2867,15 @@
     },
     {
       "id": "itu-t-qstr-ussd",
-      "name": "ITU-T QSTR-USSD \u2014 Low-Resource Quantum-Resistant USSD Encryption for Financial Services",
+      "name": "ITU-T QSTR-USSD — Low-Resource Quantum-Resistant USSD Encryption for Financial Services",
       "shortName": "ITU-T QSTR-USSD",
       "domain": "Telecom & IoT",
       "body": "ITU-T SG11",
       "specRef": "ITU-T QSTR-USSD (03/2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Published TR \u00b7 Mar 2026",
-      "targetWindow": "Published Mar 2026 \u00b7 Mobile Finance Pilot",
+      "statusLabel": "Published TR · Mar 2026",
+      "targetWindow": "Published Mar 2026 · Mobile Finance Pilot",
       "wireImpact": "Adds lightweight end-to-end quantum-resistant payload encryption over constrained 2G/USSD and UICC/USIM channels",
       "replaces": "Cleartext SS7/USSD signaling unprotected against interception or quantum-era cryptanalysis",
       "blocker": "Informational ITU-T Technical Report; interoperability across mobile network operators (MNOs), UICC/Java Card vendors, and mobile banking gateways requires normative Recommendations and handset/SIM applet rollouts.",
@@ -2896,15 +2900,15 @@
     },
     {
       "id": "bsi-tr-02102-pqc-2026",
-      "name": "BSI TR-02102-1/-2/-3/-4 (2026-01) \u2014 German Cryptographic & PQC Technical Guidelines",
+      "name": "BSI TR-02102-1/-2/-3/-4 (2026-01) — German Cryptographic & PQC Technical Guidelines",
       "shortName": "BSI TR-02102 (2026)",
       "domain": "Governance & Transition",
       "body": "Germany BSI",
       "specRef": "BSI TR-02102-1/-2/-3/-4 Version 2026-01 (Jan 23, 2026)",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Published Guideline \u00b7 Jan 2026",
-      "targetWindow": "Classical KEX sunset 2031 \u00b7 Signatures 2035 \u00b7 Rev early 2027",
+      "statusLabel": "Published Guideline · Jan 2026",
+      "targetWindow": "Classical KEX sunset 2031 · Signatures 2035 · Rev early 2027",
       "wireImpact": "Defines approved hybrid PQC mechanisms (`ML-KEM`, `FrodoKEM`, legacy `Classic McEliece` note) across TLS (`-2`), IPsec/IKEv2 (`-3`), and SSH (`-4`)",
       "replaces": "Standalone classical RSA/ECDH/ECDSA mechanisms past 2031/2035 guidance cutoffs",
       "blocker": "Version 2026-01 includes `Classic McEliece` in hybrid mode pending revision in early 2027 after BSI's Sep 29, 2026 cryptanalysis note advising against it for new developments.",
@@ -2924,6 +2928,345 @@
         {
           "label": "BSI Notes on Classic McEliece (Sep 29, 2026)",
           "url": "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2"
+        }
+      ]
+    },
+    {
+      "id": "gsma-pq07-ntn-pqc",
+      "name": "GSMA PQ.07 — Post-Quantum Cryptography for Non-Terrestrial Networks (NTN)",
+      "shortName": "GSMA PQ.07 (NTN/Sat)",
+      "domain": "Telecom & Satellite",
+      "body": "GSMA Post-Quantum Telco Network Task Force",
+      "specRef": "GSMA PQ.07 V1.0 (Feb 4, 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Official Doc v1.0 · Feb 2026",
+      "targetWindow": "Published Feb 2026 · Satellite/NTN Rollout",
+      "wireImpact": "Larger PQC key shares and signatures over high-latency, bandwidth-constrained GEO/LEO non-terrestrial and inter-satellite links",
+      "replaces": "Classical asymmetric key establishment and authentication across satellite/NTN telecom interfaces",
+      "blocker": "Informational official document (`v1.0`, Feb 4, 2026) extending `PQ.03` v2.0; normative protocol bindings await 3GPP/ETSI/IETF/CCSDS NTN profile adoption and spacecraft payload hardware refreshes.",
+      "impactedEcosystem": "Mobile network operators, satellite/NTN operators (GEO/LEO), 3GPP equipment vendors, space-data systems",
+      "mitigationNow": "Plan crypto-agile firmware paths for ground stations and new NTN payloads, benchmark `ML-KEM`/`ML-DSA` handshake overhead against NTN latency budgets, and align with `RFC 9370` for hybrid backhaul.",
+      "summary": "GSMA Official Document `PQ.07` Version 1.0 (February 4, 2026) explores system context, technical challenges, standards implications, and migration considerations for deploying post-quantum cryptography in non-terrestrial networks (NTNs), extending `GSMA PQ.03` v2.0.",
+      "url": "https://www.gsma.com/solutions-and-impact/technologies/security/wp-content/uploads/2026/02/PQ.07-Post-Quantum-Cryptography-for-Non-Terrestrial-Networks.pdf",
+      "references": [
+        {
+          "label": "GSMA PQ.07 v1.0 (Post Quantum Cryptography for Non-Terrestrial Networks, Feb 4, 2026)",
+          "url": "https://www.gsma.com/solutions-and-impact/technologies/security/wp-content/uploads/2026/02/PQ.07-Post-Quantum-Cryptography-for-Non-Terrestrial-Networks.pdf"
+        },
+        {
+          "label": "NIST FIPS 203 (ML-KEM Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/203/final"
+        },
+        {
+          "label": "IETF RFC 9370 (IKEv2 Multiple Key Exchanges)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9370"
+        }
+      ]
+    },
+    {
+      "id": "gsma-5gaa-pq08-automotive",
+      "name": "GSMA / 5GAA PQ.08 — Post-Quantum Cryptography for Automotive Impact Assessment",
+      "shortName": "GSMA / 5GAA PQ.08",
+      "domain": "Automotive & V2X",
+      "body": "GSMA & 5G Automotive Association (5GAA)",
+      "specRef": "GSMA / 5GAA PQ.08 (Oct 6, 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published TR · Oct 2026",
+      "targetWindow": "Published Oct 2026 · Vehicle Platform Migration",
+      "wireImpact": "Evaluates PQC message size, latency, computational overhead, and network efficiency across direct V2X and cellular interfaces",
+      "replaces": "Classical ECDSA/RSA authentication and key exchange across connected-vehicle V2X and cellular communication stacks",
+      "blocker": "Impact assessment report (`Oct 6, 2026`); fielded legacy vehicle fleets lack hardware headroom for larger PQC keys/signatures, requiring coordinated OEM/Tier-1 supply-chain, regulatory, and V2X standards updates.",
+      "impactedEcosystem": "Automakers (OEMs), Tier-1 ECU/TCU suppliers, C-V2X chipset vendors, mobile operators, EV charging/telemetry providers",
+      "mitigationNow": "Design crypto-agility into next-generation vehicle E/E architectures and SDV platforms, prioritize OTA/secure-boot signing (`LMS`/`XMSS` or `ML-DSA`), and inventory long-lifecycle fleet cryptographic dependencies.",
+      "summary": "Joint 5GAA and GSMA Technical Report `PQ.08` (October 6, 2026) evaluates the impact of quantum computing on connected-vehicle security across direct V2X and cellular network interfaces, covering performance, latency, message size, legacy fleets, supply-chain coordination, standards, and crypto-agility.",
+      "url": "https://5gaa.org/post-quantum-cryptography-for-automotive-impact-assessment/",
+      "references": [
+        {
+          "label": "5GAA & GSMA PQ.08 Release: Post-Quantum Cryptography for Automotive – Impact Assessment (Oct 6, 2026)",
+          "url": "https://5gaa.org/post-quantum-cryptography-for-automotive-impact-assessment/"
+        },
+        {
+          "label": "NIST FIPS 204 (ML-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+          "label": "NIST SP 800-208 (LMS & XMSS Stateful Hash-Based Signatures)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
+        }
+      ]
+    },
+    {
+      "id": "etsi-ts-119-312-esi-pqc",
+      "name": "ETSI TS 119 312 V2.2.1 — Electronic Signatures Cryptographic Suites (PQC & Hybrid)",
+      "shortName": "ETSI TS 119 312 V2.2.1",
+      "domain": "eIDAS & Trust Services",
+      "body": "ETSI TC ESI",
+      "specRef": "ETSI TS 119 312 V2.2.1 (Dec 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published TS · Dec 2026",
+      "targetWindow": "Published Dec 2026 · EU Trust Service & EUDI Wallet Rollout",
+      "wireImpact": "Defines PQC & dual-signature hybrid formats across CAdES, PAdES, XAdES, and EUDI Wallet mobile SE deployments",
+      "replaces": "Classical-only RSA/ECDSA/EdDSA electronic signature and timestamping suites in EU trust infrastructures",
+      "blocker": "Normative suite specification is published (`V2.2.1`, Dec 2026; updated from `V2.1.1`, Jun 2026); Qualified Trust Service Providers (QTSPs), HSMs, QSCDs, and EUDI Wallet mobile secure elements are still transitioning to certified `ML-DSA`/`SLH-DSA` implementations.",
+      "impactedEcosystem": "EU QTSPs, eIDAS 2.0 EUDI Wallet implementers, QSCD/HSM vendors, document-signing platforms (PAdES/CAdES/XAdES), relying parties",
+      "mitigationNow": "Align trust-service roadmaps with `ML-DSA-65`/`ML-DSA-87` (recommended by ECCG ACM; `ML-DSA-44` only where constrained) and prepare dual-signature hybrid verification in signature validation services.",
+      "summary": "ETSI `TS 119 312 V2.2.1` (December 2026) updates the European cryptographic suite baseline for electronic signatures and trust infrastructures, adding normative profiles for `ML-DSA`, `SLH-DSA`, `LMS`/`XMSS`, hybrid digital signature modes, `ML-KEM` parameter sets and hybrid KEMs, privacy-preserving primitives, and mobile Secure Element hybrid requirements for EUDI Wallet deployments.",
+      "url": "https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf",
+      "references": [
+        {
+          "label": "ETSI TS 119 312 V2.2.1 (2026-12): Electronic Signatures and Trust Infrastructures; Cryptographic Suites (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf"
+        },
+        {
+          "label": "NIST FIPS 204 (ML-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+          "label": "NIST FIPS 205 (SLH-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/205/final"
+        }
+      ]
+    },
+    {
+      "id": "etsi-ts-104-145-qsets",
+      "name": "ETSI TS 104 145 V1.2.1 — Quantum-Safe Enterprise Transport Security (QSETS)",
+      "shortName": "ETSI TS 104 145 (QSETS)",
+      "domain": "Enterprise TLS & Inspection",
+      "body": "ETSI TC CYBER (QSC)",
+      "specRef": "ETSI TS 104 145 V1.2.1 (Aug 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published TS · Aug 2026",
+      "targetWindow": "Published Aug 2026 · Enterprise TLS Visibility Rollout",
+      "wireImpact": "Adds ML-KEM, X25519+ML-KEM-768, and ECDH+ML-KEM encapsulation operations for authorized TLS 1.3 middlebox key recovery",
+      "replaces": "Classical Diffie-Hellman Enterprise Transport Security (ETS) key recovery profiles",
+      "blocker": "Specification finalized (`V1.2.1`, Aug 2026, updated from `V1.1.1`, Jun 2026); enterprise TLS inspection middleboxes, proxies, and data-center operators have not yet widely shipped native QSETS interoperability.",
+      "impactedEcosystem": "Enterprise network operators, data-center load balancers, TLS inspection middleboxes, regulated financial/telecom compliance monitoring",
+      "mitigationNow": "Evaluate whether active TLS 1.3 inspection appliances support hybrid `X25519MLKEM768` pass-through or termination today without forcing classical downgrade.",
+      "summary": "ETSI `TS 104 145 V1.2.1` (August 2026) specifies the Quantum-Safe Enterprise Transport Security (QSETS) profile preserving Middlebox Security Profile (MSP) enterprise visibility for TLS 1.3 while replacing quantum-vulnerable Diffie-Hellman key exchange with `ML-KEM`, `X25519` + `ML-KEM-768`, and `ECDH` + `ML-KEM` encapsulation.",
+      "url": "https://www.etsi.org/deliver/etsi_ts/104100_104199/104145/01.02.01_60/ts_104145v010201p.pdf",
+      "references": [
+        {
+          "label": "ETSI TS 104 145 V1.2.1 (2026-08): Quantum-Safe Enterprise Transport Security (QSETS) (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/104100_104199/104145/01.02.01_60/ts_104145v010201p.pdf"
+        },
+        {
+          "label": "NIST FIPS 203 (ML-KEM Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/203/final"
+        }
+      ]
+    },
+    {
+      "id": "etsi-ts-104-146-aqshke",
+      "name": "ETSI TS 104 146 V1.1.1 — Authenticated Quantum Safe Hybrid Key Establishment (AQSHKE)",
+      "shortName": "ETSI TS 104 146 (AQSHKE)",
+      "domain": "Hybrid Key Exchange & QKD",
+      "body": "ETSI TC CYBER (QSC)",
+      "specRef": "ETSI TS 104 146 V1.1.1 (Aug 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published TS · Aug 2026",
+      "targetWindow": "Published Aug 2026 · Hybrid PQC / QKD Transport Rollout",
+      "wireImpact": "Combines hybrid quantum-safe key material (TS 103 744 KEMs / QKD) with quantum-safe peer authentication",
+      "replaces": "Unauthenticated or classical-only hybrid key-exchange combining layers",
+      "blocker": "First published version (`V1.1.1`, Aug 2026); commercial link encryptors, MACsec appliances, and QKD key-management gateways require product certification and interoperable profile adoption.",
+      "impactedEcosystem": "Optical/MACsec link encryptor vendors, QKD network operators, EuroQCI integrators, telecom core and defense network architects",
+      "mitigationNow": "Prefer defense-in-depth hybrid key establishment (`X25519MLKEM768` / `SecP384r1MLKEM1024`) on WAN/TLS links today and align QKD+PQC pilots with `ETSI GS QKD 014` and `TS 103 744` interfaces.",
+      "summary": "ETSI `TS 104 146 V1.1.1` (August 2026) specifies the Authenticated Quantum-Safe Hybrid Key Establishment (AQSHKE) protocol, combining quantum-safe cryptographic key material (referencing `ETSI TS 103 744` and `ETSI GS QKD 004`/`014`) with a quantum-safe authentication mechanism between two communicating entities.",
+      "url": "https://www.etsi.org/deliver/etsi_ts/104100_104199/104146/01.01.01_60/ts_104146v010101p.pdf",
+      "references": [
+        {
+          "label": "ETSI TS 104 146 V1.1.1 (2026-08): Authenticated Quantum Safe Hybrid Key Establishment (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/104100_104199/104146/01.01.01_60/ts_104146v010101p.pdf"
+        },
+        {
+          "label": "ETSI TS 103 744 V1.2.2: Quantum-Safe Hybrid Key Exchanges (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/103700_103799/103744/01.02.02_60/ts_103744v010202p.pdf"
+        }
+      ]
+    },
+    {
+      "id": "w3c-vc-di-quantum-resistant",
+      "name": "W3C Verifiable Credentials — Quantum-Resistant Cryptosuites v1.0",
+      "shortName": "W3C VC Quantum-Resistant",
+      "domain": "Digital Identity & Credentials",
+      "body": "W3C Verifiable Credentials WG",
+      "specRef": "W3C FPWD (Jun 16, 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Draft · Jun 2026",
+      "targetWindow": "2026–2028+ (Recommendation Track)",
+      "wireImpact": "Much larger Verifiable Credential proof payloads (~2.4–4.6 KB ML-DSA, ~7.8–29.8 KB SLH-DSA-s, ~0.7–1.3 KB FALCON)",
+      "replaces": "Classical ECDSA (`P-256`/`P-384`), EdDSA (`Ed25519`), and BBS Data Integrity cryptosuites",
+      "blocker": "First Public Working Draft explicitly marked experimental and not for production use; wallet payload constraints, QR-code transport limits, and final FIPS 206 (`FN-DSA`/FALCON) alignment remain open.",
+      "impactedEcosystem": "Digital identity wallets, Verifiable Credential issuers/verifiers, DID resolvers, decentralized identity SDKs, government digital ID programs",
+      "mitigationNow": "Design Verifiable Credential schemas and wallet storage/transport layers with algorithm agility and headroom for multi-kilobyte `ML-DSA` proof objects.",
+      "summary": "Published June 16, 2026 as a W3C First Public Working Draft on the Recommendation track, Quantum-Resistant Cryptosuites v1.0 defines Data Integrity signature cryptosuites for Verifiable Credentials using `ML-DSA-44`/`65`/`87`, `SLH-DSA-SHA2-128s`/`192s`/`256s`, and `FALCON-512`/`1024`.",
+      "url": "https://www.w3.org/TR/vc-di-quantum-resistant-1.0/",
+      "references": [
+        {
+          "label": "W3C First Public Working Draft: Quantum-Resistant Cryptosuites v1.0 (Jun 16, 2026)",
+          "url": "https://www.w3.org/TR/vc-di-quantum-resistant-1.0/"
+        },
+        {
+          "label": "NIST FIPS 204 (ML-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+          "label": "NIST FIPS 205 (SLH-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/205/final"
+        }
+      ]
+    },
+    {
+      "id": "globalplatform-gp-ten-053-pqc",
+      "name": "GlobalPlatform GP_TEN_053 v3.0.1 — Cryptographic Algorithm Recommendations",
+      "shortName": "GP_TEN_053 v3.0.1 (SE/TEE)",
+      "domain": "Hardware & Secure Elements",
+      "body": "GlobalPlatform",
+      "specRef": "GP_TEN_053 v3.0.1 (May 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published Spec · May 2025",
+      "targetWindow": "2025–2030 (Legacy Cutoff 2030)",
+      "wireImpact": "Larger secure-element APDU / key-storage footprints for `ML-DSA`, `ML-KEM`, and `LMS`/`XMSS` keys and hybrid constructions",
+      "replaces": "Legacy `3DES`, `SHA-224`, `ECC-224` (deprecated), and classical-only `RSA`/`ECC` timelines",
+      "blocker": "Hardware silicon refresh cycles for smart cards, eSIMs, and TEEs lag specification updates; v3.0.1 refines hybrid KEM recommendations while maintaining RSA-2048 exception through 2030.",
+      "impactedEcosystem": "Smart cards, Secure Elements (SE), eSIM/eUICC, Trusted Execution Environments (TEEs), automotive and IoT secure MCUs, payment terminals",
+      "mitigationNow": "Align new Secure Element and TEE procurement with `GP_TEN_053 v3.0.1` recommendations, plan hybrid KEM integration, and phase out `3DES`, `SHA-224`, and `ECC-224` ahead of 2030.",
+      "summary": "GlobalPlatform's `GP_TEN_053` v3.0 (April 2025) and v3.0.1 (May 2025) add NIST PQC algorithms (`ML-DSA`, `ML-KEM`, and `LMS`/`XMSS`), hybrid constructions, and updated hybrid KEM recommendations for secure components, while shifting legacy algorithm timelines to 2030 (with an exception for RSA-2048) and deprecating `3DES`, `SHA-224`, and `ECC-224`.",
+      "url": "https://globalplatform.org/specs-library/globalplatform-technology-cryptographic-algorithm-recommendations/",
+      "references": [
+        {
+          "label": "GlobalPlatform GP_TEN_053 v3.0.1 Specification Page (May 2025)",
+          "url": "https://globalplatform.org/specs-library/globalplatform-technology-cryptographic-algorithm-recommendations/"
+        },
+        {
+          "label": "NIST FIPS 203 (ML-KEM Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/203/final"
+        },
+        {
+          "label": "NIST FIPS 204 (ML-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        }
+      ]
+    },
+    {
+      "id": "etsi-tr-103-967-symmetric-quantum",
+      "name": "ETSI TR 103 967 V1.1.1 — Impact of Quantum Computing on Symmetric Cryptography",
+      "shortName": "ETSI TR 103 967 (Symmetric)",
+      "domain": "Cryptographic Foundations",
+      "body": "ETSI TC CYBER (QSC)",
+      "specRef": "ETSI TR 103 967 V1.1.1 (Jan 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published TR · Jan 2025",
+      "targetWindow": "Informational Baseline (2025+)",
+      "wireImpact": "No wire overhead when moving `AES-128` to `AES-256` where required; informs balanced prioritization over asymmetric migrations",
+      "replaces": "Heuristic assumptions that Grover's algorithm immediately halves practical `AES-128` security",
+      "blocker": "Informational technical report rather than a normative mandate; practical attack costs depend on future fault-tolerant quantum error-correction overhead.",
+      "impactedEcosystem": "Symmetric ciphers, hash functions, disk/backup encryption, TLS/IPsec record layers, IoT/OT constrained devices evaluating `AES-128` vs `AES-256`",
+      "mitigationNow": "Prioritize asymmetric key exchange (`ML-KEM`) and signatures (`ML-DSA`/`LMS`/`XMSS`) first while standardizing on `AES-256` and `SHA-384`/`SHA-256` for new long-term systems and CNSA 2.0 compliance.",
+      "summary": "Published January 2025 by ETSI TC CYBER QSC, `TR 103 967 V1.1.1` evaluates realistic resource costs of quantum attacks (such as Grover's algorithm) on block ciphers and hash functions, concluding that near-term realizable quantum advantages against symmetric algorithms—even `AES-128`—remain slim compared with the acute Shor threat to RSA/ECC.",
+      "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103967/01.01.01_60/tr_103967v010101p.pdf",
+      "references": [
+        {
+          "label": "ETSI TR 103 967 V1.1.1 PDF (Jan 2025)",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103967/01.01.01_60/tr_103967v010101p.pdf"
+        },
+        {
+          "label": "NIST IR 8547 (Transition to Post-Quantum Cryptography Standards)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final"
+        }
+      ]
+    },
+    {
+      "id": "nist-sp-800-90c-rbg",
+      "name": "NIST SP 800-90C — Recommendation for Random Bit Generator (RBG) Constructions",
+      "shortName": "NIST SP 800-90C (RBG)",
+      "domain": "Entropy & Randomness",
+      "body": "NIST",
+      "specRef": "NIST SP 800-90C Final (Sep 2025)",
+      "status": "shipped",
+      "stage": 4,
+      "statusLabel": "Final Standard · Sep 2025",
+      "targetWindow": "Active (FIPS 140-3 / CMVP Aligned)",
+      "wireImpact": "None on wire; governs internal entropy-source and DRBG seeding pipelines inside HSMs, OS kernels, and cryptographic modules",
+      "replaces": "Legacy ad-hoc DRBG + entropy-source composition guidelines prior to unified `RBG1`/`RBG2`/`RBG3`/`RBGC` classes",
+      "blocker": "CMVP validation pipelines and embedded HSM/TRNG hardware require time to certify against the finalized `RBG1`/`RBG2`/`RBG3`/`RBGC` constructions.",
+      "impactedEcosystem": "HSMs, TPMs, OS CSPRNGs, smart cards, FIPS 140-3 cryptographic modules generating `ML-KEM`, `ML-DSA`, and `SLH-DSA` keys",
+      "mitigationNow": "Verify cryptographic modules and PQC key-generation libraries draw full-entropy seeds conforming to `SP 800-90A`/`B`/`C` when issuing `ML-KEM`/`ML-DSA` key pairs.",
+      "summary": "Finalized September 25, 2025, `NIST SP 800-90C` completes the `SP 800-90` series by defining `RBG1`, `RBG2`, `RBG3`, and `RBGC` constructions combining `SP 800-90A` DRBGs and `SP 800-90B` entropy sources—providing the vetted randomness foundation required for post-quantum key generation.",
+      "url": "https://csrc.nist.gov/pubs/sp/800/90/c/final",
+      "references": [
+        {
+          "label": "NIST SP 800-90C Final Publication (Sep 25, 2025)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/90/c/final"
+        },
+        {
+          "label": "NIST SP 800-133 Rev. 3 (IPD) Key Generation Draft",
+          "url": "https://csrc.nist.gov/pubs/sp/800/133/r3/ipd"
+        }
+      ]
+    },
+    {
+      "id": "nist-sp-800-232-ascon",
+      "name": "NIST SP 800-232 — Ascon-Based Lightweight Cryptography Standards",
+      "shortName": "NIST SP 800-232 (Ascon)",
+      "domain": "Lightweight & IoT Cryptography",
+      "body": "NIST",
+      "specRef": "NIST SP 800-232 Final (Aug 2025)",
+      "status": "shipped",
+      "stage": 4,
+      "statusLabel": "Final Standard · Aug 2025",
+      "targetWindow": "Active (Constrained IoT / Embedded)",
+      "wireImpact": "Compact 128-bit AEAD tag and low RAM/gate footprint optimized for constrained microcontrollers and sensors",
+      "replaces": "Legacy lightweight proprietary ciphers and resource-heavy `AES`/`SHA-2` stacks on ultra-constrained devices",
+      "blocker": "Designed for symmetric AEAD/hashing in constrained devices rather than replacing asymmetric key exchange; note 128-bit classical security does not target CNSA 2.0 256-bit symmetric levels.",
+      "impactedEcosystem": "IoT sensors, RFID tags, medical implants, automotive microcontrollers, low-power embedded firmware",
+      "mitigationNow": "Evaluate `Ascon-AEAD128` / `Ascon-Hash256` / `Ascon-XOF128` / `Ascon-CXOF128` for constrained symmetric workloads alongside `LMS`/`XMSS` or `ML-DSA` for firmware verification.",
+      "summary": "Published August 13, 2025, `NIST SP 800-232` standardizes the Ascon permutation-based lightweight cryptography family (`Ascon-AEAD128`, `Ascon-Hash256`, `Ascon-XOF128`, and `Ascon-CXOF128`) for resource-constrained IoT and embedded environments.",
+      "url": "https://csrc.nist.gov/pubs/sp/800/232/final",
+      "references": [
+        {
+          "label": "NIST SP 800-232 Final Publication (Aug 13, 2025)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/232/final"
+        },
+        {
+          "label": "ETSI TR 103 967 V1.1.1 (Quantum Impact on Symmetric Crypto)",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103967/01.01.01_60/tr_103967v010101p.pdf"
+        }
+      ]
+    },
+    {
+      "id": "ietf-acme-pqc-tlsjws",
+      "name": "IETF ACME Post-Quantum Algorithm Agility (RFC 8555 Update)",
+      "shortName": "ACME PQC JWS Agility",
+      "domain": "PKI & Certificate Automation",
+      "body": "IETF (Individual Draft)",
+      "specRef": "draft-ar-acme-pqc-tlsjws-02 (Dec 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Internet-Draft · rev -02",
+      "targetWindow": "2026–2028 (Draft Track)",
+      "wireImpact": "Larger JWS account-key signatures and HTTP POST payloads when replacing `ES256` with `ML-DSA` or composite PQ/T signatures",
+      "replaces": "Mandatory-to-implement quantum-vulnerable JWS signing requirement in `RFC 8555` (`ACME`)",
+      "blocker": "Individual Internet-Draft (`draft-ar-acme-pqc-tlsjws-02`, Dec 2026) not yet adopted as a working-group RFC; CA/client interoperability for PQ JWS account keys remains early.",
+      "impactedEcosystem": "Public and private ACME CAs (Let's Encrypt, DigiCert, Sectigo, step-ca, Boulder/Pebble), ACME clients (`certbot`, `lego`, `acme.sh`), short-lived WebPKI automation",
+      "mitigationNow": "Keep ACME clients updated to support `ECDSA P-384` (ahead of Chrome's March 15, 2027 P-256 CA distrust) and plan for pluggable JWS signing algorithms in automation pipelines.",
+      "summary": "Updated December 7, 2026, `draft-ar-acme-pqc-tlsjws-02` proposes updating `RFC 8555` (ACME) to remove the traditional mandatory-to-implement classical JWS algorithm, enabling ACME servers and clients to negotiate post-quantum (`PQ`) and hybrid (`PQ/T`) account signing algorithms.",
+      "url": "https://datatracker.ietf.org/doc/draft-ar-acme-pqc-tlsjws/",
+      "references": [
+        {
+          "label": "IETF Datatracker: draft-ar-acme-pqc-tlsjws-02",
+          "url": "https://datatracker.ietf.org/doc/draft-ar-acme-pqc-tlsjws/"
+        },
+        {
+          "label": "IETF RFC 8555 (ACME Base Specification)",
+          "url": "https://www.rfc-editor.org/rfc/rfc8555.html"
         }
       ]
     }
