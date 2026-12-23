@@ -1,0 +1,48 @@
+{
+  "id": "cloudferro",
+  "name": "CloudFerro",
+  "group": "cloud-tech",
+  "cryptoStack": "EU-Sovereign OpenStack Cloud · Octavia LBaaS / VPNaaS / FWaaS · S3 SSE-C (AES-256) · Magnum K8s / Vault",
+  "posture": "EU-sovereign OpenStack cloud with HTTPS-only SSE-C (AES-256) and classical LBaaS/VPNaaS/CFSSL Vault workflows; no public PQC TLS or IKEv2 roadmap documented",
+  "roadmapUrl": "https://www.cloudferro.com/products/network-services/",
+  "updated": "2026-12-23",
+  "summary": "CloudFerro operates European sovereign cloud infrastructure built on OpenStack for space, science, and enterprise workloads, providing API-provisioned networking (LBaaS, VPNaaS, FWaaS), HTTPS-only S3 SSE-C (`AES256`), and Kubernetes (Magnum) with HashiCorp Vault guides, without published PQC TLS or post-quantum VPN support.",
+  "products": [
+    {
+      "name": "OpenStack Network Services (LBaaS, VPNaaS & FWaaS)",
+      "type": "Sovereign Cloud Networking",
+      "surface": "OpenStack API · Load Balancers · VPN",
+      "status": "impacted",
+      "statusLabel": "Classical OpenStack TLS/VPN · No Public PQC Roadmap",
+      "details": [
+        "Provides EU-sovereign private networks, Load Balancing as a Service, VPN as a Service, stateful security groups, and FWaaS edge firewalls provisioned via OpenStack API or dashboard.",
+        "Public networking product docs do not document hybrid `X25519MLKEM768` TLS termination or RFC 9370 post-quantum IKEv2 key exchange."
+      ]
+    },
+    {
+      "name": "S3 Object Storage (SSE-C) & Magnum Kubernetes Vault Guide",
+      "type": "Storage & Managed Kubernetes",
+      "surface": "HTTPS S3 API · CFSSL / Consul / Vault TLS",
+      "status": "impacted",
+      "statusLabel": "AES-256 SSE-C · Classical CFSSL/Vault PKI",
+      "details": [
+        "SSE-C object encryption requires `AES256` with a 256-bit base64-encoded customer key and RFC 1321 MD5 digest, rejecting HTTP requests and mandating HTTPS transport.",
+        "CloudFerro's Magnum Kubernetes HashiCorp Vault deployment guide provisions internal TLS certificates using CFSSL without documenting `ML-DSA` or hybrid PQ TLS."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "CloudFerro Products: OpenStack Network Services",
+      "url": "https://www.cloudferro.com/products/network-services/"
+    },
+    {
+      "label": "CloudFerro Docs: S3 SSE-C Customer-Managed Encryption",
+      "url": "https://docs.cloudferro.com/en/classic/s3/Server-Side-Encryption-with-Customer-Managed-Keys-SSE-C-on-CloudFerro-Cloud.html"
+    },
+    {
+      "label": "CloudFerro Docs: Installing HashiCorp Vault on CloudFerro Magnum",
+      "url": "https://docs.cloudferro.com/en/classic/kubernetes/Installing-HashiCorp-Vault-on-CloudFerro-Cloud-Magnum.html"
+    }
+  ]
+}

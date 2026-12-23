@@ -1,0 +1,56 @@
+{
+  "id": "tianocore-edk2",
+  "name": "TianoCore / EDK II",
+  "group": "hw-pki",
+  "cryptoStack": "UEFI Firmware · CryptoPkg (OpenSSL, PQC flags disabled) · SecurityPkg / MdeModulePkg",
+  "posture": "EDK II disables ML-KEM, ML-DSA, and SLH-DSA in CryptoPkg by default; UEFI Secure Boot ML-DSA enrollment and 64 KiB variable sizing remain in active upstream development",
+  "roadmapUrl": "https://github.com/tianocore/edk2/issues/10279",
+  "updated": "2026-12-23",
+  "summary": "**TianoCore / EDK II** is the primary open-source UEFI firmware reference implementation underlying server, client, and virtualized Secure Boot stacks (`OVMF`, OEM BIOS/UEFI). Upstream `CryptoPkg/Library/OpensslLib/configure.py` explicitly passes **`no-ml-kem`**, **`no-ml-dsa`**, and **`no-slh-dsa`** to OpenSSL by default, and maintainers confirmed in issue `#11563` that PQC algorithms are neither enabled nor validated out of the box. Active 2026 work includes Bugzilla `4087` (`#10279`), an unmerged `ML-DSA` enrollment PR (`#13365`), and open PR `#13742` (December 17, 2026) raising default `PcdMaxVariableSize` from 1 KiB to 64 KiB.",
+  "products": [
+    {
+      "name": "EDK II CryptoPkg (OpensslLib Default Build)",
+      "type": "UEFI Firmware Cryptographic Library",
+      "surface": "no-ml-kem · no-ml-dsa · no-slh-dsa",
+      "status": "impacted",
+      "statusLabel": "PQC Disabled by Default",
+      "details": [
+        "`CryptoPkg/Library/OpensslLib/configure.py` passes `'no-ml-kem'`, `'no-ml-dsa'`, and `'no-slh-dsa'` when generating the embedded OpenSSL configuration.",
+        "In issue `#11563` (October 2025), EDK II maintainers confirmed PQC algorithms in `CryptoPkg` were not yet enabled or validated; downstream `ML-DSA-87` experiments hit `PKCS#7` and `SHAKE` provider issues."
+      ]
+    },
+    {
+      "name": "UEFI Secure Boot ML-DSA & Variable-Size Readiness",
+      "type": "UEFI Secure Boot & Authenticated Variables",
+      "surface": "AuthVariableLib · PcdMaxVariableSize (64 KiB)",
+      "status": "in-progress",
+      "statusLabel": "Open Upstream Work (Dec 2026)",
+      "details": [
+        "Issue `#10279` (`Bugzilla 4087`) tracks UEFI crypto-agility and post-quantum support across specifications and firmware.",
+        "PR `#13365` (October 2026, `SecurityPkg/AuthVariableLib: accept ML-DSA certificates`) closed without merge, while open PR `#13742` (December 17, 2026) raises default `PcdMaxVariableSize` from 1 KiB to 64 KiB to meet modern UEFI Secure Boot variable requirements."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "EDK II Source: CryptoPkg/Library/OpensslLib/configure.py (no-ml-kem / no-ml-dsa / no-slh-dsa)",
+      "url": "https://github.com/tianocore/edk2/blob/master/CryptoPkg/Library/OpensslLib/configure.py"
+    },
+    {
+      "label": "EDK II Issue #10279: UEFI cryptography agile solution - post quantum support (Bugzilla 4087)",
+      "url": "https://github.com/tianocore/edk2/issues/10279"
+    },
+    {
+      "label": "EDK II Issue #11563: Clarification on ML-DSA, ML-KEM, and SLH-DSA Support in CryptoPkg",
+      "url": "https://github.com/tianocore/edk2/issues/11563"
+    },
+    {
+      "label": "EDK II PR #13365: SecurityPkg/AuthVariableLib accept ML-DSA certificates (Closed Unmerged)",
+      "url": "https://github.com/tianocore/edk2/pull/13365"
+    },
+    {
+      "label": "EDK II PR #13742: MdeModulePkg Default variable size to 64 KiB (Open, Dec 17, 2026)",
+      "url": "https://github.com/tianocore/edk2/pull/13742"
+    }
+  ]
+}

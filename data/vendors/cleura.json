@@ -1,0 +1,52 @@
+{
+  "id": "cleura",
+  "name": "Cleura",
+  "group": "cloud-tech",
+  "cryptoStack": "European Sovereign OpenStack Cloud · Barbican & Cinder Encryption · S3 SSE-C (AES-256) · Octavia LBaaS",
+  "posture": "ISO 27001:2022-certified EU sovereign OpenStack cloud supporting encrypted block volumes and AES-256 SSE-C; no public PQC TLS or ML-KEM roadmap documented",
+  "roadmapUrl": "https://cleura.com/resources/trust-center/certifications/",
+  "updated": "2026-12-23",
+  "summary": "Cleura operates European sovereign OpenStack infrastructure (Public Cloud and Compliant Cloud) certified to ISO 9001, ISO 14001, and ISO 27001:2022, offering Cinder encrypted volumes with Barbican secrets and S3 SSE-C (AES-256), with no published post-quantum cryptography migration roadmap.",
+  "products": [
+    {
+      "name": "Cleura Public & Compliant Cloud (OpenStack / Octavia)",
+      "type": "Sovereign Cloud Infrastructure",
+      "surface": "OpenStack APIs · HTTPS Load Balancing · ISO 27001:2022",
+      "status": "impacted",
+      "statusLabel": "Classical OpenStack TLS · No Public PQC Roadmap",
+      "details": [
+        "Cleura's Trust Center confirms ISO 27001:2022 certification (updated Dec 8, 2026) and its adequacy report highlights limits of cloud encryption alone against extraterritorial access without legal sovereignty.",
+        "Public Cleura documentation does not document hybrid `X25519MLKEM768` on OpenStack APIs, Octavia HTTPS-terminating load balancers, or platform management endpoints."
+      ]
+    },
+    {
+      "name": "Cinder Encrypted Volumes (Barbican) & S3 SSE-C",
+      "type": "Cloud Storage Encryption",
+      "surface": "Block Volume Encryption · Customer-Supplied S3 Keys",
+      "status": "impacted",
+      "statusLabel": "AES-256 Storage · Classical Key Delivery & MD5",
+      "details": [
+        "Supports OpenStack Cinder encrypted block storage volumes backed by Barbican secrets and S3 object encryption using customer-supplied 32-byte `AES256` keys over HTTPS (with MD5 key checksum headers).",
+        "No documented `ML-KEM` key-wrapping or `ML-DSA` signing support is published for Barbican or S3 control-plane APIs."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Cleura Trust Center: Certifications (ISO 27001:2022)",
+      "url": "https://cleura.com/resources/trust-center/certifications/"
+    },
+    {
+      "label": "Cleura Cloudguide: Third Adequacy Decision & Encryption Analysis",
+      "url": "https://cleura.com/cloudguide/reports/what-your-organisation-needs-to-know-about-the-third-adequacy-decision/"
+    },
+    {
+      "label": "Cleura Docs: OpenStack Cinder Encrypted Volumes",
+      "url": "https://docs.cleura.cloud/kna1/howto/openstack/cinder/encrypted-volumes/"
+    },
+    {
+      "label": "Cleura Docs: S3 Object Encryption (SSE-C)",
+      "url": "https://docs.cleura.cloud/kna1/howto/object-storage/s3/sse-c/"
+    }
+  ]
+}

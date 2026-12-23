@@ -3120,6 +3120,155 @@
           "url": "https://csrc.nist.gov/pubs/fips/205/final"
         }
       ]
+    },
+    {
+      "id": "globalplatform-gp-ten-053-pqc",
+      "name": "GlobalPlatform GP_TEN_053 v3.0.1 — Cryptographic Algorithm Recommendations",
+      "shortName": "GP_TEN_053 v3.0.1 (SE/TEE)",
+      "domain": "Hardware & Secure Elements",
+      "body": "GlobalPlatform",
+      "specRef": "GP_TEN_053 v3.0.1 (May 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published Spec · May 2025",
+      "targetWindow": "2025–2030 (Legacy Cutoff 2030)",
+      "wireImpact": "Larger secure-element APDU / key-storage footprints for `ML-DSA`, `ML-KEM`, and `LMS`/`XMSS` keys and hybrid constructions",
+      "replaces": "Legacy `3DES`, `SHA-224`, `ECC-224` (deprecated), and classical-only `RSA`/`ECC` timelines",
+      "blocker": "Hardware silicon refresh cycles for smart cards, eSIMs, and TEEs lag specification updates; v3.0.1 refines hybrid KEM recommendations while maintaining RSA-2048 exception through 2030.",
+      "impactedEcosystem": "Smart cards, Secure Elements (SE), eSIM/eUICC, Trusted Execution Environments (TEEs), automotive and IoT secure MCUs, payment terminals",
+      "mitigationNow": "Align new Secure Element and TEE procurement with `GP_TEN_053 v3.0.1` recommendations, plan hybrid KEM integration, and phase out `3DES`, `SHA-224`, and `ECC-224` ahead of 2030.",
+      "summary": "GlobalPlatform's `GP_TEN_053` v3.0 (April 2025) and v3.0.1 (May 2025) add NIST PQC algorithms (`ML-DSA`, `ML-KEM`, and `LMS`/`XMSS`), hybrid constructions, and updated hybrid KEM recommendations for secure components, while shifting legacy algorithm timelines to 2030 (with an exception for RSA-2048) and deprecating `3DES`, `SHA-224`, and `ECC-224`.",
+      "url": "https://globalplatform.org/specs-library/globalplatform-technology-cryptographic-algorithm-recommendations/",
+      "references": [
+        {
+          "label": "GlobalPlatform GP_TEN_053 v3.0.1 Specification Page (May 2025)",
+          "url": "https://globalplatform.org/specs-library/globalplatform-technology-cryptographic-algorithm-recommendations/"
+        },
+        {
+          "label": "NIST FIPS 203 (ML-KEM Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/203/final"
+        },
+        {
+          "label": "NIST FIPS 204 (ML-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        }
+      ]
+    },
+    {
+      "id": "etsi-tr-103-967-symmetric-quantum",
+      "name": "ETSI TR 103 967 V1.1.1 — Impact of Quantum Computing on Symmetric Cryptography",
+      "shortName": "ETSI TR 103 967 (Symmetric)",
+      "domain": "Cryptographic Foundations",
+      "body": "ETSI TC CYBER (QSC)",
+      "specRef": "ETSI TR 103 967 V1.1.1 (Jan 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published TR · Jan 2025",
+      "targetWindow": "Informational Baseline (2025+)",
+      "wireImpact": "No wire overhead when moving `AES-128` to `AES-256` where required; informs balanced prioritization over asymmetric migrations",
+      "replaces": "Heuristic assumptions that Grover's algorithm immediately halves practical `AES-128` security",
+      "blocker": "Informational technical report rather than a normative mandate; practical attack costs depend on future fault-tolerant quantum error-correction overhead.",
+      "impactedEcosystem": "Symmetric ciphers, hash functions, disk/backup encryption, TLS/IPsec record layers, IoT/OT constrained devices evaluating `AES-128` vs `AES-256`",
+      "mitigationNow": "Prioritize asymmetric key exchange (`ML-KEM`) and signatures (`ML-DSA`/`LMS`/`XMSS`) first while standardizing on `AES-256` and `SHA-384`/`SHA-256` for new long-term systems and CNSA 2.0 compliance.",
+      "summary": "Published January 2025 by ETSI TC CYBER QSC, `TR 103 967 V1.1.1` evaluates realistic resource costs of quantum attacks (such as Grover's algorithm) on block ciphers and hash functions, concluding that near-term realizable quantum advantages against symmetric algorithms—even `AES-128`—remain slim compared with the acute Shor threat to RSA/ECC.",
+      "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103967/01.01.01_60/tr_103967v010101p.pdf",
+      "references": [
+        {
+          "label": "ETSI TR 103 967 V1.1.1 PDF (Jan 2025)",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103967/01.01.01_60/tr_103967v010101p.pdf"
+        },
+        {
+          "label": "NIST IR 8547 (Transition to Post-Quantum Cryptography Standards)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final"
+        }
+      ]
+    },
+    {
+      "id": "nist-sp-800-90c-rbg",
+      "name": "NIST SP 800-90C — Recommendation for Random Bit Generator (RBG) Constructions",
+      "shortName": "NIST SP 800-90C (RBG)",
+      "domain": "Entropy & Randomness",
+      "body": "NIST",
+      "specRef": "NIST SP 800-90C Final (Sep 2025)",
+      "status": "shipped",
+      "stage": 4,
+      "statusLabel": "Final Standard · Sep 2025",
+      "targetWindow": "Active (FIPS 140-3 / CMVP Aligned)",
+      "wireImpact": "None on wire; governs internal entropy-source and DRBG seeding pipelines inside HSMs, OS kernels, and cryptographic modules",
+      "replaces": "Legacy ad-hoc DRBG + entropy-source composition guidelines prior to unified `RBG1`/`RBG2`/`RBG3`/`RBGC` classes",
+      "blocker": "CMVP validation pipelines and embedded HSM/TRNG hardware require time to certify against the finalized `RBG1`/`RBG2`/`RBG3`/`RBGC` constructions.",
+      "impactedEcosystem": "HSMs, TPMs, OS CSPRNGs, smart cards, FIPS 140-3 cryptographic modules generating `ML-KEM`, `ML-DSA`, and `SLH-DSA` keys",
+      "mitigationNow": "Verify cryptographic modules and PQC key-generation libraries draw full-entropy seeds conforming to `SP 800-90A`/`B`/`C` when issuing `ML-KEM`/`ML-DSA` key pairs.",
+      "summary": "Finalized September 25, 2025, `NIST SP 800-90C` completes the `SP 800-90` series by defining `RBG1`, `RBG2`, `RBG3`, and `RBGC` constructions combining `SP 800-90A` DRBGs and `SP 800-90B` entropy sources—providing the vetted randomness foundation required for post-quantum key generation.",
+      "url": "https://csrc.nist.gov/pubs/sp/800/90/c/final",
+      "references": [
+        {
+          "label": "NIST SP 800-90C Final Publication (Sep 25, 2025)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/90/c/final"
+        },
+        {
+          "label": "NIST SP 800-133 Rev. 3 (IPD) Key Generation Draft",
+          "url": "https://csrc.nist.gov/pubs/sp/800/133/r3/ipd"
+        }
+      ]
+    },
+    {
+      "id": "nist-sp-800-232-ascon",
+      "name": "NIST SP 800-232 — Ascon-Based Lightweight Cryptography Standards",
+      "shortName": "NIST SP 800-232 (Ascon)",
+      "domain": "Lightweight & IoT Cryptography",
+      "body": "NIST",
+      "specRef": "NIST SP 800-232 Final (Aug 2025)",
+      "status": "shipped",
+      "stage": 4,
+      "statusLabel": "Final Standard · Aug 2025",
+      "targetWindow": "Active (Constrained IoT / Embedded)",
+      "wireImpact": "Compact 128-bit AEAD tag and low RAM/gate footprint optimized for constrained microcontrollers and sensors",
+      "replaces": "Legacy lightweight proprietary ciphers and resource-heavy `AES`/`SHA-2` stacks on ultra-constrained devices",
+      "blocker": "Designed for symmetric AEAD/hashing in constrained devices rather than replacing asymmetric key exchange; note 128-bit classical security does not target CNSA 2.0 256-bit symmetric levels.",
+      "impactedEcosystem": "IoT sensors, RFID tags, medical implants, automotive microcontrollers, low-power embedded firmware",
+      "mitigationNow": "Evaluate `Ascon-AEAD128` / `Ascon-Hash256` / `Ascon-XOF128` / `Ascon-CXOF128` for constrained symmetric workloads alongside `LMS`/`XMSS` or `ML-DSA` for firmware verification.",
+      "summary": "Published August 13, 2025, `NIST SP 800-232` standardizes the Ascon permutation-based lightweight cryptography family (`Ascon-AEAD128`, `Ascon-Hash256`, `Ascon-XOF128`, and `Ascon-CXOF128`) for resource-constrained IoT and embedded environments.",
+      "url": "https://csrc.nist.gov/pubs/sp/800/232/final",
+      "references": [
+        {
+          "label": "NIST SP 800-232 Final Publication (Aug 13, 2025)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/232/final"
+        },
+        {
+          "label": "ETSI TR 103 967 V1.1.1 (Quantum Impact on Symmetric Crypto)",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103967/01.01.01_60/tr_103967v010101p.pdf"
+        }
+      ]
+    },
+    {
+      "id": "ietf-acme-pqc-tlsjws",
+      "name": "IETF ACME Post-Quantum Algorithm Agility (RFC 8555 Update)",
+      "shortName": "ACME PQC JWS Agility",
+      "domain": "PKI & Certificate Automation",
+      "body": "IETF (Individual Draft)",
+      "specRef": "draft-ar-acme-pqc-tlsjws-02 (Dec 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Internet-Draft · rev -02",
+      "targetWindow": "2026–2028 (Draft Track)",
+      "wireImpact": "Larger JWS account-key signatures and HTTP POST payloads when replacing `ES256` with `ML-DSA` or composite PQ/T signatures",
+      "replaces": "Mandatory-to-implement quantum-vulnerable JWS signing requirement in `RFC 8555` (`ACME`)",
+      "blocker": "Individual Internet-Draft (`draft-ar-acme-pqc-tlsjws-02`, Dec 2026) not yet adopted as a working-group RFC; CA/client interoperability for PQ JWS account keys remains early.",
+      "impactedEcosystem": "Public and private ACME CAs (Let's Encrypt, DigiCert, Sectigo, step-ca, Boulder/Pebble), ACME clients (`certbot`, `lego`, `acme.sh`), short-lived WebPKI automation",
+      "mitigationNow": "Keep ACME clients updated to support `ECDSA P-384` (ahead of Chrome's March 15, 2027 P-256 CA distrust) and plan for pluggable JWS signing algorithms in automation pipelines.",
+      "summary": "Updated December 7, 2026, `draft-ar-acme-pqc-tlsjws-02` proposes updating `RFC 8555` (ACME) to remove the traditional mandatory-to-implement classical JWS algorithm, enabling ACME servers and clients to negotiate post-quantum (`PQ`) and hybrid (`PQ/T`) account signing algorithms.",
+      "url": "https://datatracker.ietf.org/doc/draft-ar-acme-pqc-tlsjws/",
+      "references": [
+        {
+          "label": "IETF Datatracker: draft-ar-acme-pqc-tlsjws-02",
+          "url": "https://datatracker.ietf.org/doc/draft-ar-acme-pqc-tlsjws/"
+        },
+        {
+          "label": "IETF RFC 8555 (ACME Base Specification)",
+          "url": "https://www.rfc-editor.org/rfc/rfc8555.html"
+        }
+      ]
     }
   ]
 }

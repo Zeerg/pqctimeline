@@ -1,0 +1,53 @@
+{
+  "id": "ciena",
+  "name": "Ciena",
+  "group": "net-sec",
+  "cryptoStack": "WaveLogic 6e Encryption Modem · wolfSSL v5.8.2 · NIST CAVP #A8320 (ML-KEM)",
+  "posture": "NIST CAVP validated ML-KEM KeyGen and ML-KEM EncapDecap in Ciena WaveLogic 6e Encryption Modem WolfSSL v5.8.2 firmware (#A8320, May 1, 2026); datapath CMRT/Crypto Library 1 CAVP modules remain classical AES-256-GCM/ECDSA/KDF",
+  "roadmapUrl": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?validation=40930",
+  "updated": "2026-12-23",
+  "summary": "Ciena builds high-capacity optical networking and coherent encryption platforms for telecom carriers, hyperscalers, and enterprise backbones. NIST's Cryptographic Algorithm Validation Program (`CAVP`) validated `ML-KEM KeyGen` and `ML-KEM EncapDecap` (FIPS 203) in the `Ciena Wavelogic 6e Encryption Modem WolfSSL` firmware library (`v5.8.2`, cert `#A8320`, May 1, 2026). Separate 2026 `WaveLogic 6e` datapath CAVP certificates (`#A8335`, `#A8520`, and `#A9186`) validate classical primitives (`AES-256-GCM`, `ECDSA FIPS 186-5`, `KAS-ECC-SSC`, and `KDF SP800-108`). Note: `ciena.com` blocks automated HTTP fetches, so status is conservatively scoped to verified NIST CAVP records.",
+  "products": [
+    {
+      "name": "WaveLogic 6e Encryption Modem WolfSSL Library (v5.8.2, CAVP #A8320)",
+      "type": "Optical Encryption Modem Firmware Crypto Library",
+      "surface": "NIST CAVP #A8320 · ML-KEM KeyGen & EncapDecap (wolfSSL v5.8.2)",
+      "status": "in-progress",
+      "statusLabel": "CAVP Validated (ML-KEM)",
+      "details": [
+        "NIST CAVP certificate `#A8320` (first validated May 1, 2026) validates `ML-KEM KeyGen` and `ML-KEM EncapDecap` inside firmware module `Ciena Wavelogic 6e Encryption Modem WolfSSL` (`v5.8.2`, based on wolfSSL).",
+        "Also validates `AES-ECB`, `AES-GCM`, `ECDSA` (`FIPS 186-5`), `HMAC-SHA2-256/384/512`, `KDA TwoStep SP800-56Cr2`, `SHA2-256/384/512`, and `SHA3-256` on `Ciena WaveLogic 6e`.",
+        "Marked `in-progress` pending a directly verifiable public Ciena GA release note detailing default-enabled wire deployment, `CNSA 2.0` (`ML-KEM-1024`) parameter sets, and `ML-DSA` support."
+      ]
+    },
+    {
+      "name": "WaveLogic 6e Datapath CMRT & Crypto Library 1 (CAVP #A8335 / #A8520 / #A9186)",
+      "type": "Optical Datapath Encryption Firmware",
+      "surface": "AES-256-GCM · ECDSA FIPS 186-5 · KAS-ECC-SSC · KDF SP800-108",
+      "status": "impacted",
+      "statusLabel": "Classical Only (CAVP)",
+      "details": [
+        "CAVP `#A8335` (`WaveLogic 6e Encryption Modem Crypto (CMRT) v2.0.14`, validated May 8, 2026) covers `ECDSA` (`FIPS 186-5`), `KAS-ECC-SSC SP800-56Ar3`, and `SHA2-256/384/512` (no PQC asymmetric algorithms).",
+        "CAVP `#A8520` (`CMRT-simulation v2.0.14`, validated June 5, 2026) covers `AES-ECB` and `Counter DRBG`; CAVP `#A9186` (`Crypto Library 1 v4.40`, validated Oct 20, 2026) covers `KDF SP800-108`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "NIST CAVP #A8320: Ciena Wavelogic 6e Encryption Modem WolfSSL v5.8.2 (ML-KEM, May 1, 2026)",
+      "url": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?validation=40930"
+    },
+    {
+      "label": "NIST CAVP #A8335: Ciena Wavelogic 6e Encryption Modem Crypto (CMRT) v2.0.14 (May 8, 2026)",
+      "url": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?validation=40945"
+    },
+    {
+      "label": "NIST CAVP #A8520: Ciena Wavelogic 6e Encryption Modem Crypto (CMRT-simulation) v2.0.14 (Jun 5, 2026)",
+      "url": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?validation=41130"
+    },
+    {
+      "label": "NIST CAVP #A9186: Ciena Wavelogic 6e Encryption Modem Crypto Library 1 v4.40 (Oct 20, 2026)",
+      "url": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?validation=41796"
+    }
+  ]
+}

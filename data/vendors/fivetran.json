@@ -1,0 +1,44 @@
+{
+  "id": "fivetran",
+  "name": "Fivetran",
+  "group": "cloud-tech",
+  "cryptoStack": "Managed ELT Data Movement · TLS 1.2+ Portal · SSL/HTTPS Connectors · Private CA & SSH Host Key Validation",
+  "posture": "Uses classical TLS 1.2+ / SSL for web, SaaS, and database connectors plus manual private-CA certificate and SSH host-key validation; no public PQC roadmap documented",
+  "roadmapUrl": "https://fivetran.com/docs/security-and-privacy/security",
+  "updated": "2026-12-23",
+  "summary": "Fivetran secures its web portal with TLS 1.2+, encrypts SaaS connectors over HTTPS and database connectors over SSL/TLS by default, and manages self-signed/private-CA certificates and SSH tunnel host-key fingerprints inside its dashboard, with no published post-quantum cryptography roadmap.",
+  "products": [
+    {
+      "name": "Fivetran Web Portal, SaaS & Database Connectors",
+      "type": "Data Integration / ELT SaaS",
+      "surface": "TLS 1.2+ · HTTPS APIs · Database SSL/TLS",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2+ · No Public PQC Roadmap",
+      "details": [
+        "All web portal connections enforce TLS 1.2+ with HTTP-to-HTTPS redirection; SaaS connectors use HTTPS and database connectors are SSL/TLS encrypted by default with automatic verification for standard public CAs and cloud warehouses (Snowflake, BigQuery, Redshift).",
+        "Public security documentation does not announce hybrid `X25519MLKEM768` TLS support or a post-quantum connector timeline."
+      ]
+    },
+    {
+      "name": "Validated Certificates & SSH Tunnel Host Keys",
+      "type": "Connector Trust & Authentication",
+      "surface": "Self-Signed / Private CA TLS · SSH Host Key Fingerprints",
+      "status": "impacted",
+      "statusLabel": "Classical CA & SSH Fingerprints",
+      "details": [
+        "Account administrators validate self-signed or private-CA TLS certificates and SSH tunnel host-key fingerprints via the Validated Certificates & Keys dashboard settings.",
+        "No support is documented for OpenSSH `mlkem768x25519-sha256` key exchange or `ML-DSA` certificate verification on private connector endpoints."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Fivetran Docs: Security & Certificate Verification",
+      "url": "https://fivetran.com/docs/security-and-privacy/security"
+    },
+    {
+      "label": "Fivetran Docs: Validated Certificates & Keys",
+      "url": "https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/validated-certificates-keys"
+    }
+  ]
+}

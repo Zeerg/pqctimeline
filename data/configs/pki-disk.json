@@ -3667,5 +3667,169 @@
         "url": "https://github.com/latchset/kryoptic/releases/tag/v1.5.5"
       }
     ]
+  },
+  {
+    "id": "softhsmv2-pkcs11-pqc",
+    "name": "SoftHSMv2 (CMake PQC Build: ML-KEM, ML-DSA, SLH-DSA)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "build-softhsmv2-pqc.sh",
+    "minVersion": "SoftHSMv2 main (post-2.7.0 CMake PQC options)",
+    "support": "ENABLE_MLKEM / ENABLE_MLDSA / ENABLE_SLHDSA",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "SoftHSMv2's CMake options ENABLE_MLKEM, ENABLE_MLDSA, and ENABLE_SLHDSA (unreleased on main after 2.7.0) compile in mechanism families rather than restricting tokens to ML-KEM-1024 exclusively.",
+      "url": "https://github.com/softhsm/SoftHSMv2/blob/main/CMakeLists.txt"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "softhsmv2",
+      "pkcs11",
+      "hsm",
+      "cmake",
+      "ml-kem",
+      "ml-dsa",
+      "slh-dsa"
+    ],
+    "summary": "Builds SoftHSMv2 from `main` (post-`2.7.0`) using CMake options `-DENABLE_MLKEM=ON`, `-DENABLE_MLDSA=ON`, and `-DENABLE_SLHDSA=ON` to test PKCS #11 `v3.2` post-quantum mechanisms with OpenSSL `3.5+`.",
+    "note": "Tagged release `2.7.0` (Jan 20, 2026) precedes the CMake PQC build options now present on `main` (all default `OFF`). `ENABLE_SLHDSA` is unsupported with the Botan backend (`CMakeLists.txt` fails with `Botan does not support SLH-DSA`).",
+    "verify": {
+      "hybrid": "pkcs11-tool --module /usr/local/lib/softhsm/libsofthsm2.so -M | grep -iE 'ML_KEM|ML_DSA|SLH_DSA'",
+      "cnsa2": "pkcs11-tool --module /usr/local/lib/softhsm/libsofthsm2.so -M | grep -iE 'ML_DSA|SLH_DSA'",
+      "compat": "softhsm2-util --show-slots"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# build-softhsmv2-pqc.sh — SoftHSMv2 main with OpenSSL 3.5+ PQC Mechanisms",
+        "set -euo pipefail",
+        "cmake -B build -DCMAKE_BUILD_TYPE=Release \\",
+        "  -DWITH_CRYPTO_BACKEND=openssl \\",
+        "  -DENABLE_MLKEM=ON \\",
+        "  -DENABLE_MLDSA=ON \\",
+        "  -DENABLE_SLHDSA=ON",
+        "cmake --build build -j",
+        "sudo cmake --install build"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# build-softhsmv2-pqc.sh — SoftHSMv2 OpenSSL Backend (GAP: Family Flags Only)",
+        "# GAP: CMake flags enable ML-KEM/ML-DSA/SLH-DSA mechanism families; enforce parameter sets via HSM/app policy.",
+        "set -euo pipefail",
+        "cmake -B build -DCMAKE_BUILD_TYPE=Release \\",
+        "  -DWITH_CRYPTO_BACKEND=openssl \\",
+        "  -DENABLE_MLKEM=ON \\",
+        "  -DENABLE_MLDSA=ON \\",
+        "  -DENABLE_SLHDSA=ON",
+        "cmake --build build -j",
+        "sudo cmake --install build"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# build-softhsmv2-pqc.sh — SoftHSMv2 Botan Backend (No SLH-DSA Support)",
+        "set -euo pipefail",
+        "cmake -B build -DCMAKE_BUILD_TYPE=Release \\",
+        "  -DWITH_CRYPTO_BACKEND=botan \\",
+        "  -DENABLE_MLKEM=ON \\",
+        "  -DENABLE_MLDSA=ON \\",
+        "  -DENABLE_SLHDSA=OFF",
+        "cmake --build build -j",
+        "sudo cmake --install build"
+      ]
+    },
+    "references": [
+      {
+        "label": "SoftHSMv2 CMakeLists.txt (ENABLE_MLDSA / ENABLE_SLHDSA / ENABLE_MLKEM)",
+        "url": "https://github.com/softhsm/SoftHSMv2/blob/main/CMakeLists.txt"
+      },
+      {
+        "label": "SoftHSMv2 Issue #800: ML-DSA Support Tracking",
+        "url": "https://github.com/softhsm/SoftHSMv2/issues/800"
+      },
+      {
+        "label": "SoftHSMv2 2.7.0 Release Notes",
+        "url": "https://github.com/softhsm/SoftHSMv2/releases/tag/2.7.0"
+      }
+    ]
+  },
+  {
+    "id": "dogtag-pki-pqc",
+    "name": "Dogtag Certificate System (KRA ML-KEM Archival Config)",
+    "category": "pki-disk",
+    "lang": "ini",
+    "filename": "dogtag-kra-mlkem.cfg",
+    "minVersion": "Dogtag PKI master (ML-KEM KRA archival)",
+    "support": "KRA wrapping.2 & AES/None/PKCS5Padding/Kwp/256",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Dogtag default.cfg defines optional KRA wrapping overrides that switch to wrapping.2 and AES/None/PKCS5Padding/Kwp/256 when an MLKEM storage certificate is detected; default.cfg itself does not mandate ML-KEM-1024.",
+      "url": "https://github.com/dogtagpki/pki/blob/master/base/server/etc/default.cfg"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "dogtag",
+      "pki",
+      "kra",
+      "pkispawn",
+      "ml-kem",
+      "archival",
+      "pkcs12"
+    ],
+    "summary": "Configures Dogtag Certificate System `pkispawn` `[KRA]` overrides (`pki_kra_wrapping_choice`, `pki_kra_legacy_pkcs12`, `pki_kra_non_legacy_algorithm`) for ML-KEM storage certificates and AES-256-KWP archival wrapping.",
+    "note": "When Dogtag detects an `MLKEM` KRA storage certificate during deployment (`deployment/__init__.py`), it automatically selects `kra.storageUnit.wrapping.choice=2`, sets `kra.legacyPKCS12=false`, and sets `kra.nonLegacyAlg=AES/None/PKCS5Padding/Kwp/256`.",
+    "verify": {
+      "hybrid": "grep -E '^kra\\.(storageUnit\\.wrapping\\.choice|legacyPKCS12|nonLegacyAlg)=' /etc/pki/pki-tomcat/kra/CS.cfg",
+      "cnsa2": "grep -E '^kra\\.(storageUnit\\.wrapping\\.(choice|2\\.)|legacyPKCS12|nonLegacyAlg)' /etc/pki/pki-tomcat/kra/CS.cfg",
+      "compat": "grep -E '^kra\\.storageUnit\\.wrapping\\.choice=' /etc/pki/pki-tomcat/kra/CS.cfg"
+    },
+    "templates": {
+      "hybrid": [
+        "# dogtag-kra-mlkem.cfg — Dogtag pkispawn [KRA] ML-KEM Archival Defaults",
+        "[KRA]",
+        "pki_import_admin_cert=True",
+        "pki_standalone=False",
+        "pki_kra_ephemeral_requests=False",
+        "pki_kra_wrapping_choice=2",
+        "pki_kra_legacy_pkcs12=false",
+        "pki_kra_non_legacy_algorithm=AES/None/PKCS5Padding/Kwp/256"
+      ],
+      "cnsa2": [
+        "# dogtag-kra-mlkem.cfg — Dogtag KRA Wrapping Profile (GAP: Parameter Set Controlled by Cert Profile)",
+        "[KRA]",
+        "pki_import_admin_cert=True",
+        "pki_standalone=False",
+        "pki_kra_ephemeral_requests=False",
+        "pki_kra_wrapping_choice=2",
+        "pki_kra_legacy_pkcs12=false",
+        "pki_kra_non_legacy_algorithm=AES/None/PKCS5Padding/Kwp/256",
+        "; Optional overrides mapped to kra.storageUnit.wrapping.2.* in CS.cfg:",
+        "; pki_kra_wrapping_session_key_length=",
+        "; pki_kra_wrapping_session_key_type=",
+        "; pki_kra_wrapping_payload_wrap_algorithm="
+      ],
+      "compat": [
+        "# dogtag-kra-mlkem.cfg — Auto-Detect Wrapping Profile (Traditional wrapping.1 / ML-KEM wrapping.2)",
+        "[KRA]",
+        "pki_import_admin_cert=True",
+        "pki_standalone=False",
+        "pki_kra_ephemeral_requests=False",
+        "pki_kra_wrapping_choice=",
+        "pki_kra_wrapping_session_key_length=",
+        "pki_kra_wrapping_session_key_type=",
+        "pki_kra_wrapping_payload_wrap_algorithm=",
+        "pki_kra_legacy_pkcs12=",
+        "pki_kra_non_legacy_algorithm="
+      ]
+    },
+    "references": [
+      {
+        "label": "Dogtag PKI default.cfg ([KRA] ML-KEM Archival Settings)",
+        "url": "https://github.com/dogtagpki/pki/blob/master/base/server/etc/default.cfg"
+      },
+      {
+        "label": "Dogtag PKI deployment/__init__.py (MLKEM Wrapping Logic)",
+        "url": "https://github.com/dogtagpki/pki/blob/master/base/server/python/pki/server/deployment/__init__.py"
+      }
+    ]
   }
 ]

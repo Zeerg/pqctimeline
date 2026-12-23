@@ -4829,5 +4829,78 @@
         "url": "https://www.knot-dns.cz/docs/3.6/html/operation.html"
       }
     ]
+  },
+  {
+    "id": "putty-ssh-pqc",
+    "name": "PuTTY & Plink (0.83+ ML-KEM Hybrid SSH KEX)",
+    "category": "infra",
+    "lang": "ini",
+    "filename": "putty-pqc-session.reg",
+    "minVersion": "PuTTY 0.83+ (0.85 documented)",
+    "support": "mlkem-curve25519 & mlkem-nist",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "PuTTY's saved-session KEX string groups NIST-curve ML-KEM hybrids (P-384 and P-256) under the single mlkem-nist preference token, so client session policy alone cannot restrict negotiation exclusively to ML-KEM-1024.",
+      "url": "https://the.earth.li/~sgtatham/putty/0.85/htmldoc/Chapter4.html"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "putty",
+      "plink",
+      "ssh",
+      "windows",
+      "mlkem",
+      "mlkem-curve25519",
+      "mlkem-nist"
+    ],
+    "summary": "Configures saved PuTTY/Plink (`0.83+`) Windows Registry `KEX` preferences to prioritize hybrid `ML-KEM / Curve25519` (`mlkem-curve25519`) and `ML-KEM NIST ECDH` (`mlkem-nist`) key exchange above the `WARN` threshold.",
+    "note": "PuTTY `0.83` (released Feb 8, 2025) added hybrid `ML-KEM` alongside `sntrup761` (`ntru-curve25519`, added in `0.78`). In PuTTY's `settings.c` `kexnames[]` table, `WARN` separates allowed algorithms from warned legacy algorithms; place classical or legacy options below `WARN` when enforcing PQ-first policies.",
+    "verify": {
+      "hybrid": "plink -v -ssh {{domain}} true 2>&1 | grep -iE 'kex|mlkem|key exchange'",
+      "cnsa2": "reg query \"HKCU\\Software\\SimonTatham\\PuTTY\\Sessions\\{{domain_slug}}\" /v KEX",
+      "compat": "plink -V"
+    },
+    "templates": {
+      "hybrid": [
+        "Windows Registry Editor Version 5.00",
+        "",
+        "; putty-pqc-session.reg — PuTTY 0.83+ Hybrid ML-KEM First",
+        "; Prioritizes mlkem-curve25519 and mlkem-nist ahead of classical ECDH and WARN.",
+        "[HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions\\{{domain_slug}}]",
+        "\"HostName\"=\"{{domain}}\"",
+        "\"KEX\"=\"mlkem-curve25519,mlkem-nist,ntru-curve25519,ecdh,dh-group16-sha512,dh-group15-sha512,dh-group14-sha1,dh-gex-sha1,WARN,dh-group18-sha512,dh-group17-sha512,dh-group1-sha1,rsa\""
+      ],
+      "cnsa2": [
+        "Windows Registry Editor Version 5.00",
+        "",
+        "; putty-pqc-session.reg — NIST-Curve ML-KEM Policy (No ML-KEM-1024-Only Token)",
+        "; GAP: mlkem-nist covers both P-384 and P-256 ML-KEM hybrids; pair with server-side pinning.",
+        "[HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions\\{{domain_slug}}]",
+        "\"HostName\"=\"{{domain}}\"",
+        "\"KEX\"=\"mlkem-nist,WARN,mlkem-curve25519,ntru-curve25519,ecdh,dh-group16-sha512,dh-group15-sha512,dh-group14-sha1,dh-gex-sha1,dh-group18-sha512,dh-group17-sha512,dh-group1-sha1,rsa\""
+      ],
+      "compat": [
+        "Windows Registry Editor Version 5.00",
+        "",
+        "; putty-pqc-session.reg — Transitional PuTTY Policy (ML-KEM + Classical ECDH/DH)",
+        "[HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions\\{{domain_slug}}]",
+        "\"HostName\"=\"{{domain}}\"",
+        "\"KEX\"=\"mlkem-curve25519,mlkem-nist,ntru-curve25519,ecdh,dh-gex-sha1,dh-group14-sha1,dh-group15-sha512,dh-group16-sha512,WARN,dh-group18-sha512,dh-group17-sha512,dh-group1-sha1,rsa\""
+      ]
+    },
+    "references": [
+      {
+        "label": "PuTTY Release History (0.83 ML-KEM Support)",
+        "url": "https://www.chiark.greenend.org.uk/~sgtatham/putty/changes.html"
+      },
+      {
+        "label": "PuTTY 0.85 Manual Chapter 4: SSH Key Exchange Options",
+        "url": "https://the.earth.li/~sgtatham/putty/0.85/htmldoc/Chapter4.html"
+      },
+      {
+        "label": "PuTTY settings.c kexnames[] Table (WinSCP upstream mirror)",
+        "url": "https://github.com/winscp/winscp/blob/master/source/putty/settings.c"
+      }
+    ]
   }
 ]
