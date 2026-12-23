@@ -1,0 +1,70 @@
+{
+  "id": "nym",
+  "name": "Nym Technologies (NymVPN)",
+  "group": "net-sec",
+  "cryptoStack": "Lewes Protocol (PSQ / libcrux-psq) · X25519 + ML-KEM-768 / Classic McEliece · Ed25519",
+  "posture": "NymVPN v2026.7+ ships opt-in post-quantum key exchange via the Noise-based Lewes Protocol (PSQ) on Fast mode; nym-node LP mixnet/data plane remains experimental with documented gaps, and Trust Center documents classical X25519/Ed25519",
+  "roadmapUrl": "https://nym.com/blog/lewes-protocol-post-quantum",
+  "updated": "2026-12-23",
+  "summary": "Nym Technologies operates the Nym mixnet and `NymVPN`. On April 20, 2026, Nym launched opt-in post-quantum key exchange in `NymVPN v2026.7` Fast mode (2-hop decentralized WireGuard routing) via the Noise-based `Lewes Protocol` (`PSQ` family). The upstream `nymtech/nym` specification (`docs/LP.md`) defines `KKT`+`PSQ` (`libcrux-psq`) pairing `X25519` with `ML-KEM-768` (default) or `Classic McEliece`, while explicitly labeling `LP` experimental with known data-plane gaps. Subsequent `NymVPN` releases (such as `v2026.12.4`, Sep 16, 2026) continue hardening LP registration.",
+  "products": [
+    {
+      "name": "NymVPN Fast Mode — Lewes Protocol Post-Quantum Key Exchange (v2026.7+)",
+      "type": "Decentralized Privacy VPN (2-Hop WireGuard)",
+      "surface": "Noise-Based PSQ Key Exchange · Opt-In Settings Toggle (Fast Mode)",
+      "status": "ready",
+      "statusLabel": "Opt-in GA (v2026.7+)",
+      "details": [
+        "Launched live opt-in post-quantum key exchange on `NymVPN v2026.7` (Apr 20, 2026) across supported platforms for Fast mode 2-hop decentralized routing via the `Lewes Protocol` (Noise-based `PSQ` mixing a pre-shared symmetric secret into WireGuard-style key exchange).",
+        "Explicitly optional via a Settings toggle during the initial production window before becoming default; `nym-vpn-v2026.12.4` (Sep 16, 2026) bumped `nym` `vpn/release/2026.14-amsterdam` to add LP registration clock-skew stamps (PR #7150)."
+      ]
+    },
+    {
+      "name": "nym-node Lewes Protocol (LP) Registration & Mixnet Data Plane",
+      "type": "Mixnet Transport & Node Control/Data Plane",
+      "surface": "KKT + libcrux-psq · X25519 + ML-KEM-768 (Default) / Classic McEliece · Sphinx over UDP",
+      "status": "in-progress",
+      "statusLabel": "Experimental (LP.md)",
+      "details": [
+        "Per `docs/LP.md` in `nymtech/nym`, LP ciphersuites combine `X25519` with `ML-KEM-768` (default) or `Classic McEliece` using `libcrux-psq` and `KKT` (KEM key transfer) inside `nym-node`.",
+        "Explicitly marked \"still experimental\" with documented known gaps: no data-plane access control or bandwidth checks, no client keepalives or session re-establishment, uncapped fragment reassembly, no SURBs over LP, and not yet a datagram service."
+      ]
+    },
+    {
+      "name": "Nym Trust Center Cryptography & Digital Signatures",
+      "type": "Identity & Authentication Signatures",
+      "surface": "X25519 · Ed25519 Signatures",
+      "status": "impacted",
+      "statusLabel": "Classical Signatures",
+      "details": [
+        "Nym's Trust Center cryptography page documents classical `X25519` and `Ed25519`, and `docs/LP.md` registration finalisation uses `Ed25519` signatures; no shipped `ML-DSA` or `SLH-DSA` signature migration is documented."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Nym Blog: Post-Quantum Security on NymVPN — Lewes Protocol (Apr 20, 2026)",
+      "url": "https://nym.com/blog/lewes-protocol-post-quantum"
+    },
+    {
+      "label": "GitHub nymtech/nym: docs/LP.md — Lewes Protocol Specification & Known Gaps",
+      "url": "https://github.com/nymtech/nym/blob/develop/docs/LP.md"
+    },
+    {
+      "label": "GitHub nymtech/nym-vpn-client: Release nym-vpn-v2026.12.4 (Sep 16, 2026)",
+      "url": "https://github.com/nymtech/nym-vpn-client/releases/tag/nym-vpn-v2026.12.4"
+    },
+    {
+      "label": "GitHub nymtech/nym: PR #7150 (LP Registration Clock-Skew Stamps)",
+      "url": "https://github.com/nymtech/nym/pull/7150"
+    },
+    {
+      "label": "Nym Blog: Future-Proofing Privacy — Nym's Roadmap to Post-Quantum Security (Apr 4, 2025)",
+      "url": "https://nym.com/blog/nym-post-quantum-roadmap"
+    },
+    {
+      "label": "Nym Trust Center: Up-to-Date Cryptography",
+      "url": "https://nym.com/trust-center/cryptography"
+    }
+  ]
+}

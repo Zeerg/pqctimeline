@@ -1,0 +1,56 @@
+{
+  "id": "fwupd",
+  "name": "fwupd (LVFS)",
+  "group": "os-linux",
+  "cryptoStack": "LVFS-CA-2025PQ (ML-DSA-87) · GnuTLS · OnlyTrustPostQuantumSignatures",
+  "posture": "fwupd 2.0.17+ ships an ML-DSA-87 LVFS PQ root CA and OnlyTrustPostQuantumSignatures; Dec 2026 PR #11546 hardened UEFI Secure Boot parsing for >64 KB composite ML-DSA variables",
+  "roadmapUrl": "https://github.com/fwupd/fwupd/releases/tag/2.0.17",
+  "updated": "2026-12-23",
+  "summary": "**fwupd** and the **Linux Vendor Firmware Service (LVFS)** manage firmware updates across Linux desktops, servers, and embedded devices. **`fwupd 2.0.17`** (November 5, 2025; PR `#9311`) added post-quantum firmware signature support, bundling the **`LVFS-CA-2025PQ.pem`** self-signed **`ML-DSA-87`** root certificate (`OID 2.16.840.1.101.3.4.3.19`, valid `2025-01-16` to `2060-01-16`) and the `OnlyTrustPostQuantumSignatures` option in `fwupd.conf`. On December 7, 2026, PR **`#11546`** hardened EFI Secure Boot parsing against composite `ML-DSA` certificates (`MLDSA87-ECDSA-P384-SHA512`) and authenticated variables exceeding 64 KB.",
+  "products": [
+    {
+      "name": "fwupd Firmware Signature Verification (LVFS-CA-2025PQ)",
+      "type": "Linux Firmware Update Daemon",
+      "surface": "ML-DSA-87 Root CA · OnlyTrustPostQuantumSignatures",
+      "status": "ready",
+      "statusLabel": "Shipped in 2.0.17 (Nov 2025)",
+      "details": [
+        "Merged in PR `#9311` (September 29, 2025) and shipped in **`fwupd 2.0.17`** (November 5, 2025), bundling `data/pki/LVFS-CA-2025PQ.pem` signed with **`ML-DSA-87`** (`OID 2.16.840.1.101.3.4.3.19`, `O=Linux Vendor Firmware Project`, `CN=LVFS CA 2025PQ`, valid `2025-01-16` to `2060-01-16`).",
+        "Adds `OnlyTrustPostQuantumSignatures` to `fwupd.conf` so deployments can reject classical-only RSA firmware signatures once valid PQ signatures are present."
+      ]
+    },
+    {
+      "name": "EFI Secure Boot PQC-Sized Variable & Composite Cert Parser",
+      "type": "UEFI Variable & X.509 Parser",
+      "surface": "MLDSA87-ECDSA-P384-SHA512 · >64 KB Authenticated Variables",
+      "status": "in-progress",
+      "statusLabel": "Merged on main (Dec 2026)",
+      "details": [
+        "PR `#11546` (merged December 7, 2026) adds certificate-fingerprint fallback when `GnuTLS 3.8.14` cannot compute a key ID for composite `ML-DSA` certificates (`MLDSA87-ECDSA-P384-SHA512`, `1.3.6.1.5.5.7.6.49`) and supports ASN.1 lengths beyond 64 KB in PKCS#7 `ContentInfo` wrappers.",
+        "Maintainers explicitly note that `ECIT`, Microsoft PQC CAs, and PQC capsule signing are not yet finalized, so no speculative capsule-signing behavior was added."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "fwupd 2.0.17 Release Notes (Post-Quantum Signatures)",
+      "url": "https://github.com/fwupd/fwupd/releases/tag/2.0.17"
+    },
+    {
+      "label": "fwupd PR #9311: Add support for post-quantum signatures",
+      "url": "https://github.com/fwupd/fwupd/pull/9311"
+    },
+    {
+      "label": "fwupd Data: LVFS-CA-2025PQ.pem (ML-DSA-87 Root CA)",
+      "url": "https://github.com/fwupd/fwupd/blob/main/data/pki/LVFS-CA-2025PQ.pem"
+    },
+    {
+      "label": "fwupd Docs: fwupd.conf.md (OnlyTrustPostQuantumSignatures)",
+      "url": "https://github.com/fwupd/fwupd/blob/main/docs/fwupd.conf.md"
+    },
+    {
+      "label": "fwupd PR #11546: Make EFI Secure Boot code robust to PQC-sized data",
+      "url": "https://github.com/fwupd/fwupd/pull/11546"
+    }
+  ]
+}

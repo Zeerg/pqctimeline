@@ -3850,5 +3850,460 @@
         "url": "https://github.com/ronf/asyncssh/blob/develop/asyncssh/kex_dh.py"
       }
     ]
+  },
+  {
+    "id": "bouncycastle-csharp-pqc",
+    "name": "Bouncy Castle C# .NET (ML-KEM, ML-DSA & TLS 1.3)",
+    "category": "lang",
+    "lang": "csharp",
+    "filename": "BouncyCastlePqc.cs",
+    "minVersion": "BouncyCastle.Cryptography 2.5.0+ (2.7.0 TLS 1.3)",
+    "support": "ML-KEM, ML-DSA, SLH-DSA & Hybrid TLS 1.3",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "csharp",
+      "dotnet",
+      "bouncycastle",
+      "ml-kem",
+      "ml-dsa",
+      "slh-dsa",
+      "tls13"
+    ],
+    "summary": "Uses `BouncyCastle.Cryptography` (`2.5.0+` / `2.7.0`) in C# / .NET for FIPS 203 `ML-KEM` encapsulation (`MLKemKeyPairGenerator`, `MLKemEncapsulator`, `MLKemDecapsulator`), FIPS 204 `MLDsaSigner`, FIPS 205 `SlhDsaSigner`, and TLS 1.3 `NamedGroup` / `SignatureScheme` constants.",
+    "note": "Bouncy Castle C# marks its PQC implementations as evolving as IETF drafts finalize. TLS 1.3 constants in `Org.BouncyCastle.Tls.NamedGroup` include `X25519MLKEM768` (`0x11EC`), `SecP256r1MLKEM768` (`0x11EB`), `SecP384r1MLKEM1024` (`0x11ED`), `MLKEM768` (`0x0201`), and `MLKEM1024` (`0x0202`).",
+    "verify": {
+      "hybrid": "dotnet list package | grep -i BouncyCastle.Cryptography",
+      "cnsa2": "grep -nE 'ml_kem_1024|SecP384r1MLKEM1024|ml_dsa_87|mldsa87' BouncyCastlePqc.cs",
+      "compat": "dotnet list package | grep -i BouncyCastle.Cryptography"
+    },
+    "templates": {
+      "hybrid": [
+        "// BouncyCastlePqc.cs — BouncyCastle.Cryptography 2.7.0 (Hybrid / Level 3)",
+        "using System.Text;",
+        "using Org.BouncyCastle.Crypto;",
+        "using Org.BouncyCastle.Crypto.Generators;",
+        "using Org.BouncyCastle.Crypto.Kems;",
+        "using Org.BouncyCastle.Crypto.Parameters;",
+        "using Org.BouncyCastle.Crypto.Signers;",
+        "using Org.BouncyCastle.Security;",
+        "using Org.BouncyCastle.Tls;",
+        "",
+        "var rng = new SecureRandom();",
+        "int[] tlsGroups = { NamedGroup.X25519MLKEM768, NamedGroup.x25519 };",
+        "int[] tlsSigSchemes = { SignatureScheme.mldsa65, SignatureScheme.ecdsa_secp256r1_sha256 };",
+        "",
+        "var kemGen = new MLKemKeyPairGenerator();",
+        "kemGen.Init(new MLKemKeyGenerationParameters(rng, MLKemParameters.ml_kem_768));",
+        "AsymmetricCipherKeyPair kemKp = kemGen.GenerateKeyPair();",
+        "",
+        "var enc = new MLKemEncapsulator(MLKemParameters.ml_kem_768);",
+        "enc.Init(kemKp.Public);",
+        "byte[] ct = new byte[enc.EncapsulationLength];",
+        "byte[] senderSecret = new byte[enc.SecretLength];",
+        "enc.Encapsulate(ct, 0, ct.Length, senderSecret, 0, senderSecret.Length);",
+        "",
+        "var dec = new MLKemDecapsulator(MLKemParameters.ml_kem_768);",
+        "dec.Init(kemKp.Private);",
+        "byte[] recvSecret = new byte[dec.SecretLength];",
+        "dec.Decapsulate(ct, 0, ct.Length, recvSecret, 0, recvSecret.Length);",
+        "",
+        "var sigGen = new MLDsaKeyPairGenerator();",
+        "sigGen.Init(new MLDsaKeyGenerationParameters(rng, MLDsaParameters.ml_dsa_65));",
+        "AsymmetricCipherKeyPair sigKp = sigGen.GenerateKeyPair();",
+        "byte[] msg = Encoding.UTF8.GetBytes(\"{{domain}}\");",
+        "var signer = new MLDsaSigner(MLDsaParameters.ml_dsa_65, deterministic: false);",
+        "signer.Init(true, sigKp.Private);",
+        "signer.BlockUpdate(msg, 0, msg.Length);",
+        "byte[] signature = signer.GenerateSignature();"
+      ],
+      "cnsa2": [
+        "// BouncyCastlePqc.cs — BouncyCastle.Cryptography 2.7.0 (CNSA 2.0 / Level 5 Parameters)",
+        "using System.Text;",
+        "using Org.BouncyCastle.Crypto;",
+        "using Org.BouncyCastle.Crypto.Generators;",
+        "using Org.BouncyCastle.Crypto.Kems;",
+        "using Org.BouncyCastle.Crypto.Parameters;",
+        "using Org.BouncyCastle.Crypto.Signers;",
+        "using Org.BouncyCastle.Security;",
+        "using Org.BouncyCastle.Tls;",
+        "",
+        "var rng = new SecureRandom();",
+        "int[] tlsGroups = { NamedGroup.SecP384r1MLKEM1024, NamedGroup.MLKEM1024 };",
+        "int[] tlsSigSchemes = { SignatureScheme.mldsa87, SignatureScheme.ecdsa_secp384r1_sha384 };",
+        "",
+        "var kemGen = new MLKemKeyPairGenerator();",
+        "kemGen.Init(new MLKemKeyGenerationParameters(rng, MLKemParameters.ml_kem_1024));",
+        "AsymmetricCipherKeyPair kemKp = kemGen.GenerateKeyPair();",
+        "",
+        "var enc = new MLKemEncapsulator(MLKemParameters.ml_kem_1024);",
+        "enc.Init(kemKp.Public);",
+        "byte[] ct = new byte[enc.EncapsulationLength];",
+        "byte[] senderSecret = new byte[enc.SecretLength];",
+        "enc.Encapsulate(ct, 0, ct.Length, senderSecret, 0, senderSecret.Length);",
+        "",
+        "var dec = new MLKemDecapsulator(MLKemParameters.ml_kem_1024);",
+        "dec.Init(kemKp.Private);",
+        "byte[] recvSecret = new byte[dec.SecretLength];",
+        "dec.Decapsulate(ct, 0, ct.Length, recvSecret, 0, recvSecret.Length);",
+        "",
+        "var sigGen = new MLDsaKeyPairGenerator();",
+        "sigGen.Init(new MLDsaKeyGenerationParameters(rng, MLDsaParameters.ml_dsa_87));",
+        "AsymmetricCipherKeyPair sigKp = sigGen.GenerateKeyPair();",
+        "byte[] msg = Encoding.UTF8.GetBytes(\"{{domain}}\");",
+        "var signer = new MLDsaSigner(MLDsaParameters.ml_dsa_87, deterministic: false);",
+        "signer.Init(true, sigKp.Private);",
+        "signer.BlockUpdate(msg, 0, msg.Length);",
+        "byte[] signature = signer.GenerateSignature();",
+        "",
+        "var slhSigner = new SlhDsaSigner(SlhDsaParameters.slh_dsa_shake_256f, deterministic: false);"
+      ],
+      "compat": [
+        "// BouncyCastlePqc.cs — Transitional TLS 1.3 Group Negotiation Order",
+        "using Org.BouncyCastle.Tls;",
+        "",
+        "int[] tlsGroups = {",
+        "    NamedGroup.X25519MLKEM768,",
+        "    NamedGroup.SecP256r1MLKEM768,",
+        "    NamedGroup.x25519,",
+        "    NamedGroup.secp256r1,",
+        "    NamedGroup.secp384r1",
+        "};"
+      ]
+    },
+    "references": [
+      {
+        "label": "Bouncy Castle C# .NET Downloads (2.7.0)",
+        "url": "https://www.bouncycastle.org/download/bouncy-castle-c/"
+      },
+      {
+        "label": "NuGet: BouncyCastle.Cryptography 2.7.0",
+        "url": "https://www.nuget.org/packages/BouncyCastle.Cryptography/2.7.0"
+      },
+      {
+        "label": "bc-csharp NamedGroup.cs (MLKEM & Hybrid TLS 1.3 Constants)",
+        "url": "https://github.com/bcgit/bc-csharp/blob/master/crypto/src/tls/NamedGroup.cs"
+      },
+      {
+        "label": "bc-csharp SignatureScheme.cs (mldsa & slhdsa Constants)",
+        "url": "https://github.com/bcgit/bc-csharp/blob/master/crypto/src/tls/SignatureScheme.cs"
+      },
+      {
+        "label": "bc-csharp MLKemEncapsulator.cs & MLKemDecapsulator.cs",
+        "url": "https://github.com/bcgit/bc-csharp/blob/master/crypto/src/crypto/kems/MLKemEncapsulator.cs"
+      },
+      {
+        "label": "bc-csharp MLDsaSigner.cs",
+        "url": "https://github.com/bcgit/bc-csharp/blob/master/crypto/src/crypto/signers/MLDsaSigner.cs"
+      }
+    ]
+  },
+  {
+    "id": "apache-mina-sshd-pqc",
+    "name": "Apache MINA SSHD (Java ML-KEM Hybrid KEX)",
+    "category": "lang",
+    "lang": "java",
+    "filename": "MinaSshdPqcConfig.java",
+    "minVersion": "2.15.0+ (Bouncy Castle) / 3.0.0-M8",
+    "support": "mlkem768x25519 & mlkem1024nistp384",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "java",
+      "ssh",
+      "mina-sshd",
+      "mlkem768x25519-sha256",
+      "mlkem1024nistp384-sha384",
+      "bouncycastle"
+    ],
+    "summary": "Configures Apache MINA SSHD (`SshClient` / `SshServer`) using `BuiltinDHFactories.mlkem768x25519`, `BuiltinDHFactories.mlkem768nistp256`, and `BuiltinDHFactories.mlkem1024nistp384` hybrid post-quantum key exchanges.",
+    "note": "Requires Bouncy Castle on the classpath in `2.x` (`2.15.0+`, latest `2.21.0` released Dec 2026); `3.0.0-M2+` (milestone `3.0.0-M8` released Dec 2026) adds native JDK `24+` provider support. `BaseBuilder.DEFAULT_KEX_PREFERENCE` places `sntrup761x25519`, `mlkem768x25519`, `mlkem1024nistp384`, and `mlkem768nistp256` ahead of classical `curve25519`.",
+    "verify": {
+      "hybrid": "ssh -vvv -o KexAlgorithms=mlkem768x25519-sha256 -o BatchMode=yes {{domain}} true 2>&1 | grep -i 'kex:'",
+      "cnsa2": "ssh -vvv -o KexAlgorithms=mlkem1024nistp384-sha384 -o BatchMode=yes {{domain}} true 2>&1 | grep -i 'kex:'",
+      "compat": "ssh -vvv -o KexAlgorithms=mlkem768x25519-sha256,curve25519-sha256 -o BatchMode=yes {{domain}} true 2>&1 | grep -i 'kex:'"
+    },
+    "templates": {
+      "hybrid": [
+        "// MinaSshdPqcConfig.java — Apache MINA SSHD (Hybrid ML-KEM-768 + X25519)",
+        "import java.security.Security;",
+        "import java.util.List;",
+        "import org.apache.sshd.client.ClientBuilder;",
+        "import org.apache.sshd.client.SshClient;",
+        "import org.apache.sshd.common.kex.BuiltinDHFactories;",
+        "import org.bouncycastle.jce.provider.BouncyCastleProvider;",
+        "",
+        "if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {",
+        "    Security.addProvider(new BouncyCastleProvider());",
+        "}",
+        "SshClient client = SshClient.setUpDefaultClient();",
+        "client.setKeyExchangeFactories(List.of(",
+        "    ClientBuilder.DH2KEX.apply(BuiltinDHFactories.mlkem768x25519),",
+        "    ClientBuilder.DH2KEX.apply(BuiltinDHFactories.mlkem1024nistp384),",
+        "    ClientBuilder.DH2KEX.apply(BuiltinDHFactories.mlkem768nistp256)",
+        "));",
+        "client.start();"
+      ],
+      "cnsa2": [
+        "// MinaSshdPqcConfig.java — Apache MINA SSHD (ML-KEM-1024 + NIST P-384 Only)",
+        "import java.security.Security;",
+        "import java.util.Collections;",
+        "import org.apache.sshd.client.ClientBuilder;",
+        "import org.apache.sshd.client.SshClient;",
+        "import org.apache.sshd.common.kex.BuiltinDHFactories;",
+        "import org.bouncycastle.jce.provider.BouncyCastleProvider;",
+        "",
+        "if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {",
+        "    Security.addProvider(new BouncyCastleProvider());",
+        "}",
+        "SshClient client = SshClient.setUpDefaultClient();",
+        "client.setKeyExchangeFactories(Collections.singletonList(",
+        "    ClientBuilder.DH2KEX.apply(BuiltinDHFactories.mlkem1024nistp384)",
+        "));",
+        "client.start();"
+      ],
+      "compat": [
+        "// MinaSshdPqcConfig.java — Transitional KEX Order (PQ-First with Classical Fallback)",
+        "import java.security.Security;",
+        "import java.util.List;",
+        "import org.apache.sshd.client.ClientBuilder;",
+        "import org.apache.sshd.client.SshClient;",
+        "import org.apache.sshd.common.kex.BuiltinDHFactories;",
+        "import org.bouncycastle.jce.provider.BouncyCastleProvider;",
+        "",
+        "if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {",
+        "    Security.addProvider(new BouncyCastleProvider());",
+        "}",
+        "SshClient client = SshClient.setUpDefaultClient();",
+        "client.setKeyExchangeFactories(List.of(",
+        "    ClientBuilder.DH2KEX.apply(BuiltinDHFactories.mlkem768x25519),",
+        "    ClientBuilder.DH2KEX.apply(BuiltinDHFactories.mlkem1024nistp384),",
+        "    ClientBuilder.DH2KEX.apply(BuiltinDHFactories.curve25519),",
+        "    ClientBuilder.DH2KEX.apply(BuiltinDHFactories.ecdhp384)",
+        "));",
+        "client.start();"
+      ]
+    },
+    "references": [
+      {
+        "label": "Apache MINA SSHD Supported Standards (ML-KEM Hybrid KEX)",
+        "url": "https://github.com/apache/mina-sshd/blob/master/docs/standards.md"
+      },
+      {
+        "label": "Apache MINA SSHD BuiltinDHFactories.java",
+        "url": "https://github.com/apache/mina-sshd/blob/master/sshd-core/src/main/java/org/apache/sshd/common/kex/BuiltinDHFactories.java"
+      },
+      {
+        "label": "Apache MINA SSHD OpenSshMlKemTest.java",
+        "url": "https://github.com/apache/mina-sshd/blob/master/sshd-core/src/test/java/org/apache/sshd/common/kex/OpenSshMlKemTest.java"
+      },
+      {
+        "label": "Apache MINA SSHD 3.0.0-M8 Release",
+        "url": "https://github.com/apache/mina-sshd/releases/tag/sshd-3.0.0-M8"
+      },
+      {
+        "label": "Apache MINA SSHD 2.21.0 Release",
+        "url": "https://github.com/apache/mina-sshd/releases/tag/sshd-2.21.0"
+      }
+    ]
+  },
+  {
+    "id": "paramiko-ssh-pqc",
+    "name": "Paramiko (Python SSH mlkem768x25519-sha256)",
+    "category": "lang",
+    "lang": "python",
+    "filename": "paramiko_pqc.py",
+    "minVersion": "Paramiko 5.1.0+ (OpenSSL 3.5+ / AWS-LC / BoringSSL)",
+    "support": "mlkem768x25519-sha256 (auto-preferred)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Paramiko 5.1.0 implements paramiko.kex_mlkem.KexMLKEM768X25519 (mlkem768x25519-sha256) only and does not yet include mlkem1024nistp384-sha384.",
+      "url": "https://github.com/paramiko/paramiko/blob/main/paramiko/kex_mlkem.py"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "python",
+      "ssh",
+      "paramiko",
+      "mlkem768x25519-sha256",
+      "kex_mlkem",
+      "openssh"
+    ],
+    "summary": "Enables and enforces `mlkem768x25519-sha256` hybrid post-quantum SSH key exchange in Paramiko `5.1.0+` via `paramiko.kex_mlkem.KexMLKEM768X25519` and `Transport.get_security_options().kex`.",
+    "note": "Paramiko `5.1.0` automatically prepends `mlkem768x25519-sha256` to `Transport._preferred_kex` whenever the installed `cryptography` package exposes `ML-KEM` (requiring OpenSSL `3.5+`, AWS-LC, or BoringSSL). Use `KexMLKEM768X25519.is_available()` to fail closed in CI or strict environments.",
+    "verify": {
+      "hybrid": "python3 -c \"import paramiko; from paramiko.kex_mlkem import KexMLKEM768X25519; print(paramiko.__version__, KexMLKEM768X25519.is_available(), paramiko.Transport._preferred_kex[:3])\"",
+      "cnsa2": "python3 -c \"import paramiko; print(paramiko.__version__, paramiko.Transport._preferred_kex)\"",
+      "compat": "python3 -c \"import paramiko; from paramiko.kex_mlkem import KexMLKEM768X25519; print(KexMLKEM768X25519.is_available())\""
+    },
+    "templates": {
+      "hybrid": [
+        "# paramiko_pqc.py — Paramiko 5.1.0+ Enforce mlkem768x25519-sha256",
+        "import socket",
+        "import paramiko",
+        "from paramiko.kex_mlkem import KexMLKEM768X25519",
+        "",
+        "if not KexMLKEM768X25519.is_available():",
+        "    raise RuntimeError(\"cryptography backend lacks ML-KEM (requires OpenSSL 3.5+/AWS-LC/BoringSSL)\")",
+        "",
+        "sock = socket.create_connection((\"{{domain}}\", 22), timeout=10)",
+        "transport = paramiko.Transport(sock)",
+        "transport.get_security_options().kex = (\"mlkem768x25519-sha256\",)",
+        "transport.connect(username=\"deploy\")",
+        "transport.close()"
+      ],
+      "cnsa2": [
+        "# paramiko_pqc.py — Paramiko 5.1.0 (GAP: No mlkem1024nistp384-sha384 Support)",
+        "# Paramiko 5.1.0 only implements mlkem768x25519-sha256; inspect preferred KEX before use.",
+        "import socket",
+        "import paramiko",
+        "",
+        "sock = socket.create_connection((\"{{domain}}\", 22), timeout=10)",
+        "transport = paramiko.Transport(sock)",
+        "opts = transport.get_security_options()",
+        "opts.kex = (\"ecdh-sha2-nistp384\",)",
+        "transport.connect(username=\"deploy\")",
+        "transport.close()"
+      ],
+      "compat": [
+        "# paramiko_pqc.py — Transitional PQ-First KEX Order",
+        "import socket",
+        "import paramiko",
+        "from paramiko.kex_mlkem import KexMLKEM768X25519",
+        "",
+        "sock = socket.create_connection((\"{{domain}}\", 22), timeout=10)",
+        "transport = paramiko.Transport(sock)",
+        "kex_order = (\"curve25519-sha256\", \"ecdh-sha2-nistp384\")",
+        "if KexMLKEM768X25519.is_available():",
+        "    kex_order = (\"mlkem768x25519-sha256\",) + kex_order",
+        "transport.get_security_options().kex = kex_order",
+        "transport.connect(username=\"deploy\")",
+        "transport.close()"
+      ]
+    },
+    "references": [
+      {
+        "label": "Paramiko kex_mlkem.py (KexMLKEM768X25519)",
+        "url": "https://github.com/paramiko/paramiko/blob/main/paramiko/kex_mlkem.py"
+      },
+      {
+        "label": "Paramiko Changelog (mlkem768x25519-sha256)",
+        "url": "https://github.com/paramiko/paramiko/blob/main/sites/www/changelog.rst"
+      },
+      {
+        "label": "Paramiko 5.1.0 on PyPI",
+        "url": "https://pypi.org/project/paramiko/5.1.0/"
+      }
+    ]
+  },
+  {
+    "id": "libgcrypt-c-pqc",
+    "name": "Libgcrypt (C KEM API: ML-KEM & ML-DSA)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "libgcrypt_mlkem.c",
+    "minVersion": "Libgcrypt 1.11.0+ (ML-KEM) / 1.12.0+ (ML-DSA)",
+    "support": "ML-KEM-512/768/1024, sntrup761 & ML-DSA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "c",
+      "libgcrypt",
+      "gnupg",
+      "ml-kem",
+      "ml-dsa",
+      "sntrup761",
+      "kem"
+    ],
+    "summary": "Calls Libgcrypt's native `gcry_kem_keypair`, `gcry_kem_encap`, and `gcry_kem_decap` C API with `GCRY_KEM_MLKEM768`, `GCRY_KEM_MLKEM1024`, and `GCRY_KEM_SNTRUP761`, alongside `GCRY_PK_MLDSA` added in `1.12.0`.",
+    "note": "Libgcrypt `1.11.0` (2024-06-19) introduced the `gcry_kem_*` API with Kyber (FIPS 203 IPD), `sntrup761`, and Classic McEliece; `1.12.0` (2026-01-29) added `GCRY_PK_MLDSA` (Dilithium / ML-DSA) and KEM enum macros. Pair `GCRY_KEM_MLKEM*` with `GCRY_KEM_DHKEM25519` or `GCRY_KEM_DHKEMP384R1` if implementing hybrid key exchange.",
+    "verify": {
+      "hybrid": "pkg-config --modversion libgcrypt && grep -nE 'GCRY_KEM_MLKEM768|GCRY_PK_MLDSA' /usr/include/gcrypt.h",
+      "cnsa2": "grep -nE 'GCRY_KEM_MLKEM1024|GCRY_PK_MLDSA' /usr/include/gcrypt.h",
+      "compat": "pkg-config --modversion libgcrypt && grep -nE 'GCRY_KEM_SNTRUP761|GCRY_KEM_MLKEM768' /usr/include/gcrypt.h"
+    },
+    "templates": {
+      "hybrid": [
+        "/* libgcrypt_mlkem.c — Libgcrypt 1.11+/1.12+ (GCRY_KEM_MLKEM768) */",
+        "#include <gcrypt.h>",
+        "#include <stdint.h>",
+        "",
+        "int main(void) {",
+        "    if (!gcry_check_version(GCRYPT_VERSION)) return 1;",
+        "    gcry_control(GCRYCTL_INITIALIZATION_FINISHED, 0);",
+        "",
+        "    uint8_t pk[GCRY_KEM_MLKEM768_PUBKEY_LEN];",
+        "    uint8_t sk[GCRY_KEM_MLKEM768_SECKEY_LEN];",
+        "    uint8_t ct[GCRY_KEM_MLKEM768_ENCAPS_LEN];",
+        "    uint8_t ss_tx[GCRY_KEM_MLKEM768_SHARED_LEN];",
+        "    uint8_t ss_rx[GCRY_KEM_MLKEM768_SHARED_LEN];",
+        "",
+        "    if (gcry_kem_keypair(GCRY_KEM_MLKEM768, pk, sizeof pk, sk, sizeof sk)) return 2;",
+        "    if (gcry_kem_encap(GCRY_KEM_MLKEM768, pk, sizeof pk, ct, sizeof ct, ss_tx, sizeof ss_tx, NULL, 0)) return 3;",
+        "    if (gcry_kem_decap(GCRY_KEM_MLKEM768, sk, sizeof sk, ct, sizeof ct, ss_rx, sizeof ss_rx, NULL, 0)) return 4;",
+        "    return 0;",
+        "}"
+      ],
+      "cnsa2": [
+        "/* libgcrypt_mlkem.c — Libgcrypt 1.12+ (GCRY_KEM_MLKEM1024 + FIPS Service Check) */",
+        "#include <gcrypt.h>",
+        "#include <stdint.h>",
+        "",
+        "int main(void) {",
+        "    if (!gcry_check_version(\"1.12.0\")) return 1;",
+        "    gcry_control(GCRYCTL_INITIALIZATION_FINISHED, 0);",
+        "",
+        "    uint8_t pk[GCRY_KEM_MLKEM1024_PUBKEY_LEN];",
+        "    uint8_t sk[GCRY_KEM_MLKEM1024_SECKEY_LEN];",
+        "    uint8_t ct[GCRY_KEM_MLKEM1024_ENCAPS_LEN];",
+        "    uint8_t ss_tx[GCRY_KEM_MLKEM1024_SHARED_LEN];",
+        "    uint8_t ss_rx[GCRY_KEM_MLKEM1024_SHARED_LEN];",
+        "",
+        "    if (gcry_kem_keypair(GCRY_KEM_MLKEM1024, pk, sizeof pk, sk, sizeof sk)) return 2;",
+        "    if (gcry_kem_encap(GCRY_KEM_MLKEM1024, pk, sizeof pk, ct, sizeof ct, ss_tx, sizeof ss_tx, NULL, 0)) return 3;",
+        "    if (gcry_kem_decap(GCRY_KEM_MLKEM1024, sk, sizeof sk, ct, sizeof ct, ss_rx, sizeof ss_rx, NULL, 0)) return 4;",
+        "    return 0;",
+        "}"
+      ],
+      "compat": [
+        "/* libgcrypt_mlkem.c — Libgcrypt 1.11+ (sntrup761 Interop KEM) */",
+        "#include <gcrypt.h>",
+        "#include <stdint.h>",
+        "",
+        "int main(void) {",
+        "    if (!gcry_check_version(\"1.11.0\")) return 1;",
+        "    gcry_control(GCRYCTL_INITIALIZATION_FINISHED, 0);",
+        "",
+        "    uint8_t pk[GCRY_KEM_SNTRUP761_PUBKEY_LEN];",
+        "    uint8_t sk[GCRY_KEM_SNTRUP761_SECKEY_LEN];",
+        "    uint8_t ct[GCRY_KEM_SNTRUP761_ENCAPS_LEN];",
+        "    uint8_t ss_tx[GCRY_KEM_SNTRUP761_SHARED_LEN];",
+        "    uint8_t ss_rx[GCRY_KEM_SNTRUP761_SHARED_LEN];",
+        "",
+        "    if (gcry_kem_keypair(GCRY_KEM_SNTRUP761, pk, sizeof pk, sk, sizeof sk)) return 2;",
+        "    if (gcry_kem_encap(GCRY_KEM_SNTRUP761, pk, sizeof pk, ct, sizeof ct, ss_tx, sizeof ss_tx, NULL, 0)) return 3;",
+        "    if (gcry_kem_decap(GCRY_KEM_SNTRUP761, sk, sizeof sk, ct, sizeof ct, ss_rx, sizeof ss_rx, NULL, 0)) return 4;",
+        "    return 0;",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "GnuPG Libgcrypt Official Page",
+        "url": "https://www.gnupg.org/software/libgcrypt/index.html"
+      },
+      {
+        "label": "Libgcrypt NEWS (1.11.0 KEM & 1.12.0 ML-DSA)",
+        "url": "https://github.com/gpg/libgcrypt/blob/master/NEWS"
+      },
+      {
+        "label": "Libgcrypt gcrypt.h.in (GCRY_KEM_* & GCRY_PK_MLDSA)",
+        "url": "https://github.com/gpg/libgcrypt/blob/master/src/gcrypt.h.in"
+      },
+      {
+        "label": "Libgcrypt tests/t-kem.c",
+        "url": "https://github.com/gpg/libgcrypt/blob/master/tests/t-kem.c"
+      }
+    ]
   }
 ]

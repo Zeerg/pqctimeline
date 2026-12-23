@@ -1,0 +1,44 @@
+{
+  "id": "libsodium",
+  "name": "libsodium",
+  "group": "os-linux",
+  "cryptoStack": "X-Wing (X25519 + ML-KEM-768) · ML-KEM-768 · ML-DSA-44 · SLH-DSA-SHA2-128s",
+  "posture": "libsodium 1.0.22 shipped ML-KEM-768 and default X-Wing hybrid KEM; 1.0.23 (Dec 21, 2026) added ML-DSA-44 and SLH-DSA-SHA2-128s",
+  "roadmapUrl": "https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE",
+  "updated": "2026-12-23",
+  "summary": "**libsodium** is a widely embedded portable C cryptography library. Release **`1.0.22`** (April 9, 2026) introduced NIST **`ML-KEM-768`** (`crypto_kem_mlkem768_*()`) and the **`X-Wing`** hybrid KEM combining `ML-KEM-768` with `X25519` as the default `crypto_kem_*()` primitive. Release **`1.0.23`** (December 21, 2026) added post-quantum signature APIs for **`ML-DSA-44`** (`crypto_pqsign_mldsa44_*()`) and **`SLH-DSA-SHA2-128s`** (`crypto_pqsign_slhdsa_sha2128s_*()`).",
+  "products": [
+    {
+      "name": "libsodium crypto_kem (X-Wing & ML-KEM-768)",
+      "type": "Portable C Cryptographic Library",
+      "surface": "ML-KEM-768 · X-Wing (ML-KEM-768 + X25519)",
+      "status": "ready",
+      "statusLabel": "Shipped in 1.0.22 (Apr 2026)",
+      "details": [
+        "Release `1.0.22` (April 9, 2026) added `crypto_kem_mlkem768_*()` (`FIPS 203`) alongside `X-Wing` hybrid KEM (`ML-KEM-768` + `X25519`) as the default `crypto_kem_*()` implementation (`#include \"crypto_kem_xwing.h\"`).",
+        "Also shipped `SHA-3` (`crypto_hash_sha3256_*()` / `crypto_hash_sha3512_*()`) following `1.0.21`'s `SHAKE` / `TurboSHAKE` XOF primitives, and `1.0.22-stable` hardened `ML-KEM` against compiler-generated conditional jumps on 32-bit PowerPC and RISC-V."
+      ]
+    },
+    {
+      "name": "libsodium crypto_pqsign (ML-DSA-44 & SLH-DSA-SHA2-128s)",
+      "type": "Post-Quantum Signature API",
+      "surface": "ML-DSA-44 · SLH-DSA-SHA2-128s",
+      "status": "ready",
+      "statusLabel": "Shipped in 1.0.23 (Dec 2026)",
+      "details": [
+        "Release **`1.0.23`** (December 21, 2026) added **`ML-DSA-44`** (`crypto_pqsign_mldsa44_*()`, `FIPS 204`) and **`SLH-DSA-SHA2-128s`** (`crypto_pqsign_slhdsa_sha2128s_*()`, `FIPS 205`).",
+        "Also added x86/ARM hardware `SHA-256` acceleration (`sodium_runtime_has_shani()` and `sodium_runtime_has_armsha2()`); higher parameter sets (`ML-DSA-65`/`87`, `ML-KEM-1024`) are not included in `1.0.23`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "libsodium Release 1.0.23 (ML-DSA-44 & SLH-DSA-SHA2-128s, Dec 21, 2026)",
+      "url": "https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"
+    },
+    {
+      "label": "libsodium Release 1.0.22 (ML-KEM-768 & X-Wing Hybrid KEM, Apr 9, 2026)",
+      "url": "https://github.com/jedisct1/libsodium/releases/tag/1.0.22-RELEASE"
+    }
+  ]
+}

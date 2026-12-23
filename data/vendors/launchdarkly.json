@@ -1,0 +1,52 @@
+{
+  "id": "launchdarkly",
+  "name": "LaunchDarkly",
+  "group": "cloud-tech",
+  "cryptoStack": "Feature Management SaaS · HTTPS/TLS · Go Relay Proxy · FIPS 140-3 Build Path (Go 1.24+ / OpenSSL)",
+  "posture": "Enforces HTTPS/TLS across SaaS and SDKs (SOC 2 Type II, ISO 27001/27701, FedRAMP Moderate) and documents Go 1.24+ FIPS 140-3 Relay Proxy builds; no public PQC TLS roadmap documented",
+  "roadmapUrl": "https://launchdarkly.com/docs/home/infrastructure/fips-140-3-encryption",
+  "updated": "2026-12-23",
+  "summary": "LaunchDarkly secures SaaS and SDK flag delivery over HTTPS/TLS with SOC 2 Type II, ISO 27001, ISO 27701, and FedRAMP Moderate compliance, and documents building its Go Relay Proxy with Go 1.24+ native FIPS 140-3 mode (`GOFIPS140=v1.0.0`), without published post-quantum TLS or `ML-KEM` migration guidance.",
+  "products": [
+    {
+      "name": "LaunchDarkly SaaS Platform & SDK Transport",
+      "type": "Feature Management DevTools",
+      "surface": "HTTPS Streaming & Polling APIs · Client/Server SDKs",
+      "status": "impacted",
+      "statusLabel": "Classical HTTPS/TLS · No Public PQC Roadmap",
+      "details": [
+        "All communication between SDKs and LaunchDarkly services occurs over HTTPS/TLS; compliance scope includes SOC 2 Type II, ISO 27001, ISO 27701, and FedRAMP Moderate ATO.",
+        "Public documentation does not announce hybrid `X25519MLKEM768` TLS negotiation or a post-quantum migration schedule for streaming or polling endpoints."
+      ]
+    },
+    {
+      "name": "LaunchDarkly Federal Environment & Relay Proxy (FIPS 140-3)",
+      "type": "Self-Hosted Proxy & Federal Deployment",
+      "surface": "Go 1.24+ GOFIPS140 · Microsoft Go / OpenSSL FIPS",
+      "status": "impacted",
+      "statusLabel": "FIPS 140-3 Build Path · No PQC Guidance",
+      "details": [
+        "Documents building the Go-based Relay Proxy with Go 1.24+ native FIPS 140-3 cryptography (`GOFIPS140=v1.0.0 go build .` and `GODEBUG=fips140=on`), Microsoft build of Go, or platform OpenSSL with a FIPS provider.",
+        "Proxy-mode deployments are recommended behind a general-purpose reverse proxy or load balancer; no `ML-KEM` or `ML-DSA` Relay Proxy configuration is documented yet."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "LaunchDarkly Docs: FIPS 140-3 Validated Encryption Modules",
+      "url": "https://launchdarkly.com/docs/home/infrastructure/fips-140-3-encryption"
+    },
+    {
+      "label": "LaunchDarkly Docs: Minimizing Access to End User Data & Compliance",
+      "url": "https://launchdarkly.com/docs/guides/account/user-data"
+    },
+    {
+      "label": "LaunchDarkly Docs: Relay Proxy Guidelines",
+      "url": "https://launchdarkly.com/docs/sdk/relay-proxy/guidelines"
+    },
+    {
+      "label": "LaunchDarkly Docs: Configuring SDKs for the Relay Proxy",
+      "url": "https://launchdarkly.com/docs/sdk/relay-proxy/sdk-config"
+    }
+  ]
+}
