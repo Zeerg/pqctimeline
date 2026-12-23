@@ -1,0 +1,44 @@
+{
+  "id": "gigamon",
+  "name": "Gigamon",
+  "group": "net-sec",
+  "cryptoStack": "GigaVUE 6.12 · Application Metadata Intelligence (AMI) · Precryption · TLS 1.3 / SSH / ML-KEM Discovery",
+  "posture": "Shipped PQC cryptographic visibility and ML-KEM key-exchange discovery in GigaVUE 6.12 (Nov 2025) without requiring decryption; management/control-plane PQC is not documented",
+  "roadmapUrl": "https://www.gigamon.com/company/news-and-events/newsroom/extends-deep-observability-pipeline-to-address-emerging-cryptographic-threats-in-quantum-computing.html",
+  "updated": "2026-12-23",
+  "summary": "Gigamon builds the Deep Observability Pipeline (`GigaVUE` HC Series, `GigaVUE Cloud Suite`, `GigaSMART`, and `GigaVUE-FM`). With `GigaVUE 6.12` (Nov 5, 2025), Gigamon introduced PQC support across `Application Metadata Intelligence (AMI)` to passively inspect encrypted traffic, surface negotiated TLS/SSH protocol versions and `ML-KEM` key exchanges without decryption, classify flows as PQC Safe / PQC Vulnerable / Migration Needed, and export telemetry to SIEMs (`Splunk`, `QRadar`, `Elastic`). No primary Gigamon documentation reviewed specifies hybrid `ML-KEM` TLS or `ML-DSA` on Gigamon's own control-plane or `GigaVUE-FM` management transport.",
+  "products": [
+    {
+      "name": "GigaVUE 6.12 & Application Metadata Intelligence (AMI)",
+      "type": "Deep Observability & Passive Cryptographic Discovery",
+      "surface": "TLS 1.3 · SSH · ML-KEM Metadata · Splunk / QRadar / Elastic",
+      "status": "ready",
+      "statusLabel": "Discovery Ready (GigaVUE 6.12)",
+      "details": [
+        "Announced Nov 5, 2025, `GigaVUE 6.12` extends `Application Metadata Intelligence (AMI)` to extract TLS protocol versions, cipher suites, `SNI`, client/server IPs, SSH versions, and key-exchange attributes including `ML-KEM` without decryption.",
+        "Classifies traffic across APIs, east-west flows, cloud, containers, and OT/IoT as `PQC Safe`, `PQC Vulnerable`, or `Migration Needed`, exporting flow records and metadata to `Splunk`, `QRadar`, `Elastic`, and data lakes.",
+        "Offers optional `Precryption` technology for plaintext visibility into TLS 1.3 traffic across virtual, cloud, and container workloads without break-and-inspect decryption."
+      ]
+    },
+    {
+      "name": "GigaVUE-FM & Appliance Control-Plane Transport",
+      "type": "Observability Fabric Management Plane",
+      "surface": "Fabric Manager UI · Appliance Management Channels",
+      "status": "impacted",
+      "statusLabel": "Classical / Not Documented",
+      "details": [
+        "No primary Gigamon release note or executive summary reviewed specifies hybrid `X25519MLKEM768` TLS or `ML-DSA` certificates on Gigamon's own `GigaVUE-FM` management or fabric control-plane links."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Gigamon Newsroom: GigaVUE 6.12 Extends Deep Observability Pipeline for Quantum Computing Threats (Nov 5, 2025)",
+      "url": "https://www.gigamon.com/company/news-and-events/newsroom/extends-deep-observability-pipeline-to-address-emerging-cryptographic-threats-in-quantum-computing.html"
+    },
+    {
+      "label": "Gigamon Executive Summary: PQC Readiness and Cryptographic Visibility",
+      "url": "https://www.gigamon.com/resources/executive-summary/gigamon-pqc.html"
+    }
+  ]
+}

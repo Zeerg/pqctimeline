@@ -1,0 +1,53 @@
+{
+  "id": "verisign",
+  "name": "Verisign",
+  "group": "net-sec",
+  "cryptoStack": "DNSSEC · Merkle Tree Ladder (MTL) · MTL-ML-DSA-44 (IANA Alg 19) · SLH-DSA · Classic ECDSA/RSA Production",
+  "posture": "Leading IETF PQC DNSSEC standardization with MTL-ML-DSA-44 (IANA Algorithm 19, Dec 2026) and open-source MTL implementations; production Root Zone, .com/.net DNSSEC, EPP, RDAP, and RPKI remain classical",
+  "roadmapUrl": "https://blog.verisign.com/security/accelerating-responsibly-cryptography/",
+  "updated": "2026-12-23",
+  "summary": "Verisign maintains the DNS Root Zone, operates two of the 13 global root servers, and operates the `.com` and `.net` registries. To solve DNSSEC's UDP packet-size and resolver-memory constraints with large PQC signatures (`ML-DSA-44` at 2,420 bytes; `SLH-DSA` even larger), Verisign developed Merkle Tree Ladder (`MTL`) mode under a royalty-free patent license with open-source `ldns` and `Unbound` integrations. In Dec 2026, `MTL-ML-DSA-44` was added to the IANA DNSSEC registry as Algorithm 19 (`draft-kaizer-dnsop-ml-dsa-mtl-dnssec`, plus optional `SigTag` draft) for interoperability testing, while production DNSSEC, `EPP`, `RDAP`, `RPKI`, and `Verisign Informed` remain pre-migration.",
+  "products": [
+    {
+      "name": "DNSSEC PQC Research, MTL Mode & IETF Standardization",
+      "type": "DNSSEC PQC Protocol & Open-Source Libraries",
+      "surface": "MTL-ML-DSA-44 (IANA Alg 19) · SLH-DSA-MTL · ldns · Unbound",
+      "status": "in-progress",
+      "statusLabel": "IANA Alg 19 / Experimental",
+      "details": [
+        "Drives the \"Routine Performance, Resilient Fallback\" diversity strategy and published open-source `MTL` reference code plus `ldns` and `Unbound` integrations under a royalty-free patent license; also collaborated on IETF hackathons across `BIND`, `NSD`, and `CoreDNS`.",
+        "`MTL-ML-DSA-44` (specified in `draft-kaizer-dnsop-ml-dsa-mtl-dnssec`) received IANA DNSSEC Algorithm 19 in Dec 2026 for interoperability testing; the optional `SigTag` extension (`draft-hdong-dnsop-ml-dsa-mtl-dnssec-sigtag-ext`) reduces multi-RRSIG responses toward ~1,232-byte UDP limits.",
+        "Engages with ICANN SSAC guidance including `SAC137: Preparing DNSSEC for Post-Quantum Cryptography` (Dec 2026); code-point publication is for testing, not final IETF standardization."
+      ]
+    },
+    {
+      "name": "Root Zone, .com / .net DNSSEC, EPP, RDAP, RPKI & Verisign Informed",
+      "type": "Production Registry & Authoritative DNS Infrastructure",
+      "surface": "ECDSAP256SHA256 / RSASHA256 · EPP · RDAP · RPKI",
+      "status": "impacted",
+      "statusLabel": "Classical (Pre-Rollover)",
+      "details": [
+        "Production DNSSEC relies on classical `ECDSAP256SHA256` (64-byte) and `RSASHA256` (256-byte) signatures pending community-wide PQC algorithm standardization and rollover.",
+        "Verisign commits in Dec 2026 to migrate `EPP`, `RDAP`, `RPKI`, and its `Verisign Informed` certificate status service to PQC as standards mature."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Verisign Blog: Accelerating Responsibly into Cryptography's Next Half Century (Dec 16, 2026)",
+      "url": "https://blog.verisign.com/security/accelerating-responsibly-cryptography/"
+    },
+    {
+      "label": "Verisign Blog: Preparing DNSSEC for the Post-Quantum Era (Oct 28, 2025)",
+      "url": "https://blog.verisign.com/security/preparing-dnssec-post-quantum-era/"
+    },
+    {
+      "label": "Verisign NIST Paper: Post-Quantum Diversity — Routine Performance & Resilient Fallback (PDF)",
+      "url": "https://www.verisign.com/assets/PQC_DNSSEC_Routine_Performance_Resilient_Fallback_NIST_paper.pdf"
+    },
+    {
+      "label": "Verisign NIST Presentation: Post-Quantum Diversity (PDF)",
+      "url": "https://www.verisign.com/assets/Post_Quantum_Diversity_Harvey_NIST_presentation.pdf"
+    }
+  ]
+}

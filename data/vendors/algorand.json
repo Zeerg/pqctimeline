@@ -1,0 +1,55 @@
+{
+  "id": "algorand",
+  "name": "Algorand",
+  "group": "cloud-tech",
+  "cryptoStack": "Falcon-1024 State Proofs · Native pqsig Falcon-1024 Accounts (v5.0.0) · Ed25519 Legacy Accounts",
+  "posture": "Production post-quantum State Proofs since 2022 and native Falcon-1024 accounts shipped in algod v5.0.0 (Aug 2026); legacy Ed25519 accounts remain classical until migrated",
+  "roadmapUrl": "https://dev.algorand.co/concepts/accounts/post-quantum/",
+  "updated": "2026-12-23",
+  "summary": "Algorand deployed lattice-based Falcon-1024 signatures in production State Proofs in 2022 to secure ledger history, added LogicSignature Falcon accounts in November 2025, and shipped native Falcon-1024 accounts (`pqsig`) in the v42 consensus upgrade (`algod v5.0.0`, live on Mainnet August 2026) alongside legacy Ed25519 accounts.",
+  "products": [
+    {
+      "name": "Algorand State Proofs",
+      "type": "Ledger Consensus Integrity",
+      "surface": "Falcon-1024 Signed State Certificates",
+      "status": "ready",
+      "statusLabel": "Shipped (2022)",
+      "details": [
+        "Compact State Proof certificates signed with Falcon-1024 attest to Algorand ledger state every 256 rounds, securing historical consensus proofs against quantum attacks.",
+        "SNARK-friendly construction supports trustless cross-network bridging anchored in post-quantum signatures."
+      ]
+    },
+    {
+      "name": "Native Falcon-1024 Accounts (pqsig)",
+      "type": "Blockchain Account Signatures",
+      "surface": "Transaction & LogicSig Signing (v42 / algod v5.0.0)",
+      "status": "ready",
+      "statusLabel": "Live on Mainnet (Aug 2026)",
+      "details": [
+        "Following November 2025 LogicSignature Falcon accounts on mainnet, Algorand shipped native Falcon-1024 accounts in the v42 consensus upgrade (`algod v5.0.0`, live on Mainnet August 2026) with SDK and AlgoKit support.",
+        "Falcon-1024 signatures (~1.3 KB, public key ~1.8 KB vs 64/32 bytes for Ed25519) carry an additional 2x base fee contribution (`3,000 µAlgo` minimum vs `1,000 µAlgo` for Ed25519), applying to both top-level `pqsig` transactions and Falcon-delegated logic signatures."
+      ]
+    },
+    {
+      "name": "Legacy Ed25519 Accounts",
+      "type": "Blockchain Account Signatures",
+      "surface": "Ed25519 Elliptic-Curve Signing",
+      "status": "impacted",
+      "statusLabel": "Classical · Migration Required",
+      "details": [
+        "Existing Ed25519 accounts remain supported alongside native Falcon-1024 accounts and remain vulnerable to Shor's algorithm on a future cryptographically relevant quantum computer.",
+        "Account holders must migrate or rekey to Falcon-1024 post-quantum signing keys to gain transaction-level quantum resistance."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Algorand Developer Portal: Post-Quantum Accounts",
+      "url": "https://dev.algorand.co/concepts/accounts/post-quantum/"
+    },
+    {
+      "label": "Algorand Blog: How Algorand uses post-quantum signatures (Nov 2026)",
+      "url": "https://algorand.co/blog/how-algorand-uses-post-quantum-signatures"
+    }
+  ]
+}

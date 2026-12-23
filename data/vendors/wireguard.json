@@ -1,0 +1,44 @@
+{
+  "id": "wireguard",
+  "name": "WireGuard",
+  "group": "net-sec",
+  "cryptoStack": "Noise_IK · Curve25519 ECDH · ChaCha20-Poly1305 (RFC 7539) · BLAKE2s (RFC 7693) · Optional 32-Byte Pre-Shared Key",
+  "posture": "Not post-quantum secure by default (classical Curve25519 Noise_IK handshake); supports an optional 32-byte symmetric pre-shared key slot intended to hold externally negotiated post-quantum key material",
+  "roadmapUrl": "https://www.wireguard.com/known-limitations/",
+  "updated": "2026-12-23",
+  "summary": "WireGuard's core VPN protocol uses fixed cryptographic primitives: `Curve25519` ECDH in a `Noise_IK` handshake, `ChaCha20-Poly1305` (`RFC 7539`) AEAD encryption, `BLAKE2s` (`RFC 7693`) hashing, `SipHash24`, and `HKDF`. WireGuard's official *Known Limitations* document explicitly states that the protocol is **not post-quantum secure by default**. Instead, it supports an optional 32-byte symmetric pre-shared key (PSK) mixed into the handshake (all-zero when unused) and recommends running a post-quantum handshake on top of WireGuard and inserting the derived key into that PSK slot.",
+  "products": [
+    {
+      "name": "WireGuard Protocol Core Handshake (Noise_IK / Curve25519)",
+      "type": "VPN Tunneling Protocol",
+      "surface": "UDP Handshake · Curve25519 ECDH · ChaCha20-Poly1305 · BLAKE2s",
+      "status": "impacted",
+      "statusLabel": "Classical Default (No Native PQC KEM)",
+      "details": [
+        "WireGuard's *Known Limitations* explicitly states: \"WireGuard is not, by default, post-quantum secure.\"",
+        "Symmetric transport uses `ChaCha20-Poly1305` (`RFC 7539`) and `BLAKE2s` (`RFC 7693`), while key agreement relies strictly on classical `Curve25519` ECDH with no native `ML-KEM` handshake primitive."
+      ]
+    },
+    {
+      "name": "Optional 32-Byte Pre-Shared Key (PSK) Slot",
+      "type": "Symmetric Post-Quantum Defense-in-Depth Layer",
+      "surface": "32-Byte PSK Mixing (Defaults to All-Zero When Unused)",
+      "status": "in-progress",
+      "statusLabel": "PSK Slot Only (External PQC Required)",
+      "details": [
+        "Mixes an optional 32-byte symmetric pre-shared key into the `Noise_IK` public-key cryptography; WireGuard explicitly recommends running a post-quantum handshake on top of WireGuard and inserting its output into the PSK slot.",
+        "Does not provide automated post-quantum key exchange, forward-secure PQC rekeying, or `ML-DSA` peer identity authentication natively within the base WireGuard protocol."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "WireGuard Official Documentation: Protocol & Cryptography",
+      "url": "https://www.wireguard.com/protocol/"
+    },
+    {
+      "label": "WireGuard Official Documentation: Known Limitations (Post-Quantum Secrecy)",
+      "url": "https://www.wireguard.com/known-limitations/"
+    }
+  ]
+}

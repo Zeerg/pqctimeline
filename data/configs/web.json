@@ -1922,5 +1922,226 @@
         "url": "https://github.com/nginx/unit/blob/master/CHANGES"
       }
     ]
+  },
+  {
+    "id": "h2o-pqc",
+    "name": "H2O (HTTP/2 & HTTP/3 Server)",
+    "category": "web",
+    "lang": "yaml",
+    "filename": "h2o.conf",
+    "minVersion": "H2O (master / libcrypto w/ X25519MLKEM768)",
+    "support": "Via key-exchange-tls1.3",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "H2O's h2o.conf key-exchange-tls1.3 documentation lists x25519, secp256r1, secp384r1, secp521r1, and x25519mlkem768 (when supported by libcrypto); it does not document secp384r1mlkem1024 or pure ML-KEM-1024.",
+      "url": "https://h2o.examp1e.net/configure/base_directives.html"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "h2o",
+      "http2",
+      "http3",
+      "yaml",
+      "key-exchange-tls1.3",
+      "x25519mlkem768",
+      "openssl"
+    ],
+    "summary": "Configures TLS 1.3 hybrid post-quantum key exchange (`x25519mlkem768`) in H2O using the `key-exchange-tls1.3` and `cipher-suite-tls1.3` YAML sequences.",
+    "note": "H2O documents `x25519` and `secp256r1` as supported and enabled by default in `key-exchange-tls1.3`, while `secp384r1`, `secp521r1`, and `x25519mlkem768` depend on the linked `libcrypto` (for example OpenSSL 3.5+). `cipher-suite-tls1.3` takes a YAML sequence of IANA TLS 1.3 cipher suite names, separate from TLS 1.2 `cipher-suite` passed to `SSL_CTX_set_cipher_list`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups secp384r1 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/h2o/h2o.conf — H2O Hybrid Modern (TLS 1.3 + x25519mlkem768)",
+        "hosts:",
+        "  \"{{domain}}:443\":",
+        "    listen:",
+        "      port: 443",
+        "      ssl:",
+        "        certificate-file: /etc/ssl/certs/{{domain}}-fullchain.pem",
+        "        key-file: /etc/ssl/private/{{domain}}-privkey.pem",
+        "        minimum-version: TLSv1.3",
+        "        cipher-preference: server",
+        "        cipher-suite-tls1.3:",
+        "          - TLS_AES_256_GCM_SHA384",
+        "          - TLS_CHACHA20_POLY1305_SHA256",
+        "          - TLS_AES_128_GCM_SHA256",
+        "        key-exchange-tls1.3:",
+        "          - x25519mlkem768",
+        "          - x25519",
+        "          - secp256r1",
+        "    paths:",
+        "      \"/\":",
+        "        file.dir: /var/www/{{domain_slug}}"
+      ],
+      "cnsa2": [
+        "# /etc/h2o/h2o.conf — H2O Hardened TLS 1.3 Baseline (No Documented ML-KEM-1024)",
+        "# GAP: h2o.conf documents x25519mlkem768 (libcrypto-dependent), not secp384r1mlkem1024.",
+        "hosts:",
+        "  \"{{domain}}:443\":",
+        "    listen:",
+        "      port: 443",
+        "      ssl:",
+        "        certificate-file: /etc/ssl/certs/{{domain}}-fullchain.pem",
+        "        key-file: /etc/ssl/private/{{domain}}-privkey.pem",
+        "        minimum-version: TLSv1.3",
+        "        cipher-preference: server",
+        "        cipher-suite-tls1.3:",
+        "          - TLS_AES_256_GCM_SHA384",
+        "        key-exchange-tls1.3:",
+        "          - secp384r1",
+        "    paths:",
+        "      \"/\":",
+        "        file.dir: /var/www/{{domain_slug}}"
+      ],
+      "compat": [
+        "# /etc/h2o/h2o.conf — H2O Transitional (PQ TLS 1.3 + Hardened TLS 1.2)",
+        "hosts:",
+        "  \"{{domain}}:443\":",
+        "    listen:",
+        "      port: 443",
+        "      ssl:",
+        "        certificate-file: /etc/ssl/certs/{{domain}}-fullchain.pem",
+        "        key-file: /etc/ssl/private/{{domain}}-privkey.pem",
+        "        minimum-version: TLSv1.2",
+        "        cipher-preference: server",
+        "        cipher-suite: ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256",
+        "        cipher-suite-tls1.3:",
+        "          - TLS_AES_256_GCM_SHA384",
+        "          - TLS_CHACHA20_POLY1305_SHA256",
+        "          - TLS_AES_128_GCM_SHA256",
+        "        key-exchange-tls1.3:",
+        "          - x25519mlkem768",
+        "          - x25519",
+        "          - secp256r1",
+        "          - secp384r1",
+        "    paths:",
+        "      \"/\":",
+        "        file.dir: /var/www/{{domain_slug}}"
+      ]
+    },
+    "references": [
+      {
+        "label": "H2O Documentation: Base & SSL Directives (key-exchange-tls1.3)",
+        "url": "https://h2o.examp1e.net/configure/base_directives.html"
+      },
+      {
+        "label": "h2o/h2o Manual Page Source (doc/h2o.conf.5)",
+        "url": "https://github.com/h2o/h2o/blob/master/doc/h2o.conf.5"
+      }
+    ]
+  },
+  {
+    "id": "netty-pqc",
+    "name": "Netty (OpenSSL 3.5+ / BoringSSL / AWS-LC)",
+    "category": "web",
+    "lang": "java",
+    "filename": "NettyPqcSslConfig.java",
+    "minVersion": "Netty 4.2.8+ (BoringSSL/AWS-LC) · 4.2.22+ (OpenSSL 3.5+)",
+    "support": "Default X25519MLKEM768 + OpenSslContextOption.GROUPS",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "netty",
+      "java",
+      "tcnative",
+      "openssl 3.5",
+      "boringssl",
+      "aws-lc",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024"
+    ],
+    "summary": "Configures Netty's native TLS provider (`netty-tcnative`) for hybrid `X25519MLKEM768` defaults and explicit `OpenSslContextOption.GROUPS` overrides including `SecP384r1MLKEM1024`.",
+    "note": "Netty 4.2.8.Final (PR #15830) enabled `X25519MLKEM768` by default for BoringSSL and AWS-LC; 4.2.20.Final (PR #17898) fixed the `x25519mlkem786` typo in `GroupsConverter.toOpenSsl`; and 4.2.22.Final (PR #18643) enabled `X25519MLKEM768` by default on OpenSSL 3.5+ using the `*X25519MLKEM768/*X25519` key-share tuple syntax so classical clients avoid a HelloRetryRequest. Unmapped group strings such as `SecP384r1MLKEM1024` pass through `GroupsConverter.toOpenSsl` directly to `SSL_CTX_set1_groups_list`.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "// NettyPqcSslConfig.java — Hybrid Modern (Netty 4.2.22+ w/ OpenSSL 3.5+, BoringSSL, or AWS-LC)",
+        "import io.netty.handler.ssl.OpenSslContextOption;",
+        "import io.netty.handler.ssl.SslContext;",
+        "import io.netty.handler.ssl.SslContextBuilder;",
+        "import io.netty.handler.ssl.SslProvider;",
+        "import java.io.File;",
+        "import java.util.Arrays;",
+        "",
+        "SslContext sslContext = SslContextBuilder.forServer(",
+        "        new File(\"/etc/ssl/certs/{{domain}}-fullchain.pem\"),",
+        "        new File(\"/etc/ssl/private/{{domain}}-privkey.pem\"))",
+        "    .sslProvider(SslProvider.OPENSSL)",
+        "    .protocols(\"TLSv1.3\")",
+        "    .ciphers(Arrays.asList(",
+        "        \"TLS_AES_256_GCM_SHA384\",",
+        "        \"TLS_CHACHA20_POLY1305_SHA256\",",
+        "        \"TLS_AES_128_GCM_SHA256\"))",
+        "    .option(OpenSslContextOption.GROUPS, new String[] {",
+        "        \"X25519MLKEM768\",",
+        "        \"x25519\",",
+        "        \"secp256r1\"",
+        "    })",
+        "    .build();"
+      ],
+      "cnsa2": [
+        "// NettyPqcSslConfig.java — CNSA 2.0 Level 5 (OpenSSL 3.5+ / AWS-LC / BoringSSL via GROUPS)",
+        "// Classical secp384r1 remains for interop; remove after verifying all peers support SecP384r1MLKEM1024.",
+        "import io.netty.handler.ssl.OpenSslContextOption;",
+        "import io.netty.handler.ssl.SslContext;",
+        "import io.netty.handler.ssl.SslContextBuilder;",
+        "import io.netty.handler.ssl.SslProvider;",
+        "import java.io.File;",
+        "import java.util.Collections;",
+        "",
+        "SslContext sslContext = SslContextBuilder.forServer(",
+        "        new File(\"/etc/ssl/certs/{{domain}}-fullchain.pem\"),",
+        "        new File(\"/etc/ssl/private/{{domain}}-privkey.pem\"))",
+        "    .sslProvider(SslProvider.OPENSSL)",
+        "    .protocols(\"TLSv1.3\")",
+        "    .ciphers(Collections.singletonList(\"TLS_AES_256_GCM_SHA384\"))",
+        "    .option(OpenSslContextOption.GROUPS, new String[] {",
+        "        \"SecP384r1MLKEM1024\",",
+        "        \"secp384r1\"",
+        "    })",
+        "    .build();"
+      ],
+      "compat": [
+        "// NettyPqcSslConfig.java — Transitional (Default PQ TLS 1.3 + TLS 1.2 Fallback)",
+        "// Netty 4.2.22+ prepends X25519MLKEM768 automatically on BoringSSL, AWS-LC, and OpenSSL 3.5+.",
+        "import io.netty.handler.ssl.SslContext;",
+        "import io.netty.handler.ssl.SslContextBuilder;",
+        "import io.netty.handler.ssl.SslProvider;",
+        "import java.io.File;",
+        "",
+        "SslContext sslContext = SslContextBuilder.forServer(",
+        "        new File(\"/etc/ssl/certs/{{domain}}-fullchain.pem\"),",
+        "        new File(\"/etc/ssl/private/{{domain}}-privkey.pem\"))",
+        "    .sslProvider(SslProvider.OPENSSL)",
+        "    .protocols(\"TLSv1.3\", \"TLSv1.2\")",
+        "    .build();"
+      ]
+    },
+    "references": [
+      {
+        "label": "Netty PR #18643: Enable X25519MLKEM768 by Default for OpenSSL 3.5+ (4.2.22.Final)",
+        "url": "https://github.com/netty/netty/pull/18643"
+      },
+      {
+        "label": "Netty PR #17898: Fix x25519mlkem768 Group Name in GroupsConverter (4.2.20.Final)",
+        "url": "https://github.com/netty/netty/pull/17898"
+      },
+      {
+        "label": "Netty PR #15830: Enable X25519MLKEM768 by Default for BoringSSL/AWS-LC (4.2.8.Final)",
+        "url": "https://github.com/netty/netty/pull/15830"
+      },
+      {
+        "label": "Netty Source: OpenSslContextOption.java (GROUPS)",
+        "url": "https://github.com/netty/netty/blob/4.2/handler/src/main/java/io/netty/handler/ssl/OpenSslContextOption.java"
+      }
+    ]
   }
 ]

@@ -1,0 +1,62 @@
+{
+  "id": "libreswan",
+  "name": "Libreswan",
+  "group": "net-sec",
+  "cryptoStack": "IKEv2 · RFC 9370 (IKE_ADDITIONAL_KE / IKE_FOLLOWUP_KE) · ML-KEM-768 (NSS >= 3.118.1) · RFC 8784 PPK",
+  "posture": "Shipped RFC 9370 multiple key exchanges and ML_KEM_768 in Libreswan v5.4 (Aug 2026, latest v5.4.2 Nov 2026) requiring NSS >= 3.118.1, plus RFC 8784 PPK support",
+  "roadmapUrl": "https://download.libreswan.org/CHANGES",
+  "updated": "2026-12-23",
+  "summary": "Libreswan is an open-source IPsec/IKEv2 implementation backed by NSS. `Libreswan v5.4` (Aug 13, 2026) updated `IKE_INTERMEDIATE` to `RFC 9370`, implemented `IKE_ADDITIONAL_KE` and `IKE_FOLLOWUP_KE`, and added `ML_KEM_768` support in `IKE_SA_INIT` and `IKE_INTERMEDIATE` exchanges (requiring `NSS >= 3.118.1`). `Libreswan v5.4.2` (Nov 16, 2026) fixed `CVE-2026-115846` (an `IKE_INTERMEDIATE` addkey bypass) and non-PSK `INTERMEDIATE` auth calculation. Libreswan also supports `RFC 8784` post-quantum preshared keys (`ppk=`, `ppk-ids=`, marked `EXPERIMENTAL` in `ipsec.conf(5)`), with `v5.2` (Feb 26, 2025) adding PPK in `INTERMEDIATE` exchanges per `draft-ietf-ipsecme-ikev2-qr-alt-04`.",
+  "products": [
+    {
+      "name": "Libreswan IKEv2 (RFC 9370 & ML-KEM-768)",
+      "type": "Open-Source IPsec / IKEv2 Daemon",
+      "surface": "IKE_SA_INIT · IKE_INTERMEDIATE · IKE_ADDITIONAL_KE · IKE_FOLLOWUP_KE",
+      "status": "ready",
+      "statusLabel": "Hybrid Ready (v5.4+)",
+      "details": [
+        "`v5.4` (Aug 13, 2026) implemented `RFC 9370` (`IKE_INTERMEDIATE`, `IKE_ADDITIONAL_KE`, and `IKE_FOLLOWUP_KE`) and added `ML_KEM_768` in `IKE_SA_INIT` and `IKE_INTERMEDIATE` exchanges (tracked in GitHub Issue #2335), requiring `NSS >= 3.118.1`.",
+        "`v5.4.2` (Nov 16, 2026) patched `CVE-2026-115846` (`IKE_INTERMEDIATE` addkey bypass) and fixed auth calculation for non-PSK peers using `INTERMEDIATE`."
+      ]
+    },
+    {
+      "name": "Libreswan Post-Quantum Preshared Keys (PPK)",
+      "type": "Symmetric PQC Mixing (RFC 8784)",
+      "surface": "ppk= · ppk-ids= · IKE_INTERMEDIATE PPK",
+      "status": "ready",
+      "statusLabel": "PPK Ready (Experimental Flag)",
+      "details": [
+        "`ipsec.conf(5)` documents `RFC 8784` `ppk=` (`propose`/`yes` default, `insist`, `never`/`no`) and `ppk-ids=` for IKEv2-only (`ikev2=insist`) connections, labeled `EXPERIMENTAL` in the manual page.",
+        "`v5.2` (Feb 26, 2025) added PPK in the `INTERMEDIATE` exchange per `draft-ietf-ipsecme-ikev2-qr-alt-04`."
+      ]
+    },
+    {
+      "name": "ML-KEM-1024 (CNSA 2.0) & ML-DSA Authentication",
+      "type": "High-Assurance IKEv2 Key Exchange & Certs",
+      "surface": "IKEv2 KEM & Digital Signatures",
+      "status": "impacted",
+      "statusLabel": "Not Yet Documented",
+      "details": [
+        "Only `ML_KEM_768` is documented in the `v5.4`–`v5.4.2` `CHANGES` log; neither `ML_KEM_1024` nor `ML-DSA` certificate authentication is documented in the checked release notes."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Libreswan Official CHANGES Log (v5.4 RFC 9370 / ML_KEM_768 & v5.4.2)",
+      "url": "https://download.libreswan.org/CHANGES"
+    },
+    {
+      "label": "Libreswan ipsec.conf(5) Manual Page (ppk / ppk-ids, RFC 8784)",
+      "url": "https://libreswan.org/man/ipsec.conf.5.html"
+    },
+    {
+      "label": "GitHub: libreswan/libreswan Issue #2335 — mlkem hybrid (v5.4 Milestone)",
+      "url": "https://github.com/libreswan/libreswan/issues/2335"
+    },
+    {
+      "label": "GitHub: libreswan/libreswan main branch CHANGES",
+      "url": "https://github.com/libreswan/libreswan/blob/main/CHANGES"
+    }
+  ]
+}
