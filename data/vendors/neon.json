@@ -2,36 +2,40 @@
   "id": "neon",
   "name": "Neon (Serverless Postgres)",
   "group": "cloud-tech",
-  "cryptoStack": "Rust Proxy (rustls) · PostgreSQL · AWS / Azure KMS",
-  "posture": "Mandatory classical TLS 1.3 at Rust proxy layer; no published native PQC TLS roadmap",
-  "roadmapUrl": "https://neon.com/docs/security/security-overview",
-  "updated": "2026-12-06",
-  "summary": "Neon routes serverless Postgres traffic through a Rust-based proxy supporting both `@neondatabase/serverless` (HTTPS/WebSockets) and standard Postgres wire connections (`sslmode=require`), positioning it well for `rustls` / `aws-lc-rs` `X25519MLKEM768` adoption.",
+  "cryptoStack": "Rust Proxy (TLS 1.3 X25519MLKEM768) · PostgreSQL · ECDSA P-384 Certs · AWS S3 PQ-TLS",
+  "posture": "Every public Neon endpoint (proxy, serverless driver, Data API, Auth, Functions, AI Gateway, Object Storage) negotiates hybrid X25519MLKEM768 over TLS 1.3 by default across all Postgres versions; TLS 1.2 remains accepted unless refused client-side",
+  "roadmapUrl": "https://neon.com/blog/post-quantum-tls-for-postgres",
+  "updated": "2026-12-23",
+  "summary": "On Dec 10, 2026, Neon confirmed that its TLS-terminating proxy and every public Neon endpoint negotiate hybrid `X25519MLKEM768` over TLS 1.3 by default regardless of Postgres version (not limited to Postgres 18). AWS-region endpoint certificates use short-lived ECDSA `P-384`, backend S3 storage traffic also negotiates `X25519MLKEM768`, and data at rest/backups use symmetric encryption.",
   "products": [
     {
-      "name": "Neon Serverless Driver (HTTPS / WebSockets)",
-      "type": "Hosted SQL over HTTPS/WSS",
-      "surface": "TLS 1.3 Key Exchange",
-      "status": "impacted",
-      "statusLabel": "Classical TLS 1.3 Only",
+      "name": "Neon Serverless Driver & Public Platform APIs (HTTPS / WSS)",
+      "type": "Hosted SQL over HTTPS/WSS & Platform APIs",
+      "surface": "TLS 1.3 Hybrid Key Exchange (X25519MLKEM768)",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Default",
       "details": [
-        "`@neondatabase/serverless` tunnels Postgres queries over HTTPS/WSS through Neon’s Rust proxy (`rustls`).",
-        "Verify negotiated TLS 1.3 key exchange group directly against your regional Neon endpoint (`openssl s_client -connect <host>:443 -tls1_3 -groups X25519MLKEM768 -brief`)."
+        "Neon’s Dec 10, 2026 engineering post confirms that the serverless driver (HTTP/WebSockets), Data API, Managed Better Auth, Functions, AI Gateway, Object Storage, and telemetry ingest all prefer `X25519MLKEM768` over TLS 1.3.",
+        "Clients must support hybrid PQ groups (OpenSSL `3.5+`, Go `1.24+`, Node `24.5+`, JDK `27`, or `rustls` with `aws-lc-rs`); older clients fall back to classical `X25519` or TLS 1.2."
       ]
     },
     {
       "name": "Neon Direct Postgres & Pooled Wire Endpoints",
       "type": "Managed Postgres Wire Protocol",
-      "surface": "Port 5432 TLS · At-Rest AES-256",
-      "status": "impacted",
-      "statusLabel": "Classical TLS 1.3 Only",
+      "surface": "Port 5432 TLS 1.3 · P-384 Certs · Symmetric At-Rest",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Default · P-384 Certs",
       "details": [
-        "Enforces mandatory TLS (`sslmode=require` / `verify-full`) with `SCRAM-SHA-256` authentication and `AES-256` storage encryption at rest.",
-        "Audit both the Neon proxy TLS stack and client `libpq` / Node `pg` OpenSSL version (`3.5+` required on clients for `X25519MLKEM768`)."
+        "Because Neon’s proxy terminates TLS instead of Postgres itself, `X25519MLKEM768` works across every Postgres version Neon runs; set `ssl_min_protocol_version=TLSv1.3`, `sslmode=verify-full`, and `channel_binding=require` client-side to refuse TLS 1.2 fallback.",
+        "AWS-region endpoint certificates use short-lived ECDSA `P-384` (still classical pending public CA PQ certificates); internal S3 storage links also use `X25519MLKEM768`, and data at rest/backups rely on symmetric encryption."
       ]
     }
   ],
   "references": [
+    {
+      "label": "Neon Blog: Post-Quantum TLS for Postgres & How Neon Is Secured (Dec 10, 2026)",
+      "url": "https://neon.com/blog/post-quantum-tls-for-postgres"
+    },
     {
       "label": "Neon Security Overview",
       "url": "https://neon.com/docs/security/security-overview"

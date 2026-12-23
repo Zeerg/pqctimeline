@@ -1,0 +1,82 @@
+{
+  "id": "fireblocks",
+  "name": "Fireblocks",
+  "group": "cloud-tech",
+  "cryptoStack": "PQB (Hash + ECDSA Hybrid) · Duet ML-DSA MPC (FIPS 204) · EVM ML-DSA-44 Verifier · Classical ECDSA/EdDSA Custody",
+  "posture": "Shipped open-source Post-Quantum Bitcoin (PQB) format (Dec 1, 2026), published Duet ML-DSA MPC custody protocol (Dec 21, 2026), EVM ML-DSA-44 verifier (1.23M gas), and TC26 Shipovnik forgery disclosure; production wallets remain classical",
+  "roadmapUrl": "https://www.fireblocks.com/blog/duet-post-quantum-ml-dsa-mpc-signing",
+  "updated": "2026-12-23",
+  "summary": "Institutional digital-asset custody platform **Fireblocks** is among the most active applied PQC researchers in financial infrastructure in 2026. On December 1, 2026 it open-sourced **Post-Quantum Bitcoin (PQB)** for spending quantum-resistant outputs on Bitcoin mainnet without a soft fork; on December 21, 2026 it published **Duet**, a distributed `ML-DSA` (`FIPS 204`) MPC protocol supporting offline device revocation and addition over a custody wallet's lifetime. It also built a 1.23M-gas FIPS 204 `ML-DSA-44` EVM verifier (September 2, 2026) and disclosed a complete signature forgery in Russia's TC26 `Shipovnik` PQC candidate (September 28, 2026).",
+  "products": [
+    {
+      "name": "Post-Quantum Bitcoin (PQB)",
+      "type": "Open-Source Transaction Format",
+      "surface": "Bitcoin Mainnet · No Soft Fork · Hybrid Hash + ECDSA",
+      "status": "ready",
+      "statusLabel": "Open-Source Release (Dec 1, 2026)",
+      "details": [
+        "Open-sourced on GitHub (`fireblocks-labs/pqb`) on December 1, 2026 for locking and spending bitcoin in quantum-resistant outputs under current Bitcoin consensus rules (no soft fork required).",
+        "Uses Binohash-style script introspection over a 4,696-byte locking script of HASH160 one-time secrets paired with an ECDSA signature (hybrid scheme), achieving NIST Security Level 1 (`2^128` classical / `2^64` Grover) at ~$3 of GPU grinding per spend vs $59 prior art."
+      ]
+    },
+    {
+      "name": "Duet (Distributed ML-DSA MPC Protocol)",
+      "type": "Post-Quantum MPC Custody Protocol",
+      "surface": "NIST FIPS 204 (ML-DSA) · Co-Signer + Device Lifecycle",
+      "status": "in-progress",
+      "statusLabel": "Protocol Published (Dec 21, 2026)",
+      "details": [
+        "Published December 21, 2026 to let a policy co-signer and user devices jointly generate `ML-DSA` (`FIPS 204`) signatures without any single party holding the full secret key.",
+        "Supports revoking a lost signing device while remaining devices stay offline, adding new devices without recreating wallets or changing public keys, and deriving new public keys without signing secrets; published as research paper and parameter scripts rather than GA custody default."
+      ]
+    },
+    {
+      "name": "EVM ML-DSA-44 Verifier & Shipovnik Cryptanalysis",
+      "type": "Smart-Contract Verifier & PQC Research",
+      "surface": "Ethereum EVM (FIPS 204) · TC26 Shipovnik Disclosure",
+      "status": "in-progress",
+      "statusLabel": "Research Verifier (1.23M Gas · Sep 2026)",
+      "details": [
+        "September 2, 2026: built a FIPS 204-compliant `ML-DSA-44` verifier (SHAKE-256) on the EVM costing 1.23M gas per verification (6.6x lower than the 8.09M-gas ZKNox ETHDILITHIUM baseline), plus ~4.1M one-time gas to deploy the 20,545-byte expanded public key.",
+        "September 28, 2026: disclosed a complete forgery in TC26 post-quantum signature candidate `Shipovnik` affecting both the QApp C and designers' Python reference implementations (missing verifier well-formedness check)."
+      ]
+    },
+    {
+      "name": "Fireblocks Institutional Custody Wallets",
+      "type": "Production Digital Asset Custody",
+      "surface": "MPC Signing · ECDSA / EdDSA",
+      "status": "impacted",
+      "statusLabel": "Classical ECDSA/EdDSA · Migration Underway",
+      "details": [
+        "Production custody wallets currently protect blockchain assets using classical `ECDSA` and `EdDSA`, which depend on underlying network signature support.",
+        "Fireblocks' December 3, 2026 response to NSA's December 2 CNSA 2.0 advisory urges customers not to wait for Q-Day and frames `Duet` and `PQB` as preparation for institutional migration."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Fireblocks Blog: Duet — Post-Quantum ML-DSA MPC Signing for Custody Wallets (Dec 21, 2026)",
+      "url": "https://www.fireblocks.com/blog/duet-post-quantum-ml-dsa-mpc-signing"
+    },
+    {
+      "label": "Fireblocks Blog: Introducing Post-Quantum Bitcoin (Dec 1, 2026)",
+      "url": "https://www.fireblocks.com/blog/post-quantum-bitcoin-pqb-launch"
+    },
+    {
+      "label": "GitHub: fireblocks-labs/pqb (Post-Quantum Bitcoin README)",
+      "url": "https://github.com/fireblocks-labs/pqb/blob/main/pqb/README.md"
+    },
+    {
+      "label": "Fireblocks Blog: The NSA's Post-Quantum Guidance (Dec 3, 2026)",
+      "url": "https://www.fireblocks.com/blog/nsa-post-quantum-guidance"
+    },
+    {
+      "label": "Fireblocks Blog: Complete Forgery of Post-Quantum Candidate Shipovnik (Sep 28, 2026)",
+      "url": "https://www.fireblocks.com/blog/shipovnik-signature-forgery-discovered"
+    },
+    {
+      "label": "Fireblocks Blog: FIPS 204 ML-DSA-44 Verifier on Ethereum at 1.23M Gas (Sep 2, 2026)",
+      "url": "https://www.fireblocks.com/blog/post-quantum-signatures-ethereum-cheaper-gas"
+    }
+  ]
+}

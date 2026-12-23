@@ -1,0 +1,56 @@
+{
+  "id": "nebula",
+  "name": "Nebula (Overlay Network)",
+  "group": "net-sec",
+  "cryptoStack": "Noise Protocol · HandshakeIX1MLKEM · P384_MLKEM1024_MLDSA87 · MLKEM1024_MLDSA87",
+  "posture": "Hybrid CNSA 2.0 (P384_MLKEM1024_MLDSA87) and pure-PQ (MLKEM1024_MLDSA87) handshakes merged on master (Dec 17, 2026) but not yet in a tagged release (latest v1.12.0)",
+  "roadmapUrl": "https://github.com/slackhq/nebula/issues/1446",
+  "updated": "2026-12-23",
+  "summary": "Nebula is the open-source peer-to-peer overlay mesh VPN originally created at Slack and maintained in slackhq/nebula. On December 17, 2026, maintainers merged a 4-message HandshakeIX1MLKEM manager rewrite (#2122), adversarial hybrid KEM fuzzers (#2123), the CNSA 2.0 hybrid curve P384_MLKEM1024_MLDSA87 (#2119), and the pure post-quantum curve MLKEM1024_MLDSA87 (#2124). Because the latest tagged release remains v1.12.0 (October 29, 2026), PQC support is currently merged-on-master and unreleased.",
+  "references": [
+    {
+      "label": "GitHub slackhq/nebula Issue #1446: Post-Quantum Cryptography Feature Request",
+      "url": "https://github.com/slackhq/nebula/issues/1446"
+    },
+    {
+      "label": "GitHub slackhq/nebula PR #2119: Add P384_MLKEM1024_MLDSA87 Hybrid Curve for CNSA 2.0 (Merged Dec 17, 2026)",
+      "url": "https://github.com/slackhq/nebula/pull/2119"
+    },
+    {
+      "label": "GitHub slackhq/nebula PR #2124: Add MLKEM1024_MLDSA87 Pure Post-Quantum Curve (Merged Dec 17, 2026)",
+      "url": "https://github.com/slackhq/nebula/pull/2124"
+    },
+    {
+      "label": "GitHub slackhq/nebula PR #2122: Rewrite KEM Manager with 4-Message Confirm (Merged Dec 17, 2026)",
+      "url": "https://github.com/slackhq/nebula/pull/2122"
+    },
+    {
+      "label": "GitHub slackhq/nebula PR #2123: Hybrid KEM Protocol and Adversarial Fuzzers (Merged Dec 17, 2026)",
+      "url": "https://github.com/slackhq/nebula/pull/2123"
+    }
+  ],
+  "products": [
+    {
+      "name": "Nebula master (HandshakeIX1MLKEM)",
+      "type": "Open-Source Mesh VPN / Overlay Network",
+      "surface": "P384_MLKEM1024_MLDSA87 · MLKEM1024_MLDSA87 · 4-Message Handshake",
+      "status": "in-progress",
+      "statusLabel": "Merged on Main (Unreleased)",
+      "details": [
+        "Merged December 17, 2026: PR #2122 rewrote the KEM handshake manager for HandshakeIX1MLKEM with explicit msg4 responder confirmation and fragmented transport; PR #2123 added protocol and adversarial network fuzzers.",
+        "PR #2119 added the P384_MLKEM1024_MLDSA87 hybrid curve aimed at CNSA 2.0, and PR #2124 added the pure post-quantum MLKEM1024_MLDSA87 curve using ML-KEM-1024 host keys and ML-DSA-87 CA keys.",
+        "Issue #1446 remains open and none of these PRs have shipped in a tagged release yet (latest release is v1.12.0 from October 29, 2026)."
+      ]
+    },
+    {
+      "name": "Nebula Tagged Releases (v1.12.0 and earlier)",
+      "type": "Open-Source Mesh VPN Release",
+      "surface": "Noise Protocol · Classical Curve25519 / P-256",
+      "status": "impacted",
+      "statusLabel": "Classical Only",
+      "details": [
+        "The latest tagged release (v1.12.0, October 29, 2026) predates the December 17, 2026 ML-KEM and ML-DSA handshake merges and uses classical cryptography only."
+      ]
+    }
+  ]
+}

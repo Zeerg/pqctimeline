@@ -1,0 +1,56 @@
+{
+  "id": "curl",
+  "name": "curl",
+  "group": "os-linux",
+  "cryptoStack": "Multi-Backend TLS (OpenSSL 3.5+ · wolfSSL · BoringSSL · AWS-LC) · --curves",
+  "posture": "Supports ML-KEM hybrid TLS key exchange via wolfSSL (since 8.15.0) and group selection via --curves with OpenSSL-compatible backends",
+  "roadmapUrl": "https://curl.se/changes.html",
+  "updated": "2026-12-23",
+  "summary": "The **curl** CLI tool and **libcurl** library delegate TLS cryptography to pluggable backends including OpenSSL, wolfSSL, BoringSSL, and AWS-LC. Starting in **curl 8.13.0** (April 2, 2025) and **8.15.0** (July 16, 2025), curl added **wolfSSL `ML-KEM` hybrid** support (with IETF draft naming aligned in **8.16.0** and PQC key-share fixes in **8.21.0**, June 24, 2026), and exposes `--curves <list>` for explicit colon-separated key-exchange group selection on OpenSSL-powered builds. Current release **8.24.0** shipped December 9, 2026.",
+  "products": [
+    {
+      "name": "curl / libcurl wolfSSL ML-KEM Hybrid Support",
+      "type": "HTTP/TLS Client & Transfer Library",
+      "surface": "wolfSSL Backend · ML-KEM Hybrids (8.15.0+ · 8.16.0 · 8.21.0)",
+      "status": "ready",
+      "statusLabel": "Shipped (8.15.0+ / wolfSSL)",
+      "details": [
+        "curl `8.13.0` (April 2, 2025) switched wolfSSL post-quantum KEM references from legacy Kyber to `ML-KEM`; curl `8.15.0` (July 16, 2025) added `ML-KEM` hybrid support.",
+        "curl `8.16.0` (September 10, 2025) renamed `ML-KEM` hybrids to match the IETF draft naming, and curl `8.21.0` (June 24, 2026) landed PQC key-share fixes for the wolfSSL backend."
+      ]
+    },
+    {
+      "name": "curl --curves TLS Group Selection (OpenSSL Backends)",
+      "type": "CLI Option & TLS Handshake Control",
+      "surface": "--curves <list> · OpenSSL 3.5+ / BoringSSL / AWS-LC",
+      "status": "ready",
+      "statusLabel": "Available (Backend-Dependent)",
+      "details": [
+        "The `--curves <list>` option passes a colon-separated key-exchange group list directly to OpenSSL-compatible backends (e.g., `X25519MLKEM768` when built against OpenSSL 3.5+ or another PQC-enabled provider), overriding the backend default.",
+        "Actual PQC availability and defaults depend on the linked TLS library and OS package build; classical-only builds do not support `ML-KEM`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "curl — Changelog (8.13.0, 8.15.0, 8.16.0, 8.21.0 wolfSSL ML-KEM & PQC entries)",
+      "url": "https://curl.se/changes.html"
+    },
+    {
+      "label": "curl — Official Manpage (--curves TLS group option)",
+      "url": "https://curl.se/docs/manpage.html"
+    },
+    {
+      "label": "GitHub — curl 8.15.0 Release (Jul 16, 2025)",
+      "url": "https://github.com/curl/curl/releases/tag/curl-8_15_0"
+    },
+    {
+      "label": "GitHub — curl 8.21.0 Release (Jun 24, 2026)",
+      "url": "https://github.com/curl/curl/releases/tag/curl-8_21_0"
+    },
+    {
+      "label": "GitHub — curl 8.24.0 Release (Dec 9, 2026)",
+      "url": "https://github.com/curl/curl/releases/tag/curl-8_24_0"
+    }
+  ]
+}

@@ -3509,5 +3509,163 @@
         "url": "https://github.com/wolfSSL/wolfTPM"
       }
     ]
+  },
+  {
+    "id": "ibm-db2-gskit-pqc",
+    "name": "IBM Db2 12.1.5+ (GSKit 9 TLS 1.3 PQC)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "db2-gskit9-pqc.sh",
+    "minVersion": "IBM Db2 12.1.5+ (GSKit 9)",
+    "support": "Hybrid & Pure ML-KEM-768/1024",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "ibm db2",
+      "gskit 9",
+      "database",
+      "tls 1.3",
+      "SSL_CIPHERSPECS",
+      "SECP384R1MLKEM1024",
+      "MLKEM1024",
+      "cnsa 2.0"
+    ],
+    "summary": "Configures IBM Db2 `12.1.5+` (GSKit 9) server TLS 1.3 via `SSL_VERSIONS` and comma-separated `SSL_CIPHERSPECS` with hybrid `X25519MLKEM768`, `SECP256R1MLKEM768`, `SECP384R1MLKEM1024`, or pure `MLKEM768` / `MLKEM1024` groups.",
+    "note": "In IBM Db2 `12.1.5+`, `SSL_CIPHERSPECS` values must be separated by commas with no spaces. Hybrid groups (`X25519MLKEM768`, `SECP256R1MLKEM768`, `SECP384R1MLKEM1024`) are enabled by default in non-strict FIPS compatibility and `NOFIPS` modes; pure `MLKEM768` and `MLKEM1024` are not enabled by default and must be listed explicitly. All five ML-KEM groups are disabled in strict FIPS mode.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:50001 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "openssl s_client -connect {{domain}}:50001 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief",
+      "compat": "openssl s_client -connect {{domain}}:50001 -servername {{domain}} -tls1_2 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# db2-gskit9-pqc.sh — IBM Db2 12.1.5+ Hybrid Modern (TLS 1.3 + ML-KEM-768 Hybrids)",
+        "# Requires NOFIPS or FIPS compatibility mode (ML-KEM groups are disabled in strict FIPS mode).",
+        "set -euo pipefail",
+        "db2 update dbm cfg using SSL_VERSIONS TLSV13",
+        "db2 update dbm cfg using SSL_CIPHERSPECS TLS_AES_256_GCM_SHA384,X25519MLKEM768,SECP256R1MLKEM768",
+        "db2stop force && db2start"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# db2-gskit9-pqc.sh — IBM Db2 12.1.5+ CNSA 2.0 Level 5 (SECP384R1MLKEM1024 / MLKEM1024)",
+        "# Note: pure MLKEM1024 is disabled by default and must be explicitly listed; disabled in strict FIPS mode.",
+        "set -euo pipefail",
+        "db2 update dbm cfg using SSL_VERSIONS TLSV13",
+        "db2 update dbm cfg using SSL_CIPHERSPECS TLS_AES_256_GCM_SHA384,SECP384R1MLKEM1024,MLKEM1024",
+        "db2stop force && db2start"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# db2-gskit9-pqc.sh — IBM Db2 12.1.5+ Transitional (TLS 1.3 + TLS 1.2 Fallback)",
+        "set -euo pipefail",
+        "db2 update dbm cfg using SSL_VERSIONS TLSV13,TLSV12",
+        "db2 update dbm cfg using SSL_CIPHERSPECS TLS_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,X25519MLKEM768,SECP256R1MLKEM768,SECP384R1",
+        "db2stop force && db2start"
+      ]
+    },
+    "references": [
+      {
+        "label": "IBM Db2 12.1.x Docs: ssl_cipherspecs (TLS 1.3 PQC Key Exchange Groups)",
+        "url": "https://www.ibm.com/docs/en/db2/12.1.x?topic=parameters-ssl-cipherspecs-supported-cipher-specifications-server"
+      }
+    ]
+  },
+  {
+    "id": "kryoptic-pkcs11-pqc",
+    "name": "Kryoptic (Rust PKCS #11 v3.2 Soft Token)",
+    "category": "pki-disk",
+    "lang": "toml",
+    "filename": "kryoptic-pqc.conf",
+    "minVersion": "Kryoptic v1.5.5 · OpenSSL 3.5.0+",
+    "support": "ML-KEM, ML-DSA & SLH-DSA (--features pqc)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Kryoptic's kryoptic.conf mechanisms allowlist filters PKCS #11 mechanisms (such as CKM_ML_KEM and CKM_ML_KEM_KEY_PAIR_GEN) rather than restricting a token slot exclusively to ML-KEM-1024; parameter sets (CKP_ML_KEM_512/768/1024) are selected per key via CKA_PARAMETER_SET.",
+      "url": "https://github.com/latchset/kryoptic/blob/main/doc/kryoptic.conf.man.md"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "kryoptic",
+      "pkcs11",
+      "pkcs11 v3.2",
+      "rust",
+      "openssl 3.5",
+      "CKM_ML_KEM",
+      "CKM_ML_DSA",
+      "CKM_SLH_DSA"
+    ],
+    "summary": "Configures a Kryoptic (`latchset/kryoptic`) PKCS #11 v3.2 Rust software token slot (`KRYOPTIC_CONF`) built with `--features pqc` (`mlkem`, `mldsa`, `slhdsa`, requiring OpenSSL `3.5.0+`).",
+    "note": "In Kryoptic's `Cargo.toml`, the `pqc` meta-feature bundles `mlkem`, `mldsa`, and `slhdsa` (each pulls `ossl/ossl350`). The `fips` feature also enables `pqc`. Set `KRYOPTIC_CONF=/etc/kryoptic/token.conf` or pass `kryoptic_conf=/etc/kryoptic/token.conf` via `C_Initialize()` reserved arguments.",
+    "verify": {
+      "hybrid": "pkcs11-tool --module /usr/lib64/pkcs11/libkryoptic_pkcs11.so -M | grep -E 'ML_KEM|ML_DSA'",
+      "cnsa2": "pkcs11-tool --module /usr/lib64/pkcs11/libkryoptic_pkcs11.so -M | grep -E 'ML_KEM|ML_DSA|SLH_DSA'",
+      "compat": "pkcs11-tool --module /usr/lib64/pkcs11/libkryoptic_pkcs11.so -L"
+    },
+    "templates": {
+      "hybrid": [
+        "# kryoptic-pqc.conf — Build with: cargo build --release --features pqc",
+        "# Export KRYOPTIC_CONF=/etc/kryoptic/token.conf before loading libkryoptic_pkcs11.so.",
+        "[[slots]]",
+        "slot = 1",
+        "description = \"{{domain_slug}} PQC Token\"",
+        "dbtype = \"sqlite\"",
+        "dbargs = \"/var/lib/kryoptic/token.sql\"",
+        "mechanisms = [",
+        "  \"CKM_ML_KEM_KEY_PAIR_GEN\",",
+        "  \"CKM_ML_KEM\",",
+        "  \"CKM_ML_DSA_KEY_PAIR_GEN\",",
+        "  \"CKM_ML_DSA\",",
+        "  \"CKM_EC_KEY_PAIR_GEN\",",
+        "  \"CKM_ECDSA\",",
+        "  \"CKM_AES_GCM\",",
+        "  \"CKM_SHA256\",",
+        "  \"CKM_SHA384\"",
+        "]"
+      ],
+      "cnsa2": [
+        "# kryoptic-pqc.conf — PQC Mechanism Allowlist (Build with: cargo build --release --features pqc)",
+        "# GAP: Parameter set (CKP_ML_KEM_1024 vs 768/512) is chosen per key at generation time, not in kryoptic.conf.",
+        "[[slots]]",
+        "slot = 1",
+        "description = \"{{domain_slug}} PQC Allowlist Token\"",
+        "dbtype = \"sqlite\"",
+        "dbargs = \"/var/lib/kryoptic/token.sql\"",
+        "mechanisms = [",
+        "  \"CKM_ML_KEM_KEY_PAIR_GEN\",",
+        "  \"CKM_ML_KEM\",",
+        "  \"CKM_ML_DSA_KEY_PAIR_GEN\",",
+        "  \"CKM_ML_DSA\",",
+        "  \"CKM_SLH_DSA_KEY_PAIR_GEN\",",
+        "  \"CKM_SLH_DSA\",",
+        "  \"CKM_AES_GCM\",",
+        "  \"CKM_SHA384\"",
+        "]"
+      ],
+      "compat": [
+        "# kryoptic-pqc.conf — Transitional Deny-List (Retains Classical & PQC, Removes MD5)",
+        "[[slots]]",
+        "slot = 1",
+        "description = \"{{domain_slug}} Transitional Token\"",
+        "dbtype = \"sqlite\"",
+        "dbargs = \"/var/lib/kryoptic/token.sql\"",
+        "mechanisms = [\"DENY\", \"CKM_MD5\"]"
+      ]
+    },
+    "references": [
+      {
+        "label": "Kryoptic Cargo.toml (pqc, mlkem, mldsa, slhdsa features)",
+        "url": "https://github.com/latchset/kryoptic/blob/main/Cargo.toml"
+      },
+      {
+        "label": "Kryoptic Configuration Manual (kryoptic.conf.man.md)",
+        "url": "https://github.com/latchset/kryoptic/blob/main/doc/kryoptic.conf.man.md"
+      },
+      {
+        "label": "Kryoptic v1.5.5 Release",
+        "url": "https://github.com/latchset/kryoptic/releases/tag/v1.5.5"
+      }
+    ]
   }
 ]

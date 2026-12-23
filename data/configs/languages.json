@@ -3567,5 +3567,288 @@
         "url": "https://github.com/h2o/picotls/blob/master/t/cli.c"
       }
     ]
+  },
+  {
+    "id": "libssh-c-pqc",
+    "name": "libssh 0.12+ (C SSH Hybrid PQC KEX)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "libssh-pqc.c",
+    "minVersion": "libssh 0.12.0+ (OpenSSL 3.5+ / libgcrypt)",
+    "support": "mlkem768 & mlkem1024nistp384-sha384",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "libssh",
+      "c",
+      "ssh",
+      "mlkem768x25519-sha256",
+      "mlkem1024nistp384-sha384",
+      "sntrup761x25519-sha512"
+    ],
+    "summary": "Configures `libssh` `0.12.0+` sessions with `SSH_OPTIONS_KEY_EXCHANGE` to negotiate `mlkem768x25519-sha256`, `mlkem768nistp256-sha256`, `mlkem1024nistp384-sha384`, or `sntrup761x25519-sha512`.",
+    "note": "`libssh 0.12.0` (released `2026-02-10`) added hybrid quantum-resistant key exchange across its backends and prefers them by default. Per the `0.12.0` CHANGELOG, `mlkem1024nistp384-sha384` requires **OpenSSL 3.5+** or **libgcrypt**.",
+    "verify": {
+      "hybrid": "ssh -o KexAlgorithms=mlkem768x25519-sha256 -G {{domain}} | grep '^kexalgorithms'",
+      "cnsa2": "ssh -o KexAlgorithms=mlkem1024nistp384-sha384 -G {{domain}} | grep '^kexalgorithms'",
+      "compat": "ssh -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256 -G {{domain}} | grep '^kexalgorithms'"
+    },
+    "templates": {
+      "hybrid": [
+        "/* libssh-pqc.c — Hybrid Modern (libssh 0.12.0+) */",
+        "#include <libssh/libssh.h>",
+        "",
+        "int configure_pqc_kex(ssh_session session) {",
+        "    const char *host = \"{{domain}}\";",
+        "    const char *kex = \"mlkem768x25519-sha256,mlkem768nistp256-sha256,curve25519-sha256\";",
+        "    ssh_options_set(session, SSH_OPTIONS_HOST, host);",
+        "    return ssh_options_set(session, SSH_OPTIONS_KEY_EXCHANGE, kex);",
+        "}"
+      ],
+      "cnsa2": [
+        "/* libssh-pqc.c — CNSA 2.0 Level 5 (libssh 0.12.0+ w/ OpenSSL 3.5+ or libgcrypt) */",
+        "#include <libssh/libssh.h>",
+        "",
+        "int configure_cnsa2_kex(ssh_session session) {",
+        "    const char *host = \"{{domain}}\";",
+        "    const char *kex = \"mlkem1024nistp384-sha384\";",
+        "    ssh_options_set(session, SSH_OPTIONS_HOST, host);",
+        "    return ssh_options_set(session, SSH_OPTIONS_KEY_EXCHANGE, kex);",
+        "}"
+      ],
+      "compat": [
+        "/* libssh-pqc.c — Transitional Fallback (libssh 0.12.0+) */",
+        "#include <libssh/libssh.h>",
+        "",
+        "int configure_compat_kex(ssh_session session) {",
+        "    const char *host = \"{{domain}}\";",
+        "    const char *kex = \"mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256,ecdh-sha2-nistp256\";",
+        "    ssh_options_set(session, SSH_OPTIONS_HOST, host);",
+        "    return ssh_options_set(session, SSH_OPTIONS_KEY_EXCHANGE, kex);",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "libssh CHANGELOG (0.12.0 Hybrid PQ Key Exchange)",
+        "url": "https://gitlab.com/libssh/libssh-mirror/-/blob/master/CHANGELOG"
+      },
+      {
+        "label": "libssh API Reference: Session Options (SSH_OPTIONS_KEY_EXCHANGE)",
+        "url": "https://api.libssh.org/master/group__libssh__session.html"
+      }
+    ]
+  },
+  {
+    "id": "go-x-crypto-ssh-pqc",
+    "name": "Go golang.org/x/crypto/ssh (PQC KEX & ML-DSA)",
+    "category": "lang",
+    "lang": "go",
+    "filename": "go-x-crypto-ssh-pqc.go",
+    "minVersion": "Go 1.24+ · golang.org/x/crypto/ssh",
+    "support": "KeyExchangeMLKEM768X25519 & KeyAlgoMLDSA*",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "golang.org/x/crypto/ssh defines KeyExchangeMLKEM768X25519 (\"mlkem768x25519-sha256\") and ML-DSA host key constants (KeyAlgoMLDSA44/65/87 and KeyAlgoMLDSA44Ed25519), but does not implement mlkem1024nistp384-sha384.",
+      "url": "https://go.googlesource.com/crypto/+/refs/heads/master/ssh/common.go"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "go",
+      "golang.org/x/crypto/ssh",
+      "ssh",
+      "KeyExchangeMLKEM768X25519",
+      "mlkem768x25519-sha256",
+      "ml-dsa",
+      "ssh-mldsa-87"
+    ],
+    "summary": "Explicitly sets `ssh.Config.KeyExchanges` (`ssh.KeyExchangeMLKEM768X25519`) and `ssh.ClientConfig.HostKeyAlgorithms` (`ssh.KeyAlgoMLDSA44` / `65` / `87`) in Go SSH clients using `golang.org/x/crypto/ssh`.",
+    "note": "`golang.org/x/crypto/ssh` places `KeyExchangeMLKEM768X25519` (`\"mlkem768x25519-sha256\"`, supported from Go `1.24`) first in `defaultKexAlgos`. Custom `ssh.Config.KeyExchanges` overrides must keep it explicitly or risk downgrading to classical ECDH.",
+    "verify": {
+      "hybrid": "go doc golang.org/x/crypto/ssh.KeyExchangeMLKEM768X25519",
+      "cnsa2": "go doc golang.org/x/crypto/ssh.KeyAlgoMLDSA87",
+      "compat": "go doc golang.org/x/crypto/ssh.Config"
+    },
+    "templates": {
+      "hybrid": [
+        "// go-x-crypto-ssh-pqc.go — Hybrid Modern (Go 1.24+ · golang.org/x/crypto/ssh)",
+        "package main",
+        "",
+        "import \"golang.org/x/crypto/ssh\"",
+        "",
+        "func newSSHClientConfig(user string, auth []ssh.AuthMethod, cb ssh.HostKeyCallback) *ssh.ClientConfig {",
+        "\treturn &ssh.ClientConfig{",
+        "\t\tUser:              user,",
+        "\t\tAuth:              auth,",
+        "\t\tHostKeyCallback:   cb,",
+        "\t\tHostKeyAlgorithms: []string{ssh.KeyAlgoMLDSA65, ssh.KeyAlgoMLDSA87, ssh.KeyAlgoED25519},",
+        "\t\tConfig: ssh.Config{",
+        "\t\t\tKeyExchanges: []string{",
+        "\t\t\t\tssh.KeyExchangeMLKEM768X25519,",
+        "\t\t\t\tssh.KeyExchangeCurve25519,",
+        "\t\t\t\tssh.KeyExchangeECDHP256,",
+        "\t\t\t},",
+        "\t\t},",
+        "\t}",
+        "}"
+      ],
+      "cnsa2": [
+        "// go-x-crypto-ssh-pqc.go — Highest Available x/crypto/ssh Profile (No ML-KEM-1024 KEX)",
+        "// GAP: x/crypto/ssh does not implement mlkem1024nistp384-sha384.",
+        "package main",
+        "",
+        "import \"golang.org/x/crypto/ssh\"",
+        "",
+        "func newSSHClientConfig(user string, auth []ssh.AuthMethod, cb ssh.HostKeyCallback) *ssh.ClientConfig {",
+        "\treturn &ssh.ClientConfig{",
+        "\t\tUser:              user,",
+        "\t\tAuth:              auth,",
+        "\t\tHostKeyCallback:   cb,",
+        "\t\tHostKeyAlgorithms: []string{ssh.KeyAlgoMLDSA87},",
+        "\t\tConfig: ssh.Config{",
+        "\t\t\tKeyExchanges: []string{",
+        "\t\t\t\tssh.KeyExchangeMLKEM768X25519,",
+        "\t\t\t\tssh.KeyExchangeECDHP384,",
+        "\t\t\t},",
+        "\t\t},",
+        "\t}",
+        "}"
+      ],
+      "compat": [
+        "// go-x-crypto-ssh-pqc.go — Transitional (Default x/crypto/ssh Preference + Legacy Fallback)",
+        "package main",
+        "",
+        "import \"golang.org/x/crypto/ssh\"",
+        "",
+        "func newSSHClientConfig(user string, auth []ssh.AuthMethod, cb ssh.HostKeyCallback) *ssh.ClientConfig {",
+        "\treturn &ssh.ClientConfig{",
+        "\t\tUser:            user,",
+        "\t\tAuth:            auth,",
+        "\t\tHostKeyCallback: cb,",
+        "\t\tHostKeyAlgorithms: []string{",
+        "\t\t\tssh.KeyAlgoMLDSA44,",
+        "\t\t\tssh.KeyAlgoED25519,",
+        "\t\t\tssh.KeyAlgoECDSA256,",
+        "\t\t\tssh.KeyAlgoRSASHA256,",
+        "\t\t},",
+        "\t\tConfig: ssh.Config{",
+        "\t\t\tKeyExchanges: []string{",
+        "\t\t\t\tssh.KeyExchangeMLKEM768X25519,",
+        "\t\t\t\tssh.KeyExchangeECDHP384,",
+        "\t\t\t\tssh.KeyExchangeCurve25519,",
+        "\t\t\t\tssh.KeyExchangeECDHP256,",
+        "\t\t\t},",
+        "\t\t},",
+        "\t}",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Go Package Reference: golang.org/x/crypto/ssh",
+        "url": "https://pkg.go.dev/golang.org/x/crypto/ssh"
+      },
+      {
+        "label": "Go x/crypto Source: ssh/common.go (KeyExchangeMLKEM768X25519 & defaultKexAlgos)",
+        "url": "https://go.googlesource.com/crypto/+/refs/heads/master/ssh/common.go"
+      }
+    ]
+  },
+  {
+    "id": "asyncssh-python-pqc",
+    "name": "AsyncSSH 2.25+ (Python SSH Hybrid PQC KEX)",
+    "category": "lang",
+    "lang": "python",
+    "filename": "asyncssh-pqc.py",
+    "minVersion": "AsyncSSH 2.25.0+",
+    "support": "mlkem768 & mlkem1024nistp384-sha384",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "asyncssh",
+      "python",
+      "ssh",
+      "mlkem768x25519-sha256",
+      "mlkem1024nistp384-sha384",
+      "sntrup761x25519-sha512"
+    ],
+    "summary": "Configures Python `AsyncSSH` (`2.25.0+`) `kex_algs` to negotiate `mlkem768x25519-sha256`, `mlkem1024nistp384-sha384`, `mlkem768nistp256-sha256`, or `sntrup761x25519-sha512`.",
+    "note": "In `asyncssh/kex_dh.py`, AsyncSSH registers `mlkem768x25519-sha256`, `mlkem1024nistp384-sha384`, and `mlkem768nistp256-sha256` when `mlkem_available` is true, and `sntrup761x25519-sha512` when `sntrup_available` is true. Release `2.25.0` (`2026-12-18`) updated the default order to prefer `mlkem1024nistp384-sha384` over `mlkem768nistp256-sha256`.",
+    "verify": {
+      "hybrid": "python3 -c \"import asyncssh.kex; print([a.decode() for a in asyncssh.kex.get_kex_algs() if b'mlkem' in a])\"",
+      "cnsa2": "python3 -c \"import asyncssh.kex; print([a.decode() for a in asyncssh.kex.get_default_kex_algs() if b'mlkem1024' in a])\"",
+      "compat": "python3 -c \"import asyncssh.kex; print([a.decode() for a in asyncssh.kex.get_default_kex_algs()])\""
+    },
+    "templates": {
+      "hybrid": [
+        "# asyncssh-pqc.py — Hybrid Modern (AsyncSSH 2.25.0+)",
+        "import asyncio",
+        "import asyncssh",
+        "",
+        "async def connect_hybrid() -> None:",
+        "    async with asyncssh.connect(",
+        "        \"{{domain}}\",",
+        "        kex_algs=(",
+        "            \"mlkem768x25519-sha256\",",
+        "            \"mlkem1024nistp384-sha384\",",
+        "            \"curve25519-sha256\",",
+        "        ),",
+        "    ) as conn:",
+        "        res = await conn.run(\"uname -a\", check=True)",
+        "        print(res.stdout)",
+        "",
+        "asyncio.run(connect_hybrid())"
+      ],
+      "cnsa2": [
+        "# asyncssh-pqc.py — CNSA 2.0 Level 5 (AsyncSSH 2.25.0+)",
+        "import asyncio",
+        "import asyncssh",
+        "",
+        "async def connect_cnsa2() -> None:",
+        "    async with asyncssh.connect(",
+        "        \"{{domain}}\",",
+        "        kex_algs=(\"mlkem1024nistp384-sha384\",),",
+        "    ) as conn:",
+        "        res = await conn.run(\"uname -a\", check=True)",
+        "        print(res.stdout)",
+        "",
+        "asyncio.run(connect_cnsa2())"
+      ],
+      "compat": [
+        "# asyncssh-pqc.py — Transitional Fallback (AsyncSSH 2.25.0+)",
+        "import asyncio",
+        "import asyncssh",
+        "",
+        "async def connect_compat() -> None:",
+        "    async with asyncssh.connect(",
+        "        \"{{domain}}\",",
+        "        kex_algs=(",
+        "            \"mlkem768x25519-sha256\",",
+        "            \"mlkem1024nistp384-sha384\",",
+        "            \"sntrup761x25519-sha512\",",
+        "            \"curve25519-sha256\",",
+        "            \"ecdh-sha2-nistp256\",",
+        "        ),",
+        "    ) as conn:",
+        "        res = await conn.run(\"uname -a\", check=True)",
+        "        print(res.stdout)",
+        "",
+        "asyncio.run(connect_compat())"
+      ]
+    },
+    "references": [
+      {
+        "label": "AsyncSSH Changelog (Release 2.25.0: mlkem1024nistp384-sha384 Default Preference)",
+        "url": "https://asyncssh.readthedocs.io/en/latest/changes.html"
+      },
+      {
+        "label": "AsyncSSH API Reference (kex_algs)",
+        "url": "https://asyncssh.readthedocs.io/en/latest/api.html"
+      },
+      {
+        "label": "AsyncSSH Source: asyncssh/kex_dh.py",
+        "url": "https://github.com/ronf/asyncssh/blob/develop/asyncssh/kex_dh.py"
+      }
+    ]
   }
 ]

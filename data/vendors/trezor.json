@@ -1,0 +1,62 @@
+{
+  "id": "trezor",
+  "name": "Trezor (SatoshiLabs)",
+  "group": "hw-pki",
+  "cryptoStack": "Trezor Safe 7 (SLH-DSA-128 Bootloader · ML-DSA-44 Attestation) · trezor-firmware",
+  "posture": "Ships Trezor Safe 7 with SLH-DSA-128 boot verification and ML-DSA-44 device attestation; on-chain cryptocurrency transaction signing remains classical",
+  "roadmapUrl": "https://trezor.io/blog/security/what-quantum-ready-crypto-security-means-and-why-it-matters",
+  "updated": "2026-12-23",
+  "summary": "Hardware wallet maker **Trezor** (SatoshiLabs) ships the **Trezor Safe 7** with a quantum-ready internal security architecture using **`SLH-DSA-128`** (FIPS 205) to verify the bootloader on every startup (with firmware update verification planned next) and an **`ML-DSA-44`** (FIPS 204) device authentication certificate. Open-source **`trezor-firmware`** also hosts active PRs for Merkle-tree PQ secure boot (`#8132`) and `leanSPHINCS` Ethereum accounts (`#8519`). On-chain transaction signing remains classical pending blockchain protocol upgrades.",
+  "products": [
+    {
+      "name": "Trezor Safe 7 Quantum-Ready Boot & Device Attestation",
+      "type": "Hardware Wallet Secure Boot & Authenticity",
+      "surface": "SLH-DSA-128 (Bootloader) · ML-DSA-44 (Device Certificate) · Hybrid Boot",
+      "status": "ready",
+      "statusLabel": "Shipped (Safe 7)",
+      "details": [
+        "Uses NIST-standardized `SLH-DSA-128` (`FIPS 205`) in the factory-provisioned boardloader to verify the bootloader on every startup (paired with classical signature checks in a hybrid boot process); Trezor states extension to firmware updates is planned.",
+        "Includes a factory device certificate signed with `ML-DSA-44` (`FIPS 204`) to authenticate device integrity."
+      ]
+    },
+    {
+      "name": "trezor-firmware PQC Development PRs",
+      "type": "Open-Source Hardware Wallet Firmware",
+      "surface": "Merkle-Tree SLH-DSA+EC Boot (#8132) · leanSPHINCS (#8519)",
+      "status": "in-progress",
+      "statusLabel": "Open PRs",
+      "details": [
+        "PR `#8132` (opened October 23, 2026) adds a Merkle-tree firmware signing scheme with an `SLH-DSA` + elliptic-curve root covering the bootloader and firmware variants.",
+        "PR `#8519` (opened December 9, 2026) adds `leanSPHINCS` stateless hash-based signatures to `trezor-crypto` for future post-quantum Ethereum accounts."
+      ]
+    },
+    {
+      "name": "On-Chain Cryptocurrency Transaction Signing",
+      "type": "Blockchain Wallet Signing Layer",
+      "surface": "Classical ECDSA / Schnorr / EdDSA",
+      "status": "impacted",
+      "statusLabel": "Classical (Chain-Dependent)",
+      "details": [
+        "Trezor explicitly notes that no hardware wallet can make cryptocurrency holdings fully quantum-proof until Bitcoin and other underlying blockchains adopt post-quantum transaction signature standards."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Trezor — What Quantum-Ready Crypto Security Means and Why It Matters (SLH-DSA-128 & ML-DSA-44)",
+      "url": "https://trezor.io/blog/security/what-quantum-ready-crypto-security-means-and-why-it-matters"
+    },
+    {
+      "label": "Trezor — Trezor Safe 7 Product Specifications (Quantum-Ready Architecture)",
+      "url": "https://trezor.io/trezor-safe-7"
+    },
+    {
+      "label": "GitHub — trezor/trezor-firmware PR #8132: PQ Secure Boot (Merkle-Tree SLH-DSA+EC)",
+      "url": "https://github.com/trezor/trezor-firmware/pull/8132"
+    },
+    {
+      "label": "GitHub — trezor/trezor-firmware PR #8519: leanSPHINCS for Post-Quantum Ethereum Accounts",
+      "url": "https://github.com/trezor/trezor-firmware/pull/8519"
+    }
+  ]
+}

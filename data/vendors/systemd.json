@@ -1,0 +1,47 @@
+{
+  "id": "systemd",
+  "name": "systemd",
+  "group": "os-linux",
+  "cryptoStack": "systemd v263 · systemd-resolved (ML-DSA-44 DNSSEC Alg 18) · WireGuard PresharedKey=",
+  "posture": "Shipped ML-DSA-44 DNSSEC verification in systemd-resolved (v263, Dec 17, 2026) and supports symmetric WireGuard PresharedKey= in systemd-networkd",
+  "roadmapUrl": "https://github.com/systemd/systemd/releases/tag/v263",
+  "updated": "2026-12-23",
+  "summary": "**systemd** provides core Linux init, networking, and DNS resolution daemons. **systemd v263** (December 17, 2026) shipped **`ML-DSA-44` DNSSEC verification** (DNSSEC algorithm `18`, per `draft-westerbaan-dnssec-mldsa`) in **`systemd-resolved`** when the underlying OpenSSL provider supports it (PR `#43750`, merged September 24, 2026). Separately, **`systemd-networkd`** supports WireGuard `PresharedKey=` to mix a symmetric key into public-key cryptography for post-quantum resistance.",
+  "products": [
+    {
+      "name": "systemd-resolved (DNSSEC Verification)",
+      "type": "Linux Stub DNS Resolver",
+      "surface": "ML-DSA-44 (DNSSEC Algorithm 18) · OpenSSL Provider · v263+",
+      "status": "ready",
+      "statusLabel": "Shipped (v263 · Dec 17, 2026)",
+      "details": [
+        "Release `v263` (December 17, 2026) adds pure `ML-DSA-44` DNSSEC signature verification (algorithm `18`) in `systemd-resolved` via OpenSSL when the provider supports it (`#43750`, merged September 24, 2026).",
+        "Reports the algorithm as unsupported only when OpenSSL lacks support, and treats key-import and verification failures as hard errors; verified against the `draft-westerbaan-dnssec-mldsa` test vector and negative tests."
+      ]
+    },
+    {
+      "name": "systemd-networkd (WireGuard PresharedKey=)",
+      "type": "Linux Network Configuration Daemon",
+      "surface": "WireGuard [WireGuardPeer] PresharedKey= · Symmetric Mix-In",
+      "status": "ready",
+      "statusLabel": "Available (Symmetric PSK)",
+      "details": [
+        "The `PresharedKey=` setting in `systemd.netdev` accepts an optional WireGuard pre-shared key (e.g., from `wg genpsk`) to add a symmetric-key layer mixed into public-key cryptography for post-quantum resistance, supporting encrypted credentials via the `@` prefix."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub — systemd v263 Release Notes (ML-DSA-44 DNSSEC in systemd-resolved, Dec 17, 2026)",
+      "url": "https://github.com/systemd/systemd/releases/tag/v263"
+    },
+    {
+      "label": "GitHub — systemd PR #43750: resolved: add ML-DSA-44 DNSSEC verification (Merged Sep 24, 2026)",
+      "url": "https://github.com/systemd/systemd/pull/43750"
+    },
+    {
+      "label": "GitHub — systemd man/systemd.netdev.xml (WireGuard PresharedKey=)",
+      "url": "https://github.com/systemd/systemd/blob/main/man/systemd.netdev.xml"
+    }
+  ]
+}

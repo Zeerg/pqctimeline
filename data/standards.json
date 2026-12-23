@@ -146,7 +146,7 @@
       "blocker": "Card-present EMV chips and POS terminals have tight smartcard memory and contactless latency budgets; TR-34 key block exchange and card network PQC profiles are not yet finalized.",
       "impactedEcosystem": "AWS Payment Cryptography, Stripe, Card Acquirers, Payment HSMs (Thales payShield), EMV Smartcards, POS Terminals",
       "mitigationNow": "Enable hybrid `ML-KEM` PQ-TLS on all payment API endpoints (AWS Payment Cryptography, Stripe, issuer APIs) today and enforce `AES-256` / `TR-31` symmetric key blocks where supported.",
-      "summary": "While cloud payment APIs already negotiate hybrid `ML-KEM` TLS at the edge, card-present EMV offline data authentication and inter-bank TR-34 key exchange remain classical until PCI SSC, EMVCo, and ANSI X9 publish PQC profiles.",
+      "summary": "While cloud payment APIs already negotiate hybrid `ML-KEM` TLS at the edge, card-present EMV offline data authentication and inter-bank TR-34 key exchange remain classical until PCI SSC, EMVCo (which issued its second quantum position statement on Aug 24, 2026), and ANSI X9 publish PQC profiles.",
       "url": "https://x9.org/new-x9-report-migrating-to-post-quantum-cryptography/",
       "references": [
         {
@@ -160,6 +160,10 @@
         {
           "label": "PCI SSC Blog: Preparing for Post-Quantum Cryptography",
           "url": "https://blog.pcisecuritystandards.org/the-quantum-leap-preparing-for-post-quantum-cryptography-featuring-futurex"
+        },
+        {
+          "label": "EMVCo Insight: Quantum Computing and EMV Chip (updated with Aug 24, 2026 Position Statement)",
+          "url": "https://www.emvco.com/news-publications/quantum-computing-and-emv-chip-whats-the-threat/"
         }
       ]
     },
@@ -2990,6 +2994,130 @@
         {
           "label": "NIST SP 800-208 (LMS & XMSS Stateful Hash-Based Signatures)",
           "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
+        }
+      ]
+    },
+    {
+      "id": "etsi-ts-119-312-esi-pqc",
+      "name": "ETSI TS 119 312 V2.2.1 — Electronic Signatures Cryptographic Suites (PQC & Hybrid)",
+      "shortName": "ETSI TS 119 312 V2.2.1",
+      "domain": "eIDAS & Trust Services",
+      "body": "ETSI TC ESI",
+      "specRef": "ETSI TS 119 312 V2.2.1 (Dec 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published TS · Dec 2026",
+      "targetWindow": "Published Dec 2026 · EU Trust Service & EUDI Wallet Rollout",
+      "wireImpact": "Defines PQC & dual-signature hybrid formats across CAdES, PAdES, XAdES, and EUDI Wallet mobile SE deployments",
+      "replaces": "Classical-only RSA/ECDSA/EdDSA electronic signature and timestamping suites in EU trust infrastructures",
+      "blocker": "Normative suite specification is published (`V2.2.1`, Dec 2026; updated from `V2.1.1`, Jun 2026); Qualified Trust Service Providers (QTSPs), HSMs, QSCDs, and EUDI Wallet mobile secure elements are still transitioning to certified `ML-DSA`/`SLH-DSA` implementations.",
+      "impactedEcosystem": "EU QTSPs, eIDAS 2.0 EUDI Wallet implementers, QSCD/HSM vendors, document-signing platforms (PAdES/CAdES/XAdES), relying parties",
+      "mitigationNow": "Align trust-service roadmaps with `ML-DSA-65`/`ML-DSA-87` (recommended by ECCG ACM; `ML-DSA-44` only where constrained) and prepare dual-signature hybrid verification in signature validation services.",
+      "summary": "ETSI `TS 119 312 V2.2.1` (December 2026) updates the European cryptographic suite baseline for electronic signatures and trust infrastructures, adding normative profiles for `ML-DSA`, `SLH-DSA`, `LMS`/`XMSS`, hybrid digital signature modes, `ML-KEM` parameter sets and hybrid KEMs, privacy-preserving primitives, and mobile Secure Element hybrid requirements for EUDI Wallet deployments.",
+      "url": "https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf",
+      "references": [
+        {
+          "label": "ETSI TS 119 312 V2.2.1 (2026-12): Electronic Signatures and Trust Infrastructures; Cryptographic Suites (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf"
+        },
+        {
+          "label": "NIST FIPS 204 (ML-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+          "label": "NIST FIPS 205 (SLH-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/205/final"
+        }
+      ]
+    },
+    {
+      "id": "etsi-ts-104-145-qsets",
+      "name": "ETSI TS 104 145 V1.2.1 — Quantum-Safe Enterprise Transport Security (QSETS)",
+      "shortName": "ETSI TS 104 145 (QSETS)",
+      "domain": "Enterprise TLS & Inspection",
+      "body": "ETSI TC CYBER (QSC)",
+      "specRef": "ETSI TS 104 145 V1.2.1 (Aug 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published TS · Aug 2026",
+      "targetWindow": "Published Aug 2026 · Enterprise TLS Visibility Rollout",
+      "wireImpact": "Adds ML-KEM, X25519+ML-KEM-768, and ECDH+ML-KEM encapsulation operations for authorized TLS 1.3 middlebox key recovery",
+      "replaces": "Classical Diffie-Hellman Enterprise Transport Security (ETS) key recovery profiles",
+      "blocker": "Specification finalized (`V1.2.1`, Aug 2026, updated from `V1.1.1`, Jun 2026); enterprise TLS inspection middleboxes, proxies, and data-center operators have not yet widely shipped native QSETS interoperability.",
+      "impactedEcosystem": "Enterprise network operators, data-center load balancers, TLS inspection middleboxes, regulated financial/telecom compliance monitoring",
+      "mitigationNow": "Evaluate whether active TLS 1.3 inspection appliances support hybrid `X25519MLKEM768` pass-through or termination today without forcing classical downgrade.",
+      "summary": "ETSI `TS 104 145 V1.2.1` (August 2026) specifies the Quantum-Safe Enterprise Transport Security (QSETS) profile preserving Middlebox Security Profile (MSP) enterprise visibility for TLS 1.3 while replacing quantum-vulnerable Diffie-Hellman key exchange with `ML-KEM`, `X25519` + `ML-KEM-768`, and `ECDH` + `ML-KEM` encapsulation.",
+      "url": "https://www.etsi.org/deliver/etsi_ts/104100_104199/104145/01.02.01_60/ts_104145v010201p.pdf",
+      "references": [
+        {
+          "label": "ETSI TS 104 145 V1.2.1 (2026-08): Quantum-Safe Enterprise Transport Security (QSETS) (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/104100_104199/104145/01.02.01_60/ts_104145v010201p.pdf"
+        },
+        {
+          "label": "NIST FIPS 203 (ML-KEM Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/203/final"
+        }
+      ]
+    },
+    {
+      "id": "etsi-ts-104-146-aqshke",
+      "name": "ETSI TS 104 146 V1.1.1 — Authenticated Quantum Safe Hybrid Key Establishment (AQSHKE)",
+      "shortName": "ETSI TS 104 146 (AQSHKE)",
+      "domain": "Hybrid Key Exchange & QKD",
+      "body": "ETSI TC CYBER (QSC)",
+      "specRef": "ETSI TS 104 146 V1.1.1 (Aug 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published TS · Aug 2026",
+      "targetWindow": "Published Aug 2026 · Hybrid PQC / QKD Transport Rollout",
+      "wireImpact": "Combines hybrid quantum-safe key material (TS 103 744 KEMs / QKD) with quantum-safe peer authentication",
+      "replaces": "Unauthenticated or classical-only hybrid key-exchange combining layers",
+      "blocker": "First published version (`V1.1.1`, Aug 2026); commercial link encryptors, MACsec appliances, and QKD key-management gateways require product certification and interoperable profile adoption.",
+      "impactedEcosystem": "Optical/MACsec link encryptor vendors, QKD network operators, EuroQCI integrators, telecom core and defense network architects",
+      "mitigationNow": "Prefer defense-in-depth hybrid key establishment (`X25519MLKEM768` / `SecP384r1MLKEM1024`) on WAN/TLS links today and align QKD+PQC pilots with `ETSI GS QKD 014` and `TS 103 744` interfaces.",
+      "summary": "ETSI `TS 104 146 V1.1.1` (August 2026) specifies the Authenticated Quantum-Safe Hybrid Key Establishment (AQSHKE) protocol, combining quantum-safe cryptographic key material (referencing `ETSI TS 103 744` and `ETSI GS QKD 004`/`014`) with a quantum-safe authentication mechanism between two communicating entities.",
+      "url": "https://www.etsi.org/deliver/etsi_ts/104100_104199/104146/01.01.01_60/ts_104146v010101p.pdf",
+      "references": [
+        {
+          "label": "ETSI TS 104 146 V1.1.1 (2026-08): Authenticated Quantum Safe Hybrid Key Establishment (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/104100_104199/104146/01.01.01_60/ts_104146v010101p.pdf"
+        },
+        {
+          "label": "ETSI TS 103 744 V1.2.2: Quantum-Safe Hybrid Key Exchanges (PDF)",
+          "url": "https://www.etsi.org/deliver/etsi_ts/103700_103799/103744/01.02.02_60/ts_103744v010202p.pdf"
+        }
+      ]
+    },
+    {
+      "id": "w3c-vc-di-quantum-resistant",
+      "name": "W3C Verifiable Credentials — Quantum-Resistant Cryptosuites v1.0",
+      "shortName": "W3C VC Quantum-Resistant",
+      "domain": "Digital Identity & Credentials",
+      "body": "W3C Verifiable Credentials WG",
+      "specRef": "W3C FPWD (Jun 16, 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Working Draft · Jun 2026",
+      "targetWindow": "2026–2028+ (Recommendation Track)",
+      "wireImpact": "Much larger Verifiable Credential proof payloads (~2.4–4.6 KB ML-DSA, ~7.8–29.8 KB SLH-DSA-s, ~0.7–1.3 KB FALCON)",
+      "replaces": "Classical ECDSA (`P-256`/`P-384`), EdDSA (`Ed25519`), and BBS Data Integrity cryptosuites",
+      "blocker": "First Public Working Draft explicitly marked experimental and not for production use; wallet payload constraints, QR-code transport limits, and final FIPS 206 (`FN-DSA`/FALCON) alignment remain open.",
+      "impactedEcosystem": "Digital identity wallets, Verifiable Credential issuers/verifiers, DID resolvers, decentralized identity SDKs, government digital ID programs",
+      "mitigationNow": "Design Verifiable Credential schemas and wallet storage/transport layers with algorithm agility and headroom for multi-kilobyte `ML-DSA` proof objects.",
+      "summary": "Published June 16, 2026 as a W3C First Public Working Draft on the Recommendation track, Quantum-Resistant Cryptosuites v1.0 defines Data Integrity signature cryptosuites for Verifiable Credentials using `ML-DSA-44`/`65`/`87`, `SLH-DSA-SHA2-128s`/`192s`/`256s`, and `FALCON-512`/`1024`.",
+      "url": "https://www.w3.org/TR/vc-di-quantum-resistant-1.0/",
+      "references": [
+        {
+          "label": "W3C First Public Working Draft: Quantum-Resistant Cryptosuites v1.0 (Jun 16, 2026)",
+          "url": "https://www.w3.org/TR/vc-di-quantum-resistant-1.0/"
+        },
+        {
+          "label": "NIST FIPS 204 (ML-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final"
+        },
+        {
+          "label": "NIST FIPS 205 (SLH-DSA Standard)",
+          "url": "https://csrc.nist.gov/pubs/fips/205/final"
         }
       ]
     }

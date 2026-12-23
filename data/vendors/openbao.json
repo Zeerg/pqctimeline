@@ -1,0 +1,63 @@
+{
+  "id": "openbao",
+  "name": "OpenBao",
+  "group": "os-linux",
+  "cryptoStack": "OpenBao v2.7.x (ML-DSA FIPS 204 · Hybrid & Pure-PQC TLS) · Transit ML-KEM RFC",
+  "posture": "Shipped ML-DSA in PKI/Transit and hybrid/pure-PQC TLS listeners (incl. MLKEM1024) in v2.7.0 (Sep 2026); Transit ML-KEM encryption remains in RFC",
+  "roadmapUrl": "https://openbao.org/community/rfcs/pqc/",
+  "updated": "2026-12-23",
+  "summary": "**OpenBao** (Linux Foundation open-source Vault fork) shipped major post-quantum cryptography support in **v2.7.0** (September 23, 2026; patched through **v2.7.4** on December 17, 2026). Release v2.7 adds **`ML-DSA` (`FIPS 204`)** across PKI (CA/CSR/leaf) and Transit (`mldsa-44`, `mldsa-65`, `mldsa-87`), plus hybrid and pure-PQC TLS listeners (`SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `X25519MLKEM768`, `MLKEM1024`, and `ML-DSA` certificates). **`ML-KEM` encryption** in the Transit secrets engine remains under RFC.",
+  "products": [
+    {
+      "name": "OpenBao v2.7 PKI & Transit ML-DSA",
+      "type": "Secrets Management & Internal CA",
+      "surface": "FIPS 204 · mldsa-44 / mldsa-65 / mldsa-87 · CA / CSR / Leaf / Sign-Verify",
+      "status": "ready",
+      "statusLabel": "GA (v2.7.0+)",
+      "details": [
+        "PKI secrets engine supports `ML-DSA` (`FIPS 204`) for all CA, CSR, and leaf certificate actions (`GH-3903`); OpenBao notes Go's OCSP implementation does not support `ML-DSA`, making OCSP unusable with `ML-DSA` issuers.",
+        "Transit secrets engine supports generating, importing, and exporting `mldsa-44`, `mldsa-65`, and `mldsa-87` keys and creating/verifying pure `ML-DSA` signatures (`GH-3909`).",
+        "The v2.7.0 release announcement also notes `ML-DSA` and `ML-KEM` integration in the Certificate Authentication method."
+      ]
+    },
+    {
+      "name": "OpenBao v2.7 PQC & Hybrid TLS Listeners",
+      "type": "Server / Agent / Proxy TLS Transport",
+      "surface": "tls_key_exchange_preferences · X25519MLKEM768 · SecP256r1MLKEM768 · SecP384r1MLKEM1024 · MLKEM1024",
+      "status": "ready",
+      "statusLabel": "GA (v2.7.0+)",
+      "details": [
+        "Operators can configure `tls_key_exchange_preferences` on server, agent, and proxy listeners to enforce `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `X25519MLKEM768`, or pure `MLKEM1024` (`GH-3769`).",
+        "Listeners and outbound TLS connections support `ML-DSA` server and CA certificates."
+      ]
+    },
+    {
+      "name": "Transit ML-KEM Encryption",
+      "type": "Key Encapsulation Secrets Engine API",
+      "surface": "ML-KEM (FIPS 203) · HKDF Derivation · RFC",
+      "status": "in-progress",
+      "statusLabel": "RFC Proposed",
+      "details": [
+        "OpenBao's `transit-mlkem` RFC proposes adding `ML-KEM` encapsulation/derivation and one-shot `encrypt`/`decrypt` endpoints to the Transit secrets engine; it is tracked as a roadmap item rather than shipped in v2.7.0 release notes."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "OpenBao — Announcing OpenBao v2.7! (Post-Quantum Cryptography)",
+      "url": "https://openbao.org/blog/release-v2-7-0/"
+    },
+    {
+      "label": "OpenBao — 2.7.x Release Notes (v2.7.0 Sep 23, 2026 – v2.7.4 Dec 17, 2026)",
+      "url": "https://openbao.org/community/release-notes/2-7-0/"
+    },
+    {
+      "label": "OpenBao — Post-Quantum Cryptography Migration Roadmap RFC",
+      "url": "https://openbao.org/community/rfcs/pqc/"
+    },
+    {
+      "label": "OpenBao — ML-KEM for Transit RFC",
+      "url": "https://openbao.org/community/rfcs/transit-mlkem/"
+    }
+  ]
+}
