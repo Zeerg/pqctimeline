@@ -4630,5 +4630,204 @@
         "url": "https://www.redhat.com/en/blog/post-quantum-cryptography-red-hat-enterprise-linux-10"
       }
     ]
+  },
+  {
+    "id": "sftpgo-pqc",
+    "name": "SFTPGo 2.7+ / 2.8+ (SSH Hybrid KEX & ML-DSA Keys)",
+    "category": "infra",
+    "lang": "json",
+    "filename": "sftpgo-pqc.json",
+    "minVersion": "SFTPGo v2.7.0+ (KEX) · v2.8.0+ (ML-DSA)",
+    "support": "mlkem768x25519-sha256 & ssh-mldsa-*",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "SFTPGo builds on golang.org/x/crypto/ssh, which supports mlkem768x25519-sha256 for SSH key exchange and ssh-mldsa-44/65/87 host and user keys (v2.8.0+), but does not expose mlkem1024nistp384-sha384.",
+      "url": "https://github.com/drakkan/sftpgo/blob/main/internal/sftpd/server.go"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "sftpgo",
+      "sftp",
+      "ssh",
+      "mlkem768x25519-sha256",
+      "ml-dsa",
+      "ssh-mldsa-87",
+      "kex_algorithms"
+    ],
+    "summary": "Configures SFTPGo's `sftpd` daemon to prioritize `mlkem768x25519-sha256` hybrid SSH key exchange (added in `v2.7.0`) and `ssh-mldsa-44` / `ssh-mldsa-65` / `ssh-mldsa-87` host and user keys (added in `v2.8.0`).",
+    "note": "In `sftpgo.json`, `sftpd.kex_algorithms` overrides the default key exchange preference list and `sftpd.host_key_algorithms` restricts accepted host key signature algorithms. Because SFTPGo delegates SSH cryptography to `golang.org/x/crypto/ssh` (`v0.62.0`), `mlkem1024nistp384-sha384` is not currently available for SSH key exchange.",
+    "verify": {
+      "hybrid": "ssh -o KexAlgorithms=mlkem768x25519-sha256 -p 2022 user@{{domain}} exit",
+      "cnsa2": "ssh -vv -p 2022 user@{{domain}} 2>&1 | grep -i 'kex: algorithm'",
+      "compat": "ssh -o KexAlgorithms=mlkem768x25519-sha256,curve25519-sha256 -p 2022 user@{{domain}} exit"
+    },
+    "templates": {
+      "hybrid": [
+        "{",
+        "  \"sftpd\": {",
+        "    \"bindings\": [{ \"port\": 2022, \"address\": \"\", \"apply_proxy_config\": true }],",
+        "    \"kex_algorithms\": [",
+        "      \"mlkem768x25519-sha256\",",
+        "      \"curve25519-sha256\",",
+        "      \"ecdh-sha2-nistp256\"",
+        "    ],",
+        "    \"host_key_algorithms\": [",
+        "      \"ssh-mldsa-65\",",
+        "      \"ssh-mldsa-87\",",
+        "      \"ssh-ed25519\"",
+        "    ]",
+        "  }",
+        "}"
+      ],
+      "cnsa2": [
+        "{",
+        "  \"sftpd\": {",
+        "    \"bindings\": [{ \"port\": 2022, \"address\": \"\", \"apply_proxy_config\": true }],",
+        "    \"kex_algorithms\": [",
+        "      \"mlkem768x25519-sha256\",",
+        "      \"ecdh-sha2-nistp384\"",
+        "    ],",
+        "    \"host_key_algorithms\": [",
+        "      \"ssh-mldsa-87\"",
+        "    ]",
+        "  }",
+        "}"
+      ],
+      "compat": [
+        "{",
+        "  \"sftpd\": {",
+        "    \"bindings\": [{ \"port\": 2022, \"address\": \"\", \"apply_proxy_config\": true }],",
+        "    \"kex_algorithms\": [",
+        "      \"mlkem768x25519-sha256\",",
+        "      \"curve25519-sha256\",",
+        "      \"ecdh-sha2-nistp256\",",
+        "      \"ecdh-sha2-nistp384\",",
+        "      \"diffie-hellman-group14-sha256\"",
+        "    ],",
+        "    \"host_key_algorithms\": [",
+        "      \"ssh-mldsa-44\",",
+        "      \"ssh-ed25519\",",
+        "      \"ecdsa-sha2-nistp256\",",
+        "      \"rsa-sha2-256\"",
+        "    ]",
+        "  }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "SFTPGo v2.7.0 Release Notes: mlkem768x25519-sha256 Support",
+        "url": "https://github.com/drakkan/sftpgo/releases/tag/v2.7.0"
+      },
+      {
+        "label": "SFTPGo v2.8.0 Release Notes: ML-DSA Host and User Keys",
+        "url": "https://github.com/drakkan/sftpgo/releases/tag/v2.8.0"
+      },
+      {
+        "label": "SFTPGo Source: internal/sftpd/server.go",
+        "url": "https://github.com/drakkan/sftpgo/blob/main/internal/sftpd/server.go"
+      }
+    ]
+  },
+  {
+    "id": "knot-dns-pqc",
+    "name": "Knot DNS 3.6+ (ML-DSA-44 DNSSEC & DoT/DoQ)",
+    "category": "infra",
+    "lang": "yaml",
+    "filename": "knot-pqc.conf",
+    "minVersion": "Knot DNS 3.6.3+ · GnuTLS + leancrypto",
+    "support": "ML-DSA-44 DNSSEC (mldsa44)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Knot DNS 3.6 exposes policy.algorithm mldsa44 (default ksk-size 10496 bits) for DNSSEC signing when GnuTLS is linked against leancrypto, but knot.conf does not expose a per-listener TLS key exchange group setting for SecP384r1MLKEM1024 on DoT/DoQ listeners.",
+      "url": "https://www.knot-dns.cz/docs/3.6/html/reference.html"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "knot dns",
+      "dnssec",
+      "mldsa44",
+      "ml-dsa-44",
+      "dot",
+      "doq",
+      "gnutls",
+      "leancrypto"
+    ],
+    "summary": "Configures Knot DNS 3.6 authoritative server TLS/QUIC listeners (`listen-tls`, `listen-quic`) and DNSSEC zone signing with `mldsa44` (`ksk-size: 10496`) when GnuTLS is built with `leancrypto`.",
+    "note": "Per the Knot DNS 3.6 Reference Manual, `policy.algorithm: mldsa44` is only available if GnuTLS is linked against the `leancrypto` library; default `ksk-size` for `mldsa44` is `10496` bits. Changes to `listen-tls` and `listen-quic` require restarting `knotd` rather than reloading.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief",
+      "cnsa2": "dig +dnssec @{{domain}} {{domain}} DNSKEY",
+      "compat": "openssl s_client -connect {{domain}}:853 -servername {{domain}} -tls1_3 -brief"
+    },
+    "templates": {
+      "hybrid": [
+        "# knot-pqc.conf — Knot DNS 3.6+ DoT/DoQ + ML-DSA-44 DNSSEC (requires GnuTLS + leancrypto)",
+        "server:",
+        "  listen: 0.0.0.0@53",
+        "  listen-tls: 0.0.0.0@853",
+        "  listen-quic: 0.0.0.0@853",
+        "  cert-file: /etc/knot/certs/{{domain}}-fullchain.pem",
+        "  key-file: /etc/knot/certs/{{domain}}-privkey.pem",
+        "",
+        "policy:",
+        "  - id: pqc-mldsa44",
+        "    algorithm: mldsa44",
+        "    ksk-size: 10496",
+        "",
+        "zone:",
+        "  - domain: {{domain}}",
+        "    dnssec-signing: on",
+        "    dnssec-policy: pqc-mldsa44"
+      ],
+      "cnsa2": [
+        "# knot-pqc.conf — Knot DNS 3.6+ DNSSEC mldsa44 & DoT/DoQ Listeners",
+        "# GAP: knot.conf has no explicit ML-KEM-1024 TLS group directive; verify GnuTLS priority policy externally.",
+        "server:",
+        "  listen: 0.0.0.0@53",
+        "  listen-tls: 0.0.0.0@853",
+        "  listen-quic: 0.0.0.0@853",
+        "  cert-file: /etc/knot/certs/{{domain}}-fullchain.pem",
+        "  key-file: /etc/knot/certs/{{domain}}-privkey.pem",
+        "",
+        "policy:",
+        "  - id: pqc-mldsa44",
+        "    algorithm: mldsa44",
+        "    ksk-size: 10496",
+        "",
+        "zone:",
+        "  - domain: {{domain}}",
+        "    dnssec-signing: on",
+        "    dnssec-policy: pqc-mldsa44"
+      ],
+      "compat": [
+        "# knot-pqc.conf — Knot DNS 3.6+ Transitional (Classical ECDSA P-256 DNSSEC + DoT/DoQ)",
+        "server:",
+        "  listen: 0.0.0.0@53",
+        "  listen-tls: 0.0.0.0@853",
+        "  listen-quic: 0.0.0.0@853",
+        "  cert-file: /etc/knot/certs/{{domain}}-fullchain.pem",
+        "  key-file: /etc/knot/certs/{{domain}}-privkey.pem",
+        "",
+        "policy:",
+        "  - id: classical-ecdsa",
+        "    algorithm: ecdsap256sha256",
+        "",
+        "zone:",
+        "  - domain: {{domain}}",
+        "    dnssec-signing: on",
+        "    dnssec-policy: classical-ecdsa"
+      ]
+    },
+    "references": [
+      {
+        "label": "Knot DNS 3.6 Reference Manual (policy.algorithm mldsa44, listen-tls, listen-quic)",
+        "url": "https://www.knot-dns.cz/docs/3.6/html/reference.html"
+      },
+      {
+        "label": "Knot DNS 3.6 Operation Manual",
+        "url": "https://www.knot-dns.cz/docs/3.6/html/operation.html"
+      }
+    ]
   }
 ]

@@ -1,0 +1,57 @@
+{
+  "id": "ledger",
+  "name": "Ledger",
+  "group": "hw-pki",
+  "cryptoStack": "ledger-secure-sdk (lib_cxng ML-KEM & ML-DSA/HashML-DSA) · ledger-device-rust-sdk · Ledger Donjon SCA",
+  "posture": "Merged ML-KEM (FIPS 203) and ML-DSA/HashML-DSA (FIPS 204) C and Rust SDK APIs in July 2026; wallet app integrations remain in progress or classical",
+  "roadmapUrl": "https://github.com/LedgerHQ/ledger-secure-sdk/pull/1616",
+  "updated": "2026-12-23",
+  "summary": "Hardware wallet vendor **Ledger** merged **FIPS 203 `ML-KEM`** (`ML-KEM-512/768/1024`) and **FIPS 204 `ML-DSA`** (`ML-DSA-44/65`, optional `ML-DSA-87`, plus `HashML-DSA`) implementations into **`ledger-secure-sdk`** (`lib_cxng`) on July 2, 2026, followed by Rust bindings in **`ledger-device-rust-sdk`** on July 6, 2026. Ledger's security evaluation lab (**Donjon**) also publishes side-channel attack research against unprotected and masked `ML-KEM` / Kyber-768 implementations. Blockchain device apps remain classical or in early PR exploration.",
+  "products": [
+    {
+      "name": "Ledger Secure SDK (C) & Device Rust SDK PQC Primitives",
+      "type": "Hardware Wallet Cryptographic SDK",
+      "surface": "ML-KEM-512/768/1024 · ML-DSA-44/65(/87) · HashML-DSA",
+      "status": "ready",
+      "statusLabel": "Merged in SDK (Jul 2026)",
+      "details": [
+        "`LedgerHQ/ledger-secure-sdk` PR `#1616` (merged July 2, 2026) adds `ML-KEM-512`, `ML-KEM-768`, and `ML-KEM-1024` (`FIPS 203`) in `lib_cxng/include/lcx_mlkem.h`.",
+        "`LedgerHQ/ledger-secure-sdk` PR `#1617` (merged July 2, 2026) adds `ML-DSA-44`, `ML-DSA-65`, optional `ML-DSA-87` (`HAVE_MLDSA_87`), and `HashML-DSA` pre-hash modes (`SHA-256`, `SHA-512`, `SHA3-256`, `SHA3-512`, `SHAKE128`, `SHAKE256`) in `lib_cxng/include/lcx_mldsa.h`.",
+        "`LedgerHQ/ledger-device-rust-sdk` PR `#408` (merged July 6, 2026) exposes `mlkem.rs` and `mldsa.rs` Rust APIs wrapping the C SDK implementations."
+      ]
+    },
+    {
+      "name": "Ledger Device Apps & On-Chain Transaction Signing",
+      "type": "Hardware Wallet Blockchain Applications",
+      "surface": "Classical ECDSA / EdDSA · Early PQ App PRs",
+      "status": "in-progress",
+      "statusLabel": "Early App Integration",
+      "details": [
+        "Production blockchain apps continue to use classical elliptic-curve signatures while major networks remain classical; developer PRs and SRAM analyses are exploring PQ key and transaction handling on constrained Secure Element hardware.",
+        "Ledger Donjon has published side-channel attack studies highlighting masking and deep-learning leakage risks in software `ML-KEM` / Kyber-768 implementations."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub — LedgerHQ/ledger-secure-sdk PR #1616: Add ML-KEM Support (Merged Jul 2, 2026)",
+      "url": "https://github.com/LedgerHQ/ledger-secure-sdk/pull/1616"
+    },
+    {
+      "label": "GitHub — LedgerHQ/ledger-secure-sdk PR #1617: Add ML-DSA Support (Merged Jul 2, 2026)",
+      "url": "https://github.com/LedgerHQ/ledger-secure-sdk/pull/1617"
+    },
+    {
+      "label": "GitHub — LedgerHQ/ledger-device-rust-sdk PR #408: Enable ML-KEM and ML-DSA for Rust Apps (Merged Jul 6, 2026)",
+      "url": "https://github.com/LedgerHQ/ledger-device-rust-sdk/pull/408"
+    },
+    {
+      "label": "Ledger Donjon — Non-Profiled Deep Learning Side-Channel Attacks on ML-KEM",
+      "url": "https://donjon.ledger.com/blog/non-profiled-deep-learning-sca-ml-kem/"
+    },
+    {
+      "label": "Ledger Donjon — A Second-Order Side-Channel Attack on Masked Kyber768",
+      "url": "https://donjon.ledger.com/blog/second-order-side-channel-attack-masked-kyber768/"
+    }
+  ]
+}

@@ -2668,5 +2668,117 @@
         "url": "https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster"
       }
     ]
+  },
+  {
+    "id": "istio-ambient-ztunnel-pqc",
+    "name": "Istio Ambient Mesh (ztunnel & COMPLIANCE_POLICY=pqc)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "istio-ambient-pqc.yaml",
+    "minVersion": "Istio 1.32.2+ (Ambient ztunnel)",
+    "support": "Default X25519MLKEM768 (ztunnel)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Istio's experimental COMPLIANCE_POLICY=pqc enforces TLS 1.3, X25519MLKEM768, and AES-GCM suites across istiod, Envoy, gRPC Go/C++ SDKs, and ztunnel; it does not provide an ML-KEM-1024-only policy value.",
+      "url": "https://istio.io/latest/docs/reference/commands/pilot-discovery/"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "istio",
+      "ambient",
+      "ztunnel",
+      "hbone",
+      "COMPLIANCE_POLICY",
+      "X25519MLKEM768",
+      "kubernetes"
+    ],
+    "summary": "Enables default hybrid `X25519MLKEM768` HBONE mTLS in Istio `1.32.2+` Ambient `ztunnel` and documents strict experimental `COMPLIANCE_POLICY=pqc` enforcement across `istiod`, Envoy, gRPC SDKs, and `ztunnel`.",
+    "note": "In Istio `1.32.2`, `ztunnel` switched to preferring `X25519MLKEM768` by default for `ztunnel`-to-`ztunnel` connections (previously it picked `X25519` unless `COMPLIANCE_POLICY=pqc` was set). Setting `COMPLIANCE_POLICY=pqc` overrides user preferences to enforce TLS 1.3, `X25519MLKEM768`, `TLS_AES_128_GCM_SHA256`, and `TLS_AES_256_GCM_SHA384` (experimental).",
+    "verify": {
+      "hybrid": "kubectl -n istio-system exec ds/ztunnel -- env | grep -E 'COMPLIANCE_POLICY|ISTIO'",
+      "cnsa2": "kubectl -n istio-system get deploy istiod -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name==\"COMPLIANCE_POLICY\")].value}'",
+      "compat": "istioctl version"
+    },
+    "templates": {
+      "hybrid": [
+        "# istio-ambient-pqc.yaml — Istio 1.32.2+ Ambient Mesh (Default ztunnel X25519MLKEM768)",
+        "# ztunnel 1.32.2+ prefers X25519MLKEM768 by default for ztunnel-to-ztunnel HBONE mTLS.",
+        "apiVersion: apps/v1",
+        "kind: DaemonSet",
+        "metadata:",
+        "  name: ztunnel",
+        "  namespace: istio-system",
+        "spec:",
+        "  template:",
+        "    spec:",
+        "      containers:",
+        "        - name: istio-proxy",
+        "          env:",
+        "            - name: COMPLIANCE_POLICY",
+        "              value: \"\""
+      ],
+      "cnsa2": [
+        "# istio-ambient-pqc.yaml — Experimental COMPLIANCE_POLICY=pqc (No ML-KEM-1024 Policy Value)",
+        "# GAP: Enforces TLS 1.3 + X25519MLKEM768 + AES-128/256-GCM across istiod/Envoy/gRPC/ztunnel only.",
+        "apiVersion: apps/v1",
+        "kind: Deployment",
+        "metadata:",
+        "  name: istiod",
+        "  namespace: istio-system",
+        "spec:",
+        "  template:",
+        "    spec:",
+        "      containers:",
+        "        - name: discovery",
+        "          env:",
+        "            - name: COMPLIANCE_POLICY",
+        "              value: \"pqc\"",
+        "---",
+        "apiVersion: apps/v1",
+        "kind: DaemonSet",
+        "metadata:",
+        "  name: ztunnel",
+        "  namespace: istio-system",
+        "spec:",
+        "  template:",
+        "    spec:",
+        "      containers:",
+        "        - name: istio-proxy",
+        "          env:",
+        "            - name: COMPLIANCE_POLICY",
+        "              value: \"pqc\""
+      ],
+      "compat": [
+        "# istio-ambient-pqc.yaml — Transitional Ambient Rollout (Unrestricted Fallback)",
+        "# Leaves COMPLIANCE_POLICY unset so non-PQC peers can still negotiate classical TLS 1.3.",
+        "apiVersion: apps/v1",
+        "kind: Deployment",
+        "metadata:",
+        "  name: istiod",
+        "  namespace: istio-system",
+        "spec:",
+        "  template:",
+        "    spec:",
+        "      containers:",
+        "        - name: discovery",
+        "          env:",
+        "            - name: COMPLIANCE_POLICY",
+        "              value: \"\""
+      ]
+    },
+    "references": [
+      {
+        "label": "Istio 1.32.2 Release Notes: ztunnel Default X25519MLKEM768",
+        "url": "https://istio.io/latest/news/releases/1.32.x/announcing-1.32.2/"
+      },
+      {
+        "label": "Istio Reference: pilot-discovery (COMPLIANCE_POLICY=pqc)",
+        "url": "https://istio.io/latest/docs/reference/commands/pilot-discovery/"
+      },
+      {
+        "label": "Istio GitHub Release 1.32.2",
+        "url": "https://github.com/istio/istio/releases/tag/1.32.2"
+      }
+    ]
   }
 ]

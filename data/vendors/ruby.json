@@ -1,0 +1,52 @@
+{
+  "id": "ruby",
+  "name": "Ruby (openssl gem)",
+  "group": "os-linux",
+  "cryptoStack": "Ruby 4.0 · openssl gem v4.0.0 / v4.1.0 · OpenSSL 3.5+ / AWS-LC / LibreSSL",
+  "posture": "openssl gem v4.0.0 added TLS group/sigalg APIs (groups=, group, sigalgs=); v4.1.0 (Dec 14, 2026) added PKey#encapsulate/#decapsulate for KEMs and OpenSSL::HPKE",
+  "roadmapUrl": "https://github.com/ruby/openssl/releases/tag/v4.1.0",
+  "updated": "2026-12-23",
+  "summary": "The **Ruby** standard library's **`openssl` gem** exposes post-quantum TLS and KEM APIs when linked against PQC-capable backends such as OpenSSL `3.5+`. **`openssl` v4.0.0** (December 15, 2025, bundled in **Ruby 4.0.0** on December 25, 2025) renamed `SSLContext#ecdh_curves=` to `#groups=` (retaining the alias) and added `SSLSocket#group`, `SSLContext#sigalgs=`, and `#sigalg`/`#peer_sigalg`. **`openssl` v4.1.0** (December 14, 2026) added **`OpenSSL::PKey::PKey#encapsulate` / `#decapsulate`** for KEMs, **`OpenSSL::HPKE`**, and `PKey#get_param`.",
+  "products": [
+    {
+      "name": "openssl gem v4.1.0 (KEM & HPKE APIs)",
+      "type": "Ruby Cryptographic Standard Library Gem",
+      "surface": "PKey#encapsulate / #decapsulate · OpenSSL::HPKE · PKey#get_param",
+      "status": "ready",
+      "statusLabel": "GA (v4.1.0 · Dec 14, 2026)",
+      "details": [
+        "Released December 14, 2026: adds `OpenSSL::PKey::PKey#encapsulate` and `#decapsulate` (`#1062`) enabling Ruby applications to invoke OpenSSL 3.x provider KEMs (such as `ML-KEM` on OpenSSL 3.5+).",
+        "Adds the `OpenSSL::HPKE` module (`#1061`) for Hybrid Public Key Encryption and `OpenSSL::PKey::PKey#get_param` (`#1078`) for reading provider-backed key parameters."
+      ]
+    },
+    {
+      "name": "Ruby 4.0.0 & openssl gem v4.0.0 (TLS Group & Sigalg APIs)",
+      "type": "Ruby Runtime & TLS Socket Binding",
+      "surface": "SSLContext#groups= · SSLSocket#group · sigalgs= · OpenSSL 3.5+ / AWS-LC",
+      "status": "ready",
+      "statusLabel": "GA (Ruby 4.0.0 / v4.0.0)",
+      "details": [
+        "Renamed `OpenSSL::SSL::SSLContext#ecdh_curves=` to `#groups=` (`#900`, keeping `#ecdh_curves=` as an alias) because TLS key-exchange groups are no longer restricted to ECDHE, enabling configuration of hybrid groups such as `X25519MLKEM768` on OpenSSL 3.5+.",
+        "Added `OpenSSL::SSL::SSLSocket#group`, `#sigalg`, and `#peer_sigalg` (`#908`) plus `SSLContext#sigalgs=` and `#client_sigalgs=` (`#895`), and added AWS-LC `1.66.0` compatibility (`#833`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub — ruby/openssl v4.1.0 Release Notes (Dec 14, 2026)",
+      "url": "https://github.com/ruby/openssl/releases/tag/v4.1.0"
+    },
+    {
+      "label": "GitHub — ruby/openssl v4.0.0 Release Notes (Dec 15, 2025)",
+      "url": "https://github.com/ruby/openssl/releases/tag/v4.0.0"
+    },
+    {
+      "label": "Ruby — Ruby 4.0.0 Released (bundles openssl 4.0.0, Dec 25, 2025)",
+      "url": "https://www.ruby-lang.org/en/news/2025/12/25/ruby-4-0-0-released/"
+    },
+    {
+      "label": "GitHub — ruby/openssl History.md (v4.1.0 & v4.0.0 Changelog)",
+      "url": "https://github.com/ruby/openssl/blob/master/History.md"
+    }
+  ]
+}
