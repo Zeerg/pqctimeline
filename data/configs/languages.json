@@ -4305,5 +4305,375 @@
         "url": "https://github.com/gpg/libgcrypt/blob/master/tests/t-kem.c"
       }
     ]
+  },
+  {
+    "id": "russh-rust-pqc",
+    "name": "Rust russh (SSH ML-KEM Hybrid KEX)",
+    "category": "lang",
+    "lang": "rust",
+    "filename": "russh_pqc.rs",
+    "minVersion": "russh v0.67.1 (kex-mlkem & kex-mlkem-nistp)",
+    "support": "mlkem768x25519 & RFC 10042 ML-KEM-1024",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "rust",
+      "russh",
+      "ssh",
+      "rfc 10042",
+      "mlkem768x25519-sha256",
+      "mlkem1024nistp384-sha384"
+    ],
+    "summary": "Configures Rust `russh` (`v0.67.1`) `client::Config` / `server::Config` `preferred.kex` preferences for `mlkem768x25519-sha256` and RFC 10042 NIST-curve hybrids (`mlkem768nistp256-sha256`, `mlkem1024nistp384-sha384`).",
+    "note": "Both `kex-mlkem` and `kex-mlkem-nistp` Cargo features are enabled by default in `russh v0.67.1`. `Preferred::DEFAULT` uses `SAFE_KEX_ORDER` (leading with `kex::MLKEM768X25519_SHA256`), while `kex::MLKEM1024NISTP384_SHA384` (RFC 10042) is opted in explicitly via `preferred.kex`. Always retain the strict-KEX and ext-info extension markers alongside your KEX list.",
+    "verify": {
+      "hybrid": "grep -nE 'MLKEM768X25519_SHA256|kex-mlkem' russh_pqc.rs",
+      "cnsa2": "grep -nE 'MLKEM1024NISTP384_SHA384|kex-mlkem-nistp' russh_pqc.rs",
+      "compat": "cargo tree -e features -i russh | grep -iE 'kex-mlkem|sntrup'"
+    },
+    "templates": {
+      "hybrid": [
+        "// russh_pqc.rs — russh v0.67.1 Hybrid Modern (mlkem768x25519-sha256 default)",
+        "// Default Cargo features already enable `aws-lc-rs`, `kex-mlkem`, and `kex-mlkem-nistp`.",
+        "use std::borrow::Cow;",
+        "use russh::{client, kex, Preferred};",
+        "",
+        "pub fn hybrid_client_config() -> client::Config {",
+        "    client::Config {",
+        "        preferred: Preferred {",
+        "            kex: Cow::Borrowed(&[",
+        "                kex::MLKEM768X25519_SHA256,",
+        "                kex::MLKEM768NISTP256_SHA256,",
+        "                kex::MLKEM1024NISTP384_SHA384,",
+        "                kex::EXTENSION_SUPPORT_AS_CLIENT,",
+        "                kex::EXTENSION_OPENSSH_STRICT_KEX_AS_CLIENT,",
+        "            ]),",
+        "            ..Preferred::DEFAULT",
+        "        },",
+        "        ..Default::default()",
+        "    }",
+        "}"
+      ],
+      "cnsa2": [
+        "// russh_pqc.rs — russh v0.67.1 CNSA 2.0 Level 5 (RFC 10042 mlkem1024nistp384-sha384)",
+        "use std::borrow::Cow;",
+        "use russh::{client, kex, Preferred};",
+        "",
+        "pub fn cnsa2_client_config() -> client::Config {",
+        "    client::Config {",
+        "        preferred: Preferred {",
+        "            kex: Cow::Borrowed(&[",
+        "                kex::MLKEM1024NISTP384_SHA384,",
+        "                kex::EXTENSION_SUPPORT_AS_CLIENT,",
+        "                kex::EXTENSION_OPENSSH_STRICT_KEX_AS_CLIENT,",
+        "            ]),",
+        "            ..Preferred::DEFAULT",
+        "        },",
+        "        ..Default::default()",
+        "    }",
+        "}"
+      ],
+      "compat": [
+        "// russh_pqc.rs — russh v0.67.1 Transitional (Preferred::DEFAULT + Classical Fallback)",
+        "use russh::client;",
+        "",
+        "pub fn compat_client_config() -> client::Config {",
+        "    // Preferred::DEFAULT uses SAFE_KEX_ORDER: mlkem768x25519-sha256 first, then curve25519.",
+        "    client::Config::default()",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "russh v0.67.1 Release Notes",
+        "url": "https://github.com/Eugeny/russh/releases/tag/v0.67.1"
+      },
+      {
+        "label": "russh PR #585: Add ML-KEM Post-Quantum Hybrid Key Exchange",
+        "url": "https://github.com/Eugeny/russh/pull/585"
+      },
+      {
+        "label": "russh Source: russh/src/kex/mod.rs",
+        "url": "https://github.com/Eugeny/russh/blob/v0.67.1/russh/src/kex/mod.rs"
+      },
+      {
+        "label": "russh Source: russh/src/kex/hybrid_mlkem_nistp.rs (RFC 10042)",
+        "url": "https://github.com/Eugeny/russh/blob/v0.67.1/russh/src/kex/hybrid_mlkem_nistp.rs"
+      },
+      {
+        "label": "russh Source: russh/src/negotiation.rs (Preferred & SAFE_KEX_ORDER)",
+        "url": "https://github.com/Eugeny/russh/blob/v0.67.1/russh/src/negotiation.rs"
+      }
+    ]
+  },
+  {
+    "id": "swift-crypto-pqc",
+    "name": "Apple swift-crypto (Cross-Platform ML-KEM / ML-DSA)",
+    "category": "lang",
+    "lang": "swift",
+    "filename": "SwiftCryptoPqc.swift",
+    "minVersion": "swift-crypto 5.0.0+ (Swift 6.2+, latest 5.4.0)",
+    "support": "ML-KEM-768/1024, X-Wing & ML-DSA-65/87",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "swift",
+      "swift-crypto",
+      "linux",
+      "ml-kem",
+      "ml-dsa",
+      "x-wing",
+      "fips 203",
+      "fips 204"
+    ],
+    "summary": "Uses Apple's open-source `swift-crypto` (`5.0.0+` / `5.4.0`, Swift 6.2+) cross-platform `Crypto` module on Linux/Windows/server-side Swift for `MLKEM768`, `MLKEM1024`, `XWingMLKEM768X25519`, `MLDSA65`, and `MLDSA87`.",
+    "note": "Distinct from the OS-bundled `apple-cryptokit-pqc` entry, `swift-crypto 5.0.0` (Sep 16, 2026) aligns the cross-platform API with Xcode 27 CryptoKit and adds `OneTimePrivateKey` (`consuming func decapsulate(_:)`). On Apple platforms it re-exports CryptoKit; on Linux/Windows it uses the BoringSSL/OpenSSL backing implementation.",
+    "verify": {
+      "hybrid": "grep -nE 'MLKEM768|XWingMLKEM768X25519|MLDSA65' SwiftCryptoPqc.swift",
+      "cnsa2": "grep -nE 'MLKEM1024|MLDSA87' SwiftCryptoPqc.swift",
+      "compat": "swift --version && grep -n 'swift-crypto' Package.swift"
+    },
+    "templates": {
+      "hybrid": [
+        "// SwiftCryptoPqc.swift — swift-crypto 5.0+ (Hybrid X-Wing + ML-DSA-65, Swift 6.2+)",
+        "// Package.swift: .package(url: \"https://github.com/apple/swift-crypto.git\", from: \"5.0.0\")",
+        "import Crypto",
+        "import Foundation",
+        "",
+        "func hybridExchangeAndSign(message: Data) throws -> Bool {",
+        "    // X-Wing hybrid KEM (ML-KEM-768 + X25519) with one-time decapsulation key",
+        "    let receiver = try XWingMLKEM768X25519.OneTimePrivateKey.generate()",
+        "    let encap = try receiver.publicKey.encapsulate()",
+        "    let sharedSecret = try receiver.decapsulate(encap.encapsulated)",
+        "    _ = sharedSecret",
+        "",
+        "    // ML-DSA-65 (FIPS 204 Level 3) signature",
+        "    let signer = try MLDSA65.PrivateKey()",
+        "    let sig = try signer.signature(for: message)",
+        "    return signer.publicKey.isValidSignature(sig, for: message)",
+        "}"
+      ],
+      "cnsa2": [
+        "// SwiftCryptoPqc.swift — swift-crypto 5.0+ (CNSA 2.0: ML-KEM-1024 & ML-DSA-87)",
+        "import Crypto",
+        "import Foundation",
+        "",
+        "func cnsa2KemAndSign(message: Data) throws -> Bool {",
+        "    let receiver = try MLKEM1024.OneTimePrivateKey.generate()",
+        "    let encap = try receiver.publicKey.encapsulate()",
+        "    let sharedSecret = try receiver.decapsulate(encap.encapsulated)",
+        "    _ = sharedSecret",
+        "",
+        "    let signer = try MLDSA87.PrivateKey()",
+        "    let sig = try signer.signature(for: message)",
+        "    return signer.publicKey.isValidSignature(sig, for: message)",
+        "}"
+      ],
+      "compat": [
+        "// SwiftCryptoPqc.swift — swift-crypto 5.0+ (Reusable MLKEM768 PrivateKey)",
+        "import Crypto",
+        "import Foundation",
+        "",
+        "func kemRoundTrip() throws -> Bool {",
+        "    let receiver = try MLKEM768.PrivateKey.generate()",
+        "    let encap = try receiver.publicKey.encapsulate()",
+        "    let decapped = try receiver.decapsulate(encap.encapsulated)",
+        "    return encap.sharedSecret == decapped",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "apple/swift-crypto 5.0.0 Release Notes (Swift 6.2 & OneTimePrivateKey)",
+        "url": "https://github.com/apple/swift-crypto/releases/tag/5.0.0"
+      },
+      {
+        "label": "apple/swift-crypto 5.4.0 Release Notes",
+        "url": "https://github.com/apple/swift-crypto/releases/tag/5.4.0"
+      },
+      {
+        "label": "apple/swift-crypto Source: Sources/Crypto/KEM/MLKEM.swift",
+        "url": "https://github.com/apple/swift-crypto/blob/5.4.0/Sources/Crypto/KEM/MLKEM.swift"
+      },
+      {
+        "label": "apple/swift-crypto Source: Sources/Crypto/Signatures/MLDSA.swift",
+        "url": "https://github.com/apple/swift-crypto/blob/5.4.0/Sources/Crypto/Signatures/MLDSA.swift"
+      }
+    ]
+  },
+  {
+    "id": "zig-std-crypto-pqc",
+    "name": "Zig std.crypto (ML-KEM & Hybrid KEM)",
+    "category": "lang",
+    "lang": "zig",
+    "filename": "pqc_kem.zig",
+    "minVersion": "Zig 0.15.2+ (ml_kem) · 0.16.0+ (hybrid_kem) · latest 0.17.1",
+    "support": "ML-KEM-512/768/1024 & Hybrid KEMs",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "zig",
+      "stdlib",
+      "ml-kem",
+      "hybrid-kem",
+      "x25519",
+      "p-384",
+      "fips 203"
+    ],
+    "summary": "Uses Zig's built-in standard library `std.crypto.kem.ml_kem` (`MLKem512`, `MLKem768`, `MLKem1024`) and `std.crypto.kem.hybrid` (`MlKem768X25519`, `MlKem768P256`, `MlKem1024P384`) with zero external dependencies.",
+    "note": "`std.crypto.kem.ml_kem` shipped in Zig `0.15.2`+; `std.crypto.kem.hybrid` (implementing `draft-irtf-cfrg-concrete-hybrid-kems` C2PRI combiner) shipped in Zig `0.16.0`+ (`0.17.1` current). Note that `KeyPair.generate(io)` and `PublicKey.encaps(io)` accept `std.Io`, and `hybrid_kem` variants return error unions (`!KeyPair`, `!EncapsulatedSecret`).",
+    "verify": {
+      "hybrid": "zig version && grep -nE 'MlKem768X25519|MLKem768' pqc_kem.zig",
+      "cnsa2": "zig version && grep -nE 'MLKem1024|MlKem1024P384' pqc_kem.zig",
+      "compat": "zig version && grep -nE 'MlKem768P256|MLKem768' pqc_kem.zig"
+    },
+    "templates": {
+      "hybrid": [
+        "// pqc_kem.zig — Zig 0.16+/0.17.1 Hybrid Modern (MlKem768X25519 / X-Wing)",
+        "const std = @import(\"std\");",
+        "const HybridKem = std.crypto.kem.hybrid.MlKem768X25519;",
+        "",
+        "pub fn hybridRoundTrip(io: std.Io) ![HybridKem.EncapsulatedSecret.shared_length]u8 {",
+        "    const kp = try HybridKem.KeyPair.generate(io);",
+        "    const enc = try kp.public_key.encaps(io);",
+        "    const ss_rx = try kp.secret_key.decaps(&enc.ciphertext);",
+        "    std.debug.assert(std.mem.eql(u8, &enc.shared_secret, &ss_rx));",
+        "    return ss_rx;",
+        "}"
+      ],
+      "cnsa2": [
+        "// pqc_kem.zig — Zig 0.16+/0.17.1 CNSA 2.0 Level 5 (MLKem1024 & MlKem1024P384)",
+        "const std = @import(\"std\");",
+        "const MLKem1024 = std.crypto.kem.ml_kem.MLKem1024;",
+        "const Hybrid1024 = std.crypto.kem.hybrid.MlKem1024P384;",
+        "",
+        "pub fn mlKem1024RoundTrip(io: std.Io) ![MLKem1024.shared_length]u8 {",
+        "    const kp = MLKem1024.KeyPair.generate(io);",
+        "    const enc = kp.public_key.encaps(io);",
+        "    const ss_rx = try kp.secret_key.decaps(&enc.ciphertext);",
+        "    std.debug.assert(std.mem.eql(u8, &enc.shared_secret, &ss_rx));",
+        "    return ss_rx;",
+        "}",
+        "",
+        "pub fn hybrid1024RoundTrip(io: std.Io) ![Hybrid1024.EncapsulatedSecret.shared_length]u8 {",
+        "    const kp = try Hybrid1024.KeyPair.generate(io);",
+        "    const enc = try kp.public_key.encaps(io);",
+        "    return kp.secret_key.decaps(&enc.ciphertext);",
+        "}"
+      ],
+      "compat": [
+        "// pqc_kem.zig — Zig 0.16+/0.17.1 NIST P-256 Hybrid (MlKem768P256)",
+        "const std = @import(\"std\");",
+        "const HybridP256 = std.crypto.kem.hybrid.MlKem768P256;",
+        "",
+        "pub fn p256HybridRoundTrip(io: std.Io) ![HybridP256.EncapsulatedSecret.shared_length]u8 {",
+        "    const kp = try HybridP256.KeyPair.generate(io);",
+        "    const enc = try kp.public_key.encaps(io);",
+        "    return kp.secret_key.decaps(&enc.ciphertext);",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Zig 0.17.1 std/crypto.zig (kem namespace)",
+        "url": "https://codeberg.org/ziglang/zig/src/tag/0.17.1/lib/std/crypto.zig"
+      },
+      {
+        "label": "Zig 0.17.1 std/crypto/ml_kem.zig (MLKem512/768/1024)",
+        "url": "https://codeberg.org/ziglang/zig/src/tag/0.17.1/lib/std/crypto/ml_kem.zig"
+      },
+      {
+        "label": "Zig 0.17.1 std/crypto/hybrid_kem.zig (MlKem768X25519 / MlKem1024P384)",
+        "url": "https://codeberg.org/ziglang/zig/src/tag/0.17.1/lib/std/crypto/hybrid_kem.zig"
+      },
+      {
+        "label": "Zig Official Releases Index",
+        "url": "https://ziglang.org/download/index.json"
+      }
+    ]
+  },
+  {
+    "id": "cloudflare-quiche-pqc",
+    "name": "Cloudflare quiche (QUIC / HTTP/3 PQC Curves)",
+    "category": "lang",
+    "lang": "rust",
+    "filename": "quiche_pqc.rs",
+    "minVersion": "quiche 0.30.2 · boring >= 4.19 / 5.x",
+    "support": "X25519MLKEM768 & MLKEM1024 (BoringSSL)",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "rust",
+      "c",
+      "quic",
+      "http/3",
+      "quiche",
+      "cloudflare",
+      "boringssl",
+      "X25519MLKEM768",
+      "MLKEM1024"
+    ],
+    "summary": "Configures TLS 1.3 key-exchange groups for QUIC and HTTP/3 in Cloudflare `quiche` (`0.30.2`) using `Config::set_curves_list` (Rust) or `quiche_config_set_curves_list` (C FFI) over BoringSSL.",
+    "note": "In `quiche 0.30.2`, `Config::set_curves_list` delegates directly to BoringSSL `SSL_CTX_set1_curves_list` (`quiche/src/lib.rs` explicitly documents `\"X25519MLKEM768:X25519:P-256:P-384\"`). Upstream Google BoringSSL registers `X25519MLKEM768` (`0x11ec`) and pure `MLKEM1024` (`0x0202`) in `ssl/ssl_key_share.cc`, NOT `SecP384r1MLKEM1024` — pass `\"MLKEM1024\"` for Level 5.",
+    "verify": {
+      "hybrid": "curl --http3-only -sv https://{{domain}} -o /dev/null 2>&1 | grep -iE 'SSL connection|HTTP/3|X25519MLKEM768'",
+      "cnsa2": "grep -nE 'set_curves_list|quiche_config_set_curves_list|MLKEM1024' quiche_pqc.rs",
+      "compat": "cargo tree -p boring -p boring-sys"
+    },
+    "templates": {
+      "hybrid": [
+        "// quiche_pqc.rs — Cloudflare quiche 0.30.2 Hybrid Modern (Rust)",
+        "use quiche::{Config, Result};",
+        "",
+        "pub fn new_hybrid_config() -> Result<Config> {",
+        "    let mut config = Config::new(quiche::PROTOCOL_VERSION)?;",
+        "    config.set_curves_list(\"X25519MLKEM768:X25519:P-256:P-384\")?;",
+        "    config.set_application_protos(&[b\"h3\"])?;",
+        "    Ok(config)",
+        "}"
+      ],
+      "cnsa2": [
+        "// quiche_pqc.rs — Cloudflare quiche 0.30.2 CNSA 2.0 Level 5 (BoringSSL MLKEM1024)",
+        "// BoringSSL ssl_key_share.cc registers pure MLKEM1024 (0x0202), not SecP384r1MLKEM1024.",
+        "use quiche::{Config, Result};",
+        "",
+        "pub fn new_cnsa2_config() -> Result<Config> {",
+        "    let mut config = Config::new(quiche::PROTOCOL_VERSION)?;",
+        "    config.set_curves_list(\"MLKEM1024\")?;",
+        "    config.set_application_protos(&[b\"h3\"])?;",
+        "    Ok(config)",
+        "}"
+      ],
+      "compat": [
+        "// quiche_pqc.rs — Cloudflare quiche 0.30.2 Transitional (Rust + C FFI Signature)",
+        "// C FFI equivalent: quiche_config_set_curves_list(config, \"X25519MLKEM768:X25519:P-256:P-384\");",
+        "use quiche::{Config, Result};",
+        "",
+        "pub fn new_compat_config() -> Result<Config> {",
+        "    let mut config = Config::new(quiche::PROTOCOL_VERSION)?;",
+        "    config.set_curves_list(\"X25519MLKEM768:X25519:P-256:P-384\")?;",
+        "    config.set_application_protos(&[b\"h3\"])?;",
+        "    Ok(config)",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Cloudflare quiche 0.30.2 Release Notes",
+        "url": "https://github.com/cloudflare/quiche/releases/tag/0.30.2"
+      },
+      {
+        "label": "quiche Source: quiche/src/lib.rs (Config::set_curves_list)",
+        "url": "https://github.com/cloudflare/quiche/blob/0.30.2/quiche/src/lib.rs"
+      },
+      {
+        "label": "quiche C API Header: quiche/include/quiche.h (quiche_config_set_curves_list)",
+        "url": "https://github.com/cloudflare/quiche/blob/0.30.2/quiche/include/quiche.h"
+      },
+      {
+        "label": "BoringSSL Source: ssl/ssl_key_share.cc (X25519MLKEM768 & MLKEM1024)",
+        "url": "https://github.com/google/boringssl/blob/main/ssl/ssl_key_share.cc"
+      }
+    ]
   }
 ]

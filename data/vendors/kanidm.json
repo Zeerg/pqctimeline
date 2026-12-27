@@ -1,0 +1,61 @@
+{
+  "id": "kanidm",
+  "name": "Kanidm",
+  "group": "net-sec",
+  "cryptoStack": "Rust 1.99 · rustls 0.23.37 · sshkeys 0.4.0 (master, ML-DSA) · PQC Token Groundwork (1.13.0-dev)",
+  "posture": "Active PQC preparation merged in Dec 2026 on master (1.13.0-dev): PR #4771 bumps sshkeys to 0.4.0 for ML-DSA, PR #4780 adds ID token signing algorithm selection, and PR #4793 prepares opaque tokens; latest release v1.12.4 remains classical",
+  "roadmapUrl": "https://github.com/kanidm/kanidm/pull/4793",
+  "updated": "2026-12-26",
+  "summary": "Kanidm is an open-source identity and access management (IAM) server written in Rust (`rustls 0.23.37`, `webauthn-rs 0.6.2`). Its latest tagged release `v1.12.4` (December 15, 2026) still pins `sshkeys = \"0.3.4\"`. On `master` (`1.13.0-dev`), maintainers merged three December 2026 PQC-readiness pull requests: `#4771` (December 10, 2026) bumping `sshkeys` to `0.4.0` to support `ML-DSA`, `#4780` (December 12, 2026) deprecating the legacy crypto flag in favor of explicit ID token signing algorithm selection, and `#4793` (December 17, 2026) laying groundwork to move away from transparent user auth tokens (`UAT`) toward opaque tokens for PQC.",
+  "products": [
+    {
+      "name": "Kanidm OIDC & Auth Token Pipeline (1.13.0-dev)",
+      "type": "Rust Identity & OAuth 2.0 / OIDC Server",
+      "surface": "ID Token Signing Algorithm Agility · Opaque Token Groundwork",
+      "status": "in-progress",
+      "statusLabel": "Groundwork Merged on master",
+      "details": [
+        "Merged PR `#4780` (December 12, 2026) deprecates the legacy crypto flag in favor of algorithm selection for ID token signing as part of Kanidm's PQC readiness without yet changing defaults.",
+        "Merged PR `#4793` (December 17, 2026) removes transparent `UAT` assumptions across the UI and backend to enable new opaque token types required for post-quantum token sizing.",
+        "Neither change is shipped in release `v1.12.4` (December 15, 2026)."
+      ]
+    },
+    {
+      "name": "Kanidm SSH Public Key Support (sshkeys Crate)",
+      "type": "Directory SSH Key Management",
+      "surface": "sshkeys 0.3.4 (v1.12.4) → sshkeys 0.4.0 (master, ML-DSA)",
+      "status": "in-progress",
+      "statusLabel": "Crate Bumped on master · Not in v1.12.4",
+      "details": [
+        "Merged PR `#4771` (December 10, 2026) updates the `sshkeys` dependency on `master` to `0.4.0` to add `ML-DSA` support (verified in `master/Cargo.toml`).",
+        "Tagged release `v1.12.4` (December 15, 2026) still pins `sshkeys = \"0.3.4\"` (`v1.12.4/Cargo.toml`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub: kanidm/kanidm PR #4771 — Update sshkeys to 0.4 to Support ML-DSA (Merged Dec 10, 2026)",
+      "url": "https://github.com/kanidm/kanidm/pull/4771"
+    },
+    {
+      "label": "GitHub: kanidm/kanidm PR #4780 — ID Token Signing Algorithm Selection for PQC Readiness (Merged Dec 12, 2026)",
+      "url": "https://github.com/kanidm/kanidm/pull/4780"
+    },
+    {
+      "label": "GitHub: kanidm/kanidm PR #4793 — PQC Token Handling Groundwork (Merged Dec 17, 2026)",
+      "url": "https://github.com/kanidm/kanidm/pull/4793"
+    },
+    {
+      "label": "GitHub: Kanidm Release v1.12.4 (Dec 15, 2026)",
+      "url": "https://github.com/kanidm/kanidm/releases/tag/v1.12.4"
+    },
+    {
+      "label": "GitHub: Kanidm v1.12.4 Cargo.toml (sshkeys 0.3.4)",
+      "url": "https://raw.githubusercontent.com/kanidm/kanidm/v1.12.4/Cargo.toml"
+    },
+    {
+      "label": "GitHub: Kanidm master Cargo.toml (1.13.0-dev, sshkeys 0.4.0)",
+      "url": "https://raw.githubusercontent.com/kanidm/kanidm/master/Cargo.toml"
+    }
+  ]
+}
