@@ -1,0 +1,52 @@
+{
+  "id": "zitadel",
+  "name": "ZITADEL",
+  "group": "net-sec",
+  "cryptoStack": "Go 1.26.0 · go-jose v4.1.9 (FIPS 204 Capable) · Classical RSA/ECDSA/Ed25519 on main · Open ML-DSA & ML-KEM PRs",
+  "posture": "Tracks PQC readiness in issue #12382 with open PR #13248 (ML-DSA web keys for OIDC token signing via go-jose v4.1.9) and open PR #13282 (ML-KEM TLS docs & GODEBUG=tlsmlkem=0 warning); neither is merged into main yet",
+  "roadmapUrl": "https://github.com/zitadel/zitadel/issues/12382",
+  "updated": "2026-12-26",
+  "summary": "ZITADEL is an open-source, cloud-native identity and access management (IAM) / OIDC platform written in Go (`go 1.26.0` and `github.com/go-jose/go-jose/v4 v4.1.9` in `main/go.mod`). Tracking issue `#12382` (opened July 4, 2026; updated December 7, 2026) documents ZITADEL's PQC-readiness gaps. Two community pull requests are currently open against `main` — PR `#13248` (December 6, 2026) adding `ML-DSA` web keys (`RFC 9964` / `FIPS 204`) for OIDC ID and JWT access-token signing, and PR `#13282` (December 10, 2026) documenting Go's `ML-KEM` TLS key exchanges and warning if `GODEBUG=tlsmlkem=0` disables them — though maintainers note engineering review bandwidth is prioritized on `zitadel/nextgen`.",
+  "products": [
+    {
+      "name": "ZITADEL OIDC Token Signing (ID & JWT Access Tokens)",
+      "type": "Cloud-Native IAM / OIDC Provider",
+      "surface": "Web Keys · JWKS · go-jose v4.1.9",
+      "status": "in-progress",
+      "statusLabel": "PR #13248 Open · Classical on main",
+      "details": [
+        "Production `main` currently generates only classical `RSA`, `ECDSA`, and `Ed25519` web keys for ID and JWT access tokens.",
+        "Although `go.mod` already includes `github.com/go-jose/go-jose/v4 v4.1.9` (which supports `ML-DSA` / `AKP`), PR `#13248` (opened December 6, 2026) to add `ML-DSA` web-key generation and algorithm advertisement remains open and unmerged; maintainers note limited review capacity due to `zitadel/nextgen`."
+      ]
+    },
+    {
+      "name": "ZITADEL TLS Transport & PQC Configuration Guidance",
+      "type": "IAM Network Transport & Operations",
+      "surface": "Go 1.26.0 crypto/tls · GODEBUG=tlsmlkem Check",
+      "status": "in-progress",
+      "statusLabel": "PR #13282 Open · Docs Pending",
+      "details": [
+        "ZITADEL builds on `go 1.26.0` (`main/go.mod`), but official docs do not yet describe `X25519MLKEM768` behavior, public-key inventory, or runtime checks for accidentally disabled `ML-KEM`.",
+        "Open PR `#13282` (December 10, 2026) adds a `network.MLKEMKeyExchangeDisabled` check warning operators when `GODEBUG=tlsmlkem=0` is set along with TLS `ML-KEM` documentation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub: zitadel/zitadel Issue #12382 — Post-Quantum Cryptography Readiness",
+      "url": "https://github.com/zitadel/zitadel/issues/12382"
+    },
+    {
+      "label": "GitHub: zitadel/zitadel PR #13248 — ML-DSA Web Keys for Post-Quantum Token Signing (Open)",
+      "url": "https://github.com/zitadel/zitadel/pull/13248"
+    },
+    {
+      "label": "GitHub: zitadel/zitadel PR #13282 — Warn When GODEBUG=tlsmlkem=0 Disables ML-KEM (Open)",
+      "url": "https://github.com/zitadel/zitadel/pull/13282"
+    },
+    {
+      "label": "GitHub: zitadel/zitadel main/go.mod (Go 1.26.0, go-jose v4.1.9)",
+      "url": "https://raw.githubusercontent.com/zitadel/zitadel/main/go.mod"
+    }
+  ]
+}

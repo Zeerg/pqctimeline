@@ -1,0 +1,51 @@
+{
+  "id": "libssh2",
+  "name": "libssh2",
+  "group": "os-linux",
+  "cryptoStack": "SSH2 (master: mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384 via OpenSSL 3.5+) · 1.11.1 Classical",
+  "posture": "Latest formal release 1.11.1 (Oct 2024) is classical-only; hybrid ML-KEM KEX landed on master via PR #1644 (Apr 2026) and awaits the next release",
+  "roadmapUrl": "https://github.com/libssh2/libssh2/pull/1644",
+  "updated": "2026-12-26",
+  "summary": "**libssh2** is a widely embedded client-side C library implementing the SSH2 protocol (used by `curl`, `libgit2`, and language bindings). Its latest tagged release, **`libssh2-1.11.1`** (Oct 16, 2024), only supports classical key exchange. On `master`, **PR #1644** (merged **Apr 3, 2026**) implemented hybrid post-quantum SSH key exchange (`mlkem768x25519-sha256`, `mlkem768nistp256-sha256`, and `mlkem1024nistp384-sha384`) backed by **OpenSSL 3.5+**, followed by ongoing hardening such as **PR #2762** (merged **Dec 18, 2026**).",
+  "products": [
+    {
+      "name": "libssh2 (master — Hybrid ML-KEM KEX)",
+      "type": "Embedded C SSH2 Client Library (Unreleased)",
+      "surface": "mlkem768x25519-sha256 · mlkem768nistp256-sha256 · mlkem1024nistp384-sha384",
+      "status": "in-progress",
+      "statusLabel": "Merged on master (Unreleased)",
+      "details": [
+        "**PR #1644** (merged **2026-04-03**) added hybrid post-quantum SSH key exchange (`mlkem768x25519-sha256`, `mlkem768nistp256-sha256`, and `mlkem1024nistp384-sha384`) in `src/kex.c` guarded by `LIBSSH2_MLKEM` when compiled against **OpenSSL 3.5+**.",
+        "**PR #2762** (merged **2026-12-18**) landed follow-up ECDH shared-secret zero-padding fixes for the `mlkem-nistp` hybrids. No tagged release containing `LIBSSH2_MLKEM` has shipped yet."
+      ]
+    },
+    {
+      "name": "libssh2 1.11.1 (Latest Tagged Release)",
+      "type": "Embedded C SSH2 Client Library",
+      "surface": "Classical SSH2 KEX (ECDH / Curve25519 / DH)",
+      "status": "impacted",
+      "statusLabel": "Classical Crypto (1.11.1)",
+      "details": [
+        "The latest formal release (**`libssh2-1.11.1`**, released **2024-10-16**) predates OpenSSL 3.5 and PR #1644 and only negotiates classical SSH2 key exchange algorithms."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "libssh2 PR #1644: Hybrid ML-KEM KEX algorithms support with OpenSSL 3.5 (merged 2026-04-03)",
+      "url": "https://github.com/libssh2/libssh2/pull/1644"
+    },
+    {
+      "label": "libssh2 PR #2762: Zero-pad ECDH secret in mlkem-nistp hybrids (merged 2026-12-18)",
+      "url": "https://github.com/libssh2/libssh2/pull/2762"
+    },
+    {
+      "label": "libssh2 Source: src/kex.c (master)",
+      "url": "https://github.com/libssh2/libssh2/blob/master/src/kex.c"
+    },
+    {
+      "label": "libssh2 Release: libssh2-1.11.1 (latest tagged release)",
+      "url": "https://github.com/libssh2/libssh2/releases/tag/libssh2-1.11.1"
+    }
+  ]
+}

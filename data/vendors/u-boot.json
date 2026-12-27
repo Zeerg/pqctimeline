@@ -1,0 +1,51 @@
+{
+  "id": "u-boot",
+  "name": "Das U-Boot",
+  "group": "os-linux",
+  "cryptoStack": "FIT Signature Verification (RSA-2048 / ECDSA P-256) · Integrated Mbed TLS (Kconfig)",
+  "posture": "Classical RSA/ECDSA verified boot only; no native ML-DSA, SLH-DSA, LMS, or XMSS FIT image verification in mainline U-Boot",
+  "roadmapUrl": "https://docs.u-boot.org/en/latest/usage/fit/signature.html",
+  "updated": "2026-12-26",
+  "summary": "**Das U-Boot** is the standard open-source embedded bootloader across Arm, RISC-V, and MIPS Linux devices (`v2026.07` / `v2027.01-rc5`). Its verified **FIT image signature verification** relies on classical **`RSA`** (e.g., `sha256,rsa2048`) and **`ECDSA`** (e.g., `sha512,ecdsa256` on `prime256v1`) algorithms signed by `mkimage` and verified at runtime. Although U-Boot integrates **Mbed TLS** under `lib/mbedtls/` for TLS/X.509 and legacy hashing alternatives, mainline documentation and code expose no native `ML-DSA`, `SLH-DSA`, `LMS`, or `XMSS` verification support.",
+  "products": [
+    {
+      "name": "U-Boot FIT Verified Boot (mkimage & Runtime)",
+      "type": "Embedded Bootloader Image Signing & Verification",
+      "surface": "sha256,rsa2048 · sha512,ecdsa256 (prime256v1)",
+      "status": "impacted",
+      "statusLabel": "Classical Crypto",
+      "details": [
+        "Official FIT Signature Verification docs specify classical RSA (`sha256,rsa2048` using pre-processed public keys) and ECDSA (`sha512,ecdsa256` with `prime256v1`) algorithms only.",
+        "No native `ML-DSA`, `SLH-DSA`, `LMS`, or `XMSS` signature verification scheme is documented or supported in upstream U-Boot FIT verification."
+      ]
+    },
+    {
+      "name": "U-Boot Mbed TLS Integration (lib/mbedtls)",
+      "type": "Embedded Crypto & X.509 Provider",
+      "surface": "Mbed TLS Kconfig · RSA Public Key Parser & Hashing",
+      "status": "impacted",
+      "statusLabel": "Classical Crypto",
+      "details": [
+        "`lib/mbedtls/Kconfig` enables Mbed TLS-backed X.509 and crypto/hashing routines alongside legacy RSA key parsers (`RSA_PUBLIC_KEY_PARSER_LEGACY`). No PQC algorithm Kconfig symbols are exposed in mainline `v2026.07` / `master`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Das U-Boot Documentation: FIT Signature Verification",
+      "url": "https://docs.u-boot.org/en/latest/usage/fit/signature.html"
+    },
+    {
+      "label": "Das U-Boot Source: lib/mbedtls/Kconfig (master)",
+      "url": "https://github.com/u-boot/u-boot/blob/master/lib/mbedtls/Kconfig"
+    },
+    {
+      "label": "Das U-Boot Source: Makefile (v2026.07)",
+      "url": "https://github.com/u-boot/u-boot/blob/v2026.07/Makefile"
+    },
+    {
+      "label": "Das U-Boot Developer Documentation",
+      "url": "https://docs.u-boot.org/en/latest/develop/index.html"
+    }
+  ]
+}

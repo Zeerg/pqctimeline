@@ -1,0 +1,48 @@
+{
+  "id": "weaviate",
+  "name": "Weaviate",
+  "group": "cloud-tech",
+  "cryptoStack": "Managed SSL/TLS (Cloud) · Dual-Port HTTP 8080 / gRPC 50051 · OIDC · API Keys · RBAC",
+  "posture": "Weaviate Cloud manages SSL/TLS automatically and self-hosted docs cover reverse-proxy TLS hardening, OIDC, API keys, and RBAC; no public PQC TLS or ML-KEM roadmap documented",
+  "roadmapUrl": "https://docs.weaviate.io/weaviate/tutorials/tls-ssl",
+  "updated": "2026-12-26",
+  "summary": "AI-native vector database **Weaviate** configures and manages `SSL/TLS` automatically on *Weaviate Cloud*, while its self-hosted documentation and Security Checklist PDF cover dual-port encryption (HTTP `8080` and gRPC `50051`), disabling anonymous access, `OIDC` authentication, API keys, and `RBAC`. None of Weaviate's public security docs mention hybrid post-quantum `TLS` (`X25519MLKEM768`) or a PQC roadmap.",
+  "products": [
+    {
+      "name": "Weaviate Cloud (Managed Vector Database)",
+      "type": "Managed AI / Vector Database Cloud",
+      "surface": "Managed SSL/TLS · OIDC · API Keys · RBAC",
+      "status": "impacted",
+      "statusLabel": "Classical SSL/TLS · No PQC Roadmap",
+      "details": [
+        "Weaviate Cloud manages `SSL/TLS` encryption in transit out of the box alongside API key and `OIDC` authentication and `RBAC` authorization.",
+        "Public documentation does not specify hybrid post-quantum `TLS` key exchange (`X25519MLKEM768`) or a PQC migration schedule."
+      ]
+    },
+    {
+      "name": "Weaviate Open-Source / Self-Hosted Server",
+      "type": "Self-Hosted Vector Database",
+      "surface": "HTTP 8080 & gRPC 50051 TLS · AuthN / AuthZ",
+      "status": "impacted",
+      "statusLabel": "Default Unencrypted HTTP · Manual TLS Required",
+      "details": [
+        "Self-hosted deployments expose unencrypted HTTP (`8080`), gRPC (`50051`), and Go profiling (`6060`) and allow anonymous queries by default until operators disable `AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED` and place `TLS` termination in front of both endpoints.",
+        "Security Checklist PDF covers `OIDC` (Okta, Microsoft, Apple, Dex, Keycloak), `RBAC`, and firewall rules, with no PQC cipher or `ML-KEM` guidance."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Weaviate Docs: Securing Weaviate with SSL/TLS",
+      "url": "https://docs.weaviate.io/weaviate/tutorials/tls-ssl"
+    },
+    {
+      "label": "Weaviate Docs: Authentication (API Keys & OIDC)",
+      "url": "https://docs.weaviate.io/deploy/configuration/authentication"
+    },
+    {
+      "label": "Weaviate: Security Checklist for Self-Managed Deployments (PDF)",
+      "url": "https://weaviate.io/img/site/Security-Checklist.pdf"
+    }
+  ]
+}

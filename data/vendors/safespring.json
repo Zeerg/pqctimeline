@@ -1,0 +1,48 @@
+{
+  "id": "safespring",
+  "name": "Safespring",
+  "group": "cloud-tech",
+  "cryptoStack": "ISO 27001 / FR2000 Sovereign Cloud · Backup Client AES-128/256 · SOPS + age / OpenBao",
+  "posture": "Nordic sovereign cloud (ISO 27001 & FR2000 certified) documenting encrypted-at-rest and in-transit backups (optional client-side AES-256) and Kubernetes SOPS/age secrets; no public PQC TLS or age1pq1 roadmap",
+  "roadmapUrl": "https://docs.safespring.com/security-compliance/",
+  "updated": "2026-12-26",
+  "summary": "Nordic sovereign cloud provider **Safespring** operates ISO 27001 and FR2000 certified Compute, Storage, Backup, and Kubernetes services. Its Backup documentation specifies encrypted wire and at-rest storage with optional client-side encryption (default `AES128`, configurable to `AES256`), and its Kubernetes docs cover `SOPS` with `age` plus OpenBao and Sealed Secrets—with no published PQC `TLS`, `ML-KEM`, or `age1pq1` migration roadmap.",
+  "products": [
+    {
+      "name": "Safespring Backup & Storage Services",
+      "type": "Sovereign Backup & Object Storage",
+      "surface": "Wire Encryption · At-Rest · Client-Side AES-128/256",
+      "status": "impacted",
+      "statusLabel": "Classical Transport · Optional AES-256 Backup",
+      "details": [
+        "Backup traffic is encrypted over the wire and stored on encrypted-at-rest disks; customers can add client-side pre-encryption using `Encryptiontype aes256` (overriding the default `AES128`) and `FORCE_ENCRYPT` to disable server-side deduplication/compression.",
+        "Public Security & Compliance documentation specifies ISO 27001 and FR2000 frameworks without listing hybrid post-quantum `TLS` or a PQC transition timeline."
+      ]
+    },
+    {
+      "name": "Safespring Kubernetes Engine (SKE) Secret Management",
+      "type": "Managed Kubernetes Platform",
+      "surface": "Secrets at Rest · SOPS + age · OpenBao · Sealed Secrets",
+      "status": "impacted",
+      "statusLabel": "No PQC / age1pq1 Documented",
+      "details": [
+        "Cluster secrets are encrypted at rest, with documented guides for `SOPS` Operator with `age`, Vault Secrets Operator with OpenBao, External Secrets, Sealed Secrets, and Secrets Store CSI driver.",
+        "Documentation does not specify `age` v1.3.0+ hybrid PQ recipients (`age1pq1...`), `SOPS` v3.12.0+, or post-quantum `TLS` groups."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Safespring Docs: Security and Compliance Overview",
+      "url": "https://docs.safespring.com/security-compliance/"
+    },
+    {
+      "label": "Safespring Docs: Backup Encryption (AES-128 / AES-256)",
+      "url": "https://docs.safespring.com/backup/howto/encryption/"
+    },
+    {
+      "label": "Safespring Docs: Kubernetes Secret Management (SOPS / age / OpenBao)",
+      "url": "https://docs.safespring.com/kubernetes/secret-management/"
+    }
+  ]
+}
