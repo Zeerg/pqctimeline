@@ -1,0 +1,55 @@
+{
+  "id": "trusted-firmware",
+  "name": "Trusted Firmware (TF-M / TF-A)",
+  "group": "os-linux",
+  "cryptoStack": "Mbed TLS (LMS firmware verification) · TF-M / TF-A Secure Boot · PSA Crypto",
+  "posture": "Mbed TLS under TrustedFirmware.org governance ships LMS stateful hash-based firmware verification (3.3.0+) and moves to Linaro stewardship with NXP/Espressif (Nov 2026); default TF-M/TF-A boot stacks require explicit PQC integration",
+  "roadmapUrl": "https://www.trustedfirmware.org/news/new_mbed_tls_maintainers_and_future_stewardship",
+  "updated": "2026-12-26",
+  "summary": "**Trusted Firmware** (`TrustedFirmware.org`) governs open-source reference firmware security stacks including **Trusted Firmware-M (`TF-M`)** for Arm Cortex-M microcontrollers, **Trusted Firmware-A (`TF-A`)** for application processors, and **Mbed TLS**. Mbed TLS introduced **`LMS`** post-quantum stateful hash-based signature verification specifically for firmware images in **v3.3.0** (blog post Jan 9, 2023). On **November 25, 2026**, Trusted Firmware announced that **Linaro** will assume Mbed TLS maintenance and stewardship beyond April 2027 with support from **NXP** and **Espressif**, keeping governance under `TrustedFirmware.org`.",
+  "products": [
+    {
+      "name": "Mbed TLS LMS Firmware Signature Verification (v3.3.0+)",
+      "type": "Embedded Crypto Library (TrustedFirmware.org Governance)",
+      "surface": "LMS (Stateful Hash-Based Signatures · Non-TLS Firmware Verification)",
+      "status": "ready",
+      "statusLabel": "Shipped (v3.3.0+)",
+      "details": [
+        "Added **`LMS`** post-quantum-safe stateful hash-based asymmetric signature verification in **Mbed TLS v3.3.0** (announced Jan 9, 2023) specifically for verifying firmware images and assets over insecure channels, not general TLS.",
+        "On **2026-11-25**, Trusted Firmware announced **Linaro** will take over Mbed TLS maintenance beyond April 2027 alongside **NXP** and **Espressif** while remaining under `TrustedFirmware.org` governance."
+      ]
+    },
+    {
+      "name": "Trusted Firmware-M (TF-M) & TF-A Default Secure Boot",
+      "type": "Embedded Root-of-Trust & Firmware Boot Stack",
+      "surface": "BL1 / BL2 Secure Boot · Rollback Protection · PSA Crypto",
+      "status": "impacted",
+      "statusLabel": "Classical Defaults",
+      "details": [
+        "Default `TF-M` and `TF-A` platform deployments rely on integrator-configured classical asymmetric algorithms (RSA/ECDSA) unless silicon vendors explicitly enable `LMS` or external PQC accelerators via PSA Crypto."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Trusted Firmware News: New Mbed TLS Maintainers and Future Stewardship (Nov 25, 2026)",
+      "url": "https://www.trustedfirmware.org/news/new_mbed_tls_maintainers_and_future_stewardship"
+    },
+    {
+      "label": "Trusted Firmware Blog: Mbed TLS v3.3.0 Release (LMS Firmware Verification, Jan 9, 2023)",
+      "url": "https://www.trustedfirmware.org/blog/mbed-tls-3-3-0"
+    },
+    {
+      "label": "Trusted Firmware: TF-M Project Overview",
+      "url": "https://www.trustedfirmware.org/projects/tf-m/"
+    },
+    {
+      "label": "Trusted Firmware: TF-A Project Overview",
+      "url": "https://www.trustedfirmware.org/projects/tf-a/"
+    },
+    {
+      "label": "TF-M Documentation: Rollback Protection in Secure Boot",
+      "url": "https://trustedfirmware-m.readthedocs.io/en/latest/design_docs/booting/secure_boot_rollback_protection.html"
+    }
+  ]
+}

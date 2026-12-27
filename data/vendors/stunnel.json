@@ -1,0 +1,48 @@
+{
+  "id": "stunnel",
+  "name": "stunnel",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.5.10 (Windows/Android) · X25519MLKEM768 · Windows FIPS Provider 3.5.9 · LibreSSL 4.3.2 compat",
+  "posture": "Uses X25519MLKEM768 by default with OpenSSL 3.5+ (5.76+) and prefers hybrid PQ key exchange in FIPS mode as of 5.83 (Dec 2026); pre-3.5 OpenSSL and LibreSSL builds remain classical",
+  "roadmapUrl": "https://www.stunnel.org/NEWS.html",
+  "updated": "2026-12-26",
+  "summary": "**stunnel** is a widely deployed cross-platform TLS proxy wrapper delegating cryptographic operations to OpenSSL (or LibreSSL). Beginning with **stunnel 5.76** (Oct 18, 2025), it bundles OpenSSL 3.5.x on Windows and enables **`X25519MLKEM768`** hybrid post-quantum key agreement by default with OpenSSL 3.5+ and TLS 1.3. In **stunnel 5.83** (Dec 21, 2026), bundled OpenSSL was updated to **3.5.10** on Windows and Android (with the Windows FIPS provider at **3.5.9**), and **FIPS mode now prefers `X25519MLKEM768`** when available on OpenSSL 3.5 or later.",
+  "products": [
+    {
+      "name": "stunnel (5.76 – 5.83 with OpenSSL 3.5+)",
+      "type": "TLS Proxy & Tunnel Wrapper",
+      "surface": "TLS 1.3 (X25519MLKEM768) · Windows/Android OpenSSL 3.5.10",
+      "status": "ready",
+      "statusLabel": "Shipped (5.76+ / 5.83)",
+      "details": [
+        "**stunnel 5.76** (2025-10-18) shipped OpenSSL 3.5.4 DLLs and enabled quantum-resistant hybrid key agreement **`X25519MLKEM768`** by default for TLS 1.3 when linked with OpenSSL 3.5+.",
+        "**stunnel 5.83** (2026-12-21) updated bundled OpenSSL to **3.5.10** on Windows and Android and the Windows FIPS provider to **3.5.9**, and updated **FIPS mode to prefer `X25519MLKEM768`** when available with OpenSSL 3.5 or later."
+      ]
+    },
+    {
+      "name": "stunnel (Legacy OpenSSL < 3.5 / LibreSSL Builds)",
+      "type": "TLS Proxy & Tunnel Wrapper",
+      "surface": "TLS 1.2 / 1.3 (Classical ECDHE · curves option)",
+      "status": "impacted",
+      "statusLabel": "Classical Crypto (Pre-3.5 / LibreSSL)",
+      "details": [
+        "Builds linked against system OpenSSL versions older than **3.5** or against **LibreSSL** (including LibreSSL 4.3.2 build compatibility maintained in 5.82–5.83) do not negotiate `X25519MLKEM768`.",
+        "Operators restricting the `curves` directive must avoid stripping hybrid groups when running on OpenSSL 3.5+."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "stunnel: Official Change Log (5.76 default X25519MLKEM768 & 5.83 FIPS PQ preference / OpenSSL 3.5.10)",
+      "url": "https://www.stunnel.org/NEWS.html"
+    },
+    {
+      "label": "stunnel: Official Downloads",
+      "url": "https://www.stunnel.org/downloads.html"
+    },
+    {
+      "label": "stunnel: Official GitHub Repository (mtrojnar/stunnel)",
+      "url": "https://github.com/mtrojnar/stunnel"
+    }
+  ]
+}

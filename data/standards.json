@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-26",
   "stages": [
     {
       "id": "blocked",
@@ -3267,6 +3267,126 @@
         {
           "label": "IETF RFC 8555 (ACME Base Specification)",
           "url": "https://www.rfc-editor.org/rfc/rfc8555.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-dnssec-pqc-strategy",
+      "name": "IETF Post-Quantum Cryptography Strategy for DNSSEC",
+      "shortName": "DNSSEC PQC Strategy",
+      "domain": "DNS & Naming",
+      "body": "IETF (DNSOP Individual Draft)",
+      "specRef": "draft-sheth-pqc-dnssec-strategy-02 (Oct 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Internet-Draft · rev -02",
+      "targetWindow": "2027–2030 (Draft Track)",
+      "wireImpact": "Dual-track DNSSEC algorithm strategy balancing compact drop-in PQC signatures against long-term conservative designs",
+      "replaces": "Single-algorithm classical RSA/ECDSA DNSSEC signing assumptions",
+      "blocker": "Active individual Internet-Draft (`draft-sheth-pqc-dnssec-strategy-02`, Oct 2026) not yet adopted as a DNSOP working-group RFC; UDP fragmentation and zone-signing trade-offs remain open.",
+      "impactedEcosystem": "TLD registries, root/authoritative DNS operators, validating resolvers (`BIND`, `Unbound`, `Knot DNS`, `PowerDNS`), DNSSEC signers",
+      "mitigationNow": "Prepare DNSSEC operations for automated algorithm rollovers and monitor DNSSEC PQC working-group adoption.",
+      "summary": "Updated October 16, 2026, `draft-sheth-pqc-dnssec-strategy-02` proposes a two-tier post-quantum cryptography strategy for DNSSEC pairing conservatively designed long-term algorithms with low-impact drop-in replacements.",
+      "url": "https://datatracker.ietf.org/doc/draft-sheth-pqc-dnssec-strategy/",
+      "references": [
+        {
+          "label": "IETF Datatracker: draft-sheth-pqc-dnssec-strategy-02",
+          "url": "https://datatracker.ietf.org/doc/draft-sheth-pqc-dnssec-strategy/"
+        },
+        {
+          "label": "IETF RFC 4033 (DNS Security Introduction and Requirements)",
+          "url": "https://www.rfc-editor.org/rfc/rfc4033.html"
+        }
+      ]
+    },
+    {
+      "id": "ietf-dnssec-mtl-mldsa-sigtag",
+      "name": "IETF MTL-ML-DSA DNSSEC SigTag Extension",
+      "shortName": "DNSSEC MTL SigTag",
+      "domain": "DNS & Naming",
+      "body": "IETF (DNSOP Individual Draft)",
+      "specRef": "draft-hdong-dnsop-ml-dsa-mtl-dnssec-sigtag-ext-02 (Dec 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Internet-Draft · rev -02",
+      "targetWindow": "2027–2030 (Draft Track)",
+      "wireImpact": "Compresses DNSSEC Merkle Tree Ladder (`MTL`) `ML-DSA` signature transmission overhead via `SigTag` tagging",
+      "replaces": "Full repeated `ML-DSA` signature transmission across DNSSEC responses",
+      "blocker": "Active individual Internet-Draft (`draft-hdong-dnsop-ml-dsa-mtl-dnssec-sigtag-ext-02`, Dec 2026) building on draft `MTL-ML-DSA` DNSSEC proposals; requires resolver and signer adoption.",
+      "impactedEcosystem": "DNSSEC registries, validating resolvers, DNS middleware/firewalls enforcing UDP packet size limits",
+      "mitigationNow": "Ensure DNS transport supports `EDNS(0)` and TCP fallback (`RFC 4033` ecosystem) while tracking `MTL-ML-DSA` DNSSEC drafts.",
+      "summary": "Updated December 16, 2026, `draft-hdong-dnsop-ml-dsa-mtl-dnssec-sigtag-ext-02` defines the `SigTag` extension to lower network transmission overhead when deploying Merkle Tree Ladders with `ML-DSA` (`MTL-ML-DSA`) in DNSSEC.",
+      "url": "https://datatracker.ietf.org/doc/draft-hdong-dnsop-ml-dsa-mtl-dnssec-sigtag-ext/",
+      "references": [
+        {
+          "label": "IETF Datatracker: draft-hdong-dnsop-ml-dsa-mtl-dnssec-sigtag-ext-02",
+          "url": "https://datatracker.ietf.org/doc/draft-hdong-dnsop-ml-dsa-mtl-dnssec-sigtag-ext/"
+        },
+        {
+          "label": "IETF Datatracker: draft-kaizer-dnsop-ml-dsa-mtl-dnssec",
+          "url": "https://datatracker.ietf.org/doc/draft-kaizer-dnsop-ml-dsa-mtl-dnssec/"
+        }
+      ]
+    },
+    {
+      "id": "ietf-cose-slh-dsa-256s",
+      "name": "IETF SLH-DSA-SHA2-256s and SLH-DSA-SHAKE-256s for COSE",
+      "shortName": "COSE SLH-DSA-256s",
+      "domain": "Identity, Tokens & APIs",
+      "body": "IETF (COSE Individual Draft)",
+      "specRef": "draft-dogru-cose-slh-dsa-256s-01 (Dec 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Internet-Draft · rev -01",
+      "targetWindow": "2027–2028 (Draft Track)",
+      "wireImpact": "Registers FIPS 205 category-5 small `SLH-DSA` parameter sets (`256s`) for compact hash-based COSE signatures",
+      "replaces": "Classical ECDSA/EdDSA COSE signing for high-security, long-lived tokens and firmware manifests",
+      "blocker": "Active individual Internet-Draft (`draft-dogru-cose-slh-dsa-256s-01`, Dec 2026) extending `draft-ietf-cose-sphincs-plus` with category-5 `256s` parameter registrations.",
+      "impactedEcosystem": "COSE libraries, `SUIT` firmware manifests, `SCITT` transparency receipts, IoT attestation ecosystems",
+      "mitigationNow": "Design COSE verifiers with algorithm agility and follow `draft-ietf-cose-sphincs-plus` alongside FIPS 205 parameter sets.",
+      "summary": "Updated December 21, 2026, `draft-dogru-cose-slh-dsa-256s-01` registers the two NIST FIPS 205 security category 5 \"small\" `SLH-DSA` parameter sets (`SLH-DSA-SHA2-256s` and `SLH-DSA-SHAKE-256s`) for CBOR Object Signing and Encryption (`COSE`).",
+      "url": "https://datatracker.ietf.org/doc/draft-dogru-cose-slh-dsa-256s/",
+      "references": [
+        {
+          "label": "IETF Datatracker: draft-dogru-cose-slh-dsa-256s-01",
+          "url": "https://datatracker.ietf.org/doc/draft-dogru-cose-slh-dsa-256s/"
+        },
+        {
+          "label": "IETF Datatracker: draft-ietf-cose-sphincs-plus (SLH-DSA for JOSE and COSE)",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/"
+        },
+        {
+          "label": "IETF RFC 9052 (CBOR Object Signing and Encryption)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9052.html"
+        }
+      ]
+    },
+    {
+      "id": "etsi-tr-103-949-its-pqc",
+      "name": "ETSI TR 103 949 V1.1.1 — Quantum-Safe Migration for ITS & C-ITS",
+      "shortName": "ETSI TR 103 949 (ITS/C-ITS)",
+      "domain": "Automotive, OT & Critical Infrastructure",
+      "body": "ETSI TC CYBER (QSC)",
+      "specRef": "ETSI TR 103 949 V1.1.1 (May 2023)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published Technical Report",
+      "targetWindow": "2026–2030+ (Vehicle & Roadside Refresh)",
+      "wireImpact": "High-rate Cooperative Awareness Messages (`CAM`, up to 10 Hz / ~100 ms) impose strict size and latency limits on PQC signatures and certificates",
+      "replaces": "Quantum-vulnerable ECDSA (`NIST P-256` / `Brainpool`) signatures in V2X / C-ITS messaging",
+      "blocker": "Technical report completed; automotive V2X PKI profiles, hardware accelerators, and roadside-unit fleet upgrades remain pending.",
+      "impactedEcosystem": "Connected vehicle OEMs, V2X/C-ITS roadside-unit operators, smart-mobility PKIs, automotive Tier-1 HSM suppliers",
+      "mitigationNow": "Plan crypto-agility and OTA firmware update paths for V2X/C-ITS onboard and roadside units using multi-year vehicle lifecycle inventories.",
+      "summary": "Published in May 2023, *ETSI TR 103 949 V1.1.1* studies quantum-safe cryptography migration for Intelligent Transport Systems (`ITS`) and Cooperative ITS (`C-ITS`), analyzing strict latency and bandwidth constraints such as 10 Hz `CAM` broadcasts.",
+      "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103949/01.01.01_60/tr_103949v010101p.pdf",
+      "references": [
+        {
+          "label": "ETSI TR 103 949 V1.1.1 (PDF): ITS and C-ITS Quantum-Safe Migration Study",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103949/01.01.01_60/tr_103949v010101p.pdf"
+        },
+        {
+          "label": "ETSI TR 103 949 V1.1.1 Delivery Directory",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103949/01.01.01_60/"
         }
       ]
     }

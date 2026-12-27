@@ -2143,5 +2143,135 @@
         "url": "https://github.com/netty/netty/blob/4.2/handler/src/main/java/io/netty/handler/ssl/OpenSslContextOption.java"
       }
     ]
+  },
+  {
+    "id": "angie-pqc",
+    "name": "Angie Web Server",
+    "category": "web",
+    "lang": "nginx",
+    "filename": "angie-pqc-tls.conf",
+    "minVersion": "Angie 1.x · OpenSSL 3.5+",
+    "support": "Native OpenSSL 3.5+",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "angie",
+      "nginx",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "openssl 3.5"
+    ],
+    "summary": "Configures Angie's NGINX-compatible `ngx_http_ssl_module` directive `ssl_ecdh_curve` for TLS 1.3 hybrid `X25519MLKEM768` and CNSA 2.0 `SecP384r1MLKEM1024` key exchange when linked against OpenSSL 3.5+.",
+    "note": "Angie's `ssl_ecdh_curve` defaults to `auto` in `http` and `server` contexts; define it at the `http` block level so all virtual hosts inherit the group list uniformly. Confirm OpenSSL 3.5+ with `angie -V 2>&1 | grep OpenSSL` (Angie `1.12.2` notes OpenSSL `3.5.0` or earlier lack native QUIC support for CVE-2026-90439).",
+    "hstsLine": "        add_header Strict-Transport-Security \"max-age=63072000; includeSubDomains; preload\" always;",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/angie/http.d/{{domain}}.conf — Angie Hybrid Modern (OpenSSL 3.5+)",
+        "http {",
+        "    ssl_protocols TLSv1.3;",
+        "    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256;",
+        "    ssl_ecdh_curve X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1;",
+        "    ssl_prefer_server_ciphers off;",
+        "    ssl_session_tickets off;",
+        "",
+        "    server {",
+        "        listen 443 ssl;",
+        "        listen [::]:443 ssl;",
+        "        http2 on;",
+        "        server_name {{domain}};",
+        "",
+        "        ssl_certificate     /etc/ssl/certs/{{domain}}-fullchain.pem;",
+        "        ssl_certificate_key /etc/ssl/private/{{domain}}-privkey.pem;",
+        "",
+        "{{hsts_line}}",
+        "        add_header X-Content-Type-Options \"nosniff\" always;",
+        "",
+        "        location / {",
+        "            proxy_pass http://127.0.0.1:8080;",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "cnsa2": [
+        "# /etc/angie/http.d/{{domain}}.conf — Angie CNSA 2.0 (NSS / Level 5, OpenSSL 3.5+)",
+        "http {",
+        "    ssl_protocols TLSv1.3;",
+        "    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384;",
+        "    ssl_ecdh_curve SecP384r1MLKEM1024:MLKEM1024;",
+        "    ssl_prefer_server_ciphers on;",
+        "    ssl_session_timeout 10m;",
+        "    ssl_session_tickets off;",
+        "",
+        "    server {",
+        "        listen 443 ssl;",
+        "        listen [::]:443 ssl;",
+        "        http2 on;",
+        "        server_name {{domain}};",
+        "",
+        "        ssl_certificate     /etc/ssl/certs/{{domain}}-fullchain.pem;",
+        "        ssl_certificate_key /etc/ssl/private/{{domain}}-privkey.pem;",
+        "",
+        "{{hsts_line}}",
+        "        add_header X-Content-Type-Options \"nosniff\" always;",
+        "        add_header X-Frame-Options \"DENY\" always;",
+        "",
+        "        location / {",
+        "            proxy_pass http://127.0.0.1:8080;",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "compat": [
+        "# /etc/angie/http.d/{{domain}}.conf — Angie Transitional (PQ TLS 1.3 + Hardened TLS 1.2)",
+        "http {",
+        "    ssl_protocols TLSv1.3 TLSv1.2;",
+        "    ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;",
+        "    ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;",
+        "    ssl_prefer_server_ciphers off;",
+        "    ssl_session_tickets off;",
+        "",
+        "    server {",
+        "        listen 443 ssl;",
+        "        listen [::]:443 ssl;",
+        "        http2 on;",
+        "        server_name {{domain}};",
+        "",
+        "        ssl_certificate     /etc/ssl/certs/{{domain}}-fullchain.pem;",
+        "        ssl_certificate_key /etc/ssl/private/{{domain}}-privkey.pem;",
+        "",
+        "{{hsts_line}}",
+        "        add_header X-Content-Type-Options \"nosniff\" always;",
+        "",
+        "        location / {",
+        "            proxy_pass http://127.0.0.1:8080;",
+        "        }",
+        "    }",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "Angie Docs: ngx_http_ssl_module (ssl_ecdh_curve)",
+        "url": "https://en.angie.software/angie/docs/configuration/modules/http/http_ssl/"
+      },
+      {
+        "label": "Angie 1.12.2 Release Notes (OpenSSL 3.5 Note)",
+        "url": "https://github.com/webserver-llc/angie/releases/tag/Angie-1.12.2"
+      },
+      {
+        "label": "Angie CHANGES (GitHub)",
+        "url": "https://github.com/webserver-llc/angie/blob/master/CHANGES"
+      },
+      {
+        "label": "OpenSSL 3.5 LTS Final Release (ML-KEM / ML-DSA)",
+        "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
+      }
+    ]
   }
 ]

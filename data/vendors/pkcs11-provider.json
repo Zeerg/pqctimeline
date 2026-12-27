@@ -1,0 +1,66 @@
+{
+  "id": "pkcs11-provider",
+  "name": "pkcs11-provider (OpenSSL Projects / Latchset)",
+  "group": "os-linux",
+  "cryptoStack": "PKCS#11 v3.2 · OpenSSL 3.x Provider · ML-KEM · ML-DSA · SLH-DSA",
+  "posture": "Ships native PKCS#11 v3.2 post-quantum support in OpenSSL 3.x: ML-DSA (v1.1.0), ML-KEM (v1.2.0), and SLH-DSA (v1.3.0); external-mu ML-DSA signing in progress",
+  "roadmapUrl": "https://github.com/openssl-projects/pkcs11-provider/releases/tag/v1.3.0",
+  "updated": "2026-12-26",
+  "summary": "**pkcs11-provider** (hosted under **`openssl-projects/pkcs11-provider`**, formerly `latchset/pkcs11-provider`) is the standard OpenSSL 3.x provider bridging applications to HSMs and smartcards via PKCS#11. It introduced **PKCS#11 v3.2** post-quantum support across three releases: **`ML-DSA`** in **`v1.1.0`** (Sep 16, 2025), **`ML-KEM`** key encapsulation in **`v1.2.0`** (Feb 19, 2026), and **`SLH-DSA`** in **`v1.3.0`** (Sep 22, 2026).",
+  "products": [
+    {
+      "name": "ML-DSA & SLH-DSA Signature Support (v1.1.0 / v1.3.0)",
+      "type": "OpenSSL 3.x PKCS#11 v3.2 Signature Provider",
+      "surface": "PKCS#11 v3.2 · ML-DSA · SLH-DSA (DIGEST_SIGN / DIGEST_VERIFY)",
+      "status": "ready",
+      "statusLabel": "Shipped (v1.1.0 / v1.3.0)",
+      "details": [
+        "**`v1.1.0`** (2025-09-16) added **PKCS#11 v3.2** support and **`ML-DSA`** signing/verification (PR #602), tested against Kryoptic tokens.",
+        "**`v1.3.0`** (2026-09-22) added **`SLH-DSA`** support (PR #756, PR #765) plus `digest_sign` / `digest_verify` dispatch for **`ML-DSA`** (PR #755) and parameter-set fetching (PR #746)."
+      ]
+    },
+    {
+      "name": "ML-KEM Key Encapsulation (v1.2.0+)",
+      "type": "OpenSSL 3.x PKCS#11 v3.2 KEM Provider",
+      "surface": "PKCS#11 v3.2 · ML-KEM",
+      "status": "ready",
+      "statusLabel": "Shipped (v1.2.0)",
+      "details": [
+        "**`v1.2.0`** (2026-02-19) added **`ML-KEM`** key encapsulation (PR #643) and missing `ML-DSA` certificate-matching support (PR #672).",
+        "**`v1.3.0`** (2026-09-22) removed `CKA_VALUE_LEN` from `ML-KEM` key templates (PR #693) and added standalone `ML-KEM` tests (PR #708)."
+      ]
+    },
+    {
+      "name": "External-Mu ML-DSA Signing (PR #818)",
+      "type": "PKCS#11 v3.2 Pre-Hash Extension",
+      "surface": "CKM_ML_DSA_EXTERNAL_MU",
+      "status": "in-progress",
+      "statusLabel": "Open PR (#818)",
+      "details": [
+        "Open **PR #818** (opened 2026-11-10) proposes external-mu signing via **`CKM_ML_DSA_EXTERNAL_MU`** for large-message FIPS 204 signing over PKCS#11 tokens."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "pkcs11-provider v1.3.0 Release Notes (SLH-DSA & ML-DSA digest_sign/verify, Sep 2026)",
+      "url": "https://github.com/openssl-projects/pkcs11-provider/releases/tag/v1.3.0"
+    },
+    {
+      "label": "pkcs11-provider v1.2.0 Release Notes (ML-KEM, Feb 2026)",
+      "url": "https://github.com/openssl-projects/pkcs11-provider/releases/tag/v1.2.0"
+    },
+    {
+      "label": "pkcs11-provider v1.1.0 Release Notes (PKCS#11 3.2 & ML-DSA, Sep 2025)",
+      "url": "https://github.com/openssl-projects/pkcs11-provider/releases/tag/v1.1.0"
+    },
+    {
+      "label": "pkcs11-provider PR #818: CKM_ML_DSA_EXTERNAL_MU support (open Nov 2026)",
+      "url": "https://github.com/openssl-projects/pkcs11-provider/pull/818"
+    },
+    {
+      "label": "pkcs11-provider Manual: provider-pkcs11(7)",
+      "url": "https://github.com/openssl-projects/pkcs11-provider/blob/main/docs/provider-pkcs11.7.md"
+    }
+  ]
+}

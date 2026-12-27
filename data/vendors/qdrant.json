@@ -1,0 +1,44 @@
+{
+  "id": "qdrant",
+  "name": "Qdrant",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS Transport · Volume Encryption at Rest (CMK on Premium) · API Keys · RBAC / SSO",
+  "posture": "Qdrant Cloud enables TLS, encryption at rest (with Premium CMK), API keys, IP restrictions, and audit logging (SOC 2 Type 2 & HIPAA); self-hosted servers default to open/unencrypted; no public PQC roadmap",
+  "roadmapUrl": "https://qdrant.tech/documentation/cloud-security/",
+  "updated": "2026-12-26",
+  "summary": "AI vector database platform **Qdrant** secures *Qdrant Cloud* clusters with `TLS` in transit, encrypted storage volumes (with customer-managed keys on Premium), isolated unprivileged containers, scoped API keys, RBAC/SSO, and audit logging under SOC 2 Type 2 and HIPAA compliance. Self-hosted open-source Qdrant instances ship unsecured by default, and public documentation does not list hybrid post-quantum `TLS` or a PQC migration roadmap.",
+  "products": [
+    {
+      "name": "Qdrant Cloud (Managed Vector Database)",
+      "type": "Managed AI / Vector Database Cloud",
+      "surface": "TLS · Storage Encryption at Rest · CMK · API Keys",
+      "status": "impacted",
+      "statusLabel": "Classical TLS & At-Rest · No PQC Roadmap",
+      "details": [
+        "Enables `TLS` encryption in transit, storage volume encryption at rest (with customer-managed keys on Premium), container isolation, IP allowlists, private network connectivity (Premium), per-collection/read-only API keys, and audit logging by default.",
+        "Public Security & Compliance docs list no `X25519MLKEM768` / `ML-KEM` hybrid key exchange or PQC migration target."
+      ]
+    },
+    {
+      "name": "Qdrant Open-Source / Self-Hosted Server",
+      "type": "Self-Hosted Vector Database",
+      "surface": "REST / gRPC TLS & Access Control",
+      "status": "impacted",
+      "statusLabel": "Unsecured by Default · Manual TLS Required",
+      "details": [
+        "Documentation warns that self-hosted deployments are *not secure by default*—they listen on all interfaces without authentication, audit logging, or `TLS` enabled.",
+        "Operators must explicitly configure `TLS`, API keys, network bindings, and audit logging (or terminate `X25519MLKEM768` via an upstream reverse proxy/mesh)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Qdrant Docs: Cloud Security and Compliance",
+      "url": "https://qdrant.tech/documentation/cloud-security/"
+    },
+    {
+      "label": "Qdrant Docs: Security & Access Control",
+      "url": "https://qdrant.tech/documentation/security/"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "coreboot",
+  "name": "coreboot",
+  "group": "os-linux",
+  "cryptoStack": "vboot Verified Boot (RSA x86/arm64 acceleration) · TPM Measured Boot",
+  "posture": "coreboot 26.12 relies on classical vboot RSA signature verification and TPM hash measurement with no native PQC signature support",
+  "roadmapUrl": "https://doc.coreboot.org/security/vboot/index.html",
+  "updated": "2026-12-26",
+  "summary": "**coreboot** is an open-source firmware platform initializing x86, Arm, and RISC-V hardware across servers, Chromebooks, and embedded systems. Its **`vboot`** verified boot subsystem (updated in **`coreboot 26.12`**) anchors trust in write-protected SPI flash, extends measurements into the TPM, and verifies RW firmware slots using classical **RSA** signature verification (with optional SSE2 `VBOOT_X86_RSA_ACCELERATION` and arm64 SIMD `VBOOT_ARM64_RSA_ACCELERATION`). Mainline `coreboot 26.12` documents no `ML-DSA`, `SLH-DSA`, `LMS`, or `XMSS` firmware signature verification.",
+  "products": [
+    {
+      "name": "coreboot vboot Verified Boot (26.12)",
+      "type": "Open-Source Firmware Root of Trust & Verification",
+      "surface": "SPI RO Flash · Classical RSA (SSE2/NEON) · TPM PCR Measurement",
+      "status": "impacted",
+      "statusLabel": "Classical Crypto (26.12)",
+      "details": [
+        "`src/security/vboot/Kconfig` exposes classical RSA verification acceleration options (`VBOOT_X86_RSA_ACCELERATION`, `VBOOT_ARM64_RSA_ACCELERATION`) for verifying RW firmware images.",
+        "`coreboot 26.12` release notes record TPM event-log and `vboot` hash-type updates (`tpm_extend_pcr()`) and a `vboot` submodule bump, with no PQC signature algorithm additions."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "coreboot Documentation: vboot - Verified Boot Support",
+      "url": "https://doc.coreboot.org/security/vboot/index.html"
+    },
+    {
+      "label": "coreboot 26.12 Release Notes",
+      "url": "https://doc.coreboot.org/releases/coreboot-26.12-relnotes.html"
+    },
+    {
+      "label": "coreboot Source: src/security/vboot/Kconfig (main)",
+      "url": "https://github.com/coreboot/coreboot/blob/main/src/security/vboot/Kconfig"
+    }
+  ]
+}

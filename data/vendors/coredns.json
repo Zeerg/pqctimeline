@@ -1,0 +1,56 @@
+{
+  "id": "coredns",
+  "name": "CoreDNS",
+  "group": "net-sec",
+  "cryptoStack": "Go 1.27.3 (v1.15.0) · Go Default TLS 1.3 (X25519MLKEM768) via PR #8227 · Classical Built-in DNSSEC Plugin",
+  "posture": "CoreDNS v1.15.0 ships PR #8227 removing hardcoded TLS cipher suites/MaxVersion that blocked Go's default X25519MLKEM768 key exchange; built-in dnssec plugin remains classical with ML-DSA/SLH-DSA requested in issue #8420",
+  "roadmapUrl": "https://github.com/coredns/coredns/issues/8420",
+  "updated": "2026-12-26",
+  "summary": "CoreDNS is the CNCF cloud-native DNS server used as the default cluster DNS in Kubernetes. Previously, `setTLSDefaults()` in `plugin/pkg/tls/tls.go` hardcoded TLS 1.3 `MaxVersion` and an ECDHE-only cipher suite list that prevented negotiation of Go's default `X25519MLKEM768` post-quantum hybrid key exchange (issue `#8221`). Merged PR `#8227` (July 4, 2026) simplified `setTLSDefaults()` to set only `MinVersion = tls.VersionTLS12` — confirmed in `v1.15.0` (October 21, 2026, built with `Go 1.27.3`), which also adds DNS-over-QUIC forwarding. Post-quantum DNSSEC signing (`ML-DSA`, `SLH-DSA`) in the built-in `dnssec` plugin remains an open feature request (`#8420`).",
+  "products": [
+    {
+      "name": "CoreDNS TLS Transport (DoT / DoH / DoQ — v1.15.0+)",
+      "type": "Cloud-Native DNS Server",
+      "surface": "plugin/pkg/tls · Go 1.27.3 Standard Library crypto/tls",
+      "status": "ready",
+      "statusLabel": "PR #8227 Merged · Go TLS Defaults",
+      "details": [
+        "Issue `#8221` identified that `setTLSDefaults()` in `plugin/pkg/tls/tls.go` hardcoded ECDHE-only cipher suites and `MaxVersion`, blocking Go's default `X25519MLKEM768` hybrid post-quantum key exchange.",
+        "Merged PR `#8227` (July 4, 2026) replaced that override with `ctls.MinVersion = tls.VersionTLS12`, verified directly in `v1.15.0` (`plugin/pkg/tls/tls.go`), allowing Go `1.27.3`'s default `X25519MLKEM768` key exchange to be negotiated on TLS 1.3 listeners and upstreams.",
+        "Release `v1.15.0` (October 21, 2026) also added DNS-over-QUIC upstream forwarding built on `Go 1.27.3`."
+      ]
+    },
+    {
+      "name": "CoreDNS Built-in dnssec Plugin",
+      "type": "Authoritative DNSSEC Signing",
+      "surface": "On-the-Fly DNSSEC Zone Signing",
+      "status": "impacted",
+      "statusLabel": "Classical Only (Issue #8420 Open)",
+      "details": [
+        "The built-in `dnssec` plugin does not yet support post-quantum signature algorithms (`ML-DSA` or `SLH-DSA`); open issue `#8420` tracks adding PQC DNSSEC support pending broader ecosystem and DNS standard finalization."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub: coredns/coredns Issue #8221 — Hardcoded TLS Defaults Prevent Post-Quantum Key Exchange",
+      "url": "https://github.com/coredns/coredns/issues/8221"
+    },
+    {
+      "label": "GitHub: coredns/coredns PR #8227 — fix(tls): use Go TLS defaults (Merged Jul 4, 2026)",
+      "url": "https://github.com/coredns/coredns/pull/8227"
+    },
+    {
+      "label": "GitHub: CoreDNS v1.15.0 plugin/pkg/tls/tls.go (Verified setTLSDefaults)",
+      "url": "https://raw.githubusercontent.com/coredns/coredns/v1.15.0/plugin/pkg/tls/tls.go"
+    },
+    {
+      "label": "GitHub: CoreDNS Release v1.15.0 (Oct 21, 2026 — Go 1.27.3)",
+      "url": "https://github.com/coredns/coredns/releases/tag/v1.15.0"
+    },
+    {
+      "label": "GitHub: coredns/coredns Issue #8420 — Add PQC DNSSEC Support (ML-DSA, SLH-DSA)",
+      "url": "https://github.com/coredns/coredns/issues/8420"
+    }
+  ]
+}

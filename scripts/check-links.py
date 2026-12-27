@@ -115,7 +115,7 @@ def check_one(url: str, limiter: HostLimiter, timeout: float = 15.0) -> dict:
 
     code, final_url, err = attempt("HEAD")
     # Many docs sites reject HEAD (405/403/501/400) or hang on HEAD; retry with GET.
-    if code is None or code in (400, 403, 404, 405, 406, 429, 500, 501, 502, 503):
+    if code is None or code in (400, 403, 404, 405, 406, 500, 501, 502, 503):
         code2, final2, err2 = attempt("GET", use_range=True)
         if code2 is None and "timed out" in err2.lower():
             code2, final2, err2 = attempt("GET", use_range=False)

@@ -1,0 +1,60 @@
+{
+  "id": "authelia",
+  "name": "Authelia",
+  "group": "net-sec",
+  "cryptoStack": "Go 1.27.0 · Preliminary ML-DSA-44/65/87 (AKP/SHAKE256) OIDC Signing · CLI ML-DSA Key/Cert Ops",
+  "posture": "Ships ML-DSA CLI keypair/certificate commands and lists ML-DSA-44/65/87 OIDC signing as preliminary support; Dec 25, 2026 bug #14237 breaks ML-DSA JWT access tokens on PostgreSQL/MySQL/MariaDB pending PR #14239",
+  "roadmapUrl": "https://www.authelia.com/integration/openid-connect/introduction/",
+  "updated": "2026-12-26",
+  "summary": "Authelia is an open-source authentication, authorization, single sign-on (SSO), and OpenID Connect 1.0 provider written in Go (`go 1.27.0` on `master`, latest release `v4.39.28`). Official Authelia documentation ships `authelia crypto pair mldsa` and `authelia crypto certificate mldsa` CLI subcommands and lists `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` (`AKP`, `SHAKE256`) with preliminary support in its OpenID Connect 1.0 provider. However, issue `#14237` (filed December 25, 2026 against `v4.39.28`) reports that `ML-DSA` JWT access-token signatures (3,227–6,170 characters) exceed `VARCHAR(768)` columns in PostgreSQL, MySQL, and MariaDB (leaving SQLite unaffected) and exceed the default 4,096-byte `server.buffers.read` header buffer (`HTTP 431` on `/api/oidc/userinfo`); fix PR `#14239` remains open.",
+  "products": [
+    {
+      "name": "Authelia Crypto CLI (ML-DSA Key Pairs & Certificates)",
+      "type": "IAM Cryptographic Tooling CLI",
+      "surface": "authelia crypto pair mldsa · authelia crypto certificate mldsa",
+      "status": "ready",
+      "statusLabel": "Shipped CLI Commands",
+      "details": [
+        "Documents `authelia crypto pair mldsa` (including `generate`) and `authelia crypto certificate mldsa` for generating and managing `ML-DSA` key pairs and certificates directly from the Authelia CLI."
+      ]
+    },
+    {
+      "name": "Authelia OpenID Connect 1.0 Provider (ML-DSA Signing)",
+      "type": "OIDC / OAuth 2.0 Identity Provider",
+      "surface": "ML-DSA-44 / ML-DSA-65 / ML-DSA-87 (AKP / SHAKE256) JWT Signatures",
+      "status": "in-progress",
+      "statusLabel": "Preliminary · DB Bug (#14237)",
+      "details": [
+        "Official OIDC integration documentation marks `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` (`AKP`, `SHAKE256`) signing algorithms as `Preliminary support` alongside RSA, ECDSA, and Ed25519.",
+        "Issue `#14237` (Dec 25, 2026, `v4.39.28`) confirms `ML-DSA` JWT access tokens fail to store in PostgreSQL, MySQL, and MariaDB because signature columns are constrained to `VARCHAR(768)` (SQLite is unaffected), and default `server.buffers.read` (`4096` bytes) rejects `ML-DSA` bearer headers with `HTTP 431` on `/api/oidc/userinfo`.",
+        "Open PR `#14239` widens those database columns to unbounded storage, switches the PostgreSQL index to a hash index, and addresses token presentation handling."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Authelia Docs: OpenID Connect 1.0 Integration (ML-DSA-44/65/87 Preliminary Support)",
+      "url": "https://www.authelia.com/integration/openid-connect/introduction/"
+    },
+    {
+      "label": "Authelia CLI Reference: authelia crypto pair mldsa",
+      "url": "https://www.authelia.com/reference/cli/authelia/authelia_crypto_pair_mldsa/"
+    },
+    {
+      "label": "Authelia CLI Reference: authelia crypto pair mldsa generate",
+      "url": "https://www.authelia.com/reference/cli/authelia/authelia_crypto_pair_mldsa_generate/"
+    },
+    {
+      "label": "Authelia CLI Reference: authelia crypto certificate mldsa",
+      "url": "https://www.authelia.com/reference/cli/authelia/authelia_crypto_certificate_mldsa/"
+    },
+    {
+      "label": "GitHub: authelia/authelia Issue #14237 — ML-DSA Signed JWT Access Tokens Exceed DB Column Length",
+      "url": "https://github.com/authelia/authelia/issues/14237"
+    },
+    {
+      "label": "GitHub: authelia/authelia Pull Request #14239 — Fix ML-DSA Signed Access Tokens",
+      "url": "https://github.com/authelia/authelia/pull/14239"
+    }
+  ]
+}
