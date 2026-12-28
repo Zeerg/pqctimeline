@@ -1,0 +1,48 @@
+{
+  "id": "draytek",
+  "name": "DrayTek",
+  "group": "net-sec",
+  "cryptoStack": "DrayOS 5 (v5.5.0+) · IKEv2 ML-KEM-768 (RFC 9370) · TLS 1.3 X25519MLKEM768 · SSH ML-KEM-768/sntrup761 · LMS/SLH-DSA (Vigor 2963, 2027)",
+  "posture": "DrayOS 5 v5.5.0+ ships hybrid ML-KEM-768 IPsec IKEv2, SSH, HTTPS, SSL VPN, OpenVPN, TR-069/TR-369, and MQTT on 7 current Vigor models; Vigor 2963 hardware PQC (LMS + SLH-DSA) targets Q2 2027",
+  "roadmapUrl": "https://www.draytek.co.uk/information/solutions/pqc",
+  "updated": "2026-12-28",
+  "summary": "DrayTek adds hybrid post-quantum key exchange across seven current business router models (`Vigor 2928`, `Vigor 2867`, `Vigor 1220`, `Vigor 2136`, `Vigor 2767`, `Vigor C410`, and `Vigor C510`) via `DrayOS 5` firmware `v5.5.0` or later, requiring no hardware replacement. Coverage includes `IKEv2` IPsec VPN with hybrid `ML-KEM-768` (`RFC 9370`, `9242`, `7383`, `8784`, and `draft-ietf-ipsecme-ikev2-mlkem`), `SSH` (`ML-KEM-768 + X25519` or `sntrup761 + X25519`), `HTTPS` web management (`X25519MLKEM768`), and `TLS 1.3` hybrid key exchange for `SSL VPN`, `OpenVPN`, `TR-069`/`TR-369`, and `MQTT`. DrayTek's upcoming `Vigor 2963` (estimated early access March 2027, GA Q2 2027) adds Secure Flash hardware-level PQC boot verification using `LMS` (`NIST SP 800-208`) and dual-signed `SLH-DSA` (`NIST FIPS 205`) firmware.",
+  "products": [
+    {
+      "name": "DrayOS 5 Routers (Vigor 2928 / 2867 / 1220 / 2136 / 2767 / C410 / C510)",
+      "type": "SMB & Branch Security Router / Firewall",
+      "surface": "IKEv2 IPsec (ML-KEM-768) · SSH · HTTPS (X25519MLKEM768) · TLS 1.3 (SSL VPN / OpenVPN / TR-069 / TR-369 / MQTT)",
+      "status": "ready",
+      "statusLabel": "GA (DrayOS 5 v5.5.0+)",
+      "details": [
+        "`IKEv2` IPsec VPN combines `ML-KEM-768` (`FIPS 203`) with `ECDH` (`P-256`/`P-384`/`P-521`) or `MODP DH` per `RFC 9370`, `RFC 9242`, `RFC 7383`, `RFC 8784`, and `draft-ietf-ipsecme-ikev2-mlkem` for DrayOS 5-to-DrayOS 5 LAN-to-LAN and supporting teleworker clients (`DrayOS 4` interop remains classical).",
+        "Enables hybrid `X25519MLKEM768` on `TLS 1.3` `HTTPS` web management, hybrid `ML-KEM-768 + X25519` or `sntrup761 + X25519` on `SSH`, and `TLS 1.3` hybrid key exchange for `SSL VPN`, `OpenVPN`, `TR-069`/`TR-369`, and `MQTT`; firmware signing and router certificates remain classical (`RSA`/`ECDSA`, `P-384` recommended) on these models."
+      ]
+    },
+    {
+      "name": "DrayTek Vigor 2963 (Hardware PQC Platform)",
+      "type": "Next-Generation Security Router / Firewall",
+      "surface": "Secure Flash · LMS Boot Loader (SP 800-208) · Dual-Signed SLH-DSA Firmware (FIPS 205) · PQC IPsec",
+      "status": "in-progress",
+      "statusLabel": "Estimated EA Mar 2027 / GA Q2 2027",
+      "details": [
+        "Built with PQC-ready Secure Flash that verifies boot loader updates with quantum-resistant `LMS` (`NIST SP 800-208`) signatures and enforces dual signatures (`SLH-DSA` `NIST FIPS 205` plus classical) across subsequent boot stages and firmware updates.",
+        "Specs list `9.4 Gbps` NAT/IDS-IPS throughput and `6.5 Gbps` PQC IPsec VPN throughput with `ML-KEM-768` `IKEv2` from first firmware release; estimated early access is March 2027 with GA in Q2 2027."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "DrayTek UK Solutions: Post-Quantum Cryptography (PQC)",
+      "url": "https://www.draytek.co.uk/information/solutions/pqc"
+    },
+    {
+      "label": "DrayTek France Solutions: Post-Quantum Cryptography (PQC)",
+      "url": "https://draytek.fr/solutions/pqc"
+    },
+    {
+      "label": "DrayTek France KB: PQC Hybrid Key Exchange for HTTPS and SSH",
+      "url": "https://draytek.fr/ressources/base-de-connaissances/security/pqc-gestion-securisee-https-ssh"
+    }
+  ]
+}

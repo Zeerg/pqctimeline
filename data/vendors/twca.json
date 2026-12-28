@@ -1,0 +1,48 @@
+{
+  "id": "twca",
+  "name": "TWCA (Taiwan-CA)",
+  "group": "hw-pki",
+  "cryptoStack": "TWCA PKI CP v2.7/v2.8 (ML-DSA / SLH-DSA / ML-KEM Baselines) · Classical Public WebPKI",
+  "posture": "Certificate Policy v2.7 (Oct 2025) and v2.8 (Jun 2026) added PQC algorithm baselines (ML-DSA, SLH-DSA, ML-KEM) ahead of Taiwan FSC financial PQC migration; legacy SHA-1 sunset set for Dec 31, 2027",
+  "roadmapUrl": "https://www.twca.com.tw/upload/saveArea/filePage/20260915/7ef047b91bb348f196e3f723169fe423/7ef047b91bb348f196e3f723169fe423.pdf",
+  "updated": "2026-12-28",
+  "summary": "Taiwan-CA Inc. (**TWCA**) is a major Taiwanese public Certification Authority and Trust Service Provider serving finance, enterprise, and government sectors. Its **PKI Certificate Policy (`CP`) v2.7** (effective October 7, 2025) and **v2.8** (effective June 8, 2026) explicitly added **PQC-related algorithms** in sections `6.1.5`, `6.3.2`, and `7.1.3` — specifying minimum parameters for **`ML-DSA`** (`ML-DSA-44`+), **`SLH-DSA`** (`SHA2`/`SHAKE-128s`/`128f`+), and subscriber **`ML-KEM`** (`512`/`768`/`1024`). On July 27, 2026, TWCA announced it plans to cease `SHA-1` certificate issuance after **December 31, 2027**, citing Taiwan's FSC June 18, 2026 *Financial Sector Post-Quantum Migration Guidelines*.",
+  "products": [
+    {
+      "name": "TWCA PKI Certificate Policy (CP v2.7 / v2.8)",
+      "type": "CA Policy & Algorithm Governance",
+      "surface": "ML-DSA-44+ · SLH-DSA (128s/128f+) · ML-KEM-512/768/1024",
+      "status": "in-progress",
+      "statusLabel": "PQC Policy Added (v2.7 / v2.8)",
+      "details": [
+        "Sections `6.1.5`, `6.3.2`, and `7.1.3` added post-quantum algorithms alongside classical `RSA` (2048-bit+) and `ECC` (`P-256`+).",
+        "Defines minimum parameters for `ML-DSA` (`ML-DSA-44`+), `SLH-DSA` (`SLH-DSA-SHA2-128s`/`128f` and `SHAKE-128s`/`128f`+), and subscriber `ML-KEM` (`512`/`768`/`1024`) — noting `ML-KEM-512` and `ML-DSA-44` fall below `CNSA 2.0` Level 5 requirements."
+      ]
+    },
+    {
+      "name": "TWCA Public SSL/TLS & Legacy SHA-1 Transition",
+      "type": "Public WebPKI & Financial Certificates",
+      "surface": "Classical X.509 · SHA-1 Sunset After Dec 31, 2027",
+      "status": "impacted",
+      "statusLabel": "Classical Issuance (SHA-1 Sunset 2027)",
+      "details": [
+        "CP v2.8 (June 8, 2026) merged SSL and EV SSL policies into `TWCA CYBER CA CP/CPS`; publicly trusted WebPKI TLS certificates remain classical pending browser root program adoption of PQC signatures.",
+        "July 27, 2026 notice aligns with Taiwan's Financial Supervisory Commission (FSC) June 18, 2026 *Financial Sector Post-Quantum Migration Guidelines*, announcing plans to stop issuing `SHA-1` certificates after December 31, 2027."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "TWCA PKI Certificate Policy (English, v2.8, Effective Jun 8, 2026, PDF)",
+      "url": "https://www.twca.com.tw/upload/saveArea/filePage/20260915/7ef047b91bb348f196e3f723169fe423/7ef047b91bb348f196e3f723169fe423.pdf"
+    },
+    {
+      "label": "TWCA PKI Certificate Policy (Chinese, v2.7, Effective Oct 7, 2025, PDF)",
+      "url": "https://www.twca.com.tw/upload/saveArea/filePage/20251230/12a50f5e197e488bba27fbb3d917827c/12a50f5e197e488bba27fbb3d917827c.pdf"
+    },
+    {
+      "label": "TWCA Notice (Jul 27, 2026): Planned Stop of SHA-1 Issuance After Dec 31, 2027 (FSC PQC Migration Guidelines)",
+      "url": "https://www.twca.com.tw/news_detail/6b0eff0f-0c1a-4a08-b70f-14c312ad4b59"
+    }
+  ]
+}

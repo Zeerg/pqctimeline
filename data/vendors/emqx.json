@@ -1,0 +1,44 @@
+{
+  "id": "emqx",
+  "name": "EMQX (EMQ)",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 (v6.2+) · ML-DSA-65 Certificates & mTLS (v6.3.3+) · Classical RSA/ECDSA",
+  "posture": "EMQX supports hybrid X25519MLKEM768 TLS 1.3 key exchange since v6.2 and ML-DSA-65 server/mTLS certificates since v6.3.3; default listener selects classical X25519 if a client sends both key shares, so clients or a TLS-terminating LB must enforce hybrid-only",
+  "roadmapUrl": "https://docs.emqx.com/en/emqx/latest/guides/network/post-quantum-cryptography.html",
+  "updated": "2026-12-28",
+  "summary": "EMQX (MQTT broker and IoT messaging platform from EMQ) added hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`, RFC 10024) starting in v6.2 and post-quantum `ML-DSA-65` (FIPS 204) certificate authentication starting in v6.3.3 (documented Dec 24, 2026). The official `emqx/emqx-enterprise:6.3.3` Docker image enables both capabilities independently, letting fleets adopt hybrid key exchange immediately while migrating device PKI to `ML-DSA` separately.",
+  "products": [
+    {
+      "name": "EMQX Enterprise MQTT TLS Listeners (Key Exchange)",
+      "type": "MQTT Broker & IoT Messaging",
+      "surface": "Port 8883 TLS 1.3 · X25519MLKEM768 (RFC 10024)",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 (v6.2+ / 6.3.3 Image)",
+      "details": [
+        "Supports hybrid `X25519MLKEM768` over TLS 1.3 starting in EMQX 6.2; verify node capability with `emqx eval 'lists:member(x25519mlkem768, ssl:groups(default)).'`.",
+        "Caveat in EMQX 6.3.3: no listener option restricts TLS 1.3 key exchange groups yet, and the default listener selects classical `X25519` when a client sends both `X25519MLKEM768` and `X25519` key shares — enforce hybrid-only at the client (e.g., MQTT.js with `ecdhCurve: 'X25519MLKEM768'`) or at a TLS-terminating load balancer."
+      ]
+    },
+    {
+      "name": "EMQX Enterprise Peer & mTLS Authentication (ML-DSA)",
+      "type": "Broker & Device Identity (X.509)",
+      "surface": "TLS 1.3 Server & Client Certificates (ML-DSA-65)",
+      "status": "ready",
+      "statusLabel": "ML-DSA-65 Certs & mTLS (v6.3.3+)",
+      "details": [
+        "EMQX 6.3.3 supports `ML-DSA-65` (FIPS 204) server certificates and device client certificates for mutual TLS (`ssl_options.certfile`, `ssl_options.keyfile`, and `ssl_options.cacertfile`).",
+        "For mixed IoT fleets, EMQX recommends keeping an existing RSA/ECDSA listener alongside a dedicated `ML-DSA-65` listener, since every connecting client must support TLS 1.3 and `ML-DSA-65` verification."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "EMQX Enterprise Docs: Enable Post-Quantum Cryptography for MQTT",
+      "url": "https://docs.emqx.com/en/emqx/latest/guides/network/post-quantum-cryptography.html"
+    },
+    {
+      "label": "EMQX Blog: Preparing MQTT Infrastructure for the Post-Quantum Era (Dec 24, 2026)",
+      "url": "https://www.emqx.com/en/blog/mqtt-post-quantum-cryptography-emqx-guide"
+    }
+  ]
+}

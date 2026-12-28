@@ -1,0 +1,44 @@
+{
+  "id": "morgan-stanley",
+  "name": "Morgan Stanley",
+  "group": "cloud-tech",
+  "cryptoStack": "Supplier PQC Mandate (ML-KEM-512/768/1024 · ML-DSA · SLH-DSA) · Classical Client Surfaces",
+  "posture": "Published mandatory third-party Quantum Security requirements naming FIPS 203/204/205 algorithms and annual cryptographic assessments; no public production bank-side PQC rollout release note documented",
+  "roadmapUrl": "https://www.morganstanley.com/content/dam/msdotcom/en/disclosures/morgan_stanley_Security_Standards.pdf",
+  "updated": "2026-12-28",
+  "summary": "Morgan Stanley's published *Security Standards — Minimum Information Technology and Cyber Security Requirements* sets an explicit **Quantum Security** clause for suppliers and material subcontractors, requiring at-least-annual cryptographic assessments and adoption of quantum-resistant technologies aligned with NIST FIPS 203 (`ML-KEM`), FIPS 204 (`ML-DSA`), and FIPS 205 (`SLH-DSA`). No primary public release note confirms production bank-side `X25519MLKEM768` or `ML-DSA` rollout on customer-facing banking or trading APIs.",
+  "products": [
+    {
+      "name": "Third-Party Supplier Quantum Security Standard",
+      "type": "Financial Institution Governance",
+      "surface": "Vendor & IAM Cryptographic Requirements",
+      "status": "in-progress",
+      "statusLabel": "PQC Mandate Published (FIPS 203/204/205)",
+      "details": [
+        "Requires suppliers and material subcontractors to inventory and assess cryptographic algorithms and protocols used in services and IAM products at least annually, and implement/update quantum-resistant technologies in line with industry standards.",
+        "Explicitly lists `ML-KEM-512`, `ML-KEM-768`, and `ML-KEM-1024` for asymmetric encryption/decryption; `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` plus all 12 `SLH-DSA` (`SHA2`/`SHAKE`, `128`/`192`/`256`, `s`/`f`) parameter sets for digital signatures."
+      ]
+    },
+    {
+      "name": "Institutional Banking & Client Platform Surfaces",
+      "type": "Global Banking & Wealth Platforms",
+      "surface": "External APIs & Production TLS / Signing",
+      "status": "impacted",
+      "statusLabel": "Classical Baseline · No Production PQC Doc",
+      "details": [
+        "Morgan Stanley's separate *Minimum Security Standards* PDF defines NIST- and CRI-aligned baseline encryption controls without specifying post-quantum algorithms.",
+        "No public Morgan Stanley release note confirms shipped hybrid `X25519MLKEM768` TLS or `ML-DSA` signing on customer-facing banking, wealth, or institutional APIs."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Morgan Stanley: Security Standards — Minimum IT & Cyber Security Requirements (PDF)",
+      "url": "https://www.morganstanley.com/content/dam/msdotcom/en/disclosures/morgan_stanley_Security_Standards.pdf"
+    },
+    {
+      "label": "Morgan Stanley: Minimum Security Standards (PDF)",
+      "url": "https://www.morganstanley.com/content/dam/msdotcom/en/about-us-governance/pdf/morgan_stanley_minimum_security_standards.pdf"
+    }
+  ]
+}

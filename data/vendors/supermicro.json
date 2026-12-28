@@ -1,0 +1,48 @@
+{
+  "id": "supermicro",
+  "name": "Supermicro",
+  "group": "hw-pki",
+  "cryptoStack": "AST2700 BMC · ML-DSA (FIPS 204) Signed Firmware · CNSA 2.0 / SP 800-208 Signatures",
+  "posture": "Supermicro Security Center documents ML-DSA (FIPS 204) signed firmware on AST2700-based BMC platforms and CNSA 2.0 / SP 800-208 acceptable firmware signatures (explicitly noting not a compliance certification)",
+  "roadmapUrl": "https://www.supermicro.com/en/support/security_center",
+  "updated": "2026-12-28",
+  "summary": "Supermicro manufactures enterprise rack, AI, and storage servers with Baseboard Management Controller (`BMC`), `BIOS`, `CPLD`, and Chassis Management Module (`CMM`) firmware security. Its **Security Center** matrix lists **`ML-DSA` (`FIPS 204`) signed firmware** (for `AST2700`-based `BMC` platforms) alongside **`NSA CNSA 2.0`** and **`NIST SP 800-208`** entries — explicitly clarifying in footnote 4 that these denote *acceptable firmware signatures and attestation certificates, not a compliance certification*. Earlier platforms documented `CNSA`-aligned signed firmware and `NIST SP 800-193` silicon root of trust with `TPM 2.0`.",
+  "products": [
+    {
+      "name": "AST2700-Based BMC & Platform Firmware Signing",
+      "type": "Server BMC & Firmware Root of Trust",
+      "surface": "ML-DSA (FIPS 204) · NSA CNSA 2.0 · NIST SP 800-208",
+      "status": "ready",
+      "statusLabel": "Documented ML-DSA / SP 800-208 Matrix",
+      "details": [
+        "Supermicro's Security Center matrix marks `ML-DSA Signed firmware (FIPS 204)` for `AST2700`-based `BMC` platforms (footnote 3), plus `NSA CNSA 2.0` and `NIST SP 800-208` support.",
+        "Footnote 4 explicitly scopes the `CNSA 2.0` and `SP 800-208` matrix entries to acceptable firmware signatures and attestation certificates rather than a formal compliance certification."
+      ]
+    },
+    {
+      "name": "Legacy BMC / BIOS / CPLD / CMM & Hyper Server Line (e.g., AS-2025HS-TNR)",
+      "type": "Enterprise Server Management & TPM 2.0",
+      "surface": "CNSA Suite Signed Firmware · NIST SP 800-193 RoT · TPM 2.0",
+      "status": "impacted",
+      "statusLabel": "Classical / CNSA 1.0 Baseline",
+      "details": [
+        "The `BMC Server Management Feature Guide` documents `CNSA` cryptographically signed firmware across `BMC`, `BIOS`, motherboard `CPLD`, and `CMM` controllers.",
+        "Models such as `AS-2025HS-TNR` ship `TPM 2.0` and `NIST SP 800-193` silicon root of trust without `ML-DSA` support listed on the standard spec sheet."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Supermicro Security Center: Platform Security Matrix (ML-DSA FIPS 204, CNSA 2.0, SP 800-208)",
+      "url": "https://www.supermicro.com/en/support/security_center"
+    },
+    {
+      "label": "Supermicro: BMC Server Management Feature Guide (PDF)",
+      "url": "https://www.supermicro.com/products/nfo/files/IPMI/BMC_Server_Management_Feature_Guide.pdf"
+    },
+    {
+      "label": "Supermicro Product Spec: 2U Hyper Server AS-2025HS-TNR",
+      "url": "https://www.supermicro.com/en/products/system/hyper/2u/as-2025hs-tnr"
+    }
+  ]
+}

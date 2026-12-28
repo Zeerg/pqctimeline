@@ -2,11 +2,11 @@
   "id": "purestorage",
   "name": "Pure Storage",
   "group": "hw-pki",
-  "cryptoStack": "Purity//FA & Purity//FB · Purity Encryption Module (FIPS 140-3 #4937) · AES-256 · KMIP · TLS 1.2/1.3",
-  "posture": "Always-on inline AES-256 data-at-rest (FIPS 140-3 Level 1 Cert #4937); classical TLS 1.2/1.3, SSH, and KMIP transport with no native PQC key exchange documented yet",
-  "roadmapUrl": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4937",
-  "updated": "2026-12-06",
-  "summary": "Pure Storage FlashArray (`Purity//FA`) and FlashBlade (`Purity//FB`) enforce always-on, inline `AES-256` data-at-rest encryption backed by the NIST **FIPS 140-3 Level 1** validated **Purity Encryption Module** (Certificate `#4937`) and external `KMIP` key management. Array management, `Pure1` telemetry, `ActiveDR`/`ActiveCluster` replication, and `KMIP` channels rely on classical `TLS 1.2`/`1.3` and SSH, with no native `ML-KEM` or `ML-DSA` support documented yet.",
+  "cryptoStack": "Purity//FA & Purity//FB 4.8.6+ (OpenSSL 3.5 ML-KEM) · Emulex SecureHBA · FIPS 140-3 #4937 · AES-256 · KMIP",
+  "posture": "Always-on AES-256 at rest (FIPS 140-3 #4937); FlashBlade Purity//FB 4.8.6+ ships OpenSSL 3.5 ML-KEM & FlashArray supports PQ Fibre Channel (Emulex SecureHBAs) and PQ replication; hybrid ML-KEM for NVMe/TCP, NFS/TLS, S3 & mgmt targeted H1 2027, ML-DSA H2 2027",
+  "roadmapUrl": "https://blog.everpuredata.com/perspectives/everpures-post-quantum-cryptography/",
+  "updated": "2026-12-28",
+  "summary": "Pure Storage (publishing as **Everpure**) published its PQC roadmap on December 18, 2026 confirming always-on inline `AES-256` at rest (FIPS 140-3 Level 1 `#4937`), **FlashBlade `Purity//FB 4.8.6` shipping OpenSSL 3.5 with `ML-KEM` support** (policy-controlled), and **FlashArray** end-to-end PQ Fibre Channel (via Emulex SecureHBAs) plus quantum-resistant encrypted array-to-array replication. Remaining paths (`NVMe/TCP`, `NFS` over TLS, `S3`, FlashBlade replication, and management plane) add hybrid `ML-KEM` in **H1 2027**, followed by `ML-DSA` certificates and signing in **H2 2027** via non-disruptive Purity upgrades.",
   "products": [
     {
       "name": "FlashArray (Purity//FA) & FlashBlade (Purity//FB) — Data-at-Rest Encryption",
@@ -15,23 +15,39 @@
       "status": "ready",
       "statusLabel": "AES-256 · FIPS 140-3 #4937",
       "details": [
-        "Provides always-on, inline `AES-256` encryption at rest distributed across flash modules, preserving 128-bit post-quantum symmetric security against Grover's algorithm.",
-        "Purity Encryption Module holds NIST **FIPS 140-3 Level 1** validation (Certificate `#4937`) and supports external `KMIP` key managers for BYOK."
+        "Always-on, inline `AES-256` encryption at rest across flash modules preserves 128-bit post-quantum symmetric security against Grover's algorithm (CNSA 2.0-aligned symmetric cipher; no re-encryption needed).",
+        "FlashArray and FlashBlade encryption modules hold NIST **FIPS 140-3** validations (including Certificate `#4937`) and support external `KMIP` key managers."
       ]
     },
     {
-      "name": "Purity Management, Replication (ActiveDR / ActiveCluster), Pure1 & KMIP",
-      "type": "In-Flight Storage Replication & Admin",
-      "surface": "TLS 1.2 / 1.3 · SSH · KMIP (Classical)",
-      "status": "impacted",
-      "statusLabel": "Classical TLS / KMIP / SSH",
+      "name": "FlashBlade Purity//FB 4.8.6 (OpenSSL 3.5 ML-KEM) & FlashArray PQ Fibre Channel / Replication",
+      "type": "In-Flight Storage Transport",
+      "surface": "OpenSSL 3.5 ML-KEM · Emulex SecureHBA FC · Encrypted Replication",
+      "status": "ready",
+      "statusLabel": "ML-KEM Ready (Select Paths)",
       "details": [
-        "Management UI/REST APIs, `LDAPS`, `KMIP`, `Pure1` cloud telemetry, and cross-array replication (`ActiveDR`/`ActiveCluster`) use classical `TLS 1.2`/`1.3` and SSH.",
-        "No vendor-documented `X25519MLKEM768` (`ML-KEM`) or `ML-DSA` transport support yet; protect cross-site replication and KMIP links via PQ-capable IPsec/WAN encryption."
+        "**FlashBlade (`Purity//FB 4.8.6`):** bundles **OpenSSL 3.5** with `ML-KEM` support controlled through Security Policy Management.",
+        "**FlashArray Fibre Channel:** supports end-to-end post-quantum Fibre Channel encryption when paired with **Emulex SecureHBAs**.",
+        "**FlashArray Replication:** encrypted array-to-array replication is designed to be quantum-resistant today."
+      ]
+    },
+    {
+      "name": "NVMe/TCP, NFS over TLS, S3, FlashBlade Replication, Management & ML-DSA Certs",
+      "type": "Storage Protocols, Admin & PKI",
+      "surface": "TLS 1.3 · SSH · REST · Pure1 · Fusion · KMIP",
+      "status": "in-progress",
+      "statusLabel": "H1 2027 Hybrid ML-KEM · H2 2027 ML-DSA",
+      "details": [
+        "Non-disruptive Purity software upgrades target **H1 2027** for hybrid `ML-KEM` across `NVMe/TCP`, `NFS` over TLS, `S3`, FlashBlade replication, and management (`HTTPS`, `REST`, `SSH`, `Pure1`, Remote Assist, Edge Management Services, and `Fusion`).",
+        "Post-quantum certificates and signing (`ML-DSA`, FIPS 204) are targeted for **H2 2027** with no anticipated storage hardware replacement."
       ]
     }
   ],
   "references": [
+    {
+      "label": "Everpure (Pure Storage) PQC Roadmap: Current Protections & 2027 Transition (Dec 18, 2026)",
+      "url": "https://blog.everpuredata.com/perspectives/everpures-post-quantum-cryptography/"
+    },
     {
       "label": "NIST CMVP Certificate #4937: Pure Storage Purity Encryption Module (FIPS 140-3)",
       "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4937"

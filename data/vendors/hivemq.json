@@ -1,0 +1,44 @@
+{
+  "id": "hivemq",
+  "name": "HiveMQ",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 (Java 25.0.5+ JSSE / BoringSSL) · Classical X.509 Certificates",
+  "posture": "Self-managed HiveMQ supports hybrid X25519MLKEM768 over TLS 1.3 by default on Java 25.0.5+ (container images since 4.55.3 LTS and 4.57); ML-DSA certificates are not yet supported",
+  "roadmapUrl": "https://www.hivemq.com/blog/hivemq-post-quantum-cryptography-2026/",
+  "updated": "2026-12-28",
+  "summary": "On Dec 21, 2026, HiveMQ published its post-quantum cryptography statement confirming that self-managed HiveMQ Enterprise MQTT Broker and Enterprise Extensions negotiate hybrid `X25519MLKEM768` over TLS 1.3 without additional configuration when run on Java `25.0.5+` (shipped in official HiveMQ container images starting with `4.55.3` LTS and `4.57`). Post-quantum `ML-DSA` certificates are not yet supported pending TLS implementation maturity, and HiveMQ co-leads the OASIS MQTT/AMQP Messaging Security Subcommittee launched in Dec 2026 to standardize end-to-end message security.",
+  "products": [
+    {
+      "name": "HiveMQ Enterprise MQTT Broker & Extensions (TLS 1.3)",
+      "type": "Enterprise MQTT Broker & Bridges",
+      "surface": "MQTT, Cluster, REST API, Control Center & Extension TLS",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Default (4.55.3+ / 4.57+)",
+      "details": [
+        "Endpoints use either JSSE or BoringSSL; both negotiate `X25519MLKEM768` by default when HiveMQ runs on Java `25.0.5+` (or Java `27+`), whereas on older Java versions only BoringSSL-backed endpoints negotiate it.",
+        "Official HiveMQ container images bundle Java `25.0.5+` starting with HiveMQ `4.55.3` (`4.55` LTS) and `4.57`; bridge links between two brokers require Java `25.0.5+` on both ends, and older clients fall back to classical key exchange."
+      ]
+    },
+    {
+      "name": "HiveMQ Post-Quantum Certificates & End-to-End Messaging",
+      "type": "X.509 Authentication & Standards",
+      "surface": "ML-DSA Certificates · OASIS Messaging Security",
+      "status": "impacted",
+      "statusLabel": "Classical Certs · ML-DSA Not Yet Supported",
+      "details": [
+        "HiveMQ explicitly states that post-quantum `ML-DSA` certificates are not yet supported because support remains emerging in JSSE and BoringSSL and plain `ML-DSA` certificates raise size and performance issues.",
+        "HiveMQ participates in the joint OASIS MQTT and AMQP Messaging Security Subcommittee (announced Dec 2026) developing end-to-end message security guidance beyond hop-by-hop TLS."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "HiveMQ Blog: Self-Managed HiveMQ Post-Quantum Cryptography Statement (Dec 21, 2026)",
+      "url": "https://www.hivemq.com/blog/hivemq-post-quantum-cryptography-2026/"
+    },
+    {
+      "label": "HiveMQ News: OASIS Messaging Security Subcommittee Launch (Dec 2026)",
+      "url": "https://www.hivemq.com/news/oasis-messaging-security-subcommittee/"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "astrill",
+  "name": "Astrill VPN",
+  "group": "net-sec",
+  "cryptoStack": "OpenWeb Hybrid X25519 + ML-KEM-768 (FIPS 203) · App Sign-In Hybrid KEM · WireGuard PSK",
+  "posture": "Hybrid X25519 + ML-KEM-768 shipped for OpenWeb and mobile app sign-in (Android 4.5+, iOS 3.1+) plus WireGuard PSK; StealthVPN PQC migration is planned",
+  "roadmapUrl": "https://www.astrill.com/features/post-quantum-vpn",
+  "updated": "2026-12-28",
+  "summary": "Astrill VPN announced and documented hybrid post-quantum cryptography (blog updated December 14, 2026) combining classical `X25519` with NIST-standardized `ML-KEM-768` (`FIPS 203`) across its proprietary `OpenWeb` protocol and mobile app sign-in/account APIs (`Android 4.5+`, `iOS 3.1+`). Astrill also mixes a symmetric pre-shared key (PSK) alongside `Curve25519` on `WireGuard` connections. Migration of `StealthVPN` to post-quantum key exchange is listed as planned.",
+  "products": [
+    {
+      "name": "Astrill OpenWeb Protocol",
+      "type": "Proprietary Stateless VPN Protocol",
+      "surface": "Hybrid X25519 + ML-KEM-768 (FIPS 203) · Forward Secrecy",
+      "status": "ready",
+      "statusLabel": "GA (Hybrid ML-KEM-768)",
+      "details": [
+        "Derives session keys from a hybrid `X25519` plus `ML-KEM-768` (`FIPS 203`) key exchange with ephemeral forward-secret session keys so recorded traffic stays protected unless both primitives are broken."
+      ]
+    },
+    {
+      "name": "Astrill Mobile Sign-In & Account API (Android 4.5+ / iOS 3.1+)",
+      "type": "VPN Client Authentication & Control Plane",
+      "surface": "Hybrid X25519 + ML-KEM-768 (FIPS 203)",
+      "status": "ready",
+      "statusLabel": "GA (Android 4.5+ / iOS 3.1+)",
+      "details": [
+        "Protects sign-in and subsequent account API requests with hybrid `X25519` + `ML-KEM-768` key exchange starting in Astrill for Android `4.5` and iPhone/iPad `3.1`."
+      ]
+    },
+    {
+      "name": "Astrill WireGuard Service",
+      "type": "Consumer VPN Tunnel",
+      "surface": "WireGuard · Curve25519 · Pre-Shared Symmetric Key (PSK)",
+      "status": "ready",
+      "statusLabel": "PSK Protected",
+      "details": [
+        "Mixes a symmetric pre-shared key (PSK) into the `Curve25519` handshake to prevent harvest-now, decrypt-later recovery via elliptic-curve breaks alone; Astrill does not document `ML-KEM` negotiation inside WireGuard."
+      ]
+    },
+    {
+      "name": "Astrill StealthVPN Protocol",
+      "type": "Obfuscated VPN Protocol",
+      "surface": "Classical Public-Key Exchange",
+      "status": "in-progress",
+      "statusLabel": "Planned",
+      "details": [
+        "Astrill states StealthVPN's transition to post-quantum key exchange is planned; current connections use classical cryptography."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Astrill VPN Feature Page: Post-Quantum VPN",
+      "url": "https://www.astrill.com/features/post-quantum-vpn"
+    },
+    {
+      "label": "Astrill VPN Blog: Astrill is a Post-Quantum VPN (updated Dec 14, 2026)",
+      "url": "https://www.astrill.com/blog/astrill-is-a-post-quantum-vpn/"
+    },
+    {
+      "label": "Astrill VPN Protocol Page: OpenWeb",
+      "url": "https://www.astrill.com/features/vpn-protocols/openweb"
+    },
+    {
+      "label": "Astrill VPN Protocol Page: WireGuard",
+      "url": "https://www.astrill.com/features/vpn-protocols/wireguard"
+    }
+  ]
+}

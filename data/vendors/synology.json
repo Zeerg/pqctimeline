@@ -5,7 +5,7 @@
   "cryptoStack": "Synology DSM 7 (Older OpenSSL / OpenSSH) · AES-256 Shared Folder Encryption",
   "posture": "DSM 7 AES-256 volume encryption safe, but bundled OpenSSH/OpenSSL lag behind PQC — triggers OpenSSH 10+ warnings",
   "roadmapUrl": "https://kb.synology.com/en-us/DSM/help/DSM/AdminCenter/connection_security_security",
-  "updated": "2026-12-06",
+  "updated": "2026-12-28",
   "summary": "Synology DSM 7 protects stored volumes and Hyper Backup archives with Grover-resistant `AES-256`, but DSM's bundled OpenSSH and NGINX/OpenSSL daemons lack native `mlkem768x25519-sha256` and `X25519MLKEM768` — actively triggering non-post-quantum warnings from OpenSSH `10+` clients.",
   "products": [
     {
@@ -15,7 +15,7 @@
       "status": "impacted",
       "statusLabel": "No Native PQC · SSH Warnings",
       "details": [
-        "Connecting to DSM 7 (`7.2.2` / `7.3`) SSH from OpenSSH `10.1+` clients emits `WarnWeakCrypto` warnings because DSM still bundles legacy `OpenSSH_8.2p1` without `mlkem768x25519-sha256`.",
+        "DSM `7` (`7.2.2` / `7.3` / `7.4` spec) continues to document legacy SSH/SSL cipher options without native `mlkem768x25519-sha256` or `X25519MLKEM768` support, triggering `WarnWeakCrypto` warnings from OpenSSH `10.1+` clients.",
         "Do NOT expose DSM Web UI or SSH directly to the internet — front DSM behind a Tailscale `v1.106+` (`hybrid-pq`) mesh, Cloudflare Tunnel, or external OpenSSL `3.5+` reverse proxy."
       ]
     },
@@ -43,6 +43,10 @@
     {
       "label": "Synology KB: Hyper Backup Data & Encryption Settings (DSM 7)",
       "url": "https://kb.synology.com/en-global/DSM/help/HyperBackup/data_backup_settings?version=7"
+    },
+    {
+      "label": "Synology DSM 7.4 Software Specifications: System Operations & SSH",
+      "url": "https://www.synology.com/en-global/dsm/7.4/software_spec/system_operations_monitoring"
     }
   ]
 }
