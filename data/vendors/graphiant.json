@@ -1,0 +1,43 @@
+{
+  "id": "graphiant",
+  "name": "Graphiant",
+  "group": "net-sec",
+  "cryptoStack": "Network-Layer PQC · ML-KEM-1024 (FIPS 203) · Controller IKE Hybrid P-256 (Group 19) + ML-KEM-768 (Group 36) · BGP Key Distribution · AES-GCM-256",
+  "posture": "Enterprise-wide network-layer PQC deploys ML-KEM-1024 and hybrid P-256 + ML-KEM-768 Controller IKE (portal-configurable, docs updated Sep 3, 2026); X.509 Edge authentication remains classical with ML-DSA deferred",
+  "roadmapUrl": "https://docs.graphiant.com/docs/graphiant-post-quantum-cryptography",
+  "updated": "2026-12-28",
+  "summary": "Graphiant documents enterprise-wide post-quantum cryptography in its Network-as-a-Service (`NaaS`) fabric (docs published April 21, 2026 and updated September 3, 2026). Rather than running pairwise `N(N-1)/2` PQC `IKEv2` handshakes between every edge pair, each Graphiant Edge enrolls once with the controller using hybrid `P-256` (Group 19) plus `ML-KEM-768` (Group 36) `IKE`, and BGP Route Reflectors distribute Edges' hybrid ECC + `ML-KEM` public keys to build `AES-GCM-256` data-plane tunnels (`ML-KEM-1024` deployed per Graphiant's PQC architecture doc). Graphiant explicitly notes that this phase mitigates harvest-now, decrypt-later threats while keeping Edge `X.509` authentication classical (`ML-DSA` X.509 is deferred to a later phase).",
+  "products": [
+    {
+      "name": "Graphiant Network-Layer PQC & Controller IKE",
+      "type": "Stateless NaaS / SD-WAN Fabric",
+      "surface": "ML-KEM-1024 · Hybrid P-256 (Group 19) + ML-KEM-768 (Group 36) · BGP Control Plane · AES-GCM-256",
+      "status": "ready",
+      "statusLabel": "Documented GA (Portal-Configurable)",
+      "details": [
+        "Customers toggle `Standard` vs. `Post-Quantum Cryptography` mode in the Graphiant portal; Controller `IKE` uses hybrid `P-256` (Group 19) with `ML-KEM-768` (Group 36) and Graphiant's PQC architecture specifies `ML-KEM-1024` (NIST Security Level 5) with `AES-GCM-256` data-plane encryption.",
+        "Avoids full-mesh PQC `IKEv2` MTU fragmentation and `15 KB` per-peer handshake storms by enrolling each Edge once with the controller and distributing hybrid ECC + `ML-KEM` public keys via `BGP` Route Reflectors, advertising a single crypto proposal (e.g., hybrid `ECC P-384 + ML-KEM`, `AES-GCM-256`) to prevent downgrade attacks."
+      ]
+    },
+    {
+      "name": "Graphiant Edge X.509 Authentication & Certificates",
+      "type": "Control-Plane Identity & PKI",
+      "surface": "X.509 Certificates · Platform Attestation",
+      "status": "impacted",
+      "statusLabel": "Classical (ML-DSA Deferred)",
+      "details": [
+        "Graphiant explicitly documents that authentication and certificate validation remain classical because `ML-DSA` in `X.509` lacks mature support in off-the-shelf components used by its control plane; PQC authentication is deferred to a later phase."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Graphiant Docs: Graphiant Post Quantum Cryptography (updated Sep 3, 2026)",
+      "url": "https://docs.graphiant.com/docs/graphiant-post-quantum-cryptography"
+    },
+    {
+      "label": "Graphiant Docs: Graphiant Cryptography — Controller IKE Group 19 + ML-KEM-768 (updated May 6, 2026)",
+      "url": "https://docs.graphiant.com/docs/graphiant-cryptography"
+    }
+  ]
+}

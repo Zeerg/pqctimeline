@@ -1,0 +1,48 @@
+{
+  "id": "singlestore",
+  "name": "SingleStore",
+  "group": "cloud-tech",
+  "cryptoStack": "SingleStore Helios · SingleStore Self-Managed v10 · TLS 1.2 / 1.3 · OpenSSL 3.0",
+  "posture": "Supports classical TLS 1.2/1.3 and AES-256 at rest across Helios and Self-Managed v10; no documented PQC group configuration in public product docs",
+  "roadmapUrl": "https://docs.singlestore.com/cloud/security/encryption/",
+  "updated": "2026-12-28",
+  "summary": "SingleStore Helios (managed on AWS, Azure, and GCP) supports classical TLS 1.2 and TLS 1.3 connections alongside AES-256 encryption at rest, while SingleStore Self-Managed v10.0.0+ adds explicit `TLSv1.3` enablement via `tls_version` and documents OpenSSL 3.0 connection compatibility. Publicly accessible product documentation under `docs.singlestore.com` does not document native `X25519MLKEM768` or `ML-KEM` configuration.",
+  "products": [
+    {
+      "name": "SingleStore Helios (Managed Cloud)",
+      "type": "Managed Real-Time Cloud Database",
+      "surface": "Client TLS 1.2/1.3 · AES-256 At Rest",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2/1.3 · No PQC Docs",
+      "details": [
+        "Supports TLS 1.2 and TLS 1.3 database connections (docs list `AES128-GCM-SHA256` with one-year certificate rotation for `svc.singlestore.com` and two-year rotation for legacy `db.*` endpoints) plus AES-256 encryption at rest across AWS, Azure, and GCP.",
+        "Public product documentation on `docs.singlestore.com` does not document deployed hybrid post-quantum key exchange (`X25519MLKEM768`)."
+      ]
+    },
+    {
+      "name": "SingleStore Self-Managed (v10)",
+      "type": "Real-Time Distributed Database",
+      "surface": "TLSv1.2/1.3 · OpenSSL 3.0",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2/1.3 · OpenSSL 3.0",
+      "details": [
+        "Engine version 10.0.0+ supports configuring `tls_version` to `TLSv1.2,TLSv1.3` across cluster nodes via `sdb-admin update-config` (requiring client-side TLS 1.3 support).",
+        "Troubleshoots OpenSSL 3.0 connections; no post-quantum TLS group configuration or OpenSSL 3.5 migration guide is documented."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "SingleStore Helios Docs: Encryption (In Transit & At Rest)",
+      "url": "https://docs.singlestore.com/cloud/security/encryption/"
+    },
+    {
+      "label": "SingleStore Self-Managed v10 Docs: Specifying the TLS Version",
+      "url": "https://docs.singlestore.com/db/v10/security/encryption/ssl-secure-connections/specifying-the-tls-version/"
+    },
+    {
+      "label": "SingleStore Self-Managed v10 Docs: Troubleshoot OpenSSL 3.0 Connections",
+      "url": "https://docs.singlestore.com/db/v10/security/encryption/troubleshoot-openssl-3-0-connections/"
+    }
+  ]
+}

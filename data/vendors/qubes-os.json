@@ -1,0 +1,48 @@
+{
+  "id": "qubes-os",
+  "name": "Qubes OS",
+  "group": "os-linux",
+  "cryptoStack": "Classical OpenPGP QMSK (RSA) · qubes-fwupdmgr / LVFS Dual p7b Metadata",
+  "posture": "Evaluating SLH-DSA/ML-DSA for a future Qubes Master Signing Key (#2818, active Dec 2026); qubes-fwupdmgr (#10869) navigates mixed classical and post-quantum PKCS#7 signatures in LVFS jcat metadata",
+  "roadmapUrl": "https://github.com/QubesOS/qubes-issues/issues/2818",
+  "updated": "2026-12-28",
+  "summary": "Qubes OS is a security-oriented desktop operating system that isolates domains in Xen-based virtual machines. Its **Qubes Master Signing Key (`QMSK`)** remains classical, with open issue **`#2818`** (actively debated in **December 2026**) evaluating `OpenPGP` PQC options including **`SLH-DSA`** (via `Sequoia-PGP`) vs. lattice-based schemes. Separately, Qubes OS 4.3 issue **`#10869`** (May–July 2026) tracked `qubes-fwupdmgr refresh` failures after LVFS removed legacy `PGP` signatures from `firmware.xml.zst.jcat`, leaving dual `p7b` (`PKCS#7`) signatures — one post-quantum and one classical.",
+  "products": [
+    {
+      "name": "Qubes Master Signing Key (QMSK) Migration",
+      "type": "OS Release & Package Trust Root",
+      "surface": "OpenPGP · Sequoia-PGP · SLH-DSA Evaluation",
+      "status": "in-progress",
+      "statusLabel": "Design Discussion (Issue #2818)",
+      "details": [
+        "Open issue `#2818` tracks generating a new shared `QMSK`, with December 2026 maintainer discussion weighing `SLH-DSA` (optional in the `OpenPGP` PQC RFC, implemented in `Sequoia-PGP`) against `ML-DSA` and broader ecosystem compatibility.",
+        "No post-quantum `QMSK` has been finalized or deployed yet."
+      ]
+    },
+    {
+      "name": "qubes-fwupdmgr (Qubes OS 4.3 LVFS Metadata Verification)",
+      "type": "Firmware Update Utility",
+      "surface": "LVFS firmware.xml.zst.jcat · Dual p7b (Classical + PQ)",
+      "status": "impacted",
+      "statusLabel": "Transitioning from PGP-Only Verification",
+      "details": [
+        "Closed issue `#10869` (May–July 2026) documented `qubes-fwupdmgr refresh` breaking when `cdn.fwupd.org/downloads/firmware.xml.zst.jcat` dropped legacy detached `PGP` signatures, leaving two `PKCS#7` (`p7b`) signatures (one classical, one post-quantum).",
+        "Maintainers noted that the non-post-quantum `p7b` entry intentionally ordered last in the `jcat` archive during compatibility transition."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Qubes OS Issue #2818: Consider Generating New Shared Qubes Master Signing Key",
+      "url": "https://github.com/QubesOS/qubes-issues/issues/2818"
+    },
+    {
+      "label": "Qubes OS Issue #10869: qubes-fwupdmgr refresh Fails After LVFS jcat Signature Change",
+      "url": "https://github.com/QubesOS/qubes-issues/issues/10869"
+    },
+    {
+      "label": "Qubes OS Blog (Qubes Posts): TrenchBoot AEM for Qubes OS",
+      "url": "https://github.com/QubesOS/qubes-posts/blob/main/2023-01-31-trenchboot-aem-for-qubes-os.md"
+    }
+  ]
+}

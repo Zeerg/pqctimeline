@@ -1,0 +1,70 @@
+{
+  "id": "nordlayer",
+  "name": "NordLayer",
+  "group": "net-sec",
+  "cryptoStack": "NordLynx Hybrid PQE · OpenVPN 2.7.10 Infra Upgrade · Sites IPsec PQE · NordLayer Browser Hybrid TLS",
+  "posture": "Shipped hybrid post-quantum encryption (PQE) in NordLynx (Win 4.2.0, macOS 3.14.0, Linux 3.6.1, iOS 4.14.0, Android 4.19.1), OpenVPN infrastructure, Sites IPsec, and NordLayer Browser (Dec 16, 2026); specific KEM parameter names are not published",
+  "roadmapUrl": "https://nordlayer.com/blog/post-quantum-encryption-in-nordlayer/",
+  "updated": "2026-12-28",
+  "summary": "NordLayer (Nord Security's business VPN and SSE/SASE platform) announced integration of post-quantum encryption (`PQE`) across `NordLynx`, `OpenVPN`, `NordLayer Sites` (IPsec site-to-site), and `NordLayer Browser` in a December 16, 2026 update. All shared and private VPN servers were updated during prior patching cycles, and client apps enable hybrid `NordLynx` PQE starting with Windows `4.2.0`, macOS `3.14.0`, Linux `3.6.1`, iOS `4.14.0`, and Android `4.19.1`, while legacy `IPSec`/`IKEv2` client protocols were removed. NordLayer's public announcement describes hybrid post-quantum key exchange but does not publish exact KEM parameter names (e.g., `ML-KEM-768` vs. `1024`).",
+  "products": [
+    {
+      "name": "NordLayer NordLynx VPN Clients & Gateways",
+      "type": "Business VPN / SSE Protocol",
+      "surface": "WireGuard / NordLynx · Hybrid Post-Quantum Key Exchange",
+      "status": "ready",
+      "statusLabel": "GA (Win 4.2.0 / macOS 3.14.0 / Linux 3.6.1 / iOS 4.14.0 / Android 4.19.1)",
+      "details": [
+        "Starts with a standard `WireGuard` session followed immediately by a post-quantum key exchange; enabled across all shared and private VPN servers and activated on Windows `4.2.0`, macOS `3.14.0`, Linux `3.6.1`, iOS `4.14.0`, and Android `4.19.1`.",
+        "Client release notes also document removal of legacy `IPSec`/`IKEv2` client connections; exact PQC algorithm/parameter names are not specified in NordLayer's public docs."
+      ]
+    },
+    {
+      "name": "NordLayer OpenVPN Infrastructure & Sites (Site-to-Site IPsec)",
+      "type": "Cloud VPN Gateway & Site-to-Site Tunnel",
+      "surface": "OpenVPN 2.7.10 (per NordLayer) · Newer OpenSSL · Site-to-Site IPsec PQE",
+      "status": "ready",
+      "statusLabel": "GA (Server-Side Rollout)",
+      "details": [
+        "NordLayer states its OpenVPN infrastructure was upgraded to `OpenVPN 2.7.10` and a newer `OpenSSL` library to negotiate post-quantum key exchange automatically without client app updates, falling back to classical key exchange for older clients.",
+        "`NordLayer Sites` documentation states dedicated-IP site-to-site tunnels support post-quantum encryption; admin policy controls for PQE are listed as a subsequent roadmap phase."
+      ]
+    },
+    {
+      "name": "NordLayer Browser",
+      "type": "Enterprise Secure Browser",
+      "surface": "TLS 1.3 · Hybrid Post-Quantum Key Exchange",
+      "status": "ready",
+      "statusLabel": "GA (Dec 2026)",
+      "details": [
+        "Negotiates hybrid post-quantum key exchange on `TLS` connections to supporting destinations such as Google, Cloudflare-protected sites, and major SaaS providers to mitigate harvest-now, decrypt-later interception."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "NordLayer Blog: Post-Quantum Encryption (PQE) Integrated into NordLayer (Dec 16, 2026)",
+      "url": "https://nordlayer.com/blog/post-quantum-encryption-in-nordlayer/"
+    },
+    {
+      "label": "NordLayer Docs: Windows Release Notes (4.2.0 NordLynx PQE)",
+      "url": "https://help.nordlayer.com/docs/windows"
+    },
+    {
+      "label": "NordLayer Docs: Android Release Notes (4.19.1 NordLynx PQE)",
+      "url": "https://help.nordlayer.com/docs/android"
+    },
+    {
+      "label": "NordLayer Docs: Linux Release Notes (3.6.1 NordLynx PQE)",
+      "url": "https://help.nordlayer.com/docs/linux"
+    },
+    {
+      "label": "NordLayer Docs: Site-to-Site IPsec Tunnels (PQE Support)",
+      "url": "https://help.nordlayer.com/docs/site-to-site"
+    },
+    {
+      "label": "NordLayer Blog: Post-Quantum Cryptography Explained (Dec 7, 2026)",
+      "url": "https://nordlayer.com/blog/post-quantum-cryptography/"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "p11-kit",
+  "name": "p11-kit (p11-glue)",
+  "group": "os-linux",
+  "cryptoStack": "PKCS#11 v3.2 Headers · RPC Proxy Forwarding · generate-keypair · X.509 OID Import/Export (ML-DSA, ML-KEM, SLH-DSA)",
+  "posture": "Shipped PKCS#11 v3.2 headers (v0.26.0) and scoped PQC support for ML-DSA, ML-KEM, and SLH-DSA (v0.26.6)",
+  "roadmapUrl": "https://github.com/p11-glue/p11-kit/releases/tag/0.26.6",
+  "updated": "2026-12-28",
+  "summary": "`p11-kit` loads, enumerates, and coordinates shared PKCS#11 cryptographic modules and system trust stores across Linux and Unix distributions. Release **`0.26.0`** (January 16, 2026, PR `#731`) updated its public PKCS#11 headers to version **3.2**. Release **`0.26.6`** (November 12, 2026, PRs `#745`, `#781`, and `#790`) shipped scoped post-quantum cryptography support for **`ML-DSA`**, **`ML-KEM`**, and **`SLH-DSA`** covering RPC proxy forwarding, `generate-keypair`, and X.509 OID public-key import/export.",
+  "products": [
+    {
+      "name": "p11-kit 0.26.6 — RPC Proxy, Keygen & Import/Export (PQC)",
+      "type": "Linux / Unix PKCS#11 Module Broker & CLI",
+      "surface": "ML-DSA · ML-KEM · SLH-DSA (PKCS#11 v3.2)",
+      "status": "ready",
+      "statusLabel": "v0.26.6 (Nov 12, 2026)",
+      "details": [
+        "PR `#745` (merged September 8, 2026, released in `0.26.6`) adds transparent forwarding of no-parameter PQC mechanisms through the RPC proxy, `generate-keypair --type=ml-dsa|ml-kem|slh-dsa --parameter-set=...` (using `CKA_ENCAPSULATE`/`CKA_DECAPSULATE` for KEMs), and PQC public-key import/export via standard X.509 OIDs.",
+        "PR `#781` (merged September 18, 2026) filled remaining PKCS#11 v3.2 function definitions in RPC, logging, and virtual dispatchers; PR `#790` (merged October 29, 2026) refactored and added additional RPC mechanism serializers.",
+        "PR `#745` explicitly notes the scope is limited to forwarding, keygen, and public-key import/export, and that Fedora 42 `kryoptic` 1.1.x integration tests skipped because PQC required an opt-in build option."
+      ]
+    },
+    {
+      "name": "p11-kit 0.26.0 — PKCS#11 v3.2 Public Headers",
+      "type": "C Header & ABI Definitions",
+      "surface": "PKCS#11 v3.2 Constants & Functions",
+      "status": "ready",
+      "statusLabel": "v0.26.0 (Jan 16, 2026)",
+      "details": [
+        "PR `#731` (merged December 1, 2025, released in `0.26.0`) updated public `pkcs11` headers to version **3.2**, enabling downstream libraries and modules to adopt PQC mechanism and key-type definitions."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "p11-kit Release v0.26.6 (GitHub, Nov 12, 2026 — RPC PQC Support)",
+      "url": "https://github.com/p11-glue/p11-kit/releases/tag/0.26.6"
+    },
+    {
+      "label": "p11-kit PR #745: Add Basic PQC Support (ML-DSA, ML-KEM, SLH-DSA)",
+      "url": "https://github.com/p11-glue/p11-kit/pull/745"
+    },
+    {
+      "label": "p11-kit PR #781: Fill in Areas Missing PKCS#11 3.2 Support",
+      "url": "https://github.com/p11-glue/p11-kit/pull/781"
+    },
+    {
+      "label": "p11-kit Release v0.26.0 (GitHub, Jan 16, 2026 — PKCS#11 3.2 Headers)",
+      "url": "https://github.com/p11-glue/p11-kit/releases/tag/0.26.0"
+    },
+    {
+      "label": "p11-kit PR #731: Update PKCS#11 Header to Version 3.2",
+      "url": "https://github.com/p11-glue/p11-kit/pull/731"
+    }
+  ]
+}

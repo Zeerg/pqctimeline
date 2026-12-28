@@ -4675,5 +4675,598 @@
         "url": "https://github.com/google/boringssl/blob/main/ssl/ssl_key_share.cc"
       }
     ]
+  },
+  {
+    "id": "libsodium-pqc",
+    "name": "libsodium (1.0.22+ X-Wing, ML-KEM-768, ML-DSA-44 & SLH-DSA)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "libsodium_pqc.c",
+    "minVersion": "libsodium 1.0.22+ (KEM) · 1.0.23+ (PQ Signatures)",
+    "support": "Native C API (X-Wing / ML-KEM-768 / ML-DSA-44 / SLH-DSA-SHA2-128s)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "libsodium 1.0.23 ships X-Wing, ML-KEM-768, ML-DSA-44, and SLH-DSA-SHA2-128s; it does not yet include ML-KEM-1024, ML-DSA-65, or ML-DSA-87 required for CNSA 2.0.",
+      "url": "https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "libsodium",
+      "c",
+      "x-wing",
+      "ml-kem-768",
+      "ml-dsa-44",
+      "slh-dsa",
+      "kem",
+      "signatures"
+    ],
+    "summary": "Uses libsodium's native post-quantum C APIs: hybrid X-Wing (`crypto_kem_xwing_*()`, default `crypto_kem_*()`) and standalone `ML-KEM-768` added in `1.0.22`, plus `ML-DSA-44` and `SLH-DSA-SHA2-128s` signatures added in `1.0.23` (Dec 21, 2026).",
+    "note": "Always call `sodium_init()` before invoking KEM or signature APIs, and check return values of `*_enc`, `*_dec`, and `*_verify_detached` (each is marked `warn_unused_result`). `crypto_kem.h` defaults to `X-Wing` (`ML-KEM-768` + `X25519`, `1216`-byte public key, `1120`-byte ciphertext, `32`-byte secret key and shared secret). `1.0.23` also notes that JS/WASM builds now pass 64-bit arguments as `BigInt` (`libsodium.js 0.9.0+`) and `zig build` requires Zig `0.17+`.",
+    "verify": {
+      "hybrid": "pkg-config --modversion libsodium && cc -Wall -Wextra libsodium_pqc.c $(pkg-config --cflags --libs libsodium) -o /tmp/libsodium_pqc && /tmp/libsodium_pqc",
+      "cnsa2": "pkg-config --modversion libsodium",
+      "compat": "pkg-config --modversion libsodium"
+    },
+    "templates": {
+      "hybrid": [
+        "/* libsodium_pqc.c — Hybrid Modern (libsodium 1.0.23+: X-Wing KEM + ML-DSA-44) */",
+        "#include <sodium.h>",
+        "#include <stdio.h>",
+        "",
+        "int main(void) {",
+        "    if (sodium_init() < 0) return 1;",
+        "",
+        "    unsigned char pk[crypto_kem_xwing_PUBLICKEYBYTES];",
+        "    unsigned char sk[crypto_kem_xwing_SECRETKEYBYTES];",
+        "    unsigned char ct[crypto_kem_xwing_CIPHERTEXTBYTES];",
+        "    unsigned char ss_tx[crypto_kem_xwing_SHAREDSECRETBYTES];",
+        "    unsigned char ss_rx[crypto_kem_xwing_SHAREDSECRETBYTES];",
+        "    if (crypto_kem_xwing_keypair(pk, sk) != 0) return 1;",
+        "    if (crypto_kem_xwing_enc(ct, ss_tx, pk) != 0) return 1;",
+        "    if (crypto_kem_xwing_dec(ss_rx, ct, sk) != 0) return 1;",
+        "    if (sodium_memcmp(ss_tx, ss_rx, sizeof ss_tx) != 0) return 1;",
+        "",
+        "    unsigned char spk[crypto_pqsign_mldsa44_PUBLICKEYBYTES];",
+        "    unsigned char ssk[crypto_pqsign_mldsa44_SECRETKEYBYTES];",
+        "    unsigned char sig[crypto_pqsign_mldsa44_BYTES];",
+        "    const unsigned char msg[] = \"{{domain}}\";",
+        "    unsigned long long siglen = 0;",
+        "    if (crypto_pqsign_mldsa44_keypair(spk, ssk) != 0) return 1;",
+        "    if (crypto_pqsign_mldsa44_detached(sig, &siglen, msg, sizeof msg - 1, ssk) != 0) return 1;",
+        "    if (crypto_pqsign_mldsa44_verify_detached(sig, msg, sizeof msg - 1, spk) != 0) return 1;",
+        "    puts(\"X-Wing + ML-DSA-44 OK\");",
+        "    return 0;",
+        "}"
+      ],
+      "cnsa2": [
+        "/* libsodium_pqc.c — Highest Available PQC in 1.0.23 (GAP: no ML-KEM-1024 / ML-DSA-87) */",
+        "#include <sodium.h>",
+        "#include <stdio.h>",
+        "",
+        "int main(void) {",
+        "    if (sodium_init() < 0) return 1;",
+        "",
+        "    unsigned char pk[crypto_kem_mlkem768_PUBLICKEYBYTES];",
+        "    unsigned char sk[crypto_kem_mlkem768_SECRETKEYBYTES];",
+        "    unsigned char ct[crypto_kem_mlkem768_CIPHERTEXTBYTES];",
+        "    unsigned char ss_tx[crypto_kem_mlkem768_SHAREDSECRETBYTES];",
+        "    unsigned char ss_rx[crypto_kem_mlkem768_SHAREDSECRETBYTES];",
+        "    if (crypto_kem_mlkem768_keypair(pk, sk) != 0) return 1;",
+        "    if (crypto_kem_mlkem768_enc(ct, ss_tx, pk) != 0) return 1;",
+        "    if (crypto_kem_mlkem768_dec(ss_rx, ct, sk) != 0) return 1;",
+        "    if (sodium_memcmp(ss_tx, ss_rx, sizeof ss_tx) != 0) return 1;",
+        "",
+        "    unsigned char spk[crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES];",
+        "    unsigned char ssk[crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES];",
+        "    unsigned char sig[crypto_pqsign_slhdsa_sha2128s_BYTES];",
+        "    const unsigned char msg[] = \"{{domain}}\";",
+        "    unsigned long long siglen = 0;",
+        "    if (crypto_pqsign_slhdsa_sha2128s_keypair(spk, ssk) != 0) return 1;",
+        "    if (crypto_pqsign_slhdsa_sha2128s_detached(sig, &siglen, msg, sizeof msg - 1, ssk) != 0) return 1;",
+        "    if (crypto_pqsign_slhdsa_sha2128s_verify_detached(sig, msg, sizeof msg - 1, spk) != 0) return 1;",
+        "    puts(\"ML-KEM-768 + SLH-DSA-SHA2-128s OK\");",
+        "    return 0;",
+        "}"
+      ],
+      "compat": [
+        "/* libsodium_pqc.c — Default crypto_kem_*() Macro API (maps to X-Wing in 1.0.22+) */",
+        "#include <sodium.h>",
+        "#include <stdio.h>",
+        "",
+        "int main(void) {",
+        "    if (sodium_init() < 0) return 1;",
+        "    unsigned char pk[crypto_kem_PUBLICKEYBYTES];",
+        "    unsigned char sk[crypto_kem_SECRETKEYBYTES];",
+        "    unsigned char ct[crypto_kem_CIPHERTEXTBYTES];",
+        "    unsigned char ss_tx[crypto_kem_SHAREDSECRETBYTES];",
+        "    unsigned char ss_rx[crypto_kem_SHAREDSECRETBYTES];",
+        "    if (crypto_kem_keypair(pk, sk) != 0) return 1;",
+        "    if (crypto_kem_enc(ct, ss_tx, pk) != 0) return 1;",
+        "    if (crypto_kem_dec(ss_rx, ct, sk) != 0) return 1;",
+        "    printf(\"primitive=%s match=%d\\n\", crypto_kem_primitive(), sodium_memcmp(ss_tx, ss_rx, sizeof ss_tx) == 0);",
+        "    return 0;",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "libsodium 1.0.23 Release Notes (ML-DSA-44 & SLH-DSA-SHA2-128s)",
+        "url": "https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"
+      },
+      {
+        "label": "libsodium 1.0.22 Release Notes (ML-KEM-768 & X-Wing Hybrid KEM)",
+        "url": "https://github.com/jedisct1/libsodium/releases/tag/1.0.22-RELEASE"
+      },
+      {
+        "label": "libsodium Header: crypto_kem_xwing.h (1.0.23)",
+        "url": "https://github.com/jedisct1/libsodium/blob/1.0.23-RELEASE/src/libsodium/include/sodium/crypto_kem_xwing.h"
+      },
+      {
+        "label": "libsodium Header: crypto_pqsign_mldsa44.h (1.0.23)",
+        "url": "https://github.com/jedisct1/libsodium/blob/1.0.23-RELEASE/src/libsodium/include/sodium/crypto_pqsign_mldsa44.h"
+      }
+    ]
+  },
+  {
+    "id": "leancrypto-pqc",
+    "name": "leancrypto (C ML-KEM, ML-DSA & Hybrid KEM)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "leancrypto_pqc.c",
+    "minVersion": "leancrypto v1.8.0+ / v1.9.1 (Meson Build)",
+    "support": "Standalone & Composite ML-KEM / ML-DSA / SLH-DSA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "leancrypto",
+      "c",
+      "ml-kem",
+      "ml-kem-1024",
+      "ml-dsa",
+      "slh-dsa",
+      "meson",
+      "composite"
+    ],
+    "summary": "Minimal-dependency PQC-only C library supporting standalone and composite `ML-KEM` (`LC_KYBER_1024`/`768`/`512`), `ML-DSA` (`LC_DILITHIUM_87`/`65`/`44`), and `SLH-DSA` with Meson compile-time toggles for firmware verify-only builds.",
+    "note": "leancrypto keeps `lc_kyber_*` / `LC_KYBER_1024` and `lc_dilithium_*` / `LC_DILITHIUM_87` C identifiers for NIST FIPS 203 (`ML-KEM`) and FIPS 204 (`ML-DSA`). Upgrade to `v1.8.0+` (latest verified `v1.9.1`) before using `lc_kyber_x25519_*` hybrid KEMs, which fixed a KDF helper that had omitted the `X25519` input, and use separate `-Ddilithium_keygen=disabled -Ddilithium_siggen=disabled -Ddilithium_sigver=enabled` flags for constrained secure-boot verifiers.",
+    "verify": {
+      "hybrid": "pkg-config --modversion leancrypto && nm -D \"$(pkg-config --variable=libdir leancrypto)/libleancrypto.so\" | grep -E 'lc_kyber_x25519_keypair|lc_dilithium_ed25519_sign'",
+      "cnsa2": "pkg-config --modversion leancrypto && nm -D \"$(pkg-config --variable=libdir leancrypto)/libleancrypto.so\" | grep -E 'lc_kyber_1024_keypair|lc_dilithium_87_keypair'",
+      "compat": "meson configure build | grep -E 'kyber|dilithium|sphincs'"
+    },
+    "templates": {
+      "hybrid": [
+        "/* leancrypto_pqc.c — Hybrid Modern (ML-KEM-768 + X25519 & ML-DSA-65 + Ed25519) */",
+        "#include <leancrypto/lc_kyber.h>",
+        "#include <leancrypto/lc_dilithium.h>",
+        "#include <stdio.h>",
+        "",
+        "int leancrypto_hybrid_demo(struct lc_rng_ctx *rng_ctx) {",
+        "    struct lc_kyber_x25519_pk pk;",
+        "    struct lc_kyber_x25519_sk sk;",
+        "    struct lc_kyber_x25519_ct ct;",
+        "    uint8_t ss_tx[32], ss_rx[32];",
+        "    if (lc_kyber_x25519_keypair(&pk, &sk, rng_ctx, LC_KYBER_768) != 0) return -1;",
+        "    if (lc_kyber_x25519_enc_kdf(&ct, ss_tx, sizeof ss_tx, &pk) != 0) return -1;",
+        "    if (lc_kyber_x25519_dec_kdf(ss_rx, sizeof ss_rx, &ct, &sk) != 0) return -1;",
+        "",
+        "    struct lc_dilithium_ed25519_pk spk;",
+        "    struct lc_dilithium_ed25519_sk ssk;",
+        "    struct lc_dilithium_ed25519_sig sig;",
+        "    const uint8_t msg[] = \"{{domain}}\";",
+        "    if (lc_dilithium_ed25519_keypair(&spk, &ssk, rng_ctx, LC_DILITHIUM_65) != 0) return -1;",
+        "    if (lc_dilithium_ed25519_sign(&sig, msg, sizeof msg - 1, &ssk, rng_ctx) != 0) return -1;",
+        "    if (lc_dilithium_ed25519_verify(&sig, msg, sizeof msg - 1, &spk) != 0) return -1;",
+        "    puts(\"ML-KEM-768+X25519 & ML-DSA-65+Ed25519 OK\");",
+        "    return 0;",
+        "}"
+      ],
+      "cnsa2": [
+        "/* leancrypto_pqc.c — CNSA 2.0 Level 5 (LC_KYBER_1024 = ML-KEM-1024 & LC_DILITHIUM_87 = ML-DSA-87) */",
+        "#include <leancrypto/lc_kyber.h>",
+        "#include <leancrypto/lc_dilithium.h>",
+        "#include <stdio.h>",
+        "",
+        "int leancrypto_cnsa2_demo(struct lc_rng_ctx *rng_ctx) {",
+        "    struct lc_kyber_pk pk;",
+        "    struct lc_kyber_sk sk;",
+        "    struct lc_kyber_ct ct;",
+        "    struct lc_kyber_ss ss_tx, ss_rx;",
+        "    if (lc_kyber_keypair(&pk, &sk, rng_ctx, LC_KYBER_1024) != 0) return -1;",
+        "    if (lc_kyber_enc(&ct, &ss_tx, &pk) != 0) return -1;",
+        "    if (lc_kyber_dec(&ss_rx, &ct, &sk) != 0) return -1;",
+        "",
+        "    struct lc_dilithium_pk spk;",
+        "    struct lc_dilithium_sk ssk;",
+        "    struct lc_dilithium_sig sig;",
+        "    const uint8_t msg[] = \"{{domain}}\";",
+        "    if (lc_dilithium_keypair(&spk, &ssk, rng_ctx, LC_DILITHIUM_87) != 0) return -1;",
+        "    if (lc_dilithium_sign(&sig, msg, sizeof msg - 1, &ssk, rng_ctx) != 0) return -1;",
+        "    if (lc_dilithium_verify(&sig, msg, sizeof msg - 1, &spk) != 0) return -1;",
+        "    puts(\"ML-KEM-1024 & ML-DSA-87 OK\");",
+        "    return 0;",
+        "}"
+      ],
+      "compat": [
+        "/* Meson build flags for verify-only secure-boot / firmware footprints (meson_options.txt) */",
+        "/* meson setup build -Denable_selftests=enabled -Dsmall_stack=enabled \\",
+        " *   -Dkyber_x25519=enabled -Ddilithium_ed25519=enabled \\",
+        " *   -Ddilithium_keygen=disabled -Ddilithium_siggen=disabled -Ddilithium_sigver=enabled \\",
+        " *   -Dsphincs_keygen=disabled -Dsphincs_siggen=disabled -Dsphincs_sigver=enabled",
+        " * meson compile -C build && meson test -C build */",
+        "#include <leancrypto/lc_dilithium.h>",
+        "int verify_firmware(const struct lc_dilithium_sig *sig, const uint8_t *img, size_t len, const struct lc_dilithium_pk *pk) {",
+        "    return lc_dilithium_verify(sig, img, len, pk);",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "leancrypto v1.9.1 README (Algorithm & Environment Matrix)",
+        "url": "https://github.com/smuellerDD/leancrypto/blob/v1.9.1/README.md"
+      },
+      {
+        "label": "leancrypto v1.9.1 meson_options.txt (Build Feature Toggles)",
+        "url": "https://github.com/smuellerDD/leancrypto/blob/v1.9.1/meson_options.txt"
+      },
+      {
+        "label": "leancrypto v1.9.1 ML-KEM Header (ml-kem/api/lc_kyber.h)",
+        "url": "https://github.com/smuellerDD/leancrypto/blob/v1.9.1/ml-kem/api/lc_kyber.h"
+      },
+      {
+        "label": "leancrypto v1.9.1 ML-DSA Header (ml-dsa/api/lc_dilithium.h)",
+        "url": "https://github.com/smuellerDD/leancrypto/blob/v1.9.1/ml-dsa/api/lc_dilithium.h"
+      }
+    ]
+  },
+  {
+    "id": "openmls-pqc",
+    "name": "OpenMLS (Rust MLS X-Wing & ML-KEM-1024 / ML-DSA-87)",
+    "category": "lang",
+    "lang": "rust",
+    "filename": "openmls-pqc.rs",
+    "minVersion": "openmls 0.9.0+ (Rust 1.91.0+)",
+    "support": "Native PQ Ciphersuites (feature-gated)",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "rust",
+      "openmls",
+      "mls",
+      "rfc-9420",
+      "x-wing",
+      "ML-KEM-1024",
+      "ML-DSA-87",
+      "libcrux"
+    ],
+    "summary": "Enables the `draft-ietf-mls-pq-ciphersuites` feature in OpenMLS `0.9.0` to create RFC 9420 MLS groups with `MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519` (`openmls_libcrux_crypto`) or `MLS_256_MLKEM1024_AES256GCM_SHA512_MLDSA87` (`openmls_rust_crypto`).",
+    "note": "In OpenMLS `0.9.0`, `openmls_libcrux_crypto` (`0.4.0`) advertises `MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519` (`0x004D`), while `openmls_rust_crypto` (`0.6.0`) advertises the pure/hybrid `ML-KEM` + `ML-DSA` draft suites including `MLS_256_MLKEM1024_AES256GCM_SHA512_MLDSA87` (`0x0906`) and `MLS_256_MLKEM1024_AES256GCM_SHA384_MLDSA87` (`0x0907`). Both crates require enabling the `draft-ietf-mls-pq-ciphersuites` feature and Rust `1.91.0+`.",
+    "verify": {
+      "hybrid": "cargo check --features draft-ietf-mls-pq-ciphersuites",
+      "cnsa2": "cargo test --features draft-ietf-mls-pq-ciphersuites",
+      "compat": "cargo check"
+    },
+    "templates": {
+      "hybrid": [
+        "// openmls-pqc.rs — OpenMLS 0.9.0 Hybrid X-Wing Group (openmls_libcrux_crypto 0.4.0)",
+        "// Cargo.toml:",
+        "//   openmls = { version = \"0.9.0\", features = [\"draft-ietf-mls-pq-ciphersuites\"] }",
+        "//   openmls_libcrux_crypto = { version = \"0.4.0\", features = [\"draft-ietf-mls-pq-ciphersuites\"] }",
+        "//   openmls_basic_credential = \"0.6.0\"",
+        "use openmls::prelude::*;",
+        "use openmls_basic_credential::SignatureKeyPair;",
+        "use openmls_libcrux_crypto::Provider as LibcruxProvider;",
+        "",
+        "pub fn create_xwing_group(identity: &[u8]) -> Result<MlsGroup, Box<dyn std::error::Error>> {",
+        "    let provider = LibcruxProvider::default();",
+        "    let ciphersuite = Ciphersuite::MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519;",
+        "    let signer = SignatureKeyPair::new(ciphersuite.signature_algorithm())?;",
+        "    let credential = BasicCredential::new(identity.to_vec());",
+        "    let cred_with_key = CredentialWithKey {",
+        "        credential: credential.into(),",
+        "        signature_key: signer.public().into(),",
+        "    };",
+        "    let cfg = MlsGroupCreateConfig::builder()",
+        "        .ciphersuite(ciphersuite)",
+        "        .use_ratchet_tree_extension(true)",
+        "        .build();",
+        "    Ok(MlsGroup::new(&provider, &signer, &cfg, cred_with_key)?)",
+        "}"
+      ],
+      "cnsa2": [
+        "// openmls-pqc.rs — OpenMLS 0.9.0 CNSA 2.0-Level PQ Group (ML-KEM-1024 + AES-256-GCM + SHA-512 + ML-DSA-87)",
+        "// Cargo.toml:",
+        "//   openmls = { version = \"0.9.0\", features = [\"draft-ietf-mls-pq-ciphersuites\"] }",
+        "//   openmls_rust_crypto = { version = \"0.6.0\", features = [\"draft-ietf-mls-pq-ciphersuites\"] }",
+        "//   openmls_basic_credential = \"0.6.0\"",
+        "use openmls::prelude::*;",
+        "use openmls_basic_credential::SignatureKeyPair;",
+        "use openmls_rust_crypto::OpenMlsRustCrypto;",
+        "",
+        "pub fn create_mlkem1024_group(identity: &[u8]) -> Result<MlsGroup, Box<dyn std::error::Error>> {",
+        "    let provider = OpenMlsRustCrypto::default();",
+        "    let ciphersuite = Ciphersuite::MLS_256_MLKEM1024_AES256GCM_SHA512_MLDSA87;",
+        "    let signer = SignatureKeyPair::new(SignatureScheme::MLDSA87)?;",
+        "    let credential = BasicCredential::new(identity.to_vec());",
+        "    let cred_with_key = CredentialWithKey {",
+        "        credential: credential.into(),",
+        "        signature_key: signer.public().into(),",
+        "    };",
+        "    let cfg = MlsGroupCreateConfig::builder()",
+        "        .ciphersuite(ciphersuite)",
+        "        .use_ratchet_tree_extension(true)",
+        "        .build();",
+        "    Ok(MlsGroup::new(&provider, &signer, &cfg, cred_with_key)?)",
+        "}"
+      ],
+      "compat": [
+        "// openmls-pqc.rs — OpenMLS 0.9.0 Classical MTI Baseline (RFC 9420)",
+        "// Swap to MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519 once all peers enable draft-ietf-mls-pq-ciphersuites.",
+        "use openmls::prelude::*;",
+        "use openmls_basic_credential::SignatureKeyPair;",
+        "use openmls_rust_crypto::OpenMlsRustCrypto;",
+        "",
+        "pub fn create_mti_group(identity: &[u8]) -> Result<MlsGroup, Box<dyn std::error::Error>> {",
+        "    let provider = OpenMlsRustCrypto::default();",
+        "    let ciphersuite = Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519;",
+        "    let signer = SignatureKeyPair::new(ciphersuite.signature_algorithm())?;",
+        "    let credential = BasicCredential::new(identity.to_vec());",
+        "    let cred_with_key = CredentialWithKey {",
+        "        credential: credential.into(),",
+        "        signature_key: signer.public().into(),",
+        "    };",
+        "    let cfg = MlsGroupCreateConfig::builder()",
+        "        .ciphersuite(ciphersuite)",
+        "        .use_ratchet_tree_extension(true)",
+        "        .build();",
+        "    Ok(MlsGroup::new(&provider, &signer, &cfg, cred_with_key)?)",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "OpenMLS v0.9.0 Release Notes (ML-DSA & PQ Ciphersuites)",
+        "url": "https://github.com/openmls/openmls/releases/tag/openmls-v0.9.0"
+      },
+      {
+        "label": "OpenMLS traits/src/types.rs (PQ Ciphersuite & SignatureScheme Enums)",
+        "url": "https://github.com/openmls/openmls/blob/openmls-v0.9.0/traits/src/types.rs"
+      },
+      {
+        "label": "OpenMLS openmls/Cargo.toml (draft-ietf-mls-pq-ciphersuites Feature)",
+        "url": "https://github.com/openmls/openmls/blob/openmls-v0.9.0/openmls/Cargo.toml"
+      },
+      {
+        "label": "OpenMLS openmls_rust_crypto/src/provider.rs (ML-KEM-1024 / ML-DSA-87)",
+        "url": "https://github.com/openmls/openmls/blob/openmls-v0.9.0/openmls_rust_crypto/src/provider.rs"
+      },
+      {
+        "label": "OpenMLS libcrux_crypto/src/crypto.rs (X-Wing Provider)",
+        "url": "https://github.com/openmls/openmls/blob/openmls-v0.9.0/libcrux_crypto/src/crypto.rs"
+      }
+    ]
+  },
+  {
+    "id": "symcrypt-openssl-pqc",
+    "name": "Microsoft SymCrypt-OpenSSL (SCOSSL Provider)",
+    "category": "lang",
+    "lang": "ini",
+    "filename": "symcrypt_prov.cnf",
+    "minVersion": "SCOSSL v1.11.3 · SymCrypt v103.13+ · OpenSSL 3.5+",
+    "support": "Native ML-KEM, ML-DSA & Composite",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "microsoft",
+      "symcrypt",
+      "scossl",
+      "openssl",
+      "ML-KEM-1024",
+      "SecP384r1MLKEM1024",
+      "X25519MLKEM768",
+      "ML-DSA"
+    ],
+    "summary": "Activates Microsoft's SymCrypt OpenSSL 3 provider (`symcryptprovider`) via `OPENSSL_CONF` to supply FIPS-oriented `ML-KEM-512/768/1024`, hybrid TLS groups (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`), `ML-DSA-44/65/87`, and composite ML-DSA-ECDSA signatures.",
+    "note": "In `SymCrypt-OpenSSL v1.11.3`, `p_scossl_base.c` registers TLS groups `MLKEM512`, `MLKEM768`, `MLKEM1024`, `SecP256r1MLKEM768`, `X25519MLKEM768`, and `SecP384r1MLKEM1024` via `OSSL_CAPABILITY_TLS_GROUP`, plus composite signature algorithms such as `MLDSA87-ECDSA-P384-SHA512`. Remember to include `default_sect` if your application also needs algorithms not implemented by `symcryptprovider`, and confirm loaded groups with `openssl list -kem-algorithms -provider symcryptprovider`.",
+    "verify": {
+      "hybrid": "openssl list -kem-algorithms -provider symcryptprovider",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -provider symcryptprovider -brief </dev/null",
+      "compat": "openssl list -providers -verbose"
+    },
+    "templates": {
+      "hybrid": [
+        "# /etc/ssl/symcrypt_prov.cnf — SymCrypt-OpenSSL Hybrid Modern (export OPENSSL_CONF=...)",
+        "openssl_conf = openssl_init",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "ssl_conf = ssl_sect",
+        "",
+        "[provider_sect]",
+        "symcryptprovider = symcrypt_prov_sect",
+        "default = default_sect",
+        "",
+        "[symcrypt_prov_sect]",
+        "activate = 1",
+        "identity = symcryptprovider",
+        "keysinuse = keysinuse_sect",
+        "",
+        "[default_sect]",
+        "activate = 1",
+        "",
+        "[keysinuse_sect]",
+        "enabled = 0",
+        "max_file_size = 5KB",
+        "logging_delay_seconds = 3600",
+        "",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Groups = X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1"
+      ],
+      "cnsa2": [
+        "# /etc/ssl/symcrypt_prov.cnf — SymCrypt-OpenSSL CNSA 2.0 Level 5 (export OPENSSL_CONF=...)",
+        "openssl_conf = openssl_init",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "ssl_conf = ssl_sect",
+        "",
+        "[provider_sect]",
+        "symcryptprovider = symcrypt_prov_sect",
+        "default = default_sect",
+        "",
+        "[symcrypt_prov_sect]",
+        "activate = 1",
+        "identity = symcryptprovider",
+        "keysinuse = keysinuse_sect",
+        "",
+        "[default_sect]",
+        "activate = 1",
+        "",
+        "[keysinuse_sect]",
+        "enabled = 0",
+        "max_file_size = 5KB",
+        "logging_delay_seconds = 3600",
+        "",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.3",
+        "Ciphersuites = TLS_AES_256_GCM_SHA384",
+        "Groups = SecP384r1MLKEM1024:MLKEM1024"
+      ],
+      "compat": [
+        "# /etc/ssl/symcrypt_prov.cnf — SymCrypt-OpenSSL Transitional (TLS 1.3 PQ + TLS 1.2 fallback)",
+        "openssl_conf = openssl_init",
+        "",
+        "[openssl_init]",
+        "providers = provider_sect",
+        "ssl_conf = ssl_sect",
+        "",
+        "[provider_sect]",
+        "symcryptprovider = symcrypt_prov_sect",
+        "default = default_sect",
+        "",
+        "[symcrypt_prov_sect]",
+        "activate = 1",
+        "identity = symcryptprovider",
+        "keysinuse = keysinuse_sect",
+        "",
+        "[default_sect]",
+        "activate = 1",
+        "",
+        "[keysinuse_sect]",
+        "enabled = 0",
+        "max_file_size = 5KB",
+        "logging_delay_seconds = 3600",
+        "",
+        "[ssl_sect]",
+        "system_default = system_default_sect",
+        "",
+        "[system_default_sect]",
+        "MinProtocol = TLSv1.2",
+        "Groups = X25519MLKEM768:X25519:prime256v1:secp384r1"
+      ]
+    },
+    "references": [
+      {
+        "label": "Microsoft SymCrypt-OpenSSL v1.11.3 Repository Tree",
+        "url": "https://github.com/microsoft/SymCrypt-OpenSSL/tree/v1.11.3"
+      },
+      {
+        "label": "SymCryptProvider symcrypt_prov.cnf (v1.11.3)",
+        "url": "https://github.com/microsoft/SymCrypt-OpenSSL/blob/v1.11.3/SymCryptProvider/symcrypt_prov.cnf"
+      },
+      {
+        "label": "SymCryptProvider p_scossl_names.h (ML-KEM / ML-DSA / Composite)",
+        "url": "https://github.com/microsoft/SymCrypt-OpenSSL/blob/v1.11.3/SymCryptProvider/src/p_scossl_names.h"
+      },
+      {
+        "label": "SymCryptProvider p_scossl_base.c (OSSL_CAPABILITY_TLS_GROUP Table)",
+        "url": "https://github.com/microsoft/SymCrypt-OpenSSL/blob/v1.11.3/SymCryptProvider/src/p_scossl_base.c"
+      },
+      {
+        "label": "Microsoft SymCrypt v103.13.0 Release",
+        "url": "https://github.com/microsoft/SymCrypt/releases/tag/v103.13.0"
+      }
+    ]
+  },
+  {
+    "id": "ngtcp2-pqc",
+    "name": "ngtcp2 QUIC / HTTP/3 (OpenSSL 3.5 / wolfSSL / BoringSSL)",
+    "category": "lang",
+    "lang": "bash",
+    "filename": "ngtcp2-quic-pqc.sh",
+    "minVersion": "ngtcp2 v1.27.1 · OpenSSL 3.5+ / wolfSSL 5.5+",
+    "support": "Native Hybrid PQ Groups",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "ngtcp2",
+      "quic",
+      "http3",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "openssl-3.5",
+      "wolfssl",
+      "boringssl"
+    ],
+    "summary": "Runs ngtcp2's QUIC/HTTP/3 example servers and clients (`osslserver`/`osslclient`, `wsslserver`/`wsslclient`, `bsslserver`/`bsslclient`) with explicit `--groups` for hybrid `X25519MLKEM768` and CNSA 2.0 `SecP384r1MLKEM1024`.",
+    "note": "With BoringSSL/AWS-LC, OpenSSL (`>= 3.5.0`, backend `libngtcp2_crypto_ossl` marked experimental in `README.rst`), or LibreSSL, `ngtcp2`'s `crypto_default_groups()` defaults to `X25519:P-256:P-384:P-521:X25519MLKEM768`. With wolfSSL built using `--enable-mlkem`, versions below `5.8.4` (`0x05008004`) expect `X25519_ML_KEM_768`, while `5.8.4+` uses `X25519MLKEM768`. `osslserver`/`osslclient` pass `--groups` directly to `SSL_CTX_set1_groups_list`.",
+    "verify": {
+      "hybrid": "osslclient --groups=X25519MLKEM768 {{domain}} 4433 https://{{domain}}:4433/",
+      "cnsa2": "osslclient --groups=SecP384r1MLKEM1024 {{domain}} 4433 https://{{domain}}:4433/",
+      "compat": "osslclient --groups=X25519MLKEM768:X25519:P-256 {{domain}} 4433 https://{{domain}}:4433/"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# ngtcp2-quic-pqc.sh — Hybrid Modern QUIC Server & Client (OpenSSL 3.5+ backend)",
+        "osslserver --groups=X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256 \\",
+        "    '*' 4433 /etc/ssl/private/{{domain}}-privkey.pem /etc/ssl/certs/{{domain}}-fullchain.pem &",
+        "",
+        "osslclient --groups=X25519MLKEM768 {{domain}} 4433 https://{{domain}}:4433/"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# ngtcp2-quic-pqc.sh — CNSA 2.0 Level 5 QUIC Server & Client (OpenSSL 3.5+ backend)",
+        "osslserver --groups=SecP384r1MLKEM1024:MLKEM1024 \\",
+        "    '*' 4433 /etc/ssl/private/{{domain}}-privkey.pem /etc/ssl/certs/{{domain}}-fullchain.pem &",
+        "",
+        "osslclient --groups=SecP384r1MLKEM1024 {{domain}} 4433 https://{{domain}}:4433/"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# ngtcp2-quic-pqc.sh — Transitional (Hybrid PQ + classical QUIC fallback; wolfSSL/BoringSSL note)",
+        "# Default crypto_default_groups() includes X25519:P-256:P-384:P-521:X25519MLKEM768.",
+        "# For wolfSSL < 5.8.4 built with --enable-mlkem, use X25519_ML_KEM_768 instead of X25519MLKEM768.",
+        "osslserver --groups=X25519MLKEM768:X25519:P-256:P-384 \\",
+        "    '*' 4433 /etc/ssl/private/{{domain}}-privkey.pem /etc/ssl/certs/{{domain}}-fullchain.pem &",
+        "",
+        "osslclient --groups=X25519MLKEM768:X25519:P-256 {{domain}} 4433 https://{{domain}}:4433/"
+      ]
+    },
+    "references": [
+      {
+        "label": "ngtcp2 v1.27.1 Release Notes",
+        "url": "https://github.com/ngtcp2/ngtcp2/releases/tag/v1.27.1"
+      },
+      {
+        "label": "ngtcp2 README.rst (OpenSSL 3.5 / wolfSSL --enable-mlkem / BoringSSL Backends)",
+        "url": "https://github.com/ngtcp2/ngtcp2/blob/v1.27.1/README.rst"
+      },
+      {
+        "label": "ngtcp2 examples/util_openssl.cc (crypto_default_groups)",
+        "url": "https://github.com/ngtcp2/ngtcp2/blob/v1.27.1/examples/util_openssl.cc"
+      },
+      {
+        "label": "ngtcp2 examples/util_wolfssl.cc (wolfSSL 5.8.4 Group Naming)",
+        "url": "https://github.com/ngtcp2/ngtcp2/blob/v1.27.1/examples/util_wolfssl.cc"
+      }
+    ]
   }
 ]

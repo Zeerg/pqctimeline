@@ -1,0 +1,59 @@
+{
+  "id": "airvpn",
+  "name": "AirVPN",
+  "group": "net-sec",
+  "cryptoStack": "X25519MLKEM768 · SecP384r1MLKEM1024 (Web/Config Generator) · WireGuard Static Per-Device PSK · OpenVPN 2.7 DCO (RSA-4096)",
+  "posture": "Website and Config Generator negotiate X25519MLKEM768 and SecP384r1MLKEM1024 (Dec 4, 2026) and WireGuard uses per-device static PSKs; OpenVPN 2.7 servers use RSA-4096 certificates with planned hybrid PQ control-channel transition",
+  "roadmapUrl": "https://airvpn.org/forums/topic/82723-rsa-elliptic-curves-and-the-recent-claims-of-an-ai-breakthrough-where-we-stand/",
+  "updated": "2026-12-28",
+  "summary": "AirVPN deployed hybrid post-quantum TLS key exchange (`X25519MLKEM768`, `RFC 10024`, plus `SecP384r1MLKEM1024`) across its website and Config Generator on December 4, 2026, retaining classical `P-521` and `P-384` fallback for older clients. AirVPN distributes a unique static pre-shared key (PSK) for every WireGuard device configuration (delivered via RSA-4096 to Eddie and the AirVPN Suite) and explicitly declines to run non-standard per-connection PQ side daemons such as Rosenpass until WireGuard upstream standardizes a kernel-level mechanism. All VPN servers run `OpenVPN 2.7` with Data Channel Offload (DCO) using AEAD-only data-channel ciphers (`AES-GCM`, `CHACHA20-POLY1305`) and `RSA-4096` certificates.",
+  "products": [
+    {
+      "name": "AirVPN Website & Config Generator",
+      "type": "VPN Control Plane & Configuration Portal",
+      "surface": "TLS 1.3 · X25519MLKEM768 · SecP384r1MLKEM1024 · RSA-4096",
+      "status": "ready",
+      "statusLabel": "GA (Dec 4, 2026)",
+      "details": [
+        "Enabled hybrid `X25519MLKEM768` (`RFC 10024`) and `SecP384r1MLKEM1024` key exchange across all AirVPN web servers and the Config Generator on December 4, 2026, after browser and SSL Labs handshake testing.",
+        "Clients without post-quantum support fall back to classical `P-521` and `P-384` key exchange; web certificates remain `RSA-4096`."
+      ]
+    },
+    {
+      "name": "AirVPN WireGuard Service",
+      "type": "Consumer VPN Tunnel",
+      "surface": "WireGuard · Curve25519 · Per-Device Static PSK · ChaCha20-Poly1305",
+      "status": "ready",
+      "statusLabel": "Static Per-Device PSK",
+      "details": [
+        "Mixes a unique device-specific static pre-shared key (PSK) into the `WireGuard` handshake alongside `Curve25519` to protect recorded sessions against harvest-now, decrypt-later attacks; Eddie and AirVPN Suite retrieve the PSK over an `RSA-4096` channel without elliptic curves.",
+        "AirVPN explicitly ruled out adding third-party per-connection PQ key-exchange daemons (citing incompatibility between Mullvad and Rosenpass approaches), waiting for an official upstream `WireGuard v2` or kernel mechanism."
+      ]
+    },
+    {
+      "name": "AirVPN OpenVPN 2.7 DCO Servers",
+      "type": "Consumer VPN Tunnel",
+      "surface": "OpenVPN 2.7 · DCO (ovpn) · AES-GCM / ChaCha20-Poly1305 · RSA-4096",
+      "status": "in-progress",
+      "statusLabel": "Classical Control Channel / Planned",
+      "details": [
+        "All VPN servers run `OpenVPN 2.7` with kernel Data Channel Offload (`ovpn` in mainline Linux 6.16+ and FreeBSD 14+ `if_ovpn`), accepting only AEAD ciphers (`AES-GCM`, `CHACHA20-POLY1305`) on the data channel with `RSA-4096` certificates.",
+        "The OpenVPN TLS control channel can still negotiate `X25519` depending on the client; AirVPN states it plans to remove `X25519` and `P-256` in favor of `P-384`, `P-521`, and hybrid post-quantum exchanges for supporting clients if 256-bit curves are shown weak."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "AirVPN Official News Thread: X25519MLKEM768 & SecP384r1MLKEM1024 Rollout (Dec 4, 2026)",
+      "url": "https://airvpn.org/forums/topic/82723-rsa-elliptic-curves-and-the-recent-claims-of-an-ai-breakthrough-where-we-stand/"
+    },
+    {
+      "label": "AirVPN Forum: Post-Quantum WireGuard Per-Connection PSK Position",
+      "url": "https://airvpn.org/forums/topic/83011-post-quantum-wireguard-negotiate-pre-shared-key-per-connection/"
+    },
+    {
+      "label": "AirVPN Official Guide: OpenVPN 2.7 and Data Channel Offload (DCO)",
+      "url": "https://airvpn.org/road_to_openvpn26/"
+    }
+  ]
+}

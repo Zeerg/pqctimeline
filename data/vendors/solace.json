@@ -1,0 +1,59 @@
+{
+  "id": "solace",
+  "name": "Solace",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.2 / 1.3 (Event Broker 10.25.0+) · PQC Key Exchange & ML-DSA Certs Planned",
+  "posture": "Active PQC assessment as of Dec 17, 2026; Software Event Broker PQ key exchange targeted for Jan 2027, Appliance/Cloud/Control-Plane updates in assessment or planning, messaging APIs require customer PQ runtimes",
+  "roadmapUrl": "https://solace.com/support/post-quantum-cryptography/",
+  "updated": "2026-12-28",
+  "summary": "On Dec 17, 2026, event-streaming platform Solace published a product-by-product post-quantum cryptography advisory (`Status: Active – Assessment in Progress`) responding to the Dec 2, 2026 ONCD/NSA/CISA joint statement. Solace separates PQ key exchange from `ML-DSA` certificates, targets **January 2027** for Software Event Broker PQ key exchange, keeps Appliance Event Broker and Solace Cloud in assessment/planning, and notes that TLS 1.3 (`Event Broker 10.25.0+`) is the prerequisite across brokers and client APIs.",
+  "products": [
+    {
+      "name": "Solace Software Event Broker",
+      "type": "Event Broker (Software / Container)",
+      "surface": "TLS 1.3 Key Exchange & ML-DSA Certificates",
+      "status": "in-progress",
+      "statusLabel": "PQ Key Exchange Targeted Jan 2027",
+      "details": [
+        "TLS 1.3 support was introduced in Event Broker `10.25.0` as the prerequisite for PQC compliance.",
+        "Solace targets **January 2027** for Software Event Broker post-quantum key exchange; `ML-DSA` certificate support is tracked as a subsequent phase."
+      ]
+    },
+    {
+      "name": "Solace Appliance Event Broker, Cloud & Control Plane",
+      "type": "Managed Event Cloud & Appliances",
+      "surface": "Appliance Broker · Solace Cloud · Event Portal · Agent Mesh",
+      "status": "in-progress",
+      "statusLabel": "Assessment / Planning In Progress",
+      "details": [
+        "Appliance Event Broker (`10.25.0+` for TLS 1.3), Event Portal, Agent Mesh, Schema Registry, Micro-Integrations, Insights, Broker MCP, SolAdmin, and SolGeneos are in planning with target dates TBA.",
+        "Solace Cloud event broker service and Solace Cloud Console are listed as *Assessment in progress — date to be announced*."
+      ]
+    },
+    {
+      "name": "Solace Messaging APIs (C, .NET, Go, Java, JCSMP)",
+      "type": "Client Messaging SDKs",
+      "surface": "Runtime-Dependent TLS 1.3 Transport",
+      "status": "in-progress",
+      "statusLabel": "Customer PQ Runtime Required",
+      "details": [
+        "Solace states no new SDK release is needed beyond TLS 1.3 minimums (C `7.33.0.3`, .NET `10.28.0`, Go `1.10.0`, Java `1.8.0`, JCSMP `10.27.0`), provided customers supply a PQC-capable OS or TLS runtime.",
+        "Negotiation takes effect only once both client runtime and broker support hybrid PQ key exchange over TLS 1.3."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Solace Support: Keeping Solace Secure With Post-Quantum Cryptography (Dec 17, 2026)",
+      "url": "https://solace.com/support/post-quantum-cryptography/"
+    },
+    {
+      "label": "Solace Docs: TLS/SSL Message Encryption Overview",
+      "url": "https://docs.solace.com/Security/TLS-SSL-Message-Encryption-Overview.htm"
+    },
+    {
+      "label": "Solace Docs: Configuring TLS Service Connect Settings",
+      "url": "https://docs.solace.com/Security/Configuring-TLS-Service-Connect-Settings.htm"
+    }
+  ]
+}

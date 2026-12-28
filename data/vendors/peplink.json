@@ -1,0 +1,41 @@
+{
+  "id": "peplink",
+  "name": "Peplink",
+  "group": "net-sec",
+  "cryptoStack": "Firmware 8.6.1 GA · SpeedFusion / PepVPN (DH + AES-256) · IPsec",
+  "posture": "Peplink routers and SpeedFusion/PepVPN tunnels use classical Diffie-Hellman key exchange with AES-256 payload encryption; no OpenSSL 3.5 or ML-KEM support is announced as of Firmware 8.6.1 GA",
+  "roadmapUrl": "https://www.peplink.com/support/downloads/firmware/",
+  "updated": "2026-12-28",
+  "summary": "Peplink manufactures enterprise SD-WAN routers, cellular gateways, and SpeedFusion VPN bonding appliances. As of Router Firmware `8.6.1 GA` (announced September 30, 2026), Peplink's SpeedFusion/PepVPN tunnels rely on classical Diffie-Hellman key exchange with `AES-256` encryption. Open community feature requests from April–December 2026 ask Peplink for `OpenSSL 3.5+` and hybrid `X25519MLKEM768` support across the admin interface and SpeedFusion, with no official PQC roadmap publicly confirmed in those threads.",
+  "products": [
+    {
+      "name": "Peplink Routers & SpeedFusion / PepVPN / IPsec (Firmware 8.6.1 GA)",
+      "type": "SD-WAN Appliance & VPN Tunneling",
+      "surface": "SpeedFusion · PepVPN · IPsec · Admin Web UI",
+      "status": "impacted",
+      "statusLabel": "Classical Key Exchange Only",
+      "details": [
+        "SpeedFusion uses classical Diffie-Hellman key exchange paired with `AES-256` symmetric payload encryption; while `AES-256` resists Grover-style search, asymmetric key establishment remains vulnerable to harvest-now-decrypt-later attacks.",
+        "Customer feature requests filed on the Peplink Community forum (Apr and Nov–Dec 2026) request `OpenSSL 3.5+`, hybrid `X25519 + ML-KEM-768`, and a PQC roadmap for SpeedFusion and the admin interface, with no shipped PQC support announced as of Firmware `8.6.1 GA` (Sep 30, 2026)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Peplink Firmware Downloads Portal",
+      "url": "https://www.peplink.com/support/downloads/firmware/"
+    },
+    {
+      "label": "Peplink Community: Router Firmware 8.6.1 GA Announcement (Sep 30, 2026)",
+      "url": "https://forum.peplink.com/t/router-firmware-8-6-1-ga-announcement/62658"
+    },
+    {
+      "label": "Peplink Community Feature Request: PQC for Admin Interface and SpeedFusion / OpenSSL 3.5+ (Nov–Dec 2026)",
+      "url": "https://forum.peplink.com/t/support-for-post-quantum-crypto-for-the-admin-interface-and-speedfusion-openssl-3-5/63001"
+    },
+    {
+      "label": "Peplink Community: Quantum-Safe for Peplink Router Discussion (Apr 2026)",
+      "url": "https://forum.peplink.com/t/quantum-safe-for-peplink-router/60805"
+    }
+  ]
+}

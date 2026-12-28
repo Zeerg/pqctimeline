@@ -1,0 +1,48 @@
+{
+  "id": "nats",
+  "name": "NATS (Synadia)",
+  "group": "cloud-tech",
+  "cryptoStack": "ML-DSA-44/65/87 NKeys & JWTs · X-Wing Auth Callouts · Ed25519 Legacy Aliasing",
+  "posture": "NATS Server v2.15.4 (Dec 15, 2026) shipped ML-DSA operator/account/user JWTs, ML-DSA NKey auth, and X-Wing auth callouts; Synadia Cloud operator/account migration announced in progress",
+  "roadmapUrl": "https://www.synadia.com/blog/keeping-your-nats-system-secure-with-post-quantum-cryptography",
+  "updated": "2026-12-28",
+  "summary": "Following Dec 2026 industry advisories on elliptic-curve risk, Synadia shipped post-quantum identity and signing support in **NATS Server `v2.15.4`** (Dec 15, 2026, `#9004`, with `nkeys v0.5.1`). New `nsc` environments default to **`ML-DSA-44`** (FIPS 204, with `ML-DSA-65`/`ML-DSA-87` selectable), auth callouts support `ML-DSA` signatures and **`X-Wing`** encryption with dual-key migration, and existing `Ed25519` NKeys remain backward-compatible via top-down cryptographic aliasing.",
+  "products": [
+    {
+      "name": "NATS Server v2.15.4+ & nsc Post-Quantum NKeys",
+      "type": "Distributed Messaging & Zero-Trust Auth",
+      "surface": "Operator / Account / User JWTs · NKeys · Auth Callouts",
+      "status": "ready",
+      "statusLabel": "ML-DSA & X-Wing Shipped (v2.15.4)",
+      "details": [
+        "In operator mode, operator, account, and user JWTs can be signed with `ML-DSA`, and clients and leafnodes can authenticate using `ML-DSA` NKeys (`nsc` defaults new environments to `ML-DSA-44`, with `--alg mldsa65` / `mldsa87` available).",
+        "Auth callouts support `ML-DSA` signatures and `X-Wing` encryption with dual-key support; servers add `allowed_algorithms` policy controls, `varz` fields (`allowed_algorithms`, `key_algorithms`), and `idz` `alt_ids` for incremental migration from `Ed25519`."
+      ]
+    },
+    {
+      "name": "Synadia Cloud & Managed Synadia Platform Migration",
+      "type": "Managed Messaging Cloud",
+      "surface": "Operator & Account Trust-Chain Rollover",
+      "status": "in-progress",
+      "statusLabel": "Transparent Migration Announced (Dec 2026)",
+      "details": [
+        "In its Dec 4, 2026 announcement, Synadia committed to transparently migrating operator and account identities to `ML-DSA-44` on behalf of Synadia Cloud and Managed Synadia Platform customers without breaking existing user credentials.",
+        "End-user and application credentials remain under customer control to rotate incrementally once client libraries are upgraded; no separate completion notice confirms all managed tenants have finished migrating."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Synadia Blog: Keeping your NATS system secure with post-quantum cryptography (Dec 4, 2026)",
+      "url": "https://www.synadia.com/blog/keeping-your-nats-system-secure-with-post-quantum-cryptography"
+    },
+    {
+      "label": "GitHub: nats-server v2.15.4 Release Notes (Dec 15, 2026)",
+      "url": "https://github.com/nats-io/nats-server/releases/tag/v2.15.4"
+    },
+    {
+      "label": "GitHub: nats-io/nsc Migrating to Post-Quantum NKeys",
+      "url": "https://github.com/nats-io/nsc/blob/main/pq-migration-notes.md"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "yugabyte",
+  "name": "Yugabyte",
+  "group": "cloud-tech",
+  "cryptoStack": "YugabyteDB (YSQL / YCQL) · OpenSSL TLS (v1.0.2u+) · RSA 2048 CA Examples",
+  "posture": "Uses OpenSSL-backed classical TLS for client-to-server and inter-node traffic; no documented hybrid PQ key exchange or OpenSSL 3.5 configuration",
+  "roadmapUrl": "https://docs.yugabyte.com/stable/secure/tls-encryption/",
+  "updated": "2026-12-28",
+  "summary": "YugabyteDB secures YSQL/YCQL client-to-server and inter-node (YB-Master/YB-TServer) communication using OpenSSL-backed TLS (documented baseline OpenSSL v1.0.2u or later). Certificate setup documentation uses classical 2048-bit RSA (`openssl genrsa`) CA keys, with no published `X25519MLKEM768`, `ML-KEM`, or `ML-DSA` support or PQC roadmap.",
+  "products": [
+    {
+      "name": "YugabyteDB (Client & Server-to-Server TLS)",
+      "type": "Distributed SQL Database",
+      "surface": "YSQL/YCQL TLS · Inter-Node RPC TLS",
+      "status": "impacted",
+      "statusLabel": "Classical OpenSSL TLS · No PQC Docs",
+      "details": [
+        "Supports TLS encryption in transit for both client-to-server (YSQL/YCQL) and server-to-server cluster traffic built on OpenSSL (v1.0.2u or later).",
+        "Server certificate generation guides rely on classical 2048-bit RSA root keys (`openssl genrsa`) and do not document hybrid PQ groups (`X25519MLKEM768`) or OpenSSL 3.5+ requirements."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "YugabyteDB Docs: Encryption in Transit (OpenSSL TLS)",
+      "url": "https://docs.yugabyte.com/stable/secure/tls-encryption/"
+    },
+    {
+      "label": "YugabyteDB Docs: Create Server Certificates",
+      "url": "https://docs.yugabyte.com/stable/secure/tls-encryption/server-certificates/"
+    }
+  ]
+}

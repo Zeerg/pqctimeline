@@ -1,0 +1,43 @@
+{
+  "id": "purevpn",
+  "name": "PureVPN",
+  "group": "net-sec",
+  "cryptoStack": "Quantinuum Quantum Origin (QRNG Key Entropy on OpenVPN) · Classical Asymmetric Handshakes",
+  "posture": "Deployed Quantinuum Quantum Origin quantum-generated key entropy on OpenVPN (announced Nov 2022), NOT NIST PQC ML-KEM/ML-DSA key exchange; transition to NIST PQC algorithms remains planned",
+  "roadmapUrl": "https://www.purevpn.com/features/quantum-resistant-encryption",
+  "updated": "2026-12-28",
+  "summary": "PureVPN partnered with Quantinuum (November 24, 2022 announcement) to integrate `Quantum Origin` quantum-generated entropy for encryption keys on `OpenVPN` servers, marketed as `Quantum-Resistant Encryption Keys`. Importantly, `Quantum Origin` strengthens random key generation rather than replacing classical asymmetric key exchanges (`RSA`, `ECDH`, `DSA`, `ECDSA`) with NIST post-quantum algorithms such as `ML-KEM` (`FIPS 203`). PureVPN's own feature page describes a transitional plan toward NIST-standardized post-quantum algorithms as a future step, so posture is tracked as `in-progress` rather than `ready`.",
+  "products": [
+    {
+      "name": "PureVPN Quantum-Resistant Servers (OpenVPN)",
+      "type": "Consumer VPN Service (Quantum Entropy Keying)",
+      "surface": "OpenVPN · Quantinuum Quantum Origin QRNG · Classical Key Exchange",
+      "status": "in-progress",
+      "statusLabel": "QRNG Keys Only (No NIST ML-KEM)",
+      "details": [
+        "Uses Quantinuum's `Quantum Origin` platform to generate keys from a verifiable quantum entropy source when users select `OpenVPN` on supported servers.",
+        "Does not document hybrid `X25519MLKEM768` or `ML-KEM` (`FIPS 203`) asymmetric key exchange; PureVPN's feature page lists transitioning to NIST post-quantum algorithms as a future step."
+      ]
+    },
+    {
+      "name": "PureVPN WireGuard & Other Protocols",
+      "type": "Consumer VPN Tunnels",
+      "surface": "WireGuard · IKEv2",
+      "status": "impacted",
+      "statusLabel": "Classical / Not Documented",
+      "details": [
+        "No primary PureVPN documentation specifies post-quantum `ML-KEM` negotiation or per-device `WireGuard` PSK deployment for post-quantum key exchange."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "PureVPN Feature Page: Quantum-Resistant Encryption Keys",
+      "url": "https://www.purevpn.com/features/quantum-resistant-encryption"
+    },
+    {
+      "label": "PureVPN Blog: PureVPN Brings Quantum-Resistant Encryption Keys via Quantinuum (Nov 24, 2022)",
+      "url": "https://www.purevpn.com/blog/purevpn-quantum-resistant-encryption/"
+    }
+  ]
+}

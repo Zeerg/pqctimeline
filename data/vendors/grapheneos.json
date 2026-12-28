@@ -1,0 +1,56 @@
+{
+  "id": "grapheneos",
+  "name": "GrapheneOS",
+  "group": "os-linux",
+  "cryptoStack": "age1pq1... Project Security Contact Key · platform_external_avb ML-DSA Code (branch 17)",
+  "posture": "Migrated project security-contact age encryption key to post-quantum age1pq1 on Dec 7, 2026; platform_external_avb (branch 17) carries ML-DSA verification code backed by BoringSSL",
+  "roadmapUrl": "https://github.com/GrapheneOS/grapheneos.org/commit/d94e94359964c0099485998079f5f4c47f286751",
+  "updated": "2026-12-28",
+  "summary": "GrapheneOS is a privacy- and security-hardened Android-based mobile operating system. On **December 7, 2026**, GrapheneOS closed infrastructure issue `#39` and migrated its public `security.txt` and contact-page `age` encryption key to a post-quantum **`age1pq1...`** hybrid recipient. Its `platform_external_avb` repository (`17` branch) also carries Android Verified Boot **`ML-DSA`** verification code (`libavb/avb_mldsa.c`, `libavb/boringssl/mldsa.c`), though device-level verified boot enforcement depends on target hardware bootloader support.",
+  "products": [
+    {
+      "name": "Project Security Contact Encryption (age)",
+      "type": "Project Infrastructure & Vulnerability Intake",
+      "surface": "security.txt · contact.html · age1pq1... Hybrid Key",
+      "status": "ready",
+      "statusLabel": "Migrated to age1pq1 (Dec 2026)",
+      "details": [
+        "Commit `d94e94359964` on December 7, 2026 (closing `GrapheneOS/infrastructure#39`) replaced the classical `age1...` recipient in `static/.well-known/security.txt` and `static/contact.html` with a post-quantum `age1pq1...` key.",
+        "Updated `security.txt` expiration to `2027-12-07T00:00:00Z`."
+      ]
+    },
+    {
+      "name": "Android Verified Boot Fork (platform_external_avb, branch 17)",
+      "type": "Verified Boot Library (libavb)",
+      "surface": "libavb/avb_mldsa.c · BoringSSL ML-DSA Backend",
+      "status": "in-progress",
+      "statusLabel": "ML-DSA Code in Branch 17",
+      "details": [
+        "`Android.bp` builds `libavb/avb_mldsa.c`, `libavb/boringssl/mldsa.c`, and `libavb/crypto/mldsa_impl.c` for `ML-DSA` verification inside `libavb`.",
+        "Upstream commits synced into branch `17` include `fd7862933d` (March 18, 2026: updating the `ML-DSA` root-of-trust digest to `SHA-256`) and `3c4bef0aa7` (March 20, 2026: fixing an out-of-bounds read in `avb_mldsa_validate_public_key`)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GrapheneOS Commit d94e9435: Migrate to Post-Quantum Secure age Encryption (Dec 7, 2026)",
+      "url": "https://github.com/GrapheneOS/grapheneos.org/commit/d94e94359964c0099485998079f5f4c47f286751"
+    },
+    {
+      "label": "GrapheneOS Infrastructure Issue #39: Move age Public Key to PQC",
+      "url": "https://github.com/GrapheneOS/infrastructure/issues/39"
+    },
+    {
+      "label": "GrapheneOS platform_external_avb (branch 17): Android.bp",
+      "url": "https://github.com/GrapheneOS/platform_external_avb/blob/17/Android.bp"
+    },
+    {
+      "label": "GrapheneOS platform_external_avb Commit 3c4bef0a: Fix OOB Read in avb_mldsa_validate_public_key",
+      "url": "https://github.com/GrapheneOS/platform_external_avb/commit/3c4bef0aa7117c7b50e504020b75e80f5b3e6fad"
+    },
+    {
+      "label": "GrapheneOS platform_external_avb Commit fd786293: Update Root of Trust Digest for MLDSA to SHA256",
+      "url": "https://github.com/GrapheneOS/platform_external_avb/commit/fd7862933da8410363a41e2654d09f16d252dbd8"
+    }
+  ]
+}

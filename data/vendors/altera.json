@@ -1,0 +1,47 @@
+{
+  "id": "altera",
+  "name": "Altera",
+  "group": "hw-pki",
+  "cryptoStack": "Agilex 3 & Agilex 5 SDM · LMS / ML-DSA / ECDSA · AES-256-CTR",
+  "posture": "Agilex 3 and Agilex 5 FPGAs/SoCs ship PQC authentication mode in the Secure Device Manager (SDM) supporting LMS firmware secure boot and ML-DSA/LMS user-design bitstream authentication",
+  "roadmapUrl": "https://docs.altera.com/r/docs/854068/26.3.1/device-security-user-guide-agilex-3-fpgas-and-socs/2.-authentication-and-authorization",
+  "updated": "2026-12-28",
+  "summary": "Altera designs programmable logic devices (`Agilex` FPGAs and SoCs). Its **`Agilex 3` Device Security User Guide (`26.3.1`)** documents a dedicated **PQC authentication mode** alongside classical `ECDSA`: the Secure Device Manager (`SDM`) performs secure boot of Altera-signed firmware using **`LMS`** (Leighton-Micali Signature), supports device-owner firmware co-signing with `LMS` or `ECDSA`, and authenticates user-design bitstreams with **`ML-DSA` (`FIPS 204`)**, **`LMS`**, or `ECDSA`. Altera's **`Agilex 5`** device overview likewise documents `SDM` hardware root-of-trust security paired with `AES-256-CTR` bitstream encryption and `SPDM`-based platform attestation.",
+  "products": [
+    {
+      "name": "Agilex 3 FPGAs & SoCs (SDM PQC Mode)",
+      "type": "FPGA / SoC Hardware Root of Trust",
+      "surface": "LMS Firmware Secure Boot · ML-DSA / LMS / ECDSA User Bitstreams",
+      "status": "ready",
+      "statusLabel": "Documented PQC Mode (26.3.1)",
+      "details": [
+        "In **PQC Mode**, the Secure Device Manager (`SDM`) authenticates Altera-signed firmware using `LMS`, lets device owners co-sign firmware with `LMS` or `ECDSA`, and authenticates user-design bitstreams using `LMS`, `ML-DSA`, or `ECDSA`.",
+        "Hard Processor System (`HPS`) and Configuration via Protocol (`CvP` Phase 1 and Phase 2) bitstreams in PQC Mode support `LMS` or `ECDSA` authentication only, while Classical Mode restricts all stages to `ECDSA`."
+      ]
+    },
+    {
+      "name": "Agilex 5 FPGAs & SoCs (SDM Security Overview)",
+      "type": "Mid-Range FPGA / SoC Security",
+      "surface": "SDM Root of Trust · AES-256-CTR · PUF · SPDM Attestation",
+      "status": "ready",
+      "statusLabel": "Documented SDM PQC Support",
+      "details": [
+        "Altera's `Agilex 5` device overview documents an immutable `SDM` hardware root of trust providing `AES-256-CTR` bitstream encryption, `PUF` key storage, anti-tamper response, black key provisioning, and `SPDM`-based platform attestation alongside `ML-DSA`/`LMS` PQC authentication support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Altera Docs: Agilex 3 Device Security User Guide (26.3.1) — 2. Authentication and Authorization",
+      "url": "https://docs.altera.com/r/docs/854068/26.3.1/device-security-user-guide-agilex-3-fpgas-and-socs/2.-authentication-and-authorization"
+    },
+    {
+      "label": "Altera Docs: Agilex 3 Device Security User Guide (26.3.1) — 1.2. Device Security Resources",
+      "url": "https://docs.altera.com/r/docs/854068/26.3.1/device-security-user-guide-agilex-3-fpgas-and-socs/1.2.-device-security-resources"
+    },
+    {
+      "label": "Altera Docs: Agilex 5 FPGAs and SoCs Device Overview — Device Security",
+      "url": "https://docs.altera.com/r/docs/762191/current/agilex-5-fpgas-and-socs-device-overview/device-security-for-agilex-5-fpgas-and-socs"
+    }
+  ]
+}
