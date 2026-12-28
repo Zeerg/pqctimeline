@@ -1,0 +1,48 @@
+{
+  "id": "zilliz",
+  "name": "Zilliz",
+  "group": "cloud-tech",
+  "cryptoStack": "Zilliz Cloud (Managed Milvus) · TLS 1.2+ (HTTPS/gRPC) · AES-256 · Cloud KMS CMEK",
+  "posture": "Uses classical TLS 1.2+ (no mTLS yet) and AES-256 at rest with AWS/GCP/Azure CMEK pinned to Milvus v2.6.x; no documented PQC key exchange",
+  "roadmapUrl": "https://docs.zilliz.com/docs/data-security",
+  "updated": "2026-12-28",
+  "summary": "Zilliz Cloud (managed Milvus vector database) encrypts traffic using HTTPS/gRPC over TLS 1.2+ with Let's Encrypt and AWS ACM 90-day certificates (two-way mTLS is not currently available) and encrypts disk/object storage with AES-256. Customer-Managed Encryption Keys (CMEK) integrate with AWS KMS, Google Cloud KMS, and Azure KMS, though CMEK is not supported on Milvus 3.0.x clusters and remains pinned to v2.6.x. No PQC roadmap is published.",
+  "products": [
+    {
+      "name": "Zilliz Cloud (Managed Milvus)",
+      "type": "AI / Vector Database Cloud",
+      "surface": "HTTPS/gRPC TLS 1.2+ · AES-256 At Rest",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2+ · No mTLS / PQC",
+      "details": [
+        "Enforces TLS 1.2 or higher over HTTPS/gRPC with AES-256 encryption, using Let's Encrypt and AWS Certificate Manager 90-day certificates auto-renewed 30 days prior to expiry; two-way TLS (mTLS) is noted as not currently available.",
+        "Encrypts stored disk and object-storage data with AES-256, with no documented hybrid `X25519MLKEM768` transport configuration or PQC timeline."
+      ]
+    },
+    {
+      "name": "Zilliz Cloud CMEK (AWS / GCP / Azure KMS)",
+      "type": "Customer-Managed Encryption Keys",
+      "surface": "Cloud KMS Integration · REST API v2",
+      "status": "impacted",
+      "statusLabel": "Cloud KMS Dependent · Pinned v2.6.x",
+      "details": [
+        "Supports up to 20 unique project-level customer-managed keys in matching AWS, Google Cloud, or Microsoft Azure regions, with REST API v2 key-configuration validation.",
+        "Docs note CMEK is not supported on Milvus 3.0.x clusters; Zilliz Cloud skips CMEK-enabled clusters during automatic upgrades, leaving them on Milvus v2.6.x, and PQC KMS algorithms are not documented."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Zilliz Cloud Docs: Data Security (TLS 1.2+ & AES-256)",
+      "url": "https://docs.zilliz.com/docs/data-security"
+    },
+    {
+      "label": "Zilliz Cloud Docs: Customer-Managed Encryption Keys (CMEK)",
+      "url": "https://docs.zilliz.com/docs/cmek"
+    },
+    {
+      "label": "Zilliz Cloud API Reference: Validate CMEK Configuration (v2)",
+      "url": "https://docs.zilliz.com/reference/restful/validate-customer-managed-encryption-key-configuration-v2"
+    }
+  ]
+}

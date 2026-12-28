@@ -3831,5 +3831,318 @@
         "url": "https://github.com/dogtagpki/pki/blob/master/base/server/python/pki/server/deployment/__init__.py"
       }
     ]
+  },
+  {
+    "id": "infisical-pqc",
+    "name": "Infisical (KMS ML-KEM/ML-DSA & Composite CA)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "infisical-pqc-api.sh",
+    "minVersion": "Infisical v0.167.21+ / Enterprise Plan (KMS & CA PQC)",
+    "support": "ML-KEM-512/768/1024 · ML-DSA · RFC 10073 Composite CA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "infisical",
+      "kms",
+      "pki",
+      "ml-kem-1024",
+      "ml-dsa",
+      "composite",
+      "rfc-10073",
+      "slh-dsa"
+    ],
+    "summary": "Creates post-quantum `ML_KEM_1024` / `ML_KEM_768` and `ML_DSA_87` KMS keys via `/api/v1/kms/keys`, and creates `ML-DSA` or RFC 10073 composite `ML-DSA` internal CAs via `/api/v1/cert-manager/ca/internal`.",
+    "note": "Mind the naming split in Infisical's REST API: `/api/v1/kms/keys` expects underscore enums (`ML_KEM_768`, `ML_KEM_1024`, `ML_DSA_87`), whereas `/api/v1/cert-manager/ca/internal` expects hyphenated `keyAlgorithm` strings (`ML-DSA-65`, `ML-DSA-87`, or composite values such as `MLDSA87-ECDSA-P384-SHA512`). Both KMS PQC keys and PQC/composite CAs require the Enterprise plan. In FIPS 140-3 mode, Ed25519 composite combinations are unavailable; `SLH-DSA` is accepted only via the API for leaf issuance (not for CAs or UI forms).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "curl -fsS -H \"Authorization: Bearer ${INFISICAL_TOKEN}\" \"https://{{domain}}/api/v1/kms/keys?projectId=${PROJECT_ID}\" | grep -E 'ML_KEM_1024|ML_DSA_87'",
+      "compat": "curl -fsS -H \"Authorization: Bearer ${INFISICAL_TOKEN}\" \"https://{{domain}}/api/v1/cert-manager/ca/internal\""
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# infisical-pqc-api.sh — Hybrid Modern (KMS ML_KEM_768 + Composite ML-DSA-65 CA)",
+        "# Replace {{domain}} with app.infisical.com, eu.infisical.com, or your self-hosted host.",
+        "curl --request POST \\",
+        "  --url \"https://{{domain}}/api/v1/kms/keys\" \\",
+        "  --header \"Authorization: Bearer ${INFISICAL_TOKEN}\" \\",
+        "  --header \"Content-Type: application/json\" \\",
+        "  --data '{",
+        "    \"projectId\": \"PROJECT_ID\",",
+        "    \"name\": \"{{domain_slug}}-kem\",",
+        "    \"keyUsage\": \"encapsulate-decapsulate\",",
+        "    \"algorithm\": \"ML_KEM_768\",",
+        "    \"isExportable\": false,",
+        "    \"hasDeleteProtection\": true",
+        "  }'",
+        "",
+        "curl --request POST \\",
+        "  --url \"https://{{domain}}/api/v1/cert-manager/ca/internal\" \\",
+        "  --header \"Authorization: Bearer ${INFISICAL_TOKEN}\" \\",
+        "  --header \"Content-Type: application/json\" \\",
+        "  --data '{",
+        "    \"name\": \"{{domain_slug}}-composite-ca\",",
+        "    \"status\": \"active\",",
+        "    \"configuration\": {",
+        "      \"type\": \"root\",",
+        "      \"commonName\": \"{{domain}} Composite Root CA\",",
+        "      \"keyAlgorithm\": \"MLDSA65-ECDSA-P256-SHA512\",",
+        "      \"maxPathLength\": -1,",
+        "      \"notAfter\": \"2035-01-01T00:00:00Z\"",
+        "    }",
+        "  }'"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# infisical-pqc-api.sh — CNSA 2.0 Level 5 (KMS ML_KEM_1024 + ML_DSA_87 + MLDSA87 CA)",
+        "curl --request POST \\",
+        "  --url \"https://{{domain}}/api/v1/kms/keys\" \\",
+        "  --header \"Authorization: Bearer ${INFISICAL_TOKEN}\" \\",
+        "  --header \"Content-Type: application/json\" \\",
+        "  --data '{",
+        "    \"projectId\": \"PROJECT_ID\",",
+        "    \"name\": \"{{domain_slug}}-kem-1024\",",
+        "    \"keyUsage\": \"encapsulate-decapsulate\",",
+        "    \"algorithm\": \"ML_KEM_1024\",",
+        "    \"isExportable\": false,",
+        "    \"hasDeleteProtection\": true",
+        "  }'",
+        "",
+        "curl --request POST \\",
+        "  --url \"https://{{domain}}/api/v1/kms/keys\" \\",
+        "  --header \"Authorization: Bearer ${INFISICAL_TOKEN}\" \\",
+        "  --header \"Content-Type: application/json\" \\",
+        "  --data '{",
+        "    \"projectId\": \"PROJECT_ID\",",
+        "    \"name\": \"{{domain_slug}}-sign-87\",",
+        "    \"keyUsage\": \"sign-verify\",",
+        "    \"algorithm\": \"ML_DSA_87\",",
+        "    \"isExportable\": false,",
+        "    \"hasDeleteProtection\": true",
+        "  }'",
+        "",
+        "curl --request POST \\",
+        "  --url \"https://{{domain}}/api/v1/cert-manager/ca/internal\" \\",
+        "  --header \"Authorization: Bearer ${INFISICAL_TOKEN}\" \\",
+        "  --header \"Content-Type: application/json\" \\",
+        "  --data '{",
+        "    \"name\": \"{{domain_slug}}-pqc-root-ca\",",
+        "    \"status\": \"active\",",
+        "    \"configuration\": {",
+        "      \"type\": \"root\",",
+        "      \"commonName\": \"{{domain}} PQC Root CA\",",
+        "      \"keyAlgorithm\": \"MLDSA87-ECDSA-P384-SHA512\",",
+        "      \"maxPathLength\": -1,",
+        "      \"notAfter\": \"2035-01-01T00:00:00Z\"",
+        "    }",
+        "  }'"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# infisical-pqc-api.sh — Transitional (Pure ML-DSA-65 CA + Check Client Composite Support)",
+        "# Note: Most TLS clients do not yet accept RFC 10073 composite certificate chains.",
+        "curl --request POST \\",
+        "  --url \"https://{{domain}}/api/v1/cert-manager/ca/internal\" \\",
+        "  --header \"Authorization: Bearer ${INFISICAL_TOKEN}\" \\",
+        "  --header \"Content-Type: application/json\" \\",
+        "  --data '{",
+        "    \"name\": \"{{domain_slug}}-mldsa65-ca\",",
+        "    \"status\": \"active\",",
+        "    \"configuration\": {",
+        "      \"type\": \"root\",",
+        "      \"commonName\": \"{{domain}} ML-DSA-65 Root CA\",",
+        "      \"keyAlgorithm\": \"ML-DSA-65\",",
+        "      \"maxPathLength\": -1,",
+        "      \"notAfter\": \"2035-01-01T00:00:00Z\"",
+        "    }",
+        "  }'"
+      ]
+    },
+    "references": [
+      {
+        "label": "Infisical Docs: Certificate Manager PQC & Composite ML-DSA (RFC 10073)",
+        "url": "https://infisical.com/docs/documentation/platform/pki/reference/pqc-algorithms"
+      },
+      {
+        "label": "Infisical Docs: KMS Create and Manage Keys (ML-KEM & ML-DSA)",
+        "url": "https://infisical.com/docs/documentation/platform/kms/keys"
+      },
+      {
+        "label": "Infisical API Reference: Create KMS Key (POST /api/v1/kms/keys)",
+        "url": "https://infisical.com/docs/api-reference/endpoints/kms/keys/create"
+      },
+      {
+        "label": "Infisical Docs: Post-Quantum Readiness Overview",
+        "url": "https://infisical.com/docs/internals/post-quantum"
+      }
+    ]
+  },
+  {
+    "id": "netapp-ontap-pqc",
+    "name": "NetApp ONTAP 9.18.1+ (SSL PQC & IPsec PPK)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "netapp-ontap-pqc.cli",
+    "minVersion": "ONTAP 9.18.1+ (SSL PQC) · 9.17.1+ (IPsec PPK)",
+    "support": "OpenSSL PQC (Non-FIPS Mode) + IKEv2 PPK",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "ONTAP 9.18.1 enables OpenSSL ML-KEM/ML-DSA/SLH-DSA negotiation automatically only when SSL FIPS mode is disabled; NetApp docs do not expose a CLI selector for SecP384r1MLKEM1024.",
+      "url": "https://docs.netapp.com/us-en/ontap/networking/configure_network_security_using_federal_information_processing_standards_fips.html"
+    },
+    "supportTone": "amber",
+    "tags": [
+      "netapp",
+      "ontap",
+      "storage",
+      "snapmirror",
+      "kmip",
+      "ipsec",
+      "ppk",
+      "fips"
+    ],
+    "summary": "Documents ONTAP `9.18.1+` OpenSSL PQC SSL/TLS posture (available only when `-is-fips-enabled false`), cluster-wide `TLSv1.3` enforcement via `security config modify`, and mandatory IKEv2 Post-Quantum Pre-shared Keys (`-ppk-identity`) in `security ipsec policy create`.",
+    "note": "CRITICAL ONTAP GOTCHA: NetApp explicitly states that ONTAP `9.18.1` `ML-KEM`, `ML-DSA`, and `SLH-DSA` algorithms for SSL are **only available when SSL FIPS mode is disabled** (`-is-fips-enabled false`, the default). Enabling FIPS (`9.18.1P6+` / `9.19.1P2+` for FIPS 140-3) turns those PQC SSL algorithms off. For IPsec policies, specifying `-ppk-identity` makes a Post-quantum Pre-shared Key mandatory for that policy.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "ssh admin@{{domain}} 'security config show -interface SSL'",
+      "compat": "ssh admin@{{domain}} 'security ipsec policy show -fields ppk-identity,cipher-suite,ike-version'"
+    },
+    "templates": {
+      "hybrid": [
+        "# netapp-ontap-pqc.cli — ONTAP 9.18.1+ Hybrid Modern (SSL PQC Requires FIPS Disabled)",
+        "set -privilege advanced",
+        "security config modify * -is-fips-enabled false",
+        "security config modify * -supported-protocols TLSv1.3",
+        "security config show -interface SSL",
+        "",
+        "# Optional: Add mandatory IKEv2 Post-Quantum Pre-shared Key (PPK) on an SVM IPsec policy",
+        "security ipsec policy create -vserver vs_data1 -name {{domain_slug}}_pqc \\",
+        "  -local-ip-subnets 192.168.10.1/32 -remote-ip-subnets 192.168.20.1/32 \\",
+        "  -ike-version 2 -cipher-suite SUITEB_GCM256 -ppk-identity {{domain_slug}}-ppk-1 -is-enabled true"
+      ],
+      "cnsa2": [
+        "# netapp-ontap-pqc.cli — Strictest TLS 1.3 + IPsec PPK (GAP: FIPS mode disables ONTAP SSL PQC)",
+        "# Keep -is-fips-enabled false if prioritizing OpenSSL PQC SSL negotiation on ONTAP 9.18.1+.",
+        "set -privilege advanced",
+        "security config modify * -supported-protocols TLSv1.3",
+        "security config modify * -supported-cipher-suites TLS_AES_256_GCM_SHA384",
+        "security ipsec policy create -vserver vs_data1 -name {{domain_slug}}_ppk \\",
+        "  -local-ip-subnets 192.168.10.1/32 -remote-ip-subnets 192.168.20.1/32 \\",
+        "  -ike-version 2 -cipher-suite SUITEB_GCM256 -ppk-identity {{domain_slug}}-ppk-cnsa -is-enabled true"
+      ],
+      "compat": [
+        "# netapp-ontap-pqc.cli — Transitional (TLS 1.3 + TLS 1.2 + Audit Current FIPS Mode)",
+        "set -privilege advanced",
+        "security config show -interface SSL",
+        "security config modify * -supported-protocols TLSv1.3,TLSv1.2",
+        "security ipsec policy show"
+      ]
+    },
+    "references": [
+      {
+        "label": "NetApp ONTAP 9.18.1 Release Notes (OpenSSL PQC Algorithms)",
+        "url": "https://docs.netapp.com/us-en/ontap/release-notes/whats-new-9181.html"
+      },
+      {
+        "label": "NetApp ONTAP Docs: Configure Network Security Using FIPS (PQC Caveat)",
+        "url": "https://docs.netapp.com/us-en/ontap/networking/configure_network_security_using_federal_information_processing_standards_fips.html"
+      },
+      {
+        "label": "NetApp ONTAP CLI: security ipsec policy create (-ppk-identity)",
+        "url": "https://docs.netapp.com/us-en/ontap-cli/security-ipsec-policy-create.html"
+      },
+      {
+        "label": "NetApp ONTAP CLI: security config modify",
+        "url": "https://docs.netapp.com/us-en/ontap-cli/security-config-modify.html"
+      }
+    ]
+  },
+  {
+    "id": "entrust-nshield-pqc",
+    "name": "Entrust nShield 5 (ML-KEM, ML-DSA & LMS HSM)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "entrust-nshield-pqc.sh",
+    "minVersion": "Security World v13.7+ (ML-DSA) / v13.8+ (ML-KEM) · PQCOP v1.4.1",
+    "support": "Native nCore ML-KEM/ML-DSA + PQCOP LMS",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "entrust",
+      "nshield",
+      "hsm",
+      "ml-kem-1024",
+      "ml-dsa-87",
+      "lms",
+      "sp-800-208",
+      "pipsqueak"
+    ],
+    "summary": "Covers Entrust nShield 5s/5c PQC capabilities (`MLKEMScheme_MLKEM1024`/`768`/`512` and `MLDSAScheme_MLDSA87`/`65`/`44` via nCore) plus nShield PQC Option Pack `v1.4.1` `pipsqueak` commands for SP 800-208 `LMS` (`SHA-256`) key generation and signing.",
+    "note": "The `PostQuantum` feature enablement is required (enabled by default on nShield 5s and 5c). `ML-DSA` keygen/pure signing (`Mech_MLDSA`, `Mech_MLDSAdet`) landed in Security World `v13.7`, while prehashed `ML-DSA` (`Mech_MLDSAhSHA256`/`512`/`SHAKE*`) and `ML-KEM` (`DeriveMech_MLKEMEncaps`/`Decaps`) landed in `v13.8`. In PQC Option Pack `v1.4.1`, `LMS` keys support module protection only (not Softcard or OCS) — `pipsqueak` defaults to `ML-DSA`, so pass `algorithm=lms` explicitly with `SHA-256` parameters (`sha256_m32_h5`, `sha256_n32_w8`) per NIST SP 800-208.",
+    "verify": {
+      "hybrid": "export LD_LIBRARY_PATH=.:$LD_LIBRARY_PATH && ./pipsqueak list",
+      "cnsa2": "export LD_LIBRARY_PATH=.:$LD_LIBRARY_PATH && ./pipsqueak && ./pipsqueak list",
+      "compat": "export LD_LIBRARY_PATH=.:$LD_LIBRARY_PATH && ./pipsqueak"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# entrust-nshield-pqc.sh — PQC Option Pack v1.4.1 (LMS SHA-256 Keygen & Sign Test)",
+        "# Requires user in nfast group (write access to kmdata/local) and libpqsdk.so on LD_LIBRARY_PATH.",
+        "export LD_LIBRARY_PATH=\".:${LD_LIBRARY_PATH:-}\"",
+        "./pipsqueak",
+        "./pipsqueak generate alias={{domain_slug}}-lms algorithm=lms lmscode=sha256_m32_h5 lmotscode=sha256_n32_w8",
+        "./pipsqueak list",
+        "./pipsqueak alias={{domain_slug}}-lms message=test"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# entrust-nshield-pqc.sh — CNSA 2.0 Level 5 nCore Identifiers (Security World v13.8+)",
+        "# PostQuantum feature required (enabled by default on nShield 5s / 5c).",
+        "cat <<'EOF'",
+        "MLKEM_PARAM_SET=MLKEMScheme_MLKEM1024",
+        "MLKEM_KEY_TYPE=KeyType_MLKEMPrivate",
+        "MLKEM_ENCAPS_MECH=DeriveMech_MLKEMEncaps",
+        "MLKEM_DECAPS_MECH=DeriveMech_MLKEMDecaps",
+        "MLDSA_PARAM_SET=MLDSAScheme_MLDSA87",
+        "MLDSA_KEY_TYPE=KeyType_MLDSAPrivate",
+        "MLDSA_SIGN_MECH=Mech_MLDSA",
+        "MLDSA_DET_SIGN_MECH=Mech_MLDSAdet",
+        "MLDSA_PREHASH_MECH=Mech_MLDSAhSHA512",
+        "EOF",
+        "",
+        "# Companion SP 800-208 stateful hash-based LMS signing key (module-protected only):",
+        "export LD_LIBRARY_PATH=\".:${LD_LIBRARY_PATH:-}\"",
+        "./pipsqueak generate alias={{domain_slug}}-lms-cnsa algorithm=lms lmscode=sha256_m32_h5 lmotscode=sha256_n32_w8"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# entrust-nshield-pqc.sh — Verify PQCOP Connectivity & Connected HSMs",
+        "# Linux: sudo usermod -aG nfast \"$USER\" (relaunch shell before running pipsqueak)",
+        "export LD_LIBRARY_PATH=\".:${LD_LIBRARY_PATH:-}\"",
+        "./pipsqueak",
+        "./pipsqueak list"
+      ]
+    },
+    "references": [
+      {
+        "label": "Entrust nShield Support for Cryptographic Algorithms (ML-KEM / ML-DSA)",
+        "url": "https://nshielddocs.entrust.com/app-notes/crypto-support/intro.html"
+      },
+      {
+        "label": "Entrust nShield PQC Option Pack v1.4.1 Documentation",
+        "url": "https://nshielddocs.entrust.com/pqcop-docs/intro.html"
+      },
+      {
+        "label": "Entrust PQCOP v1.4.1: Create LMS Keys (pipsqueak)",
+        "url": "https://nshielddocs.entrust.com/pqcop-docs/create-lms-keys.html"
+      },
+      {
+        "label": "Entrust PQCOP v1.4.1: Test the nShield PQC Option Pack",
+        "url": "https://nshielddocs.entrust.com/pqcop-docs/test.html"
+      }
+    ]
   }
 ]

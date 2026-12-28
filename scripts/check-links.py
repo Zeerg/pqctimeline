@@ -124,7 +124,7 @@ def check_one(url: str, limiter: HostLimiter, timeout: float = 15.0) -> dict:
 
     if code is not None and 200 <= code < 300:
         status = "ok"
-    elif code in (401, 403, 429):
+    elif code in (103, 401, 403, 429):  # 103 Early Hints (RFC 8297) stops stdlib urllib
         status = "warn"
     else:
         status = "broken"

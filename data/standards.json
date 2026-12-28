@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-28",
   "stages": [
     {
       "id": "blocked",
@@ -3387,6 +3387,155 @@
         {
           "label": "ETSI TR 103 949 V1.1.1 Delivery Directory",
           "url": "https://www.etsi.org/deliver/etsi_tr/103900_103999/103949/01.01.01_60/"
+        }
+      ]
+    },
+    {
+      "id": "nist-sp-800-133-r3-key-gen",
+      "name": "NIST SP 800-133 Rev. 3 — Recommendation for Cryptographic Key Generation",
+      "shortName": "NIST SP 800-133 r3",
+      "domain": "Core Cryptography",
+      "body": "NIST",
+      "specRef": "NIST SP 800-133 Rev. 3 (IPD · Apr 17, 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Initial Public Draft · Apr 2026",
+      "targetWindow": "2027 (Final Publication)",
+      "wireImpact": "No wire format change; updates asymmetric key-pair generation and seed-derivation guidance for approved algorithms",
+      "replaces": "NIST SP 800-133 Rev. 2 (classical key generation rules)",
+      "blocker": "Initial Public Draft (comment period closed June 16, 2026); NIST is adjudicating public comments before publishing the final Revision 3 and aligning CMVP/CAVP testing.",
+      "impactedEcosystem": "HSMs, KMS platforms, cryptographic libraries, FIPS 140-3 validated modules, PKI & key-ceremony tooling",
+      "mitigationNow": "Generate `ML-KEM` and `ML-DSA` key pairs from `NIST SP 800-90A/B/C`-compliant DRBGs and entropy sources per `FIPS 203`/`204`, and retain 64-byte/32-byte seed-generation provenance in key ceremonies.",
+      "summary": "Initial Public Draft Revision 3 of NIST's cryptographic key generation recommendation (Apr 2026), expanding asymmetric key-pair generation to cover randomness derivation and seed-based methods aligned with modern and post-quantum schemes.",
+      "url": "https://csrc.nist.gov/pubs/sp/800/133/r3/ipd",
+      "references": [
+        {
+          "label": "NIST CSRC: SP 800-133 Rev. 3 (Initial Public Draft, Apr 17, 2026)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/133/r3/ipd"
+        },
+        {
+          "label": "NIST NVLPubs: SP 800-133 Rev. 3 IPD (PDF)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-133r3.ipd.pdf"
+        }
+      ]
+    },
+    {
+      "id": "nist-sp-800-185-r1-xof",
+      "name": "NIST SP 800-185 Rev. 1 — SHA-3 Derived Functions (Streaming XOF Interfaces)",
+      "shortName": "NIST SP 800-185 r1",
+      "domain": "Core Cryptography",
+      "body": "NIST",
+      "specRef": "NIST SP 800-185 Rev. 1 (IPD · Oct 8, 2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "Initial Public Draft · Oct 2026",
+      "targetWindow": "2027 (Final Publication)",
+      "wireImpact": "No wire format change; defines incremental INIT/ABSORB/SQUEEZE streaming XOF APIs for Keccak/SHA-3-derived functions",
+      "replaces": "One-shot-only API assumptions in NIST SP 800-185 (2016)",
+      "blocker": "Initial Public Draft (comment period closed December 7, 2026); finalization and CAVP test-vector updates remain pending.",
+      "impactedEcosystem": "Cryptographic libraries (OpenSSL, BoringSSL, wolfSSL, Botan), HSMs, constrained MCU/embedded PQC stacks",
+      "mitigationNow": "Expose incremental streaming interfaces for `SHAKE128`/`SHAKE256` and `cSHAKE` in internal crypto wrappers so memory-constrained and hardware-accelerated `ML-KEM`/`ML-DSA`/`SLH-DSA` implementations can avoid large contiguous buffers.",
+      "summary": "October 2026 Initial Public Draft updating NIST's SHA-3 derived functions (`cSHAKE`, `KMAC`, `TupleHash`, `ParallelHash`) with streaming `INIT`/`ABSORB`/`SQUEEZE` extendable-output function (`XOF`) interfaces heavily relied upon by PQC primitives.",
+      "url": "https://csrc.nist.gov/pubs/sp/800/185/r1/ipd",
+      "references": [
+        {
+          "label": "NIST CSRC: SP 800-185 Rev. 1 (Initial Public Draft, Oct 8, 2026)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/185/r1/ipd"
+        },
+        {
+          "label": "NIST NVLPubs: SP 800-185 Rev. 1 IPD (PDF)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-185r1.ipd.pdf"
+        }
+      ]
+    },
+    {
+      "id": "nist-ir-8615-secure-hardware",
+      "name": "NIST IR 8615 — Rolling Next-Generation Secure Hardware into Standards",
+      "shortName": "NIST IR 8615 (Hardware)",
+      "domain": "Hardware & Firmware",
+      "body": "NIST",
+      "specRef": "NIST IR 8615 (Final · Sep 2026)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Published IR · Sep 2026",
+      "targetWindow": "Published Sep 2026 · Standards Alignment",
+      "wireImpact": "No wire format change; calls for unified semiconductor security trust models, provenance vocabularies, and procurement guidance",
+      "replaces": "Fragmented hardware-security assurance vocabularies across semiconductor supply chains",
+      "blocker": "Informational workshop report summarizing the January 2026 SUSHI@NIST workshop; normative silicon assurance profiles and procurement rules must follow in downstream standards bodies.",
+      "impactedEcosystem": "Semiconductor foundries, SoC/MCU vendors, HSM/TPM manufacturers, federal procurement teams, hardware test labs",
+      "mitigationNow": "Align multi-year silicon procurement with cryptographic-agility, immutable PQC boot-verification, and hardware provenance requirements while tracking `FIPS 140-3` and `CNSA 2.0` firmware-signing gates.",
+      "summary": "Final NIST Interagency Report (Sep 2026) distilling outcomes from the SUSHI@NIST workshop on integrating next-generation semiconductor lifecycle security, trust models, and evidence-based assurance into interoperable hardware standards.",
+      "url": "https://csrc.nist.gov/pubs/ir/8615/final",
+      "references": [
+        {
+          "label": "NIST CSRC: IR 8615 — Rolling Next-Generation Secure Hardware into Standards (Sep 2026)",
+          "url": "https://csrc.nist.gov/pubs/ir/8615/final"
+        },
+        {
+          "label": "NIST NVLPubs: NIST IR 8615 (PDF)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8615.pdf"
+        }
+      ]
+    },
+    {
+      "id": "ietf-ipsecme-ikev2-mlkem",
+      "name": "IETF IKEv2 Post-Quantum Key Exchange with ML-KEM",
+      "shortName": "IKEv2 ML-KEM (draft)",
+      "domain": "VPN & Tunneling",
+      "body": "IETF IPSECME WG",
+      "specRef": "draft-ietf-ipsecme-ikev2-mlkem-09 (2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "In Draft · Standalone & Hybrid",
+      "targetWindow": "2027 (RFC Publication)",
+      "wireImpact": "Uses RFC 9370 `IKE_INTERMEDIATE` exchanges to carry ML-KEM public keys (800-1568 B) and ciphertexts (768-1568 B)",
+      "replaces": "Classical-only Diffie-Hellman groups and interim RFC 8784 PPK-only mitigations",
+      "blocker": "Awaiting final RFC publication and broad interoperability across enterprise firewall, cloud VPN gateway, and OS IPsec stacks (including IKE fragmentation handling over restrictive UDP/NAT paths).",
+      "impactedEcosystem": "strongSwan, Libreswan, Cisco, Palo Alto Networks, Fortinet, Juniper, AWS/Azure/GCP Site-to-Site VPNs",
+      "mitigationNow": "Deploy `RFC 9370` multi-key-exchange `IKE_INTERMEDIATE` with vendor-supported `ML-KEM` transforms or interim `RFC 8784` PPKs, and verify UDP/IP fragmentation (`IKE_INTERMEDIATE` + NAT-T) across WAN paths.",
+      "summary": "IETF IPSECME specification defining standalone and hybrid `ML-KEM` (`FIPS 203`) key establishment inside `IKEv2` IKE and Child SAs to protect IPsec VPN tunnels against harvest-now-decrypt-later attacks, complementing the `RFC 9370` framework.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/",
+      "references": [
+        {
+          "label": "IETF Datatracker: draft-ietf-ipsecme-ikev2-mlkem",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/"
+        },
+        {
+          "label": "IETF RFC 9370: Multiple Key Exchanges in IKEv2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9370.html"
+        },
+        {
+          "label": "NIST FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM)",
+          "url": "https://csrc.nist.gov/pubs/fips/203/final"
+        }
+      ]
+    },
+    {
+      "id": "ietf-acme-pop-kem",
+      "name": "IETF ACME Extension for Proof-of-Possession (KEM-Only Keys)",
+      "shortName": "ACME PoP / KEM (draft)",
+      "domain": "PKI & Certificates",
+      "body": "IETF ACME WG",
+      "specRef": "draft-ietf-acme-pop-01 (2026)",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "In Draft · ACME WG",
+      "targetWindow": "2027-2028 (CA & Client Support)",
+      "wireImpact": "Adds `popKey` and challenge-based proof-of-possession to ACME `newOrder`, bypassing PKCS#10 self-signed CSRs",
+      "replaces": "Signature-only PKCS#10 CSR finalization in ACME (RFC 8555)",
+      "blocker": "Early WG draft (`-01`) with no public CA deployment yet; requires alignment with `ACME Profiles`, `C509`, and CA/B Forum issuance policies for KEM-only (`ML-KEM`) certificates.",
+      "impactedEcosystem": "Let's Encrypt, DigiCert, Sectigo, Certbot, Lego, Caddy, smallstep `step-ca`, constrained IoT devices",
+      "mitigationNow": "Keep ACME automation agile for short-lived `ECDSA P-384` and upcoming `ML-DSA` certificates today while tracking `draft-ietf-acme-pop` for future automated `ML-KEM` encryption-certificate issuance.",
+      "summary": "IETF ACME Working Group extension enabling direct proof-of-possession without a PKCS#10 self-signed CSR — solving automated certificate issuance for `KEM`-only post-quantum keys (such as `ML-KEM`) that cannot produce digital signatures.",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-acme-pop/",
+      "references": [
+        {
+          "label": "IETF Datatracker: draft-ietf-acme-pop",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-acme-pop/"
+        },
+        {
+          "label": "IETF RFC 8555: Automated Certificate Management Environment (ACME)",
+          "url": "https://www.rfc-editor.org/rfc/rfc8555.html"
         }
       ]
     }

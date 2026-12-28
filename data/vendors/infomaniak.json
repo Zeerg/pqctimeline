@@ -1,0 +1,59 @@
+{
+  "id": "infomaniak",
+  "name": "Infomaniak",
+  "group": "cloud-tech",
+  "cryptoStack": "Swiss Sovereign Cloud · TLS 1.3 · OpenPGP ECC · AES-256-GCM",
+  "posture": "Uses classical TLS 1.3, ECC-based OpenPGP email E2EE, and AES-256 storage encryption across Swiss datacenters; no public PQC roadmap documented",
+  "roadmapUrl": "https://www.infomaniak.com/en/support/faq/2462/kdrive-understanding-data-security-and-privacy-measures",
+  "updated": "2026-12-28",
+  "summary": "Infomaniak is a Swiss sovereign cloud and SaaS provider operating kDrive, Infomaniak Mail (kMail), and Swiss Backup exclusively in Swiss datacenters. Its security documentation specifies classical TLS 1.3 transport encryption, OpenPGP ECC end-to-end email encryption (keys wrapped with AES-256-GCM), and AES-256 at-rest encryption, with no published post-quantum cryptography (`X25519MLKEM768` or `ML-KEM`) roadmap.",
+  "products": [
+    {
+      "name": "kDrive",
+      "type": "Sovereign Cloud Storage",
+      "surface": "HTTPS TLS 1.3 · AES-256 At Rest",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.3 · No PQC Docs",
+      "details": [
+        "Uses TLS 1.3 (HTTPS) for data in transit and AES-256 at rest with a unique cryptographic key per kDrive space.",
+        "Public documentation does not specify hybrid PQ key exchange (`X25519MLKEM768`) or a PQC transition timeline."
+      ]
+    },
+    {
+      "name": "Infomaniak Mail (kMail)",
+      "type": "Email & Collaboration SaaS",
+      "surface": "OpenPGP ECC Keys · AES-256-GCM",
+      "status": "impacted",
+      "statusLabel": "Classical ECC OpenPGP · No PQC",
+      "details": [
+        "Optional end-to-end encryption for web and mobile email uses OpenPGP keys based on elliptic-curve cryptography (ECC), stored encrypted under AES-256-GCM.",
+        "Classical ECC OpenPGP keys are vulnerable to Shor's algorithm; no OpenPGP v6 / RFC 9980 post-quantum upgrade is publicly documented."
+      ]
+    },
+    {
+      "name": "Swiss Backup",
+      "type": "Sovereign Cloud Backup",
+      "surface": "AES-256 At Rest · Acronis Backup",
+      "status": "impacted",
+      "statusLabel": "AES-256 At Rest · No PQC Roadmap",
+      "details": [
+        "Stores backups in Infomaniak Swiss datacenters with automatic AES-256 encryption and optional user-controlled encryption via Acronis.",
+        "Symmetric AES-256 is Grover-resistant at rest, while public documentation does not disclose PQ key exchange for backup transport."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Infomaniak Support: kDrive Data Security and Privacy Measures",
+      "url": "https://www.infomaniak.com/en/support/faq/2462/kdrive-understanding-data-security-and-privacy-measures"
+    },
+    {
+      "label": "Infomaniak Support: Infomaniak Mail End-to-End Encryption (OpenPGP ECC)",
+      "url": "https://www.infomaniak.com/en/support/faq/1582/infomaniak-mail-enable-end-to-end-encryption-for-emails-sent-from-the-web-or-mobile-app"
+    },
+    {
+      "label": "Infomaniak: Swiss Backup Security Overview",
+      "url": "https://news.infomaniak.com/en/swiss-backup-en/"
+    }
+  ]
+}
