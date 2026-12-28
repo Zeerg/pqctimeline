@@ -1,0 +1,61 @@
+{
+  "id": "buildroot",
+  "name": "Buildroot",
+  "group": "os-linux",
+  "cryptoStack": "OpenSSL 3.5.10 (LTS) · OpenSSH 10.6p2 · No liboqs / oqs-provider Package",
+  "posture": "Buildroot master packages OpenSSL 3.5.10 LTS (without no-ml-kem/no-ml-dsa flags) and OpenSSH 10.6p2, while shipping no mainline liboqs or oqs-provider packages",
+  "roadmapUrl": "https://github.com/buildroot/buildroot/blob/master/package/libopenssl/libopenssl.mk",
+  "updated": "2026-12-28",
+  "summary": "Buildroot is an open-source build system for generating embedded Linux images. Its `master` package tree ships **`libopenssl 3.5.10`** (`OpenSSL 3.5` LTS, without disabling `ML-KEM`, `ML-DSA`, or `SLH-DSA` in `libopenssl.mk`) and **`openssh 10.6p2`** (`OpenSSH 10.x`, with upstream default `mlkem768x25519-sha256`). Stable branches such as `2026.05.x` received security bumps to `OpenSSH 10.4p1` in July 2026, while Buildroot includes no mainline `liboqs` or `oqs-provider` package.",
+  "products": [
+    {
+      "name": "libopenssl (3.5.10 LTS)",
+      "type": "Embedded Linux TLS & Crypto Package",
+      "surface": "OpenSSL 3.5.10 · Native ML-KEM / ML-DSA / SLH-DSA",
+      "status": "ready",
+      "statusLabel": "Shipped in master (3.5.10)",
+      "details": [
+        "`package/libopenssl/libopenssl.mk` tracks `LIBOPENSSL_VERSION = 3.5.10` (December 2026 security bump patch posted December 1, 2026) and sets no `no-ml-kem`, `no-ml-dsa`, or `no-slh-dsa` build flags."
+      ]
+    },
+    {
+      "name": "openssh (10.6p2)",
+      "type": "Embedded Linux SSH Package",
+      "surface": "OpenSSH 10.6p2 (master) · 10.4p1 (2026.05.x)",
+      "status": "ready",
+      "statusLabel": "Shipped in master (10.6p2)",
+      "details": [
+        "`package/openssh/openssh.mk` tracks `OPENSSH_VERSION_MAJOR = 10.6` / `OPENSSH_VERSION_MINOR = p2` (`10.6p2`).",
+        "Maintenance branch `2026.05.x` received `openssh 10.4p1` via commit notice on July 17, 2026."
+      ]
+    },
+    {
+      "name": "liboqs / oqs-provider",
+      "type": "Open Quantum Safe Packages",
+      "surface": "Not Present in Mainline package/",
+      "status": "impacted",
+      "statusLabel": "Not Packaged",
+      "details": [
+        "Buildroot's mainline `package/` directory contains neither `liboqs` nor `oqs-provider` (requiring custom `br2-external` recipes for OQS builds)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Buildroot GitHub Mirror: package/libopenssl/libopenssl.mk (3.5.10)",
+      "url": "https://github.com/buildroot/buildroot/blob/master/package/libopenssl/libopenssl.mk"
+    },
+    {
+      "label": "Buildroot GitHub Mirror: package/openssh/openssh.mk (10.6p2)",
+      "url": "https://github.com/buildroot/buildroot/blob/master/package/openssh/openssh.mk"
+    },
+    {
+      "label": "Buildroot Mailing List (Dec 1, 2026): package/libopenssl Security Bump to 3.5.10",
+      "url": "https://lists.buildroot.org/pipermail/buildroot/2026-December/817750.html"
+    },
+    {
+      "label": "Buildroot Mailing List (Jul 17, 2026): branch/2026.05.x openssh Bump to 10.4p1",
+      "url": "https://lists.buildroot.org/pipermail/buildroot/2026-July/806267.html"
+    }
+  ]
+}

@@ -2273,5 +2273,93 @@
         "url": "https://openssl-library.org/post/2025-04-08-openssl-35-final-release/"
       }
     ]
+  },
+  {
+    "id": "ghostunnel-pqc",
+    "name": "Ghostunnel mTLS Proxy (ML-KEM & ML-DSA)",
+    "category": "web",
+    "lang": "bash",
+    "filename": "ghostunnel-pqc.sh",
+    "minVersion": "Ghostunnel v1.12.0+ (Go 1.27.5+)",
+    "support": "Native Go ML-KEM + ML-DSA",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "GODEBUG=tlskex=pq enforces Go's three default ML-KEM hybrids (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024) without a Ghostunnel flag to exclude 768-level groups or enable pure MLKEM1024.",
+      "url": "https://github.com/ghostunnel/ghostunnel/blob/v1.12.0/docs/security/post-quantum.md"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "ghostunnel",
+      "mtls",
+      "tls 1.3",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "ml-dsa",
+      "godebug",
+      "spiffe"
+    ],
+    "summary": "Runs Ghostunnel v1.12.0+ TLS/mTLS proxy with Go 1.27.5+ hybrid ML-KEM key exchange defaults and process-wide `GODEBUG=tlskex=pq` and `GODEBUG=tlsauth=pq` post-quantum enforcement policies.",
+    "note": "Official Ghostunnel `v1.12.0` release builds ship with Go `1.27.5`, enabling `GODEBUG=tlskex=pq` (hybrid ML-KEM + TLS 1.3 only) and `GODEBUG=tlsauth=pq` (ML-DSA certificates + TLS 1.3 only); older Go builds silently ignore those `GODEBUG` keys, so check `ghostunnel --version`. Without `GODEBUG=tlsauth=pq`, peers using OpenSSL do not send ML-DSA certificates to Ghostunnel. PEM `--cert`/`--key` files require seed-only ML-DSA private keys, whereas PKCS#12 `--keystore` accepts OpenSSL's default seed-and-expanded-key format (`--pkcs11-module`, `--keychain-identity`, and `--auto-acme-cert` do not support ML-DSA).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -brief </dev/null",
+      "compat": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# ghostunnel-pqc.sh — Ghostunnel v1.12.0+ Hybrid Modern (PQ-only key exchange)",
+        "# Verify Go 1.27.5+ build first: ghostunnel --version",
+        "GODEBUG=tlskex=pq ghostunnel server \\",
+        "    --listen 0.0.0.0:8443 \\",
+        "    --target 127.0.0.1:8080 \\",
+        "    --keystore /etc/ssl/private/{{domain_slug}}-server.p12 \\",
+        "    --cacert /etc/ssl/certs/{{domain_slug}}-ca.pem \\",
+        "    --allow-ou client"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# ghostunnel-pqc.sh — Ghostunnel v1.12.0+ Strict PQ Key Exchange + ML-DSA Auth",
+        "# NOTE: GODEBUG=tlskex=pq allows all 3 Go ML-KEM hybrids (including 768-level groups);",
+        "#       Ghostunnel exposes no flag to restrict exclusively to ML-KEM-1024.",
+        "# Requires ML-DSA seed-only PEM keys (or PKCS#12 keystore) and an ML-DSA --cacert root.",
+        "GODEBUG=tlskex=pq,tlsauth=pq ghostunnel server \\",
+        "    --listen 0.0.0.0:8443 \\",
+        "    --target 127.0.0.1:8080 \\",
+        "    --cert /etc/ssl/certs/{{domain}}-mldsa.pem \\",
+        "    --key /etc/ssl/private/{{domain}}-mldsa.key \\",
+        "    --cacert /etc/ssl/certs/{{domain_slug}}-mldsa-ca.pem \\",
+        "    --allow-ou client"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# ghostunnel-pqc.sh — Ghostunnel v1.12.0+ Transitional (Hybrid PQ default + classical fallback)",
+        "# No GODEBUG override needed: hybrid ML-KEM is negotiated automatically when supported.",
+        "ghostunnel server \\",
+        "    --listen 0.0.0.0:8443 \\",
+        "    --target 127.0.0.1:8080 \\",
+        "    --keystore /etc/ssl/private/{{domain_slug}}-server.p12 \\",
+        "    --cacert /etc/ssl/certs/{{domain_slug}}-ca.pem \\",
+        "    --allow-ou client"
+      ]
+    },
+    "references": [
+      {
+        "label": "Ghostunnel v1.12.0 Release Notes (Go 1.27.5 PQ Policies)",
+        "url": "https://github.com/ghostunnel/ghostunnel/releases/tag/v1.12.0"
+      },
+      {
+        "label": "Ghostunnel Post-Quantum Docs (v1.12.0 Source)",
+        "url": "https://github.com/ghostunnel/ghostunnel/blob/v1.12.0/docs/security/post-quantum.md"
+      },
+      {
+        "label": "Ghostunnel Docs: Post-Quantum Cryptography",
+        "url": "https://ghostunnel.dev/docs/security/post-quantum/"
+      },
+      {
+        "label": "Go Issue #83640 (tlskex=pq and tlsauth=pq GODEBUG Policies)",
+        "url": "https://github.com/golang/go/issues/83640"
+      }
+    ]
   }
 ]

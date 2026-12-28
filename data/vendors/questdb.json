@@ -1,0 +1,44 @@
+{
+  "id": "questdb",
+  "name": "QuestDB",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 (Enterprise 5.0.0+) · RSA / ECDSA P-256/P-384/P-521 / Ed25519 Certs",
+  "posture": "QuestDB Enterprise 5.0.0 negotiates hybrid X25519MLKEM768 automatically on all TLS 1.3 listeners and outbound S3/GCS object-storage links; certificates remain classical and Azure Blob still negotiates classical",
+  "roadmapUrl": "https://questdb.com/blog/questdb-enterprise-post-quantum-tls/",
+  "updated": "2026-12-28",
+  "summary": "On Dec 18, 2026, time-series database vendor QuestDB announced that **QuestDB Enterprise `5.0.0`** negotiates hybrid post-quantum `X25519MLKEM768` automatically over TLS 1.3 across all inbound endpoints (HTTP/QWP/REST/Web Console, PGWire, ILP over TCP) and outbound object-storage connections (Amazon S3 and Google Cloud Storage). Server certificates remain classical RSA/ECDSA/Ed25519, Azure Blob Storage still negotiates classical groups, and QuestDB's Rust-based clients (C/C++/Python/Ruby) will offer `X25519MLKEM768` in their next release.",
+  "products": [
+    {
+      "name": "QuestDB Enterprise 5.0.0 Inbound TLS Endpoints",
+      "type": "Time-Series Database (Enterprise)",
+      "surface": "HTTP/QWP/REST/Web Console · PGWire · ILP over TCP",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 Default (v5.0.0+)",
+      "details": [
+        "All TLS 1.3 listeners negotiate `X25519MLKEM768` automatically following client preference with no extra server configuration; TLS 1.2 remains available with classical key exchange.",
+        "Certificates remain classical (`RSA` up to 8192-bit, `ECDSA` P-256/P-384/P-521, or `Ed25519`); Java (`JDK 27+`), Go (`1.24+`), Node.js (`22.20+` / `24.5+`), and OpenSSL `3.5+` clients negotiate hybrid today, while Rust/C/C++/Python/Ruby clients are pending their next release."
+      ]
+    },
+    {
+      "name": "QuestDB Enterprise Object-Storage Backups & Replication",
+      "type": "Cloud Storage Transport",
+      "surface": "HTTPS Outbound to S3, GCS & Azure Blob",
+      "status": "ready",
+      "statusLabel": "Hybrid Default (S3 / GCS) · Azure Classical",
+      "details": [
+        "Outbound replication, backup, and cold-storage HTTPS connections offer `X25519MLKEM768` by default; Amazon S3 and Google Cloud Storage negotiate it while Azure Blob Storage currently selects a classical group.",
+        "Provides a `tls_post_quantum=false;` connection-string opt-out for deployments behind TLS-inspecting proxies or older load balancers that drop split ClientHello packets."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "QuestDB Blog: Why QuestDB Enterprise now uses post-quantum TLS key exchange (Dec 18, 2026)",
+      "url": "https://questdb.com/blog/questdb-enterprise-post-quantum-tls/"
+    },
+    {
+      "label": "QuestDB Docs: TLS Encryption",
+      "url": "https://questdb.com/docs/security/tls/"
+    }
+  ]
+}

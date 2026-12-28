@@ -4144,5 +4144,81 @@
         "url": "https://nshielddocs.entrust.com/pqcop-docs/test.html"
       }
     ]
+  },
+  {
+    "id": "opencryptoki-pqc",
+    "name": "openCryptoki PKCS#11 v3.2 (p11sak ML-KEM & ML-DSA)",
+    "category": "pki-disk",
+    "lang": "bash",
+    "filename": "opencryptoki-p11sak-pqc.sh",
+    "minVersion": "openCryptoki v3.27.0+ (OpenSSL 3.5+ / IBM Z CEX8P)",
+    "support": "Native PKCS#11 v3.2 ML-KEM/ML-DSA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "opencryptoki",
+      "pkcs11",
+      "p11sak",
+      "ml-kem-1024",
+      "ml-dsa-87",
+      "ibm-z",
+      "ep11",
+      "cca"
+    ],
+    "summary": "Generates and inspects PKCS#11 v3.2 `ML-KEM` (`512`/`768`/`1024`) and `ML-DSA` (`44`/`65`/`87`) keys in openCryptoki Soft, EP11, and CCA tokens using `p11sak`.",
+    "note": "openCryptoki `v3.27.0` added PKCS#11 v3.2 `C_EncapsulateKey`/`C_DecapsulateKey`, `CKK_ML_KEM`, and `CKK_ML_DSA` support across `p11sak` and tokens: Soft token requires OpenSSL `3.5+` (or `oqs-provider`); EP11 requires host library `v4.2+` and a `CEX8P` card (`fw v9.6+` on IBM z17, `v8.39+` on z16); CCA supports `ML-DSA` with CCA `v8.4+`. Not every parameter set is supported on every token backend. Legacy vendor-specific types (`ibm-ml-kem`, `ibm-ml-dsa`) remain available for older consumers.",
+    "verify": {
+      "hybrid": "p11sak list-key ml-kem --slot \"${SLOT_ID:-3}\" --long && p11sak list-key ml-dsa --slot \"${SLOT_ID:-3}\" --long",
+      "cnsa2": "p11sak list-key ml-kem --slot \"${SLOT_ID:-3}\" --long && p11sak list-key ml-dsa --slot \"${SLOT_ID:-3}\" --long",
+      "compat": "pkcsconf -t"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# opencryptoki-p11sak-pqc.sh — PKCS#11 v3.2 ML-KEM-768 + ML-DSA-65 (openCryptoki 3.27+)",
+        "SLOT_ID=\"${SLOT_ID:-3}\"",
+        "p11sak generate-key ml-kem 768 --slot \"${SLOT_ID}\" --label \"{{domain_slug}}-mlkem768\" --force-pin-prompt",
+        "p11sak generate-key ml-dsa 65  --slot \"${SLOT_ID}\" --label \"{{domain_slug}}-mldsa65\"  --force-pin-prompt",
+        "p11sak list-key ml-kem --slot \"${SLOT_ID}\" --long --label \"{{domain_slug}}-*\"",
+        "p11sak list-key ml-dsa --slot \"${SLOT_ID}\" --long --label \"{{domain_slug}}-*\""
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# opencryptoki-p11sak-pqc.sh — CNSA 2.0 Level 5 ML-KEM-1024 + ML-DSA-87 (openCryptoki 3.27+)",
+        "SLOT_ID=\"${SLOT_ID:-3}\"",
+        "p11sak generate-key ml-kem 1024 --slot \"${SLOT_ID}\" --label \"{{domain_slug}}-mlkem1024\" --force-pin-prompt",
+        "p11sak generate-key ml-dsa 87   --slot \"${SLOT_ID}\" --label \"{{domain_slug}}-mldsa87\"   --force-pin-prompt",
+        "p11sak list-key ml-kem --slot \"${SLOT_ID}\" --long --label \"{{domain_slug}}-*\"",
+        "p11sak list-key ml-dsa --slot \"${SLOT_ID}\" --long --label \"{{domain_slug}}-*\""
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# opencryptoki-p11sak-pqc.sh — Inspect Token Slots & Existing PQ / Legacy IBM Keys",
+        "SLOT_ID=\"${SLOT_ID:-3}\"",
+        "pkcsconf -t",
+        "p11sak list-key ml-kem --slot \"${SLOT_ID}\" --long",
+        "p11sak list-key ml-dsa --slot \"${SLOT_ID}\" --long",
+        "p11sak list-key ibm-ml-kem --slot \"${SLOT_ID}\" --long",
+        "p11sak list-key ibm-ml-dsa --slot \"${SLOT_ID}\" --long"
+      ]
+    },
+    "references": [
+      {
+        "label": "openCryptoki v3.27.0 Release Notes (PKCS#11 v3.2 ML-KEM / ML-DSA)",
+        "url": "https://github.com/opencryptoki/opencryptoki/releases/tag/v3.27.0"
+      },
+      {
+        "label": "openCryptoki v3.27.0 ChangeLog (Token Prerequisites)",
+        "url": "https://github.com/opencryptoki/opencryptoki/blob/v3.27.0/ChangeLog"
+      },
+      {
+        "label": "openCryptoki p11sak(1) Manual Source (v3.27.0)",
+        "url": "https://github.com/opencryptoki/opencryptoki/blob/v3.27.0/man/man1/p11sak.1.in"
+      },
+      {
+        "label": "IBM Docs: openCryptoki Open-Source PKCS#11 on Linux on IBM Z",
+        "url": "https://www.ibm.com/docs/en/linux-on-systems?topic=support-opencryptoki-open-source-pkcs-11"
+      }
+    ]
   }
 ]
