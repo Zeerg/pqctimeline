@@ -4,14 +4,13 @@ Check all primary https:// references across data/**/*.json for broken links.
 Uses Python stdlib only (no pip dependencies). Classifies results into:
   - broken: HTTP 404/410, DNS/TLS/connection failures, or 5xx errors
   - warn:   HTTP 403/429 (often bot/WAF protection, not necessarily dead)
-  - ok:     HTTP 2xx (and 3xx that resolve to 2xx; skips informational 1xx such as 103 Early Hints)
+  - ok:     HTTP 2xx (and 3xx that resolve to 2xx)
 """
 
 from __future__ import annotations
 
 import argparse
 import concurrent.futures
-import http.client
 import json
 import os
 import re
@@ -86,33 +85,9 @@ class HostLimiter:
             time.sleep(min(wait_for, 0.5))
 
 
-class _Skip1xxHTTPResponse(http.client.HTTPResponse):
-    """Skip informational 1xx responses (e.g., 103 Early Hints, RFC 8297) until the final status line."""
-
-    def _read_status(self):
-        for _ in range(16):
-            version, status, reason = super()._read_status()
-            if 100 <= status < 200 and status != http.client.SWITCHING_PROTOCOLS:
-                http.client._read_headers(self.fp)
-                continue
-            return version, status, reason
-        raise http.client.HTTPException("Too many informational 1xx responses")
-
-
-def _https_conn_skip_1xx(*args, **kwargs):
-    conn = http.client.HTTPSConnection(*args, **kwargs)
-    conn.response_class = _Skip1xxHTTPResponse
-    return conn
-
-
 def check_one(url: str, limiter: HostLimiter, timeout: float = 15.0) -> dict:
     host = urllib.parse.urlsplit(url).hostname or ""
     ctx = ssl.create_default_context()
-    handler = urllib.request.HTTPSHandler(context=ctx)
-    handler.https_open = lambda req: handler.do_open(
-        _https_conn_skip_1xx, req, context=ctx, check_hostname=handler._check_hostname
-    )
-    opener = urllib.request.build_opener(handler)
 
     def attempt(method: str, use_range: bool = True) -> tuple[int | None, str, str]:
         limiter.wait(host)
@@ -125,7 +100,7 @@ def check_one(url: str, limiter: HostLimiter, timeout: float = 15.0) -> dict:
             headers["Range"] = "bytes=0-4095"
         req = urllib.request.Request(url, headers=headers, method=method)
         try:
-            with opener.open(req, timeout=timeout) as resp:
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
                 code = resp.getcode()
                 final_url = resp.geturl()
                 return code, final_url, ""
@@ -149,7 +124,7 @@ def check_one(url: str, limiter: HostLimiter, timeout: float = 15.0) -> dict:
 
     if code is not None and 200 <= code < 300:
         status = "ok"
-    elif code in (401, 403, 429):
+    elif code in (103, 401, 403, 429):  # 103 Early Hints (RFC 8297) stops stdlib urllib
         status = "warn"
     else:
         status = "broken"
