@@ -86,52 +86,33 @@ class HostLimiter:
             time.sleep(min(wait_for, 0.5))
 
 
-MAX_INFORMATIONAL_RESPONSES = 16
-
-
 class _Skip1xxHTTPResponse(http.client.HTTPResponse):
     """Skip informational 1xx responses (e.g., 103 Early Hints, RFC 8297) until the final status line."""
 
     def _read_status(self):
-        for _ in range(MAX_INFORMATIONAL_RESPONSES):
+        for _ in range(16):
             version, status, reason = super()._read_status()
             if 100 <= status < 200 and status != http.client.SWITCHING_PROTOCOLS:
                 http.client._read_headers(self.fp)
                 continue
             return version, status, reason
-        raise http.client.HTTPException(f"Too many informational 1xx responses (> {MAX_INFORMATIONAL_RESPONSES})")
+        raise http.client.HTTPException("Too many informational 1xx responses")
 
 
-class _Skip1xxHTTPConnection(http.client.HTTPConnection):
-    response_class = _Skip1xxHTTPResponse
-
-
-class _Skip1xxHTTPSConnection(http.client.HTTPSConnection):
-    response_class = _Skip1xxHTTPResponse
-
-
-class _Skip1xxHTTPHandler(urllib.request.HTTPHandler):
-    def http_open(self, req):
-        return self.do_open(_Skip1xxHTTPConnection, req)
-
-
-class _Skip1xxHTTPSHandler(urllib.request.HTTPSHandler):
-    def https_open(self, req):
-        return self.do_open(
-            _Skip1xxHTTPSConnection,
-            req,
-            context=self._context,
-            check_hostname=self._check_hostname,
-        )
+def _https_conn_skip_1xx(*args, **kwargs):
+    conn = http.client.HTTPSConnection(*args, **kwargs)
+    conn.response_class = _Skip1xxHTTPResponse
+    return conn
 
 
 def check_one(url: str, limiter: HostLimiter, timeout: float = 15.0) -> dict:
     host = urllib.parse.urlsplit(url).hostname or ""
     ctx = ssl.create_default_context()
-    opener = urllib.request.build_opener(
-        _Skip1xxHTTPHandler(),
-        _Skip1xxHTTPSHandler(context=ctx),
+    handler = urllib.request.HTTPSHandler(context=ctx)
+    handler.https_open = lambda req: handler.do_open(
+        _https_conn_skip_1xx, req, context=ctx, check_hostname=handler._check_hostname
     )
+    opener = urllib.request.build_opener(handler)
 
     def attempt(method: str, use_range: bool = True) -> tuple[int | None, str, str]:
         limiter.wait(host)
