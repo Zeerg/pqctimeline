@@ -4675,5 +4675,248 @@
         "url": "https://github.com/google/boringssl/blob/main/ssl/ssl_key_share.cc"
       }
     ]
+  },
+  {
+    "id": "libsodium-pqc",
+    "name": "libsodium (1.0.22+ X-Wing, ML-KEM-768, ML-DSA-44 & SLH-DSA)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "libsodium_pqc.c",
+    "minVersion": "libsodium 1.0.22+ (KEM) · 1.0.23+ (PQ Signatures)",
+    "support": "Native C API (X-Wing / ML-KEM-768 / ML-DSA-44 / SLH-DSA-SHA2-128s)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "libsodium 1.0.23 ships X-Wing, ML-KEM-768, ML-DSA-44, and SLH-DSA-SHA2-128s; it does not yet include ML-KEM-1024, ML-DSA-65, or ML-DSA-87 required for CNSA 2.0.",
+      "url": "https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "libsodium",
+      "c",
+      "x-wing",
+      "ml-kem-768",
+      "ml-dsa-44",
+      "slh-dsa",
+      "kem",
+      "signatures"
+    ],
+    "summary": "Uses libsodium's native post-quantum C APIs: hybrid X-Wing (`crypto_kem_xwing_*()`, default `crypto_kem_*()`) and standalone `ML-KEM-768` added in `1.0.22`, plus `ML-DSA-44` and `SLH-DSA-SHA2-128s` signatures added in `1.0.23` (Dec 21, 2026).",
+    "note": "Always call `sodium_init()` before invoking KEM or signature APIs, and check return values of `*_enc`, `*_dec`, and `*_verify_detached` (each is marked `warn_unused_result`). `crypto_kem.h` defaults to `X-Wing` (`ML-KEM-768` + `X25519`, `1216`-byte public key, `1120`-byte ciphertext, `32`-byte secret key and shared secret). `1.0.23` also notes that JS/WASM builds now pass 64-bit arguments as `BigInt` (`libsodium.js 0.9.0+`) and `zig build` requires Zig `0.17+`.",
+    "verify": {
+      "hybrid": "pkg-config --modversion libsodium && cc -Wall -Wextra libsodium_pqc.c $(pkg-config --cflags --libs libsodium) -o /tmp/libsodium_pqc && /tmp/libsodium_pqc",
+      "cnsa2": "pkg-config --modversion libsodium",
+      "compat": "pkg-config --modversion libsodium"
+    },
+    "templates": {
+      "hybrid": [
+        "/* libsodium_pqc.c — Hybrid Modern (libsodium 1.0.23+: X-Wing KEM + ML-DSA-44) */",
+        "#include <sodium.h>",
+        "#include <stdio.h>",
+        "",
+        "int main(void) {",
+        "    if (sodium_init() < 0) return 1;",
+        "",
+        "    unsigned char pk[crypto_kem_xwing_PUBLICKEYBYTES];",
+        "    unsigned char sk[crypto_kem_xwing_SECRETKEYBYTES];",
+        "    unsigned char ct[crypto_kem_xwing_CIPHERTEXTBYTES];",
+        "    unsigned char ss_tx[crypto_kem_xwing_SHAREDSECRETBYTES];",
+        "    unsigned char ss_rx[crypto_kem_xwing_SHAREDSECRETBYTES];",
+        "    if (crypto_kem_xwing_keypair(pk, sk) != 0) return 1;",
+        "    if (crypto_kem_xwing_enc(ct, ss_tx, pk) != 0) return 1;",
+        "    if (crypto_kem_xwing_dec(ss_rx, ct, sk) != 0) return 1;",
+        "    if (sodium_memcmp(ss_tx, ss_rx, sizeof ss_tx) != 0) return 1;",
+        "",
+        "    unsigned char spk[crypto_pqsign_mldsa44_PUBLICKEYBYTES];",
+        "    unsigned char ssk[crypto_pqsign_mldsa44_SECRETKEYBYTES];",
+        "    unsigned char sig[crypto_pqsign_mldsa44_BYTES];",
+        "    const unsigned char msg[] = \"{{domain}}\";",
+        "    unsigned long long siglen = 0;",
+        "    if (crypto_pqsign_mldsa44_keypair(spk, ssk) != 0) return 1;",
+        "    if (crypto_pqsign_mldsa44_detached(sig, &siglen, msg, sizeof msg - 1, ssk) != 0) return 1;",
+        "    if (crypto_pqsign_mldsa44_verify_detached(sig, msg, sizeof msg - 1, spk) != 0) return 1;",
+        "    puts(\"X-Wing + ML-DSA-44 OK\");",
+        "    return 0;",
+        "}"
+      ],
+      "cnsa2": [
+        "/* libsodium_pqc.c — Highest Available PQC in 1.0.23 (GAP: no ML-KEM-1024 / ML-DSA-87) */",
+        "#include <sodium.h>",
+        "#include <stdio.h>",
+        "",
+        "int main(void) {",
+        "    if (sodium_init() < 0) return 1;",
+        "",
+        "    unsigned char pk[crypto_kem_mlkem768_PUBLICKEYBYTES];",
+        "    unsigned char sk[crypto_kem_mlkem768_SECRETKEYBYTES];",
+        "    unsigned char ct[crypto_kem_mlkem768_CIPHERTEXTBYTES];",
+        "    unsigned char ss_tx[crypto_kem_mlkem768_SHAREDSECRETBYTES];",
+        "    unsigned char ss_rx[crypto_kem_mlkem768_SHAREDSECRETBYTES];",
+        "    if (crypto_kem_mlkem768_keypair(pk, sk) != 0) return 1;",
+        "    if (crypto_kem_mlkem768_enc(ct, ss_tx, pk) != 0) return 1;",
+        "    if (crypto_kem_mlkem768_dec(ss_rx, ct, sk) != 0) return 1;",
+        "    if (sodium_memcmp(ss_tx, ss_rx, sizeof ss_tx) != 0) return 1;",
+        "",
+        "    unsigned char spk[crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES];",
+        "    unsigned char ssk[crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES];",
+        "    unsigned char sig[crypto_pqsign_slhdsa_sha2128s_BYTES];",
+        "    const unsigned char msg[] = \"{{domain}}\";",
+        "    unsigned long long siglen = 0;",
+        "    if (crypto_pqsign_slhdsa_sha2128s_keypair(spk, ssk) != 0) return 1;",
+        "    if (crypto_pqsign_slhdsa_sha2128s_detached(sig, &siglen, msg, sizeof msg - 1, ssk) != 0) return 1;",
+        "    if (crypto_pqsign_slhdsa_sha2128s_verify_detached(sig, msg, sizeof msg - 1, spk) != 0) return 1;",
+        "    puts(\"ML-KEM-768 + SLH-DSA-SHA2-128s OK\");",
+        "    return 0;",
+        "}"
+      ],
+      "compat": [
+        "/* libsodium_pqc.c — Default crypto_kem_*() Macro API (maps to X-Wing in 1.0.22+) */",
+        "#include <sodium.h>",
+        "#include <stdio.h>",
+        "",
+        "int main(void) {",
+        "    if (sodium_init() < 0) return 1;",
+        "    unsigned char pk[crypto_kem_PUBLICKEYBYTES];",
+        "    unsigned char sk[crypto_kem_SECRETKEYBYTES];",
+        "    unsigned char ct[crypto_kem_CIPHERTEXTBYTES];",
+        "    unsigned char ss_tx[crypto_kem_SHAREDSECRETBYTES];",
+        "    unsigned char ss_rx[crypto_kem_SHAREDSECRETBYTES];",
+        "    if (crypto_kem_keypair(pk, sk) != 0) return 1;",
+        "    if (crypto_kem_enc(ct, ss_tx, pk) != 0) return 1;",
+        "    if (crypto_kem_dec(ss_rx, ct, sk) != 0) return 1;",
+        "    printf(\"primitive=%s match=%d\\n\", crypto_kem_primitive(), sodium_memcmp(ss_tx, ss_rx, sizeof ss_tx) == 0);",
+        "    return 0;",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "libsodium 1.0.23 Release Notes (ML-DSA-44 & SLH-DSA-SHA2-128s)",
+        "url": "https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"
+      },
+      {
+        "label": "libsodium 1.0.22 Release Notes (ML-KEM-768 & X-Wing Hybrid KEM)",
+        "url": "https://github.com/jedisct1/libsodium/releases/tag/1.0.22-RELEASE"
+      },
+      {
+        "label": "libsodium Header: crypto_kem_xwing.h (1.0.23)",
+        "url": "https://github.com/jedisct1/libsodium/blob/1.0.23-RELEASE/src/libsodium/include/sodium/crypto_kem_xwing.h"
+      },
+      {
+        "label": "libsodium Header: crypto_pqsign_mldsa44.h (1.0.23)",
+        "url": "https://github.com/jedisct1/libsodium/blob/1.0.23-RELEASE/src/libsodium/include/sodium/crypto_pqsign_mldsa44.h"
+      }
+    ]
+  },
+  {
+    "id": "leancrypto-pqc",
+    "name": "leancrypto (C ML-KEM, ML-DSA & Hybrid KEM)",
+    "category": "lang",
+    "lang": "c",
+    "filename": "leancrypto_pqc.c",
+    "minVersion": "leancrypto v1.8.0+ / v1.9.1 (Meson Build)",
+    "support": "Standalone & Composite ML-KEM / ML-DSA / SLH-DSA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "leancrypto",
+      "c",
+      "ml-kem",
+      "ml-kem-1024",
+      "ml-dsa",
+      "slh-dsa",
+      "meson",
+      "composite"
+    ],
+    "summary": "Minimal-dependency PQC-only C library supporting standalone and composite `ML-KEM` (`LC_KYBER_1024`/`768`/`512`), `ML-DSA` (`LC_DILITHIUM_87`/`65`/`44`), and `SLH-DSA` with Meson compile-time toggles for firmware verify-only builds.",
+    "note": "leancrypto keeps `lc_kyber_*` / `LC_KYBER_1024` and `lc_dilithium_*` / `LC_DILITHIUM_87` C identifiers for NIST FIPS 203 (`ML-KEM`) and FIPS 204 (`ML-DSA`). Upgrade to `v1.8.0+` (latest verified `v1.9.1`) before using `lc_kyber_x25519_*` hybrid KEMs, which fixed a KDF helper that had omitted the `X25519` input, and use separate `-Ddilithium_keygen=disabled -Ddilithium_siggen=disabled -Ddilithium_sigver=enabled` flags for constrained secure-boot verifiers.",
+    "verify": {
+      "hybrid": "pkg-config --modversion leancrypto && nm -D \"$(pkg-config --variable=libdir leancrypto)/libleancrypto.so\" | grep -E 'lc_kyber_x25519_keypair|lc_dilithium_ed25519_sign'",
+      "cnsa2": "pkg-config --modversion leancrypto && nm -D \"$(pkg-config --variable=libdir leancrypto)/libleancrypto.so\" | grep -E 'lc_kyber_1024_keypair|lc_dilithium_87_keypair'",
+      "compat": "meson configure build | grep -E 'kyber|dilithium|sphincs'"
+    },
+    "templates": {
+      "hybrid": [
+        "/* leancrypto_pqc.c — Hybrid Modern (ML-KEM-768 + X25519 & ML-DSA-65 + Ed25519) */",
+        "#include <leancrypto/lc_kyber.h>",
+        "#include <leancrypto/lc_dilithium.h>",
+        "#include <stdio.h>",
+        "",
+        "int leancrypto_hybrid_demo(struct lc_rng_ctx *rng_ctx) {",
+        "    struct lc_kyber_x25519_pk pk;",
+        "    struct lc_kyber_x25519_sk sk;",
+        "    struct lc_kyber_x25519_ct ct;",
+        "    uint8_t ss_tx[32], ss_rx[32];",
+        "    if (lc_kyber_x25519_keypair(&pk, &sk, rng_ctx, LC_KYBER_768) != 0) return -1;",
+        "    if (lc_kyber_x25519_enc_kdf(&ct, ss_tx, sizeof ss_tx, &pk) != 0) return -1;",
+        "    if (lc_kyber_x25519_dec_kdf(ss_rx, sizeof ss_rx, &ct, &sk) != 0) return -1;",
+        "",
+        "    struct lc_dilithium_ed25519_pk spk;",
+        "    struct lc_dilithium_ed25519_sk ssk;",
+        "    struct lc_dilithium_ed25519_sig sig;",
+        "    const uint8_t msg[] = \"{{domain}}\";",
+        "    if (lc_dilithium_ed25519_keypair(&spk, &ssk, rng_ctx, LC_DILITHIUM_65) != 0) return -1;",
+        "    if (lc_dilithium_ed25519_sign(&sig, msg, sizeof msg - 1, &ssk, rng_ctx) != 0) return -1;",
+        "    if (lc_dilithium_ed25519_verify(&sig, msg, sizeof msg - 1, &spk) != 0) return -1;",
+        "    puts(\"ML-KEM-768+X25519 & ML-DSA-65+Ed25519 OK\");",
+        "    return 0;",
+        "}"
+      ],
+      "cnsa2": [
+        "/* leancrypto_pqc.c — CNSA 2.0 Level 5 (LC_KYBER_1024 = ML-KEM-1024 & LC_DILITHIUM_87 = ML-DSA-87) */",
+        "#include <leancrypto/lc_kyber.h>",
+        "#include <leancrypto/lc_dilithium.h>",
+        "#include <stdio.h>",
+        "",
+        "int leancrypto_cnsa2_demo(struct lc_rng_ctx *rng_ctx) {",
+        "    struct lc_kyber_pk pk;",
+        "    struct lc_kyber_sk sk;",
+        "    struct lc_kyber_ct ct;",
+        "    struct lc_kyber_ss ss_tx, ss_rx;",
+        "    if (lc_kyber_keypair(&pk, &sk, rng_ctx, LC_KYBER_1024) != 0) return -1;",
+        "    if (lc_kyber_enc(&ct, &ss_tx, &pk) != 0) return -1;",
+        "    if (lc_kyber_dec(&ss_rx, &ct, &sk) != 0) return -1;",
+        "",
+        "    struct lc_dilithium_pk spk;",
+        "    struct lc_dilithium_sk ssk;",
+        "    struct lc_dilithium_sig sig;",
+        "    const uint8_t msg[] = \"{{domain}}\";",
+        "    if (lc_dilithium_keypair(&spk, &ssk, rng_ctx, LC_DILITHIUM_87) != 0) return -1;",
+        "    if (lc_dilithium_sign(&sig, msg, sizeof msg - 1, &ssk, rng_ctx) != 0) return -1;",
+        "    if (lc_dilithium_verify(&sig, msg, sizeof msg - 1, &spk) != 0) return -1;",
+        "    puts(\"ML-KEM-1024 & ML-DSA-87 OK\");",
+        "    return 0;",
+        "}"
+      ],
+      "compat": [
+        "/* Meson build flags for verify-only secure-boot / firmware footprints (meson_options.txt) */",
+        "/* meson setup build -Denable_selftests=enabled -Dsmall_stack=enabled \\",
+        " *   -Dkyber_x25519=enabled -Ddilithium_ed25519=enabled \\",
+        " *   -Ddilithium_keygen=disabled -Ddilithium_siggen=disabled -Ddilithium_sigver=enabled \\",
+        " *   -Dsphincs_keygen=disabled -Dsphincs_siggen=disabled -Dsphincs_sigver=enabled",
+        " * meson compile -C build && meson test -C build */",
+        "#include <leancrypto/lc_dilithium.h>",
+        "int verify_firmware(const struct lc_dilithium_sig *sig, const uint8_t *img, size_t len, const struct lc_dilithium_pk *pk) {",
+        "    return lc_dilithium_verify(sig, img, len, pk);",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "leancrypto v1.9.1 README (Algorithm & Environment Matrix)",
+        "url": "https://github.com/smuellerDD/leancrypto/blob/v1.9.1/README.md"
+      },
+      {
+        "label": "leancrypto v1.9.1 meson_options.txt (Build Feature Toggles)",
+        "url": "https://github.com/smuellerDD/leancrypto/blob/v1.9.1/meson_options.txt"
+      },
+      {
+        "label": "leancrypto v1.9.1 ML-KEM Header (ml-kem/api/lc_kyber.h)",
+        "url": "https://github.com/smuellerDD/leancrypto/blob/v1.9.1/ml-kem/api/lc_kyber.h"
+      },
+      {
+        "label": "leancrypto v1.9.1 ML-DSA Header (ml-dsa/api/lc_dilithium.h)",
+        "url": "https://github.com/smuellerDD/leancrypto/blob/v1.9.1/ml-dsa/api/lc_dilithium.h"
+      }
+    ]
   }
 ]

@@ -4,13 +4,14 @@ Check all primary https:// references across data/**/*.json for broken links.
 Uses Python stdlib only (no pip dependencies). Classifies results into:
   - broken: HTTP 404/410, DNS/TLS/connection failures, or 5xx errors
   - warn:   HTTP 403/429 (often bot/WAF protection, not necessarily dead)
-  - ok:     HTTP 2xx (and 3xx that resolve to 2xx)
+  - ok:     HTTP 2xx (and 3xx that resolve to 2xx; skips informational 1xx such as 103 Early Hints)
 """
 
 from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import http.client
 import json
 import os
 import re
@@ -85,9 +86,52 @@ class HostLimiter:
             time.sleep(min(wait_for, 0.5))
 
 
+MAX_INFORMATIONAL_RESPONSES = 16
+
+
+class _Skip1xxHTTPResponse(http.client.HTTPResponse):
+    """Skip informational 1xx responses (e.g., 103 Early Hints, RFC 8297) until the final status line."""
+
+    def _read_status(self):
+        for _ in range(MAX_INFORMATIONAL_RESPONSES):
+            version, status, reason = super()._read_status()
+            if 100 <= status < 200 and status != http.client.SWITCHING_PROTOCOLS:
+                http.client._read_headers(self.fp)
+                continue
+            return version, status, reason
+        raise http.client.HTTPException(f"Too many informational 1xx responses (> {MAX_INFORMATIONAL_RESPONSES})")
+
+
+class _Skip1xxHTTPConnection(http.client.HTTPConnection):
+    response_class = _Skip1xxHTTPResponse
+
+
+class _Skip1xxHTTPSConnection(http.client.HTTPSConnection):
+    response_class = _Skip1xxHTTPResponse
+
+
+class _Skip1xxHTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_Skip1xxHTTPConnection, req)
+
+
+class _Skip1xxHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(
+            _Skip1xxHTTPSConnection,
+            req,
+            context=self._context,
+            check_hostname=self._check_hostname,
+        )
+
+
 def check_one(url: str, limiter: HostLimiter, timeout: float = 15.0) -> dict:
     host = urllib.parse.urlsplit(url).hostname or ""
     ctx = ssl.create_default_context()
+    opener = urllib.request.build_opener(
+        _Skip1xxHTTPHandler(),
+        _Skip1xxHTTPSHandler(context=ctx),
+    )
 
     def attempt(method: str, use_range: bool = True) -> tuple[int | None, str, str]:
         limiter.wait(host)
@@ -100,7 +144,7 @@ def check_one(url: str, limiter: HostLimiter, timeout: float = 15.0) -> dict:
             headers["Range"] = "bytes=0-4095"
         req = urllib.request.Request(url, headers=headers, method=method)
         try:
-            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+            with opener.open(req, timeout=timeout) as resp:
                 code = resp.getcode()
                 final_url = resp.geturl()
                 return code, final_url, ""

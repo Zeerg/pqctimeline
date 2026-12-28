@@ -1,0 +1,55 @@
+{
+  "id": "censys",
+  "name": "Censys",
+  "group": "net-sec",
+  "cryptoStack": "Platform TLS 1.3 PQC Scanner (ML-KEM / Hybrid Groups) · ASM PQC Risks · ARC PQC Dashboard",
+  "posture": "Censys actively probes internet-facing TLS 1.3 services for six ML-KEM/hybrid key exchange groups, publishes the public ARC PQC dashboard, and flags missing or non-preferred PQC across TLS, SSH, and IKEv2 in ASM",
+  "roadmapUrl": "https://docs.censys.com/docs/platform-tls-data",
+  "updated": "2026-12-28",
+  "summary": "Censys provides internet attack surface management (ASM) and continuous global scanning. On October 13, 2026, Censys added `key_exchange_group` and `pqc_groups` telemetry across host services and web property endpoints, probing TLS 1.3 services for `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `X25519MLKEM768`, `MLKEM1024`, `MLKEM768`, and `MLKEM512`. On December 7, 2026, Censys expanded Platform and ASM labels (`PQC`/`pqc`, `STRONG_CLASSICAL`, `WEAK_KEY_EXCHANGE`), added `group_probes` and `ecc_groups` fields, and operates the public `pqc.censys.com` ARC dashboard. Censys notes it does not scan for post-quantum certificates.",
+  "products": [
+    {
+      "name": "Censys Platform TLS/PQC Scanning & ARC PQC Dashboard",
+      "type": "Internet Scanning & PQC Telemetry",
+      "surface": "TLS 1.3 Key Exchange Groups · pqc.censys.com",
+      "status": "ready",
+      "statusLabel": "GA (Oct–Dec 2026)",
+      "details": [
+        "Probes every service and web property negotiating TLS 1.3 for `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `X25519MLKEM768`, `MLKEM1024`, `MLKEM768`, and `MLKEM512`, recording results in `key_exchange_group` and `pqc_groups` (Oct 13, 2026).",
+        "Added `group_probes`, `ecc_groups`, `STRONG_CLASSICAL`, and `WEAK_KEY_EXCHANGE` labels plus the ASM `pqc` label on Dec 7, 2026, alongside the daily public `pqc.censys.com` adoption dashboard; Censys explicitly does not scan for post-quantum certificates."
+      ]
+    },
+    {
+      "name": "Censys Attack Surface Management (ASM) PQC Risk Rules",
+      "type": "External Attack Surface Risk Monitoring",
+      "surface": "TLS · SSH · IKEv2 Key Exchange Exposure",
+      "status": "ready",
+      "statusLabel": "GA (Low-Severity Risk Checks)",
+      "details": [
+        "Ships four PQC risk detections: `No Post-Quantum TLS Key Exchange`, `Post-Quantum TLS Key Exchange Not Preferred` (accepts `X25519MLKEM768` but selects a classical group), `No Post-Quantum SSH Key Exchange` (checks hybrids such as `mlkem768x25519-sha256`), and `No Post-Quantum IKEv2 Key Exchange`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Censys Docs: Platform TLS, PQC, and Key Exchange Data",
+      "url": "https://docs.censys.com/docs/platform-tls-data"
+    },
+    {
+      "label": "Censys Changelog: October 13, 2026 (PQC Key Exchange Groups)",
+      "url": "https://docs.censys.com/changelog/october-13-2026"
+    },
+    {
+      "label": "Censys Changelog: December 7, 2026 (PQC Labels & group_probes)",
+      "url": "https://docs.censys.com/changelog/december-7-2026"
+    },
+    {
+      "label": "Censys Changelog: New PQC and Key Exchange Risks in ASM",
+      "url": "https://docs.censys.com/changelog/new-pqc-and-key-exchange-risks-in-asm"
+    },
+    {
+      "label": "Censys ARC: Post-Quantum Cryptography TLS Adoption Dashboard",
+      "url": "https://pqc.censys.com/"
+    }
+  ]
+}

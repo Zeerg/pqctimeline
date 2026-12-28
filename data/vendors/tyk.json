@@ -2,42 +2,46 @@
   "id": "tyk",
   "name": "Tyk (API Gateway)",
   "group": "net-sec",
-  "cryptoStack": "Go 1.26 crypto/tls · Tyk Gateway & Dashboard · mTLS",
-  "posture": "Upstream Go 1.26.5 crypto/tls enables X25519MLKEM768 by default; no explicit Tyk PQC docs or curve config controls yet",
-  "roadmapUrl": "https://tyk.io/docs/api-management/certificates",
-  "updated": "2026-12-07",
-  "summary": "Tyk API Gateway is written in Go (`go 1.26.5` in `TykTechnologies/tyk/go.mod`, without `tlsmlkem=0` in its `godebug` block), meaning modern Go builds inherit `crypto/tls` `X25519MLKEM768` on TLS 1.3; however, Tyk has not yet published formal PQC release documentation or explicit `tyk.conf` curve-preference controls.",
+  "cryptoStack": "Go crypto/tls (FIPS 140-3 capable) · X25519MLKEM768 · SecP256r1MLKEM768 · SecP384r1MLKEM1024",
+  "posture": "Tyk Gateway 5.8.16+ / 5.13.2+ / 5.15.0+ (latest v5.17.0) enable hybrid ML-KEM TLS 1.3 by default for client and upstream traffic; ML-DSA certificates and required-PQ mode are on the roadmap",
+  "roadmapUrl": "https://tyk.io/blog/post-quantum-protection-on-by-default/",
+  "updated": "2026-12-28",
+  "summary": "Per Tyk's December 9, 2026 official security statement, current Tyk Gateway releases (`5.8.16+`, `5.13.2+`, `5.15.0+`; latest `v5.17.0`) enable hybrid post-quantum TLS 1.3 key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`, and CNSA 2.0 `SecP384r1MLKEM1024`) **on by default with zero configuration** for both client-to-Gateway and Gateway-to-upstream connections, including Go FIPS 140-3 builds. An option to mandate PQ-only/PQ-required key exchange and `ML-DSA` support for TLS certificates, mTLS, and JWT validation are on the roadmap.",
   "products": [
     {
       "name": "Tyk Open Source & Self-Managed Gateway",
       "type": "API Gateway",
-      "surface": "Client-to-Gateway & Upstream TLS 1.3 · mTLS",
-      "status": "in-progress",
-      "statusLabel": "Go 1.26 Inherited",
+      "surface": "Client-to-Gateway & Upstream TLS 1.3 · FIPS Builds",
+      "status": "ready",
+      "statusLabel": "Hybrid ML-KEM Default On (v5.8.16+)",
       "details": [
-        "Upstream `TykTechnologies/tyk` targets `go 1.26.5` in `go.mod` without disabling `tlsmlkem` in `godebug`, so TLS 1.3 listeners inherit Go `crypto/tls` `X25519MLKEM768`.",
-        "Marked in-progress (not ready) because Tyk has not yet published explicit PQC documentation, `SecP384r1MLKEM1024` support, or `tyk.conf` key-exchange group controls."
+        "Releases `5.8.16+`, `5.13.2+`, and `5.15.0+` (latest `v5.17.0`, Dec 22, 2026) enable `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` by default on client-to-Gateway and Gateway-to-upstream TLS 1.3 connections, including Go FIPS 140-3 builds.",
+        "Enforce TLS 1.3 with `http_server_options.min_version: 772` and `proxy_ssl_min_version: 772`; do not set `GODEBUG=tlsmlkem=0` or `GODEBUG=tlssecpmlkem=0`. Requiring PQ key exchange (rejecting classical-only peers) is planned."
       ]
     },
     {
       "name": "Tyk Dashboard, Pump & Cloud Control Plane",
-      "type": "API Management & Analytics",
-      "surface": "Control Plane TLS · X.509 Certificates",
+      "type": "API Management & PKI",
+      "surface": "X.509 Server/mTLS Certificates · JWT Validation",
       "status": "impacted",
-      "statusLabel": "Classical PKI / Unannounced",
+      "statusLabel": "Classical Certs & JWTs · ML-DSA Planned",
       "details": [
-        "Certificate management, mTLS client authentication, and control-plane PKI remain classical RSA/ECDSA with no published `ML-DSA` or CNSA 2.0 roadmap."
+        "Customer-supplied TLS server certificates, mTLS client/upstream certificates, and JWT validation (`RS*`, `PS*`, `ES*`, HMAC) remain classical; `ML-DSA` certificate and JOSE signature support are on Tyk's roadmap as CA/ecosystem standards mature."
       ]
     }
   ],
   "references": [
     {
+      "label": "Tyk Blog: Post-quantum protection, on by default (Dec 9, 2026)",
+      "url": "https://tyk.io/blog/post-quantum-protection-on-by-default/"
+    },
+    {
       "label": "Tyk Documentation: Certificates & TLS Security",
       "url": "https://tyk.io/docs/api-management/certificates"
     },
     {
-      "label": "Tyk Gateway Releases (GitHub)",
-      "url": "https://github.com/TykTechnologies/tyk/releases"
+      "label": "Tyk Gateway v5.17.0 Release (GitHub, Dec 22, 2026)",
+      "url": "https://github.com/TykTechnologies/tyk/releases/tag/v5.17.0"
     },
     {
       "label": "Tyk Gateway go.mod (Go 1.26.5 & godebug settings)",

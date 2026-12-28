@@ -2703,5 +2703,210 @@
         "url": "https://techdocs.akamai.com/property-mgr/docs/pqc-origin"
       }
     ]
+  },
+  {
+    "id": "cloudflare-workers-webcrypto-pqc",
+    "name": "Cloudflare Workers Web Crypto (ML-KEM & ML-DSA)",
+    "category": "cloud",
+    "lang": "javascript",
+    "filename": "wrangler-pqc-worker.js",
+    "minVersion": "Workers Runtime (webcrypto_modern_algorithms flag)",
+    "support": "Opt-In Compatibility Flag (Draft API)",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "cloudflare",
+      "workers",
+      "webcrypto",
+      "ml-kem-768",
+      "ml-kem-1024",
+      "ml-dsa",
+      "akp",
+      "jwk"
+    ],
+    "summary": "Enables Cloudflare Workers' opt-in `webcrypto_modern_algorithms` compatibility flag to run native `ML-KEM-768`, `ML-KEM-1024`, and `ML-DSA-44`/`65`/`87` operations in `crypto.subtle` (plus `getPublicKey()`, `SubtleCrypto.supports()`, and `AKP` JWKs).",
+    "note": "This implements a subset of the evolving Modern Algorithms in the Web Cryptography API draft and may change as the draft moves toward standardization. `ML-KEM-512` is explicitly unsupported in Workers. Add `compatibility_flags = [\"webcrypto_modern_algorithms\"]` in `wrangler.toml` (or `wrangler.jsonc`) before calling `encapsulateBits` / `decapsulateBits` / `ML-DSA`.",
+    "verify": {
+      "hybrid": "npx wrangler dev --compatibility-flag=webcrypto_modern_algorithms",
+      "cnsa2": "npx wrangler dev --compatibility-flag=webcrypto_modern_algorithms",
+      "compat": "npx wrangler types"
+    },
+    "templates": {
+      "hybrid": [
+        "// wrangler.toml: compatibility_flags = [\"webcrypto_modern_algorithms\"]",
+        "// wrangler-pqc-worker.js — Hybrid Modern (ML-KEM-768 + ML-DSA-65)",
+        "export default {",
+        "  async fetch() {",
+        "    const kp = await crypto.subtle.generateKey(\"ML-KEM-768\", false, [",
+        "      \"encapsulateBits\",",
+        "      \"decapsulateBits\",",
+        "    ]);",
+        "    const { sharedKey, ciphertext } = await crypto.subtle.encapsulateBits(",
+        "      \"ML-KEM-768\",",
+        "      kp.publicKey",
+        "    );",
+        "    const recovered = await crypto.subtle.decapsulateBits(",
+        "      \"ML-KEM-768\",",
+        "      kp.privateKey,",
+        "      ciphertext",
+        "    );",
+        "    const sigKp = await crypto.subtle.generateKey(\"ML-DSA-65\", false, [\"sign\", \"verify\"]);",
+        "    const data = new TextEncoder().encode(\"{{domain}}\");",
+        "    const sig = await crypto.subtle.sign(\"ML-DSA-65\", sigKp.privateKey, data);",
+        "    const valid = await crypto.subtle.verify(\"ML-DSA-65\", sigKp.publicKey, sig, data);",
+        "    return Response.json({ bytes: sharedKey.byteLength, recoveredBytes: recovered.byteLength, valid });",
+        "  },",
+        "};"
+      ],
+      "cnsa2": [
+        "// wrangler.toml: compatibility_flags = [\"webcrypto_modern_algorithms\"]",
+        "// wrangler-pqc-worker.js — CNSA 2.0 Level 5 (ML-KEM-1024 + ML-DSA-87)",
+        "export default {",
+        "  async fetch() {",
+        "    const kp = await crypto.subtle.generateKey(\"ML-KEM-1024\", false, [",
+        "      \"encapsulateBits\",",
+        "      \"decapsulateBits\",",
+        "    ]);",
+        "    const { sharedKey, ciphertext } = await crypto.subtle.encapsulateBits(",
+        "      \"ML-KEM-1024\",",
+        "      kp.publicKey",
+        "    );",
+        "    const recovered = await crypto.subtle.decapsulateBits(",
+        "      \"ML-KEM-1024\",",
+        "      kp.privateKey,",
+        "      ciphertext",
+        "    );",
+        "    const sigKp = await crypto.subtle.generateKey(\"ML-DSA-87\", false, [\"sign\", \"verify\"]);",
+        "    const data = new TextEncoder().encode(\"{{domain}}\");",
+        "    const sig = await crypto.subtle.sign(\"ML-DSA-87\", sigKp.privateKey, data);",
+        "    const valid = await crypto.subtle.verify(\"ML-DSA-87\", sigKp.publicKey, sig, data);",
+        "    return Response.json({ kem: \"ML-KEM-1024\", bytes: sharedKey.byteLength, recoveredBytes: recovered.byteLength, valid });",
+        "  },",
+        "};"
+      ],
+      "compat": [
+        "// wrangler.toml: compatibility_flags = [\"webcrypto_modern_algorithms\"]",
+        "// Feature-detect draft Web Crypto PQC APIs + AKP JWK export",
+        "export default {",
+        "  async fetch() {",
+        "    const hasMlKem = typeof SubtleCrypto.supports === \"function\" && SubtleCrypto.supports(\"generateKey\", \"ML-KEM-768\");",
+        "    if (!hasMlKem) {",
+        "      return Response.json({ pqc: false, fallback: \"ECDH-P256\" });",
+        "    }",
+        "    const kp = await crypto.subtle.generateKey(\"ML-DSA-44\", true, [\"sign\", \"verify\"]);",
+        "    const jwk = await crypto.subtle.exportKey(\"jwk\", kp.publicKey);",
+        "    return Response.json({ pqc: true, kty: jwk.kty });",
+        "  },",
+        "};"
+      ]
+    },
+    "references": [
+      {
+        "label": "Cloudflare Workers Docs: Web Crypto (ML-KEM & ML-DSA Support Matrix)",
+        "url": "https://developers.cloudflare.com/workers/runtime-apis/web-crypto/"
+      },
+      {
+        "label": "Cloudflare Workers Docs: Compatibility Flags (webcrypto_modern_algorithms)",
+        "url": "https://developers.cloudflare.com/workers/configuration/compatibility-flags/"
+      }
+    ]
+  },
+  {
+    "id": "bunny-net-pqc",
+    "name": "bunny.net CDN (Edge & Origin TLS X25519MLKEM768)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "bunny-pullzone-pqc.sh",
+    "minVersion": "Bunny CDN Pull Zone API · Origin OpenSSL 3.5+ / NGINX 1.29.2+",
+    "support": "Default On (Edge & Origin HRR)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "bunny.net documents X25519MLKEM768 only on Pull Zone edge and origin TLS connections (via HelloRetryRequest), with no SecP384r1MLKEM1024 selector.",
+      "url": "https://bunny.net/docs/cdn/security/origin-tls"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "bunny.net",
+      "cdn",
+      "origin-tls",
+      "helloretryrequest",
+      "X25519MLKEM768",
+      "tls-1.3",
+      "nginx"
+    ],
+    "summary": "Hardens bunny.net Pull Zone TLS via the Core API (`EnableTLS1: false`, `EnableTLS1_1: false`, `TlsSecurityLevel: 2` Modern only) and documents bunny.net's `HelloRetryRequest`-based `X25519MLKEM768` edge-to-origin handshake and NGINX `<= 1.29.1` workaround.",
+    "note": "To keep the initial origin ClientHello small, bunny.net sends only an `X25519` key share first and lists `X25519MLKEM768` in `supported_groups`; origins running OpenSSL 3.5+ request `X25519MLKEM768` via `HelloRetryRequest`. On NGINX `1.29.1` and earlier, differing `ssl_prefer_server_ciphers` between the default server and SNI vhost combined with custom `ssl_conf_command Ciphersuites` aborts HRR with `illegal parameter` — upgrade to NGINX `1.29.2+` or align those directives.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -groups '*X25519:secp256r1:X448:secp521r1:secp384r1:X25519MLKEM768' -ciphersuites 'TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256' -verify_return_error </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -brief </dev/null",
+      "compat": "openssl s_client -connect {{domain}}:443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# bunny-pullzone-pqc.sh — Harden Pull Zone TLS (Modern only) via Update Pull Zone API",
+        "# PullZone.Update scoped key required. Edge & origin X25519MLKEM768 are enabled by default.",
+        "curl --request POST \"https://api.bunny.net/pullzone/${PULL_ZONE_ID}\" \\",
+        "  --header \"AccessKey: ${BUNNY_API_KEY}\" \\",
+        "  --header \"Content-Type: application/json\" \\",
+        "  --data '{",
+        "    \"EnableTLS1\": false,",
+        "    \"EnableTLS1_1\": false,",
+        "    \"TlsSecurityLevel\": 2",
+        "  }'",
+        "",
+        "# Origin checklist for {{domain}}: run OpenSSL 3.5+ (prefer X25519MLKEM768 via HRR)",
+        "# and NGINX 1.29.2+ so HelloRetryRequest completes without an illegal parameter alert."
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# bunny-pullzone-pqc.sh — Strictest Available Pull Zone API Policy (GAP: no ML-KEM-1024)",
+        "# TlsSecurityLevel=2 (Modern only) enforces TLS 1.2+ AEAD and TLS 1.3 (X25519MLKEM768).",
+        "curl --request POST \"https://api.bunny.net/pullzone/${PULL_ZONE_ID}\" \\",
+        "  --header \"AccessKey: ${BUNNY_API_KEY}\" \\",
+        "  --header \"Content-Type: application/json\" \\",
+        "  --data '{",
+        "    \"EnableTLS1\": false,",
+        "    \"EnableTLS1_1\": false,",
+        "    \"TlsSecurityLevel\": 2",
+        "  }'",
+        "# Also replace any custom ECDSA P-256 CA chain ahead of Chrome's March 15, 2027 distrust."
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# bunny-pullzone-pqc.sh — Compatible Level (TLS 1.2+ forward-secret) + NGINX <=1.29.1 Fix",
+        "curl --request POST \"https://api.bunny.net/pullzone/${PULL_ZONE_ID}\" \\",
+        "  --header \"AccessKey: ${BUNNY_API_KEY}\" \\",
+        "  --header \"Content-Type: application/json\" \\",
+        "  --data '{",
+        "    \"EnableTLS1\": false,",
+        "    \"EnableTLS1_1\": false,",
+        "    \"TlsSecurityLevel\": 1",
+        "  }'",
+        "",
+        "# Workaround if origin {{domain}} runs NGINX <= 1.29.1:",
+        "# 1) Upgrade NGINX to 1.29.2+, OR",
+        "# 2) Match ssl_prefer_server_ciphers across default and SNI virtual hosts, OR",
+        "# 3) Remove custom ssl_conf_command Ciphersuites from the default server."
+      ]
+    },
+    "references": [
+      {
+        "label": "bunny.net Docs: Origin TLS (X25519MLKEM768 & HelloRetryRequest)",
+        "url": "https://bunny.net/docs/cdn/security/origin-tls"
+      },
+      {
+        "label": "bunny.net Docs: Pull Zone SSL Settings (TlsSecurityLevel API)",
+        "url": "https://bunny.net/docs/cdn/security/ssl"
+      },
+      {
+        "label": "bunny.net API Reference: Update Pull Zone",
+        "url": "https://bunny.net/docs/api-reference/core/pull-zone/update-pull-zone"
+      },
+      {
+        "label": "bunny.net Blog: Post-Quantum Cryptography at bunny.net (Dec 4, 2026)",
+        "url": "https://bunny.net/blog/post-quantum-cryptography-at-bunny-net-and-what-chromes-certificate-change-means-for-you/"
+      }
+    ]
   }
 ]

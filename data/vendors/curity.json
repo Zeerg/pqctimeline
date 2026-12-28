@@ -1,0 +1,44 @@
+{
+  "id": "curity",
+  "name": "Curity",
+  "group": "net-sec",
+  "cryptoStack": "OAuth 2.0 / OIDC · RSA / ECDSA / EdDSA JWTs · Opaque Phantom Tokens",
+  "posture": "Curity explicitly documents that TLS handshakes and JWT token signatures in Curity Identity Server are not yet quantum-safe; recommends a quantum-safe reverse proxy for TLS and opaque phantom tokens for external clients",
+  "roadmapUrl": "https://curity.io/blog/ai-post-quantum-cryptography-oauth/",
+  "updated": "2026-12-28",
+  "summary": "Curity develops the Curity Identity Server for enterprise OAuth 2.0, OpenID Connect, and API security. In its technical guidance (August 5, 2025 and December 17, 2026), Curity explicitly states that TLS handshakes and JWT token signatures in Curity Identity Server are not yet quantum-safe. To mitigate risk today, Curity recommends terminating TLS with a quantum-safe reverse proxy or API gateway and issuing random opaque access tokens (the phantom token pattern) to external clients while planning around larger `ML-DSA` JWT signatures.",
+  "products": [
+    {
+      "name": "Curity Identity Server (JWT Signing & TLS)",
+      "type": "OAuth 2.0 / OpenID Connect Authorization Server",
+      "surface": "JWT Token Signatures · HTTPS/TLS Handshakes",
+      "status": "impacted",
+      "statusLabel": "Classical Only (Not Yet Quantum-Safe)",
+      "details": [
+        "Curity explicitly notes that in Curity Identity Server, TLS handshakes and JWT token signatures are not yet quantum-safe, relying on classical asymmetric algorithms (`RSA`, `ECDSA`, `EdDSA`).",
+        "Guidance notes that post-quantum JWT signing algorithms such as `ML-DSA` introduce larger signatures that can trigger HTTP header compatibility issues with existing proxies and infrastructure."
+      ]
+    },
+    {
+      "name": "Phantom Token Pattern (Opaque External Access Tokens)",
+      "type": "API Security Token Architecture",
+      "surface": "External Opaque Tokens · Gateway Introspection",
+      "status": "in-progress",
+      "statusLabel": "Architectural Mitigation Documented",
+      "details": [
+        "Curity recommends using random opaque access tokens at the internet edge (exchanged at an API gateway for internal structured JWTs) to avoid asymmetric forgery risk and keep HTTP headers small while native PQC signing matures.",
+        "TLS confidentiality is delegated to a fronting reverse proxy or API gateway configured with hybrid post-quantum key exchange."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Curity Blog: AI and Post-Quantum Cryptography — What It Means for OAuth 2.0 (Dec 17, 2026)",
+      "url": "https://curity.io/blog/ai-post-quantum-cryptography-oauth/"
+    },
+    {
+      "label": "Curity Blog: Quantum-safe API Security (Aug 5, 2025)",
+      "url": "https://curity.io/blog/quantum-safe-api-security/"
+    }
+  ]
+}

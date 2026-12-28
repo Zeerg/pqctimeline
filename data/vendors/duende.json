@@ -1,0 +1,52 @@
+{
+  "id": "duende",
+  "name": "Duende Software",
+  "group": "net-sec",
+  "cryptoStack": "Duende IdentityServer 8.1.1-preview.1 · ML-DSA (FIPS 204 / RFC 9964) · .NET 10+",
+  "posture": "Duende shipped an early preview (IdentityServer 8.1.1-preview.1, Dec 18, 2026) with built-in ML-DSA token signing, AKP JWKS publishing, and client signature validation; GA release and companion .NET client libraries are still pending",
+  "roadmapUrl": "https://docs.duendesoftware.com/identityserver/deployment/post-quantum-cryptography/",
+  "updated": "2026-12-28",
+  "summary": "Duende Software builds Duende IdentityServer, an OAuth 2.0 and OpenID Connect framework for `.NET`. On December 18, 2026, Duende released `IdentityServer 8.1.1-preview.1` with built-in preview support for `ML-DSA` (`FIPS 204`, `RFC 9964` JWTs and `AKP` JWK key type), including static keys, automatic key management rotation, JWKS publishing, and opt-in client signature checks (`DPoP`, `private_key_jwt`, `JAR`, `CIBA`). Production guidance recommends fronting IdentityServer with TLS 1.3 `X25519MLKEM768` at the reverse proxy, load balancer, or CDN layer.",
+  "products": [
+    {
+      "name": "Duende IdentityServer 8.1.1-preview.1",
+      "type": "OAuth 2.0 / OIDC Identity Framework (.NET)",
+      "surface": "ML-DSA Token Signing · JWKS AKP · DPoP / private_key_jwt / JAR / CIBA",
+      "status": "in-progress",
+      "statusLabel": "Preview (8.1.1-preview.1)",
+      "details": [
+        "Adds built-in `ML-DSA` support (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87` per `FIPS 204` and `RFC 9964`) with static `MlDsaSecurityKey` or automatic key management generating, rotating, and retiring `ML-DSA` keys while keeping classical algorithms as default.",
+        "Supports opt-in `ML-DSA` client signatures for `DPoP` proofs, `private_key_jwt` assertions, `JAR`, and `CIBA` request objects with expanded default parameter size limits; requires `.NET 10+` (`[Experimental]` `MLDsa`, `SYSLIB5006`) on Linux with `OpenSSL 3.5+` or Windows CNG (macOS unsupported in `.NET 10`/`11`)."
+      ]
+    },
+    {
+      "name": "Duende IdentityServer 8.1 GA & Companion Client Libraries",
+      "type": "Stable Release & .NET Client Libraries",
+      "surface": "Automatic Key Management · Client Token Validation",
+      "status": "impacted",
+      "statusLabel": "Classical Only in 8.1 GA",
+      "details": [
+        "In stable `IdentityServer 8.1`, automatic key management only creates and rotates `RSA` (`RS*`, `PS*`) and `ECDSA` (`ES*`) keys, and bundles an older `Microsoft.IdentityModel.JsonWebTokens` version than `8.23+` required for `ML-DSA`.",
+        "Companion `.NET` client library updates for post-quantum workflows remain in progress alongside the preview."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Duende Blog: Previewing Post-Quantum Cryptography in Duende IdentityServer (Dec 18, 2026)",
+      "url": "https://duendesoftware.com/blog/identity-server-pqc-preview"
+    },
+    {
+      "label": "Duende Docs: IdentityServer Post-Quantum Cryptography Deployment Guide",
+      "url": "https://docs.duendesoftware.com/identityserver/deployment/post-quantum-cryptography/"
+    },
+    {
+      "label": "Duende Blog: Post-Quantum Cryptography in .NET 10 (May 14, 2026)",
+      "url": "https://duendesoftware.com/blog/20260514-post-quantum-cryptography-in-dotnet-10"
+    },
+    {
+      "label": "Duende Blog: Preparing IdentityServer for Post-Quantum Cryptography",
+      "url": "https://duendesoftware.com/blog/preparing-identityserver-for-post-quantum-cryptography"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "pingcap",
+  "name": "PingCAP (TiDB)",
+  "group": "cloud-tech",
+  "cryptoStack": "TiDB Cloud · TiDB Self-Managed · TLS 1.2 / 1.3 · Component mTLS",
+  "posture": "Supports classical TLS 1.2/1.3 for client connections (one-way TLS only on TiDB Cloud) and inter-component mTLS; no documented PQC key exchange",
+  "roadmapUrl": "https://docs.pingcap.com/tidb/stable/enable-tls-between-clients-and-servers/",
+  "updated": "2026-12-28",
+  "summary": "PingCAP's TiDB Cloud and self-managed TiDB distributed SQL database support classical TLS 1.2 and TLS 1.3 for client connections and mutual TLS across internal components (TiDB, TiKV, PD, TiFlash). TiDB Cloud currently supports one-way TLS authentication only for client connections, and PingCAP documentation does not yet cover hybrid post-quantum key exchange (`X25519MLKEM768`).",
+  "products": [
+    {
+      "name": "TiDB Cloud (Dedicated, Starter & Essential)",
+      "type": "Managed Distributed SQL Database",
+      "surface": "Client TLS 1.2/1.3 · One-Way Auth",
+      "status": "impacted",
+      "statusLabel": "Classical TLS 1.2/1.3 · One-Way Only",
+      "details": [
+        "Standard public connections enforce encrypted TLS connections; Dedicated, Starter, and Essential docs note two-way (mTLS) client authentication is not currently supported.",
+        "No hybrid post-quantum TLS key exchange (`X25519MLKEM768`) or PQC migration timeline is documented for TiDB Cloud endpoints."
+      ]
+    },
+    {
+      "name": "TiDB Self-Managed (Client & Cluster TLS)",
+      "type": "Distributed SQL Database",
+      "surface": "Client TLSv1.2/1.3 · Inter-Component mTLS",
+      "status": "impacted",
+      "statusLabel": "Classical TLSv1.2/1.3 · No PQC Docs",
+      "details": [
+        "Supports `TLSv1.2` and `TLSv1.3` between clients and TiDB servers, configurable via `tls-version`, and does not support legacy SSL.",
+        "Internal traffic between TiDB, TiKV, PD, and other components can be secured via `cluster-ssl-ca`, `cluster-ssl-cert`, and `cluster-ssl-key`, without documented PQC curve/group configuration."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "TiDB Docs: TLS Connections to TiDB Cloud Dedicated",
+      "url": "https://docs.pingcap.com/tidbcloud/tidb-cloud-tls-connect-to-dedicated/"
+    },
+    {
+      "label": "TiDB Docs: TLS Connections to TiDB Cloud Starter or Essential",
+      "url": "https://docs.pingcap.com/tidbcloud/secure-connections-to-serverless-clusters/"
+    },
+    {
+      "label": "TiDB Docs: Enable TLS Between TiDB Clients and Servers",
+      "url": "https://docs.pingcap.com/tidb/stable/enable-tls-between-clients-and-servers/"
+    },
+    {
+      "label": "TiDB Docs: Enable TLS Between TiDB Components",
+      "url": "https://docs.pingcap.com/tidb/stable/enable-tls-between-components/"
+    }
+  ]
+}
