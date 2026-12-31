@@ -1,17 +1,17 @@
 {
   "summary": {
     "title": "Post-Quantum Cryptography Transition Overview",
-    "updated": "2026-12-28",
-    "lead": "On December 2, 2026, the NSA issued Press Release 4662430 urging immediate transition to Post-Quantum Cryptography (CNSA 2.0), followed on December 3 by NIST's statement reaffirming FIPS 203/204/205 while announcing a more aggressive classical deprecation timeline, Google Chrome's March 15, 2027 ECDSA P-256 CA distrust deadline, and Let's Encrypt's early-February 2027 ML-DSA Merkle Tree Certificate target.",
+    "updated": "2026-12-30",
+    "lead": "On December 30, 2026, NSA (Press Release 4687735), ODNI, ONCD, CISA, and NIST issued a Follow-Up Joint Statement naming four weakening public-key algorithm categories requiring accelerated PQC migration (DSA, deprecated DH groups such as IKE 22/23/24, EC pairing-based crypto, and prime-field curves other than P-384/P-521 including P-256 and Ed25519), paired with NIST's overhauled Cryptographic Algorithm Transitions schedule deprecating P-256/Ed25519 immediately and disallowing them after Dec 31, 2027.",
     "keyTakeaways": [
-      "NSA Press Release `4662430` (Dec 2, 2026) and **NIST's Dec 3, 2026 Statement** followed separate discoveries by **Anthropic and OpenAI** while testing unreleased models (jointly disclosed Dec 5, 2026) uncovering pre-existing math weaknesses in some classical internet cryptography; both labs pulled their own migrations forward to **H1 2027** (critical systems earlier).",
-      "**NIST (Dec 3), Germany BSI (Dec 3), and Singapore CSA (`AD-2026-020`, Dec 4) reaffirmed confidence in `FIPS 203` (ML-KEM), `FIPS 204` (ML-DSA), and `FIPS 205` (SLH-DSA)** after assessing Anthropic's research, while NIST announced a **revised, more aggressive deprecation timeline** accelerating finalized `NIST IR 8547`.",
+      "**Dec 30, 2026 USG Follow-Up Joint Statement (`NSA PR 4687735`, ODNI, ONCD, CISA, NIST)** named the specific weakening algorithms to migrate off on an accelerated timeline: **`DSA`**, **deprecated Diffie-Hellman groups** (e.g., IKE groups `22`, `23`, `24` / FIPS 186-type parameters), **elliptic curve pairing-based cryptography**, and **prime-field elliptic curves other than `P-384` or `P-521`** (`ECDH P-256`, `ECDSA P-256`, `Ed25519`).",
+      "**NIST overhauled its Cryptographic Algorithm Transitions schedule (Dec 30, 2026)**, superseding `SP 800-131A` and `NIST IR 8547`: curves `< 384` bits (`P-256`, `Ed25519`) are **deprecated now** and **disallowed after Dec 31, 2027** (legacy verification/recomputation exception only); finite-field DH/MQV with FIPS 186-type parameters are **disallowed now**; `RSA`, `P-384`, and `P-521` are **deprecated after Dec 31, 2028** and planned to be **generally disallowed after Dec 31, 2032**.",
+      "This follows the **Dec 2, 2026 NSA Press Release `4662430`** and **Dec 5, 2026 Anthropic/OpenAI joint disclosure** of mathematical weaknesses uncovered in classical public-key cryptography; **NIST, Germany BSI, and Singapore CSA (`AD-2026-020`)** reaffirmed confidence in `FIPS 203` (`ML-KEM`), `FIPS 204` (`ML-DSA`), and `FIPS 205` (`SLH-DSA`).",
       "On Dec 3, 2026, **Google Chrome** (followed by **Microsoft Edge** Dec 4) announced it will stop trusting CA keys using `ECDSA P-256` on **March 15, 2027** (full-page interstitial), while **Let's Encrypt** accelerated `ML-DSA` Merkle Tree Certificates (MTCs) toward **early February 2027** GA.",
-      "Two immediate government gates arrive within weeks: the **December 31, 2026** EU Coordinated Roadmap / Germany BSI cryptographic inventory deadline, and the **January 1, 2027** NSA CNSA 2.0 NSS acquisition gate (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`).",
-      "Global financial and national mandates converged across 2025–2026 (`G7 CEG` Financial Sector Roadmap, Hong Kong `HKMA` PQC Toolkit, Denmark `SAMSIK`/`FE`, Sweden/Finland/Switzerland NCSCs, Taiwan `MODA`/`FSC`, Saudi `NCA NCS-2:2025`), while **OpenSSL FIPS Provider `3.5.9`** received **NIST FIPS 140-3 Certificate `#5586`** (Nov 13, 2026) validating `ML-KEM`, `ML-DSA`, and `SLH-DSA` inside the FIPS boundary."
+      "Two immediate government gates arrive within days: the **December 31, 2026** EU Coordinated Roadmap / Germany BSI cryptographic inventory deadline, and the **January 1, 2027** NSA CNSA 2.0 NSS acquisition gate (`ML-KEM-1024`, `ML-DSA-87`, `LMS`/`XMSS`)."
     ],
     "immediateActions": [
-      "Audit public TLS certificate chains for `ECDSA P-256` CA keys before Chrome's **March 15, 2027** distrust cutoff, switch ACME clients to request `ECDSA P-384` or `RSA-3072`, and prepare ACME clients for `ML-DSA` Merkle Tree Certificates (early Feb 2027).",
+      "Immediately eliminate **`DSA`**, **deprecated DH/MQV groups (IKE `22`/`23`/`24`, FIPS 186-type parameters)**, and **EC pairing-based cryptography**, and begin migrating off **`P-256` and `Ed25519`** ahead of Chrome's **March 15, 2027** P-256 CA distrust cutoff and NIST's **December 31, 2027** `< 384`-bit curve disallowance.",
       "Enable hybrid `X25519MLKEM768` (or `SecP384r1MLKEM1024` for CNSA 2.0) on public load balancers, CDNs, and OpenSSH 10+ to stop HNDL immediately.",
       "Build a Cryptographic Bill of Materials (CBOM) covering TLS endpoints, VPNs, SSH bastions, internal CAs, KMS keys, and firmware signing pipelines.",
       "Prioritize hardware roots of trust and firmware signing (`LMS`/`XMSS` or `ML-DSA`/`SLH-DSA`) and require FIPS 203/204/205 clauses in all new vendor procurement."
@@ -36,6 +36,30 @@
     }
   ],
   "advisories": [
+    {
+      "id": "usg-nsa-followup-weakening-algos-dec2026",
+      "date": "2026-12-30",
+      "issuer": "NSA / ODNI / ONCD / CISA / NIST",
+      "category": "government",
+      "status": "active",
+      "statusLabel": "Urgent guidance",
+      "title": "USG Follow-Up Joint Statement on Post-Quantum Cryptography (Weakening Algorithms)",
+      "milestone": "Immediate priority migration off DSA, deprecated DH (IKE 22–24), EC pairings & sub-384-bit ECC (P-256, Ed25519)",
+      "summary": "Following up on the December 2, 2026 Joint Statement and citing Executive Order 14412, ODNI, ONCD, NSA (Press Release 4687735), CISA, and NIST identified four traditional public-key categories to migrate to NIST PQC standards on an accelerated timeline: DSA (Digital Signature Algorithm), deprecated Diffie-Hellman groups (such as IKE groups 22, 23, and 24), Elliptic Curve Pairing-based cryptography, and prime-field elliptic curves other than P-384 or P-521 (such as ECDH P-256, ECDSA P-256, and Ed25519).",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/"
+    },
+    {
+      "id": "nist-crypto-transitions-overhaul-dec2026",
+      "date": "2026-12-30",
+      "issuer": "NIST (CSRC)",
+      "category": "standards",
+      "status": "active",
+      "statusLabel": "Schedule accelerated",
+      "title": "NIST Accelerates Cryptographic Algorithm Transition Timelines (Supersedes SP 800-131A & IR 8547)",
+      "milestone": "P-256/Ed25519 deprecated now, disallowed after Dec 31, 2027 · RSA/P-384 deprecated after 2028 · Disallowed after 2032",
+      "summary": "Supporting the Dec 30 USG Follow-Up Joint Statement, NIST published its overhauled Cryptographic Algorithm Transitions schedule (with machine-readable JSON/CSV exports) superseding SP 800-131A and NIST IR 8547. Effective immediately: ECC curves smaller than 384 bits (including P-256 and Ed25519) are deprecated and finite-field DH/MQV with FIPS 186-type parameters are disallowed. Curves < 384 bits become disallowed after Dec 31, 2027 (legacy verify/recompute exception only); RSA and P-384+ ECC are deprecated after Dec 31, 2028 and planned to be generally disallowed after Dec 31, 2032.",
+      "url": "https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition"
+    },
     {
       "id": "us-house-financial-intel-pqc-letter-2026",
       "date": "2026-12-22",

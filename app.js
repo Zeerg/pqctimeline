@@ -571,6 +571,46 @@
       `);
     }
 
+    const alertHtml = tl.alert
+      ? (() => {
+          const a = tl.alert;
+          const itemsHtml = Array.isArray(a.items) && a.items.length
+            ? `<ul class="timeline-alert-list">${a.items.map((item) => `<li>${formatInlineCode(item)}</li>`).join('')}</ul>`
+            : '';
+          const linksHtml = Array.isArray(a.links)
+            ? a.links
+                .map((link) => {
+                  const href = safeHttpsUrl(link && link.url);
+                  if (!href || !link.label) return '';
+                  return `<a class="text-link mono timeline-src" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)} ↗</a>`;
+                })
+                .filter(Boolean)
+                .join('')
+            : '';
+          const actionHtml = a.actionTarget && a.actionLabel
+            ? `<button type="button" class="text-link mono timeline-action" data-jump-target="${escapeHtml(a.actionTarget)}">${escapeHtml(a.actionLabel)}</button>`
+            : '';
+          return `
+            <aside class="timeline-alert" aria-label="${escapeHtml(a.title || 'Urgent guidance')}">
+              <div class="timeline-card-top">
+                <div class="timeline-card-meta">
+                  <span class="timeline-date mono">${escapeHtml(a.dateLabel || '')}</span>
+                  <span class="tag tag-bad">${escapeHtml(a.badge || 'URGENT')}</span>
+                  <span class="timeline-track mono">${escapeHtml(a.issuer || '')}</span>
+                </div>
+                <div class="timeline-card-links">
+                  ${actionHtml}
+                  ${linksHtml}
+                </div>
+              </div>
+              <h2 class="timeline-alert-title">${escapeHtml(a.title || '')}</h2>
+              <p class="timeline-summary">${formatInlineCode(a.summary || '')}</p>
+              ${itemsHtml}
+            </aside>
+          `;
+        })()
+      : '';
+
     el.timelineStage.innerHTML = `
       <div class="target-head">
         <div>
@@ -579,6 +619,8 @@
           <p class="target-desc">${formatInlineCode(tl.lead)}</p>
         </div>
       </div>
+
+      ${alertHtml}
 
       <div class="mobile-cutoffs" aria-label="Upcoming PQC deadlines">
         ${cutoffButtonsHtml}
