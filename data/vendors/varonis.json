@@ -1,0 +1,43 @@
+{
+  "id": "varonis",
+  "name": "Varonis",
+  "group": "net-sec",
+  "cryptoStack": "TLS 1.2+ (Cloud/OS-Dependent) · Classical ECDH (File Analysis / Email Hunt)",
+  "posture": "Trust portal explicitly states ML-KEM ciphers are not yet adopted because underlying Azure, AWS, and Windows TLS stacks lack broad support; File Analysis and Email Hunt use classical ECDH handshakes",
+  "roadmapUrl": "https://www.varonis.com/trust/security",
+  "updated": "2026-12-31",
+  "summary": "Varonis (data security, DSPM, and threat detection platform) explicitly documents on its Trust Center Security Standards page that it has not yet adopted post-quantum resistant TLS ciphers such as `ML-KEM`, stating they are not yet widely supported for TLS by Azure and AWS or natively in Windows, and that Varonis is monitoring developments to adopt PQC once available and mature. All external and internal traffic uses encrypted transport (minimum `TLS 1.2+`, with additional per-collector secret encryption on Windows collectors), while File Analysis and Email Hunt end-to-end encryption flows rely on a classical `ECDH` public/private key handshake.",
+  "products": [
+    {
+      "name": "Varonis Data Security Platform & Windows Collectors",
+      "type": "Data Security / DSPM & Threat Detection",
+      "surface": "TLS 1.2+ · Awaiting Azure/AWS/Windows ML-KEM",
+      "status": "impacted",
+      "statusLabel": "No PQC TLS (Platform-Dependent)",
+      "details": [
+        "Trust portal states verbatim: \"Post-quantum resistant ciphers (such as ML-KEM) are not yet widely supported for TLS by Azure and AWS and aren't yet available in Windows. Industry and platform vendors are actively working on PQC enablement. Varonis is closely monitoring these developments and plans to adopt PQC when it is available and mature.\"",
+        "Uses TLS for external and internal transit plus per-collector secret encryption on Windows collectors."
+      ]
+    },
+    {
+      "name": "Varonis File Analysis & Email Hunt (E2EE)",
+      "type": "End-to-End Encrypted Document / Email Inspection",
+      "surface": "Classical ECDH Key Handshake",
+      "status": "impacted",
+      "statusLabel": "Classical ECDH",
+      "details": [
+        "Varonis's privacy documentation describes end-to-end encryption for File Analysis document viewing and Email Hunt fetched messages using a classical `ECDH` public/private key handshake, without documented hybrid `ML-KEM` encapsulation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Varonis Trust Center: Security Standards & PQC Preparation FAQ",
+      "url": "https://www.varonis.com/trust/security"
+    },
+    {
+      "label": "Varonis Trust Center: Privacy Standards (File Analysis & Email Hunt ECDH)",
+      "url": "https://www.varonis.com/trust/privacy"
+    }
+  ]
+}

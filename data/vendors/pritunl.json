@@ -1,0 +1,48 @@
+{
+  "id": "pritunl",
+  "name": "Pritunl",
+  "group": "net-sec",
+  "cryptoStack": "ML-KEM-1024 + X25519 Pre-Connection Auth (Upcoming) · Per-Connection WireGuard PSK · OpenSSL 3.5 Bundling Planned",
+  "posture": "Maintainer stated on Dec 28, 2026 that ML-KEM-1024 + X25519 pre-connection auth (vpn.kem) and per-connection WireGuard PSKs are implemented but not yet in current stable releases; OpenSSL 3.5 bundling for OpenVPN X25519MLKEM768 is planned",
+  "roadmapUrl": "https://forum.pritunl.com/t/pritunl-vpn-and-post-quantum-cryptography/3926",
+  "updated": "2026-12-31",
+  "summary": "Pritunl (open-source enterprise VPN server supporting OpenVPN and WireGuard) outlined its upcoming post-quantum implementation in a December 28, 2026 official forum reply by maintainer Zach. WireGuard connections have been migrated to a dynamically generated per-connection symmetric pre-shared key (`PSK`), and the pre-connection authentication exchange (used for WireGuard keys and certain OpenVPN modes) has been migrated to `ML-KEM-1024` combined with `X25519`. Critically, the post states that some of this code is **not yet in current stable releases** and will arrive in the next update behind `sudo pritunl vpn.kem true`, while future server packages will bundle `OpenSSL 3.5` (already done on Oracle Linux 7 builds) to enable `X25519MLKEM768` in OpenVPN.",
+  "products": [
+    {
+      "name": "Pritunl WireGuard & Pre-Connection Auth",
+      "type": "Enterprise VPN Server",
+      "surface": "WireGuard Per-Connection PSK · ML-KEM-1024 + X25519",
+      "status": "in-progress",
+      "statusLabel": "Pending Release (vpn.kem)",
+      "details": [
+        "Migrates WireGuard to a symmetric pre-shared key generated per connection and migrates pre-connection authentication (for WireGuard key exchange and selected OpenVPN modes) to `ML-KEM-1024` + `X25519`.",
+        "Not yet included in current stable releases as of December 28, 2026; slated for the next release behind `sudo pritunl vpn.kem true`."
+      ]
+    },
+    {
+      "name": "Pritunl OpenVPN Control Channel",
+      "type": "Enterprise VPN Server",
+      "surface": "OpenVPN · OpenSSL 3.5 · X25519MLKEM768 (Planned)",
+      "status": "in-progress",
+      "statusLabel": "OpenSSL 3.5 Bundling Planned",
+      "details": [
+        "Future Pritunl server releases will bundle `OpenSSL 3.5` when absent from the host OS (already implemented for Oracle Linux 7 builds) to support `X25519MLKEM768` in OpenVPN.",
+        "Older RHEL builds receive updated OpenVPN via `pritunl-openvpn`, while newer distros (e.g., Ubuntu 26.04) rely on distro/upstream OpenVPN packages."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Pritunl Official Forum: Pritunl VPN and Post Quantum Cryptography (Dec 28, 2026)",
+      "url": "https://forum.pritunl.com/t/pritunl-vpn-and-post-quantum-cryptography/3926"
+    },
+    {
+      "label": "Pritunl Docs: Server Configuration Reference",
+      "url": "https://docs.pritunl.com/docs/configuration"
+    },
+    {
+      "label": "Pritunl GitHub Releases",
+      "url": "https://github.com/pritunl/pritunl/releases"
+    }
+  ]
+}
