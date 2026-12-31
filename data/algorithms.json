@@ -427,8 +427,16 @@
     "status": "deprecated",
     "statusLabel": "Quantum-Vulnerable",
     "replaces": "Migrate to ML-KEM + ML-DSA",
-    "notes": "Vulnerable to Shor's algorithm and Harvest-Now-Decrypt-Later interception. Following NIST IR 8547 (Oct 2026), NIST announced on Dec 3, 2026 that it will release a revised, more aggressive classical deprecation schedule. Do not deploy for new long-lived confidentiality.",
+    "notes": "Vulnerable to Shor's algorithm and Harvest-Now-Decrypt-Later interception. Under NIST's Dec 30, 2026 overhauled Cryptographic Algorithm Transitions schedule (superseding SP 800-131A and NIST IR 8547), RSA is deprecated after Dec 31, 2028 and planned to be generally disallowed after Dec 31, 2032. Do not deploy for new long-lived confidentiality.",
     "references": [
+      {
+        "label": "NIST Cryptographic Algorithm Transitions (Updated Dec 30, 2026)",
+        "url": "https://csrc.nist.gov/projects/crypto-transitions"
+      },
+      {
+        "label": "USG Follow-Up Joint Statement on PQC (NSA PR 4687735, Dec 30, 2026)",
+        "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/"
+      },
       {
         "label": "NIST Statement on Recent Research & Accelerated Deprecation (Dec 3, 2026)",
         "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
@@ -446,7 +454,7 @@
   {
     "name": "ECDH / ECDSA / X25519 (Standalone)",
     "former": "Classical ECC",
-    "standard": "NIST IR 8547 Hybrid Only",
+    "standard": "NIST Crypto Transitions (Dec 2026)",
     "category": "Legacy Asymmetric",
     "family": "Elliptic Curve DLP",
     "level": "Broken by Shor",
@@ -455,11 +463,15 @@
     "status": "deprecated",
     "statusLabel": "Hybrid Only",
     "replaces": "Wrap in X25519MLKEM768 / SecP384r1MLKEM1024",
-    "notes": "Acceptable today only inside a hybrid ML-KEM key exchange or transitional certificate chain while migrating to ML-DSA. Chrome and Microsoft Edge stop trusting ECDSA P-256 CA keys on Mar 15, 2027, and NIST announced a more aggressive deprecation timeline on Dec 3, 2026.",
+    "notes": "Acceptable today only inside a hybrid ML-KEM key exchange or transitional certificate chain while migrating to ML-DSA. On Dec 30, 2026, NSA/ODNI/ONCD/CISA/NIST targeted prime-field curves other than P-384/P-521 (including P-256 and Ed25519) for accelerated migration; NIST deprecated curves < 384 bits immediately and disallowed them after Dec 31, 2027 (P-384/P-521 deprecated after Dec 31, 2028; general disallowance after Dec 31, 2032). Chrome and Microsoft Edge stop trusting ECDSA P-256 CA keys on Mar 15, 2027.",
     "references": [
       {
-        "label": "NIST Statement on Recent Research & Accelerated Deprecation (Dec 3, 2026)",
-        "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
+        "label": "USG Follow-Up Joint Statement on PQC (NIST, Dec 30, 2026)",
+        "url": "https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography"
+      },
+      {
+        "label": "NIST Cryptographic Algorithm Transitions (Updated Dec 30, 2026)",
+        "url": "https://csrc.nist.gov/projects/crypto-transitions"
       },
       {
         "label": "Google Chrome: ECDSA P-256 CA Distrust (Dec 3, 2026)",

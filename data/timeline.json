@@ -1,7 +1,37 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-30",
   "title": "Post-Quantum Cryptography Timeline",
   "lead": "Every upcoming government mandate, browser CA cutoff, and industry migration milestone in chronological order, anchored at today with direct links to configs, advisories, and the live TLS scanner.",
+  "alert": {
+    "dateLabel": "Dec 30, 2026",
+    "badge": "URGENT GUIDANCE",
+    "issuer": "NSA · ODNI · ONCD · CISA · NIST",
+    "title": "USG Follow-Up Joint Statement: Weakening Public-Key Algorithms Requiring Accelerated PQC Migration",
+    "summary": "Following up on the Dec 2 advisory on frontier SI lab discoveries, NSA (`PR 4687735`), ODNI, ONCD, CISA, and NIST advise accelerating migration off four weakening traditional public-key categories to `ML-KEM` (`FIPS 203`), `ML-DSA` (`FIPS 204`), and `SLH-DSA` (`FIPS 205`), while NIST published an overhauled transition schedule superseding `SP 800-131A` and `NIST IR 8547`.",
+    "items": [
+      "**DSA (Digital Signature Algorithm)** — accelerate migration to NIST PQC immediately.",
+      "**Deprecated Diffie-Hellman groups** — finite-field DH and MQV with FIPS 186-type parameters (such as IKE groups `22`, `23`, and `24`) are **disallowed now**.",
+      "**Elliptic Curve Pairing-based cryptography** — accelerate migration to NIST PQC.",
+      "**Prime Field Elliptic Curves other than P-384 or P-521** (`ECDH P-256`, `ECDSA P-256`, `Ed25519`) — **deprecated immediately** (Dec 30, 2026) and **disallowed after Dec 31, 2027** (legacy verification/recomputation exception only).",
+      "**Larger quantum-vulnerable public-key crypto** (`RSA`, `P-384`, `P-521`) — **deprecated after Dec 31, 2028** and planned to be **generally disallowed after Dec 31, 2032**."
+    ],
+    "links": [
+      {
+        "label": "NSA Press Release 4687735",
+        "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/"
+      },
+      {
+        "label": "NIST Joint Statement",
+        "url": "https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography"
+      },
+      {
+        "label": "NIST Crypto Transitions",
+        "url": "https://csrc.nist.gov/projects/crypto-transitions"
+      }
+    ],
+    "actionLabel": "Read Advisories \u2192",
+    "actionTarget": "advisories"
+  },
   "rail": [
     {
       "milestone": "cnsa2-nss-2027",
@@ -23,12 +53,11 @@
       "sub": "ECDSA P-256 CA distrust interstitial"
     },
     {
-      "milestone": "nist-cnsa-2030",
-      "target": "standards",
-      "dateLabel": "2030 / 2035",
-      "dateTone": "muted",
-      "title": "NIST IR 8547 Revision",
-      "sub": "More aggressive deprecation incoming"
+      "milestone": "nist-p256-ed25519-disallowed-2027",
+      "target": "algorithms",
+      "dateTone": "accent",
+      "title": "NIST P-256 / Ed25519 Cutoff",
+      "sub": "Curves < 384-bit disallowed \u00b7 RSA/P-384 dep. 2028"
     }
   ],
   "milestones": [
@@ -120,6 +149,19 @@
       "actionLabel": "Scan your domain \u2192",
       "actionTarget": "tools/tls-scanner",
       "url": "https://ctlogs.dev/blog/post-quantum-tls-certificates"
+    },
+    {
+      "id": "usg-followup-weakening-algos-dec2026",
+      "date": "2026-12-30",
+      "dateLabel": "Dec 30, 2026",
+      "track": "Government",
+      "tone": "bad",
+      "badge": "URGENT",
+      "title": "NSA, ODNI, ONCD, CISA & NIST Name Weakening Algorithms for Accelerated PQC Migration",
+      "summary": "Follow-up joint statement (`NSA PR 4687735`) targets `DSA`, deprecated DH groups (IKE `22`/`23`/`24`, FIPS 186-type parameters disallowed now), EC pairing-based crypto, and prime-field ECC other than `P-384`/`P-521` (`P-256`, `Ed25519` deprecated immediately).",
+      "actionLabel": "Read Advisories \u2192",
+      "actionTarget": "advisories",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/"
     },
     {
       "id": "eu-pqc-inventory-end2026",
@@ -216,6 +258,20 @@
       "url": "https://csrc.nist.gov/projects/post-quantum-cryptography"
     },
     {
+      "id": "nist-p256-ed25519-disallowed-2027",
+      "date": "2027-12-31",
+      "dateLabel": "Dec 31, 2027",
+      "track": "Government",
+      "tone": "bad",
+      "badge": "DISALLOWED",
+      "countdown": true,
+      "title": "NIST Disallows Sub-384-Bit Elliptic Curves (P-256 & Ed25519)",
+      "summary": "Under NIST's Dec 30, 2026 Cryptographic Algorithm Transitions schedule (superseding `SP 800-131A` and `NIST IR 8547`), ECC curves smaller than 384 bits (`P-256`, `Ed25519`) are disallowed after Dec 31, 2027 except for legacy signature verification and recomputing keys for already-protected data.",
+      "actionLabel": "View Algorithm Matrix \u2192",
+      "actionTarget": "algorithms",
+      "url": "https://csrc.nist.gov/projects/crypto-transitions"
+    },
+    {
       "id": "icao-emrtd-pqc-2028",
       "date": "2028-01-01",
       "dateLabel": "2027\u20132028",
@@ -227,6 +283,19 @@
       "actionLabel": "Read ICAO Roadmap \u2192",
       "actionTarget": "advisories",
       "url": "https://www.icao.int/sites/default/files/Meetings/TRIP2026/Presentations/R-Rajeshkumar_Preparing-for-Quantum-safe-Travel-Document-Ecosystems.pdf"
+    },
+    {
+      "id": "nist-rsa-p384-deprecated-2028",
+      "date": "2028-12-31",
+      "dateLabel": "Dec 31, 2028",
+      "track": "Government",
+      "tone": "warn",
+      "badge": "DEPRECATED",
+      "title": "NIST Deprecates RSA, P-384 & Larger Classical Public-Key Crypto",
+      "summary": "Under NIST's Dec 30, 2026 Cryptographic Algorithm Transitions schedule, remaining quantum-vulnerable public-key algorithms (`RSA`, `P-384`, `P-521`, and larger curves) become deprecated after Dec 31, 2028.",
+      "actionLabel": "View Algorithm Matrix \u2192",
+      "actionTarget": "algorithms",
+      "url": "https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition"
     },
     {
       "id": "cab-sc081v3-2029",
@@ -247,12 +316,25 @@
       "dateLabel": "2030",
       "track": "Government",
       "tone": "warn",
-      "badge": "ACCELERATING",
-      "title": "CNSA 2.0 Exclusive & NIST IR 8547 Classical Deprecation",
-      "summary": "`RSA-2048` and 112-bit ECC deprecated under finalized `NIST IR 8547` (further acceleration announced Dec 3, 2026); EU high-risk/KRITIS and Singapore MAS critical-system PQC deadlines.",
+      "badge": "CNSA 2.0 / EU",
+      "title": "CNSA 2.0 Exclusive & EU High-Risk / Singapore MAS Deadlines",
+      "summary": "NSA CNSA 2.0 software/networking exclusivity alongside EU high-risk/KRITIS and Singapore MAS critical-system PQC deadlines (note: NIST superseded its earlier 2030 `NIST IR 8547` deprecation date with Dec 31, 2028 on Dec 30, 2026).",
       "actionLabel": "View Advisories \u2192",
       "actionTarget": "advisories",
-      "url": "https://csrc.nist.gov/pubs/ir/8547/final"
+      "url": "https://csrc.nist.gov/projects/crypto-transitions"
+    },
+    {
+      "id": "nist-pqc-general-disallow-2032",
+      "date": "2032-12-31",
+      "dateLabel": "Dec 31, 2032",
+      "track": "Government",
+      "tone": "bad",
+      "badge": "DISALLOWED",
+      "title": "NIST General Disallowance of Quantum-Vulnerable Public-Key Crypto",
+      "summary": "Under NIST's Dec 30, 2026 Cryptographic Algorithm Transitions schedule (pulled forward from 2035), quantum-vulnerable public-key algorithms (`RSA`, `ECDSA`, `ECDH`, `DH`) are planned to be generally disallowed after Dec 31, 2032.",
+      "actionLabel": "View Algorithm Matrix \u2192",
+      "actionTarget": "algorithms",
+      "url": "https://csrc.nist.gov/projects/crypto-transitions"
     },
     {
       "id": "nist-disallow-2035",
@@ -260,9 +342,9 @@
       "dateLabel": "2035",
       "track": "Government",
       "tone": "info",
-      "badge": "DISALLOWED",
-      "title": "Full Disallowance of Quantum-Vulnerable Classical Crypto",
-      "summary": "Classical `RSA`, `ECDSA`, `ECDH`, and `DH` disallowed across finalized `NIST IR 8547`, EU Member States, Germany BSI, UK NCSC, Singapore CSA, and legacy CNSA 2.0 systems.",
+      "badge": "GLOBAL / NSS",
+      "title": "EU, UK NCSC, BSI, CSA & Legacy CNSA 2.0 Full Classical Disallowance",
+      "summary": "Classical `RSA`, `ECDSA`, `ECDH`, and `DH` disallowed across EU Member States, Germany BSI, UK NCSC, Singapore CSA, and legacy CNSA 2.0 systems.",
       "actionLabel": "View Algorithm Matrix \u2192",
       "actionTarget": "algorithms",
       "url": "https://csrc.nist.gov/pubs/ir/8547/final"
