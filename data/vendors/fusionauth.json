@@ -1,0 +1,62 @@
+{
+  "id": "fusionauth",
+  "name": "FusionAuth",
+  "group": "net-sec",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 (RFC 10024, v1.71.0+) · CNSA 1.0 Interim Signing · ML-DSA Not Yet Supported",
+  "posture": "FusionAuth 1.71.0 (Nov 17, 2026) ships hybrid X25519MLKEM768 on inbound and outbound TLS 1.3 (and Cloud inbound); JWT, SAML, webhook, passkey, and DPoP signing remain classical pending ML-DSA and client ecosystem support",
+  "roadmapUrl": "https://fusionauth.io/docs/security/compliance/post-quantum-cryptography",
+  "updated": "2026-12-31",
+  "summary": "FusionAuth (CIAM, IAM, and SSO identity provider) released `1.71.0` on November 17, 2026 adding the hybrid `X25519MLKEM768` (`RFC 10024`) group in `TLS 1.3` for inbound connections (when FusionAuth terminates TLS, and on FusionAuth Cloud inbound) and outbound calls such as webhooks, generic messengers, lambda HTTP requests, and upstream Identity Providers. Its dedicated PQC compliance documentation explicitly states that `ML-DSA` signing is not yet supported for JWTs, SAML, webhooks, passkeys, or DPoP proofs—recommending interim `CNSA 1.0` parameters (`RS384`/`RS512` with RSA 3072/4096, `ES384`/`ES512`) or Grover-resistant `HMAC` (`HS384`/`HS512`) with token introspection until post-quantum signatures ship.",
+  "products": [
+    {
+      "name": "FusionAuth Inbound & Outbound TLS 1.3 (v1.71.0+)",
+      "type": "CIAM / IAM / SSO Server & Cloud",
+      "surface": "TLS 1.3 · X25519MLKEM768 (RFC 10024)",
+      "status": "ready",
+      "statusLabel": "GA (v1.71.0+, Nov 17, 2026)",
+      "details": [
+        "Self-hosted `1.71.0+` negotiates `X25519MLKEM768` on inbound `TLS 1.3` when FusionAuth terminates TLS, and offers `X25519MLKEM768` on outbound calls (webhooks, generic messengers, lambda HTTP requests, and Identity Providers) when receivers support it.",
+        "FusionAuth Cloud supports `X25519MLKEM768` on inbound connections; if a customer reverse proxy or load balancer terminates TLS in front of self-hosted FusionAuth, that proxy controls hybrid negotiation."
+      ]
+    },
+    {
+      "name": "JWT, SAML & Webhook Signing and SAML Assertion Encryption",
+      "type": "Identity Token & Federation Cryptography",
+      "surface": "RSA / ECDSA / EdDSA / HMAC · SAML RSA Key Transport",
+      "status": "impacted",
+      "statusLabel": "No ML-DSA Yet (CNSA 1.0 Interim)",
+      "details": [
+        "Post-quantum signature algorithms such as `ML-DSA` are not yet supported; docs recommend interim `CNSA 1.0` keys (`RS384`/`RS512` with RSA 3072 or 4096-bit, `ES384`/`ES512`) or `HMAC` (`HS384`/`HS512` for webhooks; HMAC with introspection for JWTs) while avoiding RSA-2048, `ES256`, and `Ed25519`.",
+        "Encrypted SAML assertions use `RSA` for key transport (harvest-now, decrypt-later exposure if recorded in the clear); FusionAuth relies on hybrid `TLS 1.3` on both browser legs to mitigate interception."
+      ]
+    },
+    {
+      "name": "Passkeys & DPoP Proofs",
+      "type": "Passwordless / OAuth Proof-of-Possession",
+      "surface": "ES256 / RS256 (Client / Authenticator Selected)",
+      "status": "impacted",
+      "statusLabel": "Awaiting Ecosystem Support",
+      "details": [
+        "Authenticators and browsers select the signing algorithm; FusionAuth states it plans to add post-quantum algorithms as authenticators and browsers adopt them."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "FusionAuth Docs: Post-Quantum Cryptography in FusionAuth",
+      "url": "https://fusionauth.io/docs/security/compliance/post-quantum-cryptography"
+    },
+    {
+      "label": "FusionAuth Docs: Release Notes (1.71.0 — Nov 17, 2026)",
+      "url": "https://fusionauth.io/docs/release-notes"
+    },
+    {
+      "label": "FusionAuth Blog: Questions to Ask Your Identity Provider About PQC (Dec 21, 2026)",
+      "url": "https://fusionauth.io/blog/pqc-questions"
+    },
+    {
+      "label": "FusionAuth Blog: Move Fast, Don't Panic (Dec 9, 2026)",
+      "url": "https://fusionauth.io/blog/pqc-move-fast-dont-panic"
+    }
+  ]
+}

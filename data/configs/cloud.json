@@ -2908,5 +2908,111 @@
         "url": "https://bunny.net/blog/post-quantum-cryptography-at-bunny-net-and-what-chromes-certificate-change-means-for-you/"
       }
     ]
+  },
+  {
+    "id": "aws-aurora-rds-pqc",
+    "name": "Amazon Aurora MySQL & RDS PostgreSQL 18 (PQ-TLS)",
+    "category": "cloud",
+    "lang": "bash",
+    "filename": "aurora-rds-pqc.sh",
+    "minVersion": "Aurora MySQL 3.14.0+ / 8.4.8+ · RDS PostgreSQL 18+",
+    "support": "Direct TLS 1.3 Hybrid (No RDS Proxy)",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "Aurora MySQL (3.14.0+/8.4.8+) and RDS for PostgreSQL 18 allow only X25519MLKEM768 and SecP256r1MLKEM768 (secp256r1MLKEM768), with no SecP384r1MLKEM1024 or pure MLKEM1024 option; RDS Proxy does not yet support hybrid PQ groups.",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Security.Post-Quantum-TLS.html"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "aws",
+      "aurora-mysql",
+      "rds-postgresql",
+      "rds-proxy",
+      "X25519MLKEM768",
+      "SecP256r1MLKEM768",
+      "ssl_groups",
+      "tls-1.3"
+    ],
+    "summary": "Enforces TLS 1.3 and hybrid ML-KEM key exchange on direct Amazon Aurora MySQL (`3.14.0+` / `8.4.8+`) and Amazon RDS for PostgreSQL `18+` connections, and inspects negotiated groups via `Aurora_ssl_named_group` and `ssl_groups`.",
+    "note": "Aurora MySQL does not support MySQL 26.7 server variables (`tls_kex`, `force_pqc`, `use_pqc_sign`) — inspect `Aurora_ssl_named_group` instead of `Tls_key_exchange_algorithm`, while MySQL 26.7+ client flags (`--tls-kex`, `--force-pqc=1`) do work. RDS for PostgreSQL 18 defaults `ssl_groups` to classical `prime256v1:X25519`, so set `X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1` explicitly in your parameter group alongside `rds.force_ssl=1` and `ssl_min_protocol_version=TLSv1.3`. RDS Proxy does not currently support hybrid PQ named groups: PQC-only clients fail to connect through RDS Proxy.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:3306 -servername {{domain}} -starttls mysql -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "mysql -h {{domain}} --ssl-mode=REQUIRED -e \"SHOW SESSION STATUS WHERE Variable_name IN ('Aurora_ssl_named_group', 'Ssl_version');\"",
+      "compat": "openssl s_client -connect {{domain}}:5432 -servername {{domain}} -starttls postgres -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# aurora-rds-pqc.sh — Hybrid Modern (direct TLS 1.3, bypass RDS Proxy)",
+        "# Aurora MySQL 3.14.0+ / 8.4.8+ cluster parameter group",
+        "aws rds modify-db-cluster-parameter-group \\",
+        "  --db-cluster-parameter-group-name \"{{domain_slug}}-aurora-tls13\" \\",
+        "  --parameters \\",
+        "    \"ParameterName=tls_version,ParameterValue=TLSv1.3,ApplyMethod=immediate\" \\",
+        "    \"ParameterName=require_secure_transport,ParameterValue=ON,ApplyMethod=immediate\"",
+        "",
+        "# RDS for PostgreSQL 18+ DB parameter group (override classical default)",
+        "aws rds modify-db-parameter-group \\",
+        "  --db-parameter-group-name \"{{domain_slug}}-pg18-pqc\" \\",
+        "  --parameters \\",
+        "    \"ParameterName=rds.force_ssl,ParameterValue=1,ApplyMethod=pending-reboot\" \\",
+        "    \"ParameterName=ssl_min_protocol_version,ParameterValue=TLSv1.3,ApplyMethod=immediate\" \\",
+        "    \"ParameterName=ssl_groups,ParameterValue=X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1,ApplyMethod=immediate\"",
+        "",
+        "# MySQL 26.7+ client enforcing hybrid PQ against direct Aurora endpoint",
+        "mysql -h \"{{domain}}\" --ssl-mode=REQUIRED \\",
+        "  --tls-kex=X25519MLKEM768:secp256r1MLKEM768 --force-pqc=1 \\",
+        "  -e \"SHOW SESSION STATUS WHERE Variable_name IN ('Aurora_ssl_named_group', 'Ssl_version');\""
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# aurora-rds-pqc.sh — TLS 1.3 + P-384 baseline (no ML-KEM-1024 group is allowlisted)",
+        "# Aurora MySQL 3.14.0+ / 8.4.8+ (accepts X25519MLKEM768, secp256r1MLKEM768, P-256/384/521 only)",
+        "aws rds modify-db-cluster-parameter-group \\",
+        "  --db-cluster-parameter-group-name \"{{domain_slug}}-aurora-tls13\" \\",
+        "  --parameters \\",
+        "    \"ParameterName=tls_version,ParameterValue=TLSv1.3,ApplyMethod=immediate\" \\",
+        "    \"ParameterName=require_secure_transport,ParameterValue=ON,ApplyMethod=immediate\"",
+        "",
+        "# RDS for PostgreSQL 18+ (secp384r1 is the highest CNSA-aligned allowlisted group)",
+        "aws rds modify-db-parameter-group \\",
+        "  --db-parameter-group-name \"{{domain_slug}}-pg18-p384\" \\",
+        "  --parameters \\",
+        "    \"ParameterName=rds.force_ssl,ParameterValue=1,ApplyMethod=pending-reboot\" \\",
+        "    \"ParameterName=ssl_min_protocol_version,ParameterValue=TLSv1.3,ApplyMethod=immediate\" \\",
+        "    \"ParameterName=ssl_groups,ParameterValue=secp384r1,ApplyMethod=immediate\""
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# aurora-rds-pqc.sh — Transitional (TLS 1.2 + TLS 1.3 while retiring legacy clients)",
+        "aws rds modify-db-cluster-parameter-group \\",
+        "  --db-cluster-parameter-group-name \"{{domain_slug}}-aurora-compat\" \\",
+        "  --parameters '[",
+        "    {\"ParameterName\":\"tls_version\",\"ParameterValue\":\"TLSv1.2,TLSv1.3\",\"ApplyMethod\":\"immediate\"},",
+        "    {\"ParameterName\":\"require_secure_transport\",\"ParameterValue\":\"ON\",\"ApplyMethod\":\"immediate\"}",
+        "  ]'",
+        "",
+        "aws rds modify-db-parameter-group \\",
+        "  --db-parameter-group-name \"{{domain_slug}}-pg18-compat\" \\",
+        "  --parameters \\",
+        "    \"ParameterName=rds.force_ssl,ParameterValue=1,ApplyMethod=pending-reboot\" \\",
+        "    \"ParameterName=ssl_min_protocol_version,ParameterValue=TLSv1.2,ApplyMethod=immediate\" \\",
+        "    \"ParameterName=ssl_groups,ParameterValue=X25519MLKEM768:X25519:prime256v1:secp384r1,ApplyMethod=immediate\""
+      ]
+    },
+    "references": [
+      {
+        "label": "AWS Aurora MySQL User Guide: Using Post-Quantum TLS",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Security.Post-Quantum-TLS.html"
+      },
+      {
+        "label": "AWS RDS for PostgreSQL User Guide: SSL / ssl_groups Allowlist",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html"
+      },
+      {
+        "label": "AWS Aurora User Guide: Hybrid PQC Support in RDS Proxy",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy.howitworks.html"
+      }
+    ]
   }
 ]

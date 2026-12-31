@@ -1,0 +1,44 @@
+{
+  "id": "aerospike",
+  "name": "Aerospike",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 w/ Hybrid ML-KEM (Host OpenSSL 3.5+) · FIPS 140-3 Mode · Classical Certs",
+  "posture": "Aerospike Database 8.2.1 Enterprise Edition (Dec 2026) adds opt-in TLS 1.3 enabling hybrid ML-KEM key exchange on hosts with OpenSSL 3.5+ across client, admin, fabric, heartbeat, and XDR links",
+  "roadmapUrl": "https://aerospike.com/blog/aerospike-database-8-2-1/",
+  "updated": "2026-12-31",
+  "summary": "On Dec 14, 2026, NoSQL database vendor Aerospike released **Aerospike Database `8.2.1` Enterprise Edition**, adding **TLS 1.3** (`AER-6379`) and **FIPS 140-3-compliant mode**. When deployed on hosts with **OpenSSL 3.5+**, TLS 1.3 connections can negotiate a hybrid key exchange pairing a classical method with **ML-KEM** (FIPS 203) across client, admin, node-to-node (heartbeat/fabric), and Cross Datacenter Replication (XDR) traffic. TLS 1.2 remains the default until `TLSv1.3` is explicitly added in the `tls` `protocols` setting.",
+  "products": [
+    {
+      "name": "Aerospike Database 8.2.1 Enterprise Edition TLS 1.3",
+      "type": "Multi-Model NoSQL Database",
+      "surface": "Client · Admin · Heartbeat · Fabric · XDR Connections",
+      "status": "ready",
+      "statusLabel": "Hybrid ML-KEM via OpenSSL 3.5+ (Opt-In)",
+      "details": [
+        "Enabling `TLSv1.3` via `protocols TLSv1.2,+TLSv1.3` in a `tls` block activates TLS 1.3 for client, admin, heartbeat, fabric, and XDR connections (`TLSv1.2` remains the default, and `all` excludes TLS 1.3).",
+        "On hosts running OpenSSL 3.5 or later, TLS 1.3 connections can negotiate a hybrid classical + `ML-KEM` (FIPS 203) key exchange provided by the host OpenSSL stack; server/client certificate authentication remains classical."
+      ]
+    },
+    {
+      "name": "Aerospike FIPS 140-3 Mode & Legacy Federal Edition",
+      "type": "Regulated Compliance Runtime",
+      "surface": "Host OS OpenSSL 3 FIPS Provider",
+      "status": "in-progress",
+      "statusLabel": "FIPS 140-3 Mode Shipped · PQC Auth Pending",
+      "details": [
+        "Enterprise Edition 8.2.1 runs in FIPS 140-3-compliant mode whenever the host OS is in FIPS mode, using the OS-validated OpenSSL 3 provider; the new `enforce-fips true` option refuses startup outside FIPS mode.",
+        "The separate Aerospike Federal Edition is deprecated in favor of Enterprise Edition's host-driven FIPS mode; no native `ML-DSA` certificate support or CNSA 2.0 `ML-KEM-1024`-only configuration is documented."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Aerospike Blog: Aerospike Database 8.2.1: Vector, TLS 1.3, and FIPS 140-3 (Dec 14, 2026)",
+      "url": "https://aerospike.com/blog/aerospike-database-8-2-1/"
+    },
+    {
+      "label": "Aerospike Docs: Database 8.2.1 Release Notes",
+      "url": "https://aerospike.com/docs/database/release/8-2-1/"
+    }
+  ]
+}

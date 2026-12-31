@@ -5521,5 +5521,176 @@
         "url": "https://github.com/XTLS/Xray-core/blob/v26.12.22/main/commands/all/mlkem768.go"
       }
     ]
+  },
+  {
+    "id": "vyos-ipsec-pqc",
+    "name": "VyOS Rolling (IPsec IKEv2 ML-KEM & RFC 8784 PPK)",
+    "category": "infra",
+    "lang": "bash",
+    "filename": "vyos-ipsec-pqc.sh",
+    "minVersion": "VyOS rolling (strongSwan IKEv2)",
+    "support": "Native ML-KEM 33/34/35 & PPK",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "vyos",
+      "ipsec",
+      "ikev2",
+      "strongswan",
+      "mlkem768",
+      "mlkem1024",
+      "rfc-8784",
+      "ppk"
+    ],
+    "summary": "Configures VyOS rolling IPsec IKEv2 site-to-site tunnels with ML-KEM DH groups (`33` `mlkem512`, `34` `mlkem768`, `35` `mlkem1024`), matching ESP PFS groups, and mandatory RFC 8784 Post-Quantum Preshared Keys (PPKs).",
+    "note": "VyOS requires `key-exchange ikev2` explicitly when configuring PPKs (otherwise commit fails) and accepts at least 256-bit random secrets (`plaintext`, `base64`, or `hex`). Without `authentication ppk required`, VyOS falls back to establishing the tunnel without a PPK if the peer omits it. Note that RFC 8784 PPKs protect child IPsec SAs (not the initial IKE SA); combine with `dh-group 34` (`mlkem768`) or `35` (`mlkem1024`) to protect the IKE SA itself.",
+    "verify": {
+      "hybrid": "show vpn ike sa && show vpn ipsec sa",
+      "cnsa2": "show vpn ike sa && show vpn ipsec sa",
+      "compat": "show vpn ike sa && show vpn ipsec sa"
+    },
+    "templates": {
+      "hybrid": [
+        "#!/usr/bin/env bash",
+        "# vyos-ipsec-pqc.sh — VyOS Hybrid / ML-KEM-768 (dh-group 34) + mandatory RFC 8784 PPK",
+        "# Replace REPLACE_WITH_BASE64_256BIT_PPK with `openssl rand -base64 32`",
+        "set vpn ipsec ike-group IKE-MLKEM768 key-exchange ikev2",
+        "set vpn ipsec ike-group IKE-MLKEM768 proposal 1 encryption aes256gcm128",
+        "set vpn ipsec ike-group IKE-MLKEM768 proposal 1 prf prfsha384",
+        "set vpn ipsec ike-group IKE-MLKEM768 proposal 1 dh-group 34",
+        "set vpn ipsec esp-group ESP-MLKEM768 pfs dh-group34",
+        "set vpn ipsec esp-group ESP-MLKEM768 proposal 1 encryption aes256gcm128",
+        "set vpn ipsec authentication ppk PPK-{{domain_slug}} id PPK-ID-1",
+        "set vpn ipsec authentication ppk PPK-{{domain_slug}} secret REPLACE_WITH_BASE64_256BIT_PPK",
+        "set vpn ipsec authentication ppk PPK-{{domain_slug}} secret-type base64",
+        "set vpn ipsec site-to-site peer {{domain}} ike-group IKE-MLKEM768",
+        "set vpn ipsec site-to-site peer {{domain}} default-esp-group ESP-MLKEM768",
+        "set vpn ipsec site-to-site peer {{domain}} authentication ppk id PPK-ID-1",
+        "set vpn ipsec site-to-site peer {{domain}} authentication ppk required"
+      ],
+      "cnsa2": [
+        "#!/usr/bin/env bash",
+        "# vyos-ipsec-pqc.sh — VyOS CNSA 2.0 ML-KEM-1024 (dh-group 35) + mandatory RFC 8784 PPK",
+        "# Replace REPLACE_WITH_BASE64_256BIT_PPK with `openssl rand -base64 32`",
+        "set vpn ipsec ike-group IKE-MLKEM1024 key-exchange ikev2",
+        "set vpn ipsec ike-group IKE-MLKEM1024 proposal 1 encryption aes256gcm128",
+        "set vpn ipsec ike-group IKE-MLKEM1024 proposal 1 prf prfsha384",
+        "set vpn ipsec ike-group IKE-MLKEM1024 proposal 1 dh-group 35",
+        "set vpn ipsec esp-group ESP-MLKEM1024 pfs dh-group35",
+        "set vpn ipsec esp-group ESP-MLKEM1024 proposal 1 encryption aes256gcm128",
+        "set vpn ipsec authentication ppk PPK-CNSA2 id PPK-ID-CNSA2",
+        "set vpn ipsec authentication ppk PPK-CNSA2 secret REPLACE_WITH_BASE64_256BIT_PPK",
+        "set vpn ipsec authentication ppk PPK-CNSA2 secret-type base64",
+        "set vpn ipsec site-to-site peer {{domain}} ike-group IKE-MLKEM1024",
+        "set vpn ipsec site-to-site peer {{domain}} default-esp-group ESP-MLKEM1024",
+        "set vpn ipsec site-to-site peer {{domain}} authentication ppk id PPK-ID-CNSA2",
+        "set vpn ipsec site-to-site peer {{domain}} authentication ppk required"
+      ],
+      "compat": [
+        "#!/usr/bin/env bash",
+        "# vyos-ipsec-pqc.sh — VyOS Transitional (prefer ML-KEM-768, allow ECP-384 + optional PPK)",
+        "set vpn ipsec ike-group IKE-COMPAT key-exchange ikev2",
+        "set vpn ipsec ike-group IKE-COMPAT proposal 1 encryption aes256gcm128",
+        "set vpn ipsec ike-group IKE-COMPAT proposal 1 prf prfsha384",
+        "set vpn ipsec ike-group IKE-COMPAT proposal 1 dh-group 34",
+        "set vpn ipsec ike-group IKE-COMPAT proposal 2 encryption aes256gcm128",
+        "set vpn ipsec ike-group IKE-COMPAT proposal 2 prf prfsha384",
+        "set vpn ipsec ike-group IKE-COMPAT proposal 2 dh-group 20",
+        "set vpn ipsec esp-group ESP-COMPAT pfs enable",
+        "set vpn ipsec esp-group ESP-COMPAT proposal 1 encryption aes256gcm128",
+        "set vpn ipsec authentication ppk PPK-{{domain_slug}} id PPK-ID-1",
+        "set vpn ipsec authentication ppk PPK-{{domain_slug}} secret REPLACE_WITH_BASE64_256BIT_PPK",
+        "set vpn ipsec authentication ppk PPK-{{domain_slug}} secret-type base64",
+        "set vpn ipsec site-to-site peer {{domain}} ike-group IKE-COMPAT",
+        "set vpn ipsec site-to-site peer {{domain}} default-esp-group ESP-COMPAT",
+        "set vpn ipsec site-to-site peer {{domain}} authentication ppk id PPK-ID-1"
+      ]
+    },
+    "references": [
+      {
+        "label": "VyOS Rolling Docs: IPsec General Information (ML-KEM DH 33-35 & RFC 8784 PPK)",
+        "url": "https://docs.vyos.io/en/rolling/configuration/vpn/ipsec/ipsec_general.html"
+      },
+      {
+        "label": "VyOS Rolling Docs: Site-to-Site IPsec VPN",
+        "url": "https://docs.vyos.io/en/rolling/configuration/vpn/ipsec/site2site_ipsec.html"
+      }
+    ]
+  },
+  {
+    "id": "ibm-mq-pqc",
+    "name": "IBM MQ 10.0+ (Quantum-Safe ML-KEM & SSLQS)",
+    "category": "infra",
+    "lang": "ini",
+    "filename": "qm-pqc.ini",
+    "minVersion": "IBM MQ 10.0.0+ (AIX, Linux, Windows)",
+    "support": "Native Default ML-KEM & SSLQS",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "IBM MQ 10.0 exposes coarse SSL stanza and MQSC selectors (AllowedQuantumSafeAlgorithms=ALL|NONE|HYBRIDMLKEM|MLKEM and SSLQS(NONE|MLKEM|HYBMLKEM)) without an ML-KEM-1024-only parameter, and requires SSLFIPS=NO.",
+      "url": "https://www.ibm.com/docs/en/ibm-mq/10.0.x?topic=mq-quantum-safe-hardening-guide"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "ibm-mq",
+      "messaging",
+      "qm.ini",
+      "mqclient.ini",
+      "tls-1.3",
+      "ml-kem",
+      "sslqs",
+      "native-ha"
+    ],
+    "summary": "Configures IBM MQ 10.0+ `qm.ini` / `mqclient.ini` `SSL:` stanzas (`AllowTLSV13`, `AllowedQuantumSafeAlgorithms`, `SSLFIPS=NO`) and MQSC channel controls (`SSLQS`, `SSLQSR`) for ML-KEM key exchange.",
+    "note": "Create TLS keystores with `runmqakm ... -pqc true` (or omit `-pqc`, which defaults to enabled) and leave `SSLFIPS=NO` (`SSLFipsRequired=NO` on C clients) so quantum-safe algorithms remain active. `SSLQS` and `SSLQSR` apply on non-z/OS outbound channels (`ALTER CHANNEL ... SSLQS(HYBMLKEM|MLKEM) SSLQSR(REQUIRED)`); Native HA clusters use `QuantumSafeAlgorithm` and `QuantumSafeRequired=Yes` under `NativeHALocalInstance`. Verify active channels with `DISPLAY CHSTATUS(*) SSLQS`.",
+    "verify": {
+      "hybrid": "echo \"DISPLAY CHSTATUS(*) SSLQS\" | runmqsc \"${QMGR:-QM1}\"",
+      "cnsa2": "echo \"DISPLAY CHSTATUS(*) SSLQS\" | runmqsc \"${QMGR:-QM1}\"",
+      "compat": "echo \"DISPLAY CHSTATUS(*) SSLQS\" | runmqsc \"${QMGR:-QM1}\""
+    },
+    "templates": {
+      "hybrid": [
+        "; qm.ini / mqclient.ini — IBM MQ 10.0+ Hybrid ML-KEM (peer: {{domain}})",
+        "SSL:",
+        "   AllowTLSV13=TRUE",
+        "   AllowedQuantumSafeAlgorithms=HYBRIDMLKEM",
+        "   SSLFIPS=NO",
+        "",
+        "; Apply in runmqsc for outbound sender channel:",
+        "; ALTER CHANNEL(TO.{{domain_slug}}) CHLTYPE(SDR) SSLCIPH(ANY_TLS13) SSLQS(HYBMLKEM) SSLQSR(REQUIRED)"
+      ],
+      "cnsa2": [
+        "; qm.ini / mqclient.ini — IBM MQ 10.0+ pure MLKEM mode (no 1024-only selector)",
+        "; Host/endpoint: {{domain}}",
+        "SSL:",
+        "   AllowTLSV13=TRUE",
+        "   AllowedQuantumSafeAlgorithms=MLKEM",
+        "   SSLFIPS=NO",
+        "",
+        "; Apply in runmqsc (SSLQS/SSLQSR are non-z/OS outbound channel parameters):",
+        "; ALTER CHANNEL(TO.{{domain_slug}}) CHLTYPE(SDR) SSLCIPH(ANY_TLS13) SSLQS(MLKEM) SSLQSR(REQUIRED)"
+      ],
+      "compat": [
+        "; qm.ini / mqclient.ini — IBM MQ 10.0+ Transitional (TLS 1.3 + optional quantum-safe)",
+        "; Host/endpoint: {{domain}}",
+        "SSL:",
+        "   AllowTLSV13=TRUE",
+        "   AllowedQuantumSafeAlgorithms=ALL",
+        "   SSLFIPS=NO",
+        "",
+        "; Apply in runmqsc while migrating remote queue managers:",
+        "; ALTER CHANNEL(TO.{{domain_slug}}) CHLTYPE(SDR) SSLCIPH(ANY_TLS13_OR_HIGHER) SSLQS(HYBMLKEM) SSLQSR(OPTIONAL)"
+      ]
+    },
+    "references": [
+      {
+        "label": "IBM MQ 10.0 Docs: Quantum Safe Hardening Guide",
+        "url": "https://www.ibm.com/docs/en/ibm-mq/10.0.x?topic=mq-quantum-safe-hardening-guide"
+      },
+      {
+        "label": "IBM MQ 10.0 Docs: ALTER CHANNEL (SSLQS & SSLQSR)",
+        "url": "https://www.ibm.com/docs/en/ibm-mq/10.0.x?topic=settings-alter-channel-sender-channel"
+      }
+    ]
   }
 ]

@@ -1,0 +1,44 @@
+{
+  "id": "oras",
+  "name": "ORAS (OCI Registry As Storage)",
+  "group": "cloud-tech",
+  "cryptoStack": "Go TLS 1.3 (X25519MLKEM768 Default) · Explicit --tls-key-exchange (ML-KEM-1024 / Hybrids)",
+  "posture": "ORAS CLI v1.5.0 (Dec 16, 2026) defaults to Go's X25519MLKEM768 hybrid TLS and adds --tls-key-exchange flags to enforce mlkem1024 and secp384r1mlkem1024 with no silent classical fallback",
+  "roadmapUrl": "https://oras.land/blog/oras-tls-key-exchange/",
+  "updated": "2026-12-31",
+  "summary": "On Dec 16, 2026, CNCF artifact distribution tool **ORAS CLI `v1.5.0`** shipped explicit TLS key-exchange controls (`--tls-key-exchange`, plus `--from-tls-key-exchange` and `--to-tls-key-exchange` on `oras copy`). By default ORAS uses Go's TLS library preferring **`X25519MLKEM768`** with classical fallback; passing comma-separated IANA group names such as **`mlkem1024,secp384r1mlkem1024`** enforces strict CNSA 2.0-aligned key exchange and fails closed instead of downgrading.",
+  "products": [
+    {
+      "name": "ORAS CLI v1.5.0 Registry Transport",
+      "type": "OCI Artifact & Supply-Chain CLI",
+      "surface": "Push · Pull · Copy Registry TLS 1.3 Connections",
+      "status": "ready",
+      "statusLabel": "ML-KEM-1024 & Hybrid Flags Shipped (v1.5.0)",
+      "details": [
+        "Offers `X25519MLKEM768` by default via Go TLS with classical fallback; `--tls-key-exchange` accepts `mlkem1024`, `secp384r1mlkem1024`, `secp256r1mlkem768`, `x25519mlkem768`, and classical curves (`x25519`, `secp256r1`, `secp384r1`, `secp521r1`).",
+        "`oras copy` adds separate `--from-tls-key-exchange` and `--to-tls-key-exchange` flags for migrating artifacts between classical and CNSA 2.0 `ML-KEM-1024` registries without silent downgrade."
+      ]
+    },
+    {
+      "name": "ORAS Config-File Policy & oras-go Integration",
+      "type": "Configuration & Go SDK",
+      "surface": "CLI Configuration File · properties.Transport",
+      "status": "in-progress",
+      "statusLabel": "No Config-File Key Yet (CLI / SDK Only)",
+      "details": [
+        "ORAS CLI `v1.5.0` does not yet expose a persistent config-file setting for TLS key exchange; operators must pass the CLI flag explicitly on each command.",
+        "Programmatic consumers using `oras-go` can configure `CurvePreferences` via `properties.Transport`, with `--tls-key-exchange` taking precedence over transport settings and Go defaults."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "ORAS Blog: Choose TLS key exchanges, including post-quantum ones, with ORAS CLI v1.5.0 (Dec 21, 2026)",
+      "url": "https://oras.land/blog/oras-tls-key-exchange/"
+    },
+    {
+      "label": "GitHub: oras-project/oras v1.5.0 Release Notes (Dec 16, 2026)",
+      "url": "https://github.com/oras-project/oras/releases/tag/v1.5.0"
+    }
+  ]
+}

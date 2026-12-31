@@ -1,0 +1,52 @@
+{
+  "id": "strimzi",
+  "name": "Strimzi (CNCF)",
+  "group": "cloud-tech",
+  "cryptoStack": "Java 25.0.5 Runtime (Backported JEP 527 X25519MLKEM768) · TLS 1.3 Default Planned (1.6.0)",
+  "posture": "Strimzi 1.4.0 (Dec 14, 2026) upgraded container images to Java 25.0.5 (PR #13344) for X25519MLKEM768 hybrid TLS 1.3 key exchange; default TLS 1.3-only enforcement arrives in 1.6.0 and ML-DSA certs remain deferred",
+  "roadmapUrl": "https://github.com/strimzi/proposals/blob/main/159-post-quantum-hybrid-key-exchange.md",
+  "updated": "2026-12-31",
+  "summary": "CNCF Kubernetes operator **Strimzi** for Apache Kafka shipped **Strimzi `1.4.0`** (Dec 14, 2026) with `UBI9-micro` base images and **Java `25.0.5`** runtime (**PR `#13344`**, merged Nov 5, 2026), implementing the runtime milestone of approved **Proposal `#159`** (*Post-Quantum Hybrid Key Exchange*) to enable **`X25519MLKEM768`** (FIPS 203) over TLS 1.3 across Kafka brokers, controllers, operators, Connect, MirrorMaker 2, and Cruise Control. Default **TLS 1.3-only** enforcement between Kafka and clients is scheduled for **Strimzi `1.6.0`**, while **`ML-DSA`** certificate signing is explicitly deferred to a follow-up proposal.",
+  "products": [
+    {
+      "name": "Strimzi 1.4.0 Java 25.0.5 Runtime Images",
+      "type": "Kubernetes Operator for Apache Kafka",
+      "surface": "Broker · Controller · Operator · Connect · MM2 · Bridge TLS 1.3",
+      "status": "ready",
+      "statusLabel": "Java 25.0.5 PQHKE Runtime Shipped (1.4.0)",
+      "details": [
+        "PR `#13344` (fixing `#13330`, merged Nov 5, 2026 ahead of `1.4.0` on Dec 14, 2026) bumped the container runtime to Java `25.0.5` (Oct 20, 2026) specifically to bring `X25519MLKEM768` post-quantum hybrid key exchange support under Proposal `#159`.",
+        "Connections negotiate `X25519MLKEM768` over TLS 1.3 when both peers support it, with transparent classical fallback; certificates remain classical."
+      ]
+    },
+    {
+      "name": "Default TLS 1.3-Only Enforcement & ML-DSA Certs",
+      "type": "Kafka Listener Policy & PKI",
+      "surface": "Kafka Listeners · Cluster CA Certificate Signing",
+      "status": "in-progress",
+      "statusLabel": "TLS 1.3 Default in 1.6.0 · ML-DSA Deferred",
+      "details": [
+        "The `1.4.0` release notes announce that starting with **Strimzi `1.6.0`**, Kafka-to-client connections will allow **TLS 1.3 only** by default (older TLS versions opt-in).",
+        "Proposal `#159` marks `ML-DSA` (FIPS 204) certificate signing as a separate future proposal; tracking issue `#13166` remains open for remaining sub-tasks."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub: strimzi-kafka-operator 1.4.0 Release Notes (Dec 14, 2026)",
+      "url": "https://github.com/strimzi/strimzi-kafka-operator/releases/tag/1.4.0"
+    },
+    {
+      "label": "GitHub: strimzi-kafka-operator PR #13344 — Bump Java 25 runtime for PQHKE",
+      "url": "https://github.com/strimzi/strimzi-kafka-operator/pull/13344"
+    },
+    {
+      "label": "GitHub: Strimzi Proposal #159 — Post-Quantum Hybrid Key Exchange",
+      "url": "https://github.com/strimzi/proposals/blob/main/159-post-quantum-hybrid-key-exchange.md"
+    },
+    {
+      "label": "GitHub: strimzi-kafka-operator#13166 — PQHKE Tracking Issue",
+      "url": "https://github.com/strimzi/strimzi-kafka-operator/issues/13166"
+    }
+  ]
+}
