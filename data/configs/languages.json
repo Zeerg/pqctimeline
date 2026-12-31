@@ -5268,5 +5268,246 @@
         "url": "https://github.com/ngtcp2/ngtcp2/blob/v1.27.1/examples/util_wolfssl.cc"
       }
     ]
+  },
+  {
+    "id": "s2n-quic-rust-pqc",
+    "name": "s2n-quic (Rust QUIC · default_pq & cnsa_2)",
+    "category": "lang",
+    "lang": "rust",
+    "filename": "s2n_quic_pqc.rs",
+    "minVersion": "s2n-quic v1.94.0+ (PR #3185 · Rust 1.95+)",
+    "support": "Default On (s2n-tls default_pq)",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "s2n-quic",
+      "s2n-tls",
+      "aws",
+      "rust",
+      "quic",
+      "http3",
+      "default_pq",
+      "cnsa_2",
+      "MLKEM1024"
+    ],
+    "summary": "Configures AWS `s2n-quic` `v1.94.0+` servers using the new default `s2n-tls` `default_pq` policy (`security_policy_20251014`, PR #3185) or strict `cnsa_2` (`security_policy_20260219`, pure `MLKEM1024`).",
+    "note": "PR #3185 (shipped in `s2n-quic v1.94.0`, Dec 23, 2026) switched `s2n-quic-tls`'s non-FIPS default from classical to `s2n_tls::security::DEFAULT_PQ` (`security_policy_20251014`, offering `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`). On Windows MSVC targets, `s2n-quic-tls-default` falls back to `s2n-quic-rustls`. For strict CNSA 2.0 (`cnsa_2` / `security_policy_20260219`, `S2N_TLS13` + `S2N_FIPS_140_3` + `s2n_pure_mlkem_1024` + `ecc_preferences_null`), enable feature `provider-tls-s2n` and apply `Policy::from_version(\"cnsa_2\")` via `config_mut().set_security_policy(...)`.",
+    "verify": {
+      "hybrid": "cargo tree -p s2n-quic -p s2n-tls",
+      "cnsa2": "cargo tree -p s2n-quic -p s2n-tls",
+      "compat": "cargo tree -p s2n-quic -p s2n-tls"
+    },
+    "templates": {
+      "hybrid": [
+        "// Cargo.toml: s2n-quic = \"1.94\" (v1.94.0+ defaults to s2n-tls DEFAULT_PQ on Unix/GNU)",
+        "use s2n_quic::Server;",
+        "use std::error::Error;",
+        "",
+        "pub fn start_pqc_quic_server(cert_pem: &str, key_pem: &str) -> Result<Server, Box<dyn Error>> {",
+        "    // Server endpoint for {{domain}} uses security_policy_20251014 (X25519MLKEM768 first)",
+        "    let server = Server::builder()",
+        "        .with_tls((cert_pem, key_pem))?",
+        "        .with_io(\"0.0.0.0:4433\")?",
+        "        .start()?;",
+        "    Ok(server)",
+        "}"
+      ],
+      "cnsa2": [
+        "// Cargo.toml:",
+        "//   s2n-quic = { version = \"1.94\", features = [\"provider-tls-s2n\"] }",
+        "//   s2n-tls = { version = \"0.3.44\", features = [\"quic\", \"pq\"] }",
+        "use s2n_quic::provider::tls::s2n_tls::Server as S2nTlsServer;",
+        "use s2n_quic::Server;",
+        "use s2n_tls::connection::Connection;",
+        "use s2n_tls::security::Policy;",
+        "use std::error::Error;",
+        "",
+        "pub fn start_cnsa2_quic_server(cert_pem: &str, key_pem: &str) -> Result<Server, Box<dyn Error>> {",
+        "    // cnsa_2 maps to security_policy_20260219 (TLS 1.3, FIPS 140-3, pure MLKEM1024 only)",
+        "    let cnsa2 = Policy::from_version(\"cnsa_2\")?;",
+        "    let mut tls = S2nTlsServer::builder().with_certificate(cert_pem, key_pem)?;",
+        "    tls.config_mut().set_security_policy(&cnsa2)?;",
+        "    let server = Server::builder()",
+        "        .with_tls(tls.build()?)?",
+        "        .with_io(\"0.0.0.0:4433\")?",
+        "        .start()?;",
+        "    Ok(server)",
+        "}",
+        "",
+        "pub fn assert_cnsa2_kem(conn: &Connection) -> Result<(), &'static str> {",
+        "    match conn.kem_group_name() {",
+        "        Some(\"MLKEM1024\") => Ok(()),",
+        "        _ => Err(\"expected pure MLKEM1024 for {{domain}}\"),",
+        "    }",
+        "}"
+      ],
+      "compat": [
+        "// Cargo.toml: s2n-quic = { version = \"1.94\", features = [\"provider-tls-s2n\"] }",
+        "// QUIC mandates TLS 1.3; DEFAULT_PQ offers hybrid ML-KEM with classical ECDHE fallback",
+        "use s2n_quic::provider::tls::s2n_tls::Server as S2nTlsServer;",
+        "use s2n_quic::Server;",
+        "use std::error::Error;",
+        "",
+        "pub fn start_compat_quic_server(cert_pem: &str, key_pem: &str) -> Result<Server, Box<dyn Error>> {",
+        "    let tls = S2nTlsServer::builder()",
+        "        .with_certificate(cert_pem, key_pem)?",
+        "        .with_application_protocols([b\"h3\"])?",
+        "        .build()?;",
+        "    let server = Server::builder()",
+        "        .with_tls(tls)?",
+        "        .with_io(\"0.0.0.0:4433\")?",
+        "        .start()?;",
+        "    Ok(server)",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "AWS s2n-quic Release v1.94.0 (Dec 23, 2026)",
+        "url": "https://github.com/aws/s2n-quic/releases/tag/v1.94.0"
+      },
+      {
+        "label": "AWS s2n-quic PR #3185 (Switch to default_pq TLS Policy by Default)",
+        "url": "https://github.com/aws/s2n-quic/pull/3185"
+      },
+      {
+        "label": "AWS s2n-quic Source: quic/s2n-quic-tls/src/lib.rs (v1.94.0)",
+        "url": "https://github.com/aws/s2n-quic/blob/v1.94.0/quic/s2n-quic-tls/src/lib.rs"
+      },
+      {
+        "label": "AWS s2n-tls Usage Guide: Post-Quantum Cryptography",
+        "url": "https://aws.github.io/s2n-tls/usage-guide/ch16-post-quantum.html"
+      },
+      {
+        "label": "AWS s2n-tls Source: s2n_security_policies.c (default_pq & cnsa_2)",
+        "url": "https://github.com/aws/s2n-tls/blob/main/tls/s2n_security_policies.c"
+      }
+    ]
+  },
+  {
+    "id": "grpc-core-pqc",
+    "name": "gRPC Core / C++ (v1.86.1+ ML-KEM & ML-DSA)",
+    "category": "lang",
+    "lang": "cpp",
+    "filename": "grpc_pqc_server.cc",
+    "minVersion": "gRPC v1.86.1+ (BoringSSL or OpenSSL 3.5+)",
+    "support": "Native Key-Exchange Groups & ML-DSA",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "grpc",
+      "cpp",
+      "ml-kem",
+      "X25519MLKEM768",
+      "MLKEM1024",
+      "ml-dsa",
+      "boringssl",
+      "openssl-3.5"
+    ],
+    "summary": "Configures gRPC C++ `TlsServerCredentialsOptions` (`v1.86.1+`) with explicit `set_key_exchange_groups` (`GRPC_TLS_GROUP_X25519_MLKEM768`, `GRPC_TLS_GROUP_MLKEM1024`) and `set_signature_algorithms` (`GRPC_TLS_SIGNATURE_ALGORITHM_ML_DSA_*`).",
+    "note": "gRPC `v1.86.1` (Dec 14, 2026) added `set_signature_algorithms` (PR #44195) and prepended `mldsa87:mldsa65:mldsa44` to `kDefaultSignatureAlgorithms` when built with BoringSSL or OpenSSL `>= 3.5` (PR #44208). `kDefaultBoringSSLKeyExchangeGroups` defaults to `X25519MLKEM768:X25519:P-256:P-384:P-521`. Note that gRPC marks `TlsServerCredentialsOptions` and `set_signature_algorithms` experimental while `draft-ietf-tls-mldsa` is finalized, and exposes `peer_info.negotiated_key_exchange_group` for custom verification checks.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:50051 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:50051 -servername {{domain}} -tls1_3 -groups MLKEM1024 -brief </dev/null",
+      "compat": "openssl s_client -connect {{domain}}:50051 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "// grpc_pqc_server.cc — gRPC C++ v1.86.1+ Hybrid Modern ({{domain}}:50051)",
+        "#include <grpcpp/security/server_credentials.h>",
+        "#include <grpcpp/security/tls_certificate_provider.h>",
+        "#include <grpcpp/security/tls_credentials_options.h>",
+        "",
+        "std::shared_ptr<grpc::ServerCredentials> BuildHybridCreds(",
+        "    const std::string& key_path, const std::string& cert_path) {",
+        "  auto provider = std::make_shared<grpc::experimental::FileWatcherCertificateProvider>(",
+        "      key_path, cert_path, /*refresh_interval_sec=*/60);",
+        "  auto opts = grpc::experimental::TlsServerCredentialsOptions::Create(provider);",
+        "  if (!opts.ok()) return nullptr;",
+        "  opts->set_min_tls_version(TLS1_3);",
+        "  opts->set_key_exchange_groups({",
+        "      GRPC_TLS_GROUP_X25519_MLKEM768,",
+        "      GRPC_TLS_GROUP_X25519,",
+        "      GRPC_TLS_GROUP_SECP256R1,",
+        "  });",
+        "  opts->set_signature_algorithms({",
+        "      GRPC_TLS_SIGNATURE_ALGORITHM_ML_DSA_65,",
+        "      GRPC_TLS_SIGNATURE_ALGORITHM_ECDSA_SECP256R1_SHA256,",
+        "  });",
+        "  return grpc::experimental::TlsServerCredentials(*opts);",
+        "}"
+      ],
+      "cnsa2": [
+        "// grpc_pqc_server.cc — gRPC C++ v1.86.1+ CNSA 2.0 pure MLKEM1024 ({{domain}}:50051)",
+        "#include <grpcpp/security/server_credentials.h>",
+        "#include <grpcpp/security/tls_certificate_provider.h>",
+        "#include <grpcpp/security/tls_credentials_options.h>",
+        "",
+        "std::shared_ptr<grpc::ServerCredentials> BuildCnsa2Creds(",
+        "    const std::string& key_path, const std::string& cert_path) {",
+        "  auto provider = std::make_shared<grpc::experimental::FileWatcherCertificateProvider>(",
+        "      key_path, cert_path, /*refresh_interval_sec=*/60);",
+        "  auto opts = grpc::experimental::TlsServerCredentialsOptions::Create(provider);",
+        "  if (!opts.ok()) return nullptr;",
+        "  opts->set_min_tls_version(TLS1_3);",
+        "  opts->set_key_exchange_groups({",
+        "      GRPC_TLS_GROUP_MLKEM1024,",
+        "  });",
+        "  opts->set_signature_algorithms({",
+        "      GRPC_TLS_SIGNATURE_ALGORITHM_ML_DSA_87,",
+        "      GRPC_TLS_SIGNATURE_ALGORITHM_ECDSA_SECP384R1_SHA384,",
+        "  });",
+        "  return grpc::experimental::TlsServerCredentials(*opts);",
+        "}"
+      ],
+      "compat": [
+        "// grpc_pqc_server.cc — gRPC C++ v1.86.1+ Transitional ({{domain}}:50051)",
+        "#include <grpcpp/security/server_credentials.h>",
+        "#include <grpcpp/security/tls_certificate_provider.h>",
+        "#include <grpcpp/security/tls_credentials_options.h>",
+        "",
+        "std::shared_ptr<grpc::ServerCredentials> BuildCompatCreds(",
+        "    const std::string& key_path, const std::string& cert_path) {",
+        "  auto provider = std::make_shared<grpc::experimental::FileWatcherCertificateProvider>(",
+        "      key_path, cert_path, /*refresh_interval_sec=*/60);",
+        "  auto opts = grpc::experimental::TlsServerCredentialsOptions::Create(provider);",
+        "  if (!opts.ok()) return nullptr;",
+        "  opts->set_min_tls_version(TLS1_2);",
+        "  opts->set_key_exchange_groups({",
+        "      GRPC_TLS_GROUP_X25519_MLKEM768,",
+        "      GRPC_TLS_GROUP_X25519,",
+        "      GRPC_TLS_GROUP_SECP256R1,",
+        "      GRPC_TLS_GROUP_SECP384R1,",
+        "  });",
+        "  return grpc::experimental::TlsServerCredentials(*opts);",
+        "}"
+      ]
+    },
+    "references": [
+      {
+        "label": "gRPC Release v1.86.1 (Dec 14, 2026)",
+        "url": "https://github.com/grpc/grpc/releases/tag/v1.86.1"
+      },
+      {
+        "label": "gRPC PR #44195 (Signature Algorithm Configuration)",
+        "url": "https://github.com/grpc/grpc/pull/44195"
+      },
+      {
+        "label": "gRPC PR #44208 (Add ML-DSA to kDefaultSignatureAlgorithms)",
+        "url": "https://github.com/grpc/grpc/pull/44208"
+      },
+      {
+        "label": "gRPC Source: src/core/tsi/ssl_transport_security.cc (v1.86.1)",
+        "url": "https://github.com/grpc/grpc/blob/v1.86.1/src/core/tsi/ssl_transport_security.cc"
+      },
+      {
+        "label": "gRPC Header: include/grpcpp/security/tls_credentials_options.h (v1.86.1)",
+        "url": "https://github.com/grpc/grpc/blob/v1.86.1/include/grpcpp/security/tls_credentials_options.h"
+      },
+      {
+        "label": "gRPC Header: include/grpc/grpc_security_constants.h (v1.86.1)",
+        "url": "https://github.com/grpc/grpc/blob/v1.86.1/include/grpc/grpc_security_constants.h"
+      }
+    ]
   }
 ]

@@ -2882,5 +2882,118 @@
         "url": "https://www.postgresql.org/docs/18/runtime-config-connection.html"
       }
     ]
+  },
+  {
+    "id": "opentelemetry-collector-pqc",
+    "name": "OpenTelemetry Collector (configtls)",
+    "category": "k8s",
+    "lang": "yaml",
+    "filename": "otel-collector-pqc.yaml",
+    "minVersion": "OTel Collector v0.139.0+ (Go 1.24+ · PR #13992)",
+    "support": "Non-FIPS Hybrid Opt-In",
+    "cnsa2Kem": "not-explicit",
+    "cnsa2Gap": {
+      "reason": "config/configtls tlsCurveTypes (curves_nofips.go / curves_fips.go) allowlists only P256, P384, P521, X25519, and (outside requirefips builds) X25519MLKEM768; SecP384r1MLKEM1024 is rejected at config load.",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector/blob/main/config/configtls/curves_nofips.go"
+    },
+    "supportTone": "emerald",
+    "tags": [
+      "opentelemetry",
+      "otel-collector",
+      "kubernetes",
+      "otlp",
+      "configtls",
+      "curve_preferences",
+      "X25519MLKEM768",
+      "fips"
+    ],
+    "summary": "Configures OTLP gRPC receivers and exporters with `configtls` `curve_preferences` including `X25519MLKEM768` (added in PR #13992 / `v0.139.0+`) while accounting for `requirefips` build exclusions.",
+    "note": "In `config/configtls/curves_nofips.go`, `X25519MLKEM768` is accepted alongside `P256`, `P384`, `P521`, and `X25519`. In `requirefips` builds (`curves_fips.go`), both `X25519` and `X25519MLKEM768` are removed from `tlsCurveTypes` and fail validation on startup. When configuring server mTLS, use `client_ca_file` rather than `ca_file` (enforced by the `pkg.configtls.ValidateServerCAFile` beta feature gate).",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:4317 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:4317 -servername {{domain}} -tls1_3 -brief </dev/null",
+      "compat": "openssl s_client -connect {{domain}}:4317 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "# otel-collector-pqc.yaml — Hybrid Modern (non-requirefips builds, v0.139.0+)",
+        "receivers:",
+        "  otlp:",
+        "    protocols:",
+        "      grpc:",
+        "        endpoint: 0.0.0.0:4317",
+        "        tls:",
+        "          cert_file: /etc/otel/certs/{{domain_slug}}.crt",
+        "          key_file: /etc/otel/certs/{{domain_slug}}.key",
+        "          client_ca_file: /etc/otel/certs/ca.crt",
+        "          min_version: \"1.3\"",
+        "          curve_preferences:",
+        "            - X25519MLKEM768",
+        "            - X25519",
+        "            - P256",
+        "",
+        "exporters:",
+        "  otlp:",
+        "    endpoint: {{domain}}:4317",
+        "    tls:",
+        "      ca_file: /etc/otel/certs/ca.crt",
+        "      min_version: \"1.3\"",
+        "      curve_preferences:",
+        "        - X25519MLKEM768",
+        "        - X25519"
+      ],
+      "cnsa2": [
+        "# otel-collector-pqc.yaml — FIPS / requirefips curve baseline (P384 / P521 only)",
+        "# Note: configtls rejects SecP384r1MLKEM1024 and strips X25519MLKEM768 under -tags requirefips",
+        "receivers:",
+        "  otlp:",
+        "    protocols:",
+        "      grpc:",
+        "        endpoint: 0.0.0.0:4317",
+        "        tls:",
+        "          cert_file: /etc/otel/certs/{{domain_slug}}.crt",
+        "          key_file: /etc/otel/certs/{{domain_slug}}.key",
+        "          client_ca_file: /etc/otel/certs/ca.crt",
+        "          min_version: \"1.3\"",
+        "          curve_preferences:",
+        "            - P384",
+        "            - P521"
+      ],
+      "compat": [
+        "# otel-collector-pqc.yaml — Transitional (TLS 1.2 + TLS 1.3, non-requirefips builds)",
+        "receivers:",
+        "  otlp:",
+        "    protocols:",
+        "      grpc:",
+        "        endpoint: 0.0.0.0:4317",
+        "        tls:",
+        "          cert_file: /etc/otel/certs/{{domain_slug}}.crt",
+        "          key_file: /etc/otel/certs/{{domain_slug}}.key",
+        "          min_version: \"1.2\"",
+        "          curve_preferences:",
+        "            - X25519MLKEM768",
+        "            - X25519",
+        "            - P256",
+        "            - P384"
+      ]
+    },
+    "references": [
+      {
+        "label": "OpenTelemetry Collector PR #13992 (FIPS/non-FIPS TLS Curves)",
+        "url": "https://github.com/open-telemetry/opentelemetry-collector/pull/13992"
+      },
+      {
+        "label": "OpenTelemetry Collector Source: config/configtls/curves_nofips.go",
+        "url": "https://github.com/open-telemetry/opentelemetry-collector/blob/main/config/configtls/curves_nofips.go"
+      },
+      {
+        "label": "OpenTelemetry Collector Source: config/configtls/curves_fips.go",
+        "url": "https://github.com/open-telemetry/opentelemetry-collector/blob/main/config/configtls/curves_fips.go"
+      },
+      {
+        "label": "OpenTelemetry Collector configtls README",
+        "url": "https://github.com/open-telemetry/opentelemetry-collector/blob/main/config/configtls/README.md"
+      }
+    ]
   }
 ]
