@@ -1,0 +1,48 @@
+{
+  "id": "nextcloud",
+  "name": "Nextcloud",
+  "group": "cloud-tech",
+  "cryptoStack": "RSA-2048 OAEP (E2EE) · AES-128-GCM · RSA-4096 (SSE) · RSA-2048 / ECDSA P-256",
+  "posture": "No native post-quantum cryptography shipped; E2EE metadata wrapping (RSA-2048), SSE key wrapping (RSA-4096), and identity proofs (RSA-2048/P-256) are tracked as classical in open GitHub issues",
+  "roadmapUrl": "https://github.com/nextcloud/server/issues/61484",
+  "updated": "2026-12-31",
+  "summary": "Self-hosted collaboration platform **Nextcloud** currently uses classical asymmetric cryptography across its application-layer encryption features, with no native `ML-KEM` or `ML-DSA` support shipped. Open tracking issue **`nextcloud/server#61484`** (opened Jun 21, 2026; triaged by maintainers Dec 2, 2026) documents **RSA-2048 OAEP** metadata key exchange and **AES-128-GCM** file encryption in E2EE (also tracked in **`end_to_end_encryption_rfc#65`**), **RSA-4096** key wrapping in Server-Side Encryption (SSE), and **RSA-2048 / ECDSA P-256** identity proof keys.",
+  "products": [
+    {
+      "name": "Nextcloud End-to-End Encryption (E2EE)",
+      "type": "Client-Side Encrypted Cloud Storage",
+      "surface": "Metadata Key Exchange · File Encryption · E2EE RFC",
+      "status": "impacted",
+      "statusLabel": "Classical RSA-2048 & AES-128-GCM",
+      "details": [
+        "E2EE wraps folder metadata keys using `RSA-2048 OAEP` and encrypts files with `AES-128-GCM`, exposing historical ciphertexts to harvest-now-decrypt-later attacks and falling short of 128-bit post-quantum symmetric margins.",
+        "Algorithm agility and key upgrades are tracked under `nextcloud/end_to_end_encryption_rfc#65` (currently proposing classical `RSA-4096` or `Ed25519` ahead of NIST's 2030 RSA-2048 deprecation), with no `ML-KEM` hybrid PR merged."
+      ]
+    },
+    {
+      "name": "Nextcloud Server-Side Encryption (SSE) & Identity Proofs",
+      "type": "Application-Layer Storage & Auth Crypto",
+      "surface": "PHP Server Key Wrapping · Identity Proof Keys",
+      "status": "impacted",
+      "statusLabel": "Classical RSA-4096 / RSA-2048 / P-256",
+      "details": [
+        "Server-Side Encryption key wrapping uses `RSA-4096` and identity proof keys use `RSA-2048` / `ECDSA P-256`; maintainers noted in `#61484` that Nextcloud relies on `phpseclib`, and a contributor flagged Nov 18, 2026 that `phpseclib` has no foreseeable PQC roadmap.",
+        "Transport-layer TLS 1.3 hybrid key exchange depends entirely on the administrator's reverse proxy (e.g., NGINX/Apache with OpenSSL 3.5+)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GitHub: nextcloud/server#61484 — Post-Quantum Cryptography readiness",
+      "url": "https://github.com/nextcloud/server/issues/61484"
+    },
+    {
+      "label": "GitHub: nextcloud/end_to_end_encryption_rfc#65 — Change private key algorithm",
+      "url": "https://github.com/nextcloud/end_to_end_encryption_rfc/issues/65"
+    },
+    {
+      "label": "Nextcloud Admin Manual: Encryption Configuration",
+      "url": "https://docs.nextcloud.com/server/latest/admin_manual/configuration_files/encryption_configuration.html"
+    }
+  ]
+}
