@@ -123,8 +123,21 @@
     globalSearchMeta: document.getElementById('globalSearchMeta'),
     themeToggle: document.getElementById('themeToggle'),
     themeLabel: document.getElementById('themeLabel'),
-    toast: document.getElementById('toast')
+    toast: document.getElementById('toast'),
+    updatePrompt: document.getElementById('updatePrompt')
   };
+
+  const versionApi = window.PqcVersionCheck || {
+    sanitizeBuildId: (v) => String(v || '').trim(),
+    appendAssetVersion: (p) => String(p || ''),
+    isNewerBuild: () => false,
+    buildRefreshUrl: (href) => String(href || '/'),
+    stripRefreshParam: () => null
+  };
+  const BUILD_ID = versionApi.sanitizeBuildId(document.documentElement.dataset.build || '');
+  let dismissedBuildId = '';
+  let lastVersionCheckMs = 0;
+  let versionCheckInFlight = false;
 
   let toastTimer = null;
 
@@ -268,9 +281,83 @@
 
   // ---------- Load JSON Files ----------
   async function fetchJson(path) {
-    const res = await fetch(path, { cache: 'no-cache' });
+    const url = versionApi.appendAssetVersion(path, BUILD_ID);
+    const res = await fetch(url, { cache: BUILD_ID ? 'default' : 'no-cache' });
     if (!res.ok) throw new Error(`Failed to load ${path} (${res.status})`);
     return res.json();
+  }
+
+  function showUpdatePrompt(remoteBuild) {
+    if (!el.updatePrompt || !remoteBuild || remoteBuild === dismissedBuildId) return;
+    const curShort = BUILD_ID.slice(0, 7);
+    const remShort = remoteBuild.slice(0, 7);
+    el.updatePrompt.innerHTML = `
+      <div class="update-prompt-head">
+        <span class="update-prompt-title-wrap">
+          <span class="update-prompt-dot" aria-hidden="true"></span>
+          <span class="update-prompt-title">New version available</span>
+        </span>
+        <span class="update-prompt-ver mono">${escapeHtml(curShort)} → ${escapeHtml(remShort)}</span>
+      </div>
+      <p class="update-prompt-body">Updated PQC data and site assets were just deployed. Refresh to load the latest version.</p>
+      <div class="update-prompt-actions">
+        <button type="button" class="btn btn-xs" data-update-action="dismiss">Later</button>
+        <button type="button" class="btn btn-primary btn-xs" data-update-action="refresh">Refresh now</button>
+      </div>
+    `;
+    el.updatePrompt.dataset.remoteBuild = remoteBuild;
+    el.updatePrompt.hidden = false;
+  }
+
+  async function checkForNewVersion(force = false) {
+    if (!BUILD_ID || versionCheckInFlight) return;
+    const now = Date.now();
+    if (!force && now - lastVersionCheckMs < 60000) return;
+    lastVersionCheckMs = now;
+    versionCheckInFlight = true;
+    try {
+      const res = await fetch(`version.json?t=${now}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const payload = await res.json();
+      const remoteBuild = versionApi.sanitizeBuildId(payload && payload.build);
+      if (versionApi.isNewerBuild(BUILD_ID, remoteBuild)) {
+        showUpdatePrompt(remoteBuild);
+      }
+    } catch {
+      // Ignore transient network errors during background version checks
+    } finally {
+      versionCheckInFlight = false;
+    }
+  }
+
+  function initVersionCheck() {
+    const cleaned = versionApi.stripRefreshParam(window.location.href);
+    if (cleaned) {
+      try {
+        history.replaceState(null, '', cleaned);
+      } catch {
+        // Ignore history API restrictions
+      }
+    }
+    if (!BUILD_ID) return;
+    if (el.updatePrompt) {
+      el.updatePrompt.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-update-action]');
+        if (!btn) return;
+        const action = btn.dataset.updateAction;
+        const remoteBuild = el.updatePrompt.dataset.remoteBuild || '';
+        if (action === 'dismiss') {
+          dismissedBuildId = remoteBuild;
+          el.updatePrompt.hidden = true;
+        } else if (action === 'refresh') {
+          window.location.replace(versionApi.buildRefreshUrl(window.location.href, remoteBuild));
+        }
+      });
+    }
+    window.setTimeout(() => { checkForNewVersion(true); }, 1500);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForNewVersion(false);
+    });
   }
 
   async function loadAllData() {
@@ -3546,6 +3633,7 @@
 
   async function init() {
     initTheme();
+    initVersionCheck();
     try {
       await loadAllData();
       hydrateFromHash();
