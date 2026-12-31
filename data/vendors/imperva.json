@@ -1,0 +1,48 @@
+{
+  "id": "imperva",
+  "name": "Imperva",
+  "group": "net-sec",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 (FIPS 203) · Client-to-Edge & Edge-to-Origin WAF Proxy",
+  "posture": "Cloud WAF enables hybrid X25519MLKEM768 by default on all client-to-edge TLS 1.3 connections and added edge-to-origin X25519MLKEM768 in the Oct 4, 2026 release (auto-on for new sites, opt-in via UI or /v3/sites/origin-pqc API)",
+  "roadmapUrl": "https://www.imperva.com/blog/harvest-now-decrypt-later-post-quantum-tls/",
+  "updated": "2026-12-31",
+  "summary": "Imperva (Thales-owned Cloud WAF and application security provider; tracked separately from `thales.json`, which covers Luna HSM, CipherTrust Manager, and SafeNet smart cards) delivers end-to-end hybrid post-quantum TLS (`X25519MLKEM768`, combining `X25519` with `FIPS 203` `ML-KEM-768`) across its Cloud WAF proxy. Client-to-edge negotiation is enabled by default on all Cloud WAF sites with no premium SKU or configuration change. With the October 4, 2026 release (blog published October 5, 2026), Imperva extended `X25519MLKEM768` to the edge-to-origin leg—automatically enabled for sites created on or after October 4, 2026, and opt-in for existing sites via the Cloud Security Console or the `/v3/sites/origin-pqc` API—with graceful classical fallback when an origin lacks PQC support (typically `OpenSSL 3.5+`).",
+  "products": [
+    {
+      "name": "Imperva Cloud WAF — Client-to-Edge TLS",
+      "type": "Cloud WAF / Application Security Edge",
+      "surface": "TLS 1.3 · X25519MLKEM768 (Default)",
+      "status": "ready",
+      "statusLabel": "GA (Default on All Sites)",
+      "details": [
+        "Every `TLS 1.3` connection from a PQC-capable client to Imperva negotiates hybrid `X25519MLKEM768` by default with zero configuration and no separate SKU.",
+        "Clients that do not support hybrid post-quantum key exchange fall back gracefully to classical TLS."
+      ]
+    },
+    {
+      "name": "Imperva Cloud WAF — Edge-to-Origin TLS",
+      "type": "Cloud WAF Reverse Proxy Backend Leg",
+      "surface": "TLS 1.3 · X25519MLKEM768 · /v3/sites/origin-pqc API",
+      "status": "ready",
+      "statusLabel": "GA (Oct 4, 2026 Release)",
+      "details": [
+        "Sites created on or after October 4, 2026 automatically negotiate `X25519MLKEM768` to capable origins (e.g., `OpenSSL 3.5+`).",
+        "Existing sites remain classical until enabled under `SSL/TLS Configuration > Origin connection security` or via the `/v3/sites/origin-pqc` API; origins without hybrid support fall back to classical TLS without disruption."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Imperva Blog: Harvest Now, Decrypt Later — End-to-End PQC TLS (Oct 5, 2026)",
+      "url": "https://www.imperva.com/blog/harvest-now-decrypt-later-post-quantum-tls/"
+    },
+    {
+      "label": "Thales Cloud Application Security Docs: PQC Support",
+      "url": "https://docs-cybersec.thalesgroup.com/bundle/cloud-application-security/page/pqc-support.htm"
+    },
+    {
+      "label": "Thales Cloud Application Security Release Notes (July 19, 2026)",
+      "url": "https://docs-cybersec.thalesgroup.com/bundle/cloud-application-security/page/release-notes/2026-07-19.htm"
+    }
+  ]
+}

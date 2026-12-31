@@ -1,0 +1,43 @@
+{
+  "id": "trusted-computing-group",
+  "name": "Trusted Computing Group (TCG)",
+  "group": "hw-pki",
+  "cryptoStack": "TPM 2.0 Library v1.85 · PC Client PTP 1.07 · ML-KEM · ML-DSA",
+  "posture": "TPM 2.0 v1.85 (Mar 2026) and PTP 1.07 define the PQC-ready TPM baseline; hardware availability depends on silicon vendors",
+  "roadmapUrl": "https://www.trustedcomputinggroup.org/news/new-computing-specification-implements-pqc-measures-to-protect-users-from-quantum-attacks",
+  "updated": "2026-12-31",
+  "summary": "The Trusted Computing Group (TCG) published `TPM 2.0 Library Specification v1.85` (March 22, 2026) adding `ML-KEM` (including Endorsement Keys) and `ML-DSA` (including Attestation Keys), paired with `PC Client Platform TPM Profile (PTP) 1.07` to standardize what qualifies as a \"PQC-ready\" versus field-upgradable TPM.",
+  "products": [
+    {
+      "name": "TPM 2.0 Library v1.85 & PTP 1.07 Baseline",
+      "type": "Hardware Root-of-Trust Standard",
+      "surface": "ML-KEM Endorsement Keys · ML-DSA Attestation Keys",
+      "status": "in-progress",
+      "statusLabel": "Spec Published (Mar 2026) · Silicon Pending",
+      "details": [
+        "`TPM 2.0 v1.85` adds `ML-KEM` (for Endorsement Keys) and `ML-DSA` (for Attestation Keys) to anchor hardware identity and confidentiality against quantum attacks.",
+        "`PTP 1.07` distinguishes **PQC-ready** TPMs (full conformance to `v1.85` + errata mandatory commands/parameters) from **PQC-upgradable** TPMs that can be field-updated; actual shipping compliance depends on individual TPM silicon and firmware vendors."
+      ]
+    },
+    {
+      "name": "Pre-PTP 1.07 TPM 2.0 Modules",
+      "type": "Legacy Discrete & Firmware TPMs",
+      "surface": "RSA / ECC Endorsement & Attestation Keys",
+      "status": "impacted",
+      "statusLabel": "Classical Only · Check Upgradability",
+      "details": [
+        "Fielded TPM 2.0 chips built to older specifications rely on RSA/ECC keys unless the vendor explicitly commits to a field firmware upgrade path meeting `PTP 1.07`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "TCG News: New TPM 2.0 v1.85 Spec Implements PQC Measures (Mar 22, 2026)",
+      "url": "https://www.trustedcomputinggroup.org/news/new-computing-specification-implements-pqc-measures-to-protect-users-from-quantum-attacks"
+    },
+    {
+      "label": "TCG Blog: Is Your TPM Truly PQC Ready? (PTP 1.07 Baseline)",
+      "url": "https://www.trustedcomputinggroup.org/resources/blogs/is-your-tpm-truly-pqc-ready"
+    }
+  ]
+}

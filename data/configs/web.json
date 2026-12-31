@@ -2361,5 +2361,81 @@
         "url": "https://github.com/golang/go/issues/83640"
       }
     ]
+  },
+  {
+    "id": "quarkus-pqc",
+    "name": "Quarkus 3.39+ (TLS Registry PQC)",
+    "category": "web",
+    "lang": "properties",
+    "filename": "application.properties",
+    "minVersion": "Quarkus 3.39.0+ / 4.0.x (OpenSSL 3.5+ or JDK 27+)",
+    "support": "Native Opt-In Enforcement",
+    "cnsa2Kem": "configured",
+    "supportTone": "emerald",
+    "tags": [
+      "quarkus",
+      "java",
+      "jvm",
+      "tls-registry",
+      "X25519MLKEM768",
+      "SecP384r1MLKEM1024",
+      "pqc-enforcement-policy",
+      "openssl"
+    ],
+    "summary": "Configures Quarkus TLS Registry post-quantum key exchange groups (`quarkus.tls.key-exchange-groups`), enforcement policy (`relaxed`, `client-negotiated`, `strict`), and SSL engine fallback (`openssl` or JDK 27+).",
+    "note": "Setting `quarkus.tls.key-exchange-groups` alone leaves `quarkus.tls.pqc-enforcement-policy` at its default (`relaxed`), which selects the JDK SSL engine and ignores PQ groups on JDK < 27. Use `client-negotiated` or `strict` so Vert.x prefers JDK 27+ or falls back to the native OpenSSL 3.5+ engine (`netty-tcnative` + `libapr-1`). Native executables (`quarkus.native.enabled`) cannot load the OpenSSL engine and require a PQC-capable JDK SSL engine. In `strict` mode, specify only PQC-capable groups or Quarkus/Vert.x overrides the list at startup and rejects classical-only clients.",
+    "verify": {
+      "hybrid": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768 -brief </dev/null",
+      "cnsa2": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups SecP384r1MLKEM1024 -brief </dev/null",
+      "compat": "openssl s_client -connect {{domain}}:8443 -servername {{domain}} -tls1_3 -groups X25519MLKEM768:X25519 -brief </dev/null"
+    },
+    "templates": {
+      "hybrid": [
+        "# application.properties — Quarkus Hybrid Modern (3.39.0+ / 4.0.x)",
+        "# Hostname: {{domain}}",
+        "quarkus.http.ssl-port=8443",
+        "quarkus.tls.key-store.pem.0.cert=/etc/certs/{{domain_slug}}.crt",
+        "quarkus.tls.key-store.pem.0.key=/etc/certs/{{domain_slug}}.key",
+        "quarkus.tls.protocols=TLSv1.3",
+        "quarkus.tls.key-exchange-groups=X25519MLKEM768,X25519,P-256",
+        "quarkus.tls.pqc-enforcement-policy=client-negotiated"
+      ],
+      "cnsa2": [
+        "# application.properties — Quarkus CNSA 2.0 Strict (rejects non-PQC clients)",
+        "# Hostname: {{domain}}",
+        "quarkus.http.ssl-port=8443",
+        "quarkus.tls.key-store.pem.0.cert=/etc/certs/{{domain_slug}}.crt",
+        "quarkus.tls.key-store.pem.0.key=/etc/certs/{{domain_slug}}.key",
+        "quarkus.tls.protocols=TLSv1.3",
+        "quarkus.tls.key-exchange-groups=SecP384r1MLKEM1024",
+        "quarkus.tls.pqc-enforcement-policy=strict",
+        "# JVM < 27 requires OpenSSL 3.5+ (netty-tcnative + libapr-1); omit on JDK 27+",
+        "quarkus.tls.ssl-engine=openssl"
+      ],
+      "compat": [
+        "# application.properties — Quarkus Transitional (TLS 1.3 hybrid + TLS 1.2 fallback)",
+        "# Hostname: {{domain}}",
+        "quarkus.http.ssl-port=8443",
+        "quarkus.tls.key-store.pem.0.cert=/etc/certs/{{domain_slug}}.crt",
+        "quarkus.tls.key-store.pem.0.key=/etc/certs/{{domain_slug}}.key",
+        "quarkus.tls.protocols=TLSv1.3,TLSv1.2",
+        "quarkus.tls.key-exchange-groups=X25519MLKEM768,X25519,P-256,P-384",
+        "quarkus.tls.pqc-enforcement-policy=client-negotiated"
+      ]
+    },
+    "references": [
+      {
+        "label": "Quarkus TLS Registry Reference (Post-Quantum Cryptography)",
+        "url": "https://quarkus.io/guides/tls-registry-reference/"
+      },
+      {
+        "label": "Quarkus 3.39.0 tls-registry-reference.adoc (GitHub)",
+        "url": "https://github.com/quarkusio/quarkus/blob/3.39.0/docs/src/main/asciidoc/tls-registry-reference.adoc"
+      },
+      {
+        "label": "Quarkus Commit bf5bb841 (Wire PQC Key Exchange Through TLS Registry)",
+        "url": "https://github.com/quarkusio/quarkus/commit/bf5bb8415c96134c704c959c9a90f2a301cbde16"
+      }
+    ]
   }
 ]

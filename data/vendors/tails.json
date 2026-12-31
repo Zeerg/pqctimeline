@@ -1,0 +1,47 @@
+{
+  "id": "tails",
+  "name": "Tails OS (Tor Project)",
+  "group": "os-linux",
+  "cryptoStack": "Debian 13 (Trixie) · Tor 0.4.8.17+ · OpenSSL 3.5 LTS · Proposal 355",
+  "posture": "Tails 7.0+ inherits Debian 13 (OpenSSL 3.5) and Tor 0.4.8.17 hybrid X25519/ML-KEM-768 TLS; inner Tor circuits remain classical pending Proposal 355",
+  "roadmapUrl": "https://spec.torproject.org/proposals/355-revisiting-pq.html",
+  "updated": "2026-12-31",
+  "summary": "Tails `7.0` (September 18, 2025) rebased the amnesic privacy OS onto `Debian 13 (Trixie)` and upgraded the bundled Tor client to `0.4.8.17` — the first Tor version supporting `X25519`/`ML-KEM-768` hybrid handshakes in Tor's outermost TLS layer when built with `OpenSSL 3.5+` and connected to a PQC-capable guard node. Inner Tor circuit-extension handshakes remain classical pending Proposal 355.",
+  "products": [
+    {
+      "name": "Tails 7.0+ Outermost Tor TLS Layer",
+      "type": "Privacy Live OS / Anonymity Transport",
+      "surface": "Debian 13 (OpenSSL 3.5) · Tor 0.4.8.17 X25519/ML-KEM-768 TLS",
+      "status": "in-progress",
+      "statusLabel": "Hybrid TLS Supported · Guard Dependent",
+      "details": [
+        "`Tails 7.0` ships `Debian 13 (Trixie)`, `Tor Browser 14.5.7`, and `Tor 0.4.8.17` (which enables `X25519`/`ML-KEM-768` hybrid TLS handshakes when paired with `OpenSSL 3.5+`).",
+        "End-to-end hybrid protection on the outermost link depends on whether the selected Tor guard relay also runs `OpenSSL 3.5+` / Tor `0.4.8.17+`, per Tor Project's February 27, 2026 relay-operator call."
+      ]
+    },
+    {
+      "name": "Tor Inner Circuit-Extension Handshakes",
+      "type": "Multi-Hop Onion Routing Cryptography",
+      "surface": "ntor / ntorv3 (Classical Curve25519)",
+      "status": "impacted",
+      "statusLabel": "Classical · Proposal 355 Open",
+      "details": [
+        "Even when the outermost client-to-guard TLS hop uses hybrid `X25519MLKEM768`, inner onion-routing circuit extensions remain classical until Tor implements post-quantum circuit cryptography tracked in Proposal `355`."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Tor Project Blog: New Release — Tails 7.0 (Debian 13 & Tor 0.4.8.17, Sep 18, 2025)",
+      "url": "https://blog.torproject.org/new-release-tails-7_0/"
+    },
+    {
+      "label": "Tor Project Forum: Post-Quantum Cryptography in Tor's TLS Layer (Feb 27, 2026)",
+      "url": "https://forum.torproject.org/t/tor-relays-post-quantum-cryptography-in-tors-tls-layer-help-needed/21288"
+    },
+    {
+      "label": "Tor Design Proposal 355: Revisiting Post-Quantum Cryptography",
+      "url": "https://spec.torproject.org/proposals/355-revisiting-pq.html"
+    }
+  ]
+}

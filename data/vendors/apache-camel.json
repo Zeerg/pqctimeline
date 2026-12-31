@@ -1,0 +1,44 @@
+{
+  "id": "apache-camel",
+  "name": "Apache Camel",
+  "group": "cloud-tech",
+  "cryptoStack": "BouncyCastle PQC (ML-KEM · ML-DSA · SLH-DSA · LMS/HSS · XMSS/XMSSMT)",
+  "posture": "Apache Camel ships a native PQC component (since 4.12) for signing, verification, KEM, and key lifecycle management, plus a PQC data format (since 4.16) defaulting to ML-KEM payload encryption",
+  "roadmapUrl": "https://camel.apache.org/components/4.22.x/pqc-component.html",
+  "updated": "2026-12-31",
+  "summary": "Integration framework **Apache Camel** ships dedicated post-quantum cryptography tooling via its **`camel-pqc` component** (since **Camel `4.12`**) and **`pqc` data format** (since **Camel `4.16`**). Built on BouncyCastle parameter sets, the component provides `ML-DSA`, `SLH-DSA`, stateful hash-based (`LMS`/`HSS`, `XMSS`/`XMSSMT`), and `ML-KEM` operations alongside key lifecycle management, while the data format encrypts and decrypts message payloads with `MLKEM` by default.",
+  "products": [
+    {
+      "name": "Apache Camel PQC Component (pqc://)",
+      "type": "Enterprise Integration Framework",
+      "surface": "Signatures · Key Encapsulation · Key Lifecycle Management",
+      "status": "ready",
+      "statusLabel": "Shipped (Camel 4.12+)",
+      "details": [
+        "Supports NIST-standardized signature algorithms (`MLDSA`, `SLHDSA`, `LMS`, `HSS`, `XMSS`, `XMSSMT` with `statefulKeyWarningThreshold` exhaustion alerts) and experimental schemes (`FALCON`, `SNOVA`, `MAYO`, plus legacy `DILITHIUM` / `SPHINCSPLUS`).",
+        "Provides KEM shared-secret encapsulation/extraction (`MLKEM`, `BIKE`, `HQC`, `CMCE`, `SABER`, `FRODO`, `NTRU`, `NTRULPRime`, `SNTRUPrime`, `KYBER`) plus PEM/DER/PKCS#8/X.509 import/export and in-memory or file-based key stores."
+      ]
+    },
+    {
+      "name": "Apache Camel PQC Data Format",
+      "type": "Message Payload Encryption",
+      "surface": "Marshal / Unmarshal Route Payloads",
+      "status": "ready",
+      "statusLabel": "ML-KEM Default (Camel 4.16+)",
+      "details": [
+        "Encrypts and decrypts integration route payloads using post-quantum KEMs, defaulting `keyEncapsulationAlgorithm` to `MLKEM`.",
+        "Also exposes alternative KEM enum values (`BIKE`, `HQC`, `CMCE`, `SABER`, and others) for route-level experimentation and crypto-agility."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Apache Camel Docs: PQC Algorithms Component (4.22.x)",
+      "url": "https://camel.apache.org/components/4.22.x/pqc-component.html"
+    },
+    {
+      "label": "Apache Camel Docs: PQC Data Format (4.22.x)",
+      "url": "https://camel.apache.org/components/4.22.x/dataformats/pqc-dataformat.html"
+    }
+  ]
+}

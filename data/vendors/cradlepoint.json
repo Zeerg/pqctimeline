@@ -1,0 +1,47 @@
+{
+  "id": "cradlepoint",
+  "name": "Ericsson Cradlepoint",
+  "group": "net-sec",
+  "cryptoStack": "NetCloud OS 7.26.100 FR1 · SSH mlkem768x25519-sha256 (FIPS 203) · sntrup761x25519-sha512",
+  "posture": "NetCloud OS 7.26.100 FR1 (Oct 2026) adds hybrid post-quantum SSH key exchange (mlkem768x25519-sha256 and sntrup761x25519-sha512); public docs cover PQC for SSH sessions rather than IPsec VPN tunnels",
+  "roadmapUrl": "https://docs.cradlepoint.com/r/NetCloud-OS-Release-Notes/NetCloud-OS-Release-Notes-October-2026-7.26.100-FR1",
+  "updated": "2026-12-31",
+  "summary": "Ericsson Cradlepoint (enterprise 5G/LTE wireless WAN routers managed via NetCloud OS; tracked separately from Ericsson's core telecom radio authentication entry) added hybrid post-quantum cryptography to router SSH key exchange starting with `NetCloud OS 7.26.100 FR1` (October 2026). Documentation lists `mlkem768x25519-sha256` (NIST `FIPS 203` `ML-KEM-768` + `X25519`, compatible with OpenSSH 10.0+) and `sntrup761x25519-sha512` (NTRU Prime + `X25519`). Public Cradlepoint docs currently document PQC key exchange for SSH management sessions rather than IPsec VPN tunnels.",
+  "products": [
+    {
+      "name": "NetCloud OS — SSH Administrative Key Exchange",
+      "type": "Wireless WAN / 5G Edge Router OS",
+      "surface": "SSH · mlkem768x25519-sha256 · sntrup761x25519-sha512",
+      "status": "ready",
+      "statusLabel": "GA (NCOS 7.26.100 FR1, Oct 2026)",
+      "details": [
+        "Supports hybrid `mlkem768x25519-sha256` (`FIPS 203` `ML-KEM-768` + `X25519`, compatible with OpenSSH 10.0+) to protect router SSH administrative sessions against harvest-now, decrypt-later interception.",
+        "Also supports `sntrup761x25519-sha512` (NTRU Prime + `X25519`) hybrid SSH key exchange."
+      ]
+    },
+    {
+      "name": "NetCloud OS — IPsec VPN Tunnels",
+      "type": "Site-to-Site / Cellular WAN VPN",
+      "surface": "IPsec / IKEv2 · Classical Key Exchange Documented",
+      "status": "impacted",
+      "statusLabel": "No IPsec PQC Doc Yet",
+      "details": [
+        "Cradlepoint's public documentation covers PQC hybrid key exchange for SSH sessions rather than IPsec VPN tunnels; monitor future NetCloud OS release notes for `IKEv2` `ML-KEM` support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Cradlepoint Docs: NetCloud OS Release Notes — October 2026 (7.26.100 FR1)",
+      "url": "https://docs.cradlepoint.com/r/NetCloud-OS-Release-Notes/NetCloud-OS-Release-Notes-October-2026-7.26.100-FR1"
+    },
+    {
+      "label": "Cradlepoint Docs: SSH Post-Quantum Key Exchange Algorithms (mlkem768x25519-sha256 / sntrup761x25519-sha512)",
+      "url": "https://docs.cradlepoint.com/r/S8rIScm4vj0NW5p2TDUyzQ/R4kLBEL33AYMefBNjD4STg"
+    },
+    {
+      "label": "Cradlepoint Docs: NetCloud OS Security & Tunnel Configuration Reference",
+      "url": "https://docs.cradlepoint.com/r/qYGkluMpdZnvnaMOkkUmYQ/ALTBRTZgmN7i8XWiMalp7A"
+    }
+  ]
+}

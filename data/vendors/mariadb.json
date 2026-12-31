@@ -1,0 +1,48 @@
+{
+  "id": "mariadb",
+  "name": "MariaDB",
+  "group": "cloud-tech",
+  "cryptoStack": "TLS 1.3 X25519MLKEM768 (Host OpenSSL 3.5+) · MaxScale REST API (GnuTLS 3.8.10+)",
+  "posture": "MariaDB Server (10.8.1+ / backports 10.5.17, 10.6.9, 10.7.5) and MaxScale automatically negotiate X25519MLKEM768 on OSes with OpenSSL 3.5.0+; MaxScale REST API requires explicit admin_ssl_cipher with GnuTLS 3.8.10+",
+  "roadmapUrl": "https://mariadb.com/docs/server/security/encryption/data-in-transit-encryption/post-quantum-cryptography-in-mariadb-tls",
+  "updated": "2026-12-31",
+  "summary": "MariaDB documents post-quantum TLS 1.3 support for both **MariaDB Server** and **MariaDB MaxScale**. Because MariaDB delegates TLS operations to the system OpenSSL library, Server `10.8.1+` (backported to `10.5.17`, `10.6.9`, and `10.7.5`) and MaxScale database connections automatically negotiate **`X25519MLKEM768`** on hosts with **OpenSSL `3.5.0+`** without extra variables. MaxScale's REST API is **not** PQ-enabled by default and requires explicit `admin_ssl_cipher` configuration on **GnuTLS `3.8.10+`** built with PQC support.",
+  "products": [
+    {
+      "name": "MariaDB Server Data-in-Transit TLS 1.3",
+      "type": "Relational Database Server",
+      "surface": "Client-Server & Replication TLS 1.3 Connections",
+      "status": "ready",
+      "statusLabel": "X25519MLKEM768 via OpenSSL 3.5+",
+      "details": [
+        "MariaDB Server `10.8.1+` (backported to `10.5.17`, `10.6.9`, and `10.7.5`) automatically advertises and negotiates hybrid `X25519MLKEM768` over TLS 1.3 when linked against host OpenSSL `3.5.0` or newer, with no MariaDB system variable changes required.",
+        "Falls back transparently to classical key exchange for older clients; docs advise AES-256 for data-at-rest encryption against Grover's algorithm, and certificate signing remains classical."
+      ]
+    },
+    {
+      "name": "MariaDB MaxScale Proxy & REST API",
+      "type": "Database Proxy & Management Plane",
+      "surface": "Database TLS (OpenSSL) · REST API (GnuTLS)",
+      "status": "ready",
+      "statusLabel": "DB Auto (OpenSSL 3.5+) · REST Opt-In",
+      "details": [
+        "Database proxy TLS 1.3 connections inherit `X25519MLKEM768` automatically on operating systems shipping OpenSSL `3.5.0+`.",
+        "REST API PQC is disabled by default; enabling it requires setting `admin_ssl_cipher = NORMAL:-GROUP-ALL:+GROUP-MLKEM768:+GROUP-MLKEM1024:+GROUP-SECP256R1-MLKEM768:+GROUP-SECP384R1-MLKEM1024:+GROUP-X25519-MLKEM768:+GROUP-ALL` in `maxscale.cnf` on GnuTLS `3.8.10+` built with PQC support."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "MariaDB Docs: Post-Quantum Cryptography in MariaDB TLS",
+      "url": "https://mariadb.com/docs/server/security/encryption/data-in-transit-encryption/post-quantum-cryptography-in-mariadb-tls"
+    },
+    {
+      "label": "MariaDB Docs: Post-Quantum Cryptography in MaxScale",
+      "url": "https://mariadb.com/docs/maxscale/maxscale-security/post-quantum-cryptography-in-maxscale"
+    },
+    {
+      "label": "MariaDB.org Blog: Post-Quantum Cryptography in MariaDB: You Might Already Be Using It! (Dec 26, 2026)",
+      "url": "https://mariadb.org/post-quantum-cryptography-in-mariadb-you-might-already-be-using-it/"
+    }
+  ]
+}

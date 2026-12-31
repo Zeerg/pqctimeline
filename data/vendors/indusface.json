@@ -1,0 +1,44 @@
+{
+  "id": "indusface",
+  "name": "Indusface",
+  "group": "net-sec",
+  "cryptoStack": "AppTrana WAAP · TLS 1.3 X25519MLKEM768 (FIPS 203) · Client-to-Edge & Edge-to-Origin Default",
+  "posture": "AppTrana WAAP enables hybrid X25519MLKEM768 by default on browser-to-edge TLS 1.3 connections and offers it by default on edge-to-origin connections (updated Nov 20 / Dec 11, 2026), falling back cleanly for legacy clients or origins",
+  "roadmapUrl": "https://www.indusface.com/blog/apptrana-post-quantum-cryptography-support/",
+  "updated": "2026-12-31",
+  "summary": "Indusface (provider of the `AppTrana` Cloud WAAP platform) documented default hybrid post-quantum TLS key exchange (`X25519MLKEM768`, combining classical `X25519` with NIST `FIPS 203` `ML-KEM-768`) in updates dated November 20, 2026 and December 11, 2026. AppTrana enables `X25519MLKEM768` automatically for both the client-to-AppTrana leg and the AppTrana-to-origin offer without requiring customer tickets or configuration changes, while noting that actual negotiation on the backend leg depends on customers upgrading origin TLS stacks and testing intermediate firewalls or network devices.",
+  "products": [
+    {
+      "name": "AppTrana WAAP — Client-to-Edge TLS",
+      "type": "Cloud WAAP / WAF & API Protection",
+      "surface": "TLS 1.3 · X25519MLKEM768 (Default)",
+      "status": "ready",
+      "statusLabel": "GA (Default)",
+      "details": [
+        "Hybrid `X25519MLKEM768` is enabled by default on AppTrana edge connections with no ticket or configuration change required.",
+        "Modern browsers negotiate hybrid key exchange automatically while legacy browsers fall back seamlessly to classical TLS."
+      ]
+    },
+    {
+      "name": "AppTrana WAAP — Edge-to-Origin TLS",
+      "type": "Cloud WAAP Reverse Proxy Backend Leg",
+      "surface": "TLS 1.3 · X25519MLKEM768 (Offered by Default)",
+      "status": "ready",
+      "statusLabel": "Offered by Default (Origin-Dependent)",
+      "details": [
+        "AppTrana offers `X25519MLKEM768` by default on outbound connections to customer origin servers, activating automatically once the origin supports it.",
+        "Indusface notes customers remain responsible for upgrading origin servers and testing older firewalls or middleboxes along the origin path."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Indusface Blog: AppTrana Adds Post-Quantum Cryptography Support with X25519MLKEM768 (updated Nov 20, 2026)",
+      "url": "https://www.indusface.com/blog/apptrana-post-quantum-cryptography-support/"
+    },
+    {
+      "label": "Indusface Blog: Did AI Break Encryption? Both-Leg AppTrana PQC Coverage (Dec 11, 2026)",
+      "url": "https://www.indusface.com/blog/post-quantum-encryption-ai-risk/"
+    }
+  ]
+}
