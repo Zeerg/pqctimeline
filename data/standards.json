@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-31",
   "stages": [
     {
       "id": "blocked",
@@ -931,19 +931,27 @@
       "shortName": "NIST IR 8547 Transition",
       "domain": "Governance & Transition",
       "body": "NIST",
-      "specRef": "NIST IR 8547 (Final Oct 27, 2026)",
+      "specRef": "NIST IR 8547 (Oct 27, 2026) · Superseded Dec 30, 2026 by Crypto Transitions",
       "status": "spec-final",
       "stage": 3,
-      "statusLabel": "Spec Final · 2030/2035 Gates",
-      "targetWindow": "2030 Deprecation · 2035 Disallowance",
+      "statusLabel": "Superseded · Accelerated Dec 30",
+      "targetWindow": "P-256/Ed25519 Disallowed >2027 · RSA/P-384 Deprecated >2028 · Disallowed >2032",
       "wireImpact": "Lifecycle deprecation of RSA/ECDH/ECDSA across all FIPS 140-3 modules",
       "replaces": "112-bit / 128-bit Quantum-Vulnerable Classical Public-Key Crypto",
-      "blocker": "Finalized Oct 27, 2026; federal agencies and regulated enterprises must now execute multi-year migrations off RSA/ECDSA/ECDH (deprecated after 2030, disallowed after 2035) and accelerate per Dec 2026 NIST/NSA guidance.",
+      "blocker": "On December 30, 2026, NIST's overhauled Cryptographic Algorithm Transitions portal formally superseded NIST IR 8547 and SP 800-131A: ECC curves < 384 bits (including `P-256` and `Ed25519`) are deprecated now and disallowed after Dec 31, 2027 (legacy verify/recompute exception only); finite-field DH/MQV with FIPS 186-type parameters are disallowed now; `RSA`, `P-384`, and `P-521` are deprecated after Dec 31, 2028 and planned to be generally disallowed after Dec 31, 2032.",
       "impactedEcosystem": "US Federal Agencies, FIPS 140-3 CMVP Vendors, Cloud Providers, Financial & Critical Infrastructure Enterprises",
-      "mitigationNow": "Use NIST IR 8547 milestones to prioritize HNDL-exposed key establishment (`ML-KEM`) first, followed by long-lived code-signing/PKI roots (`ML-DSA`/`SLH-DSA`/`LMS`), and eliminate `RSA-2048`/`P-256` CA dependencies early.",
-      "summary": "Authoritative NIST transition report (Final Oct 27, 2026) establishing formal deprecation (2030) and disallowance (2035) schedules for quantum-vulnerable RSA, DH, ECDH, and ECDSA across federal and FIPS-validated systems.",
+      "mitigationNow": "Follow the Dec 30, 2026 NIST Cryptographic Algorithm Transitions schedule rather than the older 2030/2035 IR 8547 dates: eliminate `DSA`, deprecated DH groups (IKE `22`/`23`/`24`), EC pairings, and `< 384`-bit curves (`P-256`, `Ed25519`) immediately, and deploy `ML-KEM` (`FIPS 203`), `ML-DSA` (`FIPS 204`), and `SLH-DSA` (`FIPS 205`).",
+      "summary": "NIST IR 8547 (Final Oct 27, 2026) initially set 2030 deprecation and 2035 disallowance dates for quantum-vulnerable RSA/DH/ECDH/ECDSA. On December 30, 2026, NIST formally superseded those timelines (along with SP 800-131A) with its accelerated Cryptographic Algorithm Transitions schedule tied to Executive Order 14412 and frontier SI/AI cryptanalysis findings.",
       "url": "https://csrc.nist.gov/pubs/ir/8547/final",
       "references": [
+        {
+          "label": "NIST News: Accelerating the Cryptographic Algorithm Transition (Dec 30, 2026)",
+          "url": "https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition"
+        },
+        {
+          "label": "NIST Cryptographic Algorithm Transitions Timelines (Supersedes IR 8547 & SP 800-131A, Dec 30, 2026)",
+          "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
+        },
         {
           "label": "NIST IR 8547 (Final): Transition to Post-Quantum Cryptography Standards",
           "url": "https://csrc.nist.gov/pubs/ir/8547/final"
@@ -3652,6 +3660,180 @@
         {
           "label": "GlobalPlatform GP_TEN_053 Cryptographic Algorithm Recommendations",
           "url": "https://globalplatform.org/specs-library/globalplatform-technology-cryptographic-algorithm-recommendations/"
+        }
+      ]
+    },
+    {
+      "id": "ansi-x9-146-quantum-tls",
+      "name": "ASC X9.146 — Quantum-Safe TLS Handshake Extension (QTLS / CKS)",
+      "shortName": "ASC X9.146 (Quantum TLS)",
+      "domain": "Financial & Cards",
+      "body": "ASC X9 (X9F5)",
+      "specRef": "ASC X9.146 (QTLS) · ASC X9 TR 63 Test Plan",
+      "status": "in-draft",
+      "stage": 2,
+      "statusLabel": "In Draft · TR 63 Test Plan",
+      "targetWindow": "2027 (Financial PKI Interop)",
+      "wireImpact": "TLS extension for X.509 dual-signature (native + alternate PQC) certificates",
+      "replaces": "Single-signature RSA/ECDSA TLS server & mTLS certificate validation",
+      "blocker": "Under development in ASC X9F5 alongside the `X9 TR 63` interoperability test plan; requires TLS library, HSM, and bank/merchant client adoption to process X.509 (2019+) alternate post-quantum signatures.",
+      "impactedEcosystem": "Financial Institutions, Payment Processors, Hardware Security Modules (HSMs), PKI Vendors, TLS Stacks (wolfSSL, OpenSSL)",
+      "mitigationNow": "Deploy hybrid `X25519MLKEM768` / `SecP384r1MLKEM1024` (`RFC 10024`) on all financial TLS endpoints today and track X9.146 / `TR 63` interoperability profiles in vendor RFPs.",
+      "summary": "Financial-sector TLS handshake extension developed by ASC X9F5 enabling TLS clients and servers to negotiate and validate X.509 dual-signature certificates containing both a native classical signature and an alternate post-quantum signature, paired with the `ASC X9 TR 63` interoperability test plan.",
+      "url": "https://x9.org/standards/x9-project-status/x9f-data-information-security-subcommittee-project-status/",
+      "references": [
+        {
+          "label": "ASC X9F Subcommittee Project Status (X9.146 QTLS & TR 63 Test Plan)",
+          "url": "https://x9.org/standards/x9-project-status/x9f-data-information-security-subcommittee-project-status/"
+        },
+        {
+          "label": "PKI Consortium PQC Conference: X9.146 Quantum-Safe TLS Technical Overview",
+          "url": "https://pkic.org/content-media/events/2025/pqc-conference-austin-us/THU_BREAKOUT_1230_X9-146-QTLS-20241220.pdf"
+        }
+      ]
+    },
+    {
+      "id": "ocp-caliptra-2-pqc-rot",
+      "name": "Caliptra 2.0 / 2.1 — Open-Source Silicon Root of Trust (ML-DSA / ML-KEM)",
+      "shortName": "Caliptra 2.1 Silicon RoT",
+      "domain": "Hardware & Firmware",
+      "body": "CHIPS Alliance / OCP",
+      "specRef": "Caliptra 2.0 / 2.1 RTL (Adams Bridge 2.0 · Oct 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "RTL Released · Silicon Rollout",
+      "targetWindow": "2027-2028 (SoCs, CPUs, GPUs & SSDs)",
+      "wireImpact": "Hardware-accelerated ML-DSA-87 firmware signing & ML-KEM with side-channel defenses",
+      "replaces": "ECDSA Secp384r1-only integrated Silicon Roots of Trust",
+      "blocker": "Caliptra 2.1 RTL and `Adams Bridge 2.0` shipped in October 2025, but datacenter SoCs, GPUs, SmartNICs, and enterprise SSDs integrating the IP must complete tape-out and OEM platform qualification cycles.",
+      "impactedEcosystem": "Hyperscalers (Google, Microsoft), AMD, NVIDIA, Samsung, Kioxia, Solidigm, OCP L.O.C.K. & SPDM Hardware Ecosystems",
+      "mitigationNow": "Require CNSA 2.0 / `ML-DSA-87` and `ML-KEM` hardware Root-of-Trust roadmaps (such as Caliptra 2.1+ or equivalent FIPS-capable silicon) in upcoming server, accelerator, and storage procurement.",
+      "summary": "Open-source integrated silicon Root of Trust maintained under CHIPS Alliance and the Open Compute Project. Caliptra 2.1 (Oct 2025) integrates the `Adams Bridge 2.0` hardware accelerator supporting both `ML-DSA` and `ML-KEM` with side-channel countermeasures, ownership transfer, streaming boot, and OCP L.O.C.K. support.",
+      "url": "https://www.chipsalliance.org/news/caliptra2-1/",
+      "references": [
+        {
+          "label": "CHIPS Alliance: Caliptra Launches 2.1 RTL Release (Oct 15, 2025)",
+          "url": "https://www.chipsalliance.org/news/caliptra2-1/"
+        },
+        {
+          "label": "CHIPS Alliance Caliptra Repository (RTL & Firmware)",
+          "url": "https://github.com/chipsalliance/caliptra"
+        }
+      ]
+    },
+    {
+      "id": "etsi-tr-104-016-migration-framework",
+      "name": "ETSI TR 104 016 — A Repeatable Framework for Quantum-Safe Migrations",
+      "shortName": "ETSI TR 104 016 (Framework)",
+      "domain": "Governance & Transition",
+      "body": "ETSI TC CYBER (QSC)",
+      "specRef": "ETSI TR 104 016 V1.1.1 (Oct 2024)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Spec Final · Published Oct 2024",
+      "targetWindow": "Published (EU Migration Baseline)",
+      "wireImpact": "Lifecycle governance, discovery & repeatable migration process (no wire overhead)",
+      "replaces": "Ad-hoc one-off cryptographic replacement projects",
+      "blocker": "Published guidance rather than a wire protocol; enterprises and critical-infrastructure operators must operationalize its repeatable inventory, risk assessment, and governance stages across suppliers.",
+      "impactedEcosystem": "EU Critical Infrastructure, Telecom Operators, Financial Entities (DORA), NIS2 Essential & Important Entities, Public Sector",
+      "mitigationNow": "Pair `ETSI TR 104 016` and `ETSI TR 103 619` with automated CBOM discovery to satisfy end-of-2026 EU Coordinated Implementation Roadmap inventory milestones.",
+      "summary": "ETSI Technical Report building on `ETSI TR 103 619` to define a repeatable, reusable enterprise framework for planning, executing, and continuously updating quantum-safe cryptographic migrations as standards and threats evolve.",
+      "url": "https://www.etsi.org/deliver/etsi_tr/104000_104099/104016/01.01.01_60/tr_104016v010101p.pdf",
+      "references": [
+        {
+          "label": "ETSI TR 104 016 V1.1.1 (PDF): A Repeatable Framework for Quantum-Safe Migrations",
+          "url": "https://www.etsi.org/deliver/etsi_tr/104000_104099/104016/01.01.01_60/tr_104016v010101p.pdf"
+        },
+        {
+          "label": "ETSI TR 103 619 V1.1.1 (PDF): Migration Strategies and Recommendations to Quantum Safe Schemes",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103600_103699/103619/01.01.01_60/tr_103619v010101p.pdf"
+        }
+      ]
+    },
+    {
+      "id": "etsi-tr-103-823-qsc-kem",
+      "name": "ETSI TR 103 823 — Quantum-Safe Public-Key Encryption and Key Encapsulation",
+      "shortName": "ETSI TR 103 823 (QSC KEM)",
+      "domain": "Core Cryptography",
+      "body": "ETSI TC CYBER (QSC)",
+      "specRef": "ETSI TR 103 823 V1.1.1 (Sep 2021) · TR 103 570",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Spec Final · Reference Report",
+      "targetWindow": "Published (Supplements FIPS 203 / ISO)",
+      "wireImpact": "Mathematical reference descriptions for NIST Round 3 KEM families",
+      "replaces": "Informal algorithm comparisons for quantum-safe key exchanges",
+      "blocker": "Reference technical report documenting NIST Round 3 KEM candidates prior to final `FIPS 203` (`ML-KEM`) parameter standardization; production systems should implement finalized `FIPS 203` / `ISO/IEC 18033-2 Amd 2`.",
+      "impactedEcosystem": "European Telecom Vendors, Cryptographic Library Engineers, Standards Evaluators, Security Certification Labs",
+      "mitigationNow": "Use finalized `FIPS 203` (`ML-KEM`) and hybrid `ETSI TS 103 744` / `RFC 10024` combiners in production while referencing `TR 103 823` and `TR 103 570` for historical algorithm taxonomy.",
+      "summary": "Foundational ETSI TC CYBER QSC technical report providing consistent mathematical descriptions and technical evaluations of quantum-safe public-key encryption and key encapsulation mechanisms (building on `ETSI TR 103 570`).",
+      "url": "https://www.etsi.org/deliver/etsi_tr/103800_103899/103823/01.01.01_60/tr_103823v010101p.pdf",
+      "references": [
+        {
+          "label": "ETSI TR 103 823 V1.1.1 (PDF): Quantum-Safe Public-Key Encryption and Key Encapsulation",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103800_103899/103823/01.01.01_60/tr_103823v010101p.pdf"
+        },
+        {
+          "label": "ETSI TR 103 570 V1.1.1 (PDF): Quantum-Safe Key Exchanges",
+          "url": "https://www.etsi.org/deliver/etsi_tr/103500_103599/103570/01.01.01_60/tr_103570v010101p.pdf"
+        }
+      ]
+    },
+    {
+      "id": "iso-iec-19790-2025-crypto-modules",
+      "name": "ISO/IEC 19790:2025 — Security Requirements for Cryptographic Modules (3rd Ed.)",
+      "shortName": "ISO/IEC 19790:2025",
+      "domain": "Hardware & Firmware",
+      "body": "ISO/IEC JTC 1/SC 27",
+      "specRef": "ISO/IEC 19790:2025 (3rd Ed. · Feb 2025)",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Spec Final · Published Feb 2025",
+      "targetWindow": "Published (Module Validation Transition)",
+      "wireImpact": "Four security levels & 11 requirement areas governing HSM/module assurance",
+      "replaces": "ISO/IEC 19790:2012 (2nd Ed., baseline for FIPS 140-3)",
+      "blocker": "Third edition published February 2025; CMVP/national validation schemes, accredited test labs, and HSM/crypto-module vendors must update derived test requirements and module certifications for PQC-enabled modules.",
+      "impactedEcosystem": "HSM Vendors, Smartcards, Cloud KMS, FIPS 140-3 / CMVP Labs, Global Regulated Financial & Government Procurement",
+      "mitigationNow": "Track vendor transition from `ISO/IEC 19790:2012` / current `FIPS 140-3` validations toward `ISO/IEC 19790:2025` alignment while confirming `FIPS 203`/`204`/`205` algorithm validations.",
+      "summary": "Third edition of the international cryptographic module security standard (closely linked to `FIPS 140-3`), defining four security levels across 11 requirement areas for hardware, software, and firmware cryptographic modules supporting global PQC transition.",
+      "url": "https://webstore.iec.ch/en/publication/105940",
+      "references": [
+        {
+          "label": "IEC Webstore: ISO/IEC 19790:2025 (3rd Edition)",
+          "url": "https://webstore.iec.ch/en/publication/105940"
+        },
+        {
+          "label": "ISO/IEC 19790:2025 Preview Sample (PDF)",
+          "url": "https://cdn.standards.iteh.ai/samples/82423/27697169fbcb465ebfa069315cd1332e/ISO-IEC-19790-2025.pdf"
+        }
+      ]
+    },
+    {
+      "id": "iso-iec-23837-qkd-security",
+      "name": "ISO/IEC 23837-1 & -2:2023 — Quantum Key Distribution Security & Evaluation",
+      "shortName": "ISO/IEC 23837 (QKD)",
+      "domain": "Quantum Networking",
+      "body": "ISO/IEC JTC 1/SC 27",
+      "specRef": "ISO/IEC 23837-1:2023 & 23837-2:2023",
+      "status": "spec-final",
+      "stage": 3,
+      "statusLabel": "Spec Final · CC Evaluation Baseline",
+      "targetWindow": "Published (National QKD Certification)",
+      "wireImpact": "Optical/classical hybrid QKD module security functional & assurance requirements",
+      "replaces": "Vendor-specific QKD security claims lacking Common Criteria evaluation",
+      "blocker": "Parts 1 and 2 establish ISO/IEC 15408 (Common Criteria) evaluation frameworks for QKD modules, but certified commercial modules, optical-fiber reach, and trusted-node accreditation remain limited compared with software PQC.",
+      "impactedEcosystem": "Telecom Carriers, EuroQCI / National Quantum Networks, QKD Vendors, Common Criteria Accredited Labs",
+      "mitigationNow": "Prioritize standardized PQC (`ML-KEM`, `ML-DSA`, `SLH-DSA`) for general internet and enterprise security; where QKD is mandated or piloted for dedicated optical links, require `ISO/IEC 23837` evaluation alongside PQC authentication.",
+      "summary": "Two-part international standard defining baseline security functional requirements (Part 1) and Common Criteria-aligned evaluation and testing methods (Part 2) for Quantum Key Distribution (QKD) modules spanning both quantum-optical and conventional components.",
+      "url": "https://webstore.iec.ch/en/publication/88315",
+      "references": [
+        {
+          "label": "IEC Webstore: ISO/IEC 23837-1:2023 (QKD Security Requirements)",
+          "url": "https://webstore.iec.ch/en/publication/88315"
+        },
+        {
+          "label": "IEC Webstore: ISO/IEC 23837-2:2023 (QKD Evaluation and Testing Methods)",
+          "url": "https://webstore.iec.ch/en/publication/89150"
         }
       ]
     }
